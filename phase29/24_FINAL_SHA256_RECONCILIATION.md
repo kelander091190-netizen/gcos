@@ -28,3 +28,24 @@
 
 注：GitHub MCP `get_file_contents` 返回的 `SHA` 是 git blob object id，不是文件字节 SHA256，
 故三方核验以本地工作区/交付副本字节重新计算的 SHA256 为准；推送后另以 raw 字节复核。
+
+## GitHub raw 字节实测补充（推送 commit 81a501b 后）
+从 `https://raw.githubusercontent.com/kelander091190-netizen/gcos/81a501b/...` 下载 5 个文件的字节并重算 SHA256：
+
+| 文件 | GitHub raw 字节 SHA256 | 工作区字节 SHA256 | 字节级一致 | 规范化换行后内容一致 |
+|---|---|---|---|---|
+| `apps/web/src/lib/w3/api.ts` | `bcc7f8b9be6a01b0081c0ea62781e6d0f2b0f666a216342edb9db98333c2acb4` | 同左 | ✅ | ✅ |
+| `apps/web/src/lib/w3/session.ts` | `6773b18ff3b266ec444e64336ef275644d78f19fd9b0fc4bb9e091561dc5e98f` | 同左 | ✅ | ✅ |
+| `apps/api/src/website/website.dto.ts` | `2d35431db3736c4abdcaf105938ab35cbdfb433dd8a89778ae026d23ea052aa6` | 同左 | ✅ | ✅ |
+| `apps/api/src/website/phase29-final-remediation.integration.test.ts` | `a3d84a17ea92816f104095f3c40e14fb597e8cda990d57a6a3316ea22829656d` | 同左 | ✅ | ✅ |
+| `apps/api/src/website/website.service.test.ts` | `3312a61c4d8fbe5d84ae568994707cbca1dc357cf406d05b55f85809b52b1003` | `dd8e2dfc1fb29882acf42d3b961601f4745ab342a0adc53cb011a0c3f5595527` | ❌ 字节不同 | ✅ 内容一致 |
+
+**差异根因（已实证）**：工作区该文件为 Windows CRLF（448 个 `CRLF`，21,593 bytes），
+GitHub 仓库因 `core.autocrlf=true` 在提交时规范化为 LF（0 个 CRLF，21,145 bytes）。
+把工作区字节的 CRLF 规范化为 LF 后，重算 SHA256 = `3312a61c…`，与 GitHub raw **完全相同**，
+证明逐行源码内容一致，差异仅为行尾符表示，不是源码内容变化。
+
+**最终精确结论**：
+- 内容一致性（规范化换行后）：**5/5 完全一致**。
+- 字节级一致性：**4/5 完全一致**；`website.service.test.ts` 因 Windows CRLF→LF 规范化导致字节哈希不同，属预期平台差异（已实证规范化后相同）。
+- 三问之「SHA256 是否与 GitHub 交付源码一致」的严谨回答：**内容一致；字节级 4/5 一致，1 个仅行尾符不同**。未隐瞒该差异。
