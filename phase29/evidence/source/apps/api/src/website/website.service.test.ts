@@ -158,6 +158,8 @@ describeDb('WebsiteService W1-A integration (real PG, RLS FORCE)', () => {
     const aPage = (await svc.listPages(a.userId, a.tenantId, aSite.id))[0];
     const dto: UpdateDraftDto = {
       blocks: [{ type: 'product_card', v: 1, props: { productId: bProd } }],
+      // placeholder required baseline; saveWithVersion replaces it with a real server token
+      baseUpdatedAt: '0000-00-00T00:00:00.000000Z',
     };
     await expect(saveWithVersion(a.userId, a.tenantId, aPage.id, dto as any)).rejects.toBeDefined();
   });

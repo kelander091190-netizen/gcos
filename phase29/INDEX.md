@@ -73,3 +73,15 @@
 最终补证证据：`evidence/FR_*.log`、`evidence/fr_diffs/`、`evidence/fr_before/`、`evidence/source/`（修复后 13 份）。
 真实 PG16 结果：46/46 PASS（`evidence/FR_DB_FULL_SUITE_FINAL.log`）。
 完整备份：GCOS_BACKUP_20261212_005258（68,807 文件 / 15.16GB / CRC PASS / 恢复 12/12 / 历史备份未删）。
+
+## 七、独立审查最终补正（21-25，CORRECTION-003）
+| 文件 | 用途 | 状态 |
+|---|---|---|
+| `21_FINAL_INDEPENDENT_CORRECTION_REPORT.md` | 五问逐项回答 + 总判定 | PASS/NOT_READY |
+| `22_FR001_CLIENT_CONTRACT_VERIFICATION.md` | FR-001 前后端契约统一 | CLOSED |
+| `23_FR002_NON_UTC_SERVICE_POOL_VERIFICATION.md` | FR-002 非 UTC 服务 Pool 真实验证 | CLOSED |
+| `24_FINAL_SHA256_RECONCILIATION.md` | 三方 SHA256 核验 | 5/5 一致 |
+| `25_FINAL_REGRESSION_LOGS.md` | 回归日志索引（50/50 + Web + 门禁） | PASS |
+
+补正证据：`evidence/CORR_*.log`（8 份）；真实 PG16 50/50 PASS；FR-001 DTO 3/3；动 I 盘=否（用户覆盖备份前置）。
+未启动 Phase30，等待 ChatGPT 再次独立审查。

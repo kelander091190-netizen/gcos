@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
@@ -96,16 +96,17 @@ export class UpdateDraftDto {
   themeTokens?: Record<string, unknown>;
 
   /**
-   * P29-FR-001: MANDATORY version baseline for every formal draft write.
-   * The server only writes if the page's current updated_at still matches this
-   * value; otherwise HTTP 409. A missing/blank baseline is rejected (HTTP 400)
-   * — there is NO versionless fallback path for the official saveDraft API.
+   * P29-FR-001 correction: MANDATORY version baseline (OpenAPI `required: true`).
+   * Every formal draft write must carry the server-derived updated_at token;
+   * a stale token returns HTTP 409, a missing one is rejected at the boundary
+   * (ValidationPipe 400) AND again unconditionally in WebsiteService.saveDraft
+   * (DRAFT_VERSION_REQUIRED 400). No client flag controls this behaviour.
    */
-  @ApiPropertyOptional({ description: 'Base updated_at for optimistic concurrency (ISO string). Runtime-enforced as REQUIRED by saveDraft.' })
-  @IsOptional()
+  @ApiProperty({ description: 'REQUIRED server-derived updated_at token (ISO string, microseconds preserved)' })
   @IsString()
+  @MinLength(1)
   @MaxLength(64)
-  baseUpdatedAt?: string;
+  baseUpdatedAt!: string;
 
   /**
    * P29-FR-001: compatibility-only marker kept for old clients that still send

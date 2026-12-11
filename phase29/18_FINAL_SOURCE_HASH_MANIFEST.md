@@ -19,3 +19,14 @@
 
 冻结边界（未变）：session.guard `ae4ce7cd…`、platform.guard `1f2cf6c2…`、payment-state-machine `b2eb4b06…`（`FR_integrity.log`）。
 所有修改均在安全边界内，无 Migration、无生产、无真实 Provider。
+
+## 独立审查补正更新（CORRECTION-003, 2026-12-12T02:38+08:00）
+本轮修改文件最新 SHA256（工作区与交付副本一致）：
+
+- `apps/web/src/lib/w3/api.ts` — `bcc7f8b9be6a01b0081c0ea62781e6d0f2b0f666a216342edb9db98333c2acb4`
+- `apps/web/src/lib/w3/session.ts` — `6773b18ff3b266ec444e64336ef275644d78f19fd9b0fc4bb9e091561dc5e98f`
+- `apps/api/src/website/website.dto.ts` — `2d35431db3736c4abdcaf105938ab35cbdfb433dd8a89778ae026d23ea052aa6`
+- `apps/api/src/website/phase29-final-remediation.integration.test.ts` — `a3d84a17ea92816f104095f3c40e14fb597e8cda990d57a6a3316ea22829656d`
+- `apps/api/src/website/website.service.test.ts` — `dd8e2dfc1fb29882acf42d3b961601f4745ab342a0adc53cb011a0c3f5595527`
+
+旧哈希已被本轮正当修改取代；三方比对详见 `24_FINAL_SHA256_RECONCILIATION.md`。

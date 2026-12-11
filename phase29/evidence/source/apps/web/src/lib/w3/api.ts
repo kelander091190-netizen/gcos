@@ -252,21 +252,25 @@ export interface SavedDraftResult {
   [key: string]: unknown;
 }
 
+/**
+ * P29-FR-001 correction: EVERY formal draft write MUST carry the server-derived
+ * version baseline (`baseUpdatedAt`, the page's updated_at). There is no
+ * versionless overwrite path and no client-side flag that turns CAS on/off —
+ * omitting the baseline is rejected by the server (HTTP 400). Callers should
+ * pass the token verbatim from getPage()/a previous saveDraft() response
+ * (do not reformat via Date.toISOString(); that truncates microseconds).
+ */
 export async function saveDraft(
   pageId: string,
   blocks: BlockNode[],
   themeTokens: Record<string, string>,
-  baseUpdatedAt?: string,
-  requireVersion?: boolean,
+  baseUpdatedAt: string,
 ): Promise<ApiResult<SavedDraftResult>> {
   const path = fillPath(API_PATHS.website.website_pages_pageId_draft_patch, { pageId });
-  // P29-A1: the editor always sends requireVersion=true so the server refuses
-  // a versionless overwrite. Older callers that omit it keep legacy behaviour.
   return apiPatch<SavedDraftResult>(path, {
     blocks,
     themeTokens,
-    ...(baseUpdatedAt ? { baseUpdatedAt } : {}),
-    ...(requireVersion ? { requireVersion: true } : {}),
+    baseUpdatedAt,
   });
 }
 

@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { Pool } from 'pg';
+import { validate } from 'class-validator';
 import { newUlid } from '@gcos/shared';
 import { WebsiteService } from './website.service';
+import { UpdateDraftDto } from './website.dto';
 import { loadTestDbConfig } from '../db/test-db.config';
 
 /**
@@ -17,9 +19,10 @@ describeDb('Phase29 final remediation (real PG16, RLS FORCE)', () => {
   let app: Pool;
   let admin: Pool;
   let svc: WebsiteService;
+  let cfg: ReturnType<typeof loadTestDbConfig>;
 
   beforeAll(() => {
-    const cfg = loadTestDbConfig();
+    cfg = loadTestDbConfig();
     app = new Pool({ connectionString: cfg.appConnectionString, max: 8 });
     admin = new Pool({ connectionString: cfg.adminConnectionString, max: 4 });
     svc = new WebsiteService(app);
@@ -86,33 +89,74 @@ describeDb('Phase29 final remediation (real PG16, RLS FORCE)', () => {
     const base = (await svc.getPage(seed.userId, seed.tenantId, page.id)).updated_at;
     expect(base).toMatch(/\.\d{6}Z$/); // 6-digit microseconds
 
-    // read the same row under two different session timezones via admin pool
+    // FR-002 correction: a SINGLE checked-out client performs SET + both reads,
+    // so the two timezone comparisons are guaranteed to run on the same physical
+    // connection. Pool.query() could have used different connections before.
     const sql = `SELECT to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') tok
                  FROM website_page WHERE id=$1`;
-    const utc = await admin.query(sql, [page.id]);
-    await admin.query(`SET TIME ZONE 'Asia/Shanghai'`);
-    const sh = await admin.query(sql, [page.id]);
-    await admin.query(`SET TIME ZONE 'UTC'`);
-    expect(sh.rows[0].tok).toBe(utc.rows[0].tok);
-    expect(sh.rows[0].tok).toBe(base);
-
-    // consecutive saves under a non-UTC app session still succeed with returned tokens
-    const client = await app.connect();
+    const client = await admin.connect();
     try {
+      await client.query(`SET TIME ZONE 'UTC'`);
+      const utc = await client.query(sql, [page.id]);
       await client.query(`SET TIME ZONE 'Asia/Shanghai'`);
-      const p2 = new WebsiteService(app as any);
-      const first = await p2.saveDraft(seed.userId, seed.tenantId, page.id, {
-        blocks: [{ type: 'text', v: 1, props: { text: 'tz-first' } }], themeTokens: {}, baseUpdatedAt: base,
+      const sh = await client.query(sql, [page.id]);
+      await client.query(`SET TIME ZONE 'UTC'`);
+      expect(sh.rows[0].tok).toBe(utc.rows[0].tok);
+      expect(sh.rows[0].tok).toBe(base);
+    } finally { client.release(); }
+  });
+
+  /**
+   * FR-002 correction (INDEPENDENT-AUDIT-FINAL-CORRECTION-003):
+   * The previous "non-UTC" attempt called SET TIME ZONE on a throwaway client
+   * that WebsiteService never used, so the service still ran on UTC pool
+   * connections — the test could pass even if the fix were absent. Here a
+   * DEDICATED pool is created with a startup `options=-c timezone=Asia/Shanghai`,
+   * so EVERY connection the service obtains is genuinely non-UTC.
+   */
+  it('FR-002-POOL: real non-UTC service pool — SHOW TIME ZONE / 6-digit token / CAS / cross-pool token parity', async () => {
+    const seed = await seedTenant('fr2pool');
+    const { page } = await makeSite(seed);
+
+    // Dedicated non-UTC app pool: timezone applied to every connection at startup.
+    const shanghaiUrl = new URL(cfg.appConnectionString);
+    shanghaiUrl.searchParams.set('options', '-c timezone=Asia/Shanghai');
+    const appShanghai = new Pool({ connectionString: shanghaiUrl.toString(), max: 4 });
+    const svcShanghai = new WebsiteService(appShanghai);
+
+    try {
+      // 1. Prove the SERVICE's OWN connections are non-UTC (not a throwaway client).
+      const probe = await appShanghai.connect();
+      try {
+        const tz = await probe.query('SHOW TIME ZONE');
+        expect(tz.rows[0].TimeZone).toBe('Asia/Shanghai');
+      } finally { probe.release(); }
+
+      // 2. getPage via the non-UTC service returns a 6-digit microsecond UTC token.
+      const base = (await svcShanghai.getPage(seed.userId, seed.tenantId, page.id)).updated_at;
+      expect(base).toMatch(/\.\d{6}Z$/);
+
+      // 3-4. saveDraft with that token succeeds; second save with the returned token succeeds.
+      const first = await svcShanghai.saveDraft(seed.userId, seed.tenantId, page.id, {
+        blocks: [{ type: 'text', v: 1, props: { text: 'sh-first' } }], themeTokens: {}, baseUpdatedAt: base,
       } as any);
-      const second = await p2.saveDraft(seed.userId, seed.tenantId, page.id, {
-        blocks: [{ type: 'text', v: 1, props: { text: 'tz-second' } }], themeTokens: {}, baseUpdatedAt: first.updated_at,
+      expect(first.updated_at).toMatch(/\.\d{6}Z$/);
+      const second = await svcShanghai.saveDraft(seed.userId, seed.tenantId, page.id, {
+        blocks: [{ type: 'text', v: 1, props: { text: 'sh-second' } }], themeTokens: {}, baseUpdatedAt: first.updated_at,
       } as any);
       expect(second.updated_at).toMatch(/\.\d{6}Z$/);
-      // stale token still 409
-      await expect(p2.saveDraft(seed.userId, seed.tenantId, page.id, {
+
+      // 5. Old token still returns 409 (stale CAS under non-UTC service).
+      await expect(svcShanghai.saveDraft(seed.userId, seed.tenantId, page.id, {
         blocks: [{ type: 'divider' }], themeTokens: {}, baseUpdatedAt: base,
       } as any)).rejects.toMatchObject({ status: 409 });
-    } finally { client.release(); }
+
+      // 6. UTC pool and Asia/Shanghai pool read the SAME row -> identical token.
+      const utcToken = (await svc.getPage(seed.userId, seed.tenantId, page.id)).updated_at;
+      const shToken = (await svcShanghai.getPage(seed.userId, seed.tenantId, page.id)).updated_at;
+      expect(shToken).toBe(utcToken);
+      expect(shToken).toMatch(/\.\d{6}Z$/);
+    } finally { await appShanghai.end(); }
   });
 
   // ---------- FR-003 ----------
@@ -186,5 +230,53 @@ describeDb('Phase29 final remediation (real PG16, RLS FORCE)', () => {
     } finally {
       await admin.query(`ALTER TABLE website_release ENABLE TRIGGER ALL`);
     }
+  });
+});
+
+/**
+ * FR-001 client/server contract (INDEPENDENT-AUDIT-FINAL-CORRECTION-003):
+ * DTO-level validation of the required baseline. NOT DB-gated — this proves the
+ * OpenAPI `required: true` / removed `@IsOptional()` contract directly.
+ */
+describe('Phase29 FR-001 DTO contract (no DB required)', () => {
+  function makeDto(): UpdateDraftDto {
+    const dto = new UpdateDraftDto();
+    dto.blocks = [{ type: 'divider' }];
+    return dto;
+  }
+
+  it('baseUpdatedAt is REQUIRED at the boundary: missing -> validation error on baseUpdatedAt', async () => {
+    const errors = await validate(makeDto() as any);
+    const field = errors.find((e) => e.property === 'baseUpdatedAt');
+    expect(field).toBeDefined();
+    expect(field!.constraints).toBeDefined();
+    expect(Object.keys(field!.constraints ?? {}).length).toBeGreaterThan(0);
+  });
+
+  it('blank baseUpdatedAt also fails; a valid server token passes validation', async () => {
+    const blank = makeDto() as any;
+    blank.baseUpdatedAt = '';
+    const blankErrors = await validate(blank);
+    expect(blankErrors.find((e) => e.property === 'baseUpdatedAt')).toBeDefined();
+
+    const ok = makeDto() as any;
+    ok.baseUpdatedAt = '2026-01-02T03:04:05.123456Z';
+    const okErrors = await validate(ok);
+    expect(okErrors.find((e) => e.property === 'baseUpdatedAt')).toBeUndefined();
+  });
+
+  it('requireVersion is optional/compatibility-only; its absence never affects baseline validation', async () => {
+    const withoutFlag = makeDto() as any;
+    withoutFlag.baseUpdatedAt = '2026-01-02T03:04:05.123456Z';
+    const errorsNoFlag = await validate(withoutFlag);
+    expect(errorsNoFlag.find((e) => e.property === 'baseUpdatedAt')).toBeUndefined();
+    expect(errorsNoFlag.find((e) => e.property === 'requireVersion')).toBeUndefined();
+
+    const withFlag = makeDto() as any;
+    withFlag.baseUpdatedAt = '2026-01-02T03:04:05.123456Z';
+    withFlag.requireVersion = false; // even an explicit false cannot disable the baseline
+    const errorsFlag = await validate(withFlag);
+    expect(errorsFlag.find((e) => e.property === 'baseUpdatedAt')).toBeUndefined();
+    expect(errorsFlag.find((e) => e.property === 'requireVersion')).toBeUndefined();
   });
 });

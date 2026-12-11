@@ -1031,7 +1031,7 @@ export function useEditorSession(preferredPageId?: string): EditorSession {
         baseUpdatedAt,
       },
     });
-    const res = await api.saveDraft(page.id, committedBlocks, committedTheme, baseUpdatedAt, true);
+    const res = await api.saveDraft(page.id, committedBlocks, committedTheme, baseUpdatedAt);
     if (res.ok) {
       const updatedAt =
         res.data && typeof res.data.updated_at === "string" ? res.data.updated_at : undefined;
@@ -1244,7 +1244,7 @@ export function useEditorSession(preferredPageId?: string): EditorSession {
       return;
     }
     const saved = await api.saveDraft(
-      created.data.id, blocks, current.theme as Record<string, string>, baseline, true,
+      created.data.id, blocks, current.theme as Record<string, string>, baseline,
     );
     dispatch({ type: "PENDING", key: null });
     if (!saved.ok) {
