@@ -29,8 +29,11 @@
 - `04_PHASE29_BROWSER_EVIDENCE.md` — 存在=Y
 - `05_PHASE29_SECURITY_REGRESSION.md` — 存在=Y
 - `06_PHASE29_REMAINING_GAPS.md` — 存在=Y
+- `07_PHASE29_FILE_HASH_MANIFEST.txt` — 存在=Y
 - `08_PHASE29_BACKUP_RECORD.md` — 存在=Y
 - `09_PHASE29_DATABASE_EVIDENCE.md` — 存在=Y
+- `10_PHASE29_W3_COMPONENT_MATRIX.md` — 存在=Y
+- `11_PHASE29_RELEASE_TEMPLATE_EVIDENCE.md` — 存在=Y
 
 ## 三、源码证据
 - `evidence/source/` — 修复后当前源码 10 份（含 2 份本轮新增测试）
