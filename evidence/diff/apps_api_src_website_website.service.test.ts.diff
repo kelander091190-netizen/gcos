@@ -1,0 +1,44 @@
+--- I:/GCOS/GCOS_BACKUP_20261211_141434/source_code/apps/api/src/website/website.service.test.ts	2026-12-07 05:55:31.060963500 +0800
++++ apps/api/src/website/website.service.test.ts	2026-12-11 21:02:33.233638300 +0800
+@@ -170,6 +170,41 @@
+     expect(JSON.stringify(vRow.rows[0].blocks)).toContain(prod);
+   });
+ 
++  it('P28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++
++    // first save with no base -> succeeds and returns the authoritative updated_at
++    const first = await svc.saveDraft(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'divider' }],
++      themeTokens: {},
++    });
++    expect(first.updated_at).toBeDefined();
++
++    // a second session saves using the CURRENT version -> succeeds, bumps updated_at
++    const second = await svc.saveDraft(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'session-two' } }],
++      themeTokens: {},
++      baseUpdatedAt: first.updated_at,
++    });
++    expect(second.updated_at).toBeDefined();
++
++    // the stale session tries to overwrite using the ORIGINAL version -> 409
++    await expect(
++      svc.saveDraft(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'text', v: 1, props: { text: 'stale-overwrite' } }],
++        themeTokens: {},
++        baseUpdatedAt: first.updated_at,
++      }),
++    ).rejects.toMatchObject({ status: 409 });
++
++    // raw DB must still hold session-two's content (no silent overwrite)
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-two');
++    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('stale-overwrite');
++  });
++
+   it('published version cannot be modified via DB normal update (immutability trigger)', async () => {
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));

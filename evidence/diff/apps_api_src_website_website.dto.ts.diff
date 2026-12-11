@@ -1,0 +1,21 @@
+--- docs/internal-readiness/phase28/before_snapshot/apps/api/src/website/website.dto.ts	2026-12-11 20:55:06.562957200 +0800
++++ apps/api/src/website/website.dto.ts	2026-12-11 20:55:23.964379400 +0800
+@@ -94,6 +94,18 @@
+   @IsOptional()
+   @IsObject()
+   themeTokens?: Record<string, unknown>;
++
++  /**
++   * P28-A2: optimistic-concurrency guard. When supplied, the server only writes
++   * if the page's current updated_at still matches this value; otherwise it
++   * returns HTTP 409 so a stale session never silently overwrites another one.
++   * Optional for backward compatibility with existing clients.
++   */
++  @ApiPropertyOptional({ description: 'Base updated_at for optimistic concurrency (ISO string)' })
++  @IsOptional()
++  @IsString()
++  @MaxLength(64)
++  baseUpdatedAt?: string;
+ }
+ 
+ export class PublishDto {
