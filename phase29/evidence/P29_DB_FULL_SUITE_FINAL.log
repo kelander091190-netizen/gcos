@@ -1,0 +1,34 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/website/website.service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 8796[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mTenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found [33m680[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mone tenant cannot create a second primary website (D-01 DB unique) [33m513[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mclient-forged tenant_id cannot change the server tenant context [33m495[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mcross-tenant product ID is rejected as invalid reference on draft save [33m482[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed) [33m491[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: two sessions with the same baseline — first wins, stale second gets 409 [33m645[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mdraft save persists blocks; publish creates immutable version + release with mapping and theme [33m542[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite [33m541[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mpublished version cannot be modified via DB normal update (immutability trigger) [33m604[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22minvalid product reference produces warning and does NOT block publish [33m570[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL) [33m570[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: cross-tenant file reference is NOT validated as usable (warning) [33m523[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22msecond publish moves current->previous; rollback swaps pointers; public index syncs [33m562[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22munpublish disables public index but keeps history [33m528[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mfailed publish leaves previous release public (atomic rollback) [33m536[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mconcurrent publishes do not corrupt pointers (serialized by FOR UPDATE) [33m511[2mms[22m[39m
+ [32m✓[39m src/website/phase29-audit-closure.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2864[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content [33m572[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-PRECISION: consecutive saves with returned updated_at baseline both succeed [33m534[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD2: release preview reads immutable version blocks, not current draft [33m653[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD5/D6: cross-website and cross-tenant release id are rejected [33m607[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD7/D8: unknown release fails safely; DB forbids any non-immutable release [33m495[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 00:43:35
+[2m   Duration [22m 13.63s[2m (transform 224ms, setup 0ms, collect 1.15s, tests 11.66s, environment 0ms, prepare 301ms)[22m
+
+EXIT:0

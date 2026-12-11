@@ -1,0 +1,58 @@
+--- C:/Users/Administrator/Desktop/GCOS_PHASE28_AUDIT_HANDOFF/phase29/before_snapshot/apps/web/src/lib/w3/api.ts	2026-12-12 00:21:15.043587100 +0800
++++ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web/src/lib/w3/api.ts	2026-12-12 00:06:27.830525900 +0800
+@@ -162,6 +162,8 @@
+   title: string;
+   isHome: boolean;
+   status: PageStatus;
++  /** P29-A1: authoritative server version from the page row's updated_at. */
++  updatedAt?: string;
+ }
+ 
+ function normalizeStatus(raw: string): PageStatus {
+@@ -180,6 +182,10 @@
+     title: pickString(record, ['title', 'name'], `页面 ${index + 1}`),
+     isHome: pickBool(record, ['isHome', 'is_home']),
+     status: normalizeStatus(pickString(record, ['status', 'state'])),
++    ...(() => {
++      const u = pickString(record, ['updatedAt', 'updated_at']);
++      return u ? { updatedAt: u } : {};
++    })(),
+   };
+ }
+ 
+@@ -218,6 +224,17 @@
+   };
+ }
+ 
++/**
++ * P29-A1: derive an authoritative version baseline for a page from raw API data.
++ * Never fabricate a client-side timestamp — only a non-empty server-provided
++ * updated_at is accepted. Returns undefined when the server did not supply one.
++ */
++export function serverUpdatedAt(page: RemotePage | PageSummary | null | undefined): string | undefined {
++  if (!page) return undefined;
++  const u = (page as PageSummary).updatedAt;
++  return typeof u === 'string' && u.length > 0 ? u : undefined;
++}
++
+ /** 页面 → 编辑文档（统一 id/顺序，避免编辑器出现无 id 节点）。 */
+ export function toPageDoc(page: RemotePage): PageDoc {
+   return {
+@@ -240,13 +257,16 @@
+   blocks: BlockNode[],
+   themeTokens: Record<string, string>,
+   baseUpdatedAt?: string,
++  requireVersion?: boolean,
+ ): Promise<ApiResult<SavedDraftResult>> {
+   const path = fillPath(API_PATHS.website.website_pages_pageId_draft_patch, { pageId });
+-  // P28-A2: carry the optimistic-concurrency base version when known.
++  // P29-A1: the editor always sends requireVersion=true so the server refuses
++  // a versionless overwrite. Older callers that omit it keep legacy behaviour.
+   return apiPatch<SavedDraftResult>(path, {
+     blocks,
+     themeTokens,
+     ...(baseUpdatedAt ? { baseUpdatedAt } : {}),
++    ...(requireVersion ? { requireVersion: true } : {}),
+   });
+ }
+ 

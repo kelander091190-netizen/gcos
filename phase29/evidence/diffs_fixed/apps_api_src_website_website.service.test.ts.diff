@@ -1,0 +1,49 @@
+--- C:/Users/Administrator/Desktop/GCOS_PHASE28_AUDIT_HANDOFF/phase29/before_snapshot/apps/api/src/website/website.service.test.ts	2026-12-12 00:21:15.002286800 +0800
++++ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api/src/website/website.service.test.ts	2026-12-12 00:42:49.442482800 +0800
+@@ -143,6 +143,46 @@
+     await expect(svc.saveDraft(a.userId, a.tenantId, aPage.id, dto)).rejects.toBeDefined();
+   });
+ 
++  it('P29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed)', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await expect(
++      svc.saveDraft(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'divider' }],
++        themeTokens: {},
++        requireVersion: true,
++      }),
++    ).rejects.toMatchObject({ status: 400 });
++    // raw DB still has no draft content written by this call
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks ?? [])).not.toContain('divider');
++  });
++
++  it('P29-A1: two sessions with the same baseline — first wins, stale second gets 409', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    const baseline = await svc.getPage(a.userId, a.tenantId, page.id);
++    // P29-AD fix: use the server's microsecond token verbatim. Converting via
++    // new Date(...).toISOString() truncates to ms and is the bug this test guards.
++    const base = baseline.updated_at;
++
++    await svc.saveDraft(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'session-A-first' } }],
++      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++    });
++    await expect(
++      svc.saveDraft(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'text', v: 1, props: { text: 'session-B-stale' } }],
++        themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++      }),
++    ).rejects.toMatchObject({ status: 409 });
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-A-first');
++    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('session-B-stale');
++  });
++
+   /* ------------------------- 8.2/8.3 Version/Release -------------------- */
+ 
+   it('draft save persists blocks; publish creates immutable version + release with mapping and theme', async () => {

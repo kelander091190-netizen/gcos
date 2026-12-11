@@ -1,0 +1,60 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [31m❯[39m src/website/website.service.test.ts [2m([22m[2m16 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 8297[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mTenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found [33m555[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mone tenant cannot create a second primary website (D-01 DB unique) [33m461[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mclient-forged tenant_id cannot change the server tenant context [33m508[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mcross-tenant product ID is rejected as invalid reference on draft save [33m467[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed) [33m594[2mms[22m[39m
+[31m   [31m×[31m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: two sessions with the same baseline — first wins, stale second gets 409[33m 485[2mms[22m[31m[39m
+[31m     → {"error":{"code":"DRAFT_VERSION_CONFLICT","message":"草稿版本冲突，请重新加载后再保存","request_id":"baseUpdatedAt","retryable":false}}[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mdraft save persists blocks; publish creates immutable version + release with mapping and theme [33m529[2mms[22m[39m
+[31m   [31m×[31m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite[33m 481[2mms[22m[31m[39m
+[31m     → {"error":{"code":"DRAFT_VERSION_CONFLICT","message":"草稿版本冲突，请重新加载后再保存","request_id":"baseUpdatedAt","retryable":false}}[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mpublished version cannot be modified via DB normal update (immutability trigger) [33m684[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22minvalid product reference produces warning and does NOT block publish [33m485[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL) [33m465[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: cross-tenant file reference is NOT validated as usable (warning) [33m497[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22msecond publish moves current->previous; rollback swaps pointers; public index syncs [33m574[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22munpublish disables public index but keeps history [33m504[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mfailed publish leaves previous release public (atomic rollback) [33m517[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mconcurrent publishes do not corrupt pointers (serialized by FOR UPDATE) [33m488[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 2 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/website/website.service.test.ts[2m > [22mWebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: two sessions with the same baseline — first wins, stale second gets 409
+[31m[1mConflictException[22m: {"error":{"code":"DRAFT_VERSION_CONFLICT","message":"草稿版本冲突，请重新加载后再保存","request_id":"baseUpdatedAt","retryable":false}}[39m
+[36m [2m❯[22m src/website/website.service.ts:[2m841:15[22m[39m
+    [90m839| [39m      )[33m;[39m
+    [90m840| [39m      [35mif[39m ((r[33m.[39mrowCount [33m??[39m [34m0[39m) [33m===[39m [34m0[39m) {
+    [90m841| [39m        [35mthrow[39m [35mnew[39m [33mConflictException[39m(
+    [90m   | [39m              [31m^[39m
+    [90m842| [39m          [33mJSON[39m[33m.[39m[34mstringify[39m(
+    [90m843| [39m            [34mapiError[39m([32m'DRAFT_VERSION_CONFLICT'[39m[33m,[39m [32m'草稿版本冲突，请重新加[39m…
+[90m [2m❯[22m Module.withTenant src/db/database.module.ts:[2m76:20[22m[39m
+[90m [2m❯[22m src/website/website.service.test.ts:[2m169:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/website/website.service.test.ts[2m > [22mWebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite
+[31m[1mConflictException[22m: {"error":{"code":"DRAFT_VERSION_CONFLICT","message":"草稿版本冲突，请重新加载后再保存","request_id":"baseUpdatedAt","retryable":false}}[39m
+[36m [2m❯[22m src/website/website.service.ts:[2m841:15[22m[39m
+    [90m839| [39m      )[33m;[39m
+    [90m840| [39m      [35mif[39m ((r[33m.[39mrowCount [33m??[39m [34m0[39m) [33m===[39m [34m0[39m) {
+    [90m841| [39m        [35mthrow[39m [35mnew[39m [33mConflictException[39m(
+    [90m   | [39m              [31m^[39m
+    [90m842| [39m          [33mJSON[39m[33m.[39m[34mstringify[39m(
+    [90m843| [39m            [34mapiError[39m([32m'DRAFT_VERSION_CONFLICT'[39m[33m,[39m [32m'草稿版本冲突，请重新加[39m…
+[90m [2m❯[22m Module.withTenant src/db/database.module.ts:[2m76:20[22m[39m
+[90m [2m❯[22m src/website/website.service.test.ts:[2m224:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 00:38:00
+[2m   Duration [22m 9.86s[2m (transform 249ms, setup 0ms, collect 1.16s, tests 8.30s, environment 0ms, prepare 144ms)[22m
+
+EXIT:1

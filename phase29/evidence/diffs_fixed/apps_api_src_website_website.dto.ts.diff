@@ -1,0 +1,44 @@
+--- C:/Users/Administrator/Desktop/GCOS_PHASE28_AUDIT_HANDOFF/phase29/before_snapshot/apps/api/src/website/website.dto.ts	2026-12-12 00:21:14.979081700 +0800
++++ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api/src/website/website.dto.ts	2026-12-12 00:13:43.863380000 +0800
+@@ -106,6 +106,17 @@
+   @IsString()
+   @MaxLength(64)
+   baseUpdatedAt?: string;
++
++  /**
++   * P29-A1: when true, the server MUST reject a draft update that has no
++   * baseUpdatedAt (HTTP 400 DRAFT_VERSION_REQUIRED) instead of silently falling
++   * back to an unconditional overwrite. The W3 editor always sends this flag.
++   * Legacy callers that omit it keep the previous behaviour.
++   */
++  @ApiPropertyOptional({ description: 'Require a version baseline for this update (fail-closed)' })
++  @IsOptional()
++  @IsBoolean()
++  requireVersion?: boolean;
+ }
+ 
+ export class PublishDto {
+@@ -116,6 +127,23 @@
+   note?: string;
+ }
+ 
++/** P29-D3: rollback may target an explicit immutable release id. */
++export class RollbackDto {
++  @ApiPropertyOptional({ description: 'Target release_id; omit to roll back to previous_release_id' })
++  @IsOptional()
++  @IsString()
++  @MaxLength(64)
++  releaseId?: string;
++}
++
++/** P29-D2: read-only preview of an immutable historical release. */
++export interface ReleasePreviewView extends WebsiteReleaseView {
++  pages: Array<{ page_id: string; version_id: string; blocks: unknown[]; slug?: string; title?: string }>;
++  theme_snapshot: Record<string, string>;
++  immutable: boolean;
++  note: string | null;
++}
++
+ /* ------------------------- W2 multi-page DTOs --------------------------- */
+ 
+ export class RenamePageDto {

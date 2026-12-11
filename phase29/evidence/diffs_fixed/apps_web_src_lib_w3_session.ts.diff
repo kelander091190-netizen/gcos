@@ -1,0 +1,321 @@
+--- C:/Users/Administrator/Desktop/GCOS_PHASE28_AUDIT_HANDOFF/phase29/before_snapshot/apps/web/src/lib/w3/session.ts	2026-12-12 00:21:15.035119900 +0800
++++ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web/src/lib/w3/session.ts	2026-12-12 00:09:30.666898300 +0800
+@@ -74,6 +74,12 @@
+   } | null;
+   /** updated_at returned by the last successful save, used as the next base version. */
+   pageUpdatedAt: Record<string, string>;
++  /**
++   * P29-A4: true only after a page's authoritative server snapshot (blocks +
++   * updated_at) has been loaded. Placeholder pages with empty blocks are NOT
++   * considered loaded/saved, so they can never be silently treated as clean.
++   */
++  pageLoaded: Record<string, boolean>;
+   toasts: Toast[];
+   /** 正在进行的页面级操作，用于禁用按钮 */
+   pending: string | null;
+@@ -137,6 +143,7 @@
+   themeSavedSnapshot: serializeTheme({}),
+   inFlight: null,
+   pageUpdatedAt: {},
++  pageLoaded: {},
+   toasts: [],
+   pending: null,
+   locked: [],
+@@ -148,7 +155,27 @@
+ 
+ export type Action =
+   | { type: "LOAD_START" }
+-  | { type: "LOAD_OK"; site: SiteDoc; pages: PageDoc[]; activePageId: string; theme: ThemeTokens; source: "live" | "demo" }
++  | {
++      type: "LOAD_OK";
++      site: SiteDoc;
++      pages: PageDoc[];
++      activePageId: string;
++      theme: ThemeTokens;
++      source: "live" | "demo";
++      /** P29-A1/A4: server-derived version baselines keyed by page id. */
++      pageVersions?: Record<string, string>;
++      /** P29-A4: which pages have an authoritative server snapshot loaded. */
++      loadedPages?: Record<string, boolean>;
++    }
++  /** P29-A3/A4: atomically sync a page from an authoritative server read. */
++  | {
++      type: "PAGE_SERVER_SYNC";
++      pageId: string;
++      blocks: BlockNode[];
++      updatedAt?: string;
++      /** When supplied, also restore theme tokens (conflict reload path). */
++      theme?: ThemeTokens;
++    }
+   | { type: "LOAD_EMPTY" }
+   | { type: "LOAD_FAIL"; error: EditorError }
+   | { type: "SET_PAGE"; pageId: string }
+@@ -336,9 +363,24 @@
+       const savedSnapshot = serializeDoc(pages, action.theme);
+       const pageSavedSnapshot: Record<string, string> = {};
+       const pageDirty: Record<string, boolean> = {};
++      const pageLoaded: Record<string, boolean> = {};
++      const versions = action.pageVersions ?? {};
++      // P29-A4: when loadedPages is omitted (legacy callers/tests), keep the
++      // P28 behaviour (all pages treated as loaded). The live editor path always
++      // passes an explicit map so placeholder pages stay unloaded.
++      const explicitLoaded = action.loadedPages !== undefined;
++      const loaded = action.loadedPages ?? {};
+       for (const p of pages) {
+-        pageSavedSnapshot[p.id] = serializePage(p);
+-        pageDirty[p.id] = false;
++        // P29-A4: a placeholder page with no authoritative read is NOT saved/clean.
++        const isLoaded = explicitLoaded ? loaded[p.id] === true : true;
++        pageLoaded[p.id] = isLoaded;
++        if (isLoaded) {
++          pageSavedSnapshot[p.id] = serializePage(p);
++          pageDirty[p.id] = false;
++        } else {
++          // No baseline yet: mark dirty so a versionless save can never happen.
++          pageDirty[p.id] = true;
++        }
+       }
+       return {
+         ...state,
+@@ -359,7 +401,8 @@
+         themeDirty: false,
+         themeSavedSnapshot: serializeTheme(action.theme),
+         inFlight: null,
+-        pageUpdatedAt: {},
++        pageUpdatedAt: { ...versions },
++        pageLoaded,
+         loadError: undefined,
+         saveError: undefined,
+       };
+@@ -636,7 +679,15 @@
+ 
+     case "PAGE_ADDED": {
+       const pages = [...state.pages, action.page];
+-      return { ...commit(state, { pages, activePageId: action.page.id }), status: "ready" };
++      // P29-A4: a newly added page has no server baseline until it is synced.
++      const next = commit(state, { pages, activePageId: action.page.id });
++      return {
++        ...next,
++        status: "ready",
++        pageLoaded: { ...state.pageLoaded, [action.page.id]: false },
++        pageDirty: { ...next.pageDirty, [action.page.id]: false },
++        pageUpdatedAt: (() => { const m = { ...state.pageUpdatedAt }; delete m[action.page.id]; return m; })(),
++      };
+     }
+ 
+     case "PAGE_UPDATED": {
+@@ -644,10 +695,65 @@
+       return { ...state, pages };
+     }
+ 
++    case "PAGE_SERVER_SYNC": {
++      // P29-A3/A4: atomic server-truth restore. Rebuilds blocks, version,
++      // saved snapshot and every dirty ledger in ONE transition so the UI can
++      // never show "clean" while internal ledgers remain dirty.
++      const blocks = ensureIds(action.blocks);
++      const pages = state.pages.map((p) =>
++        p.id === action.pageId ? { ...p, blocks } : p
++      );
++      const synced = pages.find((p) => p.id === action.pageId);
++      const theme = action.theme ?? state.theme;
++      const pageSavedSnapshot = { ...state.pageSavedSnapshot };
++      const pageUpdatedAt = { ...state.pageUpdatedAt };
++      const pageDirty = { ...state.pageDirty };
++      const pageLoaded = { ...state.pageLoaded };
++      if (synced) {
++        pageSavedSnapshot[action.pageId] = serializePage(synced);
++        pageDirty[action.pageId] = false;
++        pageLoaded[action.pageId] = true;
++        if (action.updatedAt) pageUpdatedAt[action.pageId] = action.updatedAt;
++        else delete pageUpdatedAt[action.pageId]; // no baseline -> must reload before save
++      }
++      const themeDirty = action.theme ? false : state.themeDirty;
++      const themeSavedSnapshot = action.theme ? serializeTheme(theme) : state.themeSavedSnapshot;
++      const dirty = Object.values(pageDirty).some(Boolean) || themeDirty;
++      const savedSnapshot = serializeDoc(pages, theme);
++      return {
++        ...state,
++        pages,
++        theme,
++        pageSavedSnapshot,
++        pageUpdatedAt,
++        pageDirty,
++        pageLoaded,
++        themeDirty,
++        themeSavedSnapshot,
++        dirty,
++        savedSnapshot,
++        saveState: dirty ? "dirty" : "saved",
++        inFlight: null,
++        saveError: undefined,
++      };
++    }
++
+     case "PAGE_REMOVED": {
+       const pages = state.pages.filter((p) => p.id !== action.pageId);
+       const activePageId = state.activePageId === action.pageId ? pages[0]?.id ?? null : state.activePageId;
+-      return { ...commit(state, { pages, activePageId }), status: pages.length ? "ready" : "empty" };
++      const next = commit(state, { pages, activePageId });
++      // P29-A4: drop all ledgers for the removed page — no stale snapshots.
++      const strip = <T,>(m: Record<string, T>): Record<string, T> => {
++        const out = { ...m }; delete out[action.pageId]; return out;
++      };
++      return {
++        ...next,
++        status: pages.length ? "ready" : "empty",
++        pageDirty: strip(next.pageDirty),
++        pageSavedSnapshot: strip(next.pageSavedSnapshot),
++        pageUpdatedAt: strip(next.pageUpdatedAt),
++        pageLoaded: strip(next.pageLoaded),
++      };
+     }
+ 
+     case "REORDER_PAGES": {
+@@ -687,8 +793,8 @@
+   actions: {
+     reload: () => Promise<void>;
+     save: (reason?: "manual" | "auto") => Promise<boolean>;
+-    /** P28-A2: after a 409 conflict, explicitly reload the server draft version. */
+-    reloadServerDraft: (pageId?: string) => Promise<boolean>;
++    /** P29-A3: after a 409 conflict, reload server draft. force=true discards local edits. */
++    reloadServerDraft: (pageId?: string, force?: boolean) => Promise<boolean>;
+     goPage: (pageId: string) => void;
+     insertBlock: (type: string, target?: InsertTarget) => void;
+     insertPreset: (presetId: string, target?: InsertTarget) => void;
+@@ -753,7 +859,11 @@
+       if (demo) {
+         const pages = DEMO_PAGES.map((p) => ({ ...p, blocks: ensureIds(p.blocks) }));
+         const active = preferredPageId && pages.some((p) => p.id === preferredPageId) ? preferredPageId : pages[0].id;
+-        dispatch({ type: "LOAD_OK", site, pages, activePageId: active, theme: DEMO_THEME, source: "demo" });
++        dispatch({
++          type: "LOAD_OK",
++          site, pages, activePageId: active, theme: DEMO_THEME, source: "demo",
++          loadedPages: Object.fromEntries(pages.map((p) => [p.id, true])),
++        });
+         return;
+       }
+       const pagesRes = await api.listPages(site.id);
+@@ -782,6 +892,9 @@
+           ? api.toPageDoc(pageRes.data as api.RemotePage)
+           : { id: p.id, slug: p.slug, title: p.title, isHome: p.isHome, status: p.status, blocks: [] }
+       );
++      // P29-A1/A4: bind the authoritative server version to the loaded page;
++      // placeholder pages carry no version and are marked not-loaded.
++      const targetVersion = api.serverUpdatedAt(pageRes.data);
+       dispatch({
+         type: "LOAD_OK",
+         site,
+@@ -789,6 +902,8 @@
+         activePageId: targetId,
+         theme: pageRes.data.themeTokens as ThemeTokens,
+         source: "live",
++        pageVersions: targetVersion ? { [targetId]: targetVersion } : {},
++        loadedPages: { [targetId]: true },
+       });
+     },
+     [preferredPageId]
+@@ -835,7 +950,13 @@
+     void (async () => {
+       const res = await api.getPage(pageId);
+       if (!res.ok || !res.data) return;
+-      dispatch({ type: "PAGE_UPDATED", pageId, patch: { blocks: ensureIds(res.data.blocks) } });
++      // P29-A4: atomic sync — blocks + authoritative version + clean snapshot.
++      dispatch({
++        type: "PAGE_SERVER_SYNC",
++        pageId,
++        blocks: res.data.blocks,
++        ...(() => { const v = api.serverUpdatedAt(res.data); return v ? { updatedAt: v } : {}; })(),
++      });
+     })();
+   }, []);
+ 
+@@ -882,6 +1003,21 @@
+     const committedThemeSnapshot = JSON.stringify(committedTheme);
+     const baseUpdatedAt = current.pageUpdatedAt[page.id];
+ 
++    // P29-A1: fail-closed. A version-aware editor MUST have a server-derived
++    // baseline before saving; never degrade to an unconditional overwrite.
++    if (!baseUpdatedAt) {
++      dispatch({
++        type: "TOAST",
++        toast: {
++          tone: "error",
++          title: "缺少版本基线，已阻止保存",
++          detail: "该页面尚未从服务端载入版本号。请重新载入页面后再保存（不会覆盖其他会话内容）。",
++        },
++      });
++      dispatch({ type: "SAVE_STATE", state: "conflict" });
++      return false;
++    }
++
+     // P28-A1: do not launch a second in-flight save for the same page. This
+     // prevents overlapping auto+manual saves from racing on one draft.
+     if (current.inFlight && current.inFlight.pageId === page.id) return false;
+@@ -892,10 +1028,10 @@
+         pageId: page.id,
+         pageSnapshot: committedPageSnapshot,
+         themeSnapshot: committedThemeSnapshot,
+-        ...(baseUpdatedAt ? { baseUpdatedAt } : {}),
++        baseUpdatedAt,
+       },
+     });
+-    const res = await api.saveDraft(page.id, committedBlocks, committedTheme, baseUpdatedAt);
++    const res = await api.saveDraft(page.id, committedBlocks, committedTheme, baseUpdatedAt, true);
+     if (res.ok) {
+       const updatedAt =
+         res.data && typeof res.data.updated_at === "string" ? res.data.updated_at : undefined;
+@@ -925,20 +1061,49 @@
+    * conflict — the user's unsaved edits are intentionally discarded only after
+    * an explicit call, never automatically.
+    */
+-  const reloadServerDraft = React.useCallback(async (pageId?: string) => {
++  const reloadServerDraft = React.useCallback(async (pageId?: string, force = false) => {
+     const current = stateRef.current;
+     if (!current.site || current.source === "demo") return false;
+     const targetId = pageId ?? current.activePageId;
+     if (!targetId) return false;
++
++    // P29-A3: conflict preservation policy — if this page has unsaved local
++    // edits, do NOT silently overwrite. The caller must pass an explicit
++    // override confirmation through a toast-driven second step. Here we surface
++    // a blocking warning and abort when local content is dirty, keeping the
++    // user's edits intact until they explicitly choose "discard and reload".
++    const localDirty =
++      current.pageDirty[targetId] === true ||
++      current.themeDirty ||
++      Boolean(current.inFlight && current.inFlight.pageId === targetId);
++    if (localDirty && !force) {
++      dispatch({
++        type: "TOAST",
++        toast: {
++          tone: "warn",
++          title: "本地有未保存修改，未自动覆盖",
++          detail: "请先在冲突提示中选择「放弃本地修改并重新加载」，或手动备份你的修改后再重试。",
++        },
++      });
++      return false;
++    }
++
+     const res = await api.getPage(targetId);
+     if (!res.ok || !res.data) {
+       dispatch({ type: "TOAST", toast: { tone: "error", title: "重新加载失败", detail: res.ok ? "页面不存在" : res.error.code } });
+       return false;
+     }
+-    const fresh = ensureIds(res.data.blocks);
+-    dispatch({ type: "PAGE_UPDATED", pageId: targetId, patch: { blocks: fresh } });
+-    dispatch({ type: "SAVE_STATE", state: "clean" });
+-    dispatch({ type: "TOAST", toast: { tone: "info", title: "已重新加载服务端草稿", detail: "本地未保存修改已被服务端版本替换" } });
++    const v = api.serverUpdatedAt(res.data);
++    // P29-A3: single atomic transition restores blocks, version, theme and
++    // every dirty/snapshot ledger — no "clean UI / dirty internals" state.
++    dispatch({
++      type: "PAGE_SERVER_SYNC",
++      pageId: targetId,
++      blocks: res.data.blocks,
++      theme: res.data.themeTokens as ThemeTokens,
++      ...(v ? { updatedAt: v } : {}),
++    });
++    dispatch({ type: "TOAST", toast: { tone: "info", title: "已重新加载服务端草稿", detail: "页面内容、版本、主题与脏状态已全部与服务端对齐" } });
+     return true;
+   }, []);
+ 

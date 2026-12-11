@@ -1,0 +1,54 @@
+# Phase29 审计闭环交付索引（唯一权威索引）
+
+生成：2026-12-12T00:50+08:00 · 仓库：`kelander091190-netizen/gcos` · 路径：`phase29/`
+
+> 本索引为 phase29 目录唯一权威文件清单。所有路径均为仓库相对路径，逐一核对磁盘真实存在。
+> 状态词：PASS（有真实执行证据）/ BLOCKED_EXTERNAL / NOT_RUN / NOT_IMPLEMENTED。
+
+## 一、闭环报告（12 份，本轮新增）
+| 文件 | 用途 | 验证状态 |
+|---|---|---|
+| `00_PHASE29_AUDIT_CLOSURE_REPORT.md` | 总报告 + 7 问回答 | PASS(证据齐全) |
+| `01_PHASE29_AUDIT_CLOSURE_INDEX.md` | 交付文件索引与路径核对 | PASS |
+| `02_A_CONCURRENCY_TEST_REPORT.md` | A 双会话并发/精度 DB 验证 | PASS（真实 PG16） |
+| `03_A_STATE_MACHINE_REGRESSION_REPORT.md` | A 状态机前端回归 | PASS（25 tests） |
+| `04_D_RELEASE_PREVIEW_TEST_REPORT.md` | D 历史预览 DB 验证 | PASS（真实 PG16） |
+| `05_D_ROLLBACK_RLS_TEST_REPORT.md` | D 回滚 + RLS 跨租户 DB 验证 | PASS（真实 PG16） |
+| `06_SOURCE_HASH_MANIFEST.md` | 实际修改源码逐文件 SHA256 | PASS |
+| `07_SOURCE_DIFF_AND_FIXES.md` | 缺陷记录 + 修复 + diff | PASS |
+| `08_DATABASE_TEST_LOGS.md` | DB 原始日志索引 | PASS |
+| `09_BROWSER_VERIFICATION.md` | 浏览器验收状态 | BLOCKED_EXTERNAL / NOT_RUN |
+| `10_BACKUP_AND_POLICY_RECORD.md` | 备份政策记录 | 如实：完整备份跳过 |
+| `11_REMAINING_GAPS.md` | 剩余缺口 | 如实 |
+
+## 二、上一轮 Phase29 报告（保留，路径真实）
+- `00_PHASE29_FINAL_REPORT.md` — 存在=Y
+- `01_PHASE29_REQUIREMENT_MATRIX.md` — 存在=Y
+- `02_PHASE29_SOURCE_DIFF.md` — 存在=Y
+- `03_PHASE29_TEST_EVIDENCE.md` — 存在=Y
+- `04_PHASE29_BROWSER_EVIDENCE.md` — 存在=Y
+- `05_PHASE29_SECURITY_REGRESSION.md` — 存在=Y
+- `06_PHASE29_REMAINING_GAPS.md` — 存在=Y
+- `08_PHASE29_BACKUP_RECORD.md` — 存在=Y
+- `09_PHASE29_DATABASE_EVIDENCE.md` — 存在=Y
+
+## 三、源码证据
+- `evidence/source/` — 修复后当前源码 10 份（含 2 份本轮新增测试）
+- `before_snapshot/` — 修改前快照 9 份
+- `evidence/diffs/` — 上一轮 diff 8 份；`evidence/diffs_fixed/` — 修复后 diff 8 份
+
+## 四、测试与日志
+- `evidence/P29_DB_FULL_SUITE_FINAL.log` — **21/21 DB 集成测试 PASS（真实 PG16 + RLS FORCE）**
+- `evidence/P29_DB_website_service.log` — 修复前失败日志（2 FAIL，暴露精度缺陷）
+- `evidence/P29_DB_website_service_FIXED.log` — 精度修复后（1 FAIL，测试自身截断问题）
+- `evidence/P29_DB_FIX_api_build.log` — 修复后 API build
+- `evidence/CLOSURE_*.log` — 修复后 web tests/typecheck/lint/integrity 原始日志
+- `evidence/P29_integrity.log`, `evidence/P29_web-*.log`, `evidence/P29_blockers.log` — 上一轮日志
+
+## 五、明确区分
+- 当前源码：`evidence/source/`（修复后）与工作区 `apps/` 一致
+- 修改前快照：`before_snapshot/`（轻量快照，非完整备份）
+- 修改差异：`evidence/diffs_fixed/`（逐文件 diff）
+- 测试代码：`evidence/source/**/*.test.ts`
+- 实际执行日志：`evidence/P29_DB_*.log` / `evidence/CLOSURE_*.log`
+- 未执行：浏览器三端（NOT_RUN / BLOCKED_EXTERNAL），见 `09_BROWSER_VERIFICATION.md`
