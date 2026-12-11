@@ -80,17 +80,18 @@
 | `21_FINAL_INDEPENDENT_CORRECTION_REPORT.md` | 五问逐项回答 + 总判定 | PASS/NOT_READY |
 | `22_FR001_CLIENT_CONTRACT_VERIFICATION.md` | FR-001 前后端契约统一 | CLOSED |
 | `23_FR002_NON_UTC_SERVICE_POOL_VERIFICATION.md` | FR-002 非 UTC 服务 Pool 真实验证 | CLOSED |
-| `24_FINAL_SHA256_RECONCILIATION.md` | 四方 SHA256 核验（详见 24 号） | 内容 5/5；字节 4/5（非 5/5 字节） |
+| `24_FINAL_SHA256_RECONCILIATION.md` | 四方 SHA256 核验（详见 24 号） | 本轮 5 文件：内容 5/5、字节 4/5（非字节 5/5） |
 | `25_FINAL_REGRESSION_LOGS.md` | 回归日志索引（50/50 + Web + 门禁） | PASS |
 
 补正证据：`evidence/CORR_*.log`（8 份）；真实 PG16 50/50 PASS；FR-001 DTO 3/3；动 I 盘=否（用户覆盖备份前置）。
 
-### SHA256 核验口径（以 `24_FINAL_SHA256_RECONCILIATION.md` 为准）
-- 工作区与本地交付副本：**字节级 5/5 一致**。
-- 工作区与 GitHub raw：**字节级 4/5 一致**（`website.service.test.ts` 字节不同）。
-- GitHub raw 与工作区：**规范化换行后内容 5/5 一致**。
+### SHA256 核验口径（以 `24_FINAL_SHA256_RECONCILIATION.md` 为准；以下比例仅限本轮修改的 5 个文件，不外推到全部 13 个）
+本轮 5 文件：`api.ts`、`session.ts`、`website.dto.ts`、`phase29-final-remediation.integration.test.ts`、`website.service.test.ts`。
+- **本轮 5 文件** — 工作区 ↔ 本地交付副本：**字节级 5/5 一致**。
+- **本轮 5 文件** — 工作区 ↔ GitHub raw：**字节级 4/5 一致**（`website.service.test.ts` 字节不同）。
+- **本轮 5 文件** — 规范化换行后内容：**5/5 一致**。
 - `website.service.test.ts` 存在 CRLF/LF 行尾差异，不属于代码内容差异（工作区 CRLF、仓库 `core.autocrlf=true` 规范化为 LF；已实证规范化后哈希相同）。
-- 不得把"内容一致"表述为"字节级 5/5 一致"。
+- 不得把"内容一致"表述为"字节级 5/5 一致"；不得把上述 5/5/4/5 外推到全部 13 个文件。13 文件逐项四类哈希见 `18_FINAL_SOURCE_HASH_MANIFEST.md`。
 
 备份状态：`I:\GCOS\CURRENT` 尚未建立，等待用户后续重新格式化 I 盘后统一配置；本任务沿用用户授权，未备份、未动 I 盘。
 未启动 Phase30，等待 ChatGPT 最终只读独立审查。
