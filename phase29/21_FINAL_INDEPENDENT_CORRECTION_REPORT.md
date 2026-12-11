@@ -10,10 +10,14 @@
 2. **FR-002 是否真正通过非 UTC 服务 Pool 验证？— 是（CLOSED）**
    - 旧测试缺陷（在独立 `app.connect()` 上 SET、service 仍用 UTC Pool）已修正：新建带 `options=-c timezone=Asia/Shanghai` 的**专用 Pool** 实例化 `WebsiteService`。
    - `FR-002-POOL` 专项在**服务实际连接**上验证：`SHOW TIME ZONE` = Asia/Shanghai、`getPage()` 返回 6 位微秒 UTC token、连续两次保存成功、旧 token 409、UTC 与上海 Pool 读同一行 token 完全一致。直接 SQL 对比改用单个固定 client 完成 SET+查询。真实 PG16 PASS。
-3. **SHA256 是否与 GitHub 交付源码一致？— 内容一致；字节级 4/5（见 24 号报告）**
-   - 本轮 5 个修改/新增文件：工作区与本地交付副本 SHA256 **5/5 字节一致**。
-   - 推送后从 GitHub raw 下载字节实测：**4/5 字节一致**；`website.service.test.ts` 因工作区 CRLF、仓库 `core.autocrlf=true` 规范化为 LF 导致字节哈希不同，但**规范化换行后内容哈希完全相同**（已实证）。这是行尾符平台差异，非源码内容变化。
-   - 与旧 18 号清单的差异全部来自本轮正当修改，已在 24 号报告与更新后的 18 号清单中如实标注。
+3. **SHA256 是否与 GitHub 交付源码一致？— 内容一致（5/5）；字节级 4/5（四类口径详见 24 号报告）**
+   - 本轮 5 个修改/新增文件，四类哈希口径（与 INDEX 及 24 号报告完全一致）：
+     - 工作区 ↔ 本地交付副本：**字节级 5/5 一致**。
+     - 工作区 ↔ GitHub raw：**字节级 4/5 一致**。
+     - GitHub raw ↔ 工作区：**规范化换行后内容 5/5 一致**。
+     - `website.service.test.ts` 存在 CRLF/LF 行尾差异，不属于代码内容差异（工作区 CRLF、仓库 `core.autocrlf=true` 规范化为 LF；已实证规范化后哈希相同）。
+   - 与旧 18 号清单的差异全部来自本轮正当修改；当前权威值与历史基线已在更新后的 18 号清单中分离列示，真实核验数据见 24 号报告。
+   - 严禁把"内容一致（5/5）"表述为"字节级 5/5 一致"。
 4. **是否有任何新发现的阻断？— 无新增阻断（仅沿用既有缺口）**
    - 本轮改动未引入新的授权/外部依赖阻断；备份前置因 CURRENT 不存在触发任务书硬停止，已由用户明确覆盖（"暂时不备份，后续格式化 I 盘"），未动 I 盘。
 5. **W3 产品和浏览器验收仍有哪些缺口？— 见 20 号报告，本轮未改善**
@@ -42,4 +46,4 @@
 ENGINEERING_GATE: PASS · DATA_CONSISTENCY_GATE: PASS · SECURITY_GATE: PASS ·
 W3_PRODUCT_GATE: PARTIAL · BROWSER_GATE: NOT_RUN/BLOCKED_EXTERNAL ·
 DELIVERY_EVIDENCE_GATE: PASS · COMMERCIAL_READINESS: NOT_READY。
-未启动 Phase30，等待 ChatGPT 再次独立审查。
+未启动 Phase30，等待 ChatGPT 最终只读独立审查。
