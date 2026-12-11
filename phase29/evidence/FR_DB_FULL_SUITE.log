@@ -1,0 +1,78 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/website/website.service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 6613[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mTenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found [33m607[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mone tenant cannot create a second primary website (D-01 DB unique) [33m407[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mclient-forged tenant_id cannot change the server tenant context [33m415[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mcross-tenant product ID is rejected as invalid reference on draft save [33m417[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed) [33m385[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: two sessions with the same baseline — first wins, stale second gets 409 [33m400[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mdraft save persists blocks; publish creates immutable version + release with mapping and theme [33m416[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite [33m406[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mpublished version cannot be modified via DB normal update (immutability trigger) [33m400[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22minvalid product reference produces warning and does NOT block publish [33m413[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL) [33m377[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: cross-tenant file reference is NOT validated as usable (warning) [33m376[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22msecond publish moves current->previous; rollback swaps pointers; public index syncs [33m413[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22munpublish disables public index but keeps history [33m383[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mfailed publish leaves previous release public (atomic rollback) [33m391[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mconcurrent publishes do not corrupt pointers (serialized by FOR UPDATE) [33m405[2mms[22m[39m
+ [32m✓[39m src/website/public-website.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 6185[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA published website is readable anonymously; only public fields are returned [33m475[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mAn unpublished (never published) website is not readable (fail-closed 404) [33m368[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnpublish removes public access immediately [33m444[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA suspended tenant website is not publicly readable [33m433[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mEditing the draft after publish does NOT change public content [33m444[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mRe-publish reflects the new release; rollback reflects the rolled-back release [33m446[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA release belonging to another website is rejected even if the id is known [33m448[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mTenant B cannot read Tenant A website by slug guess [33m415[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mProduct blocks resolve to REAL active products with authoritative price [33m401[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA product that went inactive after publish is not shown [33m386[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mCross-tenant product never appears in the public catalog [33m400[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mOnly qualified (available+clean+final) referenced files appear in image_ids [33m378[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA file that becomes unqualified after publish is dropped from image_ids immediately [33m372[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnauthorized / cross-tenant / non-referenced files are NOT resolvable by the image proxy [33m392[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnknown / unsafe blocks in a tampered snapshot are skipped, not executed [33m381[2mms[22m[39m
+ [32m✓[39m src/website/website-w2.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1988[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mcross-tenant page/settings/template operations are rejected (RLS) [33m447[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mhome page and the last remaining page cannot be deleted [33m374[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mreorder is stable and setHome keeps exactly one home page [33m401[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mtemplate import validates structure and rejects cross-tenant product references [33m360[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mpublic reads only the published release: later draft/settings edits stay invisible [33m404[2mms[22m[39m
+ [31m❯[39m src/website/phase29-final-remediation.integration.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2201[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-001: omitting requireVersion can NOT bypass the mandatory baseline (400) [33m493[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-001: normal baseline succeeds; stale baseline 409; DB keeps winner [33m404[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-002: UTC token is timezone-independent and keeps 6 microsecond digits [33m399[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-003: explicit releaseId rollback to a non-current historical release [33m474[2mms[22m[39m
+[31m   [31m×[31m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-003-D9: release referencing a missing version fails closed (no partial/draft fallback)[33m 429[2mms[22m[31m[39m
+[31m     → could not determine data type of parameter $2[39m
+ [32m✓[39m src/website/phase29-audit-closure.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2114[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content [33m485[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-PRECISION: consecutive saves with returned updated_at baseline both succeed [33m447[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD2: release preview reads immutable version blocks, not current draft [33m411[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD5/D6: cross-website and cross-tenant release id are rejected [33m404[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD7/D8: unknown release fails safely; DB forbids any non-immutable release [33m365[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/website/phase29-final-remediation.integration.test.ts[2m > [22mPhase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-003-D9: release referencing a missing version fails closed (no partial/draft fallback)
+[31m[1merror[22m: could not determine data type of parameter $2[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m src/website/phase29-final-remediation.integration.test.ts:[2m170:7[22m[39m
+    [90m168| [39m    [35mawait[39m admin[33m.[39m[34mquery[39m([32m`ALTER TABLE website_release DISABLE TRIGGER ALL[39m…
+    [90m169| [39m    [35mtry[39m {
+    [90m170| [39m      [35mawait[39m admin[33m.[39m[34mquery[39m([32m`UPDATE website_release SET pages=jsonb_build_[39m…
+    [90m   | [39m      [31m^[39m
+    [90m171| [39m        [relId[33m,[39m page[33m.[39mid[33m,[39m fakeVersion])[33m;[39m
+    [90m172| [39m    } [35mfinally[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m45 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 02:12:51
+[2m   Duration [22m 25.73s[2m (transform 509ms, setup 0ms, collect 4.43s, tests 19.10s, environment 1ms, prepare 682ms)[22m
+
+EXIT:1

@@ -1231,8 +1231,21 @@ export function useEditorSession(preferredPageId?: string): EditorSession {
       });
       return;
     }
-    // 页面创建与内容写入是两个契约动作：先把区块写入新页草稿，再更新本地状态。
-    const saved = await api.saveDraft(created.data.id, blocks, current.theme as Record<string, string>);
+    // P29-FR-001: 页面创建与内容写入是两个契约动作。正式写入必须携带服务端版本基线，
+    // 不得走无版本覆盖路径：先读取新页的 updated_at，再带 baseUpdatedAt 保存。
+    const fresh = await api.getPage(created.data.id);
+    const baseline = fresh.ok ? api.serverUpdatedAt(fresh.data) : undefined;
+    if (!baseline) {
+      dispatch({ type: "PENDING", key: null });
+      dispatch({
+        type: "TOAST",
+        toast: { tone: "error", title: "副本写入失败：缺少版本基线", detail: "新页面创建后未能读取服务端版本号，已阻止无版本覆盖写入。" },
+      });
+      return;
+    }
+    const saved = await api.saveDraft(
+      created.data.id, blocks, current.theme as Record<string, string>, baseline, true,
+    );
     dispatch({ type: "PENDING", key: null });
     if (!saved.ok) {
       dispatch({

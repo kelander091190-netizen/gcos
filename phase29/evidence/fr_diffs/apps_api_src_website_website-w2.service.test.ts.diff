@@ -1,0 +1,30 @@
+--- before/apps/api/src/website/website-w2.service.test.ts
++++ after/apps/api/src/website/website-w2.service.test.ts
+@@ -78,6 +78,18 @@
+ 
+   function dto(suffix: string): CreateWebsiteDto {
+     return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
++  }
++
++
++  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
++  async function saveWithVersion(
++    service: WebsiteService, userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
++  ) {
++    const current = await service.getPage(userId, tenantId, pageId);
++    return service.saveDraft(userId, tenantId, pageId, {
++      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
++    } as any);
+   }
+ 
+   it('cross-tenant page/settings/template operations are rejected (RLS)', async () => {
+@@ -239,7 +251,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    await saveWithVersion(svc, a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'text', props: { text: '已发布内容' } }],
+       themeTokens: { brand: '#112233' },
+     });

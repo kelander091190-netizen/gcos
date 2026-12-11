@@ -96,24 +96,23 @@ export class UpdateDraftDto {
   themeTokens?: Record<string, unknown>;
 
   /**
-   * P28-A2: optimistic-concurrency guard. When supplied, the server only writes
-   * if the page's current updated_at still matches this value; otherwise it
-   * returns HTTP 409 so a stale session never silently overwrites another one.
-   * Optional for backward compatibility with existing clients.
+   * P29-FR-001: MANDATORY version baseline for every formal draft write.
+   * The server only writes if the page's current updated_at still matches this
+   * value; otherwise HTTP 409. A missing/blank baseline is rejected (HTTP 400)
+   * — there is NO versionless fallback path for the official saveDraft API.
    */
-  @ApiPropertyOptional({ description: 'Base updated_at for optimistic concurrency (ISO string)' })
+  @ApiPropertyOptional({ description: 'Base updated_at for optimistic concurrency (ISO string). Runtime-enforced as REQUIRED by saveDraft.' })
   @IsOptional()
   @IsString()
   @MaxLength(64)
   baseUpdatedAt?: string;
 
   /**
-   * P29-A1: when true, the server MUST reject a draft update that has no
-   * baseUpdatedAt (HTTP 400 DRAFT_VERSION_REQUIRED) instead of silently falling
-   * back to an unconditional overwrite. The W3 editor always sends this flag.
-   * Legacy callers that omit it keep the previous behaviour.
+   * P29-FR-001: compatibility-only marker kept for old clients that still send
+   * it. The server ALWAYS enforces the version baseline regardless of this flag,
+   * so omitting it can NEVER degrade the official write path to an overwrite.
    */
-  @ApiPropertyOptional({ description: 'Require a version baseline for this update (fail-closed)' })
+  @ApiPropertyOptional({ description: 'Deprecated compatibility flag; version enforcement is unconditional' })
   @IsOptional()
   @IsBoolean()
   requireVersion?: boolean;

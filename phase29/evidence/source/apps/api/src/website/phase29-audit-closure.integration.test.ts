@@ -37,6 +37,24 @@ describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
       tenant, app_session, app_user RESTART IDENTITY CASCADE`);
   });
 
+
+  /**
+   * P29-FR-001: formal draft writes must carry a server-derived version token.
+   * Test helper fetches the current baseline before every save so historical
+   * tests keep their original intent while exercising the protected path.
+   */
+  async function saveWithVersion(
+    userId: string, tenantId: string, pageId: string,
+    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean },
+  ) {
+    const current = await svc.getPage(userId, tenantId, pageId);
+    return svc.saveDraft(userId, tenantId, pageId, {
+      ...dto,
+      baseUpdatedAt: current.updated_at,
+      requireVersion: true,
+    } as any);
+  }
+
   async function seedTenant(suffix: string) {
     const tenantId = newUlid();
     const userId = newUlid();
@@ -62,7 +80,7 @@ describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
     const baseline = await svc.getPage(seed.userId, seed.tenantId, page.id);
     const base = baseline.updated_at;
 
-    await svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
       blocks: [{ type: 'text', v: 1, props: { text: 'SESSION_A_CONTENT' } }],
       themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
     } as any);
@@ -80,13 +98,13 @@ describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
   it('A2-PRECISION: consecutive saves with returned updated_at baseline both succeed', async () => {
     const seed = await seedTenant('precision');
     const { page } = await makeSite(seed);
-    const first = await svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+    const first = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
       blocks: [{ type: 'divider' }], themeTokens: {}, requireVersion: true,
       // no baseline yet is rejected under requireVersion; use server version first
       baseUpdatedAt: (await svc.getPage(seed.userId, seed.tenantId, page.id)).updated_at,
     } as any);
     expect(first.updated_at).toMatch(/^\d{4}-\d{2}-\d{2}T.*\.\d{6}Z$/); // microsecond token
-    const second = await svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+    const second = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
       blocks: [{ type: 'text', v: 1, props: { text: 'second-save' } }],
       themeTokens: {}, baseUpdatedAt: first.updated_at, requireVersion: true,
     } as any);
@@ -96,12 +114,12 @@ describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
   it('D2: release preview reads immutable version blocks, not current draft', async () => {
     const seed = await seedTenant('preview');
     const { site, page } = await makeSite(seed);
-    await svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
       blocks: [{ type: 'text', v: 1, props: { text: 'PUBLISHED_CONTENT' } }], themeTokens: {},
     } as any);
     const pub = await svc.publish(seed.userId, seed.tenantId, site.id, { note: 'r1' });
     // mutate current draft AFTER publish
-    await svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
       blocks: [{ type: 'text', v: 1, props: { text: 'DRAFT_ONLY_CONTENT' } }], themeTokens: {},
     } as any);
     const preview = await svc.getReleasePreview(seed.userId, seed.tenantId, pub.release.id);
@@ -116,7 +134,7 @@ describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
     const b = await seedTenant('rls-b');
     const { site: siteA, page: pageA } = await makeSite(a);
     const { site: siteB } = await makeSite(b);
-    await svc.saveDraft(a.userId, a.tenantId, pageA.id, { blocks: [{ type: 'divider' }], themeTokens: {} } as any);
+    await saveWithVersion(a.userId, a.tenantId, pageA.id, { blocks: [{ type: 'divider' }], themeTokens: {} } as any);
     const pubA = await svc.publish(a.userId, a.tenantId, siteA.id, {});
 
     // same tenant, wrong website id for rollback

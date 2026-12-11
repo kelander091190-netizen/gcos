@@ -152,8 +152,15 @@ function toPageView(row: Record<string, unknown>): WebsitePageView {
   };
 }
 
-/** P29-AD: microsecond-precision ISO rendering of timestamptz for CAS tokens. */
-const UPDATED_AT_ISO_SQL = `to_char(updated_at, 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at_iso`;
+/**
+ * P29-FR-002: microsecond-precision UTC ISO rendering of timestamptz for CAS
+ * tokens. `AT TIME ZONE 'UTC'` removes the DB session-timezone dependency:
+ * the old form to_char(timestamptz, ...'Z') rendered the SESSION-local wall time
+ * but labelled it 'Z', so two sessions with different timezones produced
+ * different tokens for the same row and CAS silently broke. The rendered value
+ * round-trips to the exact same timestamptz (no microsecond truncation).
+ */
+const UPDATED_AT_ISO_SQL = `to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at_iso`;
 
 function toPublishView(row: Record<string, unknown>): WebsitePublishView {
   return {
@@ -811,15 +818,17 @@ export class WebsiteService {
       if ((page.rowCount ?? 0) === 0) throw this.notFound('saveDraft');
       await this.verifyReferences(client, tenantId, validated);
 
-      // P29-A1: fail-closed — a version-aware caller must supply a server-derived
-      // baseline. Never silently degrade to an unconditional overwrite.
-      if (dto.requireVersion === true && !dto.baseUpdatedAt) {
+      // P29-FR-001: UNCONDITIONAL fail-closed. Every formal draft write must
+      // supply a server-derived baseline. The deprecated requireVersion flag is
+      // intentionally ignored here: omitting it can never restore a versionless
+      // overwrite path. (DTO validation also rejects a missing baseUpdatedAt.)
+      if (!dto.baseUpdatedAt || dto.baseUpdatedAt.trim().length === 0) {
         throw new BadRequestException(
           JSON.stringify(
             apiError(
               'DRAFT_VERSION_REQUIRED',
               '缺少服务端版本基线，请重新加载页面后再保存',
-              'requireVersion',
+              'baseUpdatedAt',
             ),
           ),
         );
@@ -848,7 +857,7 @@ export class WebsiteService {
       const r = await client.query(
         `UPDATE website_page SET draft_blocks=$3::jsonb, updated_at=now()
           WHERE id=$1 AND tenant_id=$2 AND deleted_at IS NULL
-            AND ($4::text IS NULL OR updated_at = $4::timestamptz)
+            AND updated_at = $4::timestamptz
           RETURNING *, ${UPDATED_AT_ISO_SQL}`,
         [pageId, tenantId, JSON.stringify(validated.blocks), dto.baseUpdatedAt ?? null],
       );

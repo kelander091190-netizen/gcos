@@ -55,3 +55,21 @@
 - 测试代码：`evidence/source/**/*.test.ts`
 - 实际执行日志：`evidence/P29_DB_*.log` / `evidence/CLOSURE_*.log`
 - 未执行：浏览器三端（NOT_RUN / BLOCKED_EXTERNAL），见 `09_BROWSER_VERIFICATION.md`
+
+
+## 六、最终补证报告（12-20，FR-001/002/003 关闭）
+| 文件 | 用途 | 状态 |
+|---|---|---|
+| `12_FINAL_REMEDIATION_REPORT.md` | 三问题最终结论 + 7 判定 | PASS(有真实证据) |
+| `13_REQUIRE_VERSION_AUDIT.md` | 正式写入路径/CAS 覆盖审查 | PASS |
+| `14_UTC_MICROSECOND_TESTS.md` | 时区与微秒精度 | PASS（真实 PG16） |
+| `15_SPECIFIC_RELEASE_ROLLBACK.md` | 指定 Release 正向回滚 | PASS（真实 PG16） |
+| `16_MISSING_VERSION_FAIL_CLOSED.md` | D9 缺失 version fail-closed | PASS（真实 PG16） |
+| `17_PG16_FINAL_LOGS.md` | 真实 DB 日志索引（46/46） | PASS |
+| `18_FINAL_SOURCE_HASH_MANIFEST.md` | 修改文件 SHA256 | PASS |
+| `19_FINAL_DIFF.md` | 修复前后差异索引 | PASS |
+| `20_FINAL_REMAINING_GAPS.md` | 剩余缺口/阻断 | 如实 |
+
+最终补证证据：`evidence/FR_*.log`、`evidence/fr_diffs/`、`evidence/fr_before/`、`evidence/source/`（修复后 13 份）。
+真实 PG16 结果：46/46 PASS（`evidence/FR_DB_FULL_SUITE_FINAL.log`）。
+完整备份：GCOS_BACKUP_20261212_005258（68,807 文件 / 15.16GB / CRC PASS / 恢复 12/12 / 历史备份未删）。
