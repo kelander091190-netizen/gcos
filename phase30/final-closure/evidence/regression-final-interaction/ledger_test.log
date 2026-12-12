@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: normal: all files match expected SHA -> ok, all PASS
+ok 1 - normal: all files match expected SHA -> ok, all PASS
+  ---
+  duration_ms: 39.2768
+  type: 'test'
+  ...
+# Subtest: missing file: one registered file deleted -> not ok, that row FAIL/MISSING
+ok 2 - missing file: one registered file deleted -> not ok, that row FAIL/MISSING
+  ---
+  duration_ms: 33.6179
+  type: 'test'
+  ...
+# Subtest: SHA drift: one file content changed -> not ok, that row FAIL with changed actual
+ok 3 - SHA drift: one file content changed -> not ok, that row FAIL with changed actual
+  ---
+  duration_ms: 36.7425
+  type: 'test'
+  ...
+# Subtest: missing ledger -> not ok with LEDGER MISSING error
+ok 4 - missing ledger -> not ok with LEDGER MISSING error
+  ---
+  duration_ms: 4.0165
+  type: 'test'
+  ...
+# Subtest: parseLedger ignores headings and malformed rows
+ok 5 - parseLedger ignores headings and malformed rows
+  ---
+  duration_ms: 0.6638
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.5663

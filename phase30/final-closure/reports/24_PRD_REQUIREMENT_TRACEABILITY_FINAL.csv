@@ -1,0 +1,13 @@
+﻿requirement,evidence,status
+"GCOS-PHASE30-FINAL-INTERACTION-CLOSURE-004 §2.1 20 个链接/导航 Block 的真实点击、内部路由、外链、锚点与非法链接降级","evidence/e2e-run-final-interaction-r2/PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv; E2E_RESULTS.json#27; E2E_TRACE.json#27",PASS
+"§2.2 3 个按钮/结算入口的 Mock 请求参数、响应状态、重复点击、异常与权限不足处理","evidence/e2e-run-final-interaction-r2/PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv; E2E_RESULTS.json#27",PASS
+"§2.3 2 个折叠 Block 的展开/收起、键盘操作与刷新后状态","evidence/e2e-run-final-interaction-r2/PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv; E2E_RESULTS.json#27",PASS
+"§2.4 生成 PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv，静态 N/A 有原因，不把 DOM 检查写为交互 PASS","evidence/e2e-run-final-interaction-r2/PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv; reports/16_BLOCK_INTERACTION_MATRIX_FINAL_REPORT.md",PASS
+"§3.1 检查并统一 31/32 步说明与结果口径","scripts/phase30-final-evidence-closure-e2e.mjs; reports/19_E2E_SCRIPT_FIX_AND_RESULT_REPORT.md",PASS
+"§3.2 检查跳过失败、宽松断言、只查元素存在、失败写 PASS 与复用旧结果","reports/19_E2E_SCRIPT_FIX_AND_RESULT_REPORT.md; evidence/e2e-run-final-interaction-r2/E2E_RESULTS.json",PASS
+"§4 23 个交互 Block、54 Block 三环境、31 步 E2E、参考线、CAS、Inspector、Release、模板、API/Web 门禁与安全回归","evidence/e2e-run-final-interaction-r2/; evidence/regression-final-interaction/; reports/20_FINAL_REGRESSION_REPORT.md",PASS
+"§5.1-5.4 最终源码差异、交互矩阵原始结果、截图与网络证据、修正后脚本与结果","reports/15_SOURCE_AND_DIFF_REPORT.md; reports/17_INTERACTION_TEST_RAW_RESULTS_REPORT.md; reports/18_BROWSER_SCREENSHOT_AND_NETWORK_REPORT.md; reports/19_E2E_SCRIPT_FIX_AND_RESULT_REPORT.md",PASS
+"§5.5-5.7 回归报告、截图 Manifest、GitHub Commit 核验、最终索引","reports/20_FINAL_REGRESSION_REPORT.md; reports/21_SCREENSHOT_MANIFEST_REPORT.md; reports/22_GITHUB_COMMIT_VERIFICATION_REPORT.md; reports/23_FINAL_DELIVERY_INDEX.md",PASS
+"§5.8-5.10 PRD 追踪矩阵、证据 SHA256、单份滚动备份恢复与八项 Gate","reports/24_PRD_REQUIREMENT_TRACEABILITY_FINAL.csv; reports/12_BACKUP_VERIFICATION_REPORT.md; reports/23_FINAL_DELIVERY_INDEX.md",PASS
+"§6 单份滚动备份 I:/GCOS/CURRENT，retention=1，更新前后可恢复","I:/GCOS/BACKUP_METADATA.json; I:/GCOS/RESTORE_VERIFICATION.json; reports/12_BACKUP_VERIFICATION_REPORT.md",PASS
+"§7 不触生产、真实 Provider、真实资金、真实身份、生产部署与 Phase31","reports/20_FINAL_REGRESSION_REPORT.md; reports/23_FINAL_DELIVERY_INDEX.md",PASS
