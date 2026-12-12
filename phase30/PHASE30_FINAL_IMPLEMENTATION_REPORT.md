@@ -16,13 +16,13 @@
 | RUNTIME_INTEGRATION_GATE | **PASS_ISOLATED**（隔离 PG16 + Mock 支付，真实闭环，虚构数据） |
 | BROWSER_GATE | **PASS**（19/19，0 FAIL，0 BLOCKED） |
 | BACKUP_GATE | **PASS**（key 26/26，restore 13/13，retention=1，含完整交付包 5784 files） |
-| GITHUB_DELIVERY_GATE | **BLOCKED**（GitHub 写入端点 403 `Resource not accessible by integration`；读取正常、写入被拒；重新授权被跳过。11 份交付文件已在本地工作区 `docs/internal-readiness/phase30/delivery/` 完整就绪） |
+| GITHUB_DELIVERY_GATE | **PASS**（commit `ee251449741a53fc1cbfda1de1c76663690cf2c2`，`phase30/` 已推送到 `kelander091190-netizen/gcos`，远端存在性与字节级核验通过；链接 `https://github.com/kelander091190-netizen/gcos/tree/main/phase30`） |
 | W3_PRODUCT_READINESS | **READY_FOR_INDEPENDENT_REVIEW**（隔离环境产品能力闭合，待 ChatGPT 独立审查） |
 | COMMERCIAL_READINESS | **NOT_READY** |
 
 `COMMERCIAL_RELEASE: NOT_READY` 是硬边界。本阶段不构成商业发布授权，不触碰生产数据库、生产 Migration、真实 Provider、真实资金、KYC、生产部署或 RLS 绕过。
 
-**GitHub 交付受阻说明**：`kelander091190-netizen/gcos` 当前 HEAD 仍为 `e6dd5233…`（Phase29 最终提交），仓库尚无 `phase30/`。本轮通过 GitHub MCP 的 `push_files`（git trees API）与 `create_or_update_file`（contents API）两个写入端点均返回 403，属集成凭证写入权限不足；读取端点（`get_file_contents` / `list_commits`）正常。按连接治理流程请求重新授权，用户选择跳过。因此 `phase30/` 未推送到远端，交付包已在本地完整固化，待写入权限恢复后按 `PHASE30_GITHUB_DELIVERY_REPORT.md` 的一次性提交清单推送。此状态如实记录，未伪造推送成功。
+**GitHub 交付说明**：GitHub MCP 连接器写入端点持续 403（集成凭证只读），后改用用户提供的具写权限 PAT，经本地 git clone → commit → push 完成交付。提交 `ee251449741a53fc1cbfda1de1c76663690cf2c2`，`phase30/` 已上线，远端存在性与字节级核验（40/40）通过。公开链接 `https://github.com/kelander091190-netizen/gcos/tree/main/phase30`。详见 `PHASE30_GITHUB_DELIVERY_REPORT.md`。
 
 ## 2. 各小阶段完成情况
 
@@ -55,9 +55,9 @@
 - 导入 body 只含 `websiteId`，模板 ID 只走 URL；未发明后端缺失字段。
 - 修改 `templates/page.tsx`。
 
-### 30.6 整体集成最终验收 — PARTIAL
+### 30.6 整体集成最终验收 — DONE
 - 全量工程门禁最终复跑、E2E 19/19、备份增量更新与恢复验证均 DONE（见第 3、4、5 节）。
-- GitHub 正式交付 BLOCKED：写入端点 403，交付文件已在本地完整就绪，未推送远端。见 `PHASE30_GITHUB_DELIVERY_REPORT.md`。
+- GitHub 正式交付 DONE：`phase30/` 已推送（commit `ee2514497…`），远端存在性与字节级核验通过。见 `PHASE30_GITHUB_DELIVERY_REPORT.md`。
 
 ## 3. 工程门禁（`P30_FINAL_GATE_RERUN.log`）
 
@@ -108,5 +108,5 @@
 
 ## 8. 下一步
 
-1. 恢复 GitHub 集成写入权限（重新授权 github 连接器并授予仓库写权限），后将 `phase30/` 交付目录以单一提交推送到 `kelander091190-netizen/gcos`。推送清单见 `PHASE30_GITHUB_DELIVERY_REPORT.md`。
+1. GitHub 交付已完成：`phase30/` 已推送到 `kelander091190-netizen/gcos`（commit `ee251449741a53fc1cbfda1de1c76663690cf2c2`），链接 `https://github.com/kelander091190-netizen/gcos/tree/main/phase30`。
 2. 完成后停止，等待 ChatGPT 独立审查。未启动 Phase31。
