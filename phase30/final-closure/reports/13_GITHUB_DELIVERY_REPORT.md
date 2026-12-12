@@ -3,6 +3,9 @@
 - 目标仓库：`kelander091190-netizen/gcos`
 - 目标分支：`main`
 - 交付目录：`phase30/final-closure/`
+- 首次交付 COMMIT（GitHub API 核验）：`3f7ed0affdb6d39f9411fb4418de213cd9607b1f`
+- 首次交付核验时 main HEAD：`3f7ed0affdb6d39f9411fb4418de213cd9607b1f`
+- COMMIT URL：`https://github.com/kelander091190-netizen/gcos/commit/3f7ed0affdb6d39f9411fb4418de213cd9607b1f`
 - 写入通道：本地 git；GitHub MCP 写入接口为 integration 只读，不能作为源码写入通道
 - 提交哈希策略：只写入 GitHub branches/get-commit API 实际核验过的 SHA；未核验 SHA 一律留空，不用历史引用冒充本轮交付
 - 最终交付状态以远端 `main` 的实时 API 核验结果为准

@@ -13,7 +13,8 @@
 - 54 Block × 3 环境：162/162 PASS；交互矩阵 54/54 PASS
 - 截图：37 张，37 个独立 SHA256；清单 43/43 本地匹配
 - 最终源码：32 文件
-- 提交哈希：仅写入经 GitHub API 核验的本轮 SHA，未核验前不填写
+- 首次交付 COMMIT（GitHub API 核验）：`3f7ed0affdb6d39f9411fb4418de213cd9607b1f`
+- 首次交付核验时 main HEAD：`3f7ed0affdb6d39f9411fb4418de213cd9607b1f`
 
 ## 文件清单
 
