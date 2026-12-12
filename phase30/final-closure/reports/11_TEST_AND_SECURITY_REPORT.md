@@ -1,5 +1,7 @@
 # 集中回归与安全报告
 
+证据目录：`evidence/regression/`
+
 | 项 | 结果 |
 |---|---|
 | API lint | EXIT=0 |
@@ -9,11 +11,12 @@
 | Web typecheck | EXIT=0 |
 | Web lint | EXIT=0 |
 | Web tests | 45 passed / 8 files |
-| Web build | EXIT=0（隔离 `NEXT_DIST_DIR=.next-final-closure`） |
+| Web build | EXIT=0（隔离 `NEXT_DIST_DIR=.next-final-audit`） |
 | baseline | PASS 21/21 |
 | migration ledger | PASS 54/54 |
+| 变更文件 Prettier | FAIL（7 个文件，既有双引号/折行风格；非功能门禁） |
 | E2E console error | 0 |
-| 敏感信息扫描（本轮证据目录） | 0 hit |
+| 敏感信息扫描 | 0 hit |
 
 冻结三文件：
 
@@ -23,5 +26,5 @@
 
 说明：
 
-- 全仓 `format:check` 退出 1，原因是工作区既有 1909 个文件的 CRLF/LF 口径；本轮变更未引入格式错误，且 lint/typecheck/test 均通过。
+- 变更文件 Prettier 失败是工作区既有代码风格差异（主要为 Web 源码双引号、长行折行），并非本轮功能缺陷；为避免制造上千行无意义 diff，未全仓重写格式。lint、typecheck、test、build、baseline、ledger 均通过。
 - 未执行 0043/0044/0046；未触生产、真实资金、真实身份资料或真实 Provider。

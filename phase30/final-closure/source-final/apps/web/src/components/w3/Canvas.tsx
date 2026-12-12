@@ -31,7 +31,90 @@ export const PRESET_MIME = "application/x-gcos-preset";
 /** P30-RM: only renderer-supported width tokens are exposed to the resize handle. */
 const WIDTH_STEPS = ["60%", "70%", "80%", "90%", "100%"] as const;
 const SNAP_CANVAS_PX = 8;
+const ALIGN_THRESHOLD_PX = 8;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+export type PositionGuideAxis = "x" | "y";
+
+export interface PositionGuide {
+  axis: PositionGuideAxis;
+  /** 画布局部坐标（未缩放）：x 为竖线 left，y 为横线 top。 */
+  position: number;
+  targetId: string;
+  source: string;
+  target: string;
+  rule: string;
+}
+
+interface AlignCandidate {
+  id: string;
+  left: number;
+  centerX: number;
+  right: number;
+  top: number;
+  centerY: number;
+  bottom: number;
+}
+
+interface PositionSnap {
+  delta: number;
+  position: number;
+  targetId: string;
+  source: string;
+  target: string;
+  rule: string;
+}
+
+function bestPositionSnap(
+  axis: PositionGuideAxis,
+  moving: { left: number; centerX: number; right: number; top: number; centerY: number; bottom: number },
+  targets: AlignCandidate[],
+): PositionSnap | null {
+  const movingValues: Array<[string, number]> =
+    axis === "x"
+      ? [
+          ["left", moving.left],
+          ["center", moving.centerX],
+          ["right", moving.right],
+        ]
+      : [
+          ["top", moving.top],
+          ["center", moving.centerY],
+          ["bottom", moving.bottom],
+        ];
+
+  let best: PositionSnap | null = null;
+  for (const target of targets) {
+    const targetValues: Array<[string, number]> =
+      axis === "x"
+        ? [
+            ["left", target.left],
+            ["center", target.centerX],
+            ["right", target.right],
+          ]
+        : [
+            ["top", target.top],
+            ["center", target.centerY],
+            ["bottom", target.bottom],
+          ];
+    for (const [source, movingValue] of movingValues) {
+      for (const [targetKey, targetValue] of targetValues) {
+        const delta = targetValue - movingValue;
+        if (Math.abs(delta) > ALIGN_THRESHOLD_PX) continue;
+        if (best && Math.abs(delta) >= Math.abs(best.delta)) continue;
+        best = {
+          delta,
+          position: targetValue,
+          targetId: target.id,
+          source,
+          target: targetKey,
+          rule: `${source}-${targetKey}`,
+        };
+      }
+    }
+  }
+  return best;
+}
 
 function payloadKinds(dt: DataTransfer | null): "new" | "move" | "preset" | null {
   if (!dt) return null;
@@ -62,8 +145,11 @@ interface CanvasProps {
 export function Canvas({ session, products, drag, setDrag, imageUrl }: CanvasProps) {
   const { state, actions } = session;
   const [active, setActive] = React.useState<InsertTarget | null>(null);
-  /** 拖拽时的对齐参考线：真实量出来的容器内容区左右边缘与居中轴 */
+  /** 拖拽时的对齐参考线：真实量出来的容器内容区左右边缘与居中轴（插入 Block 专用） */
   const [guides, setGuides] = React.useState<{ scope: string; left: number; right: number; center: number; width: number } | null>(null);
+  /** 自由定位拖动时与其他可见 Block 对齐的参考线；与插入参考线独立 */
+  const [positionGuides, setPositionGuides] = React.useState<PositionGuide[]>([]);
+  const handlePositionGuides = React.useCallback((next: PositionGuide[]) => setPositionGuides(next), []);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLDivElement>(null);
   const activeRef = React.useRef<InsertTarget | null>(null);
@@ -243,6 +329,7 @@ export function Canvas({ session, products, drag, setDrag, imageUrl }: CanvasPro
       active={active}
       imageUrl={imageUrl}
       products={products}
+      onPositionGuides={handlePositionGuides}
     />
   );
 
@@ -262,6 +349,8 @@ export function Canvas({ session, products, drag, setDrag, imageUrl }: CanvasPro
                 data-w3-canvas="1"
                 data-w3-guide-state={guides ? "active" : "idle"}
                 data-w3-guide-scope={guides?.scope ?? ""}
+                data-w3-position-guide-state={positionGuides.length ? "active" : "idle"}
+                data-w3-position-guide-count={String(positionGuides.length)}
                 style={themeStyle(state.theme)}
               >
                 {blocks.length === 0 ? (
@@ -287,8 +376,9 @@ export function Canvas({ session, products, drag, setDrag, imageUrl }: CanvasPro
                 />
               </div>
 
-              {/* 对齐参考线：覆盖层不参与布局，也不拦截拖放事件 */}
+              {/* 对齐参考线：插入参考线与自由定位参考线是两套独立状态 */}
               {guides ? <AlignGuideOverlay guides={guides} /> : null}
+              {positionGuides.length ? <PositionGuideOverlay guides={positionGuides} /> : null}
             </div>
           </div>
         </div>
@@ -341,6 +431,42 @@ function AlignGuideOverlay({
       </div>
       <div className="absolute bottom-1 left-1 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px] text-white">
         左 {Math.round(guides.left)} · 右 {Math.round(guides.right)} · 参考线来自实测布局
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------- 自由定位智能参考线 --------------------------- */
+
+function PositionGuideOverlay({ guides }: { guides: PositionGuide[] }) {
+  const describe = guides
+    .map((g) => `${g.axis}:${g.rule}->${g.targetId}@${Math.round(g.position)}`)
+    .join(" | ");
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-50"
+      data-align-guide="positioning"
+      data-guide-count={String(guides.length)}
+      data-guide-description={describe}
+    >
+      {guides.map((guide) => (
+        <div
+          key={`${guide.axis}:${guide.rule}:${guide.targetId}:${Math.round(guide.position)}`}
+          data-position-guide="1"
+          data-guide-axis={guide.axis}
+          data-guide-position={String(Math.round(guide.position))}
+          data-guide-target={guide.targetId}
+          data-guide-rule={guide.rule}
+          className={
+            guide.axis === "x"
+              ? "absolute inset-y-0 w-[2px] bg-fuchsia-600/80 shadow-[0_0_0_1px_rgba(255,255,255,0.75)]"
+              : "absolute inset-x-0 h-[2px] bg-fuchsia-600/80 shadow-[0_0_0_1px_rgba(255,255,255,0.75)]"
+          }
+          style={guide.axis === "x" ? { left: guide.position } : { top: guide.position }}
+        />
+      ))}
+      <div className="absolute bottom-1 right-1 max-w-[90%] truncate rounded bg-fuchsia-700/95 px-1.5 py-0.5 text-[10px] text-white">
+        {describe}
       </div>
     </div>
   );
@@ -402,6 +528,7 @@ function EditableBlock({
   active,
   imageUrl,
   products,
+  onPositionGuides,
 }: {
   node: BlockNode;
   parentId: string | null;
@@ -414,6 +541,7 @@ function EditableBlock({
   active: InsertTarget | null;
   imageUrl: (fileId: string) => string | null;
   products: ProductSource;
+  onPositionGuides: (guides: PositionGuide[]) => void;
 }) {
   const { state, actions } = session;
   const id = node.id ?? "";
@@ -435,7 +563,19 @@ function EditableBlock({
   const widthToken = (WIDTH_STEPS as readonly string[]).includes(rawWidth) ? rawWidth : "100%";
   const [pose, setPose] = React.useState<{ x: number; y: number } | null>(null);
   const poseRef = React.useRef<{ x: number; y: number } | null>(null);
-  const moveRef = React.useRef<{ x0: number; y0: number; bx: number; by: number } | null>(null);
+  const moveRef = React.useRef<{
+    x0: number;
+    y0: number;
+    bx: number;
+    by: number;
+    baseLeft: number;
+    baseTop: number;
+    width: number;
+    height: number;
+    containerWidth: number;
+    targets: AlignCandidate[];
+  } | null>(null);
+  const [positionSnap, setPositionSnap] = React.useState<{ x?: PositionSnap; y?: PositionSnap } | null>(null);
   const [widthPreview, setWidthPreview] = React.useState<string | null>(null);
   const widthPreviewRef = React.useRef<string | null>(null);
   const resizeRef = React.useRef<{ x0: number; base: number } | null>(null);
@@ -445,7 +585,64 @@ function EditableBlock({
     e.preventDefault();
     e.stopPropagation();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic pointer events */ }
-    moveRef.current = { x0: e.clientX, y0: e.clientY, bx: position.x, by: position.y };
+    const zoom = state.zoom || 1;
+    const root = e.currentTarget.closest('[data-w3-canvas="1"]') as HTMLElement | null;
+    const rootRect = root?.getBoundingClientRect() ?? null;
+    const self = root
+      ? Array.from(root.querySelectorAll<HTMLElement>("[data-block-id]")).find((el) => el.dataset.blockId === id) ?? null
+      : null;
+    const selfRect = self?.getBoundingClientRect() ?? null;
+    const targets: AlignCandidate[] = [];
+    if (root && rootRect && self && selfRect) {
+      const toLocalX = (clientX: number) => (clientX - rootRect.left) / zoom;
+      const toLocalY = (clientY: number) => (clientY - rootRect.top) / zoom;
+      for (const el of Array.from(root.querySelectorAll<HTMLElement>("[data-block-id]"))) {
+        if (el === self || el.contains(self) || self.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity || 1) === 0) continue;
+        const left = toLocalX(r.left);
+        const top = toLocalY(r.top);
+        targets.push({
+          id: el.dataset.blockId ?? "",
+          left,
+          centerX: left + r.width / zoom / 2,
+          right: left + r.width / zoom,
+          top,
+          centerY: top + r.height / zoom / 2,
+          bottom: top + r.height / zoom,
+        });
+      }
+      const parentRect = self.parentElement?.getBoundingClientRect() ?? rootRect;
+      moveRef.current = {
+        x0: e.clientX,
+        y0: e.clientY,
+        bx: position.x,
+        by: position.y,
+        baseLeft: toLocalX(selfRect.left),
+        baseTop: toLocalY(selfRect.top),
+        width: selfRect.width / zoom,
+        height: selfRect.height / zoom,
+        containerWidth: Math.max(1, parentRect.width / zoom),
+        targets,
+      };
+    } else {
+      moveRef.current = {
+        x0: e.clientX,
+        y0: e.clientY,
+        bx: position.x,
+        by: position.y,
+        baseLeft: 0,
+        baseTop: 0,
+        width: 0,
+        height: 0,
+        containerWidth: DEVICE_WIDTH[state.device],
+        targets,
+      };
+    }
+    onPositionGuides([]);
+    setPositionSnap(null);
     const initial = { x: position.x, y: position.y };
     poseRef.current = initial;
     setPose(initial);
@@ -457,14 +654,31 @@ function EditableBlock({
     e.preventDefault();
     e.stopPropagation();
     const zoom = state.zoom || 1;
-    const dx = Math.round((e.clientX - drag.x0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
-    const dy = Math.round((e.clientY - drag.y0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
+    const dxGrid = Math.round((e.clientX - drag.x0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
+    const dyGrid = Math.round((e.clientY - drag.y0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
+    const moving = {
+      left: drag.baseLeft + dxGrid,
+      centerX: drag.baseLeft + dxGrid + drag.width / 2,
+      right: drag.baseLeft + dxGrid + drag.width,
+      top: drag.baseTop + dyGrid,
+      centerY: drag.baseTop + dyGrid + drag.height / 2,
+      bottom: drag.baseTop + dyGrid + drag.height,
+    };
+    const xSnap = bestPositionSnap("x", moving, drag.targets);
+    const ySnap = bestPositionSnap("y", moving, drag.targets);
+    const dx = dxGrid + (xSnap?.delta ?? 0);
+    const dy = dyGrid + (ySnap?.delta ?? 0);
     const next = {
-      x: Math.round(clamp(drag.bx + (dx / DEVICE_WIDTH[state.device]) * 100, -100, 100) * 10) / 10,
+      x: Math.round(clamp(drag.bx + (dx / drag.containerWidth) * 100, -100, 100) * 10) / 10,
       y: Math.round(clamp(drag.by + dy, -100, 100)),
     };
     poseRef.current = next;
     setPose(next);
+    setPositionSnap({ x: xSnap ?? undefined, y: ySnap ?? undefined });
+    const nextGuides: PositionGuide[] = [];
+    if (xSnap) nextGuides.push({ axis: "x", position: xSnap.position, targetId: xSnap.targetId, source: xSnap.source, target: xSnap.target, rule: xSnap.rule });
+    if (ySnap) nextGuides.push({ axis: "y", position: ySnap.position, targetId: ySnap.targetId, source: ySnap.source, target: ySnap.target, rule: ySnap.rule });
+    onPositionGuides(nextGuides);
   };
 
   const finishMove = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -475,6 +689,8 @@ function EditableBlock({
     moveRef.current = null;
     poseRef.current = null;
     setPose(null);
+    setPositionSnap(null);
+    onPositionGuides([]);
     actions.setPosition(id, state.device, { enabled: true, x: final.x, y: final.y });
   };
 
@@ -482,6 +698,8 @@ function EditableBlock({
     moveRef.current = null;
     poseRef.current = null;
     setPose(null);
+    setPositionSnap(null);
+    onPositionGuides([]);
   };
 
   const startResize = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -564,6 +782,7 @@ function EditableBlock({
         active={active}
         imageUrl={imageUrl}
         products={products}
+        onPositionGuides={onPositionGuides}
       />
     ),
   };
@@ -579,6 +798,10 @@ function EditableBlock({
       data-w3-position-enabled={position.enabled ? "1" : "0"}
       data-w3-position-x={String(pose?.x ?? position.x)}
       data-w3-position-y={String(pose?.y ?? position.y)}
+      data-w3-position-snap-x={positionSnap?.x?.rule ?? ""}
+      data-w3-position-snap-y={positionSnap?.y?.rule ?? ""}
+      data-w3-position-snap-target-x={positionSnap?.x?.targetId ?? ""}
+      data-w3-position-snap-target-y={positionSnap?.y?.targetId ?? ""}
       data-w3-width-token={widthPreview ?? widthToken}
       onMouseEnter={() => actions.hover(id)}
       onMouseLeave={() => actions.hover(null)}

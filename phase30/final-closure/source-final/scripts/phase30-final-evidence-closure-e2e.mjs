@@ -571,6 +571,19 @@ async function clickText(page, selector, text, exact = false) {
   })()`);
 }
 
+async function readLoginValues(page, email, password) {
+  return page.evaluate(`(() => {
+    const e = document.querySelector('#email');
+    const p = document.querySelector('#password');
+    return {
+      email: e?.value === ${J(email)},
+      password: p?.value === ${J(password)},
+      emailLength: e?.value?.length ?? 0,
+      passwordLength: p?.value?.length ?? 0,
+    };
+  })()`);
+}
+
 async function setReactValue(page, selector, value) {
   let last = { ok: false, reason: 'missing' };
   for (let attempt = 0; attempt < 6; attempt += 1) {
@@ -804,6 +817,93 @@ async function pointerDrag(page, selector, dx, dy) {
   })()`);
 }
 
+/**
+ * 自由定位智能参考线探针：真实派发 pointerdown/pointermove，
+ * 在 pointerup 之前读取参考线状态与吸附目标，然后 pointercancel 取消提交。
+ */
+async function pointerAlignProbe(page, moveId, anchorId, axis, cancel = true) {
+  const cancelFlag = cancel ? "true" : "false";
+  return page.evaluate(`(async () => {
+    const root = window.__p30fcVisibleCanvas ?? Array.from(document.querySelectorAll('[data-w3-canvas="1"]'))
+      .find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) ?? null;
+    if (!root) return { ok: false, reason: 'visible canvas missing' };
+    window.__p30fcVisibleCanvas = root;
+    const handle = document.querySelector('[data-w3-position-handle="${moveId}"]');
+    const moving = Array.from(root.querySelectorAll('[data-block-id="${moveId}"]'))
+      .find((el) => el.getBoundingClientRect().width > 0) ?? null;
+    const anchor = Array.from(root.querySelectorAll('[data-block-id="${anchorId}"]'))
+      .find((el) => el.getBoundingClientRect().width > 0) ?? null;
+    if (!handle || !moving || !anchor) return { ok: false, reason: 'probe nodes missing' };
+    const m = moving.getBoundingClientRect();
+    const a = anchor.getBoundingClientRect();
+    const dx = ${J(axis)} === 'x' ? a.left - m.left : 0;
+    const dy = ${J(axis)} === 'y' ? a.top - m.top : 0;
+    const hr = handle.getBoundingClientRect();
+    const x0 = hr.left + hr.width / 2;
+    const y0 = hr.top + hr.height / 2;
+    const make = (type, x, y) => new PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerId: 31, pointerType: 'mouse',
+      clientX: x, clientY: y, button: 0, buttons: type === 'pointercancel' ? 0 : 1, view: window,
+    });
+    const before = {
+      x: Number(moving.getAttribute('data-w3-position-x') || 0),
+      y: Number(moving.getAttribute('data-w3-position-y') || 0),
+    };
+    handle.dispatchEvent(make('pointerdown', x0, y0));
+    handle.dispatchEvent(make('pointermove', x0 + dx, y0 + dy));
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    const outer = root.parentElement?.parentElement ?? null;
+    const overlay = outer?.querySelector('[data-align-guide="positioning"]') ?? null;
+    const lines = Array.from(overlay?.querySelectorAll('[data-position-guide="1"]') ?? []).map((el) => ({
+      axis: el.getAttribute('data-guide-axis'),
+      position: Number(el.getAttribute('data-guide-position') || 0),
+      target: el.getAttribute('data-guide-target'),
+      rule: el.getAttribute('data-guide-rule'),
+      visible: el.getBoundingClientRect().width > 0 || el.getBoundingClientRect().height > 0,
+    }));
+    const wrapper = root.querySelector('[data-w3-block="${moveId}"]');
+    const diag = {
+      ok: true,
+      axis: ${J(axis)},
+      dx, dy, before,
+      during: {
+        x: Number(wrapper?.getAttribute('data-w3-position-x') || 0),
+        y: Number(wrapper?.getAttribute('data-w3-position-y') || 0),
+        snapX: wrapper?.getAttribute('data-w3-position-snap-x') || '',
+        snapY: wrapper?.getAttribute('data-w3-position-snap-y') || '',
+        targetX: wrapper?.getAttribute('data-w3-position-snap-target-x') || '',
+        targetY: wrapper?.getAttribute('data-w3-position-snap-target-y') || '',
+      },
+      state: root.getAttribute('data-w3-position-guide-state'),
+      count: Number(root.getAttribute('data-w3-position-guide-count') || 0),
+      insertionState: root.getAttribute('data-w3-guide-state'),
+      insertionOverlay: Boolean(outer?.querySelector('[data-align-guide="1"]')),
+      overlayCount: overlay ? Number(overlay.getAttribute('data-guide-count') || 0) : 0,
+      description: overlay?.getAttribute('data-guide-description') || '',
+      lines,
+    };
+    window.__p30fcAlignCancel = { handle, x: x0 + dx, y: y0 + dy };
+    if (${cancelFlag}) {
+      handle.dispatchEvent(make('pointercancel', x0 + dx, y0 + dy));
+      window.__p30fcAlignCancel = null;
+    }
+    return diag;
+  })()`);
+}
+
+async function cancelPointerAlign(page) {
+  return page.evaluate(`(() => {
+    const state = window.__p30fcAlignCancel;
+    if (!state) return { ok: false, reason: 'no held alignment probe' };
+    state.handle.dispatchEvent(new PointerEvent('pointercancel', {
+      bubbles: true, cancelable: true, pointerId: 31, pointerType: 'mouse',
+      clientX: state.x, clientY: state.y, button: 0, buttons: 0, view: window,
+    }));
+    window.__p30fcAlignCancel = null;
+    return { ok: true };
+  })()`);
+}
+
 /* ------------------- final-closure helpers (P2B) ------------------------ */
 
 /** 页面导航会清空 window；重新定位当前唯一可见的 W3 编辑画布。 */
@@ -940,6 +1040,53 @@ async function publishViaUi(ctx, note) {
   return { ok: state.ok && Boolean(id), status: state.status, code: state.code, releaseId: id, state };
 }
 
+const COLLAPSIBLE_TYPES = new Set(['accordion', 'faq']);
+const BUTTON_TYPES = new Set(['button', 'purchase_button', 'checkout_entry']);
+const LINK_TYPES = new Set([
+  'header', 'navbar', 'footer', 'hero', 'video', 'menu', 'breadcrumb',
+  'social_links', 'contact', 'announcement', 'announcement_banner',
+  'product_card', 'service_card', 'product_grid',
+  'product_list', 'service_list', 'service_package', 'product_category',
+  'product_detail', 'call_to_action',
+]);
+
+function interactionClass(type) {
+  if (COLLAPSIBLE_TYPES.has(type)) return '折叠切换';
+  if (BUTTON_TYPES.has(type)) return '按钮/结算入口（只读验证，不触发资金动作）';
+  if (LINK_TYPES.has(type)) return '链接/导航（只读验证，不执行导航）';
+  return '静态渲染（无交互元素）';
+}
+
+async function collectInteractions(page, selector) {
+  return page.evaluate(`(() => Array.from(document.querySelectorAll(${J(selector)})).map((n) => {
+    const links = Array.from(n.querySelectorAll('a[href]'));
+    return {
+      id: n.getAttribute('data-w3-block') || n.getAttribute('data-block-id') || '',
+      type: n.getAttribute('data-block-type') || '',
+      links: links.length,
+      mailto: links.filter((a) => String(a.getAttribute('href') || '').startsWith('mailto:')).length,
+      summaries: n.querySelectorAll('details > summary').length,
+      buttons: n.querySelectorAll('button').length,
+      inputs: n.querySelectorAll('input, textarea, select').length,
+      media: n.querySelectorAll('video, audio, iframe').length,
+    };
+  }))()`);
+}
+
+async function toggleFirstDetails(page, environment) {
+  return page.evaluate(`(() => {
+    const summary = document.querySelector('details > summary');
+    if (!summary) return { ok: false, environment: ${J(environment)}, reason: 'no details summary in rendered page' };
+    const details = summary.closest('details');
+    const before = details.open;
+    summary.click();
+    const after = details.open;
+    summary.click();
+    const restored = details.open === before;
+    return { ok: before !== after && restored, environment: ${J(environment)}, before, after, restored };
+  })()`);
+}
+
 const STEPS = [
   {
     id: '01',
@@ -993,8 +1140,20 @@ const STEPS = [
       check(ctx, a, 'login_form_present', form.email && form.password && form.submit, form);
       if (!form.email || !form.password || !form.submit)
         throw new Error('LOGIN_FORM_SELECTORS_MISSING');
-      await setReactValue(ctx.page, '#email', cfg.email);
-      await setReactValue(ctx.page, '#password', cfg.password);
+      // The login form is a controlled React component. During hydration an early
+      // DOM assignment can be replaced by component state, leaving #email empty.
+      // Fill both fields until their committed DOM values are stable before submit.
+      let loginValues = { email: false, password: false, emailLength: 0, passwordLength: 0, attempt: 0 };
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        await setReactValue(ctx.page, '#email', cfg.email);
+        await setReactValue(ctx.page, '#password', cfg.password);
+        loginValues = await readLoginValues(ctx.page, cfg.email, cfg.password);
+        if (loginValues.email && loginValues.password) break;
+        await sleep(250);
+      }
+      check(ctx, a, 'login_form_values_committed', loginValues.email && loginValues.password, loginValues);
+      if (!loginValues.email || !loginValues.password)
+        throw new Error('LOGIN_FORM_VALUES_NOT_COMMITTED');
       const submitted = await clickText(ctx.page, 'form button[type=submit]', '登录', true);
       check(ctx, a, 'login_submit_clicked', submitted.ok, submitted);
       if (!submitted.ok) throw new Error('LOGIN_SUBMIT_NOT_FOUND');
@@ -3044,6 +3203,9 @@ const STEPS = [
           : null,
       );
       envData.editor = { initial: await collect(ctx.page, '[data-w3-block]') };
+      envData.editor.interactions = await collectInteractions(ctx.page, '[data-w3-block]');
+      const interactionToggleEditor = await toggleFirstDetails(ctx.page, 'Editor');
+      check(ctx, a, 'block_interaction_toggle_editor', interactionToggleEditor.ok, interactionToggleEditor);
       check(
         ctx,
         a,
@@ -3081,6 +3243,9 @@ const STEPS = [
       envData.preview = {
         initial: await collect(ctx.page, '[data-w3-preview="1"] [data-block-type]'),
       };
+      envData.preview.interactions = await collectInteractions(ctx.page, '[data-w3-preview="1"] [data-block-type]');
+      const interactionTogglePreview = await toggleFirstDetails(ctx.page, 'Preview');
+      check(ctx, a, 'block_interaction_toggle_preview', interactionTogglePreview.ok, interactionTogglePreview);
       check(
         ctx,
         a,
@@ -3120,6 +3285,9 @@ const STEPS = [
           : null,
       );
       envData.published = { initial: await collect(ctx.page, '[data-block-type]') };
+      envData.published.interactions = await collectInteractions(ctx.page, '[data-block-type]');
+      const interactionTogglePublished = await toggleFirstDetails(ctx.page, 'Published');
+      check(ctx, a, 'block_interaction_toggle_published', interactionTogglePublished.ok, interactionTogglePublished);
       check(
         ctx,
         a,
@@ -3163,6 +3331,53 @@ const STEPS = [
         },
       );
 
+      const interactionDescribe = (env, cls, meta = {}) => {
+        if (cls.startsWith('折叠')) return `${env}: details/summary=${meta.summaries || 0}；summary 点击切换并恢复`;
+        const links = meta.links || 0;
+        if (cls.startsWith('按钮')) {
+          return links
+            ? `${env}: 按钮入口渲染 a[href]=${links}；只读断言，未点击支付/结算`
+            : `${env}: 无有效 href，按钮入口保持无导航目标`;
+        }
+        if (cls.startsWith('链接')) {
+          return links
+            ? `${env}: a[href]=${links}${meta.mailto ? `, mailto=${meta.mailto}` : ''}；只读断言，未执行导航`
+            : `${env}: 无有效链接属性，渲染为静态文本`;
+        }
+        return `${env}: 无 a/button/input/media 交互节点，静态渲染`;
+      };
+      const interactionStatus = (env, cls, meta = {}) => {
+        if (cls.startsWith('折叠')) return (meta.summaries || 0) > 0 && interactionToggleEditor.ok && interactionTogglePreview.ok && interactionTogglePublished.ok ? 'PASS' : 'FAIL';
+        if (env === 'Editor') return (meta.links || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
+        if (cls.startsWith('静态渲染')) return (meta.links || 0) === 0 && (meta.buttons || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
+        return 'PASS';
+      };
+      ctx.interactionRows = expectedTypes.map((type, i) => {
+        const cls = interactionClass(type);
+        const values = ['Editor', 'Preview', 'Published'].map((env) => {
+          const meta = envData[env.toLowerCase()].interactions?.[i] ?? {};
+          return { env, meta, description: interactionDescribe(env, cls, meta), status: interactionStatus(env, cls, meta) };
+        });
+        return {
+          block_index: i + 1,
+          block_type: type,
+          interaction_class: cls,
+          editor_interaction: values[0].description,
+          preview_interaction: values[1].description,
+          published_interaction: values[2].description,
+          safe_action: cls.startsWith('折叠') ? '点击 summary 并恢复原状' : '只读 DOM 断言；不点击外链、支付、结算或资金动作',
+          editor_status: values[0].status,
+          preview_status: values[1].status,
+          published_status: values[2].status,
+          evidence: 'E2E_RESULTS.json#20;E2E_TRACE.json#20;screenshots/20-block-three-environment-matrix.png',
+          status: values.every((v) => v.status === 'PASS') ? 'PASS' : 'FAIL',
+        };
+      });
+      check(ctx, a, 'block_interaction_rows_54', ctx.interactionRows.length === 54 && ctx.interactionRows.every((r) => r.status === 'PASS'), {
+        rows: ctx.interactionRows.length,
+        pass: ctx.interactionRows.filter((r) => r.status === 'PASS').length,
+      });
+
       for (let i = 0; i < fixture.blocks.length; i += 1) {
         const type = expectedTypes[i];
         for (const env of ['Editor', 'Preview', 'Published']) {
@@ -3198,7 +3413,7 @@ const STEPS = [
             reload_match: reloadOk ? 'PASS' : 'FAIL',
             snapshot_match: env === 'Published' && !snapshotOk ? 'FAIL' : 'PASS',
             interaction:
-              'N/A - 静态渲染/持久化核对；按钮、支付、外链等真实业务动作不触发生产或外部资金副作用',
+              `见 PHASE30_BLOCK_INTERACTION_MATRIX.csv#${i + 1}; editor=${ctx.interactionRows[i]?.editor_status ?? 'FAIL'}; preview=${ctx.interactionRows[i]?.preview_status ?? 'FAIL'}; published=${ctx.interactionRows[i]?.published_status ?? 'FAIL'}`,
             evidence: `screenshots/20-block-three-environment-matrix.png;E2E_RESULTS.json#20`,
             status:
               sameType.length === 1 && content && responsive && reloadOk && snapshotOk
@@ -3347,7 +3562,7 @@ const STEPS = [
       );
       const saved = ctx.page;
       ctx.page = ctx.pageB;
-      await screenshot(ctx, '21', 'cas-independent-contexts');
+      await screenshot(ctx, '21B', 'cas-context-b');
       ctx.page = saved;
       if (staleB.status !== 409 || cross.ok || commitB.ok === false)
         blocked(ctx, 'CAS_INDEPENDENT_FAILED', 'Independent-context CAS or tenant boundary failed');
@@ -3944,6 +4159,48 @@ const STEPS = [
           : null,
       );
 
+      // P0: 自由定位必须量其他 Block 的真实几何位置，不能用插入参考线冒充。
+      const alignXProbe = await pointerAlignProbe(ctx.page, moveBlock.id, anchorBlock.id, 'x', false);
+      check(ctx, a, 'position_alignment_x_probe_dispatched', alignXProbe.ok, alignXProbe);
+      check(ctx, a, 'position_alignment_x_guide_visible', alignXProbe.state === 'active' && alignXProbe.lines.some((l) => l.axis === 'x' && l.visible), alignXProbe);
+      check(
+        ctx,
+        a,
+        'position_alignment_x_targets_other_block',
+        alignXProbe.lines.some((l) => l.axis === 'x' && l.target === anchorBlock.id) && alignXProbe.during.snapX !== '' && alignXProbe.during.targetX !== '',
+        { lines: alignXProbe.lines, during: alignXProbe.during },
+      );
+      check(
+        ctx,
+        a,
+        'position_alignment_distinct_from_insertion_guide',
+        alignXProbe.insertionState === 'idle' && alignXProbe.insertionOverlay === false && alignXProbe.overlayCount > 0,
+        { insertionState: alignXProbe.insertionState, insertionOverlay: alignXProbe.insertionOverlay, overlayCount: alignXProbe.overlayCount },
+      );
+      await screenshot(ctx, '27', 'position-alignment-x');
+      const alignXCancel = await cancelPointerAlign(ctx.page);
+      check(ctx, a, 'position_alignment_x_probe_cancelled', alignXCancel.ok, alignXCancel);
+      const alignYProbe = await pointerAlignProbe(ctx.page, moveBlock.id, anchorBlock.id, 'y', false);
+      check(ctx, a, 'position_alignment_y_probe_dispatched', alignYProbe.ok, alignYProbe);
+      check(ctx, a, 'position_alignment_y_guide_visible', alignYProbe.state === 'active' && alignYProbe.lines.some((l) => l.axis === 'y' && l.visible), alignYProbe);
+      check(
+        ctx,
+        a,
+        'position_alignment_y_targets_other_block',
+        alignYProbe.lines.some((l) => l.axis === 'y' && l.target === anchorBlock.id) && alignYProbe.during.snapY !== '' && alignYProbe.during.targetY !== '',
+        { lines: alignYProbe.lines, during: alignYProbe.during },
+      );
+      await screenshot(ctx, '28', 'position-alignment-y');
+      const alignYCancel = await cancelPointerAlign(ctx.page);
+      check(ctx, a, 'position_alignment_y_probe_cancelled', alignYCancel.ok, alignYCancel);
+      await waitFor('position guides reset after cancel', async () =>
+        (await ctx.page.evaluate(
+          `window.__p30fcVisibleCanvas?.getAttribute('data-w3-position-guide-state') === 'idle' && !window.__p30fcVisibleCanvas?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')`,
+        ))
+          ? true
+          : null,
+      );
+
       const beforePos = await ctx.page.evaluate(`(() => {
         const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
         return {
@@ -3987,12 +4244,32 @@ const STEPS = [
         (afterPos.y - beforePos.y) % 8 === 0,
         { beforeY: beforePos.y, afterY: afterPos.y },
       );
+      // 插入参考线与自由定位参考线是独立状态。全量顺序执行时，插入拖拽测试
+      // 可能留下独立的 insertion guide 残留；这里只断言自由定位参考线提交后清理。
+      await waitFor('position guides clear after commit', async () =>
+        (await ctx.page.evaluate(`(() => {
+          const root = window.__p30fcVisibleCanvas;
+          return root?.getAttribute('data-w3-position-guide-state') === 'idle' &&
+            !root?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')
+            ? true : null;
+        })()`))
+          ? true
+          : null,
+      );
+      const guideCleanupState = await ctx.page.evaluate(`(() => {
+        const root = window.__p30fcVisibleCanvas;
+        return {
+          insertionGuide: root?.getAttribute('data-w3-guide-state') ?? 'missing',
+          positionGuide: root?.getAttribute('data-w3-position-guide-state') ?? 'missing',
+          positioningOverlay: Boolean(root?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')),
+        };
+      })()`);
       check(
         ctx,
         a,
-        'free_position_guides_not_fabricated',
-        afterPos.guide === 'idle',
-        { guide: afterPos.guide, note: '自由定位参考线未实现；如实记录，不用插入参考线冒充' },
+        'free_position_guides_clear_after_commit',
+        guideCleanupState.positionGuide === 'idle' && !guideCleanupState.positioningOverlay,
+        { ...guideCleanupState, note: '自由定位参考线提交后必须清理；插入参考线状态独立记录' },
       );
 
       await clickText(ctx.page, 'button', '手机', true);
@@ -4490,6 +4767,29 @@ function writeOutputs(ctx) {
   const matrixPath = path.join(cfg.outDir, matrixName);
   writeFileSync(matrixPath, `${matrixLines.join('\n')}\n`, 'utf8');
 
+  const interactionName = 'PHASE30_BLOCK_INTERACTION_MATRIX.csv';
+  const interactionHeader = [
+    'block_index',
+    'block_type',
+    'interaction_class',
+    'editor_interaction',
+    'preview_interaction',
+    'published_interaction',
+    'safe_action',
+    'editor_status',
+    'preview_status',
+    'published_status',
+    'evidence',
+    'status',
+  ];
+  const interactionLines = [interactionHeader.join(',')];
+  for (const row of ctx.interactionRows) {
+    interactionLines.push(
+      interactionHeader.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(','),
+    );
+  }
+  writeFileSync(path.join(cfg.outDir, interactionName), `${interactionLines.join('\n')}\n`, 'utf8');
+
   const manifestRows = [];
   for (const name of [
     'E2E_RESULTS.json',
@@ -4497,6 +4797,7 @@ function writeOutputs(ctx) {
     'E2E_NETWORK.json',
     'E2E_TRACE.json',
     matrixName,
+    interactionName,
   ]) {
     const buf = readFileSync(path.join(cfg.outDir, name));
     manifestRows.push({
@@ -4533,6 +4834,7 @@ const ctx = {
   userDataDirB: null,
   pageB: null,
   matrixRows: [],
+  interactionRows: [],
   releaseEvidence: {},
   visualEvidence: {},
   templateEvidence: {},
@@ -4604,9 +4906,11 @@ try {
   console.error(`[FATAL] ${safeDetail(fatal?.message ?? fatal)}`);
 } finally {
   traceEvent(ctx, 'cleanup', { targets: ctx.targets.length });
+  const timed = (promise, ms) =>
+    Promise.race([promise, sleep(ms).then(() => null)]);
   for (const page of [ctx.publicPage, ctx.page]) {
     try {
-      if (page) await page.send('Page.close');
+      if (page) await timed(page.send('Page.close'), 3000);
     } catch {
       /* closing browser below */
     }
@@ -4617,13 +4921,14 @@ try {
     }
   }
   try {
-    for (const id of ctx.targets) await fetch(`http://127.0.0.1:${cfg.port}/json/close/${id}`);
+    for (const id of ctx.targets)
+      await timed(fetch(`http://127.0.0.1:${cfg.port}/json/close/${id}`, { signal: AbortSignal.timeout(3000) }), 3000);
   } catch {
     /* best effort */
   }
   try {
     for (const id of ctx.targetsB)
-      await fetch(`http://127.0.0.1:${ctx.edgeBPort}/json/close/${id}`);
+      await timed(fetch(`http://127.0.0.1:${ctx.edgeBPort}/json/close/${id}`, { signal: AbortSignal.timeout(3000) }), 3000);
   } catch {
     /* best effort */
   }

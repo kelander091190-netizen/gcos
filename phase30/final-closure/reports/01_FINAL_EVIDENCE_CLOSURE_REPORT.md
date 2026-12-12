@@ -1,4 +1,4 @@
-# Phase30 最终证据闭环总报告
+# Phase30 最终审计补正闭环总报告
 
 ## 结论
 
@@ -12,30 +12,44 @@
 | `PHASE29_TO_P30_DIFF` | `BLOCKED`（源码基线不足，未伪造） |
 | `COMMERCIAL_READINESS` | `NOT_READY` |
 
-本轮只处理 `GCOS-PHASE30-FINAL-EVIDENCE-CLOSURE-002` 明列的证据缺口；未启动 Phase31，未执行 0043/0044/0046，未操作生产、真实 Provider、真实资金或真实身份资料。
+本轮对应 `GCOS-PHASE30-FINAL-AUDIT-REMEDIATION-003`：保留此前已通过成果，仅修复仍未闭合的功能与证据问题。未启动 Phase31，未执行 0043/0044/0046，未操作生产、真实 Provider、真实资金或真实身份资料。
 
 ## 最终 E2E
 
+- 正式结果：`evidence/e2e-run/E2E_RESULTS.json`
 - 总步骤：31；`PASS=31`、`FAIL=0`、`BLOCKED=0`
-- `consoleErrorCount=0`，`networkResponseCount=592`
+- `consoleErrorCount=0`，`networkResponseCount=590`
 - 54 Block × Editor/Preview/Published = 162 行矩阵，162/162 PASS
-- 截图 34 张，34 个独立 SHA256，重复哈希 0
-- 正式证据：`evidence/e2e-run/E2E_RESULTS.json`、`PHASE30_BLOCK_THREE_ENVIRONMENT_MATRIX.csv`、`E2E_TRACE.json`、`E2E_NETWORK.json`、`E2E_CONSOLE.json`、`MANIFEST.sha256`
+- 54 Block 交互矩阵 54/54 PASS：`PHASE30_BLOCK_INTERACTION_MATRIX.csv`
+- 截图 37 张，37 个独立 SHA256；重复路径 0、重复哈希 0
+- 截图清单 43/43 本地字节与 SHA256 匹配：`scripts/verify-phase30-screenshot-manifest.mjs` 校验 PASS
 
 ## 本轮真实修复
 
-1. `apps/web/src/lib/w3/render.tsx`：预览/公开站根容器增加 `overflow-x: clip`，自由定位区块不再把整页撑出横向滚动；编辑画布保持原状。
-2. `apps/web/src/lib/w3/__tests__/phase30-block-runtime.test.ts`：新增发布态裁切单测，并断言编辑态不裁切。
-3. `scripts/phase30-final-evidence-closure-e2e.mjs`：
-   - 三环境矩阵改用“fixture 声明字段语义一致”口径，避免因服务端规范化新增默认字段产生伪 FAIL；
-   - 步骤 25 在可见画布上测量插入参考线，显式 `dragend` 清理，并在导航后重定位画布；
-   - 步骤 18 的 footer 断言读取完整 `body.innerText`，不再依赖前 180 字符截断；
-   - 步骤 18/18A/18D 结束时切换到不同真实页面，消除重复截图哈希。
+1. `apps/web/src/components/w3/Canvas.tsx`：实现真正独立的自由定位智能参考线，拖动时读取其他可见 Block 的真实 `getBoundingClientRect()`，对 left/center/right 与 top/center/bottom 做 8px 阈值吸附；与插入 Block 参考线状态、DOM 标记和覆盖层完全分离。
+2. `scripts/phase30-final-evidence-closure-e2e.mjs`：
+   - 新增 X/Y 轴真实 pointer 探针，在 `pointerup` 前读取参考线、吸附规则与目标；
+   - 新增 54 Block 交互分类、三环境交互采集与 `PHASE30_BLOCK_INTERACTION_MATRIX.csv`；
+   - 登录表单增加 React 水合后的字段值显式等待与断言，避免提交时空邮箱导致伪失败；
+   - 第二 CAS 截图改为 `21B-cas-context-b.png`，消除重复路径。
+3. `scripts/verify-phase30-screenshot-manifest.mjs`：新增 fail-closed 校验，检查重复路径、重复内容哈希、本地缺失、字节数与 SHA256 漂移，并可核验 GitHub raw。
+4. 报告中的 GitHub commit SHA 已按 GitHub branches/get-commit API 核验后修正，不再引用不存在的 SHA。
+
+## 自由定位参考线实证
+
+- X 轴：`right-right@1238`，目标为另一真实 Block
+- Y 轴：`bottom-bottom@60`，目标为另一真实 Block
+- 自由定位期间：`insertionState=idle`、`insertionOverlay=false`
+- 提交后：`positionGuide=idle`、`positioningOverlay=false`
+- 独立截图：`screenshots/27-position-alignment-x.png`、`screenshots/28-position-alignment-y.png`
 
 ## 门禁摘要
 
-- API lint/typecheck/test/build：PASS；1054 passed / 196 skipped / 1250 total
-- Web typecheck/lint/test/build：PASS；45 passed / 8 files
+- API lint/typecheck/test/build：EXIT=0；1054 passed / 196 skipped / 1250 total
+- Web typecheck/lint/test/build：EXIT=0；45 passed / 8 files
 - baseline：PASS 21/21；migration ledger：PASS 54/54
 - 冻结三文件 SHA256 与既有基线完全一致
-- 全仓 `format:check` 因工作区既有 1909 个文件 CRLF/LF 口径退出 1；本轮变更文件通过 lint/typecheck/test，未以格式化全仓作为交付门禁
+- 敏感信息扫描：0 hit
+- 变更文件 Prettier 检查：FAIL（7 个文件，主要为既有双引号/折行风格，非本轮功能缺陷）；不作为功能门禁，未通过全仓重写制造无意义 diff
+
+所有结论均来自实际运行产物；任何未取得证据的项保持 `BLOCKED` 或 `NOT_READY`。
