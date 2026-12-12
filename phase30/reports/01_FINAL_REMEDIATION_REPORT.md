@@ -12,7 +12,7 @@
 - 浏览器 E2E：24/24 PASS，0 FAIL，0 BLOCKED，0 console error，279 条网络响应证据。
 - 工程门禁：API lint/typecheck/test/build、Web typecheck/lint/test/build、baseline 21/21、ledger 54/54 全 PASS。
 - 冻结三文件 SHA256 未变；未执行未授权 Migration、未触生产、未接真实 Provider/资金。
-- 备份：`I://GCOS//CURRENT` 单份滚动备份更新成功，5931 files / 130,610,029 bytes，key 26/26，restore 13/13。
+- 备份：`I:/GCOS/CURRENT` 单份滚动备份在最终文档定稿后原子更新成功，key 26/26、restore 13/13；最终文件数与字节数以 `I:/GCOS/UPDATE_CURRENT_FINAL.log` 为准。
 
 ## 边界
 

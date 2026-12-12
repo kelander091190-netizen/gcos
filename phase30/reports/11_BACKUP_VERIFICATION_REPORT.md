@@ -1,12 +1,10 @@
 # 备份更新与恢复报告
 
-- 唯一恢复点：`I://GCOS//CURRENT`
+- 唯一恢复点：`I:/GCOS/CURRENT`
 - retention=1，无历史备份堆栈
-- 更新结果：SUCCESS
-- included_files：5931
-- included_bytes：130,610,029
-- key_files_verified：26/26 PASS
-- restore verification：13/13 PASS，temp_cleanup PASS
-- 证据：`I://GCOS//UPDATE_CURRENT_REMEDIATION.log`、`I://GCOS//RESTORE_VERIFY_REMEDIATION.log`
+- 更新结果：SUCCESS；`key_files_verified` 26/26 PASS
+- 恢复验证：13/13 PASS，`temp_cleanup` PASS
+- 权威证据（最终值以日志为准）：`I:/GCOS/UPDATE_CURRENT_FINAL.log`、`I:/GCOS/RESTORE_VERIFY_FINAL.log`
+- 本报告不固化文件数与字节数，避免报告自身进入备份后产生计数自指；最终计数由上述最终日志与 `I:/GCOS/BACKUP_METADATA.json` 给出。
 
-代码变更前已有可恢复 CURRENT；补正后已原子更新并恢复抽样。
+代码变更前已有可恢复 CURRENT；最终文档定稿后已原子更新并完成恢复抽样。
