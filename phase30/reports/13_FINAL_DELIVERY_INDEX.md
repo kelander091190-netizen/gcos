@@ -1,5 +1,9 @@
 # Phase30 最终补正交付索引
 
+- GitHub 源码与证据交付 COMMIT：`de0880f402ce73784c36982e18612571b6336a89`（远端 `main` 已核验）。
+- 后续文档定稿 COMMIT 见最终答复；定稿仅更新本报告、索引和清单，不改变源码与证据内容。
+- 文本换行口径：Windows 工作区部分文本为 CRLF、GitHub raw/blob 为 LF；内容一致，字节哈希不同，详见 `12_GITHUB_DELIVERY_REPORT.md`。
+
 1. `01_FINAL_REMEDIATION_REPORT.md` — 总报告
 2. `02_REQUIREMENT_TRACEABILITY_MATRIX.csv` — 16 项补正追踪
 3. `03_SOURCE_DELIVERY_REPORT.md` — 30 个源码文件交付
