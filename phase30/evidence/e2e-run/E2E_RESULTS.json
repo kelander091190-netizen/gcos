@@ -1,0 +1,1052 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "PASS",
+  "generatedAt": "2026-12-11T21:38:36.259Z",
+  "runId": "20261211213353234",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\docs\\internal-readiness\\phase30\\runtime\\e2e-run",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9465,
+    "stepTimeoutMs": 30000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-13353234",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "01",
+      "title": "公开首页",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_home_h1",
+          "ok": true,
+          "detail": "你的创意，值得一套完整的商业系统"
+        },
+        {
+          "name": "public_home_title_gcos",
+          "ok": true,
+          "detail": "GCOS · 全球创作者商业操作系统"
+        },
+        {
+          "name": "public_home_lang",
+          "ok": true,
+          "detail": "zh-CN"
+        },
+        {
+          "name": "public_home_url",
+          "ok": true,
+          "detail": "http://127.0.0.1:3000/"
+        }
+      ],
+      "evidence": {
+        "title": "GCOS · 全球创作者商业操作系统",
+        "h1": "你的创意，值得一套完整的商业系统",
+        "lang": "zh-CN",
+        "localeSwitcher": false,
+        "pathname": "/"
+      },
+      "screenshot": "screenshots/01-public-home.png",
+      "startedAt": "2026-12-11T21:33:54.278Z",
+      "endedAt": "2026-12-11T21:33:55.251Z",
+      "durationMs": 973
+    },
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        },
+        {
+          "name": "login_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/auth/login\"}"
+        },
+        {
+          "name": "auth_me_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        }
+      ],
+      "evidence": {
+        "redirect": "/dashboard",
+        "authMeKeys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ]
+      },
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-11T21:33:55.251Z",
+      "endedAt": "2026-12-11T21:33:56.311Z",
+      "durationMs": 1060
+    },
+    {
+      "id": "03",
+      "title": "建站中心 / 网站列表",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "site_hub_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "site_hub_w1_w2_w3",
+          "ok": true,
+          "detail": "[\"/dashboard/website/quick\",\"/dashboard/website/template\",\"/dashboard/website/editor\",\"/dashboard/website/editor\"]"
+        },
+        {
+          "name": "website_list_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "website_id_present",
+          "ok": true,
+          "detail": "01M9D8S88NTGS95GS9TQYTAT74"
+        }
+      ],
+      "evidence": {
+        "siteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "siteSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/03-site-list.png",
+      "startedAt": "2026-12-11T21:33:56.311Z",
+      "endedAt": "2026-12-11T21:33:57.093Z",
+      "durationMs": 782
+    },
+    {
+      "id": "04",
+      "title": "进入编辑器（真实 live 会话）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "pages_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_canvas_present",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 F"
+        },
+        {
+          "name": "editor_live_not_demo",
+          "ok": true,
+          "detail": "ore\n无商品主图\nPhase23 Fictional Digital Guide\n在售\n\nIsolated E2E digital product\n\n价格待商品系统返回\n61%\n适应\n桌面 · 1240px\n2 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 2 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        },
+        {
+          "name": "editor_load_api_calls",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+        }
+      ],
+      "evidence": {
+        "pageId": "01M9D8S88Y25Q9THQ7K9S0TTAZ",
+        "blockCount": "12"
+      },
+      "screenshot": "screenshots/04-editor-live.png",
+      "startedAt": "2026-12-11T21:33:57.093Z",
+      "endedAt": "2026-12-11T21:33:57.930Z",
+      "durationMs": 837
+    },
+    {
+      "id": "05",
+      "title": "插入区块",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "autosave_disabled_for_determinism",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"自动开\",\"count\":3}"
+        },
+        {
+          "name": "insert_control_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"kind\":\"visible-insert\",\"label\":\"title-text\"}"
+        },
+        {
+          "name": "block_count_increased",
+          "ok": true,
+          "detail": "{\"before\":2,\"after\":5}"
+        }
+      ],
+      "evidence": {
+        "before": 2,
+        "after": 5,
+        "inserted": {
+          "ok": true,
+          "kind": "visible-insert",
+          "label": "title-text"
+        }
+      },
+      "screenshot": "screenshots/05-insert-block.png",
+      "startedAt": "2026-12-11T21:33:57.930Z",
+      "endedAt": "2026-12-11T21:33:58.117Z",
+      "durationMs": 187
+    },
+    {
+      "id": "06",
+      "title": "就地编辑文本",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "inline_candidates_present",
+          "ok": true,
+          "detail": "5"
+        },
+        {
+          "name": "inline_editor_opened",
+          "ok": true,
+          "detail": "{\"target\":{\"ok\":true,\"id\":\"b0\",\"type\":\"heading\",\"field\":\"title\"},\"attempted\":[],\"candidateCount\":5}"
+        },
+        {
+          "name": "inline_value_set",
+          "ok": true,
+          "detail": "{\"ok\":true,\"valueLength\":17}"
+        },
+        {
+          "name": "marker_rendered_in_canvas",
+          "ok": true,
+          "detail": "GCOS-E2E-13353234"
+        },
+        {
+          "name": "dirty_state_after_edit",
+          "ok": true,
+          "detail": "true"
+        }
+      ],
+      "evidence": {
+        "blockId": "b0",
+        "blockType": "heading",
+        "field": "title",
+        "attempted": [],
+        "marker": "GCOS-E2E-13353234"
+      },
+      "screenshot": "screenshots/06-inline-edit.png",
+      "startedAt": "2026-12-11T21:33:58.117Z",
+      "endedAt": "2026-12-11T21:33:58.252Z",
+      "durationMs": 135
+    },
+    {
+      "id": "07",
+      "title": "保存草稿（服务端 2xx + 回读）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "save_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":107}"
+        },
+        {
+          "name": "save_status_saved",
+          "ok": true,
+          "detail": "48px\n64px\n背景\nbackground\n响应式\n全设备默认\n\n当前编辑的是所有设备的默认值。切换到平板 / 手机，可以只覆盖对齐、列数、宽度、间距、顺序与显示。\n\n在此设备隐藏\n间距\n继承 32px\n继承默认\n8px\n16px\n24px\n32px\n48px\n64px\n\n编辑端与公开站使用同一份渲染器；响应式是否在服务端渲染器同样生效，已在交付说明中标注为待验证项。\n\n区块 ID\nblk_mxji6v63s\n仅用于同屏定位，不属于业务字段；保存时会随区块一起提交。\n草稿已保存\n服务端返回时间 05:33:58"
+        },
+        {
+          "name": "draft_patch_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\"}"
+        },
+        {
+          "name": "draft_readback_contains_marker",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"19e134569a1df5a0\"}"
+        }
+      ],
+      "evidence": {
+        "draftHash": "19e134569a1df5a0",
+        "patchStatus": 200
+      },
+      "screenshot": "screenshots/07-save-draft.png",
+      "startedAt": "2026-12-11T21:33:58.252Z",
+      "endedAt": "2026-12-11T21:33:58.531Z",
+      "durationMs": 279
+    },
+    {
+      "id": "08",
+      "title": "发布（生成不可变 Release）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "publish_dialog_opened_trigger",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"发布\",\"count\":108}"
+        },
+        {
+          "name": "publish_precheck_live",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 Fictional Home\n桌面\n平板\n手机\n已保存\n预览\n保存\n自动关\n发布\n发布网站\n发布会基于当前已保存的草稿生成不可变版本；再次编辑不会修改已发布内容。\n✓\n已连接建站后端\n可以调用 POST"
+        },
+        {
+          "name": "publish_precheck_saved",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "publish_note_set",
+          "ok": true,
+          "detail": "{\"ok\":true,\"valueLength\":29}"
+        },
+        {
+          "name": "publish_confirm_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认发布\",\"count\":111}"
+        },
+        {
+          "name": "publish_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\"}"
+        },
+        {
+          "name": "publish_state_current_release",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseId\":\"01M9KGDWXKQA5Z60DGFRYA5BY6\"}"
+        }
+      ],
+      "evidence": {
+        "currentReleaseId": "01M9KGDWXKQA5Z60DGFRYA5BY6",
+        "publicSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/08-publish.png",
+      "startedAt": "2026-12-11T21:33:58.531Z",
+      "endedAt": "2026-12-11T21:33:58.815Z",
+      "durationMs": 284
+    },
+    {
+      "id": "09",
+      "title": "版本历史中心",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "versions_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\n建站中心\n/\nW3 编辑器\n/\n历史版本\n历史版本"
+        },
+        {
+          "name": "releases_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_list_nonempty",
+          "ok": true,
+          "detail": "11"
+        },
+        {
+          "name": "release_list_dom_and_api",
+          "ok": true,
+          "detail": "{\"api\":true,\"releases\":11}"
+        },
+        {
+          "name": "release_ids_are_full_ulids",
+          "ok": true,
+          "detail": "[{\"id\":\"01M9KGDWXKQA5Z60DGFRYA5BY6\",\"length\":26},{\"id\":\"01M9KG8REGJAY9TYRYSQAYGP2V\",\"length\":26},{\"id\":\"01M9KG04B6ZM76Y1138A0H18F9\",\"length\":26},{\"id\":\"01M9KFKETNCN561CGEBH1QB50M\",\"length\":26},{\"id\":\"01M9KFBZA4H7PKPB02YB8BHX8Y\",\"length\":26},{\"id\":\"01M9KF660HG6Q5APXE5BRXWE7D\",\"length\":26},{\"id\":\"01M9KF0ZRYF1YXQTMS36GT9ET9\",\"length\":26},{\"id\":\"01M9KEVC4WHE57V753BHXWYAK4\",\"length\":26},{\"id\":\"01M9KEGKZ7E8E11VH1N1R22J4B\",\"length\":26},{\"id\":\"01M9D96XQB4ZP4QAPKKFNRR2WE\",\"length\":26},{\"id\":\"01M9D8T2HF2HB1KZ96XBEF820Z\",\"length\":26}]"
+        }
+      ],
+      "evidence": {
+        "releases": [
+          {
+            "id": "01M9KGDWXKQA5Z60DGFRYA5BY6",
+            "version": null
+          },
+          {
+            "id": "01M9KG8REGJAY9TYRYSQAYGP2V",
+            "version": null
+          },
+          {
+            "id": "01M9KG04B6ZM76Y1138A0H18F9",
+            "version": null
+          },
+          {
+            "id": "01M9KFKETNCN561CGEBH1QB50M",
+            "version": null
+          },
+          {
+            "id": "01M9KFBZA4H7PKPB02YB8BHX8Y",
+            "version": null
+          },
+          {
+            "id": "01M9KF660HG6Q5APXE5BRXWE7D",
+            "version": null
+          },
+          {
+            "id": "01M9KF0ZRYF1YXQTMS36GT9ET9",
+            "version": null
+          },
+          {
+            "id": "01M9KEVC4WHE57V753BHXWYAK4",
+            "version": null
+          },
+          {
+            "id": "01M9KEGKZ7E8E11VH1N1R22J4B",
+            "version": null
+          },
+          {
+            "id": "01M9D96XQB4ZP4QAPKKFNRR2WE",
+            "version": null
+          },
+          {
+            "id": "01M9D8T2HF2HB1KZ96XBEF820Z",
+            "version": null
+          }
+        ],
+        "targetFound": true,
+        "targetReleaseId": "01M9KFKETNCN561CGEBH1QB50M"
+      },
+      "screenshot": "screenshots/09-versions.png",
+      "startedAt": "2026-12-11T21:33:58.815Z",
+      "endedAt": "2026-12-11T21:33:59.623Z",
+      "durationMs": 808
+    },
+    {
+      "id": "10",
+      "title": "指定 Release 预览（不可变快照）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "release_preview_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"liText\":\"v8\\n上一版本\\n01M9KFKETNCN561CGEBH1QB50M\\n2026-12-11T21:19:32.173Z · phase30-e2e-20261211211926869\\n预览\\n回滚到此版\"}"
+        },
+        {
+          "name": "release_preview_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/releases/01M9KFKETNCN561CGEBH1QB50M/preview\"}"
+        },
+        {
+          "name": "release_preview_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_preview_immutable",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "release_preview_has_pages",
+          "ok": true,
+          "detail": "1"
+        }
+      ],
+      "evidence": {
+        "releaseId": "01M9KFKETNCN561CGEBH1QB50M",
+        "pages": 1,
+        "immutable": true,
+        "snapshotHash": "f9d86b182b8f898a"
+      },
+      "screenshot": "screenshots/10-release-preview.png",
+      "startedAt": "2026-12-11T21:33:59.623Z",
+      "endedAt": "2026-12-11T21:33:59.862Z",
+      "durationMs": 239
+    },
+    {
+      "id": "11",
+      "title": "回滚到指定 Release",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "rollback_target_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"liText\":\"v8\\n上一版本\\n01M9KFKETNCN561CGEBH1QB50M\\n2026-12-11T21:19:32.173Z · phase30-e2e-20261211211926869\\n预览\\n回滚到此版\"}"
+        },
+        {
+          "name": "rollback_confirm_enabled",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":false}"
+        },
+        {
+          "name": "rollback_preview_immutable_confirmed",
+          "ok": true,
+          "detail": "\n历史版本中心\n建站内核 · 契约提取\n\n只读取服务端不可变 Release 快照；预览与回滚均使用真实 release_id。\n\n发布与版本\nRelease 列表\n11 条\n\nGET /website/01M9D8S88NTGS95GS9TQYTAT74/releases\n\nv11\n当前公开\n01M9KGDWXKQA5Z60DGFRYA5BY6\n2026-12-11T21:33:58.570Z · phase30-e2e-202612"
+        },
+        {
+          "name": "rollback_confirm_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认回滚\",\"count\":29}"
+        },
+        {
+          "name": "rollback_verification_banner",
+          "ok": true,
+          "detail": "01M9D8T2HF2HB1KZ96XBEF820Z\n2026-12-09T11:25:22.339Z\n预览\n回滚到此版\n历史快照预览\n\n读取不可变 website_version；不会修改 Draft。\n\nDesktop\nTablet\nMobile\nv8\n01M9KFKETNCN561CGEBH1QB50M\n不可变\nPhase23 Fictional Home\nversion=DJG7JATH\nGCOS-E2E-11926869\n标题 + 段落\n版块标题\n\n一句话说明这个版块在讲什么\n\n在这里补充更具体的内容。文字在属性面板里随时可以改。\n\n快照来自 GET /website/releases/:releaseId/preview"
+        },
+        {
+          "name": "rollback_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/rollback\"}"
+        },
+        {
+          "name": "public_pointer_matches_target",
+          "ok": true,
+          "detail": "{\"current\":\"01M9KFKETNCN561CGEBH1QB50M\",\"target\":\"01M9KFKETNCN561CGEBH1QB50M\"}"
+        }
+      ],
+      "evidence": {
+        "targetReleaseId": "01M9KFKETNCN561CGEBH1QB50M",
+        "currentReleaseId": "01M9KFKETNCN561CGEBH1QB50M"
+      },
+      "screenshot": "screenshots/11-rollback.png",
+      "startedAt": "2026-12-11T21:33:59.862Z",
+      "endedAt": "2026-12-11T21:34:00.143Z",
+      "durationMs": 281
+    },
+    {
+      "id": "12",
+      "title": "公开站快照验证",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "public_blocks_equal_target_snapshot",
+          "ok": true,
+          "detail": "{\"expectedHash\":\"addaf2b2dcc45ae6\",\"actualHash\":\"addaf2b2dcc45ae6\"}"
+        },
+        {
+          "name": "public_api_network_2xx",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "public_site_not_demo",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "public_site_rendered",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\nGCOS-E2E-11926869\n标题 + 段落\n版块标题\n\n一句话说明这个版块在讲什么\n\n在这里补充更具体的内容。文字在属性面板里随时可以改。"
+        }
+      ],
+      "evidence": {
+        "slug": "p23-site-1796815495",
+        "expectedHash": "0568be45b634cb9f",
+        "actualHash": "6cf84757dd659430"
+      },
+      "screenshot": "screenshots/12-public-snapshot.png",
+      "startedAt": "2026-12-11T21:34:00.143Z",
+      "endedAt": "2026-12-11T21:34:00.442Z",
+      "durationMs": 299
+    },
+    {
+      "id": "13",
+      "title": "模板中心列表（真实 gallery）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "template_scope_gallery_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"pressed\":\"true\"}"
+        },
+        {
+          "name": "template_center_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "template_gallery_scope_tab",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "gallery_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "gallery_has_real_templates",
+          "ok": true,
+          "detail": "{\"apiCount\":7,\"domCards\":7}"
+        },
+        {
+          "name": "template_id_visible_in_dom",
+          "ok": true,
+          "detail": "e2e-20261211213104682未分类后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9KG90FQDV5QEH2MBS4YHGHY"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9KG90FQDV5QEH2MBS4YHGHY",
+        "templateCount": 7,
+        "cardIds": [
+          "01M9KG90FQDV5QEH2MBS4YHGHY",
+          "01M9KG25EW49YA7PGZ8KZ2H1Z3",
+          "01M9KFR63SABHC12D0JJTVD0Q8",
+          "01M9KFEYQ0Z61MPAXZX3H9CP0P",
+          "01M9KF2BC7MBCTW2X21P01GQPM"
+        ]
+      },
+      "screenshot": "screenshots/13-template-gallery.png",
+      "startedAt": "2026-12-11T21:34:00.442Z",
+      "endedAt": "2026-12-11T21:34:01.304Z",
+      "durationMs": 862
+    },
+    {
+      "id": "14",
+      "title": "模板详情 / 预览",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "template_detail_opened_via_card",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"detail-action\"}"
+        },
+        {
+          "name": "template_detail_dialog_present",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "template_detail_matches_selected_id",
+          "ok": true,
+          "detail": "{\"detailId\":\"01M9KG90FQDV5QEH2MBS4YHGHY\",\"selected\":\"01M9KG90FQDV5QEH2MBS4YHGHY\"}"
+        },
+        {
+          "name": "template_detail_ui_marker",
+          "ok": true,
+          "detail": "模板详情 / 导入前校验：e2e-20261211213104682\ntemplate_id=01M9KG90FQDV5QEH2MBS4YHGHY · slug=e2e-20261211213104682\n统计\nschema_version"
+        },
+        {
+          "name": "template_detail_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "template_detail_validated_body",
+          "ok": true,
+          "detail": "{\"keys\":[\"id\",\"tenant_id\",\"name\",\"slug\",\"version\",\"schema_version\",\"immutable_hash\",\"created_at\",\"template\"]}"
+        },
+        {
+          "name": "template_detail_sha256_hash",
+          "ok": true,
+          "detail": "6cc9dba8d3f50e17"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9KG90FQDV5QEH2MBS4YHGHY",
+        "href": "http://127.0.0.1:3000/dashboard/website/templates",
+        "via": "detail-action",
+        "hash": "6cc9dba8d3f50e17"
+      },
+      "screenshot": "screenshots/14-template-detail.png",
+      "startedAt": "2026-12-11T21:34:01.305Z",
+      "endedAt": "2026-12-11T21:34:02.991Z",
+      "durationMs": 1686
+    },
+    {
+      "id": "15",
+      "title": "导入前校验（不写库）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "precheck_detail_modal_open",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"already-open\"}"
+        },
+        {
+          "name": "precheck_ui_visible",
+          "ok": true,
+          "detail": "{\"preflightOk\":\"1\",\"checks\":9}"
+        },
+        {
+          "name": "precheck_required_keys_present",
+          "ok": true,
+          "detail": "{\"required\":[\"schemaVersion\",\"version\",\"pageCount\",\"homePage\",\"blocksPerPage\",\"blockCount\",\"maxDepth\",\"unknownTypes\",\"slugs\"],\"present\":[\"schemaVersion\",\"version\",\"pageCount\",\"homePage\",\"blocksPerPage\",\"blockCount\",\"maxDepth\",\"unknownTypes\",\"slugs\"]}"
+        },
+        {
+          "name": "precheck_no_failed_check",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "precheck_confirm_enabled",
+          "ok": true,
+          "detail": "{\"disabled\":false,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "precheck_detail_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "precheck_immutable_hash",
+          "ok": true,
+          "detail": "6cc9dba8d3f50e17"
+        },
+        {
+          "name": "precheck_did_not_import",
+          "ok": true,
+          "detail": "no POST /import during precheck"
+        },
+        {
+          "name": "editor_templates_tab_opened",
+          "ok": true,
+          "detail": "{\"ok\":true,\"pressed\":\"false\"}"
+        },
+        {
+          "name": "editor_template_panel_visible",
+          "ok": true,
+          "detail": "{\"visible\":true,\"actionCount\":28,\"actions\":[\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\"]}"
+        },
+        {
+          "name": "editor_template_preview_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"cardId\":\"01M9KG90FQDV5QEH2MBS4YHGHY\"}"
+        },
+        {
+          "name": "editor_template_preflight_visible",
+          "ok": true,
+          "detail": "{\"visible\":true,\"id\":\"01M9KG90FQDV5QEH2MBS4YHGHY\",\"preflightOk\":\"1\",\"text\":\"导入前校验：e2e-20261211213104682\\nschema=1 · 页面 1 · 区块 2 · 深度 1 · 未知类型无\\n校验通过，可确认套用\"}"
+        },
+        {
+          "name": "editor_template_preflight_ok",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "editor_precheck_did_not_import",
+          "ok": true,
+          "detail": "no POST /templates/:id/import during precheck"
+        },
+        {
+          "name": "detail_reopened_for_confirm",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"detail-action\"}"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9KG90FQDV5QEH2MBS4YHGHY",
+        "hash": "6cc9dba8d3f50e17",
+        "checks": 9,
+        "editorPreflightId": "01M9KG90FQDV5QEH2MBS4YHGHY"
+      },
+      "screenshot": "screenshots/15-import-precheck.png",
+      "startedAt": "2026-12-11T21:34:02.992Z",
+      "endedAt": "2026-12-11T21:35:03.925Z",
+      "durationMs": 60933
+    },
+    {
+      "id": "16",
+      "title": "模板导入（仅写草稿）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "import_uses_detail_modal",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"already-open\"}"
+        },
+        {
+          "name": "import_target_site_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"value\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+        },
+        {
+          "name": "confirm_import_gated_by_preflight",
+          "ok": true,
+          "detail": "{\"preflightOk\":\"1\",\"disabled\":false,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "confirm_import_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "template_import_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/templates/01M9KG90FQDV5QEH2MBS4YHGHY/import\"}"
+        },
+        {
+          "name": "post_import_editor_live",
+          "ok": true,
+          "detail": "gital product\n\n价格待商品系统返回\n100%\n适应\n桌面 · 1240px\n2 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 2 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9KG90FQDV5QEH2MBS4YHGHY",
+        "targetSiteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "importStatus": 201
+      },
+      "screenshot": "screenshots/16-template-import.png",
+      "startedAt": "2026-12-11T21:35:03.926Z",
+      "endedAt": "2026-12-11T21:35:05.277Z",
+      "durationMs": 1351
+    },
+    {
+      "id": "17",
+      "title": "保存自有模板",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "save_template_control_present",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":false,\"label\":\"保存为自有模板\"}"
+        },
+        {
+          "name": "save_template_site_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"value\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+        },
+        {
+          "name": "save_template_form_filled",
+          "ok": true,
+          "detail": "{\"nameSet\":{\"ok\":true,\"valueLength\":21},\"slugSet\":{\"ok\":true,\"valueLength\":21},\"formValues\":{\"name\":\"e2e-20261211213353234\",\"slug\":\"e2e-20261211213353234\"}}"
+        },
+        {
+          "name": "save_template_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存为自有模板\"}"
+        },
+        {
+          "name": "save_template_api_2xx",
+          "ok": true,
+          "detail": "201"
+        },
+        {
+          "name": "own_template_readback",
+          "ok": true,
+          "detail": "{\"status\":200,\"name\":\"e2e-20261211213353234\",\"count\":8}"
+        },
+        {
+          "name": "own_template_tab_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"我的模板\",\"count\":1}"
+        },
+        {
+          "name": "own_template_dom_readback",
+          "ok": true,
+          "detail": "{\"name\":\"e2e-20261211213353234\",\"cards\":[{\"id\":\"01M9KGFYTZR2SXY5KYYY4NGVC7\",\"text\":\"e2e-20261211213353234自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9KGFYTZR2SXY5KYYY4NGVC7\"},{\"id\":\"01M9KG90FQDV5QEH2MBS4YHGHY\",\"text\":\"e2e-20261211213104682自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9KG90FQDV5QEH2MBS4YHGHY\"},{\"id\":\"01M9KG25EW49YA7PGZ8KZ2H1Z3\",\"text\":\"e2e-20261211212620494自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9KG25EW49YA7PGZ8KZ2H1Z3\"},{\"id\":\"01M9KFR63SABHC12D0JJTVD0Q8\",\"text\":\"e2e-20261211211926869自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9KFR63SABHC12D0JJTVD0Q8\"}]}"
+        }
+      ],
+      "evidence": {
+        "templateName": "e2e-20261211213353234",
+        "status": 201
+      },
+      "screenshot": "screenshots/17-save-own-template.png",
+      "startedAt": "2026-12-11T21:35:05.277Z",
+      "endedAt": "2026-12-11T21:35:06.399Z",
+      "durationMs": 1122
+    },
+    {
+      "id": "18",
+      "title": "桌面 / 平板 / 手机三断点视觉检查",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "editor_device_desktop_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"桌面\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_desktop_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "editor_device_tablet_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"平板\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_tablet_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "editor_device_mobile_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"手机\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_mobile_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "public_desktop_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":1440,\"clientW\":1440,\"text\":\"Studio Koto\\n全部商品\\n我的订单\\n售后支持\\nGCOS-E2E-11926869\\n标题 + 段落\\n版块标题\\n\\n一句话说明这个版块在讲什么\\n\\n在这里补充更具体的内容。文字在属性面板里随时可以改。\\n\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助\",\"demo\":false}"
+        },
+        {
+          "name": "public_desktop_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\nGCOS-E2E-11926869\n标题 + 段落\n版块标题\n\n一句话说明这个版块在讲什么\n\n在这里补充更具体的内容。文字在属"
+        },
+        {
+          "name": "public_tablet_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":768,\"clientW\":768,\"text\":\"Studio Koto\\n全部商品\\n我的订单\\n售后支持\\nGCOS-E2E-11926869\\n标题 + 段落\\n版块标题\\n\\n一句话说明这个版块在讲什么\\n\\n在这里补充更具体的内容。文字在属性面板里随时可以改。\\n\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助\",\"demo\":false}"
+        },
+        {
+          "name": "public_tablet_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\nGCOS-E2E-11926869\n标题 + 段落\n版块标题\n\n一句话说明这个版块在讲什么\n\n在这里补充更具体的内容。文字在属"
+        },
+        {
+          "name": "public_mobile_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":390,\"clientW\":390,\"text\":\"Studio Koto\\nGCOS-E2E-11926869\\n标题 + 段落\\n版块标题\\n\\n一句话说明这个版块在讲什么\\n\\n在这里补充更具体的内容。文字在属性面板里随时可以改。\\n\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助中心\\n\\n演示店铺：本页展示的店\",\"demo\":false}"
+        },
+        {
+          "name": "public_mobile_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\nGCOS-E2E-11926869\n标题 + 段落\n版块标题\n\n一句话说明这个版块在讲什么\n\n在这里补充更具体的内容。文字在属性面板里随时可以改。\n\nPow"
+        }
+      ],
+      "evidence": {
+        "captures": [
+          {
+            "breakpoint": "desktop",
+            "file": "screenshots/18-desktop.png",
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "breakpoint": "tablet",
+            "file": "screenshots/18-tablet.png",
+            "width": 768,
+            "height": 1024
+          },
+          {
+            "breakpoint": "mobile",
+            "file": "screenshots/18-mobile.png",
+            "width": 390,
+            "height": 844
+          }
+        ]
+      },
+      "screenshot": "screenshots/18-breakpoints.png",
+      "startedAt": "2026-12-11T21:35:06.399Z",
+      "endedAt": "2026-12-11T21:37:31.164Z",
+      "durationMs": 144765
+    },
+    {
+      "id": "19",
+      "title": "撤销 / 重做 / 键盘选择与退出登录或权限检查",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "block_keyboard_focus",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "keyboard_selection_status",
+          "ok": true,
+          "detail": "status bar"
+        },
+        {
+          "name": "ctrl_d_duplicates",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterDup\":3}"
+        },
+        {
+          "name": "ctrl_z_undo",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterUndo\":2}"
+        },
+        {
+          "name": "ctrl_y_redo",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterRedo\":3}"
+        },
+        {
+          "name": "authenticated_before_logout",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "logout_api_ok",
+          "ok": true,
+          "detail": "{\"status\":201,\"code\":null}"
+        },
+        {
+          "name": "logout_network_2xx",
+          "ok": true,
+          "detail": "201"
+        },
+        {
+          "name": "permission_denied_after_logout",
+          "ok": true,
+          "detail": "{\"status\":401,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+        },
+        {
+          "name": "protected_website_api_denied",
+          "ok": true,
+          "detail": "{\"status\":401,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+        }
+      ],
+      "evidence": {
+        "before": 2,
+        "afterDup": 3,
+        "afterUndo": 2,
+        "afterRedo": 3,
+        "postLogoutStatus": 401
+      },
+      "screenshot": "screenshots/19-undo-redo-permission.png",
+      "startedAt": "2026-12-11T21:37:31.164Z",
+      "endedAt": "2026-12-11T21:38:32.371Z",
+      "durationMs": 61207
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "PASS": 19,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 204,
+    "allStepsPassed": true,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}

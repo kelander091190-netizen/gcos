@@ -1,0 +1,42 @@
+﻿requirement_id,phase,requirement,status,evidence,gate
+P30-30.1-01,30.1,Release preview endpoint mapping GET /website/releases/:releaseId/preview,DONE,apps/web/src/lib/api-endpoints.ts + PHASE30_30_1_30_2_EVIDENCE.md,ENGINEERING_GATE
+P30-30.1-02,30.1,Immutable release snapshot parser from website_version no draft fallback,DONE,w3/release-view.ts + phase30-release-preview.test.ts (5 tests),ENGINEERING_GATE
+P30-30.1-03,30.1,History version center real page with release list preview rollback,DONE,versions/page.tsx + E2E step 09,BROWSER_GATE
+P30-30.1-04,30.1,rollbackSite accepts explicit releaseId,DONE,w3/api.ts + E2E step 11 (current=target=01M9KFKETNCN561CGEBH1QB50M),BROWSER_GATE
+P30-30.1-05,30.1,TopBar version-publish navigation fix + history center entry,DONE,TopBar.tsx 1bf98be3...,ENGINEERING_GATE
+P30-30.1-06,30.1,Public site reads only immutable release snapshot,DONE,E2E step 12 canonical blocks equal + publish/page.tsx,RUNTIME_INTEGRATION_GATE
+P30-30.1-07,30.1,parseReleasePreview id misparse fix (r1 -> real release id),DONE,release-view.ts 7e082170... + 5 regression tests,SECURITY_GATE
+P30-30.2-01,30.2,BLOCK_SCHEMAS 54 of 54 covered,DONE,phase30-block-runtime.test.ts test 1,ENGINEERING_GATE
+P30-30.2-02,30.2,RENDERED_BLOCK_TYPES no missing,DONE,phase30-block-runtime.test.ts test 1,ENGINEERING_GATE
+P30-30.2-03,30.2,Render every block in desktop tablet mobile via renderToStaticMarkup,DONE,phase30-block-runtime.test.ts test 1 (data-block-type/data-w3-device),ENGINEERING_GATE
+P30-30.2-04,30.2,Responsive visibility applied through shared renderer,DONE,phase30-block-runtime.test.ts test 2,ENGINEERING_GATE
+P30-30.2-05,30.2,Invalid props do not crash renderer,DONE,phase30-block-runtime.test.ts test 3,ENGINEERING_GATE
+P30-30.2-06,30.2,Immutable release blocks round-trip through preview parser,DONE,phase30-block-runtime.test.ts test 4,RUNTIME_INTEGRATION_GATE
+P30-30.3-01,30.3,19-step deterministic browser E2E harness no new playwright dep,DONE,scripts/phase30-browser-e2e.mjs 4f7469d0...,BROWSER_GATE
+P30-30.3-02,30.3,Login site list editor insert inline edit save draft readback,DONE,E2E steps 02-07 (all 2xx),BROWSER_GATE
+P30-30.3-03,30.3,Publish immutable release + version history + preview + rollback,DONE,E2E steps 08-11,BROWSER_GATE
+P30-30.3-04,30.3,Public snapshot verified canonical JSON blocks equal target,DONE,E2E step 12 expectedHash=actualHash=addaf2b2dcc45ae6,BROWSER_GATE
+P30-30.3-05,30.3,useRealList infinite update fix (Maximum update depth exceeded),DONE,use-real-list.ts 140e0a83... + consoleErrorCount=0,ENGINEERING_GATE
+P30-30.3-06,30.3,Console error count zero network responses captured,DONE,E2E_RESULTS.json summary consoleErrorCount=0 networkResponseCount=204,BROWSER_GATE
+P30-30.4-01,30.4,Shift range selection forward and reverse over nested tree,DONE,phase30-visual-editing.test.ts test 1,ENGINEERING_GATE
+P30-30.4-02,30.4,Exclude hidden branches fallback when anchor missing,DONE,phase30-visual-editing.test.ts test 2,ENGINEERING_GATE
+P30-30.4-03,30.4,Ctrl/Cmd additive toggle separate from selectionAnchor,DONE,phase30-visual-editing.test.ts test 3,ENGINEERING_GATE
+P30-30.4-04,30.4,Clear anchor on page switch delete undo reload,DONE,phase30-visual-editing.test.ts test 4,ENGINEERING_GATE
+P30-30.4-05,30.4,Layer tree canvas selection sync + real smart guide logic no fake CSS,DONE,Canvas/EditorApp/LeftPanels/session/tree modified,ENGINEERING_GATE
+P30-30.5-01,30.5,Template gallery and own scope lists parsed no invented fields,DONE,phase30-template-center.test.ts test 1-2,ENGINEERING_GATE
+P30-30.5-02,30.5,Template detail preview + import precheck 9 items no write,DONE,E2E step 14-15 + test 3,BROWSER_GATE
+P30-30.5-03,30.5,Import writes draft only body contains only websiteId templateId via URL,DONE,phase30-template-center.test.ts test 4 + E2E step 16 (201),SECURITY_GATE
+P30-30.5-04,30.5,Unknown types over-depth duplicate slugs wrong schema flagged,DONE,phase30-template-center.test.ts test 3,ENGINEERING_GATE
+P30-30.5-05,30.5,Save own template readback,DONE,E2E step 17 (201 own_template_readback count=8),BROWSER_GATE
+P30-30.5-06,30.5,Template center page wired to real API,DONE,templates/page.tsx 72260929...,ENGINEERING_GATE
+P30-30.6-01,30.6,Full engineering gate rerun all green,DONE,P30_FINAL_GATE_RERUN.log,ENGINEERING_GATE
+P30-30.6-02,30.6,Baseline 21/21 and migration ledger 54/54,DONE,P30_BASELINE_LEDGER.log,ENGINEERING_GATE
+P30-30.6-03,30.6,Three frozen source hashes unchanged,DONE,PHASE30_SOURCE_CHANGE_MANIFEST.md section C,SECURITY_GATE
+P30-30.6-04,30.6,Backup rolling CURRENT retention 1 key 26/26 restore 13/13,DONE,PHASE30_BACKUP_VERIFICATION.md,BACKUP_GATE
+P30-30.6-05,30.6,GitHub phase30 delivery single commit,DONE,PHASE30_GITHUB_DELIVERY_REPORT.md,GITHUB_DELIVERY_GATE
+P30-GAP-01,30.6,MinIO ClamAV BullMQ images in isolated env,BLOCKED_EXTERNAL,No image available; real scan/object storage unverified,SECURITY_GATE
+P30-GAP-02,30.6,Migration 0043 0044 0046 execute,NOT_AUTHORIZED,No separate authorization; not executed,COMMERCIAL_READINESS
+P30-GAP-03,30.6,Refund authoritative evidence 422 closure,BLOCKED_EXTERNAL,Refund still 422 in isolated E2E; authoritative evidence missing,COMMERCIAL_READINESS
+P30-GAP-04,30.6,Production DB Provider real funds KYC deployment,NOT_AUTHORIZED,Hard boundary; untouched,COMMERCIAL_READINESS
+P30-GAP-05,30.6,Commercial MFA enforce,NOT_AUTHORIZED,Remains off/shadow; enforcement not authorized,COMMERCIAL_READINESS
+P30-GAP-06,30.6,Server-side renderer responsive effect,PARTIAL,Editor and public share renderer; server-side responsive effect flagged for dedicated verification,RUNTIME_INTEGRATION_GATE
