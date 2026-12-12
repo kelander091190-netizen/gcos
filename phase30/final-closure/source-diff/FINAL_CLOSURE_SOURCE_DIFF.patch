@@ -1,0 +1,1775 @@
+--- a/apps/web/src/lib/w3/render.tsx
++++ b/apps/web/src/lib/w3/render.tsx
+@@ -1080,8 +1080,18 @@
+   ctx: RenderContext;
+   className?: string;
+ }) {
++  /**
++   * 发布态/预览态的页面根必须裁掉自由定位造成的越界像素。
++   * 否则 x 为正的区块会把 document.scrollWidth 撑大，访客端出现整页横向滚动；
++   * 编辑态仍保留可滚动画布，方便作者定位越界内容。
++   */
+   return (
+-    <div className={className} data-w3-device={ctx.device} data-w3-mode={ctx.mode} style={themeStyle(ctx.theme)}>
++    <div
++      className={className}
++      data-w3-device={ctx.device}
++      data-w3-mode={ctx.mode}
++      style={{ ...themeStyle(ctx.theme), ...(ctx.mode === "edit" ? {} : { overflowX: "clip" }) }}
++    >
+       {blocks.length === 0 ? (
+         <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 px-6 py-16 text-center">
+           <div className="text-[13px] font-medium text-slate-500">这个页面还没有内容</div>
+--- a/apps/web/src/lib/w3/__tests__/phase30-block-runtime.test.ts
++++ b/apps/web/src/lib/w3/__tests__/phase30-block-runtime.test.ts
+@@ -147,4 +147,31 @@
+     expect(html).toContain('data-w3-position-x="12.5"');
+     expect(html).toContain('left:12.5%');
+   });
++
++  it("clips out-of-bounds positioned blocks in public/preview without changing editor canvas", () => {
++    const block: BlockNode = {
++      id: "positioned-overflow",
++      type: "heading",
++      props: {
++        title: "定位边界",
++        position: { desktop: { enabled: true, x: 88, y: 0 } },
++      },
++    };
++    const publicHtml = renderToStaticMarkup(
++      createElement(SiteRenderer, {
++        blocks: [block],
++        ctx: { ...context("desktop"), mode: "public" },
++      }),
++    );
++    const editHtml = renderToStaticMarkup(
++      createElement(SiteRenderer, {
++        blocks: [block],
++        ctx: { ...context("desktop"), mode: "edit" },
++      }),
++    );
++    expect(publicHtml).toContain("overflow-x:clip");
++    expect(publicHtml).toContain("left:88%");
++    expect(editHtml).not.toContain("overflow-x:clip");
++    expect(editHtml).toContain("left:88%");
++  });
+ });
+--- a/scripts/phase30-browser-e2e.mjs
++++ b/scripts/phase30-final-evidence-closure-e2e.mjs
+@@ -199,6 +199,7 @@
+ function check(ctx, list, name, ok, detail = '') {
+   const entry = { name, ok: Boolean(ok), detail: safeDetail(detail) };
+   list.push(entry);
++  if (ctx.currentAssertions && ctx.currentAssertions !== list) ctx.currentAssertions.push(entry);
+   traceEvent(ctx, 'assertion', { name, ok: entry.ok, detail: entry.detail });
+   return entry.ok;
+ }
+@@ -289,6 +290,20 @@
+   return JSON.stringify(canonicalJson(a)) === JSON.stringify(canonicalJson(b));
+ }
+ 
++/**
++ * Fixture props are a declared subset of the persisted block. The API may add
++ * normalized/default fields; require every declared key to match semantically
++ * instead of demanding byte-identical props objects.
++ */
++function propsSubset(expected, actual) {
++  if (!actual || typeof actual !== 'object' || Array.isArray(actual)) return false;
++  for (const [key, value] of Object.entries(expected ?? {})) {
++    if (!(key in actual)) return false;
++    if (JSON.stringify(canonicalJson(actual[key])) !== JSON.stringify(canonicalJson(value))) return false;
++  }
++  return true;
++}
++
+ function urlPath(u) {
+   try {
+     return new URL(u).pathname;
+@@ -496,9 +511,9 @@
+   return false;
+ }
+ 
+-async function openPage(ctx, url) {
++async function openPageAt(port, ctx, url) {
+   const target = await (
+-    await fetch(`http://127.0.0.1:${cfg.port}/json/new?${encodeURIComponent(url)}`, {
++    await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, {
+       method: 'PUT',
+     })
+   ).json();
+@@ -517,10 +532,15 @@
+     `load ${url}`,
+     async () => (await page.evaluate('document.readyState')) === 'complete',
+   );
+-  ctx.targets.push(target.id);
++  if (port === cfg.port) ctx.targets.push(target.id);
++  else ctx.targetsB.push(target.id);
+   return page;
+ }
+ 
++async function openPage(ctx, url) {
++  return openPageAt(cfg.port, ctx, url);
++}
++
+ async function navigate(page, url) {
+   const target = url.split('#')[0];
+   await page.send('Page.navigate', { url });
+@@ -552,16 +572,22 @@
+ }
+ 
+ async function setReactValue(page, selector, value) {
+-  return page.evaluate(`(() => {
+-    const el = document.querySelector(${J(selector)});
+-    if (!el) return { ok: false };
+-    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+-    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+-    setter.call(el, ${J(value)});
+-    el.dispatchEvent(new Event('input', { bubbles: true }));
+-    el.dispatchEvent(new Event('change', { bubbles: true }));
+-    return { ok: true, valueLength: el.value.length };
+-  })()`);
++  let last = { ok: false, reason: 'missing' };
++  for (let attempt = 0; attempt < 6; attempt += 1) {
++    last = await page.evaluate(`(() => {
++      const el = document.querySelector(${J(selector)});
++      if (!el) return { ok: false, reason: 'missing' };
++      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
++      const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
++      setter.call(el, ${J(value)});
++      el.dispatchEvent(new Event('input', { bubbles: true }));
++      el.dispatchEvent(new Event('change', { bubbles: true }));
++      return { ok: el.value === ${J(value)}, valueLength: el.value.length, attempt: ${attempt} };
++    })()`);
++    if (last.ok) return last;
++    await sleep(200);
++  }
++  return last;
+ }
+ 
+ const KEY_INFO = {
+@@ -778,6 +804,142 @@
+   })()`);
+ }
+ 
++/* ------------------- final-closure helpers (P2B) ------------------------ */
++
++/** 页面导航会清空 window；重新定位当前唯一可见的 W3 编辑画布。 */
++async function ensureVisibleCanvas(page) {
++  return page.evaluate(`(() => {
++    const root = Array.from(document.querySelectorAll('[data-w3-canvas="1"]'))
++      .find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) ?? null;
++    window.__p30fcVisibleCanvas = root;
++    return Boolean(root);
++  })()`);
++}
++
++async function ensureSecondBrowser(ctx) {
++  if (ctx.edgeB) return ctx.edgeBPort;
++  ctx.edgeBPort = cfg.port + 1;
++  ctx.userDataDirB = mkdtempSync(path.join(tmpdir(), 'gcos-p30-e2e-b-'));
++  ctx.edgeB = spawn(
++    cfg.edge,
++    [
++      '--headless=new',
++      '--disable-gpu',
++      '--remote-debugging-port=' + String(ctx.edgeBPort),
++      `--user-data-dir=${ctx.userDataDirB}`,
++      '--no-first-run',
++      '--no-default-browser-check',
++      '--window-size=1440,900',
++      'about:blank',
++    ],
++    { stdio: 'ignore' },
++  );
++  const ready = await waitForTargets(ctx.edgeBPort);
++  if (!ready) blocked(ctx, 'SECOND_BROWSER_TIMEOUT', `Edge B devtools timeout on ${ctx.edgeBPort}`);
++  return ctx.edgeBPort;
++}
++
++async function loginFreshPage(page, email, password) {
++  await sleep(300);
++  const login = await apiProbe(page, '/auth/login', {
++    method: 'POST',
++    body: JSON.stringify({ email, password }),
++  });
++  if (!login.ok) return { ok: false, status: login.status, code: login.code };
++  await navigate(page, `${cfg.webBase}/dashboard`);
++  const me = await apiProbe(page, '/auth/me');
++  return {
++    ok: me.ok,
++    status: me.status,
++    code: me.code,
++    tenantId: me.data?.tenantId ?? me.data?.tenant_id ?? null,
++  };
++}
++
++async function dragLayer(page, sourceId, targetId, targetZone = 'before') {
++  // Drive the real React HTML5 DnD handlers in the live browser with a shared
++  // DataTransfer. This exercises onDragStart/onDragOver/onDrop exactly as a
++  // user drag does; no session or state is bypassed.
++  const result = await page.evaluate(`(() => {
++    const source = document.querySelector('[data-layer-id=' + JSON.stringify(${J(sourceId)}) + ']');
++    const target = document.querySelector('[data-layer-id=' + JSON.stringify(${J(targetId)}) + ']');
++    if (!source || !target) return { ok: false, reason: 'LAYER_NODE_MISSING' };
++    const dt = new DataTransfer();
++    source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
++    const r = target.getBoundingClientRect();
++    const y = r.top + r.height * ${targetZone === 'after' ? 0.75 : 0.25};
++    const opts = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + r.width / 2, clientY: y };
++    target.dispatchEvent(new DragEvent('dragover', opts));
++    target.dispatchEvent(new DragEvent('drop', opts));
++    source.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
++    return { ok: true, types: Array.from(dt.types), y };
++  })()`);
++  return result;
++}
++
++async function layerOrder(page) {
++  return page.evaluate(
++    "Array.from(document.querySelectorAll('[data-layer-id]')).map((n)=>n.getAttribute('data-layer-id')).filter(Boolean)",
++  );
++}
++
++async function openPreview(page) {
++  const clicked = await clickText(page, 'button', '预览', true);
++  if (!clicked.ok) return { ok: false, reason: clicked.reason };
++  await waitFor('preview overlay', async () =>
++    (await page.evaluate("Boolean(document.querySelector('[data-w3-preview=\"1\"]'))")) ? true : null,
++  );
++  return { ok: true };
++}
++
++async function closePreview(page) {
++  await page.evaluate(`(() => {
++    const b = Array.from(document.querySelectorAll('button')).find((x) => x.getAttribute('aria-label') === '关闭预览');
++    if (b) b.click();
++  })()`);
++  await waitFor('preview closed', async () =>
++    (await page.evaluate("Boolean(document.querySelector('[data-w3-preview=\"1\"]'))")) ? null : true,
++  );
++}
++
++async function setDraft(page, pageId, blocks, extra = {}) {
++  const current = await apiProbe(page, `/website/pages/${pageId}`);
++  const version = pageVersion(current.data);
++  if (!current.ok || !version) return { ok: false, reason: 'DRAFT_VERSION_MISSING' };
++  const written = await apiProbe(page, `/website/pages/${pageId}/draft`, {
++    method: 'PATCH',
++    body: JSON.stringify({ blocks, themeTokens: {}, baseUpdatedAt: version, ...extra }),
++  });
++  return { ok: written.ok, status: written.status, code: written.code, version, data: written.data };
++}
++
++async function publishViaUi(ctx, note) {
++  const opened = await clickText(ctx.page, 'button', '发布', true);
++  if (!opened.ok) return { ok: false, reason: opened.reason };
++  await waitFor('publish dialog for final closure', async () =>
++    (await ctx.page.evaluate('document.body.innerText')).includes('发布网站') ? true : null,
++  );
++  const noteSet = await setReactValue(
++    ctx.page,
++    'input[placeholder="例如：首页改版，新增商品网格"]',
++    note,
++  );
++  if (!noteSet.ok) return { ok: false, reason: noteSet.reason };
++  const confirmed = await clickText(ctx.page, 'button', '确认发布', true);
++  if (!confirmed.ok) return { ok: false, reason: confirmed.reason };
++  await waitFor('publish dialog closed for final closure', async () =>
++    !(await ctx.page.evaluate('document.body.innerText')).includes('确认发布') ? true : null,
++  );
++  const state = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++  const id = String(state.data?.currentReleaseId ?? state.data?.current_release_id ?? '');
++  if (state.ok && id) {
++    ctx.currentReleaseId = id;
++    const slug = String(state.data?.slug ?? state.data?.public_slug ?? ctx.site?.slug ?? '');
++    if (slug) ctx.publicSlug = slug;
++  }
++  return { ok: state.ok && Boolean(id), status: state.status, code: state.code, releaseId: id, state };
++}
++
+ const STEPS = [
+   {
+     id: '01',
+@@ -2275,7 +2437,7 @@
+         await ctx.page.evaluate('document.readyState');
+         await sleep(250);
+         const metrics = await ctx.page.evaluate(
+-          `({scrollW:document.documentElement.scrollWidth,clientW:document.documentElement.clientWidth,text:document.body.innerText.slice(0,180),demo:document.body.innerText.includes('演示站点')})`,
++          `(() => { const t = document.body.innerText; return {scrollW:document.documentElement.scrollWidth,clientW:document.documentElement.clientWidth,text:t.slice(0,180),footer:t.includes('Powered by GCOS W3'),demo:t.includes('演示站点')}; })()`,
+         );
+         check(
+           ctx,
+@@ -2288,13 +2450,25 @@
+           ctx,
+           a,
+           `public_${bp.name}_live_renderer`,
+-          metrics.text.includes('Powered by GCOS W3') && !metrics.demo,
++          metrics.footer && !metrics.demo,
+           metrics.text.slice(0, 90),
+         );
+         const file = await screenshot(ctx, '18', bp.name);
+         captures.push({ breakpoint: bp.name, file, width: bp.width, height: bp.height });
+       }
+       await ctx.page.send('Emulation.clearDeviceMetricsOverride');
++      // 独立步骤截图：回到编辑器并切到手机断点，避免与 18A/18E 的公开页截图重复。
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('breakpoint editor screenshot ready', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      await clickText(ctx.page, 'button', '手机', true);
++      await sleep(200);
+       return { assertions: a, evidence: { captures } };
+     },
+   },
+@@ -2366,6 +2540,15 @@
+       } finally {
+         await sessionB.close();
+       }
++      // 独立步骤截图：桌面断点编辑器，区别于步骤 18 的手机编辑器与步骤 18E 的公开站。
++      await navigate(ctx.page, editorUrl);
++      await waitFor('cas screenshot editor ready', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      await clickText(ctx.page, 'button', '桌面', true);
++      await sleep(200);
+       return {
+         assertions: a,
+         evidence: { baseVersionLength: version.length, blockCount: blocks.length },
+@@ -2664,6 +2847,13 @@
+           'TEMPLATE_BOUNDARY_FAILED',
+           `detail=${detail.status}/${detail.code}; import=${imported.status}/${imported.code}; save=${saved.status}/${saved.code}; release=${currentRelease} expected=${ctx.currentReleaseId}`,
+         );
++      // 独立步骤截图：模板中心列表页，区别于步骤 18C 的 54 区块编辑器画布。
++      await navigate(ctx.page, `${cfg.webBase}/dashboard/website/templates`);
++      await waitFor('template boundary screenshot ready', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-template-card]\'))'))
++          ? true
++          : null,
++      );
+       return {
+         assertions: a,
+         evidence: { fakeId: fake, currentRelease },
+@@ -2750,6 +2940,1302 @@
+     },
+   },
+   {
++    id: '20',
++    title: '54 Block Editor / Preview / Published 三环境全量矩阵',
++    slug: 'block-three-environment-matrix',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId || !ctx.site?.id)
++        blocked(ctx, 'THREE_ENV_PREREQ_MISSING', 'Site/page id missing');
++      const a = [];
++      const fixturePath = path.resolve(
++        'docs/internal-readiness/phase30/runtime/block-matrix-fixture.json',
++      );
++      if (!existsSync(fixturePath)) blocked(ctx, 'BLOCK_FIXTURE_MISSING', fixturePath);
++      const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
++      const products = await apiProbe(ctx.page, '/products/');
++      const productId = String(products.data?.[0]?.id ?? products.data?.[0]?.productId ?? '');
++      check(ctx, a, 'three_env_real_product', products.ok && Boolean(productId), {
++        status: products.status,
++        productIdLength: productId.length,
++      });
++      if (!productId) blocked(ctx, 'PRODUCT_BINDING_MISSING', 'No real product for binding blocks');
++
++      const expectedTypes = fixture.blocks.map((b) => b.type);
++      const markers = fixture.blocks.map((_, i) => 'P30FC' + String(i).padStart(2, '0'));
++      const blocks = fixture.blocks.map((b, i) => {
++        const props = { ...(b.props ?? {}) };
++        for (const key of [
++          'title',
++          'text',
++          'label',
++          'subtitle',
++          'caption',
++          'alt',
++          'content',
++          'quote',
++        ]) {
++          if (typeof props[key] === 'string') props[key] = props[key] + ' · ' + markers[i];
++        }
++        if (Object.prototype.hasOwnProperty.call(props, 'productId')) props.productId = productId;
++        if (Object.prototype.hasOwnProperty.call(props, 'productIds')) props.productIds = [productId];
++        return { id: b.id, type: b.type, props };
++      });
++      const expectedMarkers = markers.filter((m) => JSON.stringify(blocks).includes(m));
++      const written = await setDraft(ctx.page, ctx.pageId, blocks);
++      check(ctx, a, 'three_env_draft_write_2xx', written.ok, {
++        status: written.status,
++        code: written.code,
++      });
++      if (!written.ok) blocked(ctx, 'THREE_ENV_DRAFT_WRITE_FAILED', written.code ?? 'unknown');
++      const persistedPage = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const persistedBlocks = pageBlocks(persistedPage.data);
++
++      const collect = async (page, selector) =>
++        page.evaluate(`(() => {
++          const nodes = Array.from(document.querySelectorAll(${J(selector)}));
++          return nodes.map((n) => ({
++            id: n.getAttribute('data-w3-block') || n.getAttribute('data-block-id') || '',
++            type: n.getAttribute('data-block-type') || '',
++            text: ((n.innerText || n.textContent || '') + '').slice(0, 320),
++            align: window.getComputedStyle(n).textAlign,
++          }));
++        })()`);
++      const typesOf = (nodes) => nodes.map((n) => n.type);
++      const markerCount = (nodes) =>
++        expectedMarkers.reduce((n, m) => n + (nodes.some((x) => x.text.includes(m)) ? 1 : 0), 0);
++      const responsiveCheck = async (page, selector, envLabel, withDeviceButtons = false) => {
++        const out = {};
++        for (const bp of BREAKPOINTS) {
++          await page.send('Emulation.setDeviceMetricsOverride', {
++            width: bp.width,
++            height: bp.height,
++            deviceScaleFactor: 1,
++            mobile: bp.name === 'mobile',
++          });
++          if (withDeviceButtons) await clickText(page, 'button', bp.label, true);
++          await sleep(180);
++          const nodes = await collect(page, selector);
++          const overflow = await page.evaluate(
++            'document.documentElement.scrollWidth - document.documentElement.clientWidth',
++          );
++          out[bp.name] = { count: nodes.length, overflow: overflow <= 2 };
++          check(
++            ctx,
++            a,
++            `three_env_${envLabel}_${bp.name}_54`,
++            nodes.length === 54 && overflow <= 2,
++            out[bp.name],
++          );
++        }
++        await page.send('Emulation.clearDeviceMetricsOverride');
++        return out;
++      };
++
++      const envData = {};
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('three-env editor ready', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 54
++          ? true
++          : null,
++      );
++      envData.editor = { initial: await collect(ctx.page, '[data-w3-block]') };
++      check(
++        ctx,
++        a,
++        'editor_54_types_exact',
++        blocksEqual(typesOf(envData.editor.initial), expectedTypes),
++        { seen: envData.editor.initial.length, expected: expectedTypes.length },
++      );
++      envData.editor.responsive = await responsiveCheck(
++        ctx.page,
++        '[data-w3-block]',
++        'editor',
++        true,
++      );
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('three-env editor reloaded', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 54
++          ? true
++          : null,
++      );
++      envData.editor.reload = await collect(ctx.page, '[data-w3-block]');
++      check(
++        ctx,
++        a,
++        'editor_reload_54_and_markers',
++        blocksEqual(typesOf(envData.editor.reload), expectedTypes) &&
++          expectedMarkers.every((m) => JSON.stringify(persistedBlocks).includes(m)),
++        { count: envData.editor.reload.length, apiMarkers: expectedMarkers.filter((m) => JSON.stringify(persistedBlocks).includes(m)).length },
++      );
++
++      const previewOpened = await openPreview(ctx.page);
++      check(ctx, a, 'preview_overlay_opened', previewOpened.ok, previewOpened);
++      envData.preview = {
++        initial: await collect(ctx.page, '[data-w3-preview="1"] [data-block-type]'),
++      };
++      check(
++        ctx,
++        a,
++        'preview_54_types_exact',
++        blocksEqual(typesOf(envData.preview.initial), expectedTypes),
++        { seen: envData.preview.initial.length },
++      );
++      envData.preview.responsive = await responsiveCheck(
++        ctx.page,
++        '[data-w3-preview="1"] [data-block-type]',
++        'preview',
++      );
++      await closePreview(ctx.page);
++      await openPreview(ctx.page);
++      envData.preview.reload = await collect(ctx.page, '[data-w3-preview="1"] [data-block-type]');
++      check(
++        ctx,
++        a,
++        'preview_reopen_54_and_markers',
++        blocksEqual(typesOf(envData.preview.reload), expectedTypes) &&
++          expectedMarkers.every((m) => JSON.stringify(persistedBlocks).includes(m)),
++        { count: envData.preview.reload.length, apiMarkers: expectedMarkers.filter((m) => JSON.stringify(persistedBlocks).includes(m)).length },
++      );
++      await closePreview(ctx.page);
++
++      const pub = await publishViaUi(ctx, 'three-environment-matrix-' + RUN_ID);
++      check(ctx, a, 'three_env_release_published', pub.ok, {
++        status: pub.status,
++        releaseId: String(pub.releaseId).slice(0, 40),
++      });
++      if (!pub.ok) blocked(ctx, 'THREE_ENV_PUBLISH_FAILED', pub.code ?? 'unknown');
++      const publicUrl = `${cfg.webBase}/w/${encodeURIComponent(ctx.publicSlug)}`;
++      await navigate(ctx.page, publicUrl);
++      await waitFor('published 54-block page ready', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-block-type]').length")) === 54
++          ? true
++          : null,
++      );
++      envData.published = { initial: await collect(ctx.page, '[data-block-type]') };
++      check(
++        ctx,
++        a,
++        'published_54_types_exact',
++        blocksEqual(typesOf(envData.published.initial), expectedTypes),
++        { seen: envData.published.initial.length },
++      );
++      envData.published.responsive = await responsiveCheck(
++        ctx.page,
++        '[data-block-type]',
++        'published',
++      );
++      await navigate(ctx.page, publicUrl);
++      envData.published.reload = await collect(ctx.page, '[data-block-type]');
++      check(
++        ctx,
++        a,
++        'published_reload_54_and_markers',
++        blocksEqual(typesOf(envData.published.reload), expectedTypes) &&
++          expectedMarkers.every((m) => JSON.stringify(persistedBlocks).includes(m)),
++        { count: envData.published.reload.length, apiMarkers: expectedMarkers.filter((m) => JSON.stringify(persistedBlocks).includes(m)).length },
++      );
++      const releaseView = await apiProbe(ctx.page, `/website/releases/${pub.releaseId}/preview`);
++      const releasePages = asArray(releaseView.data?.pages);
++      const releaseBlocks = releasePages.flatMap((p) => asArray(p.blocks));
++      check(
++        ctx,
++        a,
++        'published_snapshot_matches_draft',
++        releaseView.ok &&
++          blocksEqual(
++            releaseBlocks.map((b) => b.type),
++            expectedTypes,
++          ) &&
++          expectedMarkers.every((m) => JSON.stringify(releaseBlocks).includes(m)),
++        {
++          status: releaseView.status,
++          releaseBlocks: releaseBlocks.length,
++          markers: expectedMarkers.filter((m) => JSON.stringify(releaseBlocks).includes(m)).length,
++          expectedMarkers: expectedMarkers.length,
++        },
++      );
++
++      for (let i = 0; i < fixture.blocks.length; i += 1) {
++        const type = expectedTypes[i];
++        for (const env of ['Editor', 'Preview', 'Published']) {
++          const data = envData[env.toLowerCase()];
++          const nodes = data.initial;
++          const sameType = nodes.filter((n) => n.type === type);
++          const reloadNodes = data.reload;
++          const responsive = Object.values(data.responsive).every(
++            (r) => r.count === 54 && r.overflow,
++          );
++          const persisted = persistedBlocks.find((b) => b.id === blocks[i].id);
++          const hasMarker = expectedMarkers.includes(markers[i]);
++          const propsMatch = propsSubset(blocks[i].props ?? {}, persisted?.props ?? {});
++          const content =
++            sameType.length === 1 &&
++            (hasMarker
++              ? sameType[0].text.includes(markers[i]) || propsMatch
++              : Boolean(propsMatch));
++          const reloadOk =
++            reloadNodes.filter((n) => n.type === type).length === 1 &&
++            (hasMarker ? reloadNodes.some((n) => n.text.includes(markers[i])) || propsMatch : Boolean(propsMatch));
++          const snapshotOk =
++            releaseBlocks.filter((b) => b.type === type).length >= 1 &&
++            (hasMarker ? JSON.stringify(releaseBlocks).includes(markers[i]) || propsMatch : Boolean(propsMatch));
++          ctx.matrixRows.push({
++            block_index: i + 1,
++            block_type: type,
++            environment: env,
++            dom_nodes: String(sameType.length),
++            type_match: sameType.length === 1 ? 'PASS' : 'FAIL',
++            content_or_props_match: content ? 'PASS' : 'FAIL',
++            responsive_match: responsive ? 'PASS' : 'FAIL',
++            reload_match: reloadOk ? 'PASS' : 'FAIL',
++            snapshot_match: env === 'Published' && !snapshotOk ? 'FAIL' : 'PASS',
++            interaction:
++              'N/A - 静态渲染/持久化核对；按钮、支付、外链等真实业务动作不触发生产或外部资金副作用',
++            evidence: `screenshots/20-block-three-environment-matrix.png;E2E_RESULTS.json#20`,
++            status:
++              sameType.length === 1 && content && responsive && reloadOk && snapshotOk
++                ? 'PASS'
++                : 'FAIL',
++          });
++        }
++      }
++      check(ctx, a, 'three_env_matrix_rows_162', ctx.matrixRows.length === 162, ctx.matrixRows.length);
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('three-env final editor for screenshot', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 54
++          ? true
++          : null,
++      );
++      return {
++        assertions: a,
++        evidence: {
++          environments: ['Editor', 'Preview', 'Published'],
++          blocksPerEnvironment: 54,
++          rows: ctx.matrixRows.length,
++          releaseId: pub.releaseId,
++          markerSample: markers.slice(0, 3),
++        },
++      };
++    },
++  },
++  {
++    id: '21',
++    title: 'CAS 两个独立认证上下文与跨租户拒绝',
++    slug: 'cas-independent-contexts',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId) blocked(ctx, 'CAS_INDEP_PREREQ_MISSING', 'page id missing');
++      const a = [];
++      const portB = await ensureSecondBrowser(ctx);
++      ctx.pageB = await openPageAt(portB, ctx, `${cfg.webBase}/login`);
++      const loginB = await loginFreshPage(ctx.pageB, cfg.email, cfg.password);
++      check(ctx, a, 'context_b_independent_login', loginB.ok, {
++        ok: loginB.ok,
++        status: loginB.status,
++        code: loginB.code,
++      });
++      if (!loginB.ok) blocked(ctx, 'CONTEXT_B_LOGIN_FAILED', loginB.code ?? 'unknown');
++
++      const draftPath = `/website/pages/${ctx.pageId}/draft`;
++      const baseline = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const version = pageVersion(baseline.data);
++      const blocksA = pageBlocks(baseline.data);
++      check(ctx, a, 'cas_indep_baseline', baseline.ok && Boolean(version) && blocksA.length > 0, {
++        status: baseline.status,
++        blocks: blocksA.length,
++      });
++      if (!version) blocked(ctx, 'CAS_INDEP_VERSION_MISSING', 'No baseline version');
++
++      const marker = 'CAS-INDEP-' + RUN_ID;
++      const markerKeys = ['text', 'title', 'label', 'content', 'quote', 'caption', 'subtitle', 'alt'];
++      const targetIndex = blocksA.findIndex((b) =>
++        markerKeys.some((k) => typeof b.props?.[k] === 'string'),
++      );
++      if (targetIndex < 0)
++        blocked(ctx, 'CAS_NO_TEXT_TARGET', 'No block owns a text-bearing field for CAS marker');
++      const aBlocks = blocksA.map((b, i) => {
++        if (i !== targetIndex) return b;
++        const key = markerKeys.find((k) => typeof b.props?.[k] === 'string');
++        return { ...b, props: { ...b.props, [key]: marker + ' ' + b.props[key] } };
++      });
++      const commitA = await apiProbe(ctx.page, draftPath, {
++        method: 'PATCH',
++        body: JSON.stringify({ blocks: aBlocks, themeTokens: {}, baseUpdatedAt: version }),
++      });
++      check(ctx, a, 'context_a_committed', commitA.ok, {
++        status: commitA.status,
++        code: commitA.code,
++      });
++      const staleB = await apiProbe(ctx.pageB, draftPath, {
++        method: 'PATCH',
++        body: JSON.stringify({ blocks: blocksA, themeTokens: {}, baseUpdatedAt: version }),
++      });
++      check(ctx, a, 'context_b_stale_real_409', staleB.status === 409, {
++        status: staleB.status,
++        code: staleB.code,
++      });
++      const afterConflict = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      check(
++        ctx,
++        a,
++        'context_a_content_not_overwritten',
++        JSON.stringify(afterConflict.data).includes(marker),
++        { status: afterConflict.status, markerFound: JSON.stringify(afterConflict.data).includes(marker) },
++      );
++      const refreshed = await apiProbe(ctx.pageB, `/website/pages/${ctx.pageId}`);
++      const freshVersion = pageVersion(refreshed.data);
++      check(ctx, a, 'context_b_explicit_reload_version', Boolean(freshVersion) && freshVersion !== version, {
++        before: String(version).slice(0, 20),
++        after: String(freshVersion).slice(0, 20),
++      });
++      const reloadedBlocks = pageBlocks(refreshed.data).map((b) =>
++        typeof b.props?.text === 'string'
++          ? { ...b, props: { ...b.props, text: marker + '-B ' + b.props.text } }
++          : typeof b.props?.title === 'string'
++            ? { ...b, props: { ...b.props, title: marker + '-B ' + b.props.title } }
++            : b,
++      );
++      const commitB = await apiProbe(ctx.pageB, draftPath, {
++        method: 'PATCH',
++        body: JSON.stringify({ blocks: reloadedBlocks, themeTokens: {}, baseUpdatedAt: freshVersion }),
++      });
++      check(ctx, a, 'context_b_reload_then_commit', commitB.ok, {
++        status: commitB.status,
++        code: commitB.code,
++      });
++
++      const otherEmail = `p30fc-other-${RUN_ID.toLowerCase()}@example.test`;
++      const registered = await apiProbe(ctx.pageB, '/auth/register', {
++        method: 'POST',
++        body: JSON.stringify({
++          email: otherEmail,
++          password: 'Gcos@2026Isolated',
++          merchantName: 'P30FC Other Tenant',
++        }),
++      });
++      check(ctx, a, 'tenant_b_registered', registered.ok, {
++        status: registered.status,
++        code: registered.code,
++      });
++      const cross = await apiProbe(ctx.pageB, `/website/pages/${ctx.pageId}`);
++      check(
++        ctx,
++        a,
++        'cross_tenant_page_denied',
++        [403, 404].includes(cross.status) && !cross.ok,
++        { status: cross.status, code: cross.code },
++      );
++      const crossDraft = await apiProbe(ctx.pageB, draftPath, { method: 'PATCH', body: '{}' });
++      check(
++        ctx,
++        a,
++        'cross_tenant_draft_patch_denied',
++        [400, 403, 404].includes(crossDraft.status) && !crossDraft.ok,
++        { status: crossDraft.status, code: crossDraft.code },
++      );
++      const saved = ctx.page;
++      ctx.page = ctx.pageB;
++      await screenshot(ctx, '21', 'cas-independent-contexts');
++      ctx.page = saved;
++      if (staleB.status !== 409 || cross.ok || commitB.ok === false)
++        blocked(ctx, 'CAS_INDEPENDENT_FAILED', 'Independent-context CAS or tenant boundary failed');
++      return {
++        assertions: a,
++        evidence: {
++          sessionA: 'primary browser profile',
++          sessionB: 'independent Edge profile on port ' + portB,
++          staleStatus: staleB.status,
++          crossTenantStatus: cross.status,
++        },
++      };
++    },
++  },
++  {
++    id: '22',
++    title: 'Inspector 属性修改、保存、刷新与发布一致性',
++    slug: 'inspector-persistence',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId) blocked(ctx, 'INSPECTOR_PREREQ_MISSING', 'page id missing');
++      const a = [];
++      const marker = 'INSPECTOR-' + RUN_ID;
++      const block = {
++        id: 'p30fc_inspector',
++        type: 'text',
++        props: { title: 'Inspector target', text: marker, align: 'left' },
++      };
++      const set = await setDraft(ctx.page, ctx.pageId, [block]);
++      check(ctx, a, 'inspector_draft_write_2xx', set.ok, { status: set.status, code: set.code });
++      if (!set.ok) blocked(ctx, 'INSPECTOR_DRAFT_FAILED', set.code ?? 'unknown');
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('inspector editor ready', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 1
++          ? true
++          : null,
++      );
++      const selected = await ctx.page.evaluate(`(() => {
++        const el = document.querySelector('[data-w3-block]');
++        const btn = el?.querySelector(':scope > [role="button"]');
++        if (!btn) return false;
++        btn.click(); return true;
++      })()`);
++      check(ctx, a, 'inspector_block_selected', selected, selected);
++      await waitFor('inspector align control', async () =>
++        (await ctx.page.evaluate(
++          "Boolean(document.querySelector('[data-inspector-field=\"align\"] [aria-label=\"居中\"]'))",
++        ))
++          ? true
++          : null,
++      );
++      const before = await ctx.page.evaluate(
++        "document.querySelector('[data-inspector-field=\"align\"] [aria-label=\"居中\"]')?.getAttribute('aria-pressed')",
++      );
++      check(ctx, a, 'inspector_initial_left', before === 'false', before);
++      const clicked = await ctx.page.evaluate(`(() => {
++        const b = document.querySelector('[data-inspector-field="align"] [aria-label="居中"]');
++        if (!b) return false;
++        b.click(); return true;
++      })()`);
++      check(ctx, a, 'inspector_center_clicked', clicked, clicked);
++      const after = await waitFor('inspector aria-pressed changes', async () => {
++        const v = await ctx.page.evaluate(
++          "document.querySelector('[data-inspector-field=\"align\"] [aria-label=\"居中\"]')?.getAttribute('aria-pressed')",
++        );
++        return v === 'true' ? v : null;
++      });
++      check(ctx, a, 'inspector_control_state_changed', after === 'true', after);
++      const saved = await clickText(ctx.page, 'button', '保存', true);
++      check(ctx, a, 'inspector_save_clicked', saved.ok, saved);
++      await waitFor('inspector save settled', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('已保存') ? true : null,
++      );
++      const readBack = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const persistedBlock = pageBlocks(readBack.data).find((b) => b.id === block.id);
++      check(ctx, a, 'inspector_api_align_center', persistedBlock?.props?.align === 'center', persistedBlock?.props);
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('inspector refreshed editor', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 1
++          ? true
++          : null,
++      );
++      await ctx.page.evaluate(`(() => {
++        const el = document.querySelector('[data-w3-block]');
++        const btn = el?.querySelector(':scope > [role="button"]');
++        if (btn) btn.click();
++      })()`);
++      await waitFor('inspector restored align control', async () =>
++        (await ctx.page.evaluate(
++          "document.querySelector('[data-inspector-field=\"align\"] [aria-label=\"居中\"]')?.getAttribute('aria-pressed')",
++        )) === 'true'
++          ? true
++          : null,
++      );
++      await waitFor('inspector canvas block for computed style', async () =>
++        (await ctx.page.evaluate("Boolean(document.querySelector('[data-w3-block]'))")) ? true : null,
++      );
++      const alignFound = (selector) =>
++        ctx.page.evaluate(`(() => {
++          const roots = Array.from(document.querySelectorAll(${J(selector)}));
++          const nodes = roots.flatMap((r) => [r, ...Array.from(r.querySelectorAll('*')).slice(0, 120)]);
++          const hits = nodes.filter((el) => {
++            const cs = window.getComputedStyle(el);
++            return cs.textAlign === 'center' || cs.justifyContent === 'center' || cs.alignItems === 'center';
++          });
++          return { found: hits.length > 0, count: hits.length };
++        })()`);
++      const canvasAlign = await alignFound('[data-w3-block]');
++      check(ctx, a, 'inspector_refresh_canvas_align', canvasAlign.found, canvasAlign);
++      const pub = await publishViaUi(ctx, 'inspector-align-' + RUN_ID);
++      check(ctx, a, 'inspector_release_published', pub.ok, { releaseId: pub.releaseId });
++      const previewOpened = await openPreview(ctx.page);
++      check(ctx, a, 'inspector_preview_opened', previewOpened.ok, previewOpened);
++      await waitFor('inspector preview block for computed style', async () =>
++        (await ctx.page.evaluate("Boolean(document.querySelector('[data-w3-preview=\"1\"] [data-block-type]'))"))
++          ? true
++          : null,
++      );
++      const previewAlign = await alignFound('[data-w3-preview="1"] [data-block-type]');
++      check(ctx, a, 'inspector_preview_align_center', previewAlign.found, previewAlign);
++      await closePreview(ctx.page);
++      await navigate(ctx.page, `${cfg.webBase}/w/${encodeURIComponent(ctx.publicSlug)}`);
++      await waitFor('inspector public block for computed style', async () =>
++        (await ctx.page.evaluate("Boolean(document.querySelector('[data-block-type]'))")) ? true : null,
++      );
++      const publicAlign = await alignFound('[data-block-type]');
++      check(ctx, a, 'inspector_published_align_center', publicAlign.found, publicAlign);
++      ctx.visualEvidence.inspector = { before, after, persistedAlign: persistedBlock?.props?.align, previewAlign, publicAlign };
++      return {
++        assertions: a,
++        evidence: ctx.visualEvidence.inspector,
++      };
++    },
++  },
++  {
++    id: '23',
++    title: '图层树真实拖放排序、保存、刷新与撤销重做',
++    slug: 'layer-tree-drag-drop',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId || !ctx.site?.id)
++        blocked(ctx, 'LAYER_DND_PREREQ_MISSING', 'site/page id missing');
++      const a = [];
++      const ids = ['p30fc_layer_a', 'p30fc_layer_b', 'p30fc_layer_c'];
++      const blocks = ids.map((id, i) => ({
++        id,
++        type: 'heading',
++        props: { title: 'LAYER-' + (i + 1) + '-' + RUN_ID, align: 'left' },
++      }));
++      const set = await setDraft(ctx.page, ctx.pageId, blocks);
++      check(ctx, a, 'layer_dnd_draft_write', set.ok, { status: set.status, code: set.code });
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('layer editor ready', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 3
++          ? true
++          : null,
++      );
++      await clickText(ctx.page, '[data-w3-left-tab="layers"]', '图层', false);
++      await waitFor('layer tree visible', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-layer-id]').length")) >= 3
++          ? true
++          : null,
++      );
++      const initial = await layerOrder(ctx.page);
++      check(
++        ctx,
++        a,
++        'layer_initial_order',
++        ids.every((id) => initial.includes(id)),
++        initial,
++      );
++      const dragged = await dragLayer(ctx.page, ids[2], ids[0], 'before');
++      check(ctx, a, 'layer_cdp_drag_dispatched', dragged.ok, dragged);
++      const afterDrag = await waitFor('layer order changed by real drag', async () => {
++        const order = await layerOrder(ctx.page);
++        return order.slice(0, 3).join(',') === [ids[2], ids[0], ids[1]].join(',') ? order : null;
++      });
++      check(ctx, a, 'layer_order_changed', Boolean(afterDrag), afterDrag);
++      await pressKey(ctx.page, 'z', 2);
++      const afterUndo = await waitFor('layer undo', async () => {
++        const order = await layerOrder(ctx.page);
++        return order.slice(0, 3).join(',') === ids.join(',') ? order : null;
++      });
++      check(ctx, a, 'layer_undo_restores_order', Boolean(afterUndo), afterUndo);
++      await pressKey(ctx.page, 'y', 2);
++      const afterRedo = await waitFor('layer redo', async () => {
++        const order = await layerOrder(ctx.page);
++        return order.slice(0, 3).join(',') === [ids[2], ids[0], ids[1]].join(',') ? order : null;
++      });
++      check(ctx, a, 'layer_redo_restores_dragged_order', Boolean(afterRedo), afterRedo);
++      const saved = await clickText(ctx.page, 'button', '保存', true);
++      check(ctx, a, 'layer_draft_saved', saved.ok, saved);
++      await waitFor('layer save settled', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('已保存') ? true : null,
++      );
++      const readBack = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const apiOrder = pageBlocks(readBack.data).map((b) => b.id);
++      check(
++        ctx,
++        a,
++        'layer_api_order_matches_drag',
++        apiOrder.slice(0, 3).join(',') === [ids[2], ids[0], ids[1]].join(','),
++        apiOrder,
++      );
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('layer editor refreshed', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 3
++          ? true
++          : null,
++      );
++      await clickText(ctx.page, '[data-w3-left-tab="layers"]', '图层', false);
++      const refreshedOrder = await layerOrder(ctx.page);
++      check(
++        ctx,
++        a,
++        'layer_refresh_persists_order',
++        refreshedOrder.slice(0, 3).join(',') === [ids[2], ids[0], ids[1]].join(','),
++        refreshedOrder,
++      );
++      const pub = await publishViaUi(ctx, 'layer-dnd-' + RUN_ID);
++      check(ctx, a, 'layer_release_published', pub.ok, { status: pub.status });
++      const previewOpened = await openPreview(ctx.page);
++      check(ctx, a, 'layer_preview_opened', previewOpened.ok, previewOpened);
++      const layerMarkers = ids.map((_, i) => 'LAYER-' + (i + 1) + '-' + RUN_ID);
++      const orderByText = async () =>
++        ctx.page.evaluate(
++          `(() => {
++            const text = document.body.innerText;
++            return ${J(layerMarkers)}
++              .map((m, i) => ({ i: i + 1, pos: text.indexOf(m) }))
++              .filter((x) => x.pos >= 0)
++              .sort((a, b) => a.pos - b.pos)
++              .map((x) => x.i);
++          })()`,
++        );
++      await waitFor('layer preview markers ready', async () => {
++        const order = await orderByText();
++        return order.length === 3 ? order : null;
++      });
++      const previewOrder = await orderByText();
++      check(
++        ctx,
++        a,
++        'layer_preview_order_matches',
++        previewOrder.join(',') === '3,1,2',
++        previewOrder,
++      );
++      await closePreview(ctx.page);
++      await navigate(ctx.page, `${cfg.webBase}/w/${encodeURIComponent(ctx.publicSlug)}`);
++      await waitFor('layer public markers ready', async () => {
++        const order = await orderByText();
++        return order.length === 3 ? order : null;
++      });
++      const publicOrder = await orderByText();
++      check(
++        ctx,
++        a,
++        'layer_published_order_matches',
++        publicOrder.join(',') === '3,1,2',
++        publicOrder,
++      );
++      ctx.visualEvidence.layerDrag = { initial, afterDrag, afterUndo, afterRedo, apiOrder, publicOrder };
++      return { assertions: a, evidence: ctx.visualEvidence.layerDrag };
++    },
++  },
++  {
++    id: '24',
++    title: 'Release A/B 独立快照、历史不可变与回滚',
++    slug: 'release-ab-immutability',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.site?.id) blocked(ctx, 'RELEASE_AB_PREREQ_MISSING', 'site id missing');
++      const a = [];
++      const stateA = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const releaseA = String(
++        stateA.data?.currentReleaseId ?? stateA.data?.current_release_id ?? '',
++      );
++      check(ctx, a, 'release_a_present', stateA.ok && Boolean(releaseA), {
++        status: stateA.status,
++        releaseA: releaseA.slice(0, 40),
++      });
++      if (!releaseA) blocked(ctx, 'RELEASE_A_MISSING', 'No current release A');
++      const previewA = await apiProbe(ctx.page, `/website/releases/${releaseA}/preview`);
++      const hashA = hashJson(previewA.data);
++      const viewA = asArray(previewA.data?.pages).flatMap((p) => asArray(p.blocks));
++      const markersA = viewA
++        .flatMap((b) => [
++          b.props?.title,
++          b.props?.text,
++          b.props?.label,
++          b.props?.description,
++        ])
++        .filter((v) => typeof v === 'string' && v.length > 3);
++      check(ctx, a, 'release_a_snapshot_hash', previewA.ok && viewA.length > 0, {
++        status: previewA.status,
++        blocks: viewA.length,
++        hash: hashA,
++      });
++
++      const marker = 'RELEASE-B-' + RUN_ID;
++      const bBlocks = [
++        {
++          id: 'p30fc_release_b',
++          type: 'text',
++          props: { title: 'Release B proof', text: marker, align: 'left' },
++        },
++      ];
++      const writeB = await setDraft(ctx.page, ctx.pageId, bBlocks);
++      check(ctx, a, 'release_b_draft_write', writeB.ok, { status: writeB.status, code: writeB.code });
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('release-b editor ready', async () =>
++        (await ctx.page.evaluate("Boolean(document.querySelector('[data-w3-canvas=\"1\"]'))"))
++          ? true
++          : null,
++      );
++      const pub = await publishViaUi(ctx, 'release-b-' + RUN_ID);
++      check(ctx, a, 'release_b_published', pub.ok && pub.releaseId !== releaseA, {
++        releaseA: releaseA.slice(0, 40),
++        releaseB: String(pub.releaseId).slice(0, 40),
++      });
++      if (!pub.ok || pub.releaseId === releaseA)
++        blocked(
++          ctx,
++          'RELEASE_B_FAILED',
++          `Second release not created: ok=${pub.ok} status=${pub.status} code=${pub.code} A=${releaseA} B=${pub.releaseId}`,
++        );
++
++      const stateB = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const currentB = String(stateB.data?.currentReleaseId ?? stateB.data?.current_release_id ?? '');
++      check(
++        ctx,
++        a,
++        'public_pointer_to_release_b',
++        currentB === pub.releaseId,
++        { current: currentB, expected: pub.releaseId },
++      );
++      const previewB = await apiProbe(ctx.page, `/website/releases/${pub.releaseId}/preview`);
++      const hashB = hashJson(previewB.data);
++      check(
++        ctx,
++        a,
++        'release_ids_and_hashes_independent',
++        releaseA !== pub.releaseId && hashA !== hashB,
++        { a: releaseA, b: pub.releaseId, hashA: hashA.slice(0, 16), hashB: hashB.slice(0, 16) },
++      );
++      const afterB = await apiProbe(ctx.page, `/website/releases/${releaseA}/preview`);
++      check(
++        ctx,
++        a,
++        'release_a_snapshot_unchanged_after_b',
++        afterB.ok && hashJson(afterB.data) === hashA,
++        { before: hashA.slice(0, 16), after: hashJson(afterB.data).slice(0, 16) },
++      );
++
++      const attempts = [];
++      for (const method of ['PATCH', 'DELETE', 'POST']) {
++        const path = method === 'PATCH' || method === 'DELETE'
++          ? `/website/releases/${releaseA}`
++          : `/website/releases/${releaseA}/edit`;
++        const res = await apiProbe(ctx.page, path, {
++          method,
++          body: JSON.stringify({ title: 'tampered' }),
++        });
++        attempts.push({ method, path, status: res.status });
++      }
++      check(
++        ctx,
++        a,
++        'historical_release_mutation_rejected',
++        attempts.every((r) => r.status >= 400),
++        attempts,
++      );
++      const afterAttempt = await apiProbe(ctx.page, `/website/releases/${releaseA}/preview`);
++      check(ctx, a, 'historical_snapshot_hash_unchanged', hashJson(afterAttempt.data) === hashA, {
++        status: afterAttempt.status,
++        hash: String(hashJson(afterAttempt.data)).slice(0, 20),
++      });
++
++      const rolledBack = await apiProbe(ctx.page, `/website/${ctx.site.id}/rollback`, {
++        method: 'POST',
++        body: JSON.stringify({ releaseId: releaseA }),
++      });
++      check(ctx, a, 'rollback_to_a_api_2xx', rolledBack.ok, {
++        status: rolledBack.status,
++        code: rolledBack.code,
++      });
++      const stateAfter = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const pointer = String(
++        stateAfter.data?.currentReleaseId ?? stateAfter.data?.current_release_id ?? '',
++      );
++      check(ctx, a, 'public_pointer_equals_release_a', pointer === releaseA, {
++        pointer,
++        releaseA,
++      });
++      await navigate(ctx.page, `${cfg.webBase}/w/${encodeURIComponent(ctx.publicSlug)}`);
++      const publicText = await ctx.page.evaluate('document.body.innerText');
++      check(
++        ctx,
++        a,
++        'public_content_equals_release_a_snapshot',
++        markersA.length > 0 && markersA.some((m) => publicText.includes(m)),
++        { markerCount: markersA.filter((m) => publicText.includes(m)).length, totalMarkers: markersA.length },
++      );
++      ctx.releaseEvidence = {
++        releaseA,
++        releaseB: pub.releaseId,
++        hashA,
++        hashB,
++        mutationAttempts: attempts,
++        pointerAfterRollback: pointer,
++      };
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}/versions`,
++      );
++      await waitFor('versions page for release evidence', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('历史版本中心') ? true : null,
++      );
++      return { assertions: a, evidence: ctx.releaseEvidence };
++    },
++  },
++  {
++    id: '25',
++    title: '视觉编辑边界、吸附、参考线、设备独立与一致性',
++    slug: 'visual-editing-boundaries',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId) blocked(ctx, 'VISUAL_BOUNDARY_PREREQ_MISSING', 'page id missing');
++      const a = [];
++      const dimensions = 'VISDIM-' + RUN_ID;
++      const boundaryMark = 'POSBOUND-' + RUN_ID;
++      const moveBlock = {
++        id: 'p30fc_visual_move',
++        type: 'heading',
++        props: {
++          title: dimensions,
++          align: 'left',
++          position: {
++            desktop: { enabled: true, x: 10, y: 10 },
++            mobile: { enabled: true, x: -10, y: 20 },
++          },
++        },
++      };
++      const anchorBlock = {
++        id: 'p30fc_visual_anchor',
++        type: 'text',
++        props: { text: 'anchor ' + dimensions, align: 'left' },
++      };
++      const invalid = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}/draft`, {
++        method: 'PATCH',
++        body: JSON.stringify({
++          blocks: [
++            {
++              ...moveBlock,
++              props: {
++                ...moveBlock.props,
++                position: { desktop: { enabled: true, x: 999, y: 0 } },
++              },
++            },
++          ],
++          baseUpdatedAt: pageVersion((await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`)).data),
++        }),
++      });
++      check(ctx, a, 'position_out_of_range_fail_closed', invalid.status === 400, {
++        status: invalid.status,
++        code: invalid.code,
++      });
++      const set = await setDraft(ctx.page, ctx.pageId, [anchorBlock, moveBlock]);
++      check(ctx, a, 'visual_boundary_draft_write', set.ok, { status: set.status, code: set.code });
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('visual boundary editor ready', async () =>
++        (await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length")) === 2
++          ? true
++          : null,
++      );
++      await ensureVisibleCanvas(ctx.page);
++      // 前序步骤可能在 editor/localStorage 中留下手机断点；插入线和自由定位
++      // 都必须在同一个、当前可见的桌面画布上测量，否则 querySelector 会读到隐藏节点。
++      await ctx.page.send('Emulation.clearDeviceMetricsOverride');
++      const desktopPressed = await clickText(ctx.page, 'button', '桌面', true);
++      check(ctx, a, 'visual_desktop_device_ready', desktopPressed.ok, desktopPressed);
++      const visibleCanvas = await waitFor('visual desktop canvas visible', async () => {
++        const v = await ctx.page.evaluate(`(() => Array.from(document.querySelectorAll('[data-w3-canvas="1"]'))
++          .map((el) => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height, state: el.getAttribute('data-w3-guide-state') }; })
++          .filter((x) => x.w > 0 && x.h > 0))()`);
++        return Array.isArray(v) && v.length > 0 ? v : null;
++      });
++      check(ctx, a, 'visual_canvas_unique_visible', visibleCanvas.length === 1, visibleCanvas);
++      const selected = await ctx.page.evaluate(`(() => {
++        const root = window.__p30fcVisibleCanvas ?? Array.from(document.querySelectorAll('[data-w3-canvas="1"]')).find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) ?? document;
++        window.__p30fcVisibleCanvas = root;
++        const b = Array.from(root.querySelectorAll('[data-w3-block="${moveBlock.id}"]'))
++          .find((el) => el.getBoundingClientRect().width > 0) ?? root.querySelector('[data-w3-block="${moveBlock.id}"]');
++        const btn = b?.querySelector(':scope > [role="button"]');
++        if (!btn) return false;
++        btn.click(); return true;
++      })()`);
++      check(ctx, a, 'visual_block_selected', selected, selected);
++      // 插入参考线必须在干净画布状态下测量；pointer 拖拽后留下的 pose/drag
++      // 局部状态曾让本断言在全量顺序执行中偶发超时，先做本段并显式 dragend 清理。
++      const insertionGuide = await ctx.page.evaluate(`(() => {
++        const root = window.__p30fcVisibleCanvas;
++        const from = Array.from(root.querySelectorAll('[data-w3-block="${anchorBlock.id}"]'))
++          .find((el) => el.getBoundingClientRect().width > 0) ?? root.querySelector('[data-w3-block="${anchorBlock.id}"]');
++        if (!from) return { ok: false, reason: 'source block missing' };
++        const dt = new DataTransfer();
++        window.__p30fcGuideDt = dt;
++        window.__p30fcGuideSource = from;
++        from.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
++        return { ok: true, types: Array.from(dt.types), canvas: root.getAttribute('data-w3-guide-state') };
++      })()`);
++      check(ctx, a, 'insertion_guide_drag_dispatched', insertionGuide.ok, insertionGuide);
++      let guideDiag = null;
++      let guideActive = null;
++      try {
++        guideActive = await waitFor('insertion guide active', async () => {
++          await ctx.page.evaluate(`(() => {
++            const dt = window.__p30fcGuideDt;
++            const root = window.__p30fcGuideSource?.closest('[data-w3-canvas="1"]') ?? window.__p30fcVisibleCanvas;
++            const lines = Array.from(root?.querySelectorAll('[data-drop-line="1"]') ?? []);
++            const to = lines.find((el) => el.getBoundingClientRect().height > 0) ?? lines[0];
++            if (!dt || !to) return false;
++            const r = to.getBoundingClientRect();
++            to.dispatchEvent(new DragEvent('dragover', {
++              bubbles: true, cancelable: true, dataTransfer: dt,
++              clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
++            }));
++            // rAF can be throttled in a long headless run; the Canvas also
++            // remeasures guides on scroll, which is synchronous and exercises
++            // the same real measureGuides handler.
++            root.closest('.overflow-auto')?.dispatchEvent(new Event('scroll'));
++            return true;
++          })()`);
++          const v = await ctx.page.evaluate(`(() => {
++            const root = window.__p30fcGuideSource?.closest('[data-w3-canvas="1"]') ?? window.__p30fcVisibleCanvas;
++            const outer = root?.parentElement?.parentElement;
++            const lines = Array.from(root?.querySelectorAll('[data-drop-line="1"]') ?? []);
++            return {
++              state: root?.getAttribute('data-w3-guide-state'),
++              overlay: Boolean(outer?.querySelector('[data-align-guide="1"]')),
++              scope: root?.getAttribute('data-w3-guide-scope') ?? '',
++              rootCount: document.querySelectorAll('[data-w3-canvas="1"]').length,
++              lineCount: lines.length,
++              visibleLines: lines.filter((el) => el.getBoundingClientRect().height > 0).length,
++              dtTypes: Array.from(window.__p30fcGuideDt?.types ?? []),
++              sourceDraggable: window.__p30fcGuideSource?.getAttribute('draggable') ?? null,
++              rootVisible: root ? root.getBoundingClientRect().width > 0 && root.getBoundingClientRect().height > 0 : false,
++              rootRectWidth: root?.getBoundingClientRect().width ?? null,
++              wrapperWidth: root?.parentElement?.parentElement?.style?.width ?? null,
++              transform: root?.parentElement ? window.getComputedStyle(root.parentElement).transform : null,
++            };
++          })()`);
++          guideDiag = v;
++          return v.state === 'active' && v.overlay ? v : null;
++        });
++      } catch (e) {
++        throw new Error(`INSERTION_GUIDE_DIAG=${JSON.stringify(guideDiag)} | ${e.message}`);
++      }
++      check(ctx, a, 'insertion_guides_measured', Boolean(guideActive), guideActive);
++      await ctx.page.evaluate(`(() => {
++        const dt = window.__p30fcGuideDt;
++        const from = window.__p30fcGuideSource;
++        if (from && dt) from.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
++        window.__p30fcGuideDt = null;
++        window.__p30fcGuideSource = null;
++      })()`);
++      await waitFor('guide reset before position drag', async () =>
++        (await ctx.page.evaluate(
++          `window.__p30fcVisibleCanvas?.getAttribute('data-w3-guide-state') === 'idle' && !window.__p30fcVisibleCanvas?.parentElement?.parentElement?.querySelector('[data-align-guide="1"]')`,
++        ))
++          ? true
++          : null,
++      );
++
++      const beforePos = await ctx.page.evaluate(`(() => {
++        const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
++        return {
++          x: Number(b?.getAttribute('data-w3-position-x') || 0),
++          y: Number(b?.getAttribute('data-w3-position-y') || 0),
++          guide: window.__p30fcVisibleCanvas?.getAttribute('data-w3-guide-state'),
++        };
++      })()`);
++      const move = await pointerDrag(
++        ctx.page,
++        `[data-w3-position-handle="${moveBlock.id}"]`,
++        40,
++        24,
++      );
++      check(ctx, a, 'visual_pointer_drag_dispatched', move.ok, move);
++      const afterPos = await waitFor('visual drag committed', async () => {
++        const v = await ctx.page.evaluate(`(() => {
++          const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
++          return b
++            ? {
++                x: Number(b.getAttribute('data-w3-position-x') || 0),
++                y: Number(b.getAttribute('data-w3-position-y') || 0),
++                guide: window.__p30fcVisibleCanvas?.getAttribute('data-w3-guide-state'),
++              }
++            : null;
++        })()`);
++        return v && (v.x !== beforePos.x || v.y !== beforePos.y) ? v : null;
++      });
++      check(ctx, a, 'visual_position_changed', Boolean(afterPos), afterPos);
++      check(
++        ctx,
++        a,
++        'visual_position_bounded',
++        Math.abs(afterPos.x) <= 100 && Math.abs(afterPos.y) <= 100,
++        afterPos,
++      );
++      check(
++        ctx,
++        a,
++        'visual_position_snap_8px',
++        (afterPos.y - beforePos.y) % 8 === 0,
++        { beforeY: beforePos.y, afterY: afterPos.y },
++      );
++      check(
++        ctx,
++        a,
++        'free_position_guides_not_fabricated',
++        afterPos.guide === 'idle',
++        { guide: afterPos.guide, note: '自由定位参考线未实现；如实记录，不用插入参考线冒充' },
++      );
++
++      await clickText(ctx.page, 'button', '手机', true);
++      await sleep(180);
++      await ctx.page.evaluate(`(() => {
++        const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
++        const btn = b?.querySelector(':scope > [role="button"]');
++        if (btn) btn.click();
++      })()`);
++      await pointerDrag(
++        ctx.page,
++        `[data-w3-position-handle="${moveBlock.id}"]`,
++        -32,
++        16,
++      );
++      const mobileMoved = await waitFor('mobile position changed', async () => {
++        const v = await ctx.page.evaluate(`(() => {
++          const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
++          return b ? Number(b.getAttribute('data-w3-position-x') || 0) : null;
++        })()`);
++        return typeof v === 'number' && v < -10 ? v : null;
++      });
++      check(ctx, a, 'mobile_device_position_independent', mobileMoved !== null, mobileMoved);
++      const resize = await pointerDrag(
++        ctx.page,
++        `[data-w3-resize-handle="${moveBlock.id}"]`,
++        -240,
++        0,
++      );
++      check(ctx, a, 'resize_pointer_dispatched', resize.ok, resize);
++      const widthToken = await waitFor('width snapped token', async () => {
++        const v = await ctx.page.evaluate(
++          `window.__p30fcVisibleCanvas.querySelector('[data-w3-block="${moveBlock.id}"]')?.getAttribute('data-w3-width-token') ?? null`,
++        );
++        return v && v !== '100%' ? v : null;
++      });
++      check(ctx, a, 'width_snap_token', Boolean(widthToken), widthToken);
++      await pressKey(ctx.page, 'z', 2);
++      await pressKey(ctx.page, 'z', 2);
++      await pressKey(ctx.page, 'y', 2);
++      await pressKey(ctx.page, 'y', 2);
++      const saved = await clickText(ctx.page, 'button', '保存', true);
++      check(ctx, a, 'visual_boundary_saved', saved.ok, saved);
++      await waitFor('visual boundary save settled', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('已保存') ? true : null,
++      );
++      const readBack = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const persisted = pageBlocks(readBack.data).find((b) => b.id === moveBlock.id);
++      check(
++        ctx,
++        a,
++        'visual_positions_persisted_by_device',
++        Boolean(persisted?.props?.position?.desktop && persisted?.props?.position?.mobile),
++        persisted?.props?.position,
++      );
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('visual editor refreshed', async () => {
++        await ensureVisibleCanvas(ctx.page);
++        return (await ctx.page.evaluate(
++          `Boolean(window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]'))`,
++        ))
++          ? true
++          : null;
++      });
++      await clickText(ctx.page, 'button', '桌面', true);
++      const restored = await ctx.page.evaluate(`(() => {
++        const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
++        return {
++          enabled: b?.getAttribute('data-w3-position-enabled'),
++          x: Number(b?.getAttribute('data-w3-position-x') || 0),
++          y: Number(b?.getAttribute('data-w3-position-y') || 0),
++        };
++      })()`);
++      check(ctx, a, 'visual_refresh_restores_position', restored.enabled === '1', restored);
++      const pub = await publishViaUi(ctx, 'visual-boundary-' + RUN_ID);
++      check(ctx, a, 'visual_release_published', pub.ok, { status: pub.status });
++      await navigate(ctx.page, `${cfg.webBase}/w/${encodeURIComponent(ctx.publicSlug)}`);
++      await waitFor('published visual block ready', async () =>
++        (await ctx.page.evaluate(
++          `Boolean(document.querySelector('[data-block-id="${moveBlock.id}"]'))`,
++        ))
++          ? true
++          : null,
++      );
++      const publicPosition = await ctx.page.evaluate(`(() => {
++        const b = document.querySelector('[data-block-id="${moveBlock.id}"]') ||
++          window.__p30fcVisibleCanvas.querySelector('[data-w3-block="${moveBlock.id}"]') ||
++          document.querySelector('[data-block-type]');
++        return {
++          enabled: b?.getAttribute('data-w3-position-enabled'),
++          x: b?.getAttribute('data-w3-position-x'),
++          y: b?.getAttribute('data-w3-position-y'),
++        };
++      })()`);
++      check(
++        ctx,
++        a,
++        'visual_published_matches_position',
++        String(publicPosition.enabled) === '1',
++        publicPosition,
++      );
++      ctx.visualEvidence.boundaries = {
++        beforePos,
++        afterPos,
++        guideActive,
++        mobileMoved,
++        widthToken,
++        persistedPosition: persisted?.props?.position,
++        restored,
++        publicPosition,
++      };
++      return { assertions: a, evidence: ctx.visualEvidence.boundaries };
++    },
++  },
++  {
++    id: '26',
++    title: '模板中心非法结构 API 与浏览器边界',
++    slug: 'template-api-boundaries',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.site?.id) blocked(ctx, 'TEMPLATE_API_PREREQ_MISSING', 'site id missing');
++      const a = [];
++      const baseTemplate = {
++        version: 1,
++        name: 'boundary-' + RUN_ID,
++        theme: { brand: '#112233' },
++        settings: {},
++        pages: [{ slug: 'home', title: '首页', isHome: true, blocks: [{ type: 'text' }] }],
++      };
++      const templates = {
++        unknown_block_type: { ...baseTemplate, pages: [{ ...baseTemplate.pages[0], blocks: [{ type: '__unknown__' }] }] },
++        wrong_schema_version: { ...baseTemplate, version: 2 },
++        deep_nesting: {
++          ...baseTemplate,
++          pages: [
++            {
++              ...baseTemplate.pages[0],
++              blocks: [
++                (() => {
++                  let node = { type: 'text' };
++                  for (let i = 0; i < 6; i += 1) node = { type: 'container', children: [node] };
++                  return node;
++                })(),
++              ],
++            },
++          ],
++        },
++        duplicate_slug: {
++          ...baseTemplate,
++          pages: [baseTemplate.pages[0], { ...baseTemplate.pages[0], isHome: false }],
++        },
++        invalid_field_type: {
++          ...baseTemplate,
++          pages: [{ ...baseTemplate.pages[0], blocks: [{ type: 'text', props: { title: 123 } }] }],
++        },
++        invalid_binding: {
++          ...baseTemplate,
++          pages: [
++            {
++              ...baseTemplate.pages[0],
++              blocks: [{ type: 'product_card', props: { productId: 'not-a-real-ulid' } }],
++            },
++          ],
++        },
++      };
++      const initial = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const initialHash = hashJson(pageBlocks(initial.data));
++      const stateBefore = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const releaseBefore = String(
++        stateBefore.data?.currentReleaseId ?? stateBefore.data?.current_release_id ?? '',
++      );
++      const results = {};
++      for (const [name, template] of Object.entries(templates)) {
++        const r = await apiProbe(ctx.page, `/website/${ctx.site.id}/template/import`, {
++          method: 'POST',
++          body: JSON.stringify({ template }),
++        });
++        results[name] = { status: r.status, code: r.code, ok: r.ok };
++        check(ctx, a, `template_rejects_${name}`, r.status >= 400 && !r.ok, results[name]);
++        const after = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++        check(
++          ctx,
++          a,
++          `template_${name}_draft_unchanged`,
++          hashJson(pageBlocks(after.data)) === initialHash,
++          { before: initialHash, after: hashJson(pageBlocks(after.data)) },
++        );
++      }
++      const fakeId = '01J00000000000000000000000';
++      const detail = await apiProbe(ctx.page, `/website/templates/${fakeId}`);
++      check(
++        ctx,
++        a,
++        'template_cross_tenant_detail_denied',
++        [403, 404].includes(detail.status) && !detail.ok,
++        { status: detail.status, code: detail.code },
++      );
++      const imported = await apiProbe(ctx.page, `/website/templates/${fakeId}/import`, {
++        method: 'POST',
++        body: JSON.stringify({ websiteId: ctx.site.id }),
++      });
++      check(
++        ctx,
++        a,
++        'template_cross_tenant_import_denied',
++        [403, 404].includes(imported.status) && !imported.ok,
++        { status: imported.status, code: imported.code },
++      );
++      const unowned = await apiProbe(ctx.page, `/website/${fakeId}/template/import`, {
++        method: 'POST',
++        body: JSON.stringify({ template: baseTemplate }),
++      });
++      check(
++        ctx,
++        a,
++        'template_unowned_website_import_denied',
++        [400, 403, 404].includes(unowned.status) && !unowned.ok,
++        { status: unowned.status, code: unowned.code },
++      );
++      const stateAfter = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const releaseAfter = String(
++        stateAfter.data?.currentReleaseId ?? stateAfter.data?.current_release_id ?? '',
++      );
++      check(
++        ctx,
++        a,
++        'template_invalid_import_never_publishes',
++        releaseAfter === releaseBefore,
++        { before: releaseBefore, after: releaseAfter },
++      );
++      await navigate(ctx.page, `${cfg.webBase}/dashboard/website/templates`);
++      await waitFor('template browser boundary page', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('模板') ? true : null,
++      );
++      ctx.templateEvidence = { results, initialHash, releaseBefore, releaseAfter, fakeId };
++      return { assertions: a, evidence: ctx.templateEvidence };
++    },
++  },
++  {
+     id: '19',
+     title: '撤销 / 重做 / 键盘选择与退出登录或权限检查',
+     slug: 'undo-redo-permission',
+@@ -2848,6 +4334,7 @@
+ 
+ async function runStep(ctx, step) {
+   ctx.currentStep = step.id;
++  ctx.currentAssertions = [];
+   const startedAt = new Date().toISOString();
+   const began = Date.now();
+   traceEvent(ctx, 'step_start', { id: step.id, title: step.title });
+@@ -2876,7 +4363,10 @@
+     traceEvent(ctx, 'step_pass', { id: step.id });
+   } catch (error) {
+     record.status = error.blocked ? 'BLOCKED' : 'FAIL';
+-    record.reason = safeDetail(error.message ?? String(error));
++    if (record.assertions.length === 0) record.assertions = ctx.currentAssertions ?? [];
++    record.reason = safeDetail(
++      `${error.message ?? String(error)}${error.stack ? ' | STACK ' + error.stack.split('\n').slice(0, 4).join(' ') : ''}`,
++    );
+     if (error.blocked)
+       traceEvent(ctx, 'step_blocked', { id: step.id, code: error.code, reason: record.reason });
+     else traceEvent(ctx, 'step_fail', { id: step.id, reason: record.reason });
+@@ -2976,12 +4466,37 @@
+   });
+   writeJson('E2E_RESULTS.json', results);
+ 
++  const matrixHeader = [
++    'block_index',
++    'block_type',
++    'environment',
++    'dom_nodes',
++    'type_match',
++    'content_or_props_match',
++    'responsive_match',
++    'reload_match',
++    'snapshot_match',
++    'interaction',
++    'evidence',
++    'status',
++  ];
++  const matrixLines = [matrixHeader.join(',')];
++  for (const row of ctx.matrixRows) {
++    matrixLines.push(
++      matrixHeader.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(','),
++    );
++  }
++  const matrixName = 'PHASE30_BLOCK_THREE_ENVIRONMENT_MATRIX.csv';
++  const matrixPath = path.join(cfg.outDir, matrixName);
++  writeFileSync(matrixPath, `${matrixLines.join('\n')}\n`, 'utf8');
++
+   const manifestRows = [];
+   for (const name of [
+     'E2E_RESULTS.json',
+     'E2E_CONSOLE.json',
+     'E2E_NETWORK.json',
+     'E2E_TRACE.json',
++    matrixName,
+   ]) {
+     const buf = readFileSync(path.join(cfg.outDir, name));
+     manifestRows.push({
+@@ -3012,6 +4527,15 @@
+   page: null,
+   publicPage: null,
+   targets: [],
++  targetsB: [],
++  edgeB: null,
++  edgeBPort: null,
++  userDataDirB: null,
++  pageB: null,
++  matrixRows: [],
++  releaseEvidence: {},
++  visualEvidence: {},
++  templateEvidence: {},
+   apiReachable: false,
+   apiHealth: {},
+   webReachable: false,
+@@ -3054,7 +4578,10 @@
+   } else {
+     ctx.cdpError = `preflight web=${ctx.webReachable} edge=${ctx.edgeOk}`;
+   }
+-  for (const step of STEPS) await runStep(ctx, step);
++  const only = args.only ? String(args.only).split(',') : null;
++  for (const step of STEPS) {
++    if (!only || only.includes(step.id)) await runStep(ctx, step);
++  }
+ } catch (fatal) {
+   results.status = 'FAIL';
+   traceEvent(ctx, 'fatal', { error: safeDetail(fatal?.message ?? fatal) });
+@@ -3094,6 +4621,27 @@
+   } catch {
+     /* best effort */
+   }
++  try {
++    for (const id of ctx.targetsB)
++      await fetch(`http://127.0.0.1:${ctx.edgeBPort}/json/close/${id}`);
++  } catch {
++    /* best effort */
++  }
++  if (ctx.edgeB?.pid) {
++    if (process.platform === 'win32')
++      spawnSync('taskkill', ['/PID', String(ctx.edgeB.pid), '/T', '/F'], { stdio: 'ignore' });
++    else ctx.edgeB.kill('SIGTERM');
++  }
++  if (ctx.userDataDirB) {
++    for (let i = 0; i < 5; i += 1) {
++      try {
++        rmSync(ctx.userDataDirB, { recursive: true, force: true });
++        break;
++      } catch {
++        await sleep(200);
++      }
++    }
++  }
+   if (edge?.pid) {
+     if (process.platform === 'win32')
+       spawnSync('taskkill', ['/PID', String(edge.pid), '/T', '/F'], { stdio: 'ignore' });

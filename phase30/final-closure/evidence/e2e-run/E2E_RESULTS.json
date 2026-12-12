@@ -1,0 +1,2478 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "PASS",
+  "generatedAt": "2026-12-12T11:57:37.247Z",
+  "runId": "20261212115249604",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\docs\\internal-readiness\\phase30-final-closure\\evidence\\e2e-run",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9594,
+    "stepTimeoutMs": 60000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-15249604",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "01",
+      "title": "公开首页",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_home_h1",
+          "ok": true,
+          "detail": "你的创意，值得一套完整的商业系统"
+        },
+        {
+          "name": "public_home_title_gcos",
+          "ok": true,
+          "detail": "GCOS · 全球创作者商业操作系统"
+        },
+        {
+          "name": "public_home_lang",
+          "ok": true,
+          "detail": "zh-CN"
+        },
+        {
+          "name": "public_home_url",
+          "ok": true,
+          "detail": "http://127.0.0.1:3000/"
+        }
+      ],
+      "evidence": {
+        "title": "GCOS · 全球创作者商业操作系统",
+        "h1": "你的创意，值得一套完整的商业系统",
+        "lang": "zh-CN",
+        "localeSwitcher": false,
+        "pathname": "/"
+      },
+      "screenshot": "screenshots/01-public-home.png",
+      "startedAt": "2026-12-12T11:52:50.962Z",
+      "endedAt": "2026-12-12T11:52:52.364Z",
+      "durationMs": 1402
+    },
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        },
+        {
+          "name": "login_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/auth/login\"}"
+        },
+        {
+          "name": "auth_me_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        }
+      ],
+      "evidence": {
+        "redirect": "/dashboard",
+        "authMeKeys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ]
+      },
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-12T11:52:52.364Z",
+      "endedAt": "2026-12-12T11:52:53.426Z",
+      "durationMs": 1062
+    },
+    {
+      "id": "03",
+      "title": "建站中心 / 网站列表",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "site_hub_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "site_hub_w1_w2_w3",
+          "ok": true,
+          "detail": "[\"/dashboard/website/quick\",\"/dashboard/website/template\",\"/dashboard/website/editor\",\"/dashboard/website/editor\"]"
+        },
+        {
+          "name": "website_list_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "website_id_present",
+          "ok": true,
+          "detail": "01M9D8S88NTGS95GS9TQYTAT74"
+        }
+      ],
+      "evidence": {
+        "siteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "siteSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/03-site-list.png",
+      "startedAt": "2026-12-12T11:52:53.426Z",
+      "endedAt": "2026-12-12T11:52:54.261Z",
+      "durationMs": 835
+    },
+    {
+      "id": "04",
+      "title": "进入编辑器（真实 live 会话）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "pages_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_canvas_present",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 F"
+        },
+        {
+          "name": "editor_live_not_demo",
+          "ok": true,
+          "detail": "作者\n秀作品\n7\n营销\n促转化\n8\n商品数据：已连接\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\n62%\n适应\n桌面 · 1240px\n2 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 2 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        },
+        {
+          "name": "editor_load_api_calls",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+        }
+      ],
+      "evidence": {
+        "pageId": "01M9D8S88Y25Q9THQ7K9S0TTAZ",
+        "blockCount": "12"
+      },
+      "screenshot": "screenshots/04-editor-live.png",
+      "startedAt": "2026-12-12T11:52:54.261Z",
+      "endedAt": "2026-12-12T11:52:55.277Z",
+      "durationMs": 1016
+    },
+    {
+      "id": "05",
+      "title": "插入区块",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "autosave_disabled_for_determinism",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"自动开\",\"count\":3}"
+        },
+        {
+          "name": "insert_control_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"kind\":\"visible-insert\",\"label\":\"title-text\"}"
+        },
+        {
+          "name": "block_count_increased",
+          "ok": true,
+          "detail": "{\"before\":2,\"after\":5}"
+        }
+      ],
+      "evidence": {
+        "before": 2,
+        "after": 5,
+        "inserted": {
+          "ok": true,
+          "kind": "visible-insert",
+          "label": "title-text"
+        }
+      },
+      "screenshot": "screenshots/05-insert-block.png",
+      "startedAt": "2026-12-12T11:52:55.277Z",
+      "endedAt": "2026-12-12T11:52:55.478Z",
+      "durationMs": 201
+    },
+    {
+      "id": "06",
+      "title": "就地编辑文本",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "inline_candidates_present",
+          "ok": true,
+          "detail": "5"
+        },
+        {
+          "name": "inline_editor_opened",
+          "ok": true,
+          "detail": "{\"target\":{\"ok\":true,\"id\":\"p30fc_visual_anchor\",\"type\":\"text\",\"field\":\"text\"},\"attempted\":[],\"candidateCount\":5}"
+        },
+        {
+          "name": "inline_value_set",
+          "ok": true,
+          "detail": "{\"ok\":true,\"valueLength\":17,\"attempt\":0}"
+        },
+        {
+          "name": "marker_rendered_in_canvas",
+          "ok": true,
+          "detail": "GCOS-E2E-15249604"
+        },
+        {
+          "name": "dirty_state_after_edit",
+          "ok": true,
+          "detail": "true"
+        }
+      ],
+      "evidence": {
+        "blockId": "p30fc_visual_anchor",
+        "blockType": "text",
+        "field": "text",
+        "attempted": [],
+        "marker": "GCOS-E2E-15249604"
+      },
+      "screenshot": "screenshots/06-inline-edit.png",
+      "startedAt": "2026-12-12T11:52:55.478Z",
+      "endedAt": "2026-12-12T11:52:55.612Z",
+      "durationMs": 134
+    },
+    {
+      "id": "07",
+      "title": "保存草稿（服务端 2xx + 回读）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "save_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":109}"
+        },
+        {
+          "name": "save_status_saved",
+          "ok": true,
+          "detail": "48px\n64px\n背景\nbackground\n响应式\n全设备默认\n\n当前编辑的是所有设备的默认值。切换到平板 / 手机，可以只覆盖对齐、列数、宽度、间距、顺序与显示。\n\n在此设备隐藏\n间距\n继承 32px\n继承默认\n8px\n16px\n24px\n32px\n48px\n64px\n\n编辑端与公开站使用同一份渲染器；响应式是否在服务端渲染器同样生效，已在交付说明中标注为待验证项。\n\n区块 ID\nblk_mxkcvhnts\n仅用于同屏定位，不属于业务字段；保存时会随区块一起提交。\n草稿已保存\n服务端返回时间 19:52:55"
+        },
+        {
+          "name": "draft_patch_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\"}"
+        },
+        {
+          "name": "draft_readback_contains_marker",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"acccc8703c56bdcc\"}"
+        }
+      ],
+      "evidence": {
+        "draftHash": "acccc8703c56bdcc",
+        "patchStatus": 200
+      },
+      "screenshot": "screenshots/07-save-draft.png",
+      "startedAt": "2026-12-12T11:52:55.612Z",
+      "endedAt": "2026-12-12T11:52:55.908Z",
+      "durationMs": 296
+    },
+    {
+      "id": "08",
+      "title": "发布（生成不可变 Release）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "publish_dialog_opened_trigger",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"发布\",\"count\":110}"
+        },
+        {
+          "name": "publish_precheck_live",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 Fictional Home\n桌面\n平板\n手机\n已保存\n预览\n保存\n自动关\n发布\n发布网站\n发布会基于当前已保存的草稿生成不可变版本；再次编辑不会修改已发布内容。\n✓\n已连接建站后端\n可以调用 POST"
+        },
+        {
+          "name": "publish_precheck_saved",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "publish_note_set",
+          "ok": true,
+          "detail": "{\"ok\":true,\"valueLength\":29,\"attempt\":0}"
+        },
+        {
+          "name": "publish_confirm_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认发布\",\"count\":113}"
+        },
+        {
+          "name": "publish_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\"}"
+        },
+        {
+          "name": "publish_state_current_release",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseId\":\"01M9N1JPCGPXQBYCV0V1D9EGPK\"}"
+        }
+      ],
+      "evidence": {
+        "currentReleaseId": "01M9N1JPCGPXQBYCV0V1D9EGPK",
+        "publicSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/08-publish.png",
+      "startedAt": "2026-12-12T11:52:55.908Z",
+      "endedAt": "2026-12-12T11:52:56.177Z",
+      "durationMs": 269
+    },
+    {
+      "id": "09",
+      "title": "版本历史中心",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "versions_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\n建站中心\n/\nW3 编辑器\n/\n历史版本\n历史版本"
+        },
+        {
+          "name": "releases_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_list_nonempty",
+          "ok": true,
+          "detail": "91"
+        },
+        {
+          "name": "release_list_dom_and_api",
+          "ok": true,
+          "detail": "{\"api\":true,\"releases\":91}"
+        },
+        {
+          "name": "release_ids_are_full_ulids",
+          "ok": true,
+          "detail": "[{\"id\":\"01M9N1JPCGPXQBYCV0V1D9EGPK\",\"length\":26},{\"id\":\"01M9N1DYYEECE32G7R025YWVHM\",\"length\":26},{\"id\":\"01M9N1DT3YFAAR0TVWR5DMNR2G\",\"length\":26},{\"id\":\"01M9N1DR5S0H16W7EQVTKZ7VSM\",\"length\":26},{\"id\":\"01M9N1DN02DARCTC1Z0B45G3H6\",\"length\":26},{\"id\":\"01M9N1D5E9YVPWH72JXJB0HVDX\",\"length\":26},{\"id\":\"01M9N13ZQY73HWPV43PWR5D775\",\"length\":26},{\"id\":\"01M9N11GADDAVVJ3E0H7QVF556\",\"length\":26},{\"id\":\"01M9N07Y629B7DXSF19A04Y75G\",\"length\":26},{\"id\":\"01M9N07SG52ZVZFH2TJQ9E65J3\",\"length\":26},{\"id\":\"01M9N060HHS2EGGJFMP57EH8Q4\",\"length\":26},{\"id\":\"01M9N05XGP752AEEH7WX258TRE\",\"length\":26},{\"id\":\"01M9N05E5BAFNWTX"
+        }
+      ],
+      "evidence": {
+        "releases": [
+          {
+            "id": "01M9N1JPCGPXQBYCV0V1D9EGPK",
+            "version": null
+          },
+          {
+            "id": "01M9N1DYYEECE32G7R025YWVHM",
+            "version": null
+          },
+          {
+            "id": "01M9N1DT3YFAAR0TVWR5DMNR2G",
+            "version": null
+          },
+          {
+            "id": "01M9N1DR5S0H16W7EQVTKZ7VSM",
+            "version": null
+          },
+          {
+            "id": "01M9N1DN02DARCTC1Z0B45G3H6",
+            "version": null
+          },
+          {
+            "id": "01M9N1D5E9YVPWH72JXJB0HVDX",
+            "version": null
+          },
+          {
+            "id": "01M9N13ZQY73HWPV43PWR5D775",
+            "version": null
+          },
+          {
+            "id": "01M9N11GADDAVVJ3E0H7QVF556",
+            "version": null
+          },
+          {
+            "id": "01M9N07Y629B7DXSF19A04Y75G",
+            "version": null
+          },
+          {
+            "id": "01M9N07SG52ZVZFH2TJQ9E65J3",
+            "version": null
+          },
+          {
+            "id": "01M9N060HHS2EGGJFMP57EH8Q4",
+            "version": null
+          },
+          {
+            "id": "01M9N05XGP752AEEH7WX258TRE",
+            "version": null
+          },
+          {
+            "id": "01M9N05E5BAFNWTXQ2PF3XZF1G",
+            "version": null
+          },
+          {
+            "id": "01M9N003RG0VDK9F7AED224PFT",
+            "version": null
+          },
+          {
+            "id": "01M9MZZMGX116HYZTJNEVGGPQR",
+            "version": null
+          },
+          {
+            "id": "01M9MZZGHN318703M1THJK4AED",
+            "version": null
+          },
+          {
+            "id": "01M9MZZEWK27D1PPNJAGTPD7KK",
+            "version": null
+          },
+          {
+            "id": "01M9MZZC48D24PHBPZQSWARNK5",
+            "version": null
+          },
+          {
+            "id": "01M9MZZ71K5HYCYS71N1MHV5KZ",
+            "version": null
+          },
+          {
+            "id": "01M9MZWE1JYGWHY2K5M69RT3G9",
+            "version": null
+          },
+          {
+            "id": "01M9MZWCB22VF5JYHQJS5KA5RF",
+            "version": null
+          },
+          {
+            "id": "01M9MZW9JB5YP9W95JHC775X48",
+            "version": null
+          },
+          {
+            "id": "01M9MZW4F93E9JP1AQ8EGSRET4",
+            "version": null
+          },
+          {
+            "id": "01M9MZTC9FEZDECMG1SQ3JVYVN",
+            "version": null
+          },
+          {
+            "id": "01M9MZTAG9ZVMBYNVGRGXW61AP",
+            "version": null
+          },
+          {
+            "id": "01M9MZT7MXWF83PCW8C7P1XM2Y",
+            "version": null
+          },
+          {
+            "id": "01M9MZT28VCX9VGQGQ6SVHZTBF",
+            "version": null
+          },
+          {
+            "id": "01M9MZPZF8JGVEBHV9K1CNQCH6",
+            "version": null
+          },
+          {
+            "id": "01M9MZPXS7XE7H64JN1VVM6DAN",
+            "version": null
+          },
+          {
+            "id": "01M9MZPV03Y1JWESXA4J9JN30F",
+            "version": null
+          },
+          {
+            "id": "01M9MZPNYNK182E3BE694FQNND",
+            "version": null
+          },
+          {
+            "id": "01M9MZKY51RX47G1HTPS2HGEP5",
+            "version": null
+          },
+          {
+            "id": "01M9MZKWF94XSB2PWNNH0B2WFV",
+            "version": null
+          },
+          {
+            "id": "01M9MZKSK0CP033NNRY7NKE2SF",
+            "version": null
+          },
+          {
+            "id": "01M9MZKMF78HE8P200N0AC1M71",
+            "version": null
+          },
+          {
+            "id": "01M9MZGKN86GH5PFM7D2RBB0JV",
+            "version": null
+          },
+          {
+            "id": "01M9MZGHHG8RTMES17BQ1X3VR6",
+            "version": null
+          },
+          {
+            "id": "01M9MZGEJB34JGMM1BT9GAAW05",
+            "version": null
+          },
+          {
+            "id": "01M9MZG9BHKNPHB31J9NZY7K7W",
+            "version": null
+          },
+          {
+            "id": "01M9MZD6DJ4KTCB2QRDP9H8D2R",
+            "version": null
+          },
+          {
+            "id": "01M9MZD4PZ06MGDNNNFYV9M2CR",
+            "version": null
+          },
+          {
+            "id": "01M9MZD1Y24JRW66JCM9PNQ3K9",
+            "version": null
+          },
+          {
+            "id": "01M9MZCWXK612C5BAW8KNQ005N",
+            "version": null
+          },
+          {
+            "id": "01M9MZ6RCS3FSWJE6MENW1N72R",
+            "version": null
+          },
+          {
+            "id": "01M9MZ6J6JWWV9TYHYRCW8AS3F",
+            "version": null
+          },
+          {
+            "id": "01M9MZ4WDEVJAWY4M1VXHD7T63",
+            "version": null
+          },
+          {
+            "id": "01M9MZ4DEVHH2TTM030P9KF157",
+            "version": null
+          },
+          {
+            "id": "01M9MYXFN6FD6VPA46ZAQ90SRA",
+            "version": null
+          },
+          {
+            "id": "01M9MYWDPXE34K4N0RH1C7N5T1",
+            "version": null
+          },
+          {
+            "id": "01M9MYW0Q1XZCXMFW7H5KV6A19",
+            "version": null
+          },
+          {
+            "id": "01M9MYCGWWKGFDRE0N4CTB8Z0J",
+            "version": null
+          },
+          {
+            "id": "01M9MYCDJSX084S6HDMBD5ZTPD",
+            "version": null
+          },
+          {
+            "id": "01M9MYCAM61E4P0KFXMXRQBWE7",
+            "version": null
+          },
+          {
+            "id": "01M9MYBNQ11VW9N3SE0Y12E8X2",
+            "version": null
+          },
+          {
+            "id": "01M9MY3FQTP3J8SKYA0TC7QJEH",
+            "version": null
+          },
+          {
+            "id": "01M9MY2HAV3K7FDR0REYDJ23ZH",
+            "version": null
+          },
+          {
+            "id": "01M9MXXBY9Z2B5WAQ7CA2F6Y7G",
+            "version": null
+          },
+          {
+            "id": "01M9MXVS3BVB2W1T6EFB3MRJY6",
+            "version": null
+          },
+          {
+            "id": "01M9MXVG14PR0NGRWADDSH9M0Z",
+            "version": null
+          },
+          {
+            "id": "01M9MXV24G40KMG0ZTPH134VG7",
+            "version": null
+          },
+          {
+            "id": "01M9MXJPNYVAGC58GWCTNPMCES",
+            "version": null
+          },
+          {
+            "id": "01M9MXHPKF2G736JQ6MTGHNHXH",
+            "version": null
+          },
+          {
+            "id": "01M9MXEW30S3XNS88DXCYQMX9X",
+            "version": null
+          },
+          {
+            "id": "01M9MXETB8EAXK6219T5S8DE4B",
+            "version": null
+          },
+          {
+            "id": "01M9MXEQD6VGAA9WD8NXV7HEDD",
+            "version": null
+          },
+          {
+            "id": "01M9MXEG70CK4EB5FNRKBRSEGQ",
+            "version": null
+          },
+          {
+            "id": "01M9MX9WFNQ9X0H50BR3J75F92",
+            "version": null
+          },
+          {
+            "id": "01M9MX7YYBB5NP7JP83FBNXRRD",
+            "version": null
+          },
+          {
+            "id": "01M9MX5Z6T24BJDCVWW09ZJ1JH",
+            "version": null
+          },
+          {
+            "id": "01M9MWYWWTPRNMTJ2Q2AAYVAZN",
+            "version": null
+          },
+          {
+            "id": "01M9MWYT15J4XXD10K1A302VJ4",
+            "version": null
+          },
+          {
+            "id": "01M9MWYK3TJVEN5MXZJ85CP3NK",
+            "version": null
+          },
+          {
+            "id": "01M9MWNPWJ9ZXB083WZKKXZAHF",
+            "version": null
+          },
+          {
+            "id": "01M9MWB1AQ92CAH0R8TREDSSFW",
+            "version": null
+          },
+          {
+            "id": "01M9MVVTKG8XGDFQ7ME4E2K2RJ",
+            "version": null
+          },
+          {
+            "id": "01M9MRHTF7DN165BW3YS4Z00MR",
+            "version": null
+          },
+          {
+            "id": "01M9MQJS18JTPQ0NN8TMK0DCNM",
+            "version": null
+          },
+          {
+            "id": "01M9MQ6BGTW31N2H2ST2WNTJX4",
+            "version": null
+          },
+          {
+            "id": "01M9MPR5J9MABN7V5R3GRAHC3V",
+            "version": null
+          },
+          {
+            "id": "01M9MP5AW6EH088TW8CJGZ5F2F",
+            "version": null
+          },
+          {
+            "id": "01M9KGDWXKQA5Z60DGFRYA5BY6",
+            "version": null
+          },
+          {
+            "id": "01M9KG8REGJAY9TYRYSQAYGP2V",
+            "version": null
+          },
+          {
+            "id": "01M9KG04B6ZM76Y1138A0H18F9",
+            "version": null
+          },
+          {
+            "id": "01M9KFKETNCN561CGEBH1QB50M",
+            "version": null
+          },
+          {
+            "id": "01M9KFBZA4H7PKPB02YB8BHX8Y",
+            "version": null
+          },
+          {
+            "id": "01M9KF660HG6Q5APXE5BRXWE7D",
+            "version": null
+          },
+          {
+            "id": "01M9KF0ZRYF1YXQTMS36GT9ET9",
+            "version": null
+          },
+          {
+            "id": "01M9KEVC4WHE57V753BHXWYAK4",
+            "version": null
+          },
+          {
+            "id": "01M9KEGKZ7E8E11VH1N1R22J4B",
+            "version": null
+          },
+          {
+            "id": "01M9D96XQB4ZP4QAPKKFNRR2WE",
+            "version": null
+          },
+          {
+            "id": "01M9D8T2HF2HB1KZ96XBEF820Z",
+            "version": null
+          }
+        ],
+        "targetFound": true,
+        "targetReleaseId": "01M9N1DYYEECE32G7R025YWVHM"
+      },
+      "screenshot": "screenshots/09-versions.png",
+      "startedAt": "2026-12-12T11:52:56.178Z",
+      "endedAt": "2026-12-12T11:52:57.117Z",
+      "durationMs": 939
+    },
+    {
+      "id": "10",
+      "title": "指定 Release 预览（不可变快照）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "release_preview_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"liText\":\"v90\\n上一版本\\n01M9N1DYYEECE32G7R025YWVHM\\n2026-12-12T11:50:20.871Z · visual-boundary-20261212114444257\\n预览\\n回滚到此版\"}"
+        },
+        {
+          "name": "release_preview_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/releases/01M9N1DYYEECE32G7R025YWVHM/preview\"}"
+        },
+        {
+          "name": "release_preview_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_preview_immutable",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "release_preview_has_pages",
+          "ok": true,
+          "detail": "1"
+        }
+      ],
+      "evidence": {
+        "releaseId": "01M9N1DYYEECE32G7R025YWVHM",
+        "pages": 1,
+        "immutable": true,
+        "snapshotHash": "c6868b24440d7dd6"
+      },
+      "screenshot": "screenshots/10-release-preview.png",
+      "startedAt": "2026-12-12T11:52:57.117Z",
+      "endedAt": "2026-12-12T11:52:57.418Z",
+      "durationMs": 301
+    },
+    {
+      "id": "11",
+      "title": "回滚到指定 Release",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "rollback_target_button_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"liText\":\"v90\\n上一版本\\n01M9N1DYYEECE32G7R025YWVHM\\n2026-12-12T11:50:20.871Z · visual-boundary-20261212114444257\\n预览\\n回滚到此版\"}"
+        },
+        {
+          "name": "rollback_confirm_enabled",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":false}"
+        },
+        {
+          "name": "rollback_preview_immutable_confirmed",
+          "ok": true,
+          "detail": "2026-12-12T08:43:40.987Z · phase30-e2e-20261212084331695\n预览\n回滚到此版\nv12\n01M9MP5AW6EH088TW8CJGZ5F2F\n2026-12-12T08:33:23.831Z · phase30-e2e-20261212083314671\n预览\n回滚到此版\nv11\n01M9KGDWXKQA5Z60DGFRYA5BY6\n2026-12-11T21:33:58.570Z ·"
+        },
+        {
+          "name": "rollback_confirm_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认回滚\",\"count\":189}"
+        },
+        {
+          "name": "rollback_verification_banner",
+          "ok": true,
+          "detail": "ry\n预览\n回滚到此版\nv1\n01M9D8T2HF2HB1KZ96XBEF820Z\n2026-12-09T11:25:22.339Z\n预览\n回滚到此版\n历史快照预览\n\n读取不可变 website_version；不会修改 Draft。\n\nDesktop\nTablet\nMobile\nv90\n01M9N1DYYEECE32G7R025YWVHM\n不可变\nPhase23 Fictional Home\nversion=J8SXFHHG\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\n快照来自 GET /website/releases/:releaseId/preview"
+        },
+        {
+          "name": "rollback_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/rollback\"}"
+        },
+        {
+          "name": "public_pointer_matches_target",
+          "ok": true,
+          "detail": "{\"current\":\"01M9N1DYYEECE32G7R025YWVHM\",\"target\":\"01M9N1DYYEECE32G7R025YWVHM\"}"
+        }
+      ],
+      "evidence": {
+        "targetReleaseId": "01M9N1DYYEECE32G7R025YWVHM",
+        "currentReleaseId": "01M9N1DYYEECE32G7R025YWVHM"
+      },
+      "screenshot": "screenshots/11-rollback.png",
+      "startedAt": "2026-12-12T11:52:57.418Z",
+      "endedAt": "2026-12-12T11:52:57.806Z",
+      "durationMs": 388
+    },
+    {
+      "id": "12",
+      "title": "公开站快照验证",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "public_blocks_equal_target_snapshot",
+          "ok": true,
+          "detail": "{\"expectedHash\":\"760e2cec7c75e7a3\",\"actualHash\":\"760e2cec7c75e7a3\"}"
+        },
+        {
+          "name": "public_api_network_2xx",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "public_site_not_demo",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "public_site_rendered",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\nPowered by GCO"
+        }
+      ],
+      "evidence": {
+        "slug": "p23-site-1796815495",
+        "expectedHash": "e47f945af0a39d52",
+        "actualHash": "87fa6214f0a55217"
+      },
+      "screenshot": "screenshots/12-public-snapshot.png",
+      "startedAt": "2026-12-12T11:52:57.806Z",
+      "endedAt": "2026-12-12T11:52:58.148Z",
+      "durationMs": 342
+    },
+    {
+      "id": "13",
+      "title": "模板中心列表（真实 gallery）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "template_scope_gallery_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"pressed\":\"true\"}"
+        },
+        {
+          "name": "template_center_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "template_gallery_scope_tab",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "gallery_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "gallery_has_real_templates",
+          "ok": true,
+          "detail": "{\"apiCount\":18,\"domCards\":18}"
+        },
+        {
+          "name": "template_id_visible_in_dom",
+          "ok": true,
+          "detail": "e2e-20261212114444257未分类后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9N16DG1G02P4HW44P1YJ88E"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9N16DG1G02P4HW44P1YJ88E",
+        "templateCount": 18,
+        "cardIds": [
+          "01M9N16DG1G02P4HW44P1YJ88E",
+          "01M9N00BT285869T4YZJNE5SD3",
+          "01M9MYZ2G5XCVJNR3C4NBSJTY1",
+          "01M9MY3S1NXVZWS7FAC5R8HPB7",
+          "01M9MXJYR1BMM89MSR3Z2TMTJZ"
+        ]
+      },
+      "screenshot": "screenshots/13-template-gallery.png",
+      "startedAt": "2026-12-12T11:52:58.148Z",
+      "endedAt": "2026-12-12T11:52:59.639Z",
+      "durationMs": 1491
+    },
+    {
+      "id": "14",
+      "title": "模板详情 / 预览",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "template_detail_opened_via_card",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"detail-action\"}"
+        },
+        {
+          "name": "template_detail_dialog_present",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "template_detail_matches_selected_id",
+          "ok": true,
+          "detail": "{\"detailId\":\"01M9N16DG1G02P4HW44P1YJ88E\",\"selected\":\"01M9N16DG1G02P4HW44P1YJ88E\"}"
+        },
+        {
+          "name": "template_detail_ui_marker",
+          "ok": true,
+          "detail": "模板详情 / 导入前校验：e2e-20261212114444257\ntemplate_id=01M9N16DG1G02P4HW44P1YJ88E · slug=e2e-20261212114444257\n统计\nschema_version"
+        },
+        {
+          "name": "template_detail_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "template_detail_validated_body",
+          "ok": true,
+          "detail": "{\"keys\":[\"id\",\"tenant_id\",\"name\",\"slug\",\"version\",\"schema_version\",\"immutable_hash\",\"created_at\",\"template\"]}"
+        },
+        {
+          "name": "template_detail_sha256_hash",
+          "ok": true,
+          "detail": "6cc9dba8d3f50e17"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9N16DG1G02P4HW44P1YJ88E",
+        "href": "http://127.0.0.1:3000/dashboard/website/templates",
+        "via": "detail-action",
+        "hash": "6cc9dba8d3f50e17"
+      },
+      "screenshot": "screenshots/14-template-detail.png",
+      "startedAt": "2026-12-12T11:52:59.639Z",
+      "endedAt": "2026-12-12T11:53:00.742Z",
+      "durationMs": 1103
+    },
+    {
+      "id": "15",
+      "title": "导入前校验（不写库）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "precheck_detail_modal_open",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"already-open\"}"
+        },
+        {
+          "name": "precheck_ui_visible",
+          "ok": true,
+          "detail": "{\"preflightOk\":\"1\",\"checks\":9}"
+        },
+        {
+          "name": "precheck_required_keys_present",
+          "ok": true,
+          "detail": "{\"required\":[\"schemaVersion\",\"version\",\"pageCount\",\"homePage\",\"blocksPerPage\",\"blockCount\",\"maxDepth\",\"unknownTypes\",\"slugs\"],\"present\":[\"schemaVersion\",\"version\",\"pageCount\",\"homePage\",\"blocksPerPage\",\"blockCount\",\"maxDepth\",\"unknownTypes\",\"slugs\"]}"
+        },
+        {
+          "name": "precheck_no_failed_check",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "precheck_confirm_enabled",
+          "ok": true,
+          "detail": "{\"disabled\":false,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "precheck_detail_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "precheck_immutable_hash",
+          "ok": true,
+          "detail": "6cc9dba8d3f50e17"
+        },
+        {
+          "name": "precheck_did_not_import",
+          "ok": true,
+          "detail": "no POST /import during precheck"
+        },
+        {
+          "name": "editor_templates_tab_opened",
+          "ok": true,
+          "detail": "{\"ok\":true,\"pressed\":\"false\"}"
+        },
+        {
+          "name": "editor_template_panel_visible",
+          "ok": true,
+          "detail": "{\"visible\":true,\"actionCount\":72,\"actions\":[\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply\",\"preview\",\"apply"
+        },
+        {
+          "name": "editor_template_preview_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"cardId\":\"01M9N16DG1G02P4HW44P1YJ88E\"}"
+        },
+        {
+          "name": "editor_template_preflight_visible",
+          "ok": true,
+          "detail": "{\"visible\":true,\"id\":\"01M9N16DG1G02P4HW44P1YJ88E\",\"preflightOk\":\"1\",\"text\":\"导入前校验：e2e-20261212114444257\\nschema=1 · 页面 1 · 区块 2 · 深度 1 · 未知类型无\\n校验通过，可确认套用\"}"
+        },
+        {
+          "name": "editor_template_preflight_ok",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "editor_precheck_did_not_import",
+          "ok": true,
+          "detail": "no POST /templates/:id/import during precheck"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9N16DG1G02P4HW44P1YJ88E",
+        "hash": "6cc9dba8d3f50e17",
+        "checks": 9,
+        "editorPreflightId": "01M9N16DG1G02P4HW44P1YJ88E"
+      },
+      "screenshot": "screenshots/15-import-precheck.png",
+      "startedAt": "2026-12-12T11:53:00.742Z",
+      "endedAt": "2026-12-12T11:54:01.296Z",
+      "durationMs": 60554
+    },
+    {
+      "id": "16",
+      "title": "模板导入（仅写草稿）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "import_uses_detail_modal",
+          "ok": true,
+          "detail": "{\"ok\":true,\"via\":\"detail-action\"}"
+        },
+        {
+          "name": "import_target_site_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"value\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+        },
+        {
+          "name": "confirm_import_gated_by_preflight",
+          "ok": true,
+          "detail": "{\"preflightOk\":\"1\",\"disabled\":false,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "confirm_import_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"确认套用\"}"
+        },
+        {
+          "name": "template_import_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/website/templates/01M9N16DG1G02P4HW44P1YJ88E/import\"}"
+        },
+        {
+          "name": "post_import_editor_live",
+          "ok": true,
+          "detail": "igital product\n\n价格待商品系统返回\n61%\n适应\n桌面 · 1240px\n2 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 2 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        }
+      ],
+      "evidence": {
+        "templateId": "01M9N16DG1G02P4HW44P1YJ88E",
+        "targetSiteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "importStatus": 201
+      },
+      "screenshot": "screenshots/16-template-import.png",
+      "startedAt": "2026-12-12T11:54:01.296Z",
+      "endedAt": "2026-12-12T11:54:02.892Z",
+      "durationMs": 1596
+    },
+    {
+      "id": "17",
+      "title": "保存自有模板",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "save_template_control_present",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":true,\"label\":\"保存为自有模板\"}"
+        },
+        {
+          "name": "save_template_site_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"value\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+        },
+        {
+          "name": "save_template_form_filled",
+          "ok": true,
+          "detail": "{\"nameSet\":{\"ok\":true,\"valueLength\":21,\"attempt\":0},\"slugSet\":{\"ok\":true,\"valueLength\":21,\"attempt\":0},\"formValues\":{\"name\":\"e2e-20261212115249604\",\"slug\":\"e2e-20261212115249604\"}}"
+        },
+        {
+          "name": "save_template_submit_enabled",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":false}"
+        },
+        {
+          "name": "save_template_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存为自有模板\"}"
+        },
+        {
+          "name": "save_template_api_2xx",
+          "ok": true,
+          "detail": "201"
+        },
+        {
+          "name": "own_template_readback",
+          "ok": true,
+          "detail": "{\"status\":200,\"name\":\"e2e-20261212115249604\",\"count\":19}"
+        },
+        {
+          "name": "own_template_tab_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"我的模板\",\"count\":1}"
+        },
+        {
+          "name": "own_template_dom_readback",
+          "ok": true,
+          "detail": "{\"name\":\"e2e-20261212115249604\",\"cards\":[{\"id\":\"01M9N1MRMZ5RDFAZY2M0YXXQMZ\",\"text\":\"e2e-20261212115249604自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9N1MRMZ5RDFAZY2M0YXXQMZ\"},{\"id\":\"01M9N16DG1G02P4HW44P1YJ88E\",\"text\":\"e2e-20261212114444257自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9N16DG1G02P4HW44P1YJ88E\"},{\"id\":\"01M9N00BT285869T4YZJNE5SD3\",\"text\":\"e2e-20261212112512677自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9N00BT285869T4YZJNE5SD3\"},{\"id\":\"01M9MYZ2G5XCVJNR3C4NBSJTY1\",\"text\":\"e2e-20261212110618097自有后端未提供模板说明。页面数未返回详情 / 预览套用 template_id=01M9MYZ2G5XCVJNR3C4NBSJTY1\"}]}"
+        }
+      ],
+      "evidence": {
+        "templateName": "e2e-20261212115249604",
+        "status": 201
+      },
+      "screenshot": "screenshots/17-save-own-template.png",
+      "startedAt": "2026-12-12T11:54:02.893Z",
+      "endedAt": "2026-12-12T11:54:04.147Z",
+      "durationMs": 1254
+    },
+    {
+      "id": "18",
+      "title": "桌面 / 平板 / 手机三断点视觉检查",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "editor_device_desktop_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"桌面\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_desktop_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "editor_device_tablet_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"平板\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_tablet_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "editor_device_mobile_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"手机\",\"count\":100}"
+        },
+        {
+          "name": "editor_device_mobile_pressed",
+          "ok": true,
+          "detail": "{\"pressed\":\"true\"}"
+        },
+        {
+          "name": "public_desktop_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":1440,\"clientW\":1440,\"text\":\"Studio Koto\\n全部商品\\n我的订单\\n售后支持\\n\\nanchor VISDIM-20261212114444257\\n\\nVISDIM-20261212114444257\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助中心\\n\\n演示店铺：本页展示的店铺\",\"footer\":true,\"demo\":false}"
+        },
+        {
+          "name": "public_desktop_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\nPowe"
+        },
+        {
+          "name": "public_tablet_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":768,\"clientW\":768,\"text\":\"Studio Koto\\n全部商品\\n我的订单\\n售后支持\\n\\nanchor VISDIM-20261212114444257\\n\\nVISDIM-20261212114444257\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助中心\\n\\n演示店铺：本页展示的店铺\",\"footer\":true,\"demo\":false}"
+        },
+        {
+          "name": "public_tablet_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\n全部商品\n我的订单\n售后支持\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\nPowe"
+        },
+        {
+          "name": "public_mobile_no_horizontal_overflow",
+          "ok": true,
+          "detail": "{\"scrollW\":390,\"clientW\":390,\"text\":\"Studio Koto\\n\\nanchor VISDIM-20261212114444257\\n\\nVISDIM-20261212114444257\\nPowered by GCOS W3\\nStudio Koto\\n\\n由 GCOS 提供商业基础设施 · 数字商品与委托服务\\n\\n服务条款\\n隐私政策\\n联系商户\\n帮助中心\\n\\n演示店铺：本页展示的店铺、商品与价格为示例内容，不代表\",\"footer\":true,\"demo\":false}"
+        },
+        {
+          "name": "public_mobile_live_renderer",
+          "ok": true,
+          "detail": "Studio Koto\n\nanchor VISDIM-20261212114444257\n\nVISDIM-20261212114444257\nPowered by GCOS W3\n"
+        }
+      ],
+      "evidence": {
+        "captures": [
+          {
+            "breakpoint": "desktop",
+            "file": "screenshots/18-desktop.png",
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "breakpoint": "tablet",
+            "file": "screenshots/18-tablet.png",
+            "width": 768,
+            "height": 1024
+          },
+          {
+            "breakpoint": "mobile",
+            "file": "screenshots/18-mobile.png",
+            "width": 390,
+            "height": 844
+          }
+        ]
+      },
+      "screenshot": "screenshots/18-breakpoints.png",
+      "startedAt": "2026-12-12T11:54:04.147Z",
+      "endedAt": "2026-12-12T11:56:14.923Z",
+      "durationMs": 130776
+    },
+    {
+      "id": "18A",
+      "title": "CAS 双会话冲突与缺失版本 Fail-Closed",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "cas_baseline_loaded",
+          "ok": true,
+          "detail": "{\"status\":200,\"versionLength\":27,\"blockCount\":2}"
+        },
+        {
+          "name": "cas_session_a_commit",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "cas_session_b_stale_409",
+          "ok": true,
+          "detail": "{\"status\":409,\"code\":\"DRAFT_VERSION_CONFLICT\"}"
+        },
+        {
+          "name": "cas_missing_version_400",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"VALIDATION_ERROR\"}"
+        }
+      ],
+      "evidence": {
+        "baseVersionLength": 27,
+        "blockCount": 2
+      },
+      "screenshot": "screenshots/18A-cas-dual-session.png",
+      "startedAt": "2026-12-12T11:56:14.924Z",
+      "endedAt": "2026-12-12T11:56:19.252Z",
+      "durationMs": 4328
+    },
+    {
+      "id": "18B",
+      "title": "自由定位 / 缩放吸附 / Inspector 持久化 / 刷新恢复",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "position_target_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"id\":\"b0\"}"
+        },
+        {
+          "name": "position_pointer_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-position-handle=\\\"b0\\\"]\",\"dx\":24,\"dy\":16}"
+        },
+        {
+          "name": "position_persisted_in_dom",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":3.2,\"y\":24}"
+        },
+        {
+          "name": "resize_pointer_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-resize-handle=\\\"b0\\\"]\",\"dx\":-240,\"dy\":0}"
+        },
+        {
+          "name": "resize_snapped_to_safe_token",
+          "ok": true,
+          "detail": "70%"
+        },
+        {
+          "name": "position_undo",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "position_redo",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "inspector_target_reselected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_field_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "visual_edit_saved",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":111}"
+        },
+        {
+          "name": "position_readback_persisted",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"4df3732f84bc1436\"}"
+        },
+        {
+          "name": "refresh_restores_position",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":\"3.2\",\"y\":\"24\",\"width\":\"bounded\"}"
+        }
+      ],
+      "evidence": {
+        "blockId": "b0",
+        "positioned": {
+          "enabled": "1",
+          "x": 3.2,
+          "y": 24
+        },
+        "widthToken": "70%",
+        "restored": {
+          "enabled": "1",
+          "x": "3.2",
+          "y": "24",
+          "width": "bounded"
+        }
+      },
+      "screenshot": "screenshots/18B-visual-positioning.png",
+      "startedAt": "2026-12-12T11:56:19.252Z",
+      "endedAt": "2026-12-12T11:56:21.886Z",
+      "durationMs": 2634
+    },
+    {
+      "id": "18C",
+      "title": "54 个区块的真实浏览器运行时矩阵",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "fixture_has_54_blocks",
+          "ok": true,
+          "detail": "54"
+        },
+        {
+          "name": "real_product_for_bindings",
+          "ok": true,
+          "detail": "{\"status\":200,\"productIdLength\":26}"
+        },
+        {
+          "name": "matrix_baseline_version",
+          "ok": true,
+          "detail": "{\"status\":200}"
+        },
+        {
+          "name": "matrix_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "browser_types_equal_registry_54",
+          "ok": true,
+          "detail": "{\"seen\":54,\"expected\":54}"
+        },
+        {
+          "name": "matrix_desktop_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        },
+        {
+          "name": "matrix_tablet_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        },
+        {
+          "name": "matrix_mobile_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        }
+      ],
+      "evidence": {
+        "expected": 54,
+        "seen": 54,
+        "perDevice": {
+          "desktop": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          },
+          "tablet": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          },
+          "mobile": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          }
+        }
+      },
+      "screenshot": "screenshots/18C-block-matrix-browser.png",
+      "startedAt": "2026-12-12T11:56:21.886Z",
+      "endedAt": "2026-12-12T11:56:38.337Z",
+      "durationMs": 16451
+    },
+    {
+      "id": "18D",
+      "title": "模板中心边界：非法结构 / 租户隔离 / 仅写草稿",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "cross_tenant_template_not_found",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "cross_tenant_import_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "unowned_website_template_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "template_import_did_not_publish",
+          "ok": true,
+          "detail": "{\"before\":\"01M9N1DYYEECE32G7R025YWVHM\",\"after\":\"01M9N1DYYEECE32G7R025YWVHM\"}"
+        }
+      ],
+      "evidence": {
+        "fakeId": "01J00000000000000000000000",
+        "currentRelease": "01M9N1DYYEECE32G7R025YWVHM"
+      },
+      "screenshot": "screenshots/18D-template-boundaries.png",
+      "startedAt": "2026-12-12T11:56:38.337Z",
+      "endedAt": "2026-12-12T11:56:39.279Z",
+      "durationMs": 942
+    },
+    {
+      "id": "18E",
+      "title": "响应式真实浏览器全量验证",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "editor_desktop_live_chrome",
+          "ok": true,
+          "detail": "{\"canvas\":true,\"inspector\":true,\"layers\":true,\"templates\":true,\"devicePressed\":\"true\",\"overflow\":0}"
+        },
+        {
+          "name": "editor_desktop_no_overflow",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "editor_tablet_live_chrome",
+          "ok": true,
+          "detail": "{\"canvas\":true,\"inspector\":true,\"layers\":true,\"templates\":true,\"devicePressed\":\"true\",\"overflow\":0}"
+        },
+        {
+          "name": "editor_tablet_no_overflow",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "editor_mobile_live_chrome",
+          "ok": true,
+          "detail": "{\"canvas\":true,\"inspector\":true,\"layers\":true,\"templates\":true,\"devicePressed\":\"true\",\"overflow\":0}"
+        },
+        {
+          "name": "editor_mobile_no_overflow",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "public_desktop_blocks_visible",
+          "ok": true,
+          "detail": "{\"overflow\":0,\"blocks\":2,\"text\":true}"
+        },
+        {
+          "name": "public_tablet_blocks_visible",
+          "ok": true,
+          "detail": "{\"overflow\":0,\"blocks\":2,\"text\":true}"
+        },
+        {
+          "name": "public_mobile_blocks_visible",
+          "ok": true,
+          "detail": "{\"overflow\":0,\"blocks\":2,\"text\":true}"
+        }
+      ],
+      "evidence": {
+        "editorViews": [
+          {
+            "breakpoint": "desktop",
+            "canvas": true,
+            "inspector": true,
+            "layers": true,
+            "templates": true,
+            "devicePressed": "true",
+            "overflow": 0
+          },
+          {
+            "breakpoint": "tablet",
+            "canvas": true,
+            "inspector": true,
+            "layers": true,
+            "templates": true,
+            "devicePressed": "true",
+            "overflow": 0
+          },
+          {
+            "breakpoint": "mobile",
+            "canvas": true,
+            "inspector": true,
+            "layers": true,
+            "templates": true,
+            "devicePressed": "true",
+            "overflow": 0
+          }
+        ],
+        "publicSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/18E-responsive-full.png",
+      "startedAt": "2026-12-12T11:56:39.279Z",
+      "endedAt": "2026-12-12T11:56:43.153Z",
+      "durationMs": 3874
+    },
+    {
+      "id": "20",
+      "title": "54 Block Editor / Preview / Published 三环境全量矩阵",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "three_env_real_product",
+          "ok": true,
+          "detail": "{\"status\":200,\"productIdLength\":26}"
+        },
+        {
+          "name": "three_env_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54,\"expected\":54}"
+        },
+        {
+          "name": "three_env_editor_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_editor_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_editor_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "editor_reload_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "preview_overlay_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "preview_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54}"
+        },
+        {
+          "name": "three_env_preview_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_preview_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_preview_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "preview_reopen_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "three_env_release_published",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseId\":\"01M9N1SRG03G4Z39J92Z9A67TC\"}"
+        },
+        {
+          "name": "published_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54}"
+        },
+        {
+          "name": "three_env_published_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_published_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_published_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "published_reload_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "published_snapshot_matches_draft",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseBlocks\":54,\"markers\":28,\"expectedMarkers\":28}"
+        },
+        {
+          "name": "three_env_matrix_rows_162",
+          "ok": true,
+          "detail": "162"
+        }
+      ],
+      "evidence": {
+        "environments": [
+          "Editor",
+          "Preview",
+          "Published"
+        ],
+        "blocksPerEnvironment": 54,
+        "rows": 162,
+        "releaseId": "01M9N1SRG03G4Z39J92Z9A67TC",
+        "markerSample": [
+          "P30FC00",
+          "P30FC01",
+          "P30FC02"
+        ]
+      },
+      "screenshot": "screenshots/20-block-three-environment-matrix.png",
+      "startedAt": "2026-12-12T11:56:43.153Z",
+      "endedAt": "2026-12-12T11:56:50.988Z",
+      "durationMs": 7835
+    },
+    {
+      "id": "21",
+      "title": "CAS 两个独立认证上下文与跨租户拒绝",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "context_b_independent_login",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "cas_indep_baseline",
+          "ok": true,
+          "detail": "{\"status\":200,\"blocks\":54}"
+        },
+        {
+          "name": "context_a_committed",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "context_b_stale_real_409",
+          "ok": true,
+          "detail": "{\"status\":409,\"code\":\"DRAFT_VERSION_CONFLICT\"}"
+        },
+        {
+          "name": "context_a_content_not_overwritten",
+          "ok": true,
+          "detail": "{\"status\":200,\"markerFound\":true}"
+        },
+        {
+          "name": "context_b_explicit_reload_version",
+          "ok": true,
+          "detail": "{\"before\":\"2026-12-12T11:56:43.\",\"after\":\"2026-12-12T11:56:52.\"}"
+        },
+        {
+          "name": "context_b_reload_then_commit",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "tenant_b_registered",
+          "ok": true,
+          "detail": "{\"status\":201,\"code\":null}"
+        },
+        {
+          "name": "cross_tenant_page_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "cross_tenant_draft_patch_denied",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"VALIDATION_ERROR\"}"
+        }
+      ],
+      "evidence": {
+        "sessionA": "primary browser profile",
+        "sessionB": "independent Edge profile on port 9595",
+        "staleStatus": 409,
+        "crossTenantStatus": 404
+      },
+      "screenshot": "screenshots/21-cas-independent-contexts.png",
+      "startedAt": "2026-12-12T11:56:50.988Z",
+      "endedAt": "2026-12-12T11:57:02.257Z",
+      "durationMs": 11269
+    },
+    {
+      "id": "22",
+      "title": "Inspector 属性修改、保存、刷新与发布一致性",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "inspector_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "inspector_block_selected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_initial_left",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "inspector_center_clicked",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_control_state_changed",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_save_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":111}"
+        },
+        {
+          "name": "inspector_api_align_center",
+          "ok": true,
+          "detail": "{\"text\":\"INSPECTOR-20261212115249604\",\"align\":\"center\",\"title\":\"Inspector target\"}"
+        },
+        {
+          "name": "inspector_refresh_canvas_align",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":8}"
+        },
+        {
+          "name": "inspector_release_published",
+          "ok": true,
+          "detail": "{\"releaseId\":\"01M9N1T94V2FARFXANBPXB6HH6\"}"
+        },
+        {
+          "name": "inspector_preview_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "inspector_preview_align_center",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":3}"
+        },
+        {
+          "name": "inspector_published_align_center",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":3}"
+        }
+      ],
+      "evidence": {
+        "before": "false",
+        "after": "true",
+        "persistedAlign": "center",
+        "previewAlign": {
+          "found": true,
+          "count": 3
+        },
+        "publicAlign": {
+          "found": true,
+          "count": 3
+        }
+      },
+      "screenshot": "screenshots/22-inspector-persistence.png",
+      "startedAt": "2026-12-12T11:57:02.257Z",
+      "endedAt": "2026-12-12T11:57:05.473Z",
+      "durationMs": 3216
+    },
+    {
+      "id": "23",
+      "title": "图层树真实拖放排序、保存、刷新与撤销重做",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "layer_dnd_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "layer_initial_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_a\",\"p30fc_layer_b\",\"p30fc_layer_c\"]"
+        },
+        {
+          "name": "layer_cdp_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"types\":[\"application/x-gcos-move\",\"text/plain\"],\"y\":174.125}"
+        },
+        {
+          "name": "layer_order_changed",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_undo_restores_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_a\",\"p30fc_layer_b\",\"p30fc_layer_c\"]"
+        },
+        {
+          "name": "layer_redo_restores_dragged_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_draft_saved",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":38}"
+        },
+        {
+          "name": "layer_api_order_matches_drag",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_refresh_persists_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_release_published",
+          "ok": true,
+          "detail": "{\"status\":200}"
+        },
+        {
+          "name": "layer_preview_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "layer_preview_order_matches",
+          "ok": true,
+          "detail": "[3,1,2]"
+        },
+        {
+          "name": "layer_published_order_matches",
+          "ok": true,
+          "detail": "[3,1,2]"
+        }
+      ],
+      "evidence": {
+        "initial": [
+          "p30fc_layer_a",
+          "p30fc_layer_b",
+          "p30fc_layer_c"
+        ],
+        "afterDrag": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "afterUndo": [
+          "p30fc_layer_a",
+          "p30fc_layer_b",
+          "p30fc_layer_c"
+        ],
+        "afterRedo": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "apiOrder": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "publicOrder": [
+          3,
+          1,
+          2
+        ]
+      },
+      "screenshot": "screenshots/23-layer-tree-drag-drop.png",
+      "startedAt": "2026-12-12T11:57:05.473Z",
+      "endedAt": "2026-12-12T11:57:12.421Z",
+      "durationMs": 6948
+    },
+    {
+      "id": "24",
+      "title": "Release A/B 独立快照、历史不可变与回滚",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "release_a_present",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseA\":\"01M9N1TCA6DNN2408YSYFZHFY5\"}"
+        },
+        {
+          "name": "release_a_snapshot_hash",
+          "ok": true,
+          "detail": "{\"status\":200,\"blocks\":3,\"hash\":\"fd08c331f4faf08e\"}"
+        },
+        {
+          "name": "release_b_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_b_published",
+          "ok": true,
+          "detail": "{\"releaseA\":\"01M9N1TCA6DNN2408YSYFZHFY5\",\"releaseB\":\"01M9N1THX6QPSBRVM05EGM8901\"}"
+        },
+        {
+          "name": "public_pointer_to_release_b",
+          "ok": true,
+          "detail": "{\"current\":\"01M9N1THX6QPSBRVM05EGM8901\",\"expected\":\"01M9N1THX6QPSBRVM05EGM8901\"}"
+        },
+        {
+          "name": "release_ids_and_hashes_independent",
+          "ok": true,
+          "detail": "{\"a\":\"01M9N1TCA6DNN2408YSYFZHFY5\",\"b\":\"01M9N1THX6QPSBRVM05EGM8901\",\"hashA\":\"fd08c331f4faf08e\",\"hashB\":\"d4ffcc8d0a841299\"}"
+        },
+        {
+          "name": "release_a_snapshot_unchanged_after_b",
+          "ok": true,
+          "detail": "{\"before\":\"fd08c331f4faf08e\",\"after\":\"fd08c331f4faf08e\"}"
+        },
+        {
+          "name": "historical_release_mutation_rejected",
+          "ok": true,
+          "detail": "[{\"method\":\"PATCH\",\"path\":\"/website/releases/01M9N1TCA6DNN2408YSYFZHFY5\",\"status\":404},{\"method\":\"DELETE\",\"path\":\"/website/releases/01M9N1TCA6DNN2408YSYFZHFY5\",\"status\":404},{\"method\":\"POST\",\"path\":\"/website/releases/01M9N1TCA6DNN2408YSYFZHFY5/edit\",\"status\":404}]"
+        },
+        {
+          "name": "historical_snapshot_hash_unchanged",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"fd08c331f4faf08e\"}"
+        },
+        {
+          "name": "rollback_to_a_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"code\":null}"
+        },
+        {
+          "name": "public_pointer_equals_release_a",
+          "ok": true,
+          "detail": "{\"pointer\":\"01M9N1TCA6DNN2408YSYFZHFY5\",\"releaseA\":\"01M9N1TCA6DNN2408YSYFZHFY5\"}"
+        },
+        {
+          "name": "public_content_equals_release_a_snapshot",
+          "ok": true,
+          "detail": "{\"markerCount\":3,\"totalMarkers\":3}"
+        }
+      ],
+      "evidence": {
+        "releaseA": "01M9N1TCA6DNN2408YSYFZHFY5",
+        "releaseB": "01M9N1THX6QPSBRVM05EGM8901",
+        "hashA": "fd08c331f4faf08e",
+        "hashB": "d4ffcc8d0a841299",
+        "mutationAttempts": [
+          {
+            "method": "PATCH",
+            "path": "/website/releases/01M9N1TCA6DNN2408YSYFZHFY5",
+            "status": 404
+          },
+          {
+            "method": "DELETE",
+            "path": "/website/releases/01M9N1TCA6DNN2408YSYFZHFY5",
+            "status": 404
+          },
+          {
+            "method": "POST",
+            "path": "/website/releases/01M9N1TCA6DNN2408YSYFZHFY5/edit",
+            "status": 404
+          }
+        ],
+        "pointerAfterRollback": "01M9N1TCA6DNN2408YSYFZHFY5"
+      },
+      "screenshot": "screenshots/24-release-ab-immutability.png",
+      "startedAt": "2026-12-12T11:57:12.421Z",
+      "endedAt": "2026-12-12T11:57:15.187Z",
+      "durationMs": 2766
+    },
+    {
+      "id": "25",
+      "title": "视觉编辑边界、吸附、参考线、设备独立与一致性",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "position_out_of_range_fail_closed",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+        },
+        {
+          "name": "visual_boundary_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "visual_desktop_device_ready",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"桌面\",\"count\":100}"
+        },
+        {
+          "name": "visual_canvas_unique_visible",
+          "ok": true,
+          "detail": "[{\"w\":767.56005859375,\"h\":35.959999084472656,\"state\":\"idle\"}]"
+        },
+        {
+          "name": "visual_block_selected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "insertion_guide_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"types\":[\"application/x-gcos-move\",\"text/plain\"],\"canvas\":\"idle\"}"
+        },
+        {
+          "name": "insertion_guides_measured",
+          "ok": true,
+          "detail": "{\"state\":\"active\",\"overlay\":true,\"scope\":\"页面\",\"rootCount\":1,\"lineCount\":3,\"visibleLines\":0,\"dtTypes\":[\"application/x-gcos-move\",\"text/plain\"],\"sourceDraggable\":\"true\",\"rootVisible\":true,\"rootRectWidth\":767.56005859375,\"wrapperWidth\":\"1240px\",\"transform\":\"none\"}"
+        },
+        {
+          "name": "visual_pointer_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-position-handle=\\\"p30fc_visual_move\\\"]\",\"dx\":40,\"dy\":24}"
+        },
+        {
+          "name": "visual_position_changed",
+          "ok": true,
+          "detail": "{\"x\":15.2,\"y\":50,\"guide\":\"idle\"}"
+        },
+        {
+          "name": "visual_position_bounded",
+          "ok": true,
+          "detail": "{\"x\":15.2,\"y\":50,\"guide\":\"idle\"}"
+        },
+        {
+          "name": "visual_position_snap_8px",
+          "ok": true,
+          "detail": "{\"beforeY\":10,\"afterY\":50}"
+        },
+        {
+          "name": "free_position_guides_not_fabricated",
+          "ok": true,
+          "detail": "{\"guide\":\"idle\",\"note\":\"自由定位参考线未实现；如实记录，不用插入参考线冒充\"}"
+        },
+        {
+          "name": "mobile_device_position_independent",
+          "ok": true,
+          "detail": "-18.2"
+        },
+        {
+          "name": "resize_pointer_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-resize-handle=\\\"p30fc_visual_move\\\"]\",\"dx\":-240,\"dy\":0}"
+        },
+        {
+          "name": "width_snap_token",
+          "ok": true,
+          "detail": "60%"
+        },
+        {
+          "name": "visual_boundary_saved",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":100}"
+        },
+        {
+          "name": "visual_positions_persisted_by_device",
+          "ok": true,
+          "detail": "{\"mobile\":{\"x\":-18.2,\"y\":36,\"enabled\":true},\"desktop\":{\"x\":15.2,\"y\":50,\"enabled\":true}}"
+        },
+        {
+          "name": "visual_refresh_restores_position",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":15.2,\"y\":50}"
+        },
+        {
+          "name": "visual_release_published",
+          "ok": true,
+          "detail": "{\"status\":200}"
+        },
+        {
+          "name": "visual_published_matches_position",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":\"15.2\",\"y\":\"50\"}"
+        }
+      ],
+      "evidence": {
+        "beforePos": {
+          "x": 10,
+          "y": 10,
+          "guide": "idle"
+        },
+        "afterPos": {
+          "x": 15.2,
+          "y": 50,
+          "guide": "idle"
+        },
+        "guideActive": {
+          "state": "active",
+          "overlay": true,
+          "scope": "页面",
+          "rootCount": 1,
+          "lineCount": 3,
+          "visibleLines": 0,
+          "dtTypes": [
+            "application/x-gcos-move",
+            "text/plain"
+          ],
+          "sourceDraggable": "true",
+          "rootVisible": true,
+          "rootRectWidth": 767.56005859375,
+          "wrapperWidth": "1240px",
+          "transform": "none"
+        },
+        "mobileMoved": -18.2,
+        "widthToken": "60%",
+        "persistedPosition": {
+          "mobile": {
+            "x": -18.2,
+            "y": 36,
+            "enabled": true
+          },
+          "desktop": {
+            "x": 15.2,
+            "y": 50,
+            "enabled": true
+          }
+        },
+        "restored": {
+          "enabled": "1",
+          "x": 15.2,
+          "y": 50
+        },
+        "publicPosition": {
+          "enabled": "1",
+          "x": "15.2",
+          "y": "50"
+        }
+      },
+      "screenshot": "screenshots/25-visual-editing-boundaries.png",
+      "startedAt": "2026-12-12T11:57:15.187Z",
+      "endedAt": "2026-12-12T11:57:19.392Z",
+      "durationMs": 4205
+    },
+    {
+      "id": "26",
+      "title": "模板中心非法结构 API 与浏览器边界",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "template_rejects_unknown_block_type",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"ok\":false}"
+        },
+        {
+          "name": "template_unknown_block_type_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_rejects_wrong_schema_version",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"VALIDATION_ERROR\",\"ok\":false}"
+        },
+        {
+          "name": "template_wrong_schema_version_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_rejects_deep_nesting",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"ok\":false}"
+        },
+        {
+          "name": "template_deep_nesting_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_rejects_duplicate_slug",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"VALIDATION_ERROR\",\"ok\":false}"
+        },
+        {
+          "name": "template_duplicate_slug_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_rejects_invalid_field_type",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"ok\":false}"
+        },
+        {
+          "name": "template_invalid_field_type_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_rejects_invalid_binding",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"ok\":false}"
+        },
+        {
+          "name": "template_invalid_binding_draft_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"680f6522c5ac99bc\",\"after\":\"680f6522c5ac99bc\"}"
+        },
+        {
+          "name": "template_cross_tenant_detail_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "template_cross_tenant_import_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "template_unowned_website_import_denied",
+          "ok": true,
+          "detail": "{\"status\":404,\"code\":\"WEBSITE_NOT_FOUND\"}"
+        },
+        {
+          "name": "template_invalid_import_never_publishes",
+          "ok": true,
+          "detail": "{\"before\":\"01M9N1TPRBP347CW89806C75EM\",\"after\":\"01M9N1TPRBP347CW89806C75EM\"}"
+        }
+      ],
+      "evidence": {
+        "results": {
+          "unknown_block_type": {
+            "status": 400,
+            "code": "WEBSITE_BLOCK_INVALID",
+            "ok": false
+          },
+          "wrong_schema_version": {
+            "status": 400,
+            "code": "VALIDATION_ERROR",
+            "ok": false
+          },
+          "deep_nesting": {
+            "status": 400,
+            "code": "WEBSITE_BLOCK_INVALID",
+            "ok": false
+          },
+          "duplicate_slug": {
+            "status": 400,
+            "code": "VALIDATION_ERROR",
+            "ok": false
+          },
+          "invalid_field_type": {
+            "status": 400,
+            "code": "WEBSITE_BLOCK_INVALID",
+            "ok": false
+          },
+          "invalid_binding": {
+            "status": 400,
+            "code": "WEBSITE_BLOCK_INVALID",
+            "ok": false
+          }
+        },
+        "initialHash": "680f6522c5ac99bc",
+        "releaseBefore": "01M9N1TPRBP347CW89806C75EM",
+        "releaseAfter": "01M9N1TPRBP347CW89806C75EM",
+        "fakeId": "01J00000000000000000000000"
+      },
+      "screenshot": "screenshots/26-template-api-boundaries.png",
+      "startedAt": "2026-12-12T11:57:19.392Z",
+      "endedAt": "2026-12-12T11:57:20.478Z",
+      "durationMs": 1086
+    },
+    {
+      "id": "19",
+      "title": "撤销 / 重做 / 键盘选择与退出登录或权限检查",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "block_keyboard_focus",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "keyboard_selection_status",
+          "ok": true,
+          "detail": "status bar"
+        },
+        {
+          "name": "ctrl_d_duplicates",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterDup\":3}"
+        },
+        {
+          "name": "ctrl_z_undo",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterUndo\":2}"
+        },
+        {
+          "name": "ctrl_y_redo",
+          "ok": true,
+          "detail": "{\"before\":2,\"afterRedo\":3}"
+        },
+        {
+          "name": "authenticated_before_logout",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "logout_api_ok",
+          "ok": true,
+          "detail": "{\"status\":201,\"code\":null}"
+        },
+        {
+          "name": "logout_network_2xx",
+          "ok": true,
+          "detail": "201"
+        },
+        {
+          "name": "permission_denied_after_logout",
+          "ok": true,
+          "detail": "{\"status\":401,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+        },
+        {
+          "name": "protected_website_api_denied",
+          "ok": true,
+          "detail": "{\"status\":401,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+        }
+      ],
+      "evidence": {
+        "before": 2,
+        "afterDup": 3,
+        "afterUndo": 2,
+        "afterRedo": 3,
+        "postLogoutStatus": 401
+      },
+      "screenshot": "screenshots/19-undo-redo-permission.png",
+      "startedAt": "2026-12-12T11:57:20.478Z",
+      "endedAt": "2026-12-12T11:57:26.269Z",
+      "durationMs": 5791
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "PASS": 31,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 592,
+    "allStepsPassed": true,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}
