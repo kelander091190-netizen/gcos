@@ -20,8 +20,8 @@ TASK_ID: `GCOS-PHASE32-TRANSACTION-ORDER-FULFILLMENT-PERSISTENCE-001`
 | Legacy Closure Gate | PARTIAL（Ops 六 Port PG adapter + ADM-006 持久化已实施；权威账本 BLOCKED_AUTH） |
 | E2E Gate | BLOCKED（fail-closed 脚本就绪；缺运行期服务编排与 fixture） |
 | Regression Gate | PASS（API 1121/Web 103，0 failed） |
-| Backup Gate | PASS（CURRENT 58,255 文件/44 keyFiles PASS；恢复抽样 35/35 PASS） |
-| Delivery Gate | PASS（GitHub 66 文件/6 commit 交付链，HEAD `0e39d6f`；演进 636e16c→1ede46c→8ddd3ac→746848c→19fcf08→0e39d6f；远端 Manifest 56/56 自洽） |
+| Backup Gate | PASS（CURRENT 纳入文件数/字节为动态总量口径，权威实测值以 `BACKUP_METADATA.json` 为准；keyFiles 44/44 PASS；恢复抽样 35/35 PASS） |
+| Delivery Gate | PASS（GitHub 66 文件；6 个交付 commit `636e16c→1ede46c→8ddd3ac→746848c→19fcf08→0e39d6f`，真值修正 `6e40888`、收尾报告 `f3025a4`；修复前 main HEAD=`f3025a4`，本轮审计修复 commit 以 GitHub main 实读为准；远端 Manifest 56/56 自洽） |
 | **ENGINEERING_GATE** | **PASS** |
 | **PHASE32_FINAL_RESULT** | **PASS_WITH_GAPS** |
 | **COMMERCIAL_RELEASE** | **NOT_READY**（独立判定，不随工程门禁变化） |
@@ -111,17 +111,13 @@ SKIP 未计为 PASS；无改测试断言制造 PASS。
 ## 7. 交付与备份
 
 - 源码/报告 SHA256 Manifest：`PHASE32_SOURCE_MANIFEST.sha256`（56 文件，本地自校验 56/56 PASS，0 bad）。执行收尾时实测发现 `WG32-06_LEGACY.md` 报告在清单生成后（19:02→19:07）被合法补充了 typecheck/test 结果，其清单哈希过期（`2339ab...`），已同步为真实内容哈希 `5054a93c...`，清单恢复 56/56 自洽。
-- GitHub 交付：目标 `kelander091190-netizen/gcos` main，共 66 文件，6 commit 完整交付链（2026-12-13 20:54 `list_commits` + GitHub REST `commits/{sha}` 父链实读确认；Phase31 基线 `79c9b20d` 不计入）：
-  - `636e16c0e6bf794cd3617edd8b005262f14b543c`（首批 65 文件；父 `79c9b20d`）
-  - `1ede46c8db48152fcb69ef508a8297389227ed7f`（交付报告；父 `636e16c`）
-  - `8ddd3acbe28cb1bd025e2cf5575504f7effd79b1`（远端 Manifest 56/56 对齐；父 `1ede46c`）
-  - `746848c19c238a6aa8cb15704fa0685e644787e2`（交付报告 Manifest 口径收尾；父 `8ddd3ac`）
-  - `19fcf088146861909ceafae158978ef920e8e73c`（最终门禁表与交付报告收尾；父 `746848c`）
-  - `0e39d6f0bfef1bccdf3fa07a3f0c1496fa54abcf`（最终一致性修正；父 `19fcf08`；**当前 main HEAD**，本报告的基准提交）
-  - 说明：`19fcf08` 是第 5 个交付提交，**不再是当前 HEAD**；当前 HEAD 为 `0e39d6f`。本报告以该 HEAD 为基准；若其后的核验修正产生新 commit，以 GitHub main 实读为准，不在正文写死新 SHA 以避免自引用循环。
+- GitHub 交付：目标 `kelander091190-netizen/gcos` main，共 66 文件；GitHub REST `/commits` 实读父链确认（2026-12-13 21:12；Phase31 基线 `79c9b20d` 不计入 Phase32 交付链）：
+  - 6 个交付 commit（单亲线性）：`636e16c0e6bf794cd3617edd8b005262f14b543c`（首批 65 文件；父 `79c9b20d`）→ `1ede46c8db48152fcb69ef508a8297389227ed7f`（交付报告；父 `636e16c`）→ `8ddd3acbe28cb1bd025e2cf5575504f7effd79b1`（Manifest 56/56 对齐；父 `1ede46c`）→ `746848c19c238a6aa8cb15704fa0685e644787e2`（交付报告 Manifest 口径收尾；父 `8ddd3ac`）→ `19fcf088146861909ceafae158978ef920e8e73c`（门禁表与交付报告收尾；父 `746848c`）→ `0e39d6f0bfef1bccdf3fa07a3f0c1496fa54abcf`（最终一致性修正；父 `19fcf08`）。
+  - 2 个收尾 commit（单亲线性）：`6e40888dc74ec6005636ff6b9a4b86006bc87831`（三交付文件真值修正；父 `0e39d6f`）→ `f3025a436e0f10bb3a9e5e89c522932a77337f9d`（收尾报告新增；父 `6e40888`）。
+  - HEAD 稳定表达（禁止把历史 HEAD 写成当前 HEAD）：`19fcf08`/`0e39d6f`/`6e40888` 均为**历史提交**，不再是当前 HEAD；本轮修复前实测 main HEAD = `f3025a4`（2026-12-13 21:12 REST 实读）；本轮一致性审计修复的同步 commit 以 GitHub main 实读为准，不在正文写死新 SHA，避免自引用循环。
   - 远端 `list_commits`/`get_file_contents`/REST 父链读回核验 PASS；远端 Manifest WG32-06 行 = `5054a93c...`，与本地同字节、56/56 自洽。
   - 写入通道偏差（如实）：GitHub MCP `push_files`/`create_or_update_file` 均 403 只读，改用本机已授权 git 通道 `git push`，PUSH EXIT=0，未伪造 SHA。详见 `reports/GITHUB_DELIVERY_REPORT.md`。
-- CURRENT 滚动备份：`I:\GCOS\CURRENT`（retention=1，滚动无历史栈）。纳入 58,255 文件；`includedBytes` 为**动态总量口径**（按备份脚本相同排除规则逐文件 `Length` 求和，证据 `MEASURE_CURRENT_TRUTH.ps1`），**权威实测值以 `BACKUP_METADATA.json.includedBytes` 为准**（不在正文硬编码会随本报告自身字节变化而失效的数值）。全量备份基线为 969,265,927 bytes；其后每次收尾文件增量同步都会令实测总量高于该基线（差额 = 收尾文件字节增量），基线值不得冒充当前实测值。源/staging hash manifest 各 58,236 行、同字节（19 瞬态文件不在清单内，属正常口径差）；keyFiles **44/44 PASS**（含 10 项 Phase32 关键文件）。证据 `I:\GCOS\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`、`MEASURE_CURRENT_TRUTH.ps1`。
+- CURRENT 滚动备份：`I:\GCOS\CURRENT`（retention=1，滚动无历史栈）。纳入文件数与 `includedBytes` 均为**动态总量口径**（按备份脚本相同排除规则逐文件 `Length` 求和，证据 `MEASURE_CURRENT_TRUTH.ps1`），**权威实测值以 `BACKUP_METADATA.json` 为准**（不在正文硬编码会随报告自身字节变化而失效的数值）。全量备份基线为 969,265,927 bytes；其后每次收尾文件增量同步都会令实测总量高于该基线（差额 = 收尾文件字节增量），基线值不得冒充当前实测值。源/staging hash manifest 各 58,236 行、同字节（19 瞬态文件不在清单内，属正常口径差）；keyFiles **44/44 PASS**（含 10 项 Phase32 关键文件）。证据 `I:\GCOS\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`、`MEASURE_CURRENT_TRUTH.ps1`。
   - **统计口径说明**：`includedBytes` = CURRENT 中所有纳入文件 `Length` 之和（动态总量口径，UPDATE_CURRENT.ps1 第 304/314 行），非抽象基线；`excludedFiles/excludedBytes`（17,479 / 6,480,594,596）为全量备份时对**源目录**的排除统计，CURRENT 内不含被排除文件故实测为 0，属口径差异、非错误。`lastUpdatedAt` 反映最近一次 CURRENT 同步的真实时刻。
 - 恢复抽样：`RESTORE_VERIFY.ps1` 实测 **35/35 PASS**（26 项历史样本 + 9 项 Phase32 样本，含三个收尾文件），failCount=0，样本无重复、无跳过，临时目录已清理。证据 `I:\GCOS\RESTORE_VERIFICATION.json`/`.tsv`。
 - 独立审计：`reports/11_INDEPENDENT_AUDIT.md`。
