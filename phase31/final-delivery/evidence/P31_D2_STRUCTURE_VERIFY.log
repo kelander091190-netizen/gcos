@@ -1,0 +1,66 @@
+=== TABLES_RLS (expect rls=t force=t for all 9) ===
+          relname          | rls | force_rls 
+---------------------------+-----+-----------
+ merchant_invitation       | t   | t
+ merchant_invitation_event | t   | t
+ merchant_operating_config | t   | t
+ merchant_permission       | t   | t
+ merchant_role             | t   | t
+ merchant_role_permission  | t   | t
+ ops_task                  | t   | t
+ ops_task_event            | t   | t
+(8 rows)
+
+=== POLICIES (expect 9) ===
+         tablename         |                 policyname                 
+---------------------------+--------------------------------------------
+ merchant_invitation       | merchant_invitation_tenant_isolation
+ merchant_invitation_event | merchant_invitation_event_tenant_isolation
+ merchant_operating_config | merchant_operating_config_tenant_isolation
+ merchant_permission       | merchant_permission_tenant_isolation
+ merchant_role             | merchant_role_tenant_isolation
+ merchant_role_permission  | merchant_role_permission_tenant_isolation
+ ops_task                  | ops_task_scope_isolation
+ ops_task_event            | ops_task_event_scope_isolation
+(8 rows)
+
+=== APPEND_ONLY TRIGGERS (expect 2) ===
+                tgname                 |          relname          
+---------------------------------------+---------------------------
+ merchant_invitation_event_append_only | merchant_invitation_event
+ ops_task_event_append_only            | ops_task_event
+(2 rows)
+
+=== gcos_app GRANTS ===
+        table_name         |        privs         
+---------------------------+----------------------
+ merchant_invitation       | INSERT,SELECT,UPDATE
+ merchant_invitation_event | INSERT,SELECT
+ merchant_operating_config | INSERT,SELECT,UPDATE
+ merchant_permission       | INSERT,SELECT,UPDATE
+ merchant_role             | INSERT,SELECT,UPDATE
+ merchant_role_permission  | DELETE,INSERT,SELECT
+ ops_task                  | INSERT,SELECT,UPDATE
+ ops_task_event            | INSERT,SELECT
+(8 rows)
+
+=== gcos_test_app GRANTS (expect none) ===
+ test_app_grant_rows 
+---------------------
+                   0
+(1 row)
+
+=== 0049 version + FK ===
+ column_name | data_type 
+-------------+-----------
+ tenant_id   | character
+ updated_by  | character
+ version     | bigint
+(3 rows)
+
+                  conname                  |               pg_get_constraintdef               
+-------------------------------------------+--------------------------------------------------
+ merchant_operating_config_tenant_id_fkey  | FOREIGN KEY (tenant_id) REFERENCES tenant(id)
+ merchant_operating_config_updated_by_fkey | FOREIGN KEY (updated_by) REFERENCES app_user(id)
+(2 rows)
+

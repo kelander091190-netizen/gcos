@@ -1,0 +1,116 @@
+BEGIN
+DO
+psql:<stdin>:19: NOTICE:  D2-T0 PASS target database identity
+SET
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+RESET
+SET
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+psql:<stdin>:67: NOTICE:  D2-T1 PASS correct app.tenant_id sees own tenant rows (0046/0047/0049)
+DO
+         set_config         
+----------------------------
+ 0000000000000000000000000B
+(1 row)
+
+DO
+ set_config 
+------------
+ 
+(1 row)
+
+psql:<stdin>:80: NOTICE:  D2-T2 PASS wrong app.tenant_id sees zero rows (fail-closed)
+psql:<stdin>:93: NOTICE:  D2-T3 PASS no app.tenant_id sees zero rows (fail-closed)
+DO
+RESET
+SET
+         set_config         
+----------------------------
+ 0000000000000000000000000B
+(1 row)
+
+DO
+psql:<stdin>:112: NOTICE:  D2-T4 PASS cross-tenant INSERT rejected by RLS WITH CHECK
+RESET
+INSERT 0 0
+INSERT 0 1
+psql:<stdin>:155: NOTICE:  D2-T5 PASS 0046 invitation_event UPDATE rejected by append-only guard
+psql:<stdin>:155: NOTICE:  D2-T6 PASS 0046 invitation_event DELETE rejected by append-only guard
+DO
+SET
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+psql:<stdin>:166: NOTICE:  D2-T7 PASS gcos_app SELECT on append-only event table
+DO
+RESET
+SET
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+DO
+psql:<stdin>:182: NOTICE:  D2-T8 PASS gcos_app UPDATE on event table denied (no UPDATE grant)
+RESET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+DO
+ set_config 
+------------
+ 1
+(1 row)
+
+psql:<stdin>:214: NOTICE:  D2-T9/T10 PASS TENANT row visible; PLATFORM row invisible with no platform GUCs
+         set_config         
+----------------------------
+ 01M9K63GN70DPCPZV9ZJY13BWC
+(1 row)
+
+DO
+psql:<stdin>:227: NOTICE:  D2-T11/T12 PASS PLATFORM task+event visible with scope=1 and actor_id set
+ set_config 
+------------
+ 
+(1 row)
+
+DO
+RESET
+psql:<stdin>:237: NOTICE:  D2-T13 PASS PLATFORM row invisible with empty app.platform_actor_id
+psql:<stdin>:260: NOTICE:  D2-T14 PASS 0048 ops_task_event UPDATE rejected by append-only guard
+DO
+SET
+psql:<stdin>:260: NOTICE:  D2-T15 PASS 0048 ops_task_event DELETE rejected by append-only guard
+         set_config         
+----------------------------
+ 01M9K63GN7VPXYYSYB5R3Q8BBN
+(1 row)
+
+DO
+psql:<stdin>:280: NOTICE:  D2-T16 PASS 0049 version optimistic increment (updated_by FK to app_user)
+RESET
+COMMIT
+DO
+psql:<stdin>:285: NOTICE:  D2 BEHAVIOR SUITE COMPLETE — all T0..T16 assertions passed

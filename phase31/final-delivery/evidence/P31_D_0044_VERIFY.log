@@ -1,0 +1,50 @@
+=== 0044 TABLES / RLS FLAGS ===
+           relname           | rls | force_rls 
+-----------------------------+-----+-----------
+ merchant_subscription       | t   | t
+ merchant_subscription_event | t   | t
+ ops_incident                | f   | f
+ ops_incident_event          | f   | f
+ usage_event                 | t   | t
+(5 rows)
+
+=== 0044 POLICIES ===
+          tablename          |              policyname               
+-----------------------------+---------------------------------------
+ merchant_subscription       | merchant_subscription_isolation
+ merchant_subscription_event | merchant_subscription_event_isolation
+ usage_event                 | usage_event_isolation
+(3 rows)
+
+=== 0044 gcos_app PRIVILEGES ===
+ERROR:  column "relname" does not exist
+LINE 1: SELECT relname, string_agg(privilege_type,',' ORDER BY privi...
+               ^
+=== 0044 gcos_app PRIVILEGES ===
+         table_name          |        privs         
+-----------------------------+----------------------
+ merchant_subscription       | INSERT,SELECT,UPDATE
+ merchant_subscription_event | INSERT,SELECT
+ ops_incident                | INSERT,SELECT,UPDATE
+ ops_incident_event          | INSERT,SELECT
+ usage_event                 | INSERT,SELECT
+(5 rows)
+
+=== 0044 INDEXES ===
+          tablename          |                indexname                 
+-----------------------------+------------------------------------------
+ merchant_subscription       | merchant_subscription_id_tenant_uq
+ merchant_subscription       | merchant_subscription_pkey
+ merchant_subscription       | merchant_subscription_tenant_uq
+ merchant_subscription_event | merchant_subscription_event_id_tenant_uq
+ merchant_subscription_event | merchant_subscription_event_pkey
+ merchant_subscription_event | merchant_subscription_event_tenant_idx
+ ops_incident                | ops_incident_pkey
+ ops_incident                | ops_incident_state_idx
+ ops_incident_event          | ops_incident_event_incident_idx
+ ops_incident_event          | ops_incident_event_pkey
+ usage_event                 | usage_event_pkey
+ usage_event                 | usage_event_tenant_event_uq
+ usage_event                 | usage_event_tenant_metric_idx
+(13 rows)
+

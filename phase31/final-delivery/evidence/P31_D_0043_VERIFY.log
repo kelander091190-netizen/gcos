@@ -1,0 +1,44 @@
+=== 0043 TABLES / RLS FLAGS ===
+         relname         | rls | force_rls 
+-------------------------+-----+-----------
+ merchant_entity_binding | t   | t
+ service_order           | t   | t
+ service_order_event     | t   | t
+ service_profile         | t   | t
+(4 rows)
+
+=== 0043 POLICIES ===
+        tablename        |            policyname             
+-------------------------+-----------------------------------
+ merchant_entity_binding | merchant_entity_binding_isolation
+ service_order           | service_order_isolation
+ service_order_event     | service_order_event_isolation
+ service_profile         | service_profile_isolation
+(4 rows)
+
+=== 0043 FUNCTIONS / OWNER ===
+              proname              |     owner     | security_definer 
+-----------------------------------+---------------+------------------
+ gcos_buyer_fulfillment_view       | gcos_s1_owner | t
+ gcos_buyer_order_resolve_internal | gcos_s1_owner | t
+(2 rows)
+
+=== 0043 INDEXES ===
+        tablename        |              indexname               
+-------------------------+--------------------------------------
+ merchant_entity_binding | merchant_entity_binding_entity_idx
+ merchant_entity_binding | merchant_entity_binding_id_tenant_uq
+ merchant_entity_binding | merchant_entity_binding_pkey
+ merchant_entity_binding | merchant_entity_binding_tenant_uq
+ service_order           | service_order_id_tenant_uq
+ service_order           | service_order_pkey
+ service_order           | service_order_tenant_idx
+ service_order           | service_order_tenant_order_uq
+ service_order_event     | service_order_event_id_tenant_uq
+ service_order_event     | service_order_event_pkey
+ service_order_event     | service_order_event_tenant_order_idx
+ service_profile         | service_profile_id_tenant_uq
+ service_profile         | service_profile_pkey
+ service_profile         | service_profile_tenant_idx
+(14 rows)
+

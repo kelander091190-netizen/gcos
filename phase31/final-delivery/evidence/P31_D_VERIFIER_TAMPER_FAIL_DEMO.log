@@ -1,0 +1,15 @@
+PASS REGISTRY_ROWS: up=24 down=24 total=48 (structure-derived, not hardcoded 48)
+PASS REGISTRY_IDS: ids=24 expected=24
+PASS DOWN_EXACT_REVERSE: DOWN step_order is exact reverse of UP
+FAIL FILE_SHA: checked=48/48 mismatches=['0001_auth_tenant:UP file=infrastructure/db/0001_auth_tenant.sql expected=0000000000000000000000000000000000000000000000000000000000000000 actual=fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d']
+PASS DERIVED_LEDGER_V2: missing=none
+FAIL AUTHORITY_SUCCESSOR_SHA: sha=8d751fe1bd9c80fdaa253adc07771310a0c7eef8381f4ba5a32b6c2c641563bf
+PASS AUTHORITY_LEGACY_HISTORICAL: legacy_sha=f2bab4253e85d3d018147bfa5ba44b0bbdc1525bd0a75d938747e64ba3d28621
+PASS EXECUTOR_USES_SUCCESSOR_ONLY: executor has no legacy control path and calls _v2 functions
+PASS EXECUTOR_NO_FAKE_SHA: executor uses the real SHA audit helper instead of a hardcoded True
+PASS SQL_NO_SECURITY_DEFINER: all functions remain INVOKER
+PASS SQL_FUNCTIONS_VERSIONED: unversioned=[]
+PASS FROZEN_MIGRATIONS_UNCHANGED: mismatch=[]
+SUMMARY pass=10 fail=2
+VERIFY V2 FAIL — see failed checks above
+TAMPER_DEMO failures=2 exit_would_be=1
