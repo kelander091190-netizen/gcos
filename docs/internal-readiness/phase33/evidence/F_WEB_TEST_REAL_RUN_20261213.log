@@ -1,0 +1,461 @@
+
+> @gcos/web@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
+> vitest run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web[39m
+
+ [32m✓[39m src/__tests__/new-ui-integration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase30-release-preview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase31-real-wiring.test.ts [2m([22m[2m20 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase30-template-center.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase27-productization.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+ [31m❯[39m src/__tests__/phase33-frontend.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[90m 69[2mms[22m[39m
+[31m   [31m×[31m Phase33 页面真实接线与事实标注[2m > [22mSimpleTablePageView 交易字段不再使用不存在的 id / pricing_currency[90m 34[2mms[22m[31m[39m
+[31m     → expected '\'use client\';\n\nimport { PageHeade…' to contain '"reference", "type", "amount_minor", …'[39m
+[31m   [31m×[31m Phase33 页面真实接线与事实标注[2m > [22m资金页标注 OBSERVATION_ONLY / NOT_LIVE 且费用能力横幅存在[90m 13[2mms[22m[31m[39m
+[31m     → expected '\'use client\';\n\nimport { PageHeade…' to contain 'useApiDetail<Record<string, unknown>>…'[39m
+ [32m✓[39m src/lib/w3/__tests__/phase30-block-runtime.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 284[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase28-save-reliability.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase29-save-consistency.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase30-visual-editing.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/lib/w3/__tests__/phase30-commerce-integrity.test.ts [2m([22m[2m38 tests[22m[2m)[22m[90m 127[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 2 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/phase33-frontend.test.ts[2m > [22mPhase33 页面真实接线与事实标注[2m > [22mSimpleTablePageView 交易字段不再使用不存在的 id / pricing_currency
+[31m[1mAssertionError[22m: expected '\'use client\';\n\nimport { PageHeade…' to contain '"reference", "type", "amount_minor", …'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- "reference", "type", "amount_minor", "currency", "status", "ledger_status"[39m
+[31m+ 'use client';[39m
+[31m+[39m
+[31m+ import { PageHeader } from '@/components/layout/PageHeader';[39m
+[31m+ import { Card, Badge } from '@/components/ui/primitives';[39m
+[31m+ import { DataTable, TableRow } from '@/components/ui/DataTable';[39m
+[31m+ import { CapabilityBadge, CapabilityBanner } from '@/components/ui/Capability';[39m
+[31m+ import { ResourceState } from '@/components/ui/ResourceState';[39m
+[31m+ import type { SimpleTablePage } from '@/lib/admin-pages';[39m
+[31m+ import { DEMO_MODE } from '@/lib/api-client';[39m
+[31m+ import { useApiList } from '@/lib/use-api-list';[39m
+[31m+ import { describeStatus } from '@/lib/phase33-facts';[39m
+[31m+[39m
+[31m+ /** 真实端点，均来自 apps/api 的 @Controller/@Get 路由与 api-endpoints 契约。 */[39m
+[31m+ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: string[] }> = {[39m
+[31m+   客户管理: {[39m
+[31m+     path: '/merchant/customers',[39m
+[31m+     labels: ['买家邮箱', '订单数', '累计金额(分)', '币种', '最近下单'],[39m
+[31m+     fields: [[39m
+[31m+       'buyer_email',[39m
+[31m+       'order_count',[39m
+[31m+       'total_amount_minor',[39m
+[31m+       'pricing_currency',[39m
+[31m+       'latest_order_at',[39m
+[31m+     ],[39m
+[31m+   },[39m
+[31m+   争议处理: {[39m
+[31m+     path: '/merchant/ops/disputes',[39m
+[31m+     labels: ['编号', '订单', '原因', '状态', '创建时间'],[39m
+[31m+     fields: ['id', 'order_id', 'reason', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   数字文件: {[39m
+[31m+     path: '/files',[39m
+[31m+     labels: ['文件', '用途', '状态', '扫描状态', '大小'],[39m
+[31m+     fields: ['filename', 'purpose', 'status', 'scan_status', 'size_bytes'],[39m
+[31m+   },[39m
+[31m+   售后工单: {[39m
+[31m+     path: '/merchant/ops/tickets',[39m
+[31m+     labels: ['主题', '状态', '创建时间'],[39m
+[31m+     fields: ['subject', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   // Phase33: 字段按 apps/api/src/merchant/merchant-operations.service.ts 的 MerchantTransactionView 校正；[39m
+[31m+   // 原 id / pricing_currency 并非服务端返回字段，会显示假「—」。[39m
+[31m+   交易与财务: {[39m
+[31m+     path: '/merchant/transactions',[39m
+[31m+     labels: ['参考号', '类型', '金额(minor)', '币种', '状态', '账本记录'],[39m
+[31m+     fields: ['reference', 'type', 'amount_minor', 'currency', 'status', 'ledger_status'],[39m
+[31m+   },[39m
+[31m+   身份认证: {[39m
+[31m+     path: '/merchant/kyb/status',[39m
+[31m+     labels: ['状态', '来源', '更新时间'],[39m
+[31m+     fields: ['status', 'source', 'updated_at'],[39m
+[31m+   },[39m
+[31m+   团队权限: {[39m
+[31m+     path: '/merchant/team/members',[39m
+[31m+     labels: ['用户', '角色', '状态', '创建时间'],[39m
+[31m+     fields: ['user_id', 'role', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   通知中心: {[39m
+[31m+     path: '/merchant/ops/notifications',[39m
+[31m+     labels: ['标题', '状态', '创建时间'],[39m
+[31m+     fields: ['title', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   身份合规: {[39m
+[31m+     path: '/platform/identity/cases',[39m
+[31m+     labels: ['编号', '主体', '状态', '创建时间'],[39m
+[31m+     fields: ['id', 'subject', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   店铺监管: {[39m
+[31m+     path: '/platform/stores',[39m
+[31m+     labels: ['店铺', 'slug', '状态'],[39m
+[31m+     fields: ['name', 'slug', 'status'],[39m
+[31m+   },[39m
+[31m+   商品监管: {[39m
+[31m+     path: '/platform/products',[39m
+[31m+     labels: ['商品', '状态', '币种'],[39m
+[31m+     fields: ['name', 'status', 'pricing_currency'],[39m
+[31m+   },[39m
+[31m+   交易管理: {[39m
+[31m+     path: '/platform/orders',[39m
+[31m+     labels: ['订单号', '金额', '币种', '状态', '创建时间'],[39m
+[31m+     fields: ['order_no', 'amount_minor', 'pricing_currency', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   工单争议: {[39m
+[31m+     path: '/platform/ops/tickets',[39m
+[31m+     labels: ['主题', '状态', '创建时间'],[39m
+[31m+     fields: ['subject', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   风险中心: {[39m
+[31m+     path: '/platform/risk',[39m
+[31m+     labels: ['对象', '等级', '状态'],[39m
+[31m+     fields: ['subject', 'severity', 'status'],[39m
+[31m+   },[39m
+[31m+   财务账本: {[39m
+[31m+     path: '/platform/ledger',[39m
+[31m+     labels: ['编号', '金额', '币种', '状态'],[39m
+[31m+     fields: ['id', 'amount_minor', 'currency', 'status'],[39m
+[31m+   },[39m
+[31m+   用户管理: {[39m
+[31m+     path: '/platform/ops/users',[39m
+[31m+     labels: ['用户', '角色', '状态'],[39m
+[31m+     fields: ['email', 'role', 'status'],[39m
+[31m+   },[39m
+[31m+   权限审计: {[39m
+[31m+     path: '/platform/audit',[39m
+[31m+     labels: ['动作', '对象', '结果', '时间'],[39m
+[31m+     fields: ['action', 'target', 'result', 'created_at'],[39m
+[31m+   },[39m
+[31m+   通知管理: {[39m
+[31m+     path: '/platform/ops/notifications',[39m
+[31m+     labels: ['标题', '状态', '创建时间'],[39m
+[31m+     fields: ['title', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   商户资料: {[39m
+[31m+     path: '/merchant/profile',[39m
+[31m+     labels: ['字段', '值'],[39m
+[31m+     fields: ['display_name', 'contact_email'],[39m
+[31m+   },[39m
+[31m+   'Provider 账户': {[39m
+[31m+     path: '/merchant/provider-account',[39m
+[31m+     labels: ['字段', '值'],[39m
+[31m+     fields: ['status', 'provider'],[39m
+[31m+   },[39m
+[31m+   运营报表: { path: '/platform/dashboard', labels: ['字段', '值'], fields: [] },[39m
+[31m+   角色权限: {[39m
+[31m+     path: '/platform/ops/users',[39m
+[31m+     labels: ['用户', '角色', '状态'],[39m
+[31m+     fields: ['email', 'role', 'status'],[39m
+[31m+   },[39m
+[31m+   工单处理: {[39m
+[31m+     path: '/platform/ops/tickets',[39m
+[31m+     labels: ['主题', '状态', '创建时间'],[39m
+[31m+     fields: ['subject', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   商户管理: {[39m
+[31m+     path: '/platform/merchants',[39m
+[31m+     labels: ['商户', 'slug', '状态', '创建时间'],[39m
+[31m+     fields: ['name', 'slug', 'status', 'created_at'],[39m
+[31m+   },[39m
+[31m+   对账观察: { path: '/platform/reconciliation', labels: ['字段', '值'], fields: [] },[39m
+[31m+ };[39m
+[31m+[39m
+[31m+ function cell(row: Record<string, unknown>, field: string): string {[39m
+[31m+   const v = row?.[field];[39m
+[31m+   if (v === undefined || v === null || v === '') return '—';[39m
+[31m+   // Phase33: 状态字段一律同时给出文字（不靠颜色），未登记状态码落「未知」。[39m
+[31m+   if (field.toLowerCase().includes('status')) return describeStatus(v).label;[39m
+[31m+   if (typeof v === 'object') return JSON.stringify(v).slice(0, 60);[39m
+[31m+   return String(v);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** 无字段映射时用服务端实际返回的键渲染，避免演示字段伪装为真实字段。 */[39m
+[31m+ function genericRows(rows: Record<string, unknown>[], maxCols = 5): string[][] {[39m
+[31m+   if (rows.length === 0) return [];[39m
+[31m+   const keys = Object.keys(rows[0])[39m
+[31m+     .filter((k) => typeof rows[0][k] !== 'object')[39m
+[31m+     .slice(0, maxCols);[39m
+[31m+   return rows.map((r) => keys.map((k) => cell(r, k)));[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export function SimpleTablePageView({ cfg }: { cfg: SimpleTablePage }) {[39m
+[31m+   const spec = REAL_ENDPOINTS[cfg.title];[39m
+[31m+   const realMode = !DEMO_MODE && Boolean(spec);[39m
+[31m+   const { rows, status, error, requestId, reload } = useApiList<Record<string, unknown>>([39m
+[31m+     realMode ? spec!.path : null,[39m
+[31m+   );[39m
+[31m+   const columns =[39m
+[31m+     realMode && spec && spec.fields.length[39m
+[31m+       ? spec.labels[39m
+[31m+       : realMode && rows.length[39m
+[31m+         ? Object.keys(rows[0])[39m
+[31m+             .filter((k) => typeof rows[0][k] !== 'object')[39m
+[31m+             .slice(0, 5)[39m
+[31m+         : cfg.columns;[39m
+[31m+   const tableRows = realMode[39m
+[31m+     ? spec && spec.fields.length[39m
+[31m+       ? rows.map((r) => spec.fields.map((f) => cell(r, f)))[39m
+[31m+       : genericRows(rows)[39m
+[31m+     : cfg.rows;[39m
+[31m+   const sourceLabel = DEMO_MODE[39m
+[31m+     ? '示例数据 · 未连接运行态接口，不代表真实业务结果'[39m
+[31m+     : !spec[39m
+[31m+       ? '此页面尚无经核实的真实后端列表接口，未展示演示数据，也未伪装为已完成。'[39m
+[31m+       : '真实后端数据 · 仅显示服务端返回字段';[39m
+[31m+[39m
+[31m+   return ([39m
+[31m+     <>[39m
+[31m+       <PageHeader[39m
+[31m+         title={cfg.title}[39m
+[31m+         desc={cfg.desc}[39m
+[31m+         breadcrumb={cfg.breadcrumb}[39m
+[31m+         cap={cfg.cap}[39m
+[31m+         actions={cfg.cap ? <CapabilityBadge cap={cfg.cap} /> : undefined}[39m
+[31m+       />[39m
+[31m+       {cfg.banner && cfg.cap && <CapabilityBanner cap={cfg.cap} detail={cfg.banner} />}[39m
+[31m+       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">[39m
+[31m+         {cfg.stats.map((s) => ([39m
+[31m+           <Card key={s.label} className="p-4">[39m
+[31m+             <div className="text-[11px] text-slate-500">{s.label}</div>[39m
+[31m+             <div className="mt-1 text-xl font-semibold tabular-nums text-ink">[39m
+[31m+               {realMode ? '以服务端返回为准' : s.value}[39m
+[31m+             </div>[39m
+[31m+           </Card>[39m
+[31m+         ))}[39m
+[31m+       </div>[39m
+[31m+[39m
+[31m+       <Card>[39m
+[31m+         <ResourceState[39m
+[31m+           status={[39m
+[31m+             realMode ? (status === 'ready' && tableRows.length === 0 ? 'empty' : status) : 'ready'[39m
+[31m+           }[39m
+[31m+           error={error}[39m
+[31m+           requestId={requestId ?? undefined}[39m
+[31m+           onRetry={reload}[39m
+[31m+           emptyLabel="服务端暂无数据"[39m
+[31m+         >[39m
+[31m+           <DataTable columns={columns.map((c) => ({ key: c, label: c }))}>[39m
+[31m+             {tableRows.map((row, i) => ([39m
+[31m+               <TableRow key={i}>[39m
+[31m+                 {row.map((value, j) => ([39m
+[31m+                   <td[39m
+[31m+                     key={j}[39m
+[31m+                     className={`whitespace-nowrap px-5 py-3 ${j === 0 ? 'font-medium text-ink' : 'text-slate-600'}`}[39m
+[31m+                   >[39m
+[31m+                     {j === columns.length - 1 ? <Badge tone="slate">{value}</Badge> : value}[39m
+[31m+                   </td>[39m
+[31m+                 ))}[39m
+[31m+               </TableRow>[39m
+[31m+             ))}[39m
+[31m+           </DataTable>[39m
+[31m+         </ResourceState>[39m
+[31m+         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-line px-5 py-3">[39m
+[31m+           <span className="text-[11px] text-slate-400">{sourceLabel}</span>[39m
+[31m+           <span className="text-[11px] text-slate-400">[39m
+[31m+             共 {tableRows.length} 条{DEMO_MODE ? '（示例）' : realMode ? '（服务端）' : ''}[39m
+[31m+           </span>[39m
+[31m+         </div>[39m
+[31m+       </Card>[39m
+[31m+[39m
+[31m+       {cfg.apiDeps && cfg.apiDeps.length > 0 && ([39m
+[31m+         <Card className="mt-4 p-5">[39m
+[31m+           <div className="text-[12px] font-semibold text-ink">接口依赖（来自 API 契约）</div>[39m
+[31m+           <div className="mt-2 space-y-1">[39m
+[31m+             {cfg.apiDeps.map((d) => ([39m
+[31m+               <div key={d} className="font-mono text-[11px] text-slate-500">[39m
+[31m+                 {d}[39m
+[31m+               </div>[39m
+[31m+             ))}[39m
+[31m+           </div>[39m
+[31m+         </Card>[39m
+[31m+       )}[39m
+[31m+     </>[39m
+[31m+   );[39m
+[31m+ }[39m
+[31m+[39m
+
+[36m [2m❯[22m src/__tests__/phase33-frontend.test.ts:[2m163:17[22m[39m
+    [90m161| [39m  [34mit[39m([32m'SimpleTablePageView 交易字段不再使用不存在的 id / pricing_curren[39m…
+    [90m162| [39m    [35mconst[39m src [33m=[39m [34mread[39m([32m'components/domain/SimpleTablePageView.tsx'[39m)[33m;[39m
+    [90m163| [39m    [34mexpect[39m(src)[33m.[39m[34mtoContain[39m(
+    [90m   | [39m                [31m^[39m
+    [90m164| [39m      [32m'"reference", "type", "amount_minor", "currency", "status", "led[39m…
+    [90m165| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/phase33-frontend.test.ts[2m > [22mPhase33 页面真实接线与事实标注[2m > [22m资金页标注 OBSERVATION_ONLY / NOT_LIVE 且费用能力横幅存在
+[31m[1mAssertionError[22m: expected '\'use client\';\n\nimport { PageHeade…' to contain 'useApiDetail<Record<string, unknown>>…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- useApiDetail<Record<string, unknown>>("/merchant/settlement/center")[39m
+[31m+ 'use client';[39m
+[31m+[39m
+[31m+ import { PageHeader } from '@/components/layout/PageHeader';[39m
+[31m+ import { Card, CardHeader, CardBody, Badge } from '@/components/ui/primitives';[39m
+[31m+ import { CapabilityBanner, CapabilityBadge } from '@/components/ui/Capability';[39m
+[31m+ import { ResourceState } from '@/components/ui/ResourceState';[39m
+[31m+ import { ApiTable } from '@/components/domain/ApiTable';[39m
+[31m+ import { useApiDetail } from '@/lib/use-api-list';[39m
+[31m+[39m
+[31m+ /** 结算中心 GET /merchant/settlement/center + 申请列表 GET /merchant/settlement/applications。 */[39m
+[31m+ function Facts({ data }: { data: Record<string, unknown> }) {[39m
+[31m+   const entries = Object.entries(data).filter([39m
+[31m+     ([, v]) => v === null || ['string', 'number', 'boolean'].includes(typeof v),[39m
+[31m+   );[39m
+[31m+   if (entries.length === 0)[39m
+[31m+     return <div className="text-[12px] text-slate-400">服务端未返回可展示字段</div>;[39m
+[31m+   return ([39m
+[31m+     <div className="space-y-2">[39m
+[31m+       {entries.map(([k, v]) => ([39m
+[31m+         <div[39m
+[31m+           key={k}[39m
+[31m+           className="flex justify-between gap-3 border-b border-surface-line/60 pb-2 last:border-0"[39m
+[31m+         >[39m
+[31m+           <span className="font-mono text-[11px] text-slate-500">{k}</span>[39m
+[31m+           <span className="text-[12px] text-ink">{String(v)}</span>[39m
+[31m+         </div>[39m
+[31m+       ))}[39m
+[31m+     </div>[39m
+[31m+   );[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export default function PayoutsPage() {[39m
+[31m+   const center = useApiDetail<Record<string, unknown>>('/merchant/settlement/center');[39m
+[31m+   return ([39m
+[31m+     <>[39m
+[31m+       <PageHeader[39m
+[31m+         title="收款结算"[39m
+[31m+         desc="Creator Payout Center —— 商户收入与结算状态的透明展示入口。不是 GCOS 钱包，不构成无条件付款承诺。"[39m
+[31m+         breadcrumb={['商户后台', '增长与资金', '收款结算']}[39m
+[31m+         cap="PAYOUT"[39m
+[31m+         actions={[39m
+[31m+           <>[39m
+[31m+             <Badge tone="slate">OBSERVATION_ONLY</Badge>[39m
+[31m+             <Badge tone="slate">NOT_LIVE</Badge>[39m
+[31m+             <Badge tone="slate">来源：Provider reported</Badge>[39m
+[31m+           </>[39m
+[31m+         }[39m
+[31m+       />[39m
+[31m+       <CapabilityBanner[39m
+[31m+         cap="PAYOUT"[39m
+[31m+         detail="所有资金状态只显示 Provider 实际提供的数据，缺字段时不显示、不自行计算。未批准 capability 一律 DISABLED。"[39m
+[31m+       />[39m
+[31m+[39m
+[31m+       <Card className="mt-5">[39m
+[31m+         <CardHeader[39m
+[31m+           title="Provider 资金事实"[39m
+[31m+           desc="七状态观察：Provider 资金事实 / 履约状态 / 争议状态 / 观察期状态 / 结算资格 / 结算申请状态 / 资金执行状态"[39m
+[31m+           action={<Badge tone="slate">NOT_VERIFIED</Badge>}[39m
+[31m+         />[39m
+[31m+         <CardBody>[39m
+[31m+           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">[39m
+[31m+             {[[39m
+[31m+               'Provider 资金事实',[39m
+[31m+               '履约状态',[39m
+[31m+               '争议状态',[39m
+[31m+               '观察期状态',[39m
+[31m+               '结算资格',[39m
+[31m+               '结算申请状态',[39m
+[31m+               '资金执行状态',[39m
+[31m+             ].map((label) => ([39m
+[31m+               <div key={label} className="rounded-lg border border-surface-line p-3">[39m
+[31m+                 <div className="text-[11px] font-medium text-slate-500">{label}</div>[39m
+[31m+                 <div className="mt-1 font-mono text-[10px] text-slate-400">[39m
+[31m+                   NOT_VERIFIED · 以服务端返回为准[39m
+[31m+                 </div>[39m
+[31m+               </div>[39m
+[31m+             ))}[39m
+[31m+           </div>[39m
+[31m+           <div className="mt-3 rounded-lg bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">[39m
+[31m+             数据来源、事实时间线、不可结算原因均以服务端返回为准；这里不显示 GCOS[39m
+[31m+             自算余额，也不代表可提领或已结算。[39m
+[31m+           </div>[39m
+[31m+         </CardBody>[39m
+[31m+       </Card>[39m
+[31m+[39m
+[31m+       <Card>[39m
+[31m+         <CardHeader[39m
+[31m+           title="结算中心"[39m
+[31m+           desc="GET /merchant/settlement/center · 金额与状态来自服务端"[39m
+[31m+           action={<CapabilityBadge cap="PAYOUT" />}[39m
+[31m+         />[39m
+[31m+         <ResourceState[39m
+[31m+           status={center.status}[39m
+[31m+           error={center.error}[39m
+[31m+           requestId={center.requestId ?? undefined}[39m
+[31m+           onRetry={center.reload}[39m
+[31m+         >[39m
+[31m+           <CardBody>{center.data && <Facts data={center.data} />}</CardBody>[39m
+[31m+         </ResourceState>[39m
+[31m+       </Card>[39m
+[31m+[39m
+[31m+       <div className="mt-5">[39m
+[31m+         <ApiTable[39m
+[31m+           title="结算申请"[39m
+[31m+           desc="GET /merchant/settlement/applications · 只读历史，不编辑"[39m
+[31m+           path="/merchant/settlement/applications"[39m
+[31m+           labels={['申请', '期间', '金额(分)', '币种', '状态', '创建时间']}[39m
+[31m+           fields={['id', 'period', 'amount_minor', 'currency', 'status', 'created_at']}[39m
+[31m+         />[39m
+[31m+       </div>[39m
+[31m+[39m
+[31m+       <Card className="mt-5">[39m
+[31m+         <CardHeader[39m
+[31m+           title="费用明细 / 费用规则"[39m
+[31m+           desc="版本化费用规则只读端点尚未落地，当前不展示任何费率或费用金额"[39m
+[31m+           action={<CapabilityBadge cap="FEE_RULES" />}[39m
+[31m+         />[39m
+[31m+         <CardBody>[39m
+[31m+           <CapabilityBanner[39m
+[31m+             cap="FEE_RULES"[39m
+[31m+             detail="当前费用能力仅为 INTERNAL_SIMULATION（纯函数、无持久化、无版本表）。版本化规则只读端点落地后补接；在此之前不硬编码任何默认费率，也不把模拟金额显示为已收费用。"[39m
+[31m+           />[39m
+[31m+           <div className="text-[11px] leading-5 text-slate-500">[39m
+[31m+             不同币种不混加；金额只在服务端返回时以「整数 minor +[39m
+[31m+             显式币种」展示。本页面不提供提现、放款或费用确认按钮。[39m
+[31m+           </div>[39m
+[31m+         </CardBody>[39m
+[31m+       </Card>[39m
+[31m+[39m
+[31m+       <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[12px] leading-5 text-amber-800">[39m
+[31m+         Provider 为自动结算模式：商户无 GCOS 主动提款操作。不得显示提现按钮或 GCOS[39m
+[31m+         已为你打款的表述。改变收款银行账户必须走 Provider 控制的验证流程。[39m
+[31m+       </div>[39m
+[31m+     </>[39m
+[31m+   );[39m
+[31m+ }[39m
+[31m+[39m
+
+[36m [2m❯[22m src/__tests__/phase33-frontend.test.ts:[2m171:17[22m[39m
+    [90m169| [39m  [34mit[39m([32m'资金页标注 OBSERVATION_ONLY / NOT_LIVE 且费用能力横幅存在'[39m[33m,[39m () [33m=[39m…
+    [90m170| [39m    [35mconst[39m src [33m=[39m [34mread[39m([32m'app/dashboard/settlement/page.tsx'[39m)[33m;[39m
+    [90m171| [39m    [34mexpect[39m(src)[33m.[39m[34mtoContain[39m([32m'useApiDetail<Record<string, unknown>>("/mer[39m…
+    [90m   | [39m                [31m^[39m
+    [90m172| [39m    [34mexpect[39m(src)[33m.[39m[34mtoContain[39m([32m'OBSERVATION_ONLY'[39m)[33m;[39m
+    [90m173| [39m    [34mexpect[39m(src)[33m.[39m[34mtoContain[39m([32m'NOT_LIVE'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m119 passed[39m[22m[90m (121)[39m
+[2m   Start at [22m 22:13:17
+[2m   Duration [22m 1.90s[2m (transform 1.61s, setup 0ms, collect 4.44s, tests 559ms, environment 3ms, prepare 2.65s)[22m
+
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gcos/web@0.1.0 test: `vitest run`
+Exit status 1

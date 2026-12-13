@@ -1,0 +1,90 @@
+# GCOS PHASE33 — FULL REVERSE DOWN CHAIN (rollback verification)
+# START_UTC=2026-12-13T14:03:51Z  db=gcos_full_mig_verify_009 container=gcos-phase33-migverify-pg16 (ISOLATED)
+UP_TOTAL=54 UP_FAIL=0
+TABLES_AFTER_UP=136
+down ok 0052_phase33_fee_rules.down.sql
+down ok 0051_phase32_order_idempotency.down.sql
+down ok 0050_phase32_feature_flag.down.sql
+down ok 0049_phase31_merchant_operating_config.down.sql
+down ok 0048_phase31_ops_task.down.sql
+down ok 0047_phase31_merchant_rbac.down.sql
+down ok 0046_phase31_merchant_invitation.down.sql
+down ok 0045_platform_owner_revoke_session_privilege.down.sql
+down ok 0044_subscription_usage_and_incident.down.sql
+down ok 0043_phase20_core_persistence_and_buyer_commerce.down.sql
+down ok 0042_phase17_buyer_cart_access.down.sql
+down ok 0041_phase14_mfa_recovery_tenant_isolation.down.sql
+down ok 0040_phase14_ops_mutation_idempotency.down.sql
+down ok 0039_phase13_w3_template_registry.down.sql
+down ok 0038_phase13_reporting_governance.down.sql
+down ok 0037_phase13_merchant_rbac_settlement.down.sql
+down ok 0036_phase11_provider_foundation.down.sql
+down ok 0035_ops_idempotency.down.sql
+down ok 0034_phase9_mfa_recovery_request.down.sql
+down ok 0033_phase9_legal_hold_permission.down.sql
+down ok 0032_phase7_ops_lifecycle_persistence.down.sql
+down ok 0031_ops_outbox_persistence.down.sql
+down ok 0030_auth_onboarding_security.down.sql
+down ok 0029_buyer_order_list.down.sql
+down ok 0028_identity_persistence.down.sql
+down ok 0027_mock_order_binding.down.sql
+down ok 0026_commercial_v1_operations.down.sql
+down ok 0025_refund_lifecycle.down.sql
+down ok 0024_financial_ledger.down.sql
+DOWN FAIL 0023_payment_event_intake.down.sql rc=3
+trigger pay_ei_transition_audit_append_only on table payment_state_transition_audit depends on function gcos_pay_ei_append_only_guard()
+trigger pay_ei_recovery_audit_append_only on table recovery_audit depends on function gcos_pay_ei_append_only_guard()
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+down ok 0022_bridge_quote_optional.down.sql
+down ok 0021_order_fulfillment_bridge.down.sql
+down ok 0020_guest_order_trust_anchor.down.sql
+down ok 0019_checkout_attempt.down.sql
+down ok 0018_quote_line.down.sql
+down ok 0017_buyer_identity.down.sql
+down ok 0016_buyer_session.down.sql
+DOWN FAIL 0015_security_definer_owner_hardening.down.sql rc=3
+psql:<stdin>:25: ERROR:  SECURITY_DOWN_AUTOMATIC_ROLLBACK_FORBIDDEN
+HINT:  Manual recovery requires separate founder authorization and full Owner/ACL/RLS evidence.
+CONTEXT:  PL/pgSQL function inline_code_block line 3 at RAISE
+down ok 0014_cart.down.sql
+down ok 0014a_cart_guard_fix.down.sql
+down ok 0013_quote_access_write.patch.down.sql
+DOWN FAIL 0013_quote_fee.down.sql rc=3
+owner of table worker_task
+owner of table recovery_audit
+owner of function gcos_pay_ei_append_only_guard()
+down ok 0012_website_public_index_acl.down.sql
+DOWN FAIL 0011_website_builder.down.sql rc=3
+psql:<stdin>:8: ERROR:  cannot drop function gcos_website_immutable_guard() because other objects depend on it
+DETAIL:  trigger trg_fee_line_immutable on table fee_line depends on function gcos_website_immutable_guard()
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+down ok 0010_platform_owner_audit_identity.down.sql
+down ok 0009_platform_owner_lifecycle.down.sql
+down ok 0008_platform_owner_uniqueness.down.sql
+down ok 0007_platform_admin.down.sql
+DOWN FAIL 0006_orders_delivery.down.sql rc=3
+DETAIL:  constraint quote_consumed_order_tenant_fk on table quote depends on table customer_order
+constraint qob_order_fk on table quote_order_binding depends on table customer_order
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+down ok 0005_file_scan_security.down.sql
+DOWN FAIL 0004_product.down.sql rc=3
+DETAIL:  constraint customer_order_product_fk on table customer_order depends on table product
+constraint quote_product_fk on table quote depends on table product
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DOWN FAIL 0003_file_object.down.sql rc=3
+constraint order_item_file_fk on table order_item depends on table file_object
+constraint entitlement_file_fk on table delivery_entitlement depends on table file_object
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DOWN FAIL 0002_store.down.sql rc=3
+constraint customer_order_store_fk on table customer_order depends on table store
+constraint website_store_fk on table website depends on table store
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DOWN FAIL 0001_auth_tenant.down.sql rc=3
+constraint quote_tenant_id_fkey on table quote depends on table tenant
+constraint fee_line_tenant_id_fkey on table fee_line depends on table tenant
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DOWN_FAIL=9
+TABLES_AFTER_DOWN=36
+CLEANED=0
+# END_UTC=2026-12-13T14:04:50Z
+LOG=E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/phase33/evidence/F_PG16_FULL_DOWN_CHAIN_20261213T140351Z.log

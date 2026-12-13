@@ -1,0 +1,144 @@
+###############################################################################
+# GCOS PHASE33 ISOLATED PG16 MIGRATION + SECURITY/RLS VERIFICATION
+# START_UTC=2026-12-13T14:08:44Z
+# container=gcos-phase33-migverify-pg16  db=gcos_full_mig_verify_009  admin=migadmin  (ISOLATED — NOT production, NOT ledger)
+# ws=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+###############################################################################
+
+===== [0] PREFLIGHT — docker / image / container =====
+  [PASS] container gcos-phase33-migverify-pg16 ready
+-- server: PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu
+
+===== [1] BOOTSTRAP harness role gcos_test_app (NOLOGIN NOBYPASSRLS) =====
+  [PASS] gcos_test_app bootstrapped, bypassrls=f
+
+===== [2] CREATE fresh scratch DB gcos_full_mig_verify_009 =====
+  [PASS] fresh DB gcos_full_mig_verify_009 created
+
+===== [3] APPLY ALL migrations 0001..0052 in correct order =====
+-- migration count = 55
+    UP ok   0001_auth_tenant.sql
+    UP ok   0002_store.sql
+    UP ok   0003_file_object.sql
+    UP ok   0004_product.sql
+    UP ok   0005_file_scan_security.sql
+    UP ok   0006_orders_delivery.sql
+    UP ok   0007_platform_admin.sql
+    UP ok   0008_platform_owner_uniqueness.sql
+    UP ok   0009_platform_owner_lifecycle.sql
+    UP ok   0010_platform_owner_audit_identity.sql
+    UP ok   0011_website_builder.sql
+    UP ok   0012_website_public_index_acl.sql
+    UP ok   0013_quote_fee.sql
+    UP ok   0013_quote_access_write.patch.sql
+    UP ok   0014a_cart_guard_fix.sql
+    UP ok   0014_cart.sql
+    UP ok   0015_security_definer_owner_hardening.sql
+    UP ok   0016_buyer_session.sql
+    UP ok   0017_buyer_identity.sql
+    UP ok   0018_quote_line.sql
+    UP ok   0019_checkout_attempt.sql
+    UP ok   0020_guest_order_trust_anchor.sql
+    UP ok   0021_order_fulfillment_bridge.sql
+    UP ok   0022_bridge_quote_optional.sql
+    UP ok   0023_payment_event_intake.sql
+    UP ok   0024_financial_ledger.sql
+    UP ok   0025_refund_lifecycle.sql
+    UP ok   0026_commercial_v1_operations.sql
+    UP ok   0027_mock_order_binding.sql
+    UP ok   0028_identity_persistence.sql
+    UP ok   0029_buyer_order_list.sql
+    UP ok   0030_auth_onboarding_security.sql
+    UP ok   0031_ops_outbox_persistence.sql
+    UP ok   0032_phase7_ops_lifecycle_persistence.sql
+    UP ok   0033_phase9_legal_hold_permission.sql
+    UP ok   0034_phase9_mfa_recovery_request.sql
+    UP ok   0035_ops_idempotency.sql
+    UP ok   0036_phase11_provider_foundation.sql
+    UP ok   0037_phase13_merchant_rbac_settlement.sql
+    UP ok   0038_phase13_reporting_governance.sql
+    UP ok   0039_phase13_w3_template_registry.sql
+    UP ok   0040_phase14_ops_mutation_idempotency.sql
+    UP ok   0041_phase14_mfa_recovery_tenant_isolation.sql
+    UP ok   0042_phase17_buyer_cart_access.sql
+    UP ok   0043_phase20_core_persistence_and_buyer_commerce.sql
+    UP ok   0044_subscription_usage_and_incident.sql
+    UP ok   0045_platform_owner_revoke_session_privilege.sql
+    UP ok   0046_phase31_merchant_invitation.sql
+    UP ok   0047_phase31_merchant_rbac.sql
+    UP ok   0048_phase31_ops_task.sql
+    UP ok   0049_phase31_merchant_operating_config.sql
+    UP ok   0050_phase32_feature_flag.sql
+    UP ok   0051_phase32_order_idempotency.sql
+    UP ok   0052_phase33_fee_rules.sql
+    UP ok   0053_phase33_subscription_lifecycle.sql
+  [PASS] all 55 migrations applied, 0 failures
+
+===== [4] STRUCTURAL — key tables / money types / no float money =====
+  [PASS] 6 key tables exist (= 6)
+  [PASS] fee_snapshot.platform_fee_minor is NUMERIC (= numeric)
+  [PASS] no float money column in fee_snapshot (= 0)
+  [PASS] snapshot_key is PRIMARY KEY (append idempotence) (= 1)
+
+===== [5] RLS — FORCE on tenant-scoped tables + fee_snapshot =====
+  [PASS] FORCE RLS on tenant
+  [PASS] FORCE RLS on store
+  [PASS] FORCE RLS on product
+  [PASS] FORCE RLS on fee_snapshot
+
+===== [6] PRIVILEGE — gcos_app must NOT have BYPASSRLS =====
+  [PASS] gcos_app BYPASSRLS=false
+-- (admin migadmin BYPASSRLS=t — cluster admin only, not used by app runtime)
+
+===== [7] GRANTS — gcos_app SELECT+INSERT only on fee_snapshot (no UPDATE/DELETE) =====
+  [PASS] gcos_app SELECT (= t)
+  [PASS] gcos_app INSERT (= t)
+  [PASS] gcos_app NO UPDATE (= f)
+  [PASS] gcos_app NO DELETE (= f)
+
+===== [8] SEED two tenants for cross-tenant / GUC tests (admin session) =====
+  [PASS] 2 tenants seeded (A=01J000000000000000000000TA, B=01J000000000000000000000TB)
+-- app_user email col: email
+
+===== [9] 0052 DUAL-GUC fail-closed — PLATFORM rows =====
+-- no GUC=0  scope-only=0  actor-only=0  both=1
+  [PASS] no GUC -> 0 rows (fail closed)
+  [PASS] scope-only GUC -> 0 rows (fail closed)
+  [PASS] actor-only GUC -> 0 rows (fail closed)
+  [PASS] BOTH GUCs -> platform row visible (1)
+  [PASS] gcos_app INSERT with both GUCs succeeded (rows=2)
+  [PASS] gcos_app INSERT without both GUCs REJECTED
+
+===== [10] CROSS-TENANT negative query — tenant A cannot read tenant B =====
+-- tenantA reading tenantB rows=0 ; tenantB reading tenantA rows=0
+  [PASS] tenant A sees 0 of tenant B rows
+  [PASS] tenant B sees 0 of tenant A rows
+
+===== [11] 0052 Up -> Down -> Re-Up -> final Down (idempotence) =====
+  [PASS] 0052 DOWN removed fee_snapshot
+  [PASS] 0052 RE-UP restored fee_snapshot with FORCE RLS
+-- final 0052 DOWN rc=0
+
+===== [11b] 0053 subscription lifecycle — widen / metadata / idempotency / RLS =====
+  [PASS] 0053 renewal metadata columns present (= 2)
+  [PASS] 0053 event_key column present (= 1)
+  [PASS] 4 widened CHECK constraints present (= 4)
+  [PASS] (tenant_id,event_key) UNIQUE present (= 1)
+  [PASS] 0053 FORCE RLS on merchant_subscription
+  [PASS] 0053 FORCE RLS on merchant_subscription_event
+  [PASS] legacy 5-state CHECK replaced (widened) (= 0)
+  [PASS] new state RENEWING accepted
+  [PASS] new event RENEW_SUCCEEDED accepted
+  [PASS] event_key replay REJECTED (idempotent)
+  [PASS] 0053 cross-tenant: tenant B sees 0 of tenant A subscriptions
+  [PASS] 0053 DOWN restored 5-state CHECK
+  [PASS] 0053 RE-UP restored 8-state CHECK
+-- final 0053 DOWN rc=0
+
+===== [12] CLEANUP — drop scratch DB (verify-clean, zero residue) =====
+  [PASS] scratch DB gcos_full_mig_verify_009 dropped (zero residue)
+
+###############################################################################
+# SUMMARY: PASS=42 FAIL=0  MIGRATIONS_APPLIED=55 MIG_FAIL=0
+# END_UTC=2026-12-13T14:09:37Z
+###############################################################################
