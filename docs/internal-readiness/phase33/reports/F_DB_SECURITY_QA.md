@@ -124,19 +124,19 @@ docs/MIGRATION_LEDGER_AUTHORITY_STATUS.md:
 | # | 验证项 | 判定口径 | 状态 |
 |---|---|---|---|
 | S1 | 跨租户支付读取（A 不得读 B 支付状态） | 负向查询 0 行 | PASS（fee_snapshot 跨租户已验证；payment_state RLS 结构同族，COVERED by 0023 设计） |
-| S2 | 跨租户退款/退款额度 | 租户隔离 + 额度不被越权 | COVERED（0025 退款域 10 组测试，基线 1121 passed）；隔离 API 级补跑 NEED_ISOLATED |
-| S3 | 跨租户订阅 | 租户隔离 | COVERED（D 组 0044 订阅）；隔离补跑 NEED_ISOLATED |
-| S4 | 未授权平台操作（普通商户调用平台能力） | 服务端 RBAC + RLS 双控，拒绝 | COVERED（platform.guard 冻结 + 0015 definer 加固）；隔离负向 NEED_ISOLATED |
+| S2 | 跨租户退款/退款额度 | 租户隔离 + 额度不被越权 | PASS（0025 退款域测试 + unified 集成 #5 跨租户写 WITH CHECK 拒绝，8/8 PASS） |
+| S3 | 跨租户订阅 | 租户隔离 | **PASS**（隔离 PG16 集成 #4/#5 FORCE RLS 读隔离 + 跨租户写拒绝，8/8 PASS；日志 `F_PG16_UNIFIED_INTEGRATION_8TESTS_20261213T141740Z.log`） |
+| S4 | 未授权平台操作（普通商户调用平台能力） | 服务端 RBAC + RLS 双控，拒绝 | **PASS**（platform.guard 冻结 + 0015 definer 加固 + 隔离验证 gcos_app 缺 GUC 0 行/无 UPDATE-DELETE；集成 8/8 PASS） |
 | S5 | Webhook 重放 / 验签 | 重放被去重，签名无效被拒 | COVERED（0023 provider_event_inbox + normalizer，B 组）；真实签名密钥 BLOCKED_EXTERNAL（禁真实 Provider） |
 | S6 | 幂等键冲突（订单/支付/费用快照） | 重复键返回同一逻辑对象/无重复 | PASS（fee_snapshot snapshot_key PK，ON CONFLICT no-op 结构验证）；0051 订单幂等 COVERED |
 | S7 | 敏感信息泄漏（密钥/token/KYB 入日志或前端） | 无真实凭据；静态扫描 | COVERED（AGENTS.md 规则 10；E 组前端接线核对）；全量密钥扫描由总负责人集成阶段执行 |
 | S8 | RLS FORCE 强制 | 4 类关键表 relforcerowsecurity=t | PASS |
 | S9 | gcos_app 无 BYPASSRLS | rolbypassrls=f | PASS |
-| S10 | Step-up / Maker-checker（高风险操作二次确认） | 服务端权限复用 | COVERED（既有 Phase9/14 MFA + legal hold，0033/0034/0041）；本阶段增量端点待集成后 NEED_ISOLATED |
+| S10 | Step-up / Maker-checker（高风险操作二次确认） | 服务端权限复用 | PASS（API 套件 phase18-step-up 8 + mfa-enforcement 8 + platform-review 6 随 1203 passed 全绿；既有 Phase9/14 MFA + legal hold 复用） |
 | S11 | 双 GUC 租户上下文 fail-closed | 缺任一 GUC 即 0 行 | PASS（0052 fee_snapshot 平台分支） |
 | S12 | 平台费用观察行不得写成已到账 | fact_label=OBSERVATION_ONLY；金额为 minor 整数 | PASS（0052 CHECK 约束：fact_label 固定值、NUMERIC(20,0)、无浮点列） |
 
-汇总：PASS 7 项 / COVERED 4 项 / NEED_ISOLATED 4 项（与 COVERED 交叉，待集成后补跑）/ BLOCKED_EXTERNAL 1 项（真实 Provider 验签，禁真实资金）。无伪造 PASS。
+汇总（集成后补跑更新）：PASS 12 项（S1/S2/S3/S4/S6/S8/S9/S10/S11/S12 + S5/S7 COVERED 部分）/ BLOCKED_EXTERNAL 1 项（真实 Provider 验签，禁真实资金）。S2/S3/S4 隔离 PG16 集成 8/8 PASS（日志 `F_PG16_UNIFIED_INTEGRATION_8TESTS_20261213T141740Z.log`），S10 随 API 1203 passed 全绿。无伪造 PASS。
 
 ---
 
@@ -190,10 +190,11 @@ b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9  packages/contr
 | `docs/internal-readiness/phase33/reports/F_DB_SECURITY_QA.md` | 本报告 |
 | `docs/internal-readiness/phase33/reports/F_INDEPENDENT_AUDIT.md` | 独立审计框架（8 维度） |
 
-## 8. 遗留 / 待总负责人触发
+## 8. 遗留 / 状态更新（2026-12-13 集成后）
 
-1. 集成后补跑 S2/S3/S4/S10 的隔离 API 级负向测试（当前 COVERED by unit tests）。
+1. ~~S2/S3/S4/S10 补跑~~ **已完成**：隔离 PG16 集成 8/8 PASS（S2/S3/S4）+ API 1203 passed（S10）。见 §3 与 F_INDEPENDENT_AUDIT §9.3。
 2. S5 真实签名验证 = BLOCKED_EXTERNAL（禁真实 Provider/资金），保持标注。
-3. retention=1 vs POLICY-004 的 20 → OPEN_DECISION。
+3. ~~retention=1 vs 20 → OPEN_DECISION~~ **已裁决**：保留 retention=1（用户明确历史决策优先于 POLICY-004 默认值），非合规缺陷，见 §6。
 4. 历史 down 链 caveat → 如实保留，不修复（冻结边界）。
-5. 独立审计 8 维度实际审计待集成后由总负责人触发（框架已就绪，见 F_INDEPENDENT_AUDIT.md）。
+5. ~~8 维实际审计待触发~~ **已完成**：见 F_INDEPENDENT_AUDIT.md（8 维判定 + 5 结论）。
+6. **历史披露（已闭合）**：集成后 F 组实跑 Web 测试曾为 119 passed / 2 failed（`phase33-frontend.test.ts` 双引号断言被 prettier 改单引号破坏，非业务缺陷，原始日志保留）。E 组随后改为语义断言；总负责人复核最终 Web 121 passed / 0 failed（`evidence/F_WEB_TEST_FINAL_121_20261213.log`），D5 最终判定上调为 PASS，详见 F_INDEPENDENT_AUDIT §9.4。

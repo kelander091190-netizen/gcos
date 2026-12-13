@@ -18,14 +18,14 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 | 订阅 | PASS_WITH_GAPS | 5→8 态生命周期、续费双层幂等、权益差异与回收；50 passed / 8 skipped（PG 集成由 F 组隔离补跑）；INTERNAL_SIMULATION |
 | 对账 | PASS_WITH_GAPS | 三方匹配 + 差异分类 + 只读差异端点补齐；复核写操作复用既有流程；真实 Provider 对账文件 BLOCKED_EXTERNAL |
 | 多租户安全 | PASS | F 组隔离 PG16：FORCE RLS、gcos_app 无 BYPASSRLS、双 GUC fail-closed、跨租户 A↔B 0 行泄漏；29/29 PASS |
-| 前端产品化 | PASS_WITH_GAPS | 商户/平台页面真实端点接线、状态文字化、事实标注、无假数据假按钮；119-121 passed；浏览器联调未完成 |
+| 前端产品化 | PASS_WITH_GAPS | 商户/平台页面真实端点接线、状态文字化、事实标注、无假数据假按钮；Web 121 passed / 0 failed（最终复跑）；浏览器联调未完成 |
 | E2E | PARTIAL | 领域/API 层 1203 passed、DB 层 29 PASS；浏览器完整 8 场景受隔离服务编排与 fixture 限制，未跑，如实 BLOCKED |
 | 可靠性 | PASS_WITH_GAPS | 支付/快照幂等实测；Outbox/BullMQ 既有实现复用；Worker 全流程故障演练未跑 |
 | 备份交付 | PASS_WITH_GAPS | I:/GCOS/CURRENT 存在且可恢复（35/35）、GitHub 通道可用；交付一致性以最终同步后核验为准 |
 
 ## 2. 最终状态字段（独立给出，不混合）
 
-- **ENGINEERING_GATE**: PASS（工程实现与验证完成，全量 typecheck 0 error、API 1203 passed/0 failed、Web 119-121 passed、隔离 PG16 最终 42 PASS/0 FAIL）
+- **ENGINEERING_GATE**: PASS（工程实现与验证完成，全量 typecheck 0 error、API 1203 passed/0 failed、Web 121 passed/0 failed、隔离 PG16 最终 42 PASS/0 FAIL）
 - **PHASE33_FINAL_RESULT**: PASS_WITH_GAPS（工程能力成立，保留已披露的 InMemory 默认、PG 集成补跑、浏览器 E2E、Webhook 审计等非阻断缺口）
 - **COMMERCIAL_READINESS**: NOT_READY（独立判定，不随工程门禁变化）
 - **REAL_PROVIDER_READINESS**: NOT_READY（真实 Provider LIVE 禁用，能力 PENDING_PROVIDER_CONFIRMATION）
@@ -37,7 +37,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 - 全量 typecheck（集成后 + 格式化后两次）：exit 0；本阶段 64 文件 format 64/64 PASS。
 - API：168 files / **1203 passed / 196 skipped / 0 failed**（基线 156/1121）。
-- Web：11 files / 119 passed（E 组补接订阅组件后本地 121 passed）；typecheck exit 0；lint 0 errors。
+- Web：11 files / **121 passed / 0 failed**；typecheck exit 0；lint 0 errors；最终证据 `evidence/F_WEB_TEST_FINAL_121_20261213.log`（22:21:12）。
 - 隔离 PG16：55 迁移全量 Up（含 0052/0053）；首轮 PASS=29/FAIL=0，最终轮（含 0053）PASS=42/FAIL=0/MIG_FAIL=0；0052/0053 Up/Down/ReUp + FORCE RLS + 双 GUC fail-closed + 跨租户负向 0 泄漏。
 - 冻结三哈希执行前后未变：session.guard ae4ce7cd…、platform.guard 1f2cf6c2…、PAY-SM b2eb4b06…。
 - 冻结边界：未改 payment.ts/webhook.ts/amount.ts、0006/0013/0014/finalize 签名、intent 白名单、退款语义、W3 引擎；未建第二套支付状态机/履约入口/钱包。

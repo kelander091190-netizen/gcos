@@ -160,18 +160,25 @@ describe('Phase33 页面真实接线与事实标注', () => {
 
   it('SimpleTablePageView 交易字段不再使用不存在的 id / pricing_currency', () => {
     const src = read('components/domain/SimpleTablePageView.tsx');
-    expect(src).toContain(
-      '"reference", "type", "amount_minor", "currency", "status", "ledger_status"',
-    );
+    // 白盒断言只核对字段语义，不绑定 prettier 的引号风格。
+    const block = src.match(/(['"]?)交易与财务\1\s*:\s*\{[\s\S]*?\n\s*\},/)?.[0] ?? '';
+    expect(block).toMatch(/fields\s*:/);
+    for (const field of ['reference', 'type', 'amount_minor', 'currency', 'status', 'ledger_status']) {
+      expect(block).toContain(field);
+    }
+    expect(block).not.toContain('pricing_currency');
     expect(src).toContain('describeStatus');
   });
 
   it('资金页标注 OBSERVATION_ONLY / NOT_LIVE 且费用能力横幅存在', () => {
     const src = read('app/dashboard/settlement/page.tsx');
-    expect(src).toContain('useApiDetail<Record<string, unknown>>("/merchant/settlement/center")');
+    // 只核对真实端点路径，允许 prettier 将双引号改为单引号。
+    expect(src).toMatch(
+      /useApiDetail[\s\S]{0,120}?\(\s*['"]\/merchant\/settlement\/center['"]\s*\)/,
+    );
     expect(src).toContain('OBSERVATION_ONLY');
     expect(src).toContain('NOT_LIVE');
-    expect(src).toContain('cap="FEE_RULES"');
+    expect(src).toMatch(/cap\s*=\s*['"]FEE_RULES['"]/);
     expect(src).not.toContain('点击提现');
   });
 

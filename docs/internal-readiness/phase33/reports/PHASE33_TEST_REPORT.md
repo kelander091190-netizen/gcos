@@ -11,11 +11,13 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 | 全量 typecheck（格式化后复核） | `pnpm typecheck` | exit 0 | 终端实测 14:07 |
 | 本阶段文件格式 | `prettier --check` × 64 文件 | 64 OK / 0 BAD | 终端实测 14:07 |
 | API 全量测试 | `pnpm --filter @gcos/api test` | 168 files passed / 17 skipped；**1203 passed / 196 skipped / 0 failed**；exit 0 | 终端实测 14:05 |
-| Web 全量测试 | `pnpm --filter @gcos/web test` | 11 files / 119 passed（E 组补接订阅组件后本地复跑 121 passed）；exit 0 | 终端实测 14:05 + E 组报告 |
+| Web 全量测试（最终） | `pnpm --filter @gcos/web test` | 11 files / **121 passed / 0 failed**；exit 0 | 最终复跑 `evidence/F_WEB_TEST_FINAL_121_20261213.log`（22:21:12） |
 | Web typecheck | `pnpm --filter @gcos/web typecheck` | exit 0 | E 组报告 |
 | Web lint | `pnpm --filter @gcos/web lint` | 0 errors / 27 既有 warnings | E 组报告 |
 
-基线对比：Phase32 API 156 files/1121 passed → Phase33 168 files/1203 passed（净增 12 文件/82 测试）；Web 103 → 119/121 passed。
+基线对比：Phase32 API 156 files/1121 passed → Phase33 168 files/1203 passed（净增 12 文件/82 测试）；Web 103 → 121 passed。
+
+**Web 断言修复附注（如实）**：集成阶段 prettier 将源码双引号规范为单引号，导致 E 组 2 条白盒文本断言一度失败（F 组实测 119 passed / 2 failed，原始日志 `evidence/F_WEB_TEST_REAL_RUN_20261213.log` 保留为历史事实）。E 组将断言改为语义稳健的正则（容忍引号/空白/嵌套泛型），未删除断言或放宽业务校验，经真实复跑（含一次 120/1 捕获后修正）最终 121/0 PASS（`evidence/F_WEB_TEST_FINAL_121_20261213.log`）。被测业务语义始终正确，非产品缺陷。审计 D5 据此由 PASS_WITH_GAPS 上调 PASS（见 F_INDEPENDENT_AUDIT §9.4）。
 
 ## 2. 支付核心测试（A 组，任务书 14.1）
 `pnpm --filter @gcos/api exec vitest run src/payment-intake/payment-core-phase33.test.ts` → 16 passed；`... run src/payment-intake` → 13 文件 84 passed / 0 failed。

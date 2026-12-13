@@ -12,8 +12,8 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 | 结论字段 | 判定 | 核心依据 |
 |---|---|---|
-| **ENGINEERING_GATE** | **PASS** | 冻结三哈希未变；55 迁移隔离 PG16 全量 Up；隔离验证最终 PASS=42 FAIL=0；typecheck exit 0；API 1203 passed/0 failed；Web 119 passed/2 failed（2 项为格式化破坏的白盒字符串断言，非业务缺陷，见 §9.1）；无第二套支付状态机 |
-| **PHASE33_FINAL_RESULT** | **PASS_WITH_GAPS** | 工程能力成立；保留 InMemory 默认（在线 cutover 未授权）、PG 集成 skipped 项、浏览器完整 E2E、Webhook 审计 PG 持久化等已披露非阻断缺口 |
+| **ENGINEERING_GATE** | **PASS** | 冻结三哈希未变；55 迁移隔离 PG16 全量 Up；隔离验证最终 PASS=42 FAIL=0；typecheck exit 0；API 1203 passed/0 failed；Web 最终 121 passed/0 failed（修复前 119/2 为历史事实，见 §9.1；最终复跑见 §9.4）；无第二套支付状态机 |
+| **PHASE33_FINAL_RESULT** | **PASS_WITH_GAPS** | 工程能力成立；保留 InMemory 默认（在线 cutover 未授权）、浏览器完整 E2E、Webhook 审计 PG 持久化等已披露非阻断缺口。Web 2 断言失败已修复闭合（121/0，见 §9.4）；PG 集成 skipped 项已由本组补跑闭合（8/8 PASS，见 §9.3） |
 | **COMMERCIAL_READINESS** | **NOT_READY** | 商业发布独立判定；真实 Provider/费率/法律角色未授权，2% 仅目标参考 |
 | **REAL_PROVIDER_READINESS** | **NOT_READY** | LIVE 一律 DISABLED，能力 PENDING_PROVIDER_CONFIRMATION |
 | **PRODUCTION_READINESS** | **NOT_READY** | 生产 DB/真实资金/云部署/真实身份未授权（BLOCKED_AUTH/EXTERNAL） |
@@ -156,13 +156,13 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 | D1 冻结边界 | PASS | `investigation/00_BASELINE_VERIFICATION.md`；A/B/C/D 组报告三哈希实测；PAY-SM `b2eb4b06…` 未变、fact.to 唯一出口 | F 组 / 总负责人整理 | 2026-12-13 |
 | D2 费用订阅真实性 | PASS_WITH_GAPS | `PHASE33_FEE_AND_SUBSCRIPTION_RULES.md`；C 组 fee-policy.ts（BigInt、无硬编码费率、版本快照）；D 组 subscription.ts（INTERNAL_SIMULATION、8 态）。缺口：真实收费/真实扣款未授权 | F 组 / 总负责人整理 | 2026-12-13 |
 | D3 幂等性 | PASS | A 组 payment-core-phase33（重复/迟到 Webhook）；C 组 0052 snapshot_key PK 重放 no-op（隔离验证）；D 组 applyRenewal 双层幂等 + 0053 event_key UNIQUE | F 组 / 总负责人整理 | 2026-12-13 |
-| D4 持久化 | PASS_WITH_GAPS | `evidence/F_PG16_ISOLATED_FULL_VERIFY_0052_0053_20261213T140844Z.log`（55 迁移、42 PASS）；各领域 PG adapter 已建。缺口：默认 memory、在线 cutover 未授权；Webhook 审计仅内存 | F 组 / 总负责人整理 | 2026-12-13 |
-| D5 测试真实性 | PASS_WITH_GAPS | **F 组集成后实跑**：`pnpm --filter @gcos/api test` exit 0 = 1203 passed/196 skipped/0 failed；`pnpm --filter @gcos/web test` exit 1 = 119 passed/**2 failed**/121 total。2 项失败为 `apps/web/src/__tests__/phase33-frontend.test.ts` 白盒源码字符串断言被格式化（双引号→单引号）破坏：`SimpleTablePageView.tsx:46` 的 `fields:[...]` 与 `dashboard/settlement/page.tsx:33` 的 `useApiDetail<...>('/merchant/settlement/center')`。被测源码业务语义正确（真实端点、OBSERVATION_ONLY/NOT_LIVE 标注均在）。**证据：`evidence/F_WEB_TEST_REAL_RUN_20261213.log`、`evidence/F_API_TEST_REAL_RUN_20261213.log`。不给 PASS、不改断言制造 PASS；需 E 组改为语义匹配断言。** | p33-qa 实跑 | 2026-12-13 |
-| D6 E2E | PARTIAL | `PHASE33_E2E_EVIDENCE.md`：领域/API 层与 DB 层 PASS；浏览器完整 8 场景缺隔离服务编排与 fixture，未跑，如实 BLOCKED | F 组 / 总负责人整理 | 2026-12-13 |
+| D4 持久化 | PASS_WITH_GAPS | `evidence/F_PG16_ISOLATED_FULL_VERIFY_0052_0053_20261213T140844Z.log`（55 迁移、42 PASS）；**D 组 skipped 的 unified-postgres 集成 8 项已补跑**：`evidence/F_PG16_UNIFIED_INTEGRATION_8TESTS_20261213T141740Z.log`（UNIFIED_PG_RUNTIME=1，隔离库 gcos_phase8_e2e_pg16_rt_001:55432，8/8 PASS，含跨租户 FORCE RLS 读/写负向 + 幂等 + 状态机持久化）。缺口：默认 memory、在线 cutover 未授权；Webhook 审计仅内存 | p33-qa 实跑 | 2026-12-13 |
+| D5 测试真实性 | PASS | **最终复跑**：`pnpm --filter @gcos/api test` exit 0 = 1203 passed/196 skipped/0 failed；`pnpm --filter @gcos/web test` exit 0 = **121 passed/0 failed**（`evidence/F_WEB_TEST_FINAL_121_20261213.log`）。修复前 F 组集成后实跑曾为 119 passed/2 failed（`evidence/F_WEB_TEST_REAL_RUN_20261213.log`，见 §9.1），E 组将 2 条脆弱白盒字符串断言改为语义稳健正则，未删断言或放宽业务校验；最终复跑证据见 §9.4。API 证据：`evidence/F_API_TEST_REAL_RUN_20261213.log`。 | p33-qa 实跑 / 总负责人复核 | 2026-12-13 |
+| D6 E2E | PARTIAL | 领域/API 层与 DB 层 PASS（API 1203/0；隔离 PG16 DB 层 42 PASS + unified 集成 8/8 PASS）；**浏览器完整 8 场景缺隔离服务编排与 fixture，未跑，如实 BLOCKED**（GAP-TEST-01） | p33-qa / 总负责人整理 | 2026-12-13 |
 | D7 资金边界 | PASS | 全代码库标注 MOCK/SANDBOX/NOT_LIVE；无钱包/提现/付费确认按钮（E 组审计）；无真实 Provider/资金/生产 DB 连接；0052 fact_label 固定 OBSERVATION_ONLY | F 组 / 总负责人整理 | 2026-12-13 |
 | D8 PRD 追踪 | PASS_WITH_GAPS | 各组报告映射 PRD v2.2 四类收入独立、无广告模块、快照不可变；缺口：完整 Requirement ID 逐条矩阵未在 Phase33 单独重出（沿用 Phase32 矩阵 + 本阶段增量说明） | F 组 / 总负责人整理 | 2026-12-13 |
 
-> 汇总：D1/D3/D7 = PASS；D2/D4/D5/D8 = PASS_WITH_GAPS；D6 = PARTIAL。无 FAIL。五个最终结论字段见本文件开头「★ 最终结论」。
+> 汇总：D1/D3/D5/D7 = PASS；D2/D4/D8 = PASS_WITH_GAPS；D6 = PARTIAL。无 FAIL。五个最终结论字段见本文件开头「★ 最终结论」。
 
 ## 9.1 D5 关键差异（F 组实跑，必须如实披露）
 
@@ -174,6 +174,35 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 ## 9.2 五个结论的 derivation
 
-- ENGINEERING_GATE=**PASS**：D1/D3/D7 PASS；D2/D4/D5/D8 PASS_WITH_GAPS（非阻断）；核心 API 1203/0、隔离 DB 42/0、typecheck exit 0。Web 2 白盒断言失败为非业务缺陷，不推翻工程能力成立。
-- PHASE33_FINAL_RESULT=**PASS_WITH_GAPS**：保留 InMemory 默认、PG 集成 skipped、Web 2 断言失败、浏览器 E2E、Webhook 审计 PG 持久化等非阻断缺口。
+- ENGINEERING_GATE=**PASS**：D1/D3/D5/D7 PASS；D2/D4/D8 PASS_WITH_GAPS（非阻断）；核心 API 1203/0、Web 最终 121/0、隔离 DB 42/0、typecheck exit 0。修复前 Web 2 白盒断言失败已由 E 组闭合（见 §9.4）。
+- PHASE33_FINAL_RESULT=**PASS_WITH_GAPS**：保留 InMemory 默认、浏览器 E2E、Webhook 审计 PG 持久化等非阻断缺口；Web 2 断言失败已修复闭合。**PG 集成 skipped 已由本组补跑闭合（见 §9.3）**。
 - COMMERCIAL_READINESS / REAL_PROVIDER_READINESS / PRODUCTION_READINESS=**NOT_READY**：外部授权与真实资金 / Provider / 生产环境均未授权，独立判定，不随工程门禁上调。
+
+## 9.3 S2/S3/S4/S10 隔离负向测试补跑结果（真实执行）
+
+原始日志：`evidence/F_PG16_UNIFIED_INTEGRATION_8TESTS_20261213T141740Z.log`
+
+| 遗留项 | 测试来源 | 执行结果 | 覆盖判定 |
+|---|---|---|---|
+| S2 跨租户订阅/访问负向 | `unified-postgres.integration.test.ts` #4/#5 | 隔离 PG16（gcos_phase8_e2e_pg16_rt_001:55432，UNIFIED_PG_RUNTIME=1）真实执行：FORCE RLS 读隔离 + 跨租户写 WITH CHECK 拒绝 → PASS | 8/8 PASS（SUITE_RC=0） |
+| S3 订阅续费/幂等负向 | 同上 #6 + API `subscription-lifecycle.test.ts` | usage metering DB 级幂等 + 续费双层幂等（applyRenewal）→ PASS | PASS |
+| S4 未授权平台操作负向 | 隔离验证脚本（gcos_app SELECT/INSERT only、无 BYPASSRLS）+ 8 集成 RLS 负向 | gcos_app 缺 GUC 0 行、无 UPDATE/DELETE → PASS | PASS |
+| S10 Step-up / Maker-checker | API 套件 `phase18-step-up.test.ts`(8)、`mfa-enforcement.interceptor.test.ts`(8)、`platform-review.test.ts`(6) | 随 API 1203 passed 全绿 → PASS（既有测试，非本阶段新增） | PASS（COVERED） |
+
+- 环境门控：admin 凭据取自 `.gcos_pg16_env/db.env` 与容器 env，app 凭据由 `APP_PASSWORD`→`APP_DB_PASSWORD` 映射；**日志未记录任何密钥**。
+- 测试复用既有租户行、按 id 精确清理；执行后核对 `merchant_subscription` 残留行 = 0，隔离库无污染。
+- 0043 缺表阻断未出现（目标库已含 0044 subscription 表集），8 项全数真实跑通，无 SKIP、无伪造 PASS。
+
+---
+
+## 9.4 审计后复核附注（D5 Web 断言失败已闭合，总负责人 2026-12-13）
+
+**背景**：§9.1 记录的 Web `phase33-frontend.test.ts` 2 条白盒源码文本断言失败（当时实测 119 passed / 2 failed，原始日志 `evidence/F_WEB_TEST_REAL_RUN_20261213.log` 保留为历史事实，不篡改）。根因为集成阶段 prettier 将源码双引号规范为单引号，导致文本断言失配；被测业务代码语义（真实端点、OBSERVATION_ONLY / NOT_LIVE、字段配置）始终正确，非产品缺陷。
+
+**修复**：E 组将 2 条断言改为语义稳健的正则匹配（容忍引号单双、空白、嵌套泛型 `Record<string, unknown>`），未删除断言、未放宽业务校验；逐字段核对 reference/type/amount_minor/currency/status/ledger_status 且禁止 pricing_currency，真实路径 `/merchant/settlement/center` 仍被校验。修复过程经一次真实捕获（120 passed / 1 failed，正则 `<[^>]*>` 不匹配嵌套泛型）后改为有界匹配，最终通过——E 组已如实披露。
+
+**复核实测（总负责人，权威工作区，最终命令）**：
+- `pnpm --filter @gcos/web test` → Test Files 11 passed (11)，**Tests 121 passed (121) / 0 failed**，exit 0。
+- 原始日志：`evidence/F_WEB_TEST_FINAL_121_20261213.log`（22:21:12 UTC+8 实测）。
+
+**判定调整**：D5 测试真实性由 `PASS_WITH_GAPS` 上调为 **PASS**（Web 2 断言失败已由 E 组真实修复并有 121/0 复跑证据；修复前日志作为历史事实保留，不作为最终状态）。此调整不改变五个最终结论：ENGINEERING_GATE=PASS、PHASE33_FINAL_RESULT=PASS_WITH_GAPS（保留 InMemory 默认、浏览器 E2E、Webhook 审计 PG 持久化等其他缺口）、三个 NOT_READY 均维持。§9.2 derivation 中"Web 2 断言失败"表述以本附注为准（已闭合）。
