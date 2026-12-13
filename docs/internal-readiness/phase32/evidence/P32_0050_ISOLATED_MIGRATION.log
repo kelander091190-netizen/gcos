@@ -1,0 +1,159 @@
+###############################################################################
+# P32 0050 ISOLATED MIGRATION VERIFICATION — RAW psql OUTPUT
+# START_UTC=2026-12-13T11:07:15Z
+# container=gcos-migverify-pg16 db=gcos_full_mig_verify_008 user=migadmin (ISOLATED — not production)
+# migration=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0050_phase32_feature_flag.sql
+# script=scripts/p32_0050_isolated_verify.sh (re-runnable, real output via tee)
+###############################################################################
+
+===== [0] SESSION IDENTITY / SERVER / DEPENDENCIES =====
+-- $ SELECT current_database(), current_user, version()
+gcos_full_mig_verify_008 | migadmin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu
+-- $ append-only guard fn count / tenant fn / role enum labels
+append_guard=1 tenant_fn=1 sre_enum=1 ops_audit=1
+-- $ app roles present
+migadmin,gcos_test_app,gcos_app
+
+===== [1] BEFORE: flag tables (expect 0 = clean baseline) =====
+0
+
+===== [2] UP: psql -v ON_ERROR_STOP=1 < 0050_phase32_feature_flag.sql =====
+UP_EXIT=0
+-- stdout/stderr (DDL notices + COMMIT):
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+
+===== [3] AFTER UP: 5 tables + FORCE RLS + policies + trigger =====
+ops_platform_setting | forcerls=true | policies=1
+ops_platform_user | forcerls=true | policies=1
+platform_feature_flag | forcerls=true | policies=1
+platform_feature_flag_event | forcerls=true | policies=1
+platform_feature_flag_scope | forcerls=true | policies=1
+-- $ append-only trigger
+platform_feature_flag_event_append_only on platform_feature_flag_event
+
+===== [4] RLS FAIL-CLOSED: gcos_app sees 0 rows without platform GUC =====
+SET
+app_flag_rows_no_guc=0
+app_event_rows_no_guc=0
+
+===== [5] default_enabled CHECK: TRUE must be REJECTED =====
+BEGIN
+SAVEPOINT
+ERROR:  new row for relation "platform_feature_flag" violates check constraint "platform_feature_flag_default_enabled_check"
+DETAIL:  Failing row contains (01J00000000000000000000A1 , x.check, d, CHECKOUT, BOOLEAN, t, DRAFT, 1, null, null, 2026-12-13 11:07:19.165531+00, 2026-12-13 11:07:19.165531+00, actor, actor, null, null, null, null).
+
+===== [6] RLS WITH GUC: gcos_app INSERT succeeds only with BOTH GUCs =====
+-- 6a) only scope GUC (missing actor) — expect RLS violation
+SET
+BEGIN
+1
+SAVEPOINT
+ERROR:  new row violates row-level security policy for table "platform_feature_flag"
+-- 6b) BOTH GUCs set — expect insert OK then ROLLBACK (no residue)
+SET
+BEGIN
+1
+01J00000000000000000000A2
+INSERT 0 1
+both_guc_insert_rows=1
+ROLLBACK
+
+===== [7] CROSS-TENANT FAIL-CLOSED on scope table (tenant A vs B) =====
+-- seed one tenant-A scope row as platform in a tx, then read as tenant A / B (no platform GUC)
+BEGIN
+1
+01J00000000000000000000A2
+INSERT 0 1
+INSERT 0 1
+
+
+SET
+01J00000000000000000000T1
+tenant_A_scope_rows=1
+01J00000000000000000000T2
+tenant_B_scope_rows=0
+ROLLBACK
+
+===== [8] APPEND-ONLY: UPDATE/DELETE event must raise guard violation =====
+-- seed flag+event with platform GUC, then attempt UPDATE inside savepoint
+BEGIN
+1
+01J00000000000000000000A2
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+ERROR:  PHASE1_APPEND_ONLY_VIOLATION
+CONTEXT:  PL/pgSQL function gcos_phase1_append_only_guard() line 3 at RAISE
+
+===== [9] GRANTS: gcos_app has NO DELETE; PLATFORM_SRE min permissions =====
+DELETE_flag=false DELETE_event=false SELECT_flag=true INSERT_event=true UPDATE_event=false
+PLATFORM_SRE=platform:dashboard:read,platform:role:manage
+
+===== [10] DOWN: psql -v ON_ERROR_STOP=1 < down.sql =====
+DOWN_EXIT=0
+DROP TRIGGER
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+CREATE FUNCTION
+COMMIT
+-- AFTER DOWN: flag tables (expect 0)
+0
+
+===== [11] RE-UP: psql -v ON_ERROR_STOP=1 < up.sql (idempotence after DOWN) =====
+REUP_EXIT=0
+CREATE_TABLE_stmts=5 CREATE_POLICY_stmts=5 COMMIT=1 ERROR=0
+-- AFTER RE-UP: 5 tables + forcerls
+ops_platform_setting:true
+ops_platform_user:true
+platform_feature_flag:true
+platform_feature_flag_event:true
+platform_feature_flag_scope:true
+
+===== [12] FINAL CLEANUP: DOWN again — leave isolated DB clean =====
+FINAL_DOWN_EXIT=0
+-- FINAL flag tables (expect 0)
+0
+
+===== SUMMARY =====
+UP_EXIT=0 DOWN_EXIT=0 REUP_EXIT=0
+END_UTC=2026-12-13T11:07:23Z
+===== END OF RAW LOG =====

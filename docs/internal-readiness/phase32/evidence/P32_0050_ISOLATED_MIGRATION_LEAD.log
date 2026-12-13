@@ -1,0 +1,66 @@
+# Phase32 0050 isolated migration verification (team-lead independent)
+# 2026-12-13T11:02:38Z / container gcos-migverify-pg16 / db gcos_full_mig_verify_008
+=== BEFORE: table count ===
+0
+=== UP (ON_ERROR_STOP) ===
+UP_EXIT=0
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+=== AFTER UP: tables + relforcerowsecurity ===
+platform_feature_flag:true
+platform_feature_flag_event:true
+platform_feature_flag_scope:true
+=== DOWN (ON_ERROR_STOP) ===
+DOWN_EXIT=0
+DROP TRIGGER
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP POLICY
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+COMMIT
+=== AFTER DOWN: table count (expect 0) ===
+0
+=== RE-UP (ON_ERROR_STOP) ===
+REUP_EXIT=0
+11
+=== AFTER RE-UP: table count + forcerls ===
+ERROR:  column "relforcerowsecurity" does not exist
+LINE 1: ... AND table_name LIKE 'platform_feature_flag%' AND relforcero...
+                                                             ^
+platform_feature_flag:true
+platform_feature_flag_event:true
+platform_feature_flag_scope:true
+=== FINAL CLEANUP: DOWN again (leave isolated db clean) ===
+FINAL_DOWN_EXIT=0
+=== FINAL table count (expect 0) ===
+0

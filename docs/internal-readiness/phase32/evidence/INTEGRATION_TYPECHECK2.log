@@ -1,0 +1,38 @@
+
+> gcos-monorepo@0.1.0-m1a1 typecheck E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+> pnpm build:packages && pnpm -r --if-present typecheck
+
+
+> gcos-monorepo@0.1.0-m1a1 build:packages E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+> pnpm --filter @gcos/shared build && pnpm --filter @gcos/contracts build && pnpm --filter @gcos/scan-core build
+
+
+> @gcos/shared@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\shared
+> tsc -p tsconfig.json
+
+
+> @gcos/contracts@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\contracts
+> tsc -p tsconfig.json
+
+
+> @gcos/scan-core@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\scan-core
+> tsc -p tsconfig.json
+
+Scope: 6 of 7 workspace projects
+packages/shared typecheck$ tsc --noEmit
+packages/contracts typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+packages/contracts typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+packages/scan-core typecheck$ tsc --noEmit
+packages/scan-core typecheck: Done
+apps/web typecheck: Done
+apps/worker typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/worker typecheck: Done
+apps/api typecheck: src/ops/ops.http.ts(5,7): error TS2741: Property 'FLAG_CAPABILITY_DISABLED' is missing in type 'Readonly<{ OPS_NOT_FOUND: HttpStatus.NOT_FOUND; OPS_FORBIDDEN: HttpStatus.FORBIDDEN; OPS_STATE_CONFLICT: HttpStatus.CONFLICT; OPS_TERMINAL_STATE: HttpStatus.CONFLICT; OPS_DUPLICATE: HttpStatus.CONFLICT; ... 21 more ...; FLAG_ROLE_FORBIDDEN: HttpStatus.FORBIDDEN; }>' but required in type 'Readonly<Record<"OPS_NOT_FOUND" | "OPS_FORBIDDEN" | "OPS_STATE_CONFLICT" | "OPS_TERMINAL_STATE" | "OPS_DUPLICATE" | "OPS_MUTATIONS_DISABLED" | "OPS_OWNER_REQUIRED" | "OPS_SETTING_KEY_FORBIDDEN" | ... 19 more ... | "FLAG_CAPABILITY_DISABLED", number>>'.
+apps/api typecheck: Failed
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gcos/api@0.1.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.

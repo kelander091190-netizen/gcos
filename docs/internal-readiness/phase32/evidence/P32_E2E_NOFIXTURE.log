@@ -1,0 +1,17 @@
+[BLOCKED] A 数字商品购买：checkout → mock 支付 → 订单 → download 授权 — CDP_UNAVAILABLE: preflight web=false edge=true
+[BLOCKED] B 数字服务履约：真实履约读取或 BLOCKED_MIGRATION_0043 — CDP_UNAVAILABLE: preflight web=false edge=true
+[BLOCKED] C 退款申请与平台审核：buyer request → platform review/decision — CDP_UNAVAILABLE: preflight web=false edge=true
+[BLOCKED] D 支付事件幂等乱序：ingest → duplicate → out-of-order → worker → ledger DOM — CDP_UNAVAILABLE: preflight web=false edge=true
+[BLOCKED] E 跨租户越权拒绝：第二租户商户读取第一租户订单 — CDP_UNAVAILABLE: preflight web=false edge=true
+{
+  "status": "BLOCKED",
+  "total": 5,
+  "PASS": 0,
+  "FAIL": 0,
+  "BLOCKED": 5,
+  "consoleErrorCount": 0,
+  "networkResponseCount": 0,
+  "allScenariosPassed": false,
+  "note": "BLOCKED means a real prerequisite was unavailable; BLOCKED is never counted as PASS.",
+  "output": "E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\docs\\internal-readiness\\phase32\\runtime\\commerce-e2e-run-noservice"
+}
