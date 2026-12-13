@@ -21,7 +21,7 @@ TASK_ID: `GCOS-PHASE32-TRANSACTION-ORDER-FULFILLMENT-PERSISTENCE-001`
 | E2E Gate | BLOCKED（fail-closed 脚本就绪；缺运行期服务编排与 fixture） |
 | Regression Gate | PASS（API 1121/Web 103，0 failed） |
 | Backup Gate | PASS（CURRENT 58,255 文件/44 keyFiles PASS；恢复抽样 34/34 PASS） |
-| Delivery Gate | PASS（GitHub 66 文件/4 commit 链，HEAD `746848c...`；远端 Manifest 56/56 自洽） |
+| Delivery Gate | PASS（GitHub 66 文件/5 commit 交付链，演进 636e16c→1ede46c→8ddd3ac→746848c→19fcf08；最终 HEAD 以本报告的收尾 commit 为准；远端 Manifest 56/56 自洽） |
 | **ENGINEERING_GATE** | **PASS** |
 | **PHASE32_FINAL_RESULT** | **PASS_WITH_GAPS** |
 | **COMMERCIAL_RELEASE** | **NOT_READY**（独立判定，不随工程门禁变化） |
@@ -111,14 +111,16 @@ SKIP 未计为 PASS；无改测试断言制造 PASS。
 ## 7. 交付与备份
 
 - 源码/报告 SHA256 Manifest：`PHASE32_SOURCE_MANIFEST.sha256`（56 文件，本地自校验 56/56 PASS，0 bad）。执行收尾时实测发现 `WG32-06_LEGACY.md` 报告在清单生成后（19:02→19:07）被合法补充了 typecheck/test 结果，其清单哈希过期（`2339ab...`），已同步为真实内容哈希 `5054a93c...`，清单恢复 56/56 自洽。
-- GitHub 交付：目标 `kelander091190-netizen/gcos` main，共 66 文件，4 commit 链：
+- GitHub 交付：目标 `kelander091190-netizen/gcos` main，共 66 文件，5 commit 完整交付链（2026-12-13 20:40 `list_commits` 实读确认）：
   - `636e16c0e6bf794cd3617edd8b005262f14b543c`（首批 65 文件）
   - `1ede46c8db48152fcb69ef508a8297389227ed7f`（交付报告）
   - `8ddd3acbe28cb1bd025e2cf5575504f7effd79b1`（远端 Manifest 56/56 对齐）
-  - `746848c19c238a6aa8cb15704fa0685e644787e2`（交付报告 Manifest 口径收尾，交付主体 HEAD；其后的门禁表/清单同步 commit 以 team-lead 最终通报为准）
+  - `746848c19c238a6aa8cb15704fa0685e644787e2`（交付报告 Manifest 口径收尾）
+  - `19fcf088146861909ceafae158978ef920e8e73c`（最终门禁表与交付报告收尾）
+  - 本报告的最终一致性修正随其后的收尾 commit 推送（不写死该 commit SHA 以避免自引用循环；最终 HEAD 以 GitHub main 实读为准）。
   - 远端 `list_commits`/`get_file_contents` 读回核验 PASS；远端 Manifest WG32-06 行 = `5054a93c...`，与本地同字节、56/56 自洽。
   - 写入通道偏差（如实）：GitHub MCP `push_files`/`create_or_update_file` 均 403 只读，改用本机已授权 git 通道 `git push`，PUSH EXIT=0，未伪造 SHA。详见 `reports/GITHUB_DELIVERY_REPORT.md`。
-- CURRENT 滚动备份：`I:\GCOS\CURRENT`（retention=1，滚动无历史栈）。更新实测：纳入 58,255 文件 / 969,261,345 bytes；源/staging manifest 58,236 文件一致（19 瞬态文件跳过）；keyFiles **44/44 PASS**（含新增 10 项 Phase32 关键文件：0050/0051 迁移、ops resolver、feature-flag gate、订单幂等单测、E2E 脚本、Manifest、三份 Phase32 报告、FINAL_API_TEST.log）。证据 `I:\GCOS\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`。
+- CURRENT 滚动备份：`I:\GCOS\CURRENT`（retention=1，滚动无历史栈）。更新实测：纳入 58,255 文件 / 969,265,927 bytes（与 `BACKUP_METADATA.json` includedBytes 实读一致，lastUpdatedAt 2026-12-13T20:18:59+08:00）；源/staging manifest 58,236 文件一致（19 瞬态文件跳过）；keyFiles **44/44 PASS**（含新增 10 项 Phase32 关键文件：0050/0051 迁移、ops resolver、feature-flag gate、订单幂等单测、E2E 脚本、Manifest、三份 Phase32 报告、FINAL_API_TEST.log）。证据 `I:\GCOS\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`。
 - 恢复抽样：`RESTORE_VERIFY.ps1` 实测 **34/34 PASS**（26 项历史样本 + 8 项 Phase32 样本），failCount=0，临时目录已清理。证据 `I:\GCOS\RESTORE_VERIFICATION.json`/`.tsv`。
 - 独立审计：`reports/11_INDEPENDENT_AUDIT.md`。
 - 最终门禁全表（已填充真实结果）：`reports/GATES_TEMPLATE.md`。
