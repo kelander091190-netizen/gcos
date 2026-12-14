@@ -1,0 +1,27 @@
+{
+  "name": "gcos-monorepo",
+  "version": "0.1.0-m1a1",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter @gcos/shared build && pnpm --filter @gcos/contracts build && pnpm --filter @gcos/scan-core build",
+    "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,json}\" \"packages/**/*.{ts,js,json,yaml}\" \"scripts/**/*.mjs\" \"infrastructure/**/*.yml\" \"*.json\" --ignore-path .prettierignore",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,json}\" \"packages/**/*.{ts,js,json,yaml}\" \"scripts/**/*.mjs\" \"infrastructure/**/*.yml\" \"*.json\" --ignore-path .prettierignore",
+    "test": "pnpm build:packages && pnpm -r --if-present test",
+    "build": "pnpm build:packages && pnpm -r --if-present build",
+    "verify:baseline": "node scripts/verify-baseline.mjs",
+    "verify:migration-ledger": "node scripts/verify-migration-ledger.mjs",
+    "verify:migration-ledger:test": "node scripts/verify-migration-ledger.test.mjs",
+    "health": "node scripts/health-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
