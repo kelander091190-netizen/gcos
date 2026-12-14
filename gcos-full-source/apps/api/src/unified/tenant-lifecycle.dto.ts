@@ -3,15 +3,17 @@ import {
   ArrayMaxSize,
   IsArray,
   IsEnum,
-  IsIn,
-  IsNumberString,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
 } from 'class-validator';
 
-/** Scopes the tenant-lifecycle domain accepts for an export request. */
+/**
+ * Scopes the tenant-lifecycle domain accepts for an export request. Kept for
+ * the domain contract only — this release has NO approved persistence or
+ * export-delivery path, so the controller never performs an export.
+ */
 export const TENANT_EXPORT_SCOPES = [
   'ORDERS',
   'PRODUCTS',
@@ -23,37 +25,23 @@ export const TENANT_EXPORT_SCOPES = [
 const REASON = /^[\s\S]{1,500}$/;
 
 /**
- * Tenant-level closure eligibility is evaluated from a server-supplied business
- * snapshot. No tenantId is accepted from the client — SessionGuard injects it
- * (req.auth.tenantId) and the controller overwrites the domain input. Booleans
- * arrive as strings on a GET query and are validated explicitly (never coerced
- * via Boolean("false"), which would be true).
+ * AUDIT REMEDIATION: closure eligibility no longer accepts any client-supplied
+ * business counters. There is no server-side authoritative source wired yet,
+ * so `closure-eligibility` is GET with no parameters and always returns a
+ * fail-closed UNVERIFIED decision. The former TenantClosureCheckQueryDto
+ * (legalHold/openOrders/pendingRefunds/unsettledFinancialRecords/
+ * activeEntitlements/requiredEvidenceComplete) was REMOVED because a client
+ * could forge legalHold=false and bypass retention obligations.
  */
-export class TenantClosureCheckQueryDto {
-  @IsIn(['true', 'false'])
-  legalHold!: 'true' | 'false';
-
-  @IsNumberString()
-  openOrders!: string;
-
-  @IsNumberString()
-  pendingRefunds!: string;
-
-  @IsNumberString()
-  unsettledFinancialRecords!: string;
-
-  @IsNumberString()
-  activeEntitlements!: string;
-
-  @IsIn(['true', 'false'])
-  requiredEvidenceComplete!: 'true' | 'false';
-}
-
 export class TenantExportRequestDto {
+  // Optional: the current web client posts only { reason }. Accepting an absent
+  // scopes array avoids a spurious 422; the endpoint is fail-closed regardless.
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(5)
   @IsEnum(TENANT_EXPORT_SCOPES, { each: true })
-  scopes!: Array<(typeof TENANT_EXPORT_SCOPES)[number]>;
+  scopes?: Array<(typeof TENANT_EXPORT_SCOPES)[number]>;
 
   @ApiPropertyOptional({ description: 'ISO-8601 export expiry; null means no expiry' })
   @IsOptional()

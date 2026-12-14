@@ -7,7 +7,7 @@ import { SessionGuard } from '../auth/session.guard';
 import { MerchantRoleGuard, RequireMerchantPermission } from '../auth/merchant-role.guard';
 import { MerchantPermission } from '../auth/merchant-permissions';
 import { CsrfGuard } from '../common/csrf/csrf.guard';
-import { unifiedHttpException } from './unified.errors';
+import { UnifiedDomainError, unifiedHttpException } from './unified.errors';
 import { simulateFee } from './fee-simulation';
 
 /**
@@ -71,7 +71,12 @@ export class FeeSimulationController {
         ruleVersion: dto.ruleVersion,
       });
       if (!outcome.ok) {
-        throw new Error(`FEE_SIMULATION_${outcome.code}`);
+        // Business-invalid simulation input must be a 4xx, never a 500.
+        throw new UnifiedDomainError(
+          'VALIDATION_ERROR',
+          `FEE_SIMULATION_${outcome.code}`,
+          400,
+        );
       }
       return ok(
         {

@@ -1,23 +1,13 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
-import { createHash } from 'node:crypto';
 import { ok } from '@gcos/shared';
 import { SessionGuard } from '../auth/session.guard';
 import { MerchantRoleGuard, RequireMerchantPermission } from '../auth/merchant-role.guard';
 import { MerchantPermission } from '../auth/merchant-permissions';
 import { CsrfGuard, issueCsrfCookies } from '../common/csrf/csrf.guard';
-import {
-  buildExportScope,
-  evaluateTenantClosure,
-  type TenantClosureCheck,
-} from './tenant-lifecycle';
-import { UnifiedDomainError, unifiedHttpException } from './unified.errors';
-import {
-  TenantClosureCheckQueryDto,
-  TenantClosureRequestDto,
-  TenantExportRequestDto,
-} from './tenant-lifecycle.dto';
+import { unifiedHttpException } from './unified.errors';
+import { TenantClosureRequestDto, TenantExportRequestDto } from './tenant-lifecycle.dto';
 
 /**
  * TEN-007 tenant-level lifecycle surface. Deliberately DISTINCT from the
@@ -25,14 +15,12 @@ import {
  * `@Controller('merchant/account-lifecycle')`) — these routes operate on the
  * tenant aggregate only, never a natural person.
  *
- * tenantId is ALWAYS derived server-side from SessionGuard (req.auth.tenantId);
- * it is never read from header/query/body. Every outcome is an evaluation/request
- * record only: no export payload is produced and deletionPerformed is always
- * false. authoritative=false, NOT_LIVE. No second deletion/fulfillment channel.
- *
- * Eligibility counters are a caller-supplied SNAPSHOT for a read-only decision
- * (no data source or migration is introduced here); the decision is advisory and
- * must be re-derived by the platform at real closure time.
+ * AUDIT REMEDIATION (fail-closed): no client-supplied business counter is
+ * trusted, no request is claimed as recorded, and no export payload or deletion
+ * is produced. There is NO server-side authoritative data source and NO approved
+ * persistence path wired in this release. Every decision is UNVERIFIED,
+ * authoritative=false, NOT_LIVE. Real closure/export must be re-evaluated by the
+ * platform once an authoritative source and an approved persistence path exist.
  */
 @ApiTags('Merchant Tenant Lifecycle')
 @Controller('merchant/tenant-lifecycle')
@@ -43,29 +31,32 @@ export class TenantLifecycleController {
   @UseGuards(MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantTenantClosureEligibility',
-    summary: 'Evaluate tenant closure eligibility (read-only decision, no deletion)',
+    summary: 'Fail-closed eligibility: UNVERIFIED until an authoritative source is wired',
   })
-  async closureEligibility(
-    @Query() query: TenantClosureCheckQueryDto,
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async closureEligibility(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     issueCsrfCookies(res);
     try {
-      const input: TenantClosureCheck = {
-        tenantId: req.auth!.tenantId,
-        legalHold: query.legalHold === 'true',
-        openOrders: Number(query.openOrders),
-        pendingRefunds: Number(query.pendingRefunds),
-        unsettledFinancialRecords: Number(query.unsettledFinancialRecords),
-        activeEntitlements: Number(query.activeEntitlements),
-        requiredEvidenceComplete: query.requiredEvidenceComplete === 'true',
-      };
+      const unverified = 'UNVERIFIED' as const;
       return ok(
         {
-          ...evaluateTenantClosure(input),
+          code: 'UNVERIFIED',
+          eligible: false,
+          deletionPerformed: false,
           authoritative: false,
           mode: 'INTERNAL_SIMULATION',
+          reason: 'NO_AUTHORITATIVE_SOURCE',
+          checks: {
+            legalHold: unverified,
+            openOrders: unverified,
+            pendingRefunds: unverified,
+            unsettledFinancialRecords: unverified,
+            activeEntitlements: unverified,
+            requiredEvidenceComplete: unverified,
+          },
+          errors: [
+            'NO_AUTHORITATIVE_SOURCE: no server-side source provides legal hold, open orders, pending refunds, unsettled financial records, active entitlements or evidence completeness.',
+            'Real closure eligibility must be re-derived by the platform when an authoritative data source is available; this advisory result must never be treated as ELIGIBLE_FOR_REQUEST.',
+          ],
         },
         req.requestId,
       );
@@ -79,34 +70,21 @@ export class TenantLifecycleController {
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantTenantExportRequest',
-    summary: 'Record a scoped tenant export request (no payload produced)',
+    summary: 'Fail-closed export request: NOT_IMPLEMENTED, nothing is recorded or exported',
   })
-  async exportRequest(@Body() dto: TenantExportRequestDto, @Req() req: Request) {
+  async exportRequest(@Body() _dto: TenantExportRequestDto, @Req() req: Request) {
     try {
-      const scope = buildExportScope(req.auth!.tenantId, dto.scopes, dto.expiresAt ?? null);
-      if (!scope) {
-        throw new UnifiedDomainError('VALIDATION_ERROR', 'Invalid export scope or expiry', 422);
-      }
-      // Auditable request reference derived from server inputs only. No payload,
-      // no storage write, authoritative=false, NOT_LIVE.
-      const requestReference = createHash('sha256')
-        .update(
-          JSON.stringify({
-            tenantId: req.auth!.tenantId,
-            scopes: scope.scopes,
-            expiresAt: scope.expiresAt,
-            reason: dto.reason,
-          }),
-        )
-        .digest('hex');
       return ok(
         {
-          requestReference,
-          scope,
-          status: 'RECORDED_PENDING_REVIEW',
+          status: 'NOT_IMPLEMENTED',
+          persisted: false,
           authoritative: false,
           mode: 'INTERNAL_SIMULATION',
           deletionPerformed: false,
+          reason: 'NO_APPROVED_PERSISTENCE_PATH',
+          errors: [
+            'No approved persistence path exists for tenant export requests; this request was NOT recorded and no export payload was produced.',
+          ],
         },
         req.requestId,
       );
@@ -120,20 +98,21 @@ export class TenantLifecycleController {
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantTenantClosureRequest',
-    summary: 'Record a tenant closure request (no deletion performed)',
+    summary: 'Fail-closed closure request: NOT_IMPLEMENTED, nothing is recorded or deleted',
   })
-  async closureRequest(@Body() dto: TenantClosureRequestDto, @Req() req: Request) {
+  async closureRequest(@Body() _dto: TenantClosureRequestDto, @Req() req: Request) {
     try {
-      const requestReference = createHash('sha256')
-        .update(JSON.stringify({ tenantId: req.auth!.tenantId, reason: dto.reason }))
-        .digest('hex');
       return ok(
         {
-          requestReference,
-          status: 'RECORDED_PENDING_REVIEW',
+          status: 'NOT_IMPLEMENTED',
+          persisted: false,
           authoritative: false,
           mode: 'INTERNAL_SIMULATION',
           deletionPerformed: false,
+          reason: 'NO_APPROVED_PERSISTENCE_PATH',
+          errors: [
+            'No approved persistence path exists for tenant closure requests; this request was NOT recorded and no tenant data was deleted.',
+          ],
         },
         req.requestId,
       );
