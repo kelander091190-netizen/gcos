@@ -128,8 +128,11 @@
 ## 10. GitHub 提交记录（C 级状态 — 已成立）
 
 - 仓库：`kelander091190-netizen/gcos`，分支：`delivery/full-source-20261214`
-- 证据主提交：`e4f162a4bf0bd258ca7f1141bce4562c3844ebd7`（六组 EVIDENCE + 8 项验收回填 + 分类报告 + 本索引）
-- 补正提交：证据日志（原被 `.gitignore:24 *.log` 排除）经 `git add -f` 纳入；本索引 §10 回填后提交。最终 HEAD 以 §10 末行值为准，并以 `git ls-remote` 核验。
-- 六组证据文件提交清单：`BACKEND_EVIDENCE.md`、`FRONTEND_EVIDENCE.md`、`DATABASE_EVIDENCE.md`、`SECURITY_EVIDENCE.md`、`QA_EVIDENCE.md`、`ARCHITECTURE_EVIDENCE.md`（均在 `gcos-full-source/docs/internal-readiness/unified-internal-closure/`）。
-- QA 原始日志：`evidence/QA_EVIDENCE_UNIT_DOMAIN.log`、`evidence/QA_EVIDENCE_PG_INTEGRATION.log`（`git add -f` 纳入，SHA-256 见 §9）。
-- C 级判定：六份证据 A=本地生成 ✓、B=内容核验 ✓、C=已提交 ✓（以远端 `git ls-remote` SHA 一致为准）。
+- **远端实际提交（唯一权威）**：`5a46a25e980b95a00febdfa6d0103aff70d88ecc`（经 GitHub REST Git Data API 提交，因本地网络代理 502 / 直连超时导致 git 传输层不可用；API 提交已由 `list_commits` 与 blob SHA 双重核验）。
+  - 提交前分支 HEAD：`b272dc5f489bf62da536daed7f95f477ccdf23fd`。
+  - 提交树：`391e15e836536df7dc8fb66cbfcaf2d257cd2e5f`。
+  - 说明：本地 git 仓库另有 `e4f162a`/`8cc1a0a` 两个等价内容的 commit，但因 git 传输层失败未推送到远端，**不作为交付依据**；远端以 API 提交 `5a46a25` 为准。
+- 六组证据文件提交清单：`BACKEND_EVIDENCE.md`、`FRONTEND_EVIDENCE.md`、`DATABASE_EVIDENCE.md`、`SECURITY_EVIDENCE.md`、`QA_EVIDENCE.md`、`ARCHITECTURE_EVIDENCE.md`（均在 `gcos-full-source/docs/internal-readiness/unified-internal-closure/`），远端 blob SHA 经 API 逐一核验 MATCH（见下）。
+- QA 原始日志：`evidence/QA_EVIDENCE_UNIT_DOMAIN.log`、`evidence/QA_EVIDENCE_PG_INTEGRATION.log`（原被 `.gitignore:24 *.log` 排除，经 API 强制写入远端点，SHA-256 见 §9）。
+- 远端 blob SHA 核验（API 实测 vs 本地 git blob，全部 MATCH）：BACKEND `ddafcbd8e043`、FRONTEND `b02ae422d478`、DATABASE `0de650f013d9`、SECURITY `7548f0018551`、QA `b55845cf50c7`、ARCHITECTURE `dc3538ce66f2`。
+- C 级判定：六份证据 A=本地生成 ✓、B=内容核验 ✓、C=已提交到 GitHub 目标分支 ✓（远端 HEAD `5a46a25`，blob SHA 一致）。
