@@ -11,8 +11,9 @@
 |---|---|
 | GitHub 仓库 | `https://github.com/kelander091190-netizen/gcos` |
 | 交付分支 | `delivery/official-website-source-20261214` |
-| Commit SHA | `5ca8a7443f089c5013e4bd2d9fa6948f769ca1eb` |
-| 父提交 | `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（main HEAD，未被修改） |
+| 最终 Commit SHA（分支 HEAD） | `891fd8bad13522d95a722363dba8cad4b44634ae` |
+| 首个 Commit SHA | `5ca8a7443f089c5013e4bd2d9fa6948f769ca1eb`（父 = `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` main HEAD，未修改） |
+| Commit 链 | `aeeb3af`（main）→ `5ca8a744`（源码+文档 45 文件）→ `891fd8ba`（06/08 文档同步，fast-forward 追加、未覆盖） |
 | PR | #1 — `https://github.com/kelander091190-netizen/gcos/pull/1`（state=open, merged=false, base=main） |
 | 推送文件 | 45 个（37 官网源码 + 8 审阅文档） |
 | 字节一致性 | 45/45 远端与本地 SHA256 完全一致，0 mismatch |
