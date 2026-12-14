@@ -1,0 +1,38 @@
+BEGIN
+===1.DB_IDENTITY===
+      database      |  current_user   |  session_user   |                                                       version                                                       | in_recovery 
+--------------------+-----------------+-----------------+---------------------------------------------------------------------------------------------------------------------+-------------
+ gcos_mvp05_s2_test | gcos_test_admin | gcos_test_admin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | f
+(1 row)
+
+===2.TARGET_ROWS_ALL_FIELDS===
+ slug | tenant_id | store_id | is_public | updated_at 
+------+-----------+----------+-----------+------------
+(0 rows)
+
+===3.EACH_TARGET_COUNT_MUST_BE_ONE===
+ a_count | b_count | table_total | run_prefix_count | id_match_count 
+---------+---------+-------------+------------------+----------------
+       0 |       0 |           0 |                0 |              0
+(1 row)
+
+===4.EXTRA_RUN_PREFIX_ROWS_SHOULD_BE_EMPTY_EXCEPT_TARGETS===
+ slug | tenant_id | store_id | updated_at 
+------+-----------+----------+------------
+(0 rows)
+
+===5.CORRESPONDING_TENANT_AND_STORE_MUST_BE_ABSENT===
+ tenant_count | store_count 
+--------------+-------------
+            0 |           0
+(1 row)
+
+===6.OTHER_BUSINESS_REFERENCES_SHOULD_ALL_BE_ZERO===
+DO
+===7.TRANSACTION_READ_ONLY===
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT

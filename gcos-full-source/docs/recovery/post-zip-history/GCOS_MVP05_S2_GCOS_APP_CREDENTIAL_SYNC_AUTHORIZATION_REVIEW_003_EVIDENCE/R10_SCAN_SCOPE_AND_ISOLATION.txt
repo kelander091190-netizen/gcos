@@ -1,0 +1,84 @@
+GCOS_APP CREDENTIAL SYNC — R-10 SCAN SCOPE & ISOLATION RULES
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-003
+STATUS=STATIC POLICY DEFINITION. Results in R10_SCOPE_SCAN_RESULT.txt.
+NO PLAINTEXT: this file never records a secret value. All hits are value-WITHHELD.
+
+==============================================================================
+1. WHY THE SCOPE MUST BE WIDE
+==============================================================================
+Review 002 scanned only the task's own report + evidence + SHA manifest. That is
+insufficient because the BACKUP PACKAGE also ingests:
+  - the WorkBuddy session JSONL (conversation transcript),
+  - historical reports / evidence / frozen SQL,
+  - the full workspace / recovery / archives / conversations backup sources.
+A value that is safe in a new report can still reach the backup via the session
+JSONL or a historical file. R-10 therefore defines a FOUR-SCOPE scan.
+
+==============================================================================
+2. FOUR SCAN SCOPES (all four MUST be evaluated before any closing backup)
+==============================================================================
+  SCOPE-A  NEW deliverables of this task
+           = the 003 REPORT + all 003 EVIDENCE files + 003 SHA-256 manifest.
+           Requirement: REAL_NEW_HITS = 0. Any hit => BLOCK (must redact).
+
+  SCOPE-B  SESSION JSONL (current project conversation log)
+           = C:/Users/Administrator/.workbuddy/projects/<project>/*.jsonl (+
+             tool-results attachments and file-rollback records if present).
+           Requirement: classify every hit as PRE-EXISTING or NEW; report counts
+           only, values WITHHELD. New hits caused by this task => BLOCK.
+
+  SCOPE-C  HISTORICAL reports / evidence / frozen files
+           = docs/recovery/post-zip-history/**  and infrastructure/db/0001_*.sql
+             (and any other historical artifact known to contain the literal).
+           Requirement: report counts only, values WITHHELD. Hits here are
+           PRE-EXISTING by definition and MUST NOT be deleted/rewritten/cleaned.
+
+  SCOPE-D  COMPLETE backup sources
+           = every path in GCOS_BACKUP_SYSTEM/config.json "sources" (workspace,
+             recovery, archives, conversations, design docs, backup program).
+           Requirement: same criteria as A/B/C. Because SCOPE-D can be very
+           large (hundreds of MB), the FULL SCOPE-D scan is executed as part of
+           the implementation / pre-backup gate using the SAME scanner and the
+           SAME acceptance criteria; this authorization task records the rule and
+           scans a representative subset (SCOPE-A + SCOPE-B + SCOPE-C) now.
+
+==============================================================================
+3. HIT CLASSIFICATION & ISOLATION RULES (mandatory)
+==============================================================================
+  On any hit, the scanner (and the implementation task) MUST classify it:
+
+  (N) NEWLY-INTRODUCED  — the value appears in a NEW artifact due to this task
+      or the implementation task.
+        ACTION: BLOCK. Fail-closed.
+                - Do NOT promote the artifact into the backup.
+                - Redact the value in the new artifact (replace with <REDACTED>).
+                - Report FAIL/BLOCKED; no retry without a new authorization.
+
+  (P) PRE-EXISTING      — the value exists in a historical artifact and was NOT
+      introduced by this task/implementation (e.g. the 26A/0001 dev literal).
+        ACTION: DO NOT DELETE, REWRITE, OR CLEAN the historical artifact.
+                - Record only: file path + line + pattern-kind + classification,
+                  with the VALUE WITHHELD (never write the value anywhere).
+                - Add to a findings register for founder disposition.
+                - The only path to alter history is a SEPARATE, explicitly
+                  authorized remediation task (never an implicit cleanup here).
+
+  (U) UNKNOWN           — a hit whose origin cannot be determined statically.
+        ACTION: treat as (N) for safety (BLOCK) until proven (P).
+
+==============================================================================
+4. WHAT IS FORBIDDEN IN THIS TASK (reaffirmed)
+==============================================================================
+  - Deleting / rewriting / truncating / "sanitizing" any historical archive.
+  - Copying a hit's value into any report, evidence, log or message.
+  - Marking a pre-existing hit as "cleaned" or "fixed" by editing history.
+  - Backing up a NEW artifact that still contains a real hit.
+  - Using the existence of a pre-existing literal as a reason to modify history.
+
+==============================================================================
+5. RELATION TO r10 RESULTS
+==============================================================================
+  Actual counts and per-scope verdicts are in R10_SCOPE_SCAN_RESULT.txt, produced
+  by R10_SCOPE_SCAN.py (presence-only; values never written). SCOPE-A must be 0
+  NEW hits for this task to be PASS. SCOPE-B/C hits, if any, are declared as
+  PRE-EXISTING R-10 findings for the founder (A-09 / R-10).

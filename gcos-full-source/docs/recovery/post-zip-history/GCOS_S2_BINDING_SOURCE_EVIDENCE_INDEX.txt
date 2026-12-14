@@ -1,0 +1,274 @@
+GCOS-MVP05-S2-LIBPQ-BINDING-FEASIBILITY-001
+源码 / 元数据证据索引（含 SHA-256 与行号对照）
+
+生成日期: 2026-11-29
+性质: 严格静态核验。所有引用均来自本地解压件或 PyPI 官方元数据快照。
+说明: 本文件不含任何凭证、口令、验证器。行号对应下列各文件的实际内容。
+
+================================================================
+一、证据文件清单（SHA-256 / 字节数）
+================================================================
+
+[A] psycopg2 2.9.13 sdist
+    包      : psycopg2-2.9.13.tar.gz
+    来源    : https://pypi.org/project/psycopg2/2.9.13/
+    SHA-256 : d36784fc2dae69523ba4b79c7d1d1b4d6e83e87836874f111262f4db940b16a6
+
+  A-1  psycopg/psycopgmodule.c
+       SHA-256 : 365da9d6a218c74c9c9fd859281e8b160d4dc55357ad68bf47c5fe60ac704e96
+       字节数  : 31683
+
+  A-2  lib/extensions.py
+       SHA-256 : 086d241b9bcbf0eb79d375069435d724915d1562e0e07136fdcd7e94b38b73c3
+       字节数  : 6797
+
+  A-3  LICENSE
+       许可证  : GNU LGPL v3 or later
+       原文要点: "you can redistribute it and/or modify it under the terms of
+                 the GNU Lesser General Public License ... either version 3 of
+                 the License, or (at your option) any later version."
+       例外    : OpenSSL 链接例外（"as a special exception, the copyright holders
+                 give permission to link this program with the OpenSSL library"）
+       另注    : psycopg/adapter*.{h,c} 与 psycopg/microprotocol*.{h,c} 可另选 BSD 类许可
+
+[B] psycopg_c 3.3.9 sdist
+    包      : psycopg_c-3.3.9.tar.gz
+    来源    : https://pypi.org/project/psycopg-c/3.3.9/
+    SHA-256 : 591fcbcb40e089235a7f096b9e887e71ccae78fd337aba198d918e33707c5e01
+    字节数  : 702497
+
+  B-1  psycopg_c/pq.c  （由 psycopg_c/pq/pgconn.pyx 生成的 Cython 产物）
+       SHA-256 : 49f40156fea95b16f203cc4889a3cde3c2a081f1707b5c4e2fcad87e63e66666
+       字节数  : 2024130
+
+  B-2  psycopg_c/pq/libpq.pxd
+       SHA-256 : 5321e0f9b4ff3b0e7eadce816389026f11b06d9f86bc28ce8f884beae32e02a8
+
+[C] PostgreSQL REL_16_6 源码（服务端与 libpq）
+    来源    : https://cdn.jsdelivr.net/gh/postgres/postgres@REL_16_6/...
+
+  C-1  src/contrib/pg_stat_statements/pg_stat_statements.c
+       SHA-256 : 08980ad06c0e2a235aa03a91ba77c85f6d8fb0a518ba02cd05d1029294af285d
+       字节数  : 84927
+
+  C-2  src/backend/nodes/queryjumblefuncs.c
+       SHA-256 : 1ee185234bfc3a68003985849b874526520d9cc87b21c1ccf43aebce5e8669e1
+
+  C-3  src/interfaces/libpq/fe-auth.c
+       SHA-256 : 31fe9c86f0d30d47a3c101f4fe8c2ae5852a682526a146f5bc0becfaa58806ff
+
+  C-4  src/backend/tcop/postgres.c
+       SHA-256 : 034a67e1e56375b459904f3a009fb99753ac2e743b7347042ff50792e1f9b85b
+
+  C-5  src/backend/parser/analyze.c
+       SHA-256 : 1d56b95a87a5d8f42296463f9289c80b82564961b49326822f367e253da736d7
+       字节数  : 111010
+
+[D] PyPI 元数据快照（JSON，用于锁定版本与哈希）
+    D-1 psycopg2-binary 2.9.13
+        URL     : https://pypi.org/pypi/psycopg2-binary/2.9.13/json
+        SHA-256 : b82539ccb4b7d746c1c25d805fb76019a30ba220e0c9f5d42d2b407ec3a5b741
+    D-2 psycopg 3.3.9
+        URL     : https://pypi.org/pypi/psycopg/3.3.9/json
+        SHA-256 : ed743fa46ab46338712f27ab9f7929b50cac63d9cf8ef4e703b060a44342b14e
+    D-3 psycopg-binary 3.3.9
+        URL     : https://pypi.org/pypi/psycopg-binary/3.3.9/json
+        SHA-256 : 2bf13ba4fc03aedf792b04bd85c3778770328a9bdad3704241077b40269430f1
+    D-4 psycopg-c 3.3.9
+        URL     : https://pypi.org/pypi/psycopg-c/3.3.9/json
+        SHA-256 : d3ba382fe520580264e22950f8883ab6323ebc933b5df680f9fab228b1c6729b
+
+================================================================
+二、P-1 psycopg2 关键行号对照（A-1 / A-2）
+================================================================
+
+psycopg/psycopgmodule.c
+  :420-423   algorithm != Py_None 时先做 bytes 化
+  :424-425   仅 "md5" 走 PQencryptPassword(pwd, user)（无需连接，旧 API）
+  :430-441   非 md5 一律走 PQencryptPasswordConn
+  :434-437   !conn 时报 ProgrammingError:
+             "password encryption (other than 'md5' algorithm) requires a
+              connection or cursor"
+  :441-443   PQencryptPasswordConn(conn->pgconn, password, user,
+                                 algorithm != Py_None ? algorithm : NULL)
+  :455-459   失败分支: PQerrorMessage(conn->pgconn)  → 注意 conn 可能为 NULL（md5 路径）
+  :462-465   if (encrypted) { PQfreemem(encrypted); }
+  :367-370   libpq_version() 定义（查询实际加载的 libpq 版本）
+  :813       "__libpq_version__", PG_VERSION_NUM   （编译期 libpq 版本）
+  :937-938   方法表登记 libpq_version
+  :966-967   方法表登记 encrypt_password
+
+lib/extensions.py
+  :50-56     从 psycopg2._psycopg 导入，末项为 encrypt_password
+             （公开导出确认）
+
+================================================================
+三、P-2 psycopg3 关键行号对照（B-1 / B-2）
+================================================================
+
+psycopg_c/pq.c  （生成件；注释行即原始 .pyx 源码）
+  :18546-18549   def encrypt_password(self, const char *passwd,
+                                  const char *user, algorithm = None) -> bytes
+  :18630-18634   _check_supported("PQencryptPasswordConn", 100000)
+                 → 0x186A0 = 100000 = libpq 10.0
+  :18641-18651   cdef const char *calgo = NULL; if algorithm: calgo = algorithm
+  :18678-18698   with cython.critical_section(self):
+                     out = libpq.PQencryptPasswordConn(self._pgconn_ptr,
+                                                       passwd, user, calgo)
+  :18721-18723   if not out: raise OperationalError(
+                     f"password encryption failed: {self.get_error_message()}")
+  :18804-18806   rv = bytes(out); libpq.PQfreemem(out); return rv
+  :1290          旧 libpq 兜底: #define PQencryptPasswordConn(...) NULL
+
+psycopg_c/pq/libpq.pxd
+  :304           char *PQencryptPasswordConn(PGconn *conn, ...) 声明
+  :342           旧 libpq 兜底宏
+
+生成源路径: psycopg_c/pq/pgconn.pyx:748-764
+
+================================================================
+四、libpq PQencryptPasswordConn 实现（C-3）
+================================================================
+
+src/interfaces/libpq/fe-auth.c
+  :1263-1286   函数注释（原文照录；原文中的示例口令字面量已替换为 <pwd> 占位符）:
+               "This is intended to be used by client applications that wish
+                to send commands like ALTER USER joe PASSWORD '<pwd>'. The
+                password need not be sent in cleartext if it is encrypted on
+                the client side. This is good because it ensures the cleartext
+                password won't end up in logs, pg_stat displays, etc."
+               "Return value is a malloc'd string. The client may assume the
+                string doesn't contain any special characters that would
+                require escaping."
+  :1295-1296   if (!conn) return NULL;
+  :1298        pqClearConnErrorState(conn)
+  :1300-1306   if (algorithm == NULL) → PQexec(conn, "show password_encryption")
+               （唯一额外 SQL 的来源）
+  :1312-1325   结果集形状校验
+  :1340-1348   "on"/"off" 归一为 "md5"；注释明确拒绝明文发送
+  :1349-1358   algorithm == "scram-sha-256" →
+                   pg_fe_scram_build_secret(passwd,
+                       conn->scram_sha_256_iterations, &errstr)
+               （零额外 SQL）
+  :1359-1379   md5 分支与未知算法错误分支
+  :1383-1384   return crypt_pwd;
+
+================================================================
+五、pg_stat_statements 记录机制（C-1）
+================================================================
+
+src/contrib/pg_stat_statements/pg_stat_statements.c
+  :106-108      #define PGSS_HANDLED_UTILITY(n) (!IsA(n, ExecuteStmt) && \
+                                    !IsA(n, PrepareStmt) && \
+                                    !IsA(n, DeallocateStmt))
+  :288          static bool pgss_track_utility = true;   （默认开）
+  :390          EnableQueryId();   （_PG_init 内；compute_query_id=auto 时强制开算 queryId）
+  :420-423      DefineCustomBoolVariable("pg_stat_statements.track_utility", ...)
+  :830-843      pgss_post_parse_analyze: 仅对非 handled utility 置 queryId=0 并 return
+  :847-...      jstate->clocations_count > 0 时早记录归一化文本（utility 通常为 0）
+  :1087         uint64 saved_queryId = pstmt->queryId;   ← 关键：置零之前捕获
+  :1105-1106    if (pgss_enabled && pgss_track_utility) pstmt->queryId = 0;
+  :1122-1123    if (pgss_track_utility && pgss_enabled && PGSS_HANDLED_UTILITY(parsetree))
+  :1145-1152    prev_ProcessUtility / standard_ProcessUtility 转发
+  :1187-1196    pgss_store(queryString, saved_queryId, saved_stmt_location,
+                           saved_stmt_len, PGSS_EXEC, ..., NULL /*jitusage*/, NULL /*jstate*/)
+  :1245-1248    pgss_store 首部: if (queryId == UINT64CONST(0)) return;
+  :1256         query = CleanQuerytext(query, &query_location, &query_len)
+  :1291-1297    if (jstate) norm_query = generate_normalized_query(...);
+                stored = qtext_store(norm_query ? norm_query : query, query_len, ...)
+
+  结论链:
+    (1) ALTER ROLE 的 PlannedStmt.queryId 非零  → 见 C-4 :996 与 C-2 :124-133
+    (2) saved_queryId 在强制置零之前取得        → :1087
+    (3) ALTER ROLE 属 handled utility           → :106-108 + :1122
+    (4) jstate == NULL                          → 原始文本入库，规范化从不发生
+    (5) qtext_store 写文本文件                   → 跨重启保留
+
+================================================================
+六、queryId 对 utility 语句必然非零（C-4 / C-2）
+================================================================
+
+src/backend/tcop/postgres.c
+  :979-997      pg_plan_queries() 的 CMD_UTILITY 分支
+  :996              stmt->queryId = query->queryId;
+  :1033         pgstat_report_activity(STATE_RUNNING, query_string);
+  :1415         pgstat_report_activity(STATE_RUNNING, query_string);
+  :1685         pgstat_report_activity(STATE_RUNNING, psrc->query_string);
+  :2169         pgstat_report_activity(STATE_RUNNING, sourceText);
+  :1691-1693    if (query->queryId != 0) pgstat_report_query_id(query->queryId, false)
+
+src/backend/nodes/queryjumblefuncs.c
+  :100-134      JumbleQuery()
+  :119              query->queryId = DatumGetUInt64(hash_any_extended(...));
+  :124-133      if (query->queryId == UINT64CONST(0))
+                    if (query->utilityStmt) query->queryId = 2; else query->queryId = 1;
+                （保证 utility 语句 queryId 恒非零）
+
+================================================================
+七、PyPI 锁定数据（D-1 ~ D-4）
+================================================================
+
+psycopg2-binary 2.9.13
+  requires_python : >=3.10
+  requires_dist   : （空）
+  cp313 wheel 数  : 11（全平台）；总文件数 67
+  目标 wheel      : psycopg2_binary-2.9.13-cp313-cp313-win_amd64.whl
+  字节数          : 2767914
+  SHA-256         : 691da68ae5dd7c3ac77514357d35ece7b1ba8b5f3e6c92735198aa6159c355c8
+
+psycopg 3.3.9
+  requires_python : >=3.10
+  纯 py wheel     : psycopg-3.3.9-py3-none-any.whl
+  字节数          : 219041
+  SHA-256         : d2d7d04a1ce6dab4f5b27316bea3b52585cafa2f2d631e5b09dd69823f5c26f6
+  requires_dist 要点:
+      typing-extensions>=4.6; python_version < "3.13"      （3.13 下不装）
+      tzdata; sys_platform == "win32"                     （Windows 必需）
+      psycopg-binary==3.3.9; ... extra == "binary"
+
+psycopg-binary 3.3.9
+  目标 wheel      : psycopg_binary-3.3.9-cp313-cp313-win_amd64.whl
+  字节数          : 2907276
+  SHA-256         : 417c3fe0ac2079a82a8c72ba214a65c66c22036a5d2d8c24c77c5708a58938b9
+  总文件数        : 66
+
+psycopg-c 3.3.9
+  仅有 sdist      : psycopg_c-3.3.9.tar.gz（无 wheel）
+  字节数          : 702497
+  SHA-256         : 591fcbcb40e089235a7f096b9e887e71ccae78fd337aba198d918e33707c5e01
+  含义            : 走 psycopg-c 需编译器；走 psycopg-binary 不需要
+
+================================================================
+八、官方文档原文（用于日志通道复核）
+================================================================
+
+log_statement
+  取值      : none（默认）/ ddl / mod / all
+  原文      : "ddl logs all data definition statements, such as CREATE, ALTER,
+               and DROP."
+  风险提示  : "Logged statements might reveal sensitive data and even contain
+               plaintext passwords."
+
+log_min_error_statement
+  默认      : ERROR
+  行为      : 语句触发 ERROR 及以上时，整条语句写入日志
+  原文      : "To effectively turn off logging of failing statements, set this
+               parameter to PANIC."
+
+prepared statements（说明 ALTER ROLE 不可参数化）
+  原文      : "statement: Any SELECT, INSERT, UPDATE, DELETE, MERGE, or VALUES
+               statement."
+
+================================================================
+九、未纳入本索引的项（诚实声明）
+================================================================
+
+1. 目标库的实际配置（pg_settings / pg_extension / shared_preload_libraries）
+   未读取 —— 本次授权禁止连接数据库。相关判断一律标 UNKNOWN。
+2. pgaudit 源码与文档未拉取 —— 是否安装及其行为标 UNKNOWN。
+3. 外部日志采集链路未核验 —— UNKNOWN。
+4. 推荐 wheel 内置 libpq 的版本号 —— 静态不可知，须安装后读
+   psycopg2.__libpq_version__ 方可确认。
+5. psycopg2 连接建立阶段的会话初始化语句未逐行核验 —— UNKNOWN（与秘密无关）。
+
+（本文件结束）

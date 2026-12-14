@@ -1,0 +1,23 @@
+schema,table_name,ordinal_position,column_name,expected_type,current_type,expected_nullable,current_nullable,expected_default,current_default,result,evidence
+public,cart,1,id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,2,tenant_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,3,store_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,4,buyer_ref,text,text,NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,5,quote_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,6,status,text,text,NO,NO,'active'::text,'active'::text,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,7,version,bigint,bigint,NO,NO,1,1,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,8,created_at,timestamp with time zone,timestamp with time zone,NO,NO,now(),now(),VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart,9,updated_at,timestamp with time zone,timestamp with time zone,NO,NO,now(),now(),VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,1,id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,2,tenant_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,3,cart_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,4,product_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,5,store_id,character(26),character(26),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,6,quantity,integer,integer,NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,7,unit_amount_minor,bigint,bigint,NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,8,pricing_currency,character(3),character(3),NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,9,name_snapshot,text,text,NO,NO,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,10,description_snapshot,text,text,YES,YES,NULL,NULL,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,11,version,bigint,bigint,NO,NO,1,1,VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,12,created_at,timestamp with time zone,timestamp with time zone,NO,NO,now(),now(),VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03
+public,cart_item,13,updated_at,timestamp with time zone,timestamp with time zone,NO,NO,now(),now(),VERIFIED,0014_cart.sql / DB_RAW_STRUCTURE_RESULTS_V3.json Q03

@@ -1,0 +1,26 @@
+=== SECTION 1: USD ROW FULL STATE ===
+BEGIN
+ code |         created_at          |         created_by         | revoked_at | created_by_type | created_by_len | created_by_is_ulid | xid 
+------+-----------------------------+----------------------------+------------+-----------------+----------------+--------------------+-----
+ USD  | 2026-11-29 09:42:11.7088+00 | 01M8KAXYZATZKY25RVVVQJRM26 |            | character       |             26 | t                  | 774
+(1 row)
+
+=== SECTION 2: REFERENCE COUNTS (who references USD) ===
+ quote_pricing_usd | quote_display_usd | quote_tx_usd | quote_settle_usd | product_pricing_usd | cart_item_pricing_usd | fee_line_usd 
+-------------------+-------------------+--------------+------------------+---------------------+-----------------------+--------------
+                 0 |                 0 |            0 |                0 |                   0 |                     0 |            0
+(1 row)
+
+=== SECTION 3: CURRENT RUN FIXTURE RESIDUAL (exact ids from failing run) ===
+ seed_user | seed_tenant | seed_store | seed_quote | seed_cart 
+-----------+-------------+------------+------------+-----------
+         0 |           0 |          0 |          0 |         0
+(1 row)
+
+=== SECTION 4: CURRENCY ROW COUNT ===
+ total_currencies 
+------------------
+                1
+(1 row)
+
+COMMIT

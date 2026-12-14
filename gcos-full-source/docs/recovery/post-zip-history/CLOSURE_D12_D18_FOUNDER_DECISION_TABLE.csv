@@ -1,0 +1,17 @@
+decision_id,decision_topic,option_id,option_name,what_it_means,advantages,disadvantages,residual_risk,recommendation,blocks_if_undecided
+D-12,目录与 ACL 断继承,A,按修订后判据批准（推荐）,批准建立 .gcos_secrets 并断继承；验收判据改为 A-1..A-7（无 (I)／主体 ⊆ {Administrator SYSTEM}／无 Everyone 等／(OI)(CI)F／Owner=Administrator／文件级一致／备份实测可读）,消除 D-12 与 D-15 的字面冲突；判据可当场用 icacls 断言；不引入新凭据,主体集合含 Administrator，边界等于管理员边界；以其他管理员账户运行的工具会被拒,R-21 REV2 仍在：管理员可读进程内存，ACL 收窄挡不住,推荐,是（BL-1：SRC-5 无处安放）
+D-12,目录与 ACL 断继承,B,维持原判据（⊆ {当前用户 SYSTEM}）,不改判据，按原文验收,无需重写验收脚本,与 D-15 冲突；任何多主体方案都会验收失败,为通过验收而放宽判据的风险,不推荐,是
+D-13,备份边界复检（B-1 控制）,A,批准并增加两项检测（推荐）,源清单变更即复检；额外检查 reparse point（fsutil reparsepoint query 只读）与源清单指纹比对,覆盖 junction 绕过与第三方改配置两种静默失效,每轮复检多两次只读命令；需维护清单指纹,若复检本身被跳过仍会失效（依赖流程纪律）,推荐,是（BL-3）
+D-13,备份边界复检（B-1 控制）,B,维持原范围,只做清单变更复检,成本最低,U-7（junction）与第三方修改均无法检测,.gcos_secrets 可能被纳入下一份备份,不推荐,是
+D-14,stage-admin 一次性物化,A,批准但按 R-21 REV2 重述范围（推荐）,接受范围为：每次 init/rotate/stage-admin 均驻留；四个驻留位置；六条可观测路径；dump／页面文件／内存压缩／EDR 不在 credgen 控制内,创始人批准的范围与真实暴露一致；避免'以为只暴露一次',显式承认残余暴露不可消除,R-21 REV2 为永久接受项,推荐,是（BL-2：E-07 转 BLOCKED）
+D-14,stage-admin 一次性物化,B,按原 R-21 措辞批准,接受范围仅为 stage-admin 一次性的 core dump／页面文件残留,文字改动最小,与实际暴露严重不符：每次 rotate 同样驻留,创始人实际批准的范围远小于真实暴露,不推荐,是
+D-15,专用非管理员 OS 账户,A,本轮不采纳 转为四个触发条件（推荐）,维持 {Administrator SYSTEM}；当出现 T1 无人值守／T2 多身份读取／T3 合规要求／T4 备份身份变更 时重新评估,不引入新凭据；避免 R-23 递归；与 D-12 不再冲突,本机管理员可直接读两个秘密文件,威胁模型中'本机管理员'未被防御（但 ACL 本来也防不住内存读取）,推荐,否（但须与 D-12 联合生效）
+D-15,专用非管理员 OS 账户,B,采纳专用本地账户 gcos_credgen,新建本地账户并授予目录权限 移除 Administrator,日常管理员不再直接可读文件,需管理该账户密码（R-23 递归）；破坏以 Administrator 运行的备份；账户凭据无干净存放点,新账户凭据成为与被保护秘密同等级的问题,不推荐,否
+D-15,专用非管理员 OS 账户,C,采纳虚拟服务账户／gMSA,credgen 注册为 Windows 服务，以 NT SERVICE\ 或 gMSA 身份运行（无自管密码）,无自管密码；边界最优,需 SCM 注册与常驻服务面；把 3 秒命令变成常驻进程；超出本阶段范围,新增常驻进程攻击面与运维复杂度,未来可评估（T1 触发时）,否
+D-16,COMMENT ON ROLE 承载代次,A,批准（推荐）,代次写入 pg_shdescription，与 ALTER ROLE 同事务；credgen 需 superuser 或 CREATEROLE+ADMIN OPTION,使 in-doubt 从不可判定变为可判定（G=J 未提交／G=J+1 已提交）；无需 DDL；可逆；能阻止旧 journal 覆盖,覆盖角色既有注释（须保留自由区）；全集群可见；人工清注释会导致停机,R-32 人工覆盖；R-33 权限耦合；篡改需与改口令同等级权限（无新增攻击面）,推荐,是（B-1 无法关闭；自动重放不可用）
+D-16,COMMENT ON ROLE 承载代次,B,不批准,不引入代次；一切 in-doubt 停机等人工,零 catalog 变更,每次 COMMIT 应答丢失都需人工介入；无法区分陈旧 journal；反例 B 无法防御,自动化程度大幅下降；运维压力转化为误操作风险,不推荐,是
+D-17,Win32 持久化方案,A,继续用 os.replace + fsync（推荐）,flush→fsync→os.replace；不做写入穿透；接受 D-3 为 UNKNOWN,单一代码路径；无中间态；不引入自写 FFI；标准库可审计,重命名元数据持久性无法强制（断电可能 DB 新／文件旧）,R-27 保留为 UNKNOWN；配 AC-28 三项验收与 CR-16 停机,推荐,否
+D-17,Win32 持久化方案,B,改用 MoveFileExW + MOVEFILE_WRITE_THROUGH,ctypes 直调，获得'函数在文件真正移动后才返回',缩窄提前返回类竞态窗口,同卷重命名的断电持久性仍无承诺；引入自写 FFI 与签名／结构体定义错误风险,D-3 仍为 UNKNOWN，收益有限,不推荐,否
+D-17,Win32 持久化方案,C,改用 ReplaceFileW,合并 DACL／保留创建时间；以 FILE_SHARE_DELETE 打开目标，对读者更宽容,减少 CR-15 触发率；轮换后沿用旧 DACL；支持已存在文件场景,REPLACEFILE_WRITE_THROUGH 明确 not supported；目标须已存在（init 需另一条路径）；1177 会留下两份明文；三个失败码须分别处理；备份参数必须 NULL,两份明文副本风险；两条代码路径,不推荐,否
+D-18,SRC-5 完整性验收,A,采纳三项条件 AC-28 REV3（推荐）,P5 状态证明 + 文件持久化条件 + 独立 AUTH GATE，缺一不可,不使用任何内容哈希／长度／前缀；失败方向为停机；可自动化 2 项、人工 1 项,第③项需连库；第②项不证明断电后一致,D-3 仍 UNKNOWN，靠 CR-16 兜底,推荐,否（但须在 T-07 前裁决）
+D-18,SRC-5 完整性验收,B,引入内容哈希作为替代,对 SRC-5 内容做 SHA-256 并与期望值比对,本地可判定,构成 S4 确认 oracle：任何拿到候选文件者可离线验证猜测；且期望值需存放（又成新秘密）,把'验证'变成'泄露放大器',明确不推荐（红线）,否

@@ -1,0 +1,308 @@
+ROLE / CREDENTIAL REFERENCE LINES — SECRET VALUES REDACTED
+SCOPE: infrastructure static reference tracing only
+
+=== infrastructure/db/0001_auth_tenant.down.sql ===
+0012| -- NOTE: role gcos_app is intentionally kept (shared infra); drop manually if needed.
+
+=== infrastructure/db/0001_auth_tenant.sql ===
+0013|   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'gcos_app') THEN
+0014|     CREATE ROLE gcos_app LOGIN PASSWORD '<REDACTED>' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+0019| GRANT USAGE ON SCHEMA public TO gcos_app;
+0027|   password_hash TEXT         NOT NULL,                 -- scrypt; never plaintext
+0124| GRANT SELECT, INSERT, UPDATE, DELETE ON app_user, app_session, tenant, membership, merchant_profile TO gcos_app;
+0125| GRANT USAGE ON TYPE tenant_status, membership_role TO gcos_app;
+
+=== infrastructure/db/0002_store.sql ===
+0046| GRANT SELECT, INSERT, UPDATE, DELETE ON store TO gcos_app;
+
+=== infrastructure/db/0003_file_object.sql ===
+0008| --   * gcos_app has NO BYPASSRLS (verified in 0001); RLS ENABLE + FORCE here.
+0046| GRANT SELECT, INSERT, UPDATE, DELETE ON file_object TO gcos_app;
+
+=== infrastructure/db/0004_product.sql ===
+0008| --   * RLS ENABLE + FORCE; gcos_app has NO BYPASSRLS.
+0072| GRANT SELECT, INSERT, UPDATE, DELETE ON product TO gcos_app;
+
+=== infrastructure/db/0005_file_scan_security.sql ===
+0010| --   * Tenant isolation: RLS ENABLE + FORCE on all new tables; gcos_app has NO BYPASSRLS.
+0085| GRANT SELECT, INSERT, UPDATE, DELETE ON scan_result TO gcos_app;
+
+=== infrastructure/db/0006_orders_delivery.sql ===
+0014| --     RLS ENABLE + FORCE; gcos_app is NOSUPERUSER NOBYPASSRLS (from 0001).
+0046| GRANT SELECT, INSERT, UPDATE, DELETE ON public_store_index TO gcos_app;
+0124| GRANT SELECT, INSERT, UPDATE, DELETE ON customer_order TO gcos_app;
+0160| GRANT SELECT, INSERT, UPDATE, DELETE ON order_item TO gcos_app;
+0196| GRANT SELECT, INSERT, UPDATE, DELETE ON delivery_entitlement TO gcos_app;
+0213| GRANT SELECT, INSERT, UPDATE, DELETE ON order_access TO gcos_app;
+
+=== infrastructure/db/0007_platform_admin.sql ===
+0011| --     gcos_app at all. ALL access goes through SECURITY DEFINER functions that
+0013| --   * gcos_app remains NOSUPERUSER NOBYPASSRLS (0001). Cross-tenant reads are
+0035| --    NO GRANT to gcos_app. Access only via SECURITY DEFINER functions.
+0051| --    NO GRANT to gcos_app. Stores token hash only, never the raw token.
+0066| -- 4. platform_audit_log — append-only. NO UPDATE/DELETE grant to gcos_app.
+0110| -- Resolve a platform session by token_hash. SECURITY DEFINER so gcos_app cannot
+0167| --    All return jsonb with WHITELISTED columns only (no hashes/passwords/keys).
+0419| --    DEFINER). Used AFTER password verification on app_user (which gcos_app
+0479| GRANT EXECUTE ON FUNCTION gcos_tenant_is_active(CHAR(26)) TO gcos_app;
+0480| GRANT EXECUTE ON FUNCTION gcos_platform_role_permissions(platform_role_name) TO gcos_app;
+0481| GRANT EXECUTE ON FUNCTION gcos_platform_role_for_user(CHAR(26)) TO gcos_app;
+0482| GRANT EXECUTE ON FUNCTION gcos_platform_resolve_session(TEXT) TO gcos_app;
+0483| GRANT EXECUTE ON FUNCTION gcos_platform_require(TEXT, TEXT) TO gcos_app;
+0484| GRANT EXECUTE ON FUNCTION gcos_platform_dashboard(TEXT) TO gcos_app;
+0485| GRANT EXECUTE ON FUNCTION gcos_platform_merchants(TEXT, TEXT) TO gcos_app;
+0486| GRANT EXECUTE ON FUNCTION gcos_platform_merchant_detail(TEXT, CHAR(26)) TO gcos_app;
+0487| GRANT EXECUTE ON FUNCTION gcos_platform_stores(TEXT) TO gcos_app;
+0488| GRANT EXECUTE ON FUNCTION gcos_platform_products(TEXT) TO gcos_app;
+0489| GRANT EXECUTE ON FUNCTION gcos_platform_orders(TEXT, TEXT) TO gcos_app;
+0490| GRANT EXECUTE ON FUNCTION gcos_platform_set_tenant_status(TEXT, CHAR(26), TEXT, TEXT) TO gcos_app;
+0491| GRANT EXECUTE ON FUNCTION gcos_platform_audit_list(TEXT, INT) TO gcos_app;
+0492| GRANT EXECUTE ON FUNCTION gcos_platform_create_session(CHAR(26), CHAR(26), CHAR(64), TIMESTAMPTZ) TO gcos_app;
+0493| GRANT EXECUTE ON FUNCTION gcos_platform_revoke_session(CHAR(64)) TO gcos_app;
+0494| GRANT USAGE ON TYPE platform_role_name TO gcos_app;
+
+=== infrastructure/db/0009_platform_owner_lifecycle.sql ===
+0014| -- FIXED search_path and NO execute grant to PUBLIC or to gcos_app. They are
+0019| -- password hash, session token or OPS_SECRET is ever written to the log.
+0029|   p_password_hash TEXT,
+0053|   INSERT INTO app_user (id, email, password_hash)
+0054|   VALUES (p_user_id, p_email, p_password_hash)
+0074|   -- Append-only audit: creation. Never store the password hash or any secret.
+0127| -- 3. Privileges: revoke PUBLIC (and gcos_app defensively) for both functions.
+0131| REVOKE ALL ON FUNCTION gcos_platform_owner_bootstrap(CHAR(26), TEXT, TEXT, TEXT) FROM gcos_app;
+0132| REVOKE ALL ON FUNCTION gcos_platform_owner_revoke(CHAR(26), TEXT) FROM gcos_app;
+
+=== infrastructure/db/0010_platform_owner_audit_identity.down.sql ===
+0043|   p_user_id CHAR(26), p_email TEXT, p_password_hash TEXT, p_name TEXT)
+0056|   INSERT INTO app_user (id, email, password_hash)
+0057|   VALUES (p_user_id, p_email, p_password_hash)
+0107| REVOKE ALL ON FUNCTION gcos_platform_owner_bootstrap(CHAR(26), TEXT, TEXT, TEXT) FROM gcos_app;
+0109| REVOKE ALL ON FUNCTION gcos_platform_owner_revoke(CHAR(26), TEXT) FROM gcos_app;
+
+=== infrastructure/db/0010_platform_owner_audit_identity.sql ===
+0032| --   3. Privileges unchanged in spirit: no PUBLIC / gcos_app EXECUTE.
+0034| -- No secret, password hash, session token or OPS_SECRET is ever logged.
+0062|   p_password_hash TEXT,
+0084|   INSERT INTO app_user (id, email, password_hash)
+0085|   VALUES (p_user_id, p_email, p_password_hash)
+0158| -- 3. Privileges: no PUBLIC / gcos_app EXECUTE on either new signature.
+0160| REVOKE ALL ON FUNCTION gcos_platform_owner_bootstrap(CHAR(26), TEXT, TEXT, TEXT, TEXT) FROM gcos_app;
+0162| REVOKE ALL ON FUNCTION gcos_platform_owner_revoke(CHAR(26), TEXT, TEXT) FROM gcos_app;
+
+=== infrastructure/db/0011_website_builder.sql ===
+0013| --     tenant_id = gcos_tenant_id(); gcos_app is NOSUPERUSER NOBYPASSRLS (0001).
+0069| GRANT SELECT, INSERT, UPDATE, DELETE ON website TO gcos_app;
+0112| GRANT SELECT, INSERT, UPDATE, DELETE ON website_page TO gcos_app;
+0142| GRANT SELECT, INSERT, UPDATE, DELETE ON website_theme TO gcos_app;
+0179| GRANT SELECT, INSERT, UPDATE, DELETE ON website_version TO gcos_app;
+0215| GRANT SELECT, INSERT, UPDATE, DELETE ON website_release TO gcos_app;
+0247| GRANT SELECT, INSERT, UPDATE, DELETE ON website_publish TO gcos_app;
+0265| GRANT SELECT, INSERT, UPDATE, DELETE ON public_website_index TO gcos_app;
+0311| --    version/release row is rejected, for every role incl. gcos_app. INSERT
+0312| --    remains allowed. TRUNCATE is not granted to gcos_app (0001).
+
+=== infrastructure/db/0012_website_public_index_acl.down.sql ===
+0003| -- Restores ONLY the privileges that 0012 revoked from gcos_app, returning the
+0004| -- table ACL to the exact pre-0012 state: gcos_app = SELECT, INSERT, UPDATE,
+0011| -- Restore the four privileges gcos_app held before 0012 (0011 granted arwd:
+0014| GRANT SELECT, INSERT, UPDATE, DELETE ON public_website_index TO gcos_app;
+
+=== infrastructure/db/0012_website_public_index_acl.sql ===
+0003| -- Goal: revoke gcos_app's DIRECT write access to public_website_index. The
+0008| -- WHY SAFE: the trigger function runs as its owner (gcos), NOT as gcos_app,
+0009| -- so it does not depend on gcos_app's table grants. Revoking INSERT/UPDATE/
+0010| -- DELETE from gcos_app therefore cannot break publish/unpublish/rollback
+0026| -- 2. Revoke every direct write / DDL-adjacent privilege from gcos_app.
+0030|   ON public_website_index FROM gcos_app;
+0034| GRANT SELECT ON public_website_index TO gcos_app;
+
+=== infrastructure/db/0013_quote_access_write.patch.down.sql ===
+0017| --        gcos_s1_owner, REVOKE ALL FROM PUBLIC, NOT granted to gcos_app.
+0019| --        PUBLIC, GRANT EXECUTE TO gcos_app.
+0094| -- Internal: frozen 0013 grants NO EXECUTE to gcos_app; ensure no drift remains.
+0095| REVOKE EXECUTE ON FUNCTION public.gcos_quote_order_bind(CHAR(26),CHAR(26),CHAR(26)) FROM gcos_app;
+0188| -- Internal: frozen 0013 grants NO EXECUTE to gcos_app; ensure no drift remains.
+0189| REVOKE EXECUTE ON FUNCTION public.gcos_quote_consume(CHAR(26),CHAR(26),CHAR(26)) FROM gcos_app;
+0279| GRANT EXECUTE ON FUNCTION public.gcos_quote_order_finalize(CHAR(26),CHAR(26),CHAR(26),TEXT,TEXT,BIGINT,TEXT,TEXT,CHAR(64),CHAR(64)) TO gcos_app;
+
+=== infrastructure/db/0013_quote_access_write.patch.sql ===
+0035| --     revoked_at and is idempotent on 0 rows; gcos_app gets NO direct DML on
+0083| -- revoked, gcos_app EXECUTE only. The database receives token_hash ONLY; the
+0182| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_create(CHAR(64),CHAR(26),CHAR(26),TIMESTAMPTZ) TO gcos_app;
+0232| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_revoke(CHAR(64),CHAR(26),CHAR(26)) TO gcos_app;
+0300| -- gcos_app; called only by gcos_quote_order_finalize), owner gcos_s1_owner.
+0404| -- gcos_app), owner gcos_s1_owner.
+0507| -- REVOKE PUBLIC + GRANT EXECUTE to gcos_app, owner gcos_s1_owner.
+0509| GRANT EXECUTE ON FUNCTION public.gcos_quote_order_finalize(CHAR(26),CHAR(26),CHAR(26),TEXT,TEXT,BIGINT,TEXT,TEXT,CHAR(64),CHAR(64)) TO gcos_app;
+
+=== infrastructure/db/0013_quote_fee.down.sql ===
+0008| -- MED-3 is NOT addressed here: gcos_app's legacy direct INSERT on customer_order
+
+=== infrastructure/db/0013_quote_fee.sql ===
+0024| --     tenant_id = gcos_tenant_id(). gcos_app stays NOSUPERUSER NOBYPASSRLS.
+0028| --   * gcos_app gets SELECT/INSERT on quote only (no table-level UPDATE/DELETE);
+0030| --     Internal bind/consume have NO EXECUTE for gcos_app.
+0032| --     to gcos_app; platform tables stay under the independent fee-policy facade.
+0036| -- Idempotent: CREATE ROLE via DO guard; CREATE TABLE IF NOT EXISTS;
+0046| --     function is created (would have to pick a side); only the table + gcos_app
+0048| -- Residual risk MED-3: gcos_app retains legacy direct INSERT on customer_order
+0063|     CREATE ROLE gcos_s1_owner NOLOGIN NOSUPERUSER NOBYPASSRLS
+0079| --   Do NOT grant TEMPORARY to gcos_app / gcos_s1_owner; if existing workloads
+0091| -- No RLS (platform domain). gcos_app: SELECT only (service-layer whitelist check).
+0092| GRANT SELECT ON approved_currency TO gcos_app;
+0162| GRANT SELECT, INSERT ON quote TO gcos_app;
+0186| -- No gcos_app direct DML; writes only via internal gcos_quote_order_bind.
+0216| GRANT SELECT, INSERT, UPDATE, DELETE ON fee_line TO gcos_app;
+0220| --    No RLS (anonymous, no tenant context); gcos_app has NO table privilege.
+0238| --    No tenant_id, no RLS; gcos_app has NO direct table privilege.
+0276| --    REVOKE ALL FROM PUBLIC; only outward facades GRANTed to gcos_app.
+0317| GRANT EXECUTE ON FUNCTION public.gcos_fee_policy_require(TEXT,TEXT) TO gcos_app;
+0408| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_lookup(CHAR(64),CHAR(26),TEXT) TO gcos_app;
+0509| -- Internal: NOT granted to gcos_app; called only by gcos_quote_order_finalize.
+0599| -- Internal: NOT granted to gcos_app; called only by gcos_quote_order_finalize.
+0615| GRANT EXECUTE ON FUNCTION public.gcos_quote_cancel(CHAR(26),CHAR(26)) TO gcos_app;
+0703| GRANT EXECUTE ON FUNCTION public.gcos_quote_order_finalize(CHAR(26),CHAR(26),CHAR(26),TEXT,TEXT,BIGINT,TEXT,TEXT,CHAR(64),CHAR(64)) TO gcos_app;
+0787| GRANT EXECUTE ON FUNCTION public.gcos_fee_line_build(CHAR(26),CHAR(26),TIMESTAMPTZ,CHAR(2),VARCHAR(3),CHAR(26)[]) TO gcos_app;
+
+=== infrastructure/db/0014_cart.down.sql ===
+0009| -- new tables, or the gcos_app / gcos_s1_owner roles.
+
+=== infrastructure/db/0014_cart.sql ===
+0122| --    gcos_app is NOSUPERUSER NOBYPASSRLS from 0001; no grant changes that.
+0142| GRANT SELECT, INSERT, UPDATE, DELETE ON public.cart, public.cart_item TO gcos_app;
+
+=== infrastructure/db/0014a_cart_guard_fix.sql ===
+0068|   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gcos_app') THEN
+0069|     RAISE EXCEPTION 'MIGRATION_PRECONDITION_FAILED: role gcos_app missing'
+
+=== infrastructure/db/0015_security_definer_owner_hardening.sql ===
+0049|         CREATE ROLE gcos_platform_definer_rls NOLOGIN NOSUPERUSER BYPASSRLS
+0053|           'CREATE ROLE %I NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT',
+0059|   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gcos_app') THEN
+0060|     RAISE EXCEPTION 'MIGRATION_PRECONDITION_FAILED: role gcos_app missing'
+0063|   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gcos_test_app') THEN
+0064|     RAISE EXCEPTION 'MIGRATION_PRECONDITION_FAILED: role gcos_test_app missing'
+0285| -- 6. ACL reset and 21 approved gcos_app grants.
+0287| REVOKE ALL ON FUNCTION public.gcos_sync_public_store_index() FROM PUBLIC, gcos_app, gcos_test_app;
+0288| REVOKE ALL ON FUNCTION public.gcos_sync_public_website_index() FROM PUBLIC, gcos_app, gcos_test_app;
+0289| REVOKE ALL ON FUNCTION public.gcos_platform_resolve_session(TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0290| REVOKE ALL ON FUNCTION public.gcos_platform_require(TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0291| REVOKE ALL ON FUNCTION public.gcos_platform_dashboard(TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0292| REVOKE ALL ON FUNCTION public.gcos_platform_merchants(TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0293| REVOKE ALL ON FUNCTION public.gcos_platform_merchant_detail(TEXT,CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0294| REVOKE ALL ON FUNCTION public.gcos_platform_stores(TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0295| REVOKE ALL ON FUNCTION public.gcos_platform_products(TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0296| REVOKE ALL ON FUNCTION public.gcos_platform_orders(TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0297| REVOKE ALL ON FUNCTION public.gcos_platform_set_tenant_status(TEXT,CHAR(26),TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0298| REVOKE ALL ON FUNCTION public.gcos_platform_audit_list(TEXT,INT) FROM PUBLIC, gcos_app, gcos_test_app;
+0299| REVOKE ALL ON FUNCTION public.gcos_tenant_is_active(CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0300| REVOKE ALL ON FUNCTION public.gcos_platform_role_for_user(CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0301| REVOKE ALL ON FUNCTION public.gcos_platform_create_session(CHAR(26),CHAR(26),CHAR(64),TIMESTAMPTZ) FROM PUBLIC, gcos_app, gcos_test_app;
+0302| REVOKE ALL ON FUNCTION public.gcos_platform_revoke_session(CHAR(64)) FROM PUBLIC, gcos_app, gcos_test_app;
+0303| REVOKE ALL ON FUNCTION public.gcos_platform_owner_bootstrap(CHAR(26),TEXT,TEXT,TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0304| REVOKE ALL ON FUNCTION public.gcos_platform_owner_revoke(CHAR(26),TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0305| REVOKE ALL ON FUNCTION public.gcos_fee_policy_require(TEXT,TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0306| REVOKE ALL ON FUNCTION public.gcos_quote_access_lookup(CHAR(64),CHAR(26),TEXT) FROM PUBLIC, gcos_app, gcos_test_app;
+0307| REVOKE ALL ON FUNCTION public.gcos_quote_order_bind(CHAR(26),CHAR(26),CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0308| REVOKE ALL ON FUNCTION public.gcos_quote_consume(CHAR(26),CHAR(26),CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0309| REVOKE ALL ON FUNCTION public.gcos_quote_cancel(CHAR(26),CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0310| REVOKE ALL ON FUNCTION public.gcos_quote_order_finalize(CHAR(26),CHAR(26),CHAR(26),TEXT,TEXT,BIGINT,TEXT,TEXT,CHAR(64),CHAR(64)) FROM PUBLIC, gcos_app, gcos_test_app;
+0311| REVOKE ALL ON FUNCTION public.gcos_fee_line_build(CHAR(26),CHAR(26),TIMESTAMPTZ,CHAR(2),VARCHAR(3),CHAR(26)[]) FROM PUBLIC, gcos_app, gcos_test_app;
+0312| REVOKE ALL ON FUNCTION public.gcos_quote_access_create(CHAR(64),CHAR(26),CHAR(26),TIMESTAMPTZ) FROM PUBLIC, gcos_app, gcos_test_app;
+0313| REVOKE ALL ON FUNCTION public.gcos_quote_access_revoke(CHAR(64),CHAR(26),CHAR(26)) FROM PUBLIC, gcos_app, gcos_test_app;
+0315| GRANT EXECUTE ON FUNCTION public.gcos_platform_resolve_session(TEXT) TO gcos_app;
+0316| GRANT EXECUTE ON FUNCTION public.gcos_platform_require(TEXT,TEXT) TO gcos_app;
+0317| GRANT EXECUTE ON FUNCTION public.gcos_platform_dashboard(TEXT) TO gcos_app;
+0318| GRANT EXECUTE ON FUNCTION public.gcos_platform_merchants(TEXT,TEXT) TO gcos_app;
+0319| GRANT EXECUTE ON FUNCTION public.gcos_platform_merchant_detail(TEXT,CHAR(26)) TO gcos_app;
+0320| GRANT EXECUTE ON FUNCTION public.gcos_platform_stores(TEXT) TO gcos_app;
+0321| GRANT EXECUTE ON FUNCTION public.gcos_platform_products(TEXT) TO gcos_app;
+0322| GRANT EXECUTE ON FUNCTION public.gcos_platform_orders(TEXT,TEXT) TO gcos_app;
+0323| GRANT EXECUTE ON FUNCTION public.gcos_platform_set_tenant_status(TEXT,CHAR(26),TEXT,TEXT) TO gcos_app;
+0324| GRANT EXECUTE ON FUNCTION public.gcos_platform_audit_list(TEXT,INT) TO gcos_app;
+0325| GRANT EXECUTE ON FUNCTION public.gcos_tenant_is_active(CHAR(26)) TO gcos_app;
+0326| GRANT EXECUTE ON FUNCTION public.gcos_platform_role_for_user(CHAR(26)) TO gcos_app;
+0327| GRANT EXECUTE ON FUNCTION public.gcos_platform_create_session(CHAR(26),CHAR(26),CHAR(64),TIMESTAMPTZ) TO gcos_app;
+0328| GRANT EXECUTE ON FUNCTION public.gcos_platform_revoke_session(CHAR(64)) TO gcos_app;
+0329| GRANT EXECUTE ON FUNCTION public.gcos_fee_policy_require(TEXT,TEXT) TO gcos_app;
+0330| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_lookup(CHAR(64),CHAR(26),TEXT) TO gcos_app;
+0331| GRANT EXECUTE ON FUNCTION public.gcos_quote_cancel(CHAR(26),CHAR(26)) TO gcos_app;
+0332| GRANT EXECUTE ON FUNCTION public.gcos_quote_order_finalize(CHAR(26),CHAR(26),CHAR(26),TEXT,TEXT,BIGINT,TEXT,TEXT,CHAR(64),CHAR(64)) TO gcos_app;
+0333| GRANT EXECUTE ON FUNCTION public.gcos_fee_line_build(CHAR(26),CHAR(26),TIMESTAMPTZ,CHAR(2),VARCHAR(3),CHAR(26)[]) TO gcos_app;
+0334| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_create(CHAR(64),CHAR(26),CHAR(26),TIMESTAMPTZ) TO gcos_app;
+0335| GRANT EXECUTE ON FUNCTION public.gcos_quote_access_revoke(CHAR(64),CHAR(26),CHAR(26)) TO gcos_app;
+0345|   FROM PUBLIC, gcos_test_app;
+0347|   TO gcos_app;
+0469|              COALESCE(bool_or(a.grantee=(SELECT oid FROM pg_roles WHERE rolname='gcos_app')
+0471|              COALESCE(bool_or(a.grantee=(SELECT oid FROM pg_roles WHERE rolname='gcos_test_app')
+0479|     RAISE EXCEPTION 'MIGRATION_ASSERTION_FAILED: PUBLIC/gcos_test_app explicit EXECUTE not fully revoked'
+0484|   -- carry an explicit gcos_app EXECUTE grant; per-function effective privileges
+0490|      AND has_function_privilege('gcos_app', p.oid, 'EXECUTE');
+0492|     RAISE EXCEPTION 'MIGRATION_ASSERTION_FAILED: gcos_app effective EXECUTE count %, expected 21', v_count
+0497|   -- expose effective EXECUTE to gcos_app. The total count alone is insufficient.
+0523|     IF NOT has_function_privilege('gcos_app', r.sig, 'EXECUTE') THEN
+0524|       RAISE EXCEPTION 'MIGRATION_ASSERTION_FAILED: approved gcos_app EXECUTE missing for %', r.sig
+0530|   -- functions must NOT expose effective EXECUTE to gcos_app.
+0541|     IF has_function_privilege('gcos_app', r.sig, 'EXECUTE') THEN
+0542|       RAISE EXCEPTION 'MIGRATION_ASSERTION_FAILED: gcos_app EXECUTE must be false for %', r.sig
+0550|      AND has_function_privilege('gcos_test_app', p.oid, 'EXECUTE');
+0552|     RAISE EXCEPTION 'MIGRATION_ASSERTION_FAILED: gcos_test_app still has EXECUTE on SECURITY DEFINER functions'
+0614|      WHERE member_role.rolname IN ('gcos_app','gcos_test_app','gcos_test_admin')
+
+=== infrastructure/db/postgres_security_acceptance.sql ===
+0146|              COALESCE(bool_or(a.grantee=(SELECT oid FROM pg_roles WHERE rolname='gcos_app')
+0148|              COALESCE(bool_or(a.grantee=(SELECT oid FROM pg_roles WHERE rolname='gcos_test_app')
+0155|     RAISE EXCEPTION 'FAIL: PUBLIC/gcos_test_app explicit EXECUTE still present'
+0160|   -- carry an explicit gcos_app EXECUTE grant; per-function effective privileges
+0166|      AND has_function_privilege('gcos_app', p.oid, 'EXECUTE');
+0168|     RAISE EXCEPTION 'FAIL: gcos_app effective EXECUTE count is %, expected 21', v_count
+0173|   -- expose effective EXECUTE to gcos_app. The total count alone is insufficient.
+0199|     IF NOT has_function_privilege('gcos_app', r.sig, 'EXECUTE') THEN
+0200|       RAISE EXCEPTION 'FAIL: approved gcos_app EXECUTE missing for %', r.sig
+0206|   -- functions must NOT expose effective EXECUTE to gcos_app.
+0217|     IF has_function_privilege('gcos_app', r.sig, 'EXECUTE') THEN
+0218|       RAISE EXCEPTION 'FAIL: gcos_app EXECUTE must be false for %', r.sig
+0226|      AND has_function_privilege('gcos_test_app', p.oid, 'EXECUTE');
+0228|     RAISE EXCEPTION 'FAIL: gcos_test_app effective EXECUTE count is %, expected 0', v_count
+0282|   -- gcos_app intentionally has EXECUTE on gcos_platform_require under the
+0284|   -- grantees above. PUBLIC/gcos_test_app are already rejected globally.
+0303|   v_runtime_roles TEXT[] := ARRAY['gcos_app','gcos_test_app'];
+0304|   v_check_roles   TEXT[] := ARRAY['gcos_app','gcos_test_app','gcos_test_admin'];
+0618|       ('gcos_app','platform_role','SELECT'),
+0619|       ('gcos_app','platform_session','SELECT'),
+0620|       ('gcos_app','platform_audit_log','SELECT'),
+0621|       ('gcos_app','public_website_index','INSERT'),
+0622|       ('gcos_app','public_website_index','UPDATE'),
+0623|       ('gcos_app','public_website_index','DELETE'),
+0742|        AND NOT has_function_privilege('gcos_app',p.oid,'EXECUTE')
+0743|        AND NOT has_function_privilege('gcos_test_app',p.oid,'EXECUTE')
+0754|        AND NOT has_function_privilege('gcos_app',p.oid,'EXECUTE')
+0755|        AND NOT has_function_privilege('gcos_test_app',p.oid,'EXECUTE')
+
+=== infrastructure/docker/docker-compose.dev.yml ===
+0010|       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-<REDACTED>}
+
+=== infrastructure/docker/docker-compose.security.yml ===
+0017|       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+0037|       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+0041|       until mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD; do sleep 2; done;
+
+=== infrastructure/docker/docker-compose.test.secrets.yml ===
+0011| #   - Password is delivered via Compose secret -> mounted file ->
+0012| #     official image POSTGRES_PASSWORD_FILE. NO plaintext POSTGRES_PASSWORD.
+0016| #   /run/secrets/gcos_s1b_pg_password
+0023| #   - Container-side target is /run/secrets/gcos_s1b_pg_password (see secrets:).
+0025| #     same string; only the container path is read by POSTGRES_PASSWORD_FILE.
+0029| #   admin user != gcos_app. NO development-credential fallback of any kind.
+0038|       # NO plaintext POSTGRES_PASSWORD. Password is read from the mounted secret.
+0039|       POSTGRES_PASSWORD_FILE: /run/secrets/gcos_s1b_pg_password
+0048|       - source: gcos_s1b_pg_password
+0049|         target: /run/secrets/gcos_s1b_pg_password
+0059|   gcos_s1b_pg_password:
+0061|     file: /run/secrets/gcos_s1b_pg_password
+
+=== infrastructure/docker/docker-compose.test.yml ===
+0016| #     is NO fallback to the dev POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB.
+0023| # NOTE: POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB are the variable names
+0035|       POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:?TEST_POSTGRES_PASSWORD is required; no dev fallback}
+

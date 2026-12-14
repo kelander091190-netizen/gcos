@@ -1,0 +1,8 @@
+C1_intent_before_publish|exit=6 phase=S0.6 pstate=PUBLISH_INTENT ev_state=PUBLISH_INTENT commit_calls=0 ledger 1->1 target_exists=False receipt_exists=False err='P0001'
+C2_published_before_receipt|exit=0 phase=S0.7 pstate=PUBLISHED ev_state=PUBLISHED commit_calls=0 ledger 1->3 target_exists=True receipt_exists=True err=''
+C3_receipt_before_journal|exit=0 phase=S0.7 pstate=PUBLISHED ev_state=PUBLISHED commit_calls=0 ledger 1->3 target_exists=True receipt_exists=True err=''
+C4_journal_before_evidence_stale|exit=6 phase=S0.7 pstate=PUBLISHED ev_state=PUBLISH_INTENT commit_calls=0 ledger 1->1 target_exists=True receipt_exists=True err='P0001'
+C4b_journal_before_evidence_synced|exit=0 phase=S0.7 pstate=PUBLISHED ev_state=PUBLISHED commit_calls=0 ledger 1->3 target_exists=True receipt_exists=True err=''
+C5_legacy_p4_fail_closed|exit=6 phase=S0.5 pstate=NONE ev_state=NONE commit_calls=0 ledger 1->1 target_exists=True receipt_exists=False err='P0001'
+======================================================================
+TOTAL=6 RECOVERED=3 FAILED=3

@@ -1,0 +1,88 @@
+S2A SOURCE EVIDENCE INDEX
+任务: GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-S2A-TECHNICAL-VERIFICATION-001
+用途: 记录本报告引用的 PostgreSQL 源码快照来源与 SHA-256, 使行号引用可复现、可核验。
+取回日期: 2026-11-29
+来源: https://raw.githubusercontent.com/postgres/postgres/REL_16_6/<path>
+说明: 容器内为 postgres:16.6 (Debian 16.6-1.pgdg120+1), 故采用 REL_16_6 tag 而非 REL_16_STABLE。
+      经比对, 两分支 command.c (5803 vs 5917 行) 与 mainloop.c (662 vs 665 行) 行号不同,
+      本报告一律引用 REL_16_6 行号。
+
+================================================================
+sha256                                                            bytes   path
+================================================================
+2766ed94449d8e658fdb598a3214c79bf29f342ffdbadb14bfdf09b524d6b9bf   4920  src/common/sprompt.c
+0b4d46e76f9242e2fea4860d0cfa9418a30c69f35ffd43157866492d0618c113   5702  src/common/pg_get_line.c
+df981743416f90e7e5388477409ef39dd28a206e1bfb5b5e2c4f876f5b048d57 151064  src/bin/psql/command.c
+45d96489a7617a35bf753606cb4e23f4f40856f0c6dbed1fbdcbe661a26e267d  13107  src/bin/psql/input.c
+adf6efba103c11bfe8f03f85d307d1c695689d97994210ae414449dedd3bf8c5  18388  src/bin/psql/mainloop.c
+d1db639ee2b56c967906596f34bd18f538178638245bd4ba3b306fd125880e2b  30623  src/bin/psql/startup.c
+e314cb2436afeeddf3020b079ce0963ea75dc9b51865b539cda751953025c86c   4481  src/bin/psql/settings.h
+96d2442c3f69ede8faacb647082aab902a66a65a9adb79c04e4dbb009d25d74d  58332  src/bin/psql/common.c
+31fe9c86f0d30d47a3c101f4fe8c2ae5852a682526a146f5bc0becfaa58806ff  36615  src/interfaces/libpq/fe-auth.c
+
+================================================================
+行号引用对照 (报告 <- 源码位置)
+================================================================
+sprompt.c:53           simple_prompt_extended() 定义
+sprompt.c:95-96        termin/termout = fopen("/dev/tty")
+sprompt.c:110-117      失败回退 termin=stdin; termout=stderr
+sprompt.c:119-126      !echo -> tcgetattr/tcsetattr 关 ECHO (返回值未检查)
+sprompt.c:141-143      fputs(prompt, termout); fflush
+sprompt.c:145          result = pg_get_line(termin, prompt_ctx)
+sprompt.c:147-149      result == NULL -> pg_strdup("")   << EOF fail-open
+sprompt.c:152          pg_strip_crlf(result)
+sprompt.c:174-177      if (termin != stdin) fclose
+
+pg_get_line.c:149      res = fgets(buf->data + buf->len, ..., stream)
+input.c:187/206        gets_fromFile() -> fgets(line, sizeof(line), source)
+
+command.c:2096         exec_command_password() 定义
+command.c:2130/2132    两次 simple_prompt_extended(..., false, ...)
+command.c:2139-2143    strcmp(pw1,pw2) != 0 -> "Passwords didn't match." (无 SQL)
+command.c:2148         PQencryptPasswordConn(pset.db, pw1, user, NULL)
+command.c:2159-2161    "ALTER USER %s PASSWORD " + appendStringLiteralConn
+command.c:2179         return success ? PSQL_CMD_SKIP_LINE : PSQL_CMD_ERROR
+
+fe-auth.c:1288         PQencryptPasswordConn() 定义
+fe-auth.c:1301-1306    algorithm==NULL -> PQexec(conn, "show password_encryption")
+
+common.c:580/611       PSQLexec() -> PQexec(pset.db, query)  [简单查询协议]
+common.c:587-605       echo_hidden != OFF 时把完整 query 打印到 stdout  << -E 泄露验证器
+common.c:1094-1108     SendQuery 中 AUTOCOMMIT=off 的自动 BEGIN(默认不触发)
+
+startup.c:186          pset.notty = (!isatty(stdin) || !isatty(stdout))
+startup.c:215          actions 为空且 notty -> 等价 "-f -"
+startup.c:219/352      -1 仅在 actions(-c/-f) 模式生效
+startup.c:363          -1 -> PSQLexec("BEGIN")
+startup.c:404-408      -c 反斜杠动作失败 -> EXIT_FAILURE(1)
+startup.c:423-435      失败 && ON_ERROR_STOP -> ROLLBACK, 否则 COMMIT
+startup.c:545-548      -c 以单个反斜杠开头 -> ACT_SINGLE_SLASH
+startup.c:559-565      -e -> ECHO=queries; -b -> ECHO=errors; -E -> ECHO_HIDDEN
+
+mainloop.c:65          cur_cmd_interactive = (source==stdin && !notty)
+mainloop.c:376         die_on_error = pset.on_error_stop
+mainloop.c:588         !success && die_on_error -> EXIT_USER(3)
+
+settings.h:163-172     EXIT_SUCCESS 0 / EXIT_FAILURE 1 / EXIT_BADCONN 2 / EXIT_USER 3
+
+================================================================
+官方文档引用 (app-psql.html)
+================================================================
+- -c / -f: "psql does not read commands from standard input; instead it terminates
+  after processing all the -c and -f options in sequence."
+- ON_ERROR_STOP: "psql returns ... 3 if an error occurred in a script and the
+  variable ON_ERROR_STOP was set"
+- -1/--single-transaction: "If any of the commands fails and the variable
+  ON_ERROR_STOP was set, a ROLLBACK command is sent instead."
+- \password: "prompts for the new password, encrypts it, and sends it to the server
+  as an ALTER ROLE command. This makes sure that the new password does not appear
+  in cleartext in the command history, the server log, or elsewhere."
+
+注: 官方 \password 文档称发出 "ALTER ROLE"，而 REL_16_6 源码实发 "ALTER USER"
+    (command.c:2159)。二者语义等价(同义关键字), 但文本不同 —— 即 BLK-1 的直接来源。
+    本索引如实并置两条证据, 不做调和。
+
+================================================================
+声明
+================================================================
+本索引不含任何秘密; 源码快照存放于会话临时目录, 未纳入交付物与备份源。

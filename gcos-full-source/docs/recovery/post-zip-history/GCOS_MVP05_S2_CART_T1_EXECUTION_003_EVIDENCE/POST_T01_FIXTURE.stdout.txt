@@ -1,0 +1,25 @@
+Pager usage is off.
+BEGIN
+===FIXTURE_GLOBAL_COUNTS===
+ app_user | tenant | store | product | quote | quote_access | quote_order_binding | fee_line | cart | cart_item | customer_order | approved_currency | public_store_index | public_website_index 
+----------+--------+-------+---------+-------+--------------+---------------------+----------+------+-----------+----------------+-------------------+--------------------+----------------------
+        0 |      0 |     0 |       0 |     0 |            0 |                   0 |        0 |    0 |         0 |              0 |                 0 |                  0 |                    0
+(1 row)
+
+===APPROVED_CURRENCY_ROWS===
+ code | created_by 
+------+------------
+(0 rows)
+
+===PUBLIC_STORE_INDEX_ROWS===
+ slug | tenant_id | store_id | is_public | updated_at 
+------+-----------+----------+-----------+------------
+(0 rows)
+
+===TRANSACTION_READ_ONLY===
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT

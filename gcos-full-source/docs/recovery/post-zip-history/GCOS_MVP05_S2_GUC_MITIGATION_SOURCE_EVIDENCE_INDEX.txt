@@ -1,0 +1,356 @@
+GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-GUC-MITIGATION-VERIFICATION-001
+SOURCE EVIDENCE INDEX（源码 / 文档 行号 + SHA-256）
+
+生成日期: 2026-11-29
+核验基线: PostgreSQL REL_16_6（源码）+ postgresql.org/docs/16（官方文档）
+性质: 严格静态只读。未连接数据库，未执行任何 SQL。
+
+================================================================
+一、证据文件清单（SHA-256 / 字节数）
+================================================================
+
+[A] src/backend/utils/misc/guc.c
+    SHA-256 : b72c291ced5f399d5b0273c68fa4948d3b0dab68177f2a8647b4e20a6a0f3bfd
+    字节数  : 189512
+
+[B] src/backend/utils/misc/guc_tables.c
+    SHA-256 : c29697cba2db062a90074a6e8e741885b61ffa92d1757fd8d9a43633480f0376
+    字节数  : 130912
+
+[C] src/backend/utils/misc/guc_funcs.c
+    SHA-256 : c74cbe9f8fcb0cf85cacb0cf8703b5a7f18f72644706ddefa7445ca1de8c81b0
+    字节数  : 26918
+
+[D] src/backend/utils/activity/backend_status.c
+    SHA-256 : 349e47e29e314b6949e6c86ee4f7c190f839b99a4da48eed559ea507e240e3c4
+    字节数  : 35598
+
+[E] src/backend/utils/adt/pgstatfuncs.c
+    SHA-256 : 2531a57aefa637874f59e213fbfaa5d6dea5c01edd7fb5dca81876e77b0b48be
+    字节数  : 55598
+
+[F] src/backend/access/transam/xact.c
+    SHA-256 : 5105efa477b17edee0d04ae435f7f52df365ab8fbc001af9914cd527039b7bd1
+    字节数  : 182582
+
+[G] src/backend/tcop/utility.c
+    SHA-256 : ec26ec05071ec69438df984124e60dd8ae9c120e13d03a3f1ea090199b35d059
+    字节数  : 93393
+
+[H] src/backend/utils/error/elog.c
+    SHA-256 : c2096d64ec17216e10d92c85a63781c66682cb1144b0f9fb322c01a6a7b8c78d
+    字节数  : 104412
+
+[I] src/backend/tcop/postgres.c
+    SHA-256 : 034a67e1e56375b459904f3a009fb99753ac2e743b7347042ff50792e1f9b85b
+
+[J] src/contrib/pg_stat_statements/pg_stat_statements.c
+    SHA-256 : 08980ad06c0e2a235aa03a91ba77c85f6d8fb0a518ba02cd05d1029294af285d
+    字节数  : 84927
+
+[K] src/backend/nodes/queryjumblefuncs.c
+    SHA-256 : 1ee185234bfc3a68003985849b874526520d9cc87b21c1ccf43aebce5e8669e1
+
+[L] src/interfaces/libpq/fe-auth.c
+    SHA-256 : 31fe9c86f0d30d47a3c101f4fe8c2ae5852a682526a146f5bc0becfaa58806ff
+
+[M] 官方文档快照（HTML，postgresql.org/docs/16）
+    M-1 sql-set.html
+        SHA-256 : d577afa29f0ebd7db438d507a40ef0acacf69881f8420a212a66349004d0d14a
+    M-2 runtime-config-statistics.html
+        SHA-256 : 657283445607e49ef7097d0a5792e652898a1c3a4f22c9fd4434e9b67c9b68f2
+    M-3 runtime-config-logging.html
+        SHA-256 : 490f09964c61a65ef5eb32a47b7611afdf4c57d702958db58827b5cb5771a836
+    M-4 pgstatstatements.html
+        SHA-256 : 9d59e8fc3f5a4f7649bb189727360d94bdc3736f4353dab38a0552e77f5505c7
+
+================================================================
+二、GUC 定义（guc_tables.c / pg_stat_statements.c）
+================================================================
+
+track_activities                                   guc_tables.c:1383-1392
+  :1383  {"track_activities", PGC_SUSET, STATS_CUMULATIVE,
+  :1389      &pgstat_track_activities,
+  :1390      true,                     ← 默认 on
+  :1391      NULL, NULL, NULL          ← 无 check/assign/show hook（立即生效）
+
+log_min_error_statement                            guc_tables.c:4700-4711
+  :4700  {"log_min_error_statement", PGC_SUSET, LOGGING_WHEN,
+  :4706      &log_min_error_statement,
+  :4707      ERROR, server_message_level_options,   ← 默认 ERROR
+
+log_statement                                      guc_tables.c:4712-4721
+  :4712  {"log_statement", PGC_SUSET, LOGGING_WHAT,
+  :4716      &log_statement,
+  :4717      LOGSTMT_NONE, log_statement_options,   ← 默认 none
+
+log_min_duration_statement                         guc_tables.c:2889-2898
+  :2889  {"log_min_duration_statement", PGC_SUSET, LOGGING_WHEN,
+  :2896      -1, -1, INT_MAX,                       ← 默认 -1（关闭）
+
+pg_stat_statements.track_utility    pg_stat_statements.c:420-429
+  :420   DefineCustomBoolVariable("pg_stat_statements.track_utility",
+  :421       "Selects whether utility commands are tracked by pg_stat_statements.",
+  :423       &pgss_track_utility,
+  :424       true,                    ← 默认 on
+  :425       PGC_SUSET,
+  :426       0,
+  :427-429   NULL, NULL, NULL         ← 无 assign hook → SET 立即写全局变量
+  :288   static bool pgss_track_utility = true;
+
+================================================================
+三、SET / SET LOCAL 语义（guc_funcs.c / xact.c / guc.c）
+================================================================
+
+ExecSetVariableStmt                                guc_funcs.c:43
+  :45    GucAction action = stmt->is_local ? GUC_ACTION_LOCAL : GUC_ACTION_SET;
+  :58-61 if (stmt->is_local) WarnNoTransactionBlock(isTopLevel, "SET LOCAL");
+         ← 注意：只是 WARNING，随后仍继续设置
+  :62-66 set_config_option(stmt->name, ExtractSetVariableArgs(stmt),
+             (superuser() ? PGC_SUSET : PGC_USERSET),   ← 权限上下文的分水岭
+             PGC_S_SESSION, action, true, 0, false);
+
+WarnNoTransactionBlock / CheckTransactionBlock      xact.c:3532-3595
+  :3588-3592
+     ereport(throwError ? ERROR : WARNING,
+             (errcode(ERRCODE_NO_ACTIVE_SQL_TRANSACTION),
+              errmsg("%s can only be used in transaction blocks", stmtType)));
+         ← SET LOCAL 走 throwError=false 分支 → WARNING，不中断
+
+set_config_by_name（SELECT set_config(..., is_local)）  guc_funcs.c:332-370
+  :324 / :363  is_local ? GUC_ACTION_LOCAL : GUC_ACTION_SET
+         ← 该路径不调用 WarnNoTransactionBlock：不在事务块时**连警告都没有**
+
+GUC 栈登记（LOCAL）                                 guc.c:2106-2168
+  :2106  /* If we're not inside a nest level, do nothing */
+  :2107  if (GUCNestLevel == 0) return;
+  :2127-2135  case GUC_ACTION_LOCAL:（同一 nest level 已有条目时的处理）
+  :2161-2162  case GUC_ACTION_LOCAL: stack->state = GUC_LOCAL;（新压栈）
+  :2149-2152  stack 分配于 TopTransactionContext
+
+事务结束回退                                       guc.c:2216-2270
+  :2216-2217 AtEOXact_GUC(bool isCommit, int nestLevel)
+  :2258-2270  if (!isCommit) restorePrior = true;
+              else if (stack->nest_level == 1) { ... else /* GUC_LOCAL */ restorePrior = true; }
+  :4959-4964  case GUC_LOCAL: 以 GUC_ACTION_LOCAL 重新应用 prior 值
+
+调用点（提交 / 回滚 / 子事务）                      xact.c
+  :2362  AtEOXact_GUC(true, 1);        ← 提交
+  :2648  AtEOXact_GUC(true, 1);
+  :2863  AtEOXact_GUC(false, 1);       ← 回滚
+  :5023  AtEOXact_GUC(true, s->gucNestLevel);    ← 子事务提交
+  :5186  AtEOXact_GUC(false, s->gucNestLevel);   ← 子事务回滚
+
+================================================================
+四、占位 GUC（静默成功陷阱）
+================================================================
+
+find_option 创建占位变量                            guc.c:1149-1238
+  :1191  if (create_placeholders)
+  :1194-1196  判定名称含 GUC_QUALIFIER_SEPARATOR（'.'）
+  :1198       const char *sep = strchr(name, GUC_QUALIFIER_SEPARATOR);
+  :1235       return add_placeholder_variable(name, elevel);
+         ← 名称合法即静默创建，**不报错、不告警**
+
+add_placeholder_variable                            guc.c:1105-1130
+  :1124  gen->context = PGC_USERSET;                 ← 任何用户都能"设置成功"
+  :1127  gen->flags = GUC_NO_SHOW_ALL | GUC_NOT_IN_SAMPLE | GUC_CUSTOM_PLACEHOLDER;
+  :1128  gen->vartype = PGC_STRING;
+
+set_config_option_ext 的占位路径                     guc.c:3358
+  :3358  record = find_option(name, true, false, elevel);
+
+pg_settings 过滤占位变量                             guc_funcs.c:486
+  :486   if (conf->flags & GUC_NO_SHOW_ALL) continue;
+         ← 占位变量带 GUC_NO_SHOW_ALL → 不出现在 pg_settings
+
+pg_settings 的 setting 列语义                        guc_funcs.c:478-499
+  :483-486 遍历变量并跳过 NO_SHOW_ALL
+  :496      setting = ShowGUCOption(conf, true);     ← 当前会话有效值
+
+================================================================
+五、权限判定
+================================================================
+
+非超级用户的 SET 授权检查                            guc.c:3502-3519
+  :3502  if (context == PGC_USERSET || context == PGC_BACKEND)
+  :3510      aclresult = pg_parameter_aclcheck(name, srole, ACL_SET);
+  :3514-3518 失败 → ereport(elevel, "permission denied to set parameter \"%s\"")
+
+超级用户路径                                        guc_funcs.c:64
+  (superuser() ? PGC_SUSET : PGC_USERSET)            ← 超级用户直接放行
+
+================================================================
+六、pg_stat_statements 抑制生效链
+================================================================
+
+utility 定义（何谓 utility）                        官方 pgstatstatements.html
+  "Utility commands are all those other than SELECT, INSERT, UPDATE, DELETE, and MERGE."
+
+ProcessUtility 分支条件                             pg_stat_statements.c:1105-1123
+  :1105  if (pgss_enabled(exec_nested_level) && pgss_track_utility)
+  :1106      pstmt->queryId = UINT64CONST(0);
+  :1122  if (pgss_track_utility && pgss_enabled(exec_nested_level) &&
+  :1123      PGSS_HANDLED_UTILITY(parsetree))
+         ← track_utility = false 时整个记录分支不进入
+
+关闭时的直通分支                                    pg_stat_statements.c:1198-1209
+  :1198  else
+  :1200-1209  prev_ProcessUtility / standard_ProcessUtility 转发
+         ← 无 pgss_store、无 qtext_store
+
+handled utility 定义                                pg_stat_statements.c:106-108
+  #define PGSS_HANDLED_UTILITY(n) (!IsA(n, ExecuteStmt) && \
+                                   !IsA(n, PrepareStmt) && \
+                                   !IsA(n, DeallocateStmt))
+
+反向对照：开启时会入库（原始文本）                   pg_stat_statements.c
+  :1087  uint64 saved_queryId = pstmt->queryId;      ← 置零之前捕获
+  :1187  pgss_store(queryString, saved_queryId, ..., NULL /*jitusage*/, NULL /*jstate*/)
+  :1245-1248  if (queryId == UINT64CONST(0)) return; ← 仅 queryId=0 才早退
+  :1291-1297  if (jstate) norm_query = generate_normalized_query(...);
+              stored = qtext_store(norm_query ? norm_query : query, ...)
+         ← jstate 为 NULL ⇒ 存原始文本
+
+解析期不补录                                        pg_stat_statements.c:830-860
+  :838   if (pgss_track_utility && !PGSS_HANDLED_UTILITY(query->utilityStmt))
+  :847   if (jstate && jstate->clocations_count > 0) pgss_store(...)
+         ← ALTER ROLE 的 PASSWORD 值是 DefElem 内 String（非 Const）→ clocations=0
+
+queryId 恒非零（utility）                            postgres.c:996 / queryjumblefuncs.c:124-133
+  postgres.c:996              stmt->queryId = query->queryId;
+  queryjumblefuncs.c:124-133  if (query->queryId == 0) → utility 置 2、其他置 1
+
+================================================================
+七、pg_stat_activity（可见性与清理时机）
+================================================================
+
+上报原始语句                                        postgres.c
+  :1033  pgstat_report_activity(STATE_RUNNING, query_string);
+  :1415  pgstat_report_activity(STATE_RUNNING, query_string);
+  :1685  pgstat_report_activity(STATE_RUNNING, psrc->query_string);
+  :2169  pgstat_report_activity(STATE_RUNNING, sourceText);
+  :4628  pgstat_report_activity(STATE_IDLE, NULL);     ← 命令结束回到 idle
+
+关闭时的擦除行为                                    backend_status.c:522-552
+  :522   void pgstat_report_activity(BackendState state, const char *cmd_str)
+  :534   if (!pgstat_track_activities)
+  :536-548  若上次状态非 DISABLED：
+                st_state = STATE_DISABLED;
+                st_state_start_timestamp = 0;
+                st_activity_raw[0] = '\0';     ← 文本被清空
+                st_activity_start_timestamp = 0;
+                st_xact_start_timestamp = 0;
+                st_query_id = 0;
+                proc->wait_event_info = 0;
+
+文本保留语义（idle 不清空）                          backend_status.c:610-620
+  :615  if (cmd_str != NULL)
+  :617      memcpy((char *) beentry->st_activity_raw, cmd_str, len);
+         ← cmd_str 为 NULL 时不覆盖 → idle 状态保留上一条语句文本
+
+query_id 上报同样受开关约束                          backend_status.c:632-641
+  :640  if (!beentry || !pgstat_track_activities) return;
+
+视图列映射                                          pgstatfuncs.c
+  :371-389  STATE_* → state 文本；:386-387 STATE_DISABLED → "disabled"
+  :394-396  query 列 = pgstat_clip_activity(st_activity_raw)
+  :759-762  pg_stat_get_backend_activity：文本为空 → "<command string not enabled>"
+
+全局变量初始值                                      backend_status.c:45
+  :45  bool pgstat_track_activities = false;   ← 由 GUC 载入后置 true
+
+================================================================
+八、日志与失败路径
+================================================================
+
+成功路径（log_statement）                           postgres.c
+  :1073  if (check_log_statement(parsetree_list))
+  :1075-1078  ereport(LOG, (errmsg("statement: %s", query_string),
+                            errhidestmt(true),
+                            errdetail_execute(parsetree_list)));
+
+判定函数                                            postgres.c:2372-2391
+  :2376  if (log_statement == LOGSTMT_NONE) return false;
+  :2378  if (log_statement == LOGSTMT_ALL)  return true;
+  :2386  if (GetCommandLogLevel(stmt) <= log_statement) return true;
+         ← 在语句执行时读取当前值 ⇒ SET LOCAL 有效
+
+失败路径（log_min_error_statement）                 elog.c
+  :2726  if (!is_log_level_output(edata->elevel, log_min_error_statement)) return;
+  :2734  if (debug_query_string == NULL) ...
+  :3280-3281  appendStringInfoString(&buf, _("STATEMENT:  "));
+              append_with_tabs(&buf, debug_query_string);
+         ← 记录完整原始语句
+
+================================================================
+九、官方文档原文（照录）
+================================================================
+
+SET LOCAL                                            sql-set.html
+  "The effects of SET LOCAL last only till the end of the current transaction,
+   whether committed or not. A special case is SET followed by SET LOCAL within
+   a single transaction: the SET LOCAL value will be seen until the end of the
+   transaction, but afterwards (if the transaction is committed) the SET value
+   will take effect."
+  "Some parameters can only be changed by superusers and users who have been
+   granted SET privilege on that parameter."
+
+track_activities                                     runtime-config-statistics.html
+  "Enables the collection of information on the currently executing command of
+   each session, along with its identifier and the time when that command began
+   execution. This parameter is on by default. Note that even when enabled, this
+   information is only visible to superusers, roles with privileges of the
+   pg_read_all_stats role and the user owning the sessions being reported on
+   (including sessions belonging to a role they have the privileges of), so it
+   should not represent a security risk. Only superusers and users with the
+   appropriate SET privilege can change this setting."
+
+track_activity_query_size                            runtime-config-statistics.html
+  "Specifies the amount of memory reserved to store the text of the currently
+   executing command for each active session, for the pg_stat_activity.query
+   field. ... The default value is 1024 bytes."
+
+log_statement                                        runtime-config-logging.html
+  "Controls which SQL statements are logged. Valid values are none (off), ddl,
+   mod, and all (all statements). ddl logs all data definition statements, such
+   as CREATE, ALTER, and DROP statements."
+  "Note: Statements that contain simple syntax errors are not logged even by the
+   log_statement = all setting..."
+  （紧随 log_statement 说明之后的段落：）"Logged statements might reveal
+   sensitive data and even contain plaintext passwords."
+
+log_min_error_statement                              runtime-config-logging.html
+  "Controls which SQL statements that cause an error condition are recorded in
+   the server log. ... The default is ERROR, which means statements causing
+   errors, log messages, fatal errors, or panics will be logged. To effectively
+   turn off logging of failing statements, set this parameter to PANIC."
+
+log_min_duration_statement                           runtime-config-logging.html
+  "Setting this to zero prints all statement durations. -1 (the default)
+   disables logging statement durations."
+
+pg_stat_statements.track_utility                     pgstatstatements.html
+  "pg_stat_statements.track_utility controls whether utility commands are
+   tracked by the module. Utility commands are all those other than SELECT,
+   INSERT, UPDATE, DELETE, and MERGE. The default value is on. Only superusers
+   can change this setting."
+
+pg_stat_statements 可见性                             pgstatstatements.html
+  "For security reasons, only superusers and roles with privileges of the
+   pg_read_all_stats role are allowed to see the SQL text and queryid of queries
+   executed by other users."
+
+================================================================
+十、未纳入本索引的项（诚实声明）
+================================================================
+
+1. 目标库 `pg_settings` 实际取值（log_statement / log_min_error_statement /
+   log_min_duration_statement / track_activities）—— 未读取，标 UNKNOWN。
+2. 目标库是否预加载 pg_stat_statements、是否存在其文本文件 —— 未读取，标 UNKNOWN。
+3. pgaudit 是否安装、其配置与是否接受会话级抑制 —— 未读取，标 UNKNOWN。
+4. 外部日志采集链路（docker logs / syslog / 采集器）—— 未核验，标 BLOCKED（本层不可控）。
+5. 网络传输是否加密（TLS）—— 未核验，标 UNKNOWN。
+6. 执行账号是否为超级用户 —— 未读取，标 UNKNOWN。
+
+（本文件结束）

@@ -1,0 +1,25 @@
+# GCOS M1-A.2 OpenAPI 3.1 validator configuration.
+# Used by: pnpm --filter @gcos/contracts validate:openapi
+# Validator: @redocly/cli 2.82.0 (PINNED — no floating version).
+#
+# Policy (T-A1-01 conditional revision D-02):
+#   - Real specification errors (struct, $ref resolution, schema validity) are
+#     NEVER ignored. They must stay at "error".
+#   - Only style/expectation warnings that are INTENTIONAL at the contract-
+#     definition stage are turned off, each with a documented reason below.
+extends:
+  - recommended
+rules:
+  # True OAS 3.1 specification structure — keep as error, never ignore.
+  struct:
+    severity: error
+  # Endpoints are NOT authorized in T-A1-01 (openapi paths: {} by design), so
+  # every component schema is intentionally unreferenced at this stage. This is
+  # an expected state, not a defect; T-A1-08 will add paths and references.
+  no-unused-components: off
+  # Mock API is local/CI only (M1A2_ENGINEERING_PLAN §9.3); localhost is the
+  # intended server URL, not an accidental example.com placeholder.
+  no-server-example.com: off
+  # Project license is not yet determined. Do NOT fabricate one to satisfy the
+  # validator; revisit when a real license is approved.
+  info-license: off

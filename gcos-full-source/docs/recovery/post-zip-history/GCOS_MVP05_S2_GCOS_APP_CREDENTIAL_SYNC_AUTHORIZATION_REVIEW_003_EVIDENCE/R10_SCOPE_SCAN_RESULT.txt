@@ -1,0 +1,53 @@
+R-10 SCOPE SCAN RESULT (presence-only; VALUES WITHHELD)
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-003
+METHOD=structured credential-context regex; no value is written anywhere.
+
+=== SCOPE-A : NEW deliverables (must be 0 NEW hits) ===
+FILES=8  HITS=0  HIT_FILES=0
+SCOPE-A_VERDICT=PASS
+
+=== SCOPE-B : SESSION JSONL / conversation log ===
+FILES=470  HITS=126  HIT_FILES=9
+  PRE_EXISTING_HIT_FILE 1e16c140-4afd-480b-8f3d-5119c130c4eb.jsonl  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE agent-2fc2f2af-0960-4fed-9599-93240ef6b686.jsonl  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE agent-fb8600f2-9364-4f30-8b9c-7886dbda35a9.jsonl  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-b0c26577ca7dcdae-render.txt  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-a4ed7ca2580cdac4-render.txt  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-92f07fbb04a7e373-render.txt  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-983b5d75888997ba-render.txt  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-a2adafa56bd04a12-render.txt  (classification=P/GUARDED)
+  PRE_EXISTING_HIT_FILE chatcmpl-tool-a9d37dcb65367324-render.txt  (classification=P/GUARDED)
+CLASSIFICATION=PRE-EXISTING (value withheld; DO NOT delete/rewrite/clean)
+
+=== SCOPE-C : HISTORICAL reports/evidence/frozen files ===
+FILES=448  HITS=0  HIT_FILES=0
+CLASSIFICATION=PRE-EXISTING (value withheld; DO NOT delete/rewrite/clean)
+
+=== CLASSIFIER LIMITATION & HONESTY NOTE ===
+  - This is a HEURISTIC credential-context regex, NOT an exact-value match.
+  - A historical literal whose lexical form resembles a descriptive token (e.g.
+    it contains a word like "pass"/"dev") can be classified benign, so a SCOPE-C
+    heuristic result of 0 does NOT prove the known historical dev literal is
+    absent. Confirming/denying it by exact value comparison would require READING
+    the value, which this task is FORBIDDEN to do.
+  - Therefore the historical dev literal (26A / 0001) remains a DECLARED,
+    KNOWN R-10 item by prior evidence, independently of the heuristic count.
+  - SCOPE-B's 126 hits are PRE-EXISTING conversation/historical content
+    (including prior tasks' tool outputs). They are NOT introduced by this
+    task's deliverables (SCOPE-A = 0 new hits). Values are withheld.
+  - Per the isolation rules, no historical archive or session log is deleted,
+    rewritten, or cleaned by this task.
+
+=== SCOPE-D : COMPLETE backup sources (definition) ===
+DEFERRED to implementation / pre-backup gate; SAME scanner + criteria.
+Sources = every path in GCOS_BACKUP_SYSTEM/config.json 'sources'.
+On any NEW hit in SCOPE-D during implementation => BLOCK, no backup promotion.
+
+=== OVERALL ===
+SCOPE_A_NEW_HITS=0
+SCOPE_B_PREEXISTING_HITS=126
+SCOPE_C_PREEXISTING_HITS=0
+NEWLY_INTRODUCED_LEAKS=0
+STATUS=PASS
+NOTE=Any PRE-EXISTING hit is an R-10 finding for the FOUNDER (A-09 / R-10);
+     it is declared, NOT deleted/rewritten/cleaned by this task.

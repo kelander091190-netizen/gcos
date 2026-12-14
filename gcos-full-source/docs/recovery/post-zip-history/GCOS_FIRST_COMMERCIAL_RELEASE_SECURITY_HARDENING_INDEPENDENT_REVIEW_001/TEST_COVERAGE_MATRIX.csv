@@ -1,0 +1,19 @@
+﻿Test ID,Area,File or command,Aspect covered,Evidence,Status,Result detail,Blind spot or limitation
+TC-01,Mock environment classification,apps/api/src/common/deployment-environment.test.ts,missing/empty/invalid/production/preproduction/development flag boundaries,evidence/OFFLINE_TARGETED_TESTS.log,PASS,12/12 passed as part of 23 targeted assertions,Pure function only
+TC-02,Rate limit unit,apps/api/src/common/rate-limit/rate-limit.test.ts,IP resolution/basic key construction/guard 429/fail closed/mock Redis Lua call,evidence/OFFLINE_TARGETED_TESTS.log,PASS,11/11 passed as part of 23 targeted assertions,Pure function and mocked components only
+TC-03,Static typecheck,pnpm --dir apps/api typecheck,Type safety of review baseline,evidence/OFFLINE_TYPECHECK.log,PASS,Exit code 0 with no diagnostics,Does not prove runtime behaviour
+TC-04,Source baseline integrity,evidence/BASELINE_CROSSCHECK.txt,18 prior-task changed files match current source hash prefixes,evidence/BASELINE_CROSSCHECK.txt,PASS,18 MATCH / 0 MISMATCH,Prefix comparison only but supplemented by full 24-file manifest
+TC-05,Route decorator presence,evidence/ROUTE_STATIC_SCAN.txt,Five target routes have UseGuards and RateLimit failClosed true,evidence/ROUTE_STATIC_SCAN.txt,PASS,Static source evidence with exact line numbers,No runtime e2e assertion
+TC-06,HTTP Set-Cookie attributes,Auth/Platform login routes,Secure/HttpOnly/SameSite on actual response header,NOT RUN,N/A,NOT RUN,No HTTP-level test exists; IR-007
+TC-07,HTTP pay-route 403 in production,PublicOrderController.pay,Route-level mock payment denial,NOT RUN,N/A,NOT RUN,Only service-level production case exists and is gated; IR-007
+TC-08,Cookie clear attributes,Logout routes,secure/httpOnly/sameSite parity on deletion,NOT RUN,N/A,NOT RUN,Static finding IR-005 only
+TC-09,Proxy spoofing,apps/api/src/common/rate-limit/rate-limit.test.ts,leftmost XFF spoof/numeric hop selection/trusted hop semantics,NOT RUN,N/A,NOT RUN,Existing test asserts leftmost value; IR-002 and IR-012
+TC-10,Redis failure through guard,apps/api/src/common/rate-limit/rate-limit.test.ts,eval reject to ServiceUnavailableException end-to-end,NOT RUN,N/A,NOT RUN,Mock store exception only; IR-013
+TC-11,Composite-key bypass,apps/api/src/common/rate-limit/rate-limit.test.ts,rotate email/business while keeping password fixed,NOT RUN,N/A,NOT RUN,Static finding IR-001; existing test masks it
+TC-12,Shared key collision,apps/api/src/common/rate-limit/rate-limit.test.ts,multiple users behind one NAT same business bucket,NOT RUN,N/A,NOT RUN,Static finding IR-010
+TC-13,TRUST_PROXY boundary values,apps/api/src/common/rate-limit/rate-limit.test.ts,false/0/off/on/whitespace/negative/numeric,NOT RUN,N/A,NOT RUN,Only three values covered; IR-014
+TC-14,DB integration order tests,apps/api/src/order/order.service.test.ts,real PG payment tests 09-14,N/A,SKIPPED,Not run in this review; gated by RUN_DB_TESTS/RUN_S3_TESTS/RUN_SCAN_TESTS,Likely to fail without MOCK_PAYMENT_ENABLED=true; IR-008
+TC-15,Redis integration,None,live Redis connection and Lua eval,NOT RUN,N/A,NOT RUN,Explicitly outside authorization
+TC-16,PostgreSQL verification,None,database connection/identity/RLS/CRUD,NOT RUN,N/A,NOT RUN,Explicitly outside authorization
+TC-17,Real payment / Provider,None,provider call or settlement,NOT RUN,N/A,NOT RUN,Explicitly outside authorization
+TC-18,Full API test suite,pnpm test,all API unit tests,NOT RUN,N/A,NOT RUN,Review ran only two pure-function test files to avoid database or external service access

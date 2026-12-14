@@ -1,0 +1,26 @@
+id,acceptance_item,result,status
+A-01,当前数据库名匹配,gcos_mvp05_s2_test,VERIFIED
+A-02,当前数据库 OID,16385,VERIFIED
+A-03,历史 OID 连续性,历史报告未记录 OID，保持 UNKNOWN,UNKNOWN
+A-04,数据库版本,PostgreSQL 16.6 / server_version_num=160006,VERIFIED
+A-05,只读事务属性,transaction_read_only=true,VERIFIED
+A-06,非恢复态,in_recovery=false,VERIFIED
+A-07,cart 列形状,9 列与 0014 SQL 一致,VERIFIED
+A-08,cart_item 列形状,13 列与 0014 SQL 一致,VERIFIED
+A-09,约束名称,22 个与 C_STEP_16 一致,VERIFIED
+A-10,约束定义,22 条与 C_POST 逐字一致,VERIFIED
+A-11,关键索引,C_STEP_16 三个关键索引全部存在,VERIFIED
+A-12,完整索引集合,11 个与 C_POST 一致,VERIFIED
+A-13,RLS / FORCE RLS,两表均 true/true,VERIFIED
+A-14,RLS 策略,两条策略、ALL/public、表达式匹配,VERIFIED
+A-15,gcos_app 数据库/schema 权限,CONNECT/TEMP/public USAGE=true，CREATE=false,VERIFIED
+A-16,gcos_app Cart 表权限,SELECT/INSERT/UPDATE/DELETE=true，其他=false,VERIFIED
+A-17,gcos_app 序列权限,public 序列数 0；Cart 无 nextval 依赖,VERIFIED / INFERRED
+A-18,gcos_app 角色属性,NOSUPERUSER/NOBYPASSRLS，与 C_STEP_17 一致,VERIFIED
+A-19,角色成员关系,0 行，无 owner/bypassrls 成员路径,VERIFIED
+A-20,0014a product UQ,constraint 与 backing index 定义一致,VERIFIED
+A-21,catalog 计数,33/103/191/33/9/21/21 与历史一致,VERIFIED
+A-22,结构差异,本轮范围内无差异,VERIFIED
+A-23,真实 gcos_app 认证,未执行，E13 不关闭,NOT TESTED
+A-24,Cart PostgreSQL 集成,未执行 T1-T12 / DML / 服务重启,NOT TESTED
+A-25,商业发布,仍阻断，等待独立授权,NOT TESTED

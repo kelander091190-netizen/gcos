@@ -1,0 +1,110 @@
+--- GCOS_WORKSPACE_20261127/docs/recovery/post-zip-history/GCOS_MVP05_S2_T1_T12_FIXTURE_RESIDUAL_RECOVERY_EVIDENCE/PRE_DELETE_SNAPSHOT.stdout.txt	2026-11-29 18:02:40.852795600 +0800
++++ GCOS_WORKSPACE_20261127/docs/recovery/post-zip-history/GCOS_MVP05_S2_T1_T12_FIXTURE_RESIDUAL_RECOVERY_EVIDENCE/POST_DELETE_SNAPSHOT.stdout.txt	2026-11-29 18:07:46.721693600 +0800
+@@ -168,12 +168,6 @@
+ approved_currency_pkey|approved_currency|p|PRIMARY KEY (code)|gcos_s1_owner
+ cart_id_store_tenant_uq|cart|u|UNIQUE (id, store_id, tenant_id)|gcos_test_admin
+ cart_id_tenant_uq|cart|u|UNIQUE (id, tenant_id)|gcos_test_admin
+-cart_pkey|cart|p|PRIMARY KEY (id)|gcos_test_admin
+-cart_quote_tenant_fk|cart|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_test_admin
+-cart_status_check|cart|c|CHECK ((status = ANY (ARRAY['active'::text, 'checked_out'::text, 'cancelled'::text])))|gcos_test_admin
+-cart_store_tenant_fk|cart|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+-cart_tenant_id_fkey|cart|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+-cart_version_check|cart|c|CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))|gcos_test_admin
+ cart_item_cart_product_tenant_uq|cart_item|u|UNIQUE (cart_id, product_id, tenant_id)|gcos_test_admin
+ cart_item_cart_product_uq|cart_item|u|UNIQUE (cart_id, product_id)|gcos_test_admin
+ cart_item_cart_store_tenant_fk|cart_item|f|FOREIGN KEY (cart_id, store_id, tenant_id) REFERENCES cart(id, store_id, tenant_id)|gcos_test_admin
+@@ -188,6 +182,12 @@
+ cart_item_tenant_id_fkey|cart_item|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ cart_item_unit_amount_minor_check|cart_item|c|CHECK (((unit_amount_minor >= 0) AND (unit_amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+ cart_item_version_check|cart_item|c|CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))|gcos_test_admin
++cart_pkey|cart|p|PRIMARY KEY (id)|gcos_test_admin
++cart_quote_tenant_fk|cart|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_test_admin
++cart_status_check|cart|c|CHECK ((status = ANY (ARRAY['active'::text, 'checked_out'::text, 'cancelled'::text])))|gcos_test_admin
++cart_store_tenant_fk|cart|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
++cart_tenant_id_fkey|cart|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
++cart_version_check|cart|c|CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))|gcos_test_admin
+ customer_order_amount_minor_check|customer_order|c|CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+ customer_order_id_tenant_uq|customer_order|u|UNIQUE (id, tenant_id)|gcos_test_admin
+ customer_order_order_no_check|customer_order|c|CHECK ((order_no ~ '^GC-[0-9]{8}-[A-Z0-9]{8}$'::text))|gcos_test_admin
+@@ -271,6 +271,12 @@
+ product_type_check|product|c|CHECK ((type = ANY (ARRAY['digital'::text, 'physical'::text])))|gcos_test_admin
+ public_store_index_pkey|public_store_index|p|PRIMARY KEY (slug)|gcos_test_admin
+ public_website_index_pkey|public_website_index|p|PRIMARY KEY (slug)|gcos_test_admin
++qob_id_tenant_uq|quote_order_binding|u|UNIQUE (quote_id, tenant_id)|gcos_s1_owner
++qob_order_fk|quote_order_binding|f|FOREIGN KEY (order_id, tenant_id) REFERENCES customer_order(id, tenant_id) DEFERRABLE INITIALLY DEFERRED|gcos_s1_owner
++qob_order_tenant_uq|quote_order_binding|u|UNIQUE (order_id, tenant_id)|gcos_s1_owner
++qob_quote_fk|quote_order_binding|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
++quote_access_pkey|quote_access|p|PRIMARY KEY (token_hash)|gcos_s1_owner
++quote_access_quote_tenant_fk|quote_access|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+ quote_amount_relation_chk|quote|c|CHECK (((buyer_payable_total_minor = (product_amount_minor + buyer_platform_fee_minor)) AND (merchant_net_amount_minor = (product_amount_minor - merchant_commission_minor))))|gcos_s1_owner
+ quote_buyer_payable_total_minor_check|quote|c|CHECK (((buyer_payable_total_minor >= 0) AND (buyer_payable_total_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+ quote_buyer_platform_fee_minor_check|quote|c|CHECK (((buyer_platform_fee_minor >= 0) AND (buyer_platform_fee_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+@@ -293,12 +299,6 @@
+ quote_tenant_id_fkey|quote|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_s1_owner
+ quote_transaction_currency_check|quote|c|CHECK (((transaction_currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+ quote_ttl_chk|quote|c|CHECK ((expires_at = (created_at + '00:30:00'::interval)))|gcos_s1_owner
+-quote_access_pkey|quote_access|p|PRIMARY KEY (token_hash)|gcos_s1_owner
+-quote_access_quote_tenant_fk|quote_access|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+-qob_id_tenant_uq|quote_order_binding|u|UNIQUE (quote_id, tenant_id)|gcos_s1_owner
+-qob_order_fk|quote_order_binding|f|FOREIGN KEY (order_id, tenant_id) REFERENCES customer_order(id, tenant_id) DEFERRABLE INITIALLY DEFERRED|gcos_s1_owner
+-qob_order_tenant_uq|quote_order_binding|u|UNIQUE (order_id, tenant_id)|gcos_s1_owner
+-qob_quote_fk|quote_order_binding|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+ scan_result_file_attempt_uq|scan_result|u|UNIQUE (file_id, upload_attempt)|gcos_test_admin
+ scan_result_id_tenant_uq|scan_result|u|UNIQUE (id, tenant_id)|gcos_test_admin
+ scan_result_job_uq|scan_result|u|UNIQUE (job_id)|gcos_test_admin
+@@ -312,11 +312,6 @@
+ tenant_owner_user_id_fkey|tenant|f|FOREIGN KEY (owner_user_id) REFERENCES app_user(id)|gcos_test_admin
+ tenant_pkey|tenant|p|PRIMARY KEY (id)|gcos_test_admin
+ website_id_tenant_uq|website|u|UNIQUE (id, tenant_id)|gcos_test_admin
+-website_pkey|website|p|PRIMARY KEY (id)|gcos_test_admin
+-website_slug_fmt_chk|website|c|CHECK ((((length(slug) >= 3) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
+-website_status_check|website|c|CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'unpublished'::text])))|gcos_test_admin
+-website_store_fk|website|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+-website_tenant_id_fkey|website|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ website_page_blocks_chk|website_page|c|CHECK ((jsonb_typeof(draft_blocks) = 'array'::text))|gcos_test_admin
+ website_page_blocks_size_chk|website_page|c|CHECK ((length((draft_blocks)::text) <= 2097152))|gcos_test_admin
+ website_page_id_tenant_uq|website_page|u|UNIQUE (id, tenant_id)|gcos_test_admin
+@@ -324,6 +319,7 @@
+ website_page_slug_fmt_chk|website_page|c|CHECK ((((length(slug) >= 1) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
+ website_page_tenant_id_fkey|website_page|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ website_page_website_fk|website_page|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
++website_pkey|website|p|PRIMARY KEY (id)|gcos_test_admin
+ website_publish_id_tenant_uq|website_publish|u|UNIQUE (website_id, tenant_id)|gcos_test_admin
+ website_publish_pkey|website_publish|p|PRIMARY KEY (website_id)|gcos_test_admin
+ website_publish_status_check|website_publish|c|CHECK ((status = ANY (ARRAY['published'::text, 'unpublished'::text, 'failed'::text])))|gcos_test_admin
+@@ -337,6 +333,10 @@
+ website_release_tenant_id_fkey|website_release|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ website_release_theme_chk|website_release|c|CHECK ((jsonb_typeof(theme_snapshot) = 'object'::text))|gcos_test_admin
+ website_release_website_fk|website_release|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
++website_slug_fmt_chk|website|c|CHECK ((((length(slug) >= 3) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
++website_status_check|website|c|CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'unpublished'::text])))|gcos_test_admin
++website_store_fk|website|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
++website_tenant_id_fkey|website|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ website_theme_pkey|website_theme|p|PRIMARY KEY (id)|gcos_test_admin
+ website_theme_tenant_id_fkey|website_theme|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+ website_theme_tokens_chk|website_theme|c|CHECK ((jsonb_typeof(tokens) = 'object'::text))|gcos_test_admin
+@@ -504,6 +504,17 @@
+ (27 rows)
+ ===COLUMN_SELECT_PRIVILEGES===
+ table_name|column_name
++public_store_index|is_public
++public_store_index|slug
++public_store_index|store_id
++public_store_index|tenant_id
++public_store_index|updated_at
++public_website_index|current_release_id
++public_website_index|is_public
++public_website_index|slug
++public_website_index|tenant_id
++public_website_index|updated_at
++public_website_index|website_id
+ website|deleted_at
+ website|id
+ website|slug
+@@ -511,5 +522,5 @@
+ website_publish|current_release_id
+ website_publish|status
+ website_publish|website_id
+-(7 rows)
++(18 rows)
+ COMMIT

@@ -1,0 +1,32 @@
+GCOS-MVP05-S2-T1-T12-HARNESS-CLEANUP-REPAIR-003 STATIC ACCEPTANCE
+SCOPE: static source checks only. No PostgreSQL connection, SQL, Migration or T1-T12 execution.
+
+[PASS] BEFORE copy intact: apps/api/src/cart/cart.postgres.integration.harness.ts | expected=083873ff800745f44aa349b35d7590b6292607ef5cd1aa1fe0340e1360fcada0 actual=083873ff800745f44aa349b35d7590b6292607ef5cd1aa1fe0340e1360fcada0
+[PASS] BEFORE copy intact: apps/api/src/cart/cart.postgres.integration.test.ts | expected=ded1ac760d399b3f6748c28a3dead01db159fb09bf21a56f24c4a27fcf54945d actual=ded1ac760d399b3f6748c28a3dead01db159fb09bf21a56f24c4a27fcf54945d
+[PASS] BEFORE copy intact: apps/api/src/db/test-db.config.ts | expected=b7951a319facbad52d8ea472ab2927f3aeff3b388ef77be373f2886c49bde42c actual=b7951a319facbad52d8ea472ab2927f3aeff3b388ef77be373f2886c49bde42c
+[PASS] BEFORE copy intact: apps/api/src/db/test-db.config.test.ts | expected=02bc72e6064900cba30d5667b11f559e92bd34393d28e3825744efa0854f91ac actual=02bc72e6064900cba30d5667b11f559e92bd34393d28e3825744efa0854f91ac
+[PASS] harness exports exact run-scoped index targets
+[PASS] cleanup deletes public_store_index
+[PASS] cleanup exact triple: slug = $1 AND tenant_id = $2 AND store_id = $3
+[PASS] cleanup exact triple: slug = $4 AND tenant_id = $5 AND store_id = $6
+[PASS] cleanup exact triple: slug = $7 AND tenant_id = $8 AND store_id = $9
+[FAIL] no broad index match in cleanup vicinity
+[PASS] no TRUNCATE in executable harness code
+[PASS] index cleanup precedes store cleanup
+[PASS] residual probe reports public_store_index_by_this_run
+[PASS] residual exact triple: slug = $8 AND tenant_id = $9 AND store_id = $10
+[PASS] residual exact triple: slug = $11 AND tenant_id = $12 AND store_id = $13
+[PASS] residual exact triple: slug = $14 AND tenant_id = $15 AND store_id = $16
+[PASS] integration suite loads TEST_DB_ENV_FILE when provided
+[FAIL] afterEach probes residual after cleanup
+[PASS] residual assertion fails closed on nonzero
+[PASS] loader normalizes CRLF/CR to LF
+[FAIL] loader extracts value without trim
+[PASS] loader never logs
+[PASS] loader recognizes APP_PASSWORD alias
+[PASS] loader error message excludes path and contents
+[PASS] harness unit test uses fake Pool only
+[PASS] harness unit test covers cleanup ordering
+
+SUMMARY: 23 passed, 3 failed, 26 total
+FINAL: FAIL

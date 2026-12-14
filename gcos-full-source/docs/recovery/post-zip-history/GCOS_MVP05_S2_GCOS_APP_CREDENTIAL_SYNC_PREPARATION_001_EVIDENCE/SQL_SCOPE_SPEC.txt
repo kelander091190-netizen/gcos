@@ -1,0 +1,100 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — EXACT SQL OPERATION SCOPE
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+STATUS=DESIGN ONLY — NOT EXECUTED, NOT AUTHORIZED.
+NOTE=No plaintext password appears below; only psql variable references.
+
+=== A. SCOPE PRINCIPLE ===
+Exactly ONE cluster-level WRITE statement is permitted:
+    ALTER ROLE gcos_app WITH PASSWORD :'app_password';
+Everything else is read-only verification (SELECT / SHOW / G12-003).
+No DDL, no DML, no GRANT/REVOKE, no Migration, no config change, no role creation.
+
+=== B. PERMITTED STATEMENTS (ordered, all inside ONE controlled psql session) ===
+
+-- P0. session safety (session-local only, no ALTER SYSTEM / no restart)
+SET log_statement = 'none';
+SET log_min_duration_statement = -1;
+-- (conditional, only if extension present and permitted)
+-- SET pg_stat_statements.track = 'none';
+
+-- P1. identity + target pre-checks (read-only)
+SELECT current_user, current_database(), version();
+SHOW password_encryption;
+SHOW log_statement;
+SHOW log_min_duration_statement;
+SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole,
+       rolreplication, rolinherit, rolconnlimit, rolvaliduntil
+  FROM pg_roles
+ WHERE rolname IN ('gcos_app','gcos_test_app','gcos_test_admin');
+SELECT datname, pg_get_userbyid(datdba) AS owner
+  FROM pg_database WHERE datname = 'gcos_mvp05_s2_test';
+
+-- P2. explicit transaction (ALTER ROLE is transactional in PostgreSQL)
+BEGIN;
+  -- P2a. exact-name guard, fail-closed
+  DO $$
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gcos_app') THEN
+      RAISE EXCEPTION 'SYNC_PRECONDITION_FAILED: gcos_app missing' USING ERRCODE='55000';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles
+               WHERE rolname='gcos_app' AND rolsuper IS TRUE) THEN
+      RAISE EXCEPTION 'SYNC_PRECONDITION_FAILED: gcos_app must stay NOSUPERUSER' USING ERRCODE='55000';
+    END IF;
+  END $$;
+
+  -- P2b. THE ONLY WRITE STATEMENT
+  ALTER ROLE gcos_app WITH PASSWORD :'app_password';
+
+  -- P2c. in-transaction attribute invariance assertion (see ROLE_INVARIANCE_SPEC.txt)
+  --      Any mismatch => RAISE EXCEPTION => implicit ROLLBACK.
+COMMIT;
+
+-- P3. post-commit read-only verification (separate read-only session)
+SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole,
+       rolreplication, rolinherit, rolconnlimit, rolvaliduntil
+  FROM pg_roles WHERE rolname = 'gcos_app';
+-- G12-003 frozen acceptance script (complete, read-only transaction)
+-- 515-row Catalog snapshot + diff (expect 0)
+-- Fixture residual + public_store_index counts (expect 0)
+
+=== C. EXPLICITLY FORBIDDEN STATEMENTS ===
+  - CREATE ROLE / DROP ROLE / ALTER ROLE ... RENAME
+  - ALTER ROLE gcos_app WITH SUPERUSER / NOSUPERUSER / BYPASSRLS / NOBYPASSRLS /
+    CREATEDB / CREATEROLE / LOGIN / NOLOGIN / CONNECTION LIMIT / VALID UNTIL
+    (any attribute other than PASSWORD)
+  - ALTER ROLE gcos_test_app ... / ALTER ROLE gcos_test_admin ...
+  - GRANT / REVOKE of any kind (incl. GRANT gcos_app TO gcos_test_app — 26A R1 forbids)
+  - ALTER ROLE ... PASSWORD NULL (would disable login)
+  - any SELECT from pg_authid / pg_shadow / rolpassword / pg_auth_verifiers
+  - any INSERT/UPDATE/DELETE/TRUNCATE on any business table
+  - any Migration (0001..0015), any 0015/0014 re-run, any ledger change
+  - ALTER SYSTEM, pg_hba.conf edit, postgresql.conf edit, container restart/recreate
+  - pg_dumpall --globals-only / --roles-only (exports verifiers — forbidden)
+  - any statement against a database other than gcos_mvp05_s2_test / postgres admin
+  - any connection to production or cloud databases
+
+=== D. WHY AN EXPLICIT TRANSACTION IS THE PRIMARY RECOVERY MECHANISM ===
+  PostgreSQL ALTER ROLE is transactional. Putting P2b together with P2a/P2c in a
+  single BEGIN/COMMIT means: if ANY assertion fails, the whole change is ROLLED BACK
+  and the previous verifier is left untouched — WITHOUT ever reading that verifier.
+  This avoids needing a "restore old password" path, which is impossible under the
+  task book's prohibition on reading/exporting verifiers and plaintext comparison.
+  => Recovery boundary is defined as "ROLLBACK before COMMIT" + "idempotent replay
+     of the same SRC-2 value after COMMIT", NOT "restore the old dev password".
+  See BACKUP_RECOVERY_BOUNDARY.txt.
+
+=== E. IDEMPOTENCY ===
+  Re-executing P2b with the SAME SRC-2 value is idempotent for authentication
+  purposes (the resulting verifier authenticates the same credential), even though
+  SCRAM salts may differ per execution. Therefore "replay" is a valid recovery
+  action and does not require knowing the previous verifier.
+  CAUTION: replay must be a NEW authorized task, never an automatic retry.
+
+=== F. EXPECTED EVIDENCE PER EXECUTION (implementation task, not this one) ===
+  - command name with all arguments redacted; exit codes for each stage
+  - stdout/stderr passed through structured redactor before persistence
+  - pre/post pg_roles snapshots (no verifier column)
+  - G12-003 pre/post results; 515-row Catalog diff = 0
+  - secret leak scan = PASS (0 real hits)
+  - SHA-256 of all evidence + report

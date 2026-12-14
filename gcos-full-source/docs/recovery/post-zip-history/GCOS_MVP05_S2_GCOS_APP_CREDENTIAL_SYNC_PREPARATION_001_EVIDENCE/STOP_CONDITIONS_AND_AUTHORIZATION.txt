@@ -1,0 +1,86 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — STOP CONDITIONS & FOUNDER AUTHORIZATION CHECKLIST
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+STATUS=DESIGN ONLY — the list below constrains a FUTURE, separately authorized
+       implementation task. THIS preparation task executes NONE of it.
+
+=== A. FAIL-CLOSED STOP CONDITIONS (implementation task) ===
+Any single one => STOP immediately, preserve evidence, report FAIL/BLOCKED,
+NO self-repair, NO retry, NO scope expansion.
+
+  S-01  container identity mismatch (name / ID / image digest / port / volume /
+        version 16.6 / running|healthy) — see BACKUP_RECOVERY_BOUNDARY G-B1
+  S-02  database identity mismatch (datname / owner / wrong DB targeted)
+  S-03  frozen SHA mismatch (G12 SQL, migration ledger, 12 checked files)
+  S-04  db.env metadata anomaly (missing APP_PASSWORD, empty, CR/LF inside value,
+        unexpected extra keys, value length change)
+  S-05  pre-execution pg_dump -Fc EXIT != 0, or pg_restore -l EXIT != 0
+  S-06  pre G12-003 read-only acceptance != PASS
+  S-07  pre Fixture residual != 0 or public_store_index != 0
+  S-08  515-row Catalog pre-snapshot not captured / not 515 rows
+  S-09  SHOW log_statement / log_min_duration_statement / password_encryption
+        indicates an unsuppressible statement-capture configuration
+  S-10  psql \getenv variable missing or empty; ON_ERROR_STOP triggered
+  S-11  exact-name guard fails (gcos_app absent, or rolsuper IS TRUE)
+  S-12  ALTER ROLE returns any error / non-zero exit (incl. 42501 insufficient
+        privilege, 28P01 on the admin connection, 25006 read-only transaction)
+  S-13  in-transaction attribute-invariance assertion fails => ROLLBACK => STOP
+  S-14  post-commit pg_roles snapshot differs from pre on ANY invariant field
+  S-15  post G12-003 != PASS, or 515-row Catalog diff != 0
+  S-16  any other role changed (gcos_test_app / gcos_test_admin / definer owners)
+  S-17  any GRANT/REVOKE, DML, DDL, Migration, or config change detected
+  S-18  any plaintext or verifier detected by the secret leak scan
+  S-19  any plaintext appears in argv, stdout, stderr, logs, report, evidence,
+        or the backup package
+  S-20  independent authentication gate FAIL (incl. SQLSTATE 28P01)
+  S-21  any unauthorized connection to production / cloud / another database
+  S-22  unexpected extra SQL statement in the captured (redacted) command trace
+  S-23  temp secret file created / not cleaned; env variable not unset
+  S-24  gate PASS but founder has NOT separately authorized CART-T1 (scope guard)
+
+=== B. PROHIBITIONS CARRIED FORWARD (verbatim intent of the task book) ===
+  - no CART-T1, no T1-T12, no Fixture Seed, no business SQL in the sync task
+  - no modification of gcos_test_app / gcos_test_admin / definer owners
+  - no change to RLS / ACL / Trigger / Policy / SECURITY DEFINER owner
+  - no source code, env file, migration, or ledger modification
+  - no verifier read/export; no plaintext print/copy/record/compare
+  - no pg_dumpall --globals-only / --roles-only
+  - no production or cloud DB connection
+  - no overwrite of historical reports or frozen files
+  - no automatic retry after COMMIT; replay only under a NEW authorization
+
+=== C. FOUNDER AUTHORIZATION CHECKLIST (all items REQUIRED before implementation) ===
+  A-01  Approve the standalone implementation task book
+        `GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-001` (proposed ID, NOT yet created).
+        Confirm it is a NEW written approval, distinct from this preparation task.
+  A-02  Approve exactly ONE database write statement:
+        ALTER ROLE gcos_app WITH PASSWORD :'app_password';
+        inside a single BEGIN/COMMIT transaction, executed by gcos_test_admin.
+  A-03  Approve reading db.env:APP_PASSWORD as the SINGLE authoritative source,
+        with the S1 secret-transfer scheme (or explicitly select S2).
+  A-04  Approve the session-local logging suppression
+        (SET log_statement='none', SET log_min_duration_statement=-1,
+         conditional pg_stat_statements.track='none'). Confirm NO global config
+        change, NO ALTER SYSTEM, NO container restart.
+  A-05  Approve the pre-execution pg_dump -Fc + pg_restore -l gate, and confirm
+        understanding that the dump CANNOT roll back the password change.
+  A-06  Approve the recovery boundary: ROLLBACK-before-COMMIT as primary,
+        IDEMPOTENT REPLAY (new authorization) after COMMIT, and explicitly
+        state that "restoring the old dev password" is NOT provided.
+  A-07  Approve the role-attribute invariance assertions and the full G12-003
+        post acceptance + 515-row Catalog diff requirement.
+  A-08  Approve the independent authentication gate as a SEPARATE, standalone
+        step, and confirm its PASS is NOT an authorization for CART-T1.
+  A-09  Explicitly ACCEPT or MITIGATE residual risks R-07 / R-08 / R-09 / R-10
+        from SECRET_TRANSFER_DESIGN.txt (server-side capture, exec env,
+        pre-existing archived literal in historical reports).
+  A-10  Approve the full stop-condition list S-01..S-24 (fail-closed, no retry).
+  A-11  Approve the secret leak scan gate (0 real hits) and the closing
+        non-destructive backup (--no-prune) after implementation.
+  A-12  Confirm that CART-T1 / T1-T12 re-execution requires a FURTHER separate
+        written authorization (per the 003 task book's stop declaration).
+  A-13  Confirm no change to gcos_test_app / gcos_test_admin / definer owners,
+        and no GRANT gcos_app TO gcos_test_app (26A R1 decision stands).
+
+=== D. AUTHORIZATION STATE OF THE CURRENT TASK ===
+  THIS preparation task (`...-PREPARATION-001`) is a static design deliverable.
+  It does NOT authorize A-01..A-13. The implementation remains PENDING.

@@ -1,0 +1,7 @@
+# 补充诊断：排除 VALID UNTIL 过期（同样会产生 28P01）
+# 采集时间：2026-11-29T23:36:30+08:00
+# 只读，仅取角色属性与有效期，未读取 rolpassword
+
+BEGIN
+rolname=gcos_app|rolcanlogin=true|rolvaliduntil_is_null=true|rolconnlimit=-1
+ROLLBACK

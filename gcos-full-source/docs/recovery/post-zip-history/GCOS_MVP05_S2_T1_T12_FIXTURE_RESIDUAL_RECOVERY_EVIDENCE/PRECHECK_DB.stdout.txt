@@ -1,0 +1,38 @@
+=== 1. DB IDENTITY ===
+BEGIN
+      database      |  current_user   |  session_user   |                                                       version                                                       | in_recovery 
+--------------------+-----------------+-----------------+---------------------------------------------------------------------------------------------------------------------+-------------
+ gcos_mvp05_s2_test | gcos_test_admin | gcos_test_admin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | f
+(1 row)
+
+=== 2. TARGET ROW EXACT MATCH ===
+ code |         created_at          |         created_by         | revoked_at | created_by_len | created_by_is_ulid 
+------+-----------------------------+----------------------------+------------+----------------+--------------------
+ USD  | 2026-11-29 09:42:11.7088+00 | 01M8KAXYZATZKY25RVVVQJRM26 |            |             26 | t
+(1 row)
+
+=== 3. TARGET ROW COUNT (must be exactly 1) ===
+ target_count 
+--------------
+            1
+(1 row)
+
+=== 4. ALL CURRENCY ROWS (scope check) ===
+ code |         created_by         
+------+----------------------------
+ USD  | 01M8KAXYZATZKY25RVVVQJRM26
+(1 row)
+
+=== 5. REFERENCE COUNTS (must all be 0) ===
+ quote_pricing_usd | quote_display_usd | quote_tx_usd | quote_settle_usd | product_pricing_usd | cart_item_pricing_usd | fee_line_usd 
+-------------------+-------------------+--------------+------------------+---------------------+-----------------------+--------------
+                 0 |                 0 |            0 |                0 |                   0 |                     0 |            0
+(1 row)
+
+=== 6. FK CONSTRAINTS TARGETING approved_currency ===
+ referencing_table |          conname          |                                def                                
+-------------------+---------------------------+-------------------------------------------------------------------
+ quote             | quote_pricing_approved_fk | FOREIGN KEY (pricing_currency) REFERENCES approved_currency(code)
+(1 row)
+
+COMMIT

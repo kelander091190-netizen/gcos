@@ -1,0 +1,19 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mtreats LF and CRLF files identically without trimming password characters
+[31m[1mAssertionError[22m: expected '%20%20spa%23ce%20pass%20%20' to be '  spa#ce pass  ' // Object.is equality[39m
+
+Expected: [32m"  spa#ce pass  "[39m
+Received: [31m"%20%20spa%23ce%20pass%20%20"[39m
+
+[36m [2m❯[22m src/db/test-db.config.test.ts:[2m417:55[22m[39m
+    [90m415| [39m
+    [90m416| [39m    [35mconst[39m cfg [33m=[39m [34mloadTestDbConfig[39m(crlfEnv)[33m;[39m
+    [90m417| [39m    [34mexpect[39m([35mnew[39m [33mURL[39m(cfg[33m.[39mappConnectionString)[33m.[39mpassword)[33m.[39m[34mtoBe[39m(secret)[33m;[39m
+    [90m   | [39m                                                      [31m^[39m
+    [90m418| [39m  })[33m;[39m
+    [90m419| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

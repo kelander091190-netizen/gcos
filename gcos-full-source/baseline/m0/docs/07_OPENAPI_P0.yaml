@@ -1,0 +1,378 @@
+openapi: 3.1.0
+info:
+  title: GCOS Core API — P0 Contract (M0 design)
+  version: 0.1.0-m0
+  description: >
+    GCOS v2.2 P0 API contract skeleton. Derived from PRD v2.2 and requirements.
+    NOT final: endpoints, fields, enums and errors must be completed before M1.
+    B-path Provider endpoints are NOT declared here; Provider mapping is OPEN and
+    live_enabled=false. Provider raw payloads are never returned to buyers.
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder — replace after cloud environment decision (OPEN_DECISION)
+security:
+  - sessionCookie: []
+tags:
+  - name: Identity
+  - name: Tenant
+  - name: Onboarding
+  - name: Store
+  - name: Catalog
+  - name: Checkout
+  - name: Order
+  - name: Payment
+  - name: Finance
+  - name: File
+  - name: Admin
+  - name: Webhook
+paths:
+  /health/live:
+    get:
+      tags: [Ops]
+      security: []
+      operationId: healthLive
+      summary: Liveness probe
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+  /health/ready:
+    get:
+      tags: [Ops]
+      security: []
+      operationId: healthReady
+      summary: Readiness probe (DB/Redis/file store)
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '503': { $ref: '#/components/responses/ErrorResp' }
+  /auth/register:
+    post:
+      tags: [Identity]
+      security: []
+      operationId: manageAuth_001
+      summary: AUTH-001 Register unique identity by email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Registration created }
+        '400': { $ref: '#/components/responses/ErrorResp' }
+  /auth/verify-email:
+    post:
+      tags: [Identity]
+      security: []
+      operationId: manageAuth_002
+      summary: AUTH-002 Verify email with rate-limited one-time code
+      requestBody:
+        $ref: '#/components/requestBodies/VerifyEmail'
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '429': { $ref: '#/components/responses/ErrorResp' }
+  /auth/login:
+    post:
+      tags: [Identity]
+      security: []
+      operationId: manageAuth_003
+      summary: AUTH-003 Create session (secure cookie); MFA challenge if enabled
+      responses:
+        '200': { description: Authenticated; gcos_session cookie set }
+        '401': { $ref: '#/components/responses/ErrorResp' }
+  /auth/mfa:
+    post:
+      tags: [Identity]
+      security: []
+      operationId: manageAuth_004
+      summary: AUTH-004 Verify MFA for privileged roles
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/ErrorResp' }
+  /tenants:
+    post:
+      tags: [Tenant]
+      operationId: manageTenant_001
+      summary: TEN-001 Create tenant (server-derived context)
+      responses:
+        '201': { description: Tenant created }
+  /tenants/{tenantId}/members:
+    post:
+      tags: [Tenant]
+      operationId: manageTenant_003
+      summary: TEN-003 Invite member (RBAC)
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+      responses:
+        '201': { description: Invitation created }
+        '403': { $ref: '#/components/responses/ErrorResp' }
+  /merchant/onboarding:
+    post:
+      tags: [Onboarding]
+      operationId: manageOnboarding_001
+      summary: ONB-001 Submit merchant application (GCOS review independent from Provider)
+      responses:
+        '202': { description: Application accepted for review }
+  /merchant/onboarding/{applicationId}/provider-state:
+    get:
+      tags: [Onboarding]
+      operationId: manageOnboarding_003
+      summary: ONB-003 Read Provider onboarding status (Provider-hosted reference only)
+      parameters:
+        - { in: path, name: applicationId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Provider onboarding snapshot }
+  /stores:
+    post:
+      tags: [Store]
+      operationId: manageStore_001
+      summary: STORE-001 Create store (one active store per tenant)
+      responses:
+        '201': { description: Store created }
+        '409': { $ref: '#/components/responses/ErrorResp' }
+  /stores/{storeId}/publish:
+    post:
+      tags: [Store]
+      operationId: manageStore_005
+      summary: STORE-005 Publish/rollback store version
+      parameters:
+        - $ref: '#/components/parameters/StoreId'
+      responses:
+        '201': { description: Published version created }
+  /products:
+    post:
+      tags: [Catalog]
+      operationId: manageCatalog_002
+      summary: CAT-002 Create immutable product draft
+      responses:
+        '201': { description: Product draft created }
+  /products/{productId}/publish:
+    post:
+      tags: [Catalog]
+      operationId: manageCatalog_009
+      summary: CAT-009 Publish product version with audit
+      parameters:
+        - { in: path, name: productId, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Product version published }
+  /cart:
+    post:
+      tags: [Checkout]
+      operationId: checkout_003
+      summary: BUY-003 Single-merchant cart; reject cross-merchant add
+      responses:
+        '200': { description: Cart state }
+        '409': { $ref: '#/components/responses/ErrorResp' }
+  /quotes:
+    post:
+      tags: [Checkout]
+      operationId: checkout_004
+      summary: BUY-004 Create immutable quote with full price disclosure & FX snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuoteRequest' }
+      responses:
+        '201': { description: Quote created }
+        '422': { $ref: '#/components/responses/ErrorResp' }
+  /orders:
+    post:
+      tags: [Order]
+      operationId: checkout_007
+      summary: BUY-007 Create order from valid quote; idempotent; one order per quote
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderRequest' }
+      responses:
+        '201': { description: Order created }
+        '409': { $ref: '#/components/responses/ErrorResp' }
+  /orders/{orderId}:
+    get:
+      tags: [Order]
+      operationId: manageOrder_001
+      summary: ORD-001 Read order snapshot (owner/buyer/guest-token scoped)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200': { description: Order snapshot }
+        '404': { $ref: '#/components/responses/ErrorResp' }
+  /orders/{orderId}/payments/mock-intents:
+    post:
+      tags: [Payment]
+      operationId: processPayment_002
+      summary: PAY-002 A-path mock payment intent; NON-PRODUCTION only
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201': { description: Mock intent created }
+  /payments/{paymentId}:
+    get:
+      tags: [Payment]
+      operationId: processPayment_004
+      summary: PAY-004 Retrieve authoritative payment state (timeout/late result)
+      parameters:
+        - { in: path, name: paymentId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Payment state }
+  /orders/{orderId}/refund-requests:
+    post:
+      tags: [Payment]
+      operationId: processPayment_008
+      summary: PAY-008 Create refund request (original currency/channel; idempotent)
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefundRequest' }
+      responses:
+        '202': { description: Refund request accepted }
+        '422': { $ref: '#/components/responses/ErrorResp' }
+  /provider/webhooks/{provider}:
+    post:
+      tags: [Webhook]
+      security: []
+      operationId: processPayment_006
+      summary: PAY-006 Verify signature, persist inbox, fast ACK, async process
+      parameters:
+        - { in: path, name: provider, required: true, schema: { type: string, enum: [mock, airwallex] } }
+      responses:
+        '202': { description: Persisted for async processing }
+        '400': { description: Invalid signature or payload }
+  /merchant/payout-center/summary:
+    get:
+      tags: [Finance]
+      operationId: manageFinance_006
+      summary: Provider-originated settlement states only; no GCOS wallet balance
+      responses:
+        '200': { description: Provider settlement snapshot with source & synced_at }
+  /files/upload-grants:
+    post:
+      tags: [File]
+      operationId: manageFile_002
+      summary: FILE-002 Short-lived presigned upload grant (tenant-scoped)
+      responses:
+        '201': { description: Upload grant created }
+  /files/{fileId}/download-grants:
+    post:
+      tags: [File]
+      operationId: manageFile_004
+      summary: FILE-004 Short-lived, tenant/order-scoped signed download grant
+      parameters:
+        - { in: path, name: fileId, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Download grant created }
+        '423': { $ref: '#/components/responses/ErrorResp' }
+  /admin/providers/capabilities:
+    get:
+      tags: [Admin]
+      operationId: adminAction_004
+      summary: ADM-004 Read Provider capability registry (approval status & evidence)
+      responses:
+        '200': { description: Capability registry }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: gcos_session
+  parameters:
+    TenantId:
+      in: path
+      name: tenantId
+      required: true
+      schema: { type: string, pattern: '^[0-9A-HJKMNP-TV-Z]{26}$' }
+      description: ULID; not an authorization credential — server context decides scope
+    StoreId:
+      in: path
+      name: storeId
+      required: true
+      schema: { type: string }
+    OrderId:
+      in: path
+      name: orderId
+      required: true
+      schema: { type: string }
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: { type: string }
+  requestBodies:
+    VerifyEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, code]
+            properties:
+              email: { type: string, format: email }
+              code: { type: string, maxLength: 10 }
+  responses:
+    Ok:
+      description: Success
+      content:
+        application/json:
+          schema: { type: object, properties: { ok: { type: boolean } } }
+    ErrorResp:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 12 }
+    Money:
+      type: object
+      required: [amount_minor, currency]
+      properties:
+        amount_minor: { type: integer, format: int64 }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    QuoteRequest:
+      type: object
+      required: [cart_id, transaction_currency]
+      properties:
+        cart_id: { type: string }
+        display_currency: { type: string }
+        transaction_currency: { type: string }
+    OrderRequest:
+      type: object
+      required: [quote_id, terms_accepted]
+      properties:
+        quote_id: { type: string }
+        terms_accepted: { type: boolean }
+        guest_email: { type: string, format: email }
+    RefundRequest:
+      type: object
+      required: [reason, amount]
+      properties:
+        reason: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id, retryable]
+          properties:
+            code:
+              type: string
+              enum: [AUTH_INVALID_CREDENTIALS, AUTH_RATE_LIMITED, TENANT_ACCESS_DENIED,
+                CART_MERCHANT_MISMATCH, CART_VERSION_CONFLICT, QUOTE_EXPIRED,
+                QUOTE_ALREADY_CONSUMED, PRICE_CHANGED, PAYMENT_STATE_CONFLICT,
+                REFUND_NOT_ALLOWED, FILE_QUARANTINED, POLICY_NOT_ALLOWED, NOT_SUPPORTED]
+            message: { type: string }
+            request_id: { type: string }
+            retryable: { type: boolean }
+            details: { type: array, items: { type: object } }

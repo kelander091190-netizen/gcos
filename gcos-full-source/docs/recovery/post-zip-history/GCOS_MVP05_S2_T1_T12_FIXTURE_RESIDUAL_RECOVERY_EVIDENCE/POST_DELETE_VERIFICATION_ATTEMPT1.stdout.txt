@@ -1,0 +1,36 @@
+BEGIN
+=== POST DELETE DB IDENTITY ===
+      database      |  current_user   |  session_user   |                                                       version                                                       | in_recovery 
+--------------------+-----------------+-----------------+---------------------------------------------------------------------------------------------------------------------+-------------
+ gcos_mvp05_s2_test | gcos_test_admin | gcos_test_admin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | f
+(1 row)
+
+=== TARGET ROW AFTER CLEANUP (must be empty) ===
+ code | created_at | created_by | revoked_at 
+------+------------+------------+------------
+(0 rows)
+
+=== TARGET COUNT AFTER CLEANUP (must be 0) ===
+ target_count 
+--------------
+            0
+(1 row)
+
+=== ALL CURRENCY ROWS AFTER CLEANUP ===
+ code | created_by 
+------+------------
+(0 rows)
+
+=== CURRENCY TOTAL AFTER CLEANUP ===
+ currency_total 
+----------------
+              0
+(1 row)
+
+=== REFERENCE COUNTS AFTER CLEANUP (must all be 0) ===
+ quote_pricing_usd | quote_display_usd | quote_tx_usd | quote_settle_usd | product_pricing_usd | cart_item_pricing_usd | fee_line_usd 
+-------------------+-------------------+--------------+------------------+---------------------+-----------------------+--------------
+                 0 |                 0 |            0 |                0 |                   0 |                     0 |            0
+(1 row)
+
+=== TRANSACTION READ ONLY ===

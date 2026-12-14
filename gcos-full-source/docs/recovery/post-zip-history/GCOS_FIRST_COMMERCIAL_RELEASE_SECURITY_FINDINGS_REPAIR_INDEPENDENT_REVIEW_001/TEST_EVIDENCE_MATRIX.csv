@@ -1,0 +1,15 @@
+﻿Test ID,Command or evidence,Scope,Independent rerun result,Repair log result,Evidence status,Skipped / Not run,Notes
+TE-01,pnpm --dir <workspace>/apps/api typecheck,All API TypeScript sources,EXIT_CODE=0,TYPECHECK.log EXIT_CODE=0,PASS,None,Independently rerun in this review
+TE-02,vitest run src/common/deployment-environment.test.ts src/common/rate-limit/rate-limit.test.ts src/common/security-wiring.test.ts --no-cache,IR-001 through IR-015 offline regression paths,"52 passed / 52 total, EXIT_CODE=0",TARGETED_TESTS.log 52/52,PASS,None,Expected negative fail-closed logs observed
+TE-03,vitest run --no-cache,Entire offline API suite,"245 passed / 155 skipped / 400 total, EXIT_CODE=0",FULL_API_TESTS.log 245/155/400,PASS,155 DB/external-service gated tests skipped,Skipped items are not counted as PASS
+TE-04,deployment-environment.test.ts,IR-009 and environment fail-closed,14 passed (part of TE-02),TARGETED_TESTS.log,PASS,None,Includes test/testing parameterization
+TE-05,rate-limit.test.ts,IR-001/002/011/012/013/014/015,29 passed (part of TE-02),TARGETED_TESTS.log,PASS,None,"Includes HMAC, proxy, rotation and Redis failure paths"
+TE-06,security-wiring.test.ts,IR-003/004/005/006/007,9 passed (part of TE-02),TARGETED_TESTS.log,PASS,None,HTTP-level route and cookie wiring
+TE-07,SHA256SUMS_FINAL.txt,27 repair deliverables and evidence files,27 MATCH / 0 MISMATCH,SHA256SUMS_FINAL.txt,PASS,None,Independently recomputed from current workspace
+TE-08,SOURCE_BASELINE_AFTER.json,114 source/config/test files,114 MATCH / 0 MISMATCH / 0 MISSING,SOURCE_BASELINE_AFTER.txt,PASS,None,No source drift since repair completion
+TE-09,SOURCE_BASELINE_BEFORE.json vs AFTER.json,Change set,BEFORE=113 AFTER=114 ADDED=1 REMOVED=0 MODIFIED=16,SOURCE_CHANGE_MANIFEST.txt,PASS,None,Matches repair manifest exactly
+TE-10,order.service.test.ts DB-gated case 14,Production order creation with real DB,Not executed,SKIPPED DB GATED,STATIC ONLY,Real PostgreSQL NOT RUN,Source closure accepted; runtime case remains skipped
+TE-11,RedisRateLimitStore real client,Real Redis failure and counter behaviour,Not executed,NOT RUN,NOT RUN,Real Redis NOT RUN,Mocked eval rejection path passed
+TE-12,Payment Provider path,Real payment operation,Not executed,NOT RUN,NOT RUN,Real payment NOT RUN,Production mock creation is fail closed
+TE-13,gcos_app authentication,Runtime DB authentication,Not executed,NOT RUN,NOT RUN,gcos_app auth NOT RUN,E13 remains UNKNOWN
+TE-14,RATE_LIMIT_KEY_SECRET live rotation,Process restart with new secret,Not executed,NOT TESTED,NOT RUN,Hot rotation NOT RUN,Startup validation and different-secret key derivation tested

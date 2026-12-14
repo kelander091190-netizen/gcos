@@ -1,0 +1,190 @@
+# GCOS 项目盘点（Phase A，只读）
+
+扫描根目录: `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+
+> 本清单为只读扫描结果，必须结合真实代码与人工核验使用，不得单独作为完成度证明。
+
+## 目录结构
+
+```text
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127/
+├── .github/
+│   └── workflows/
+├── .venvs/
+│   ├── credgen-pg312/
+│   └── .gitignore
+├── apps/
+│   ├── api/
+│   ├── web/
+│   └── worker/
+├── baseline/
+│   └── m0/
+├── D21_FILE_PROTECTION_AUDIT/
+│   ├── audit/
+│   ├── deliverables/
+│   ├── recovery/
+│   ├── staging/
+│   ├── tests/
+│   ├── work/
+│   ├── gcos_d21_integrity.py
+│   └── README_PROTECTION_FLOW.md
+├── docs/
+│   ├── audit/
+│   ├── commercial-readiness/
+│   ├── decisions/
+│   ├── dual-admin-acceptance/
+│   ├── frontend-handoff/
+│   ├── internal-platform-completion/
+│   ├── internal-readiness/
+│   ├── phase5-commercial-readiness/
+│   ├── prd-audit/
+│   ├── prd-traceability-rebaseline/
+│   ├── recovery/
+│   ├── second-unified-implementation/
+│   ├── security/
+│   ├── ui-ux/
+│   ├── ui-ux-redesign/
+│   ├── unified-completion/
+│   ├── unified-completion-input/
+│   ├── unified-implementation/
+│   ├── website-remediation-final/
+│   ├── 07_OPENAPI_P0.yaml
+│   ├── browser-smoke-results-20261206.json
+│   ├── GCOS_PLATFORM_FUNCTIONAL_COMPLETENESS_AUDIT_FINAL_REPORT.md
+│   ├── MIGRATION_EXECUTION_LEDGER.md
+│   ├── MIGRATION_EXECUTION_LEDGER_V2.md
+│   └── MIGRATION_LEDGER_AUTHORITY_STATUS.md
+├── GCOS_PHASE30_FINAL_CLOSURE_READY_TO_PUSH/
+│   └── phase30/
+├── GCOS_PHASE30_READY_TO_PUSH/
+│   └── phase30/
+├── GCOS_PHASE30_REMEDIATION_GIT/
+│   ├── evidence/
+│   ├── phase29/
+│   ├── phase30/
+│   ├── 00_AUDIT_README.md
+│   ├── 01_SAVE_STATE_MACHINE.md
+│   ├── 02_BROWSER_TEST_SCRIPT.md
+│   ├── 03_TEST_EVIDENCE.md
+│   ├── 04_SOURCE_CODE_DIFF.md
+│   ├── 05_REMAINING_GAPS.md
+│   └── 06_INTEGRITY_MANIFEST.txt
+├── GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/
+│   └── phase30/
+├── infrastructure/
+│   ├── ci/
+│   ├── db/
+│   └── docker/
+├── packages/
+│   ├── contracts/
+│   ├── scan-core/
+│   └── shared/
+├── scripts/
+│   ├── credgen/
+│   ├── audit_definer_table_privileges_v1.py
+│   ├── audit_migration_ledger_coverage_v1.py
+│   ├── browser-smoke.mjs
+│   ├── build_historical_baseline_payload.py
+│   ├── generate_migration_ledger_docs_v2.py
+│   ├── generate_migration_ledger_successor.py
+│   ├── health-check.mjs
+│   ├── migration_ledger_executor_v2.py
+│   ├── migration_ledger_historical_baseline_freeze.py
+│   ├── migration_ledger_historical_structure_audit.py
+│   ├── migration_ledger_legacy_import_v2.py
+│   ├── migration_ledger_roundtrip_final_verifier.py
+│   ├── migration_ledger_successor.py
+│   ├── pack_source_for_review.log
+│   ├── pack_source_for_review.py
+│   ├── phase30-browser-e2e.mjs
+│   ├── phase30-final-evidence-closure-e2e.mjs
+│   ├── r2_migration_ledger_executor.py
+│   ├── test_migration_ledger_successor.py
+│   ├── verify-baseline.mjs
+│   ├── verify-definer-baseline.mjs
+│   ├── verify-migration-ledger-v2.py
+│   ├── verify-migration-ledger.mjs
+│   ├── verify-migration-ledger.test.mjs
+│   ├── verify-phase30-screenshot-manifest.mjs
+│   ├── verify-test-secrets-compose.test.mjs
+│   ├── verify-work-package-d.mjs
+│   └── w3-visual-baseline.mjs
+├── tests/
+│   ├── credgen/
+│   ├── integration/
+│   └── unit/
+├── .env.example
+├── .gitignore
+├── .prettierignore
+├── .prettierrc.json
+├── AGENTS.md
+├── GCOS_PHASE30_DELIVERY_20261212.tar.gz
+├── GCOS_Website_Runnable_20261125.zip
+├── GCOS_Website_Runnable_20261125_CONTENTS.txt
+├── MANIFEST.txt
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── README.md
+├── README_START_HERE.md
+├── RELEASE_ACCEPTANCE_POLICY.md
+└── tsconfig.base.json
+```
+
+## 关键配置文件
+
+- `package.json`: `package.json`
+- `pnpm-lock.yaml`: `pnpm-lock.yaml`
+- `README.md`: `README.md`
+
+## 检测到的技术版本
+
+- `package.json` (name: gcos-monorepo)
+  - typescript: ^5.7.2
+- `packages/contracts/package.json` (name: @gcos/contracts)
+  - typescript: ^5.7.2
+- `packages/scan-core/package.json` (name: @gcos/scan-core)
+  - typescript: ^5.7.2
+- `packages/shared/package.json` (name: @gcos/shared)
+  - typescript: ^5.7.2
+- `apps/api/package.json` (name: @gcos/api)
+  - @nestjs/core: ^10.4.15
+  - typescript: ^5.7.2
+  - bullmq: ^5.21.0
+- `apps/web/package.json` (name: @gcos/web)
+  - next: ^15.1.3
+  - react: ^19.0.0
+  - typescript: ^5.7.2
+- `apps/worker/package.json` (name: @gcos/worker)
+  - typescript: ^5.7.2
+  - bullmq: ^5.21.0
+- `infrastructure/docker/docker-compose.dev.yml` image 引用:
+  - postgres:16.6-alpine
+  - redis:7.4-alpine
+- `infrastructure/docker/docker-compose.security.yml` image 引用:
+  - minio/minio:RELEASE.2025-01-17T23-25-50Z
+  - minio/mc:RELEASE.2025-01-17T23-25-50Z
+  - clamav/clamav:1.4
+- `infrastructure/docker/docker-compose.test.secrets.yml` image 引用:
+  - postgres:16.6-alpine
+- `infrastructure/docker/docker-compose.test.yml` image 引用:
+  - postgres:16.6-alpine
+
+## 相关文档 / 测试 / 迁移线索
+
+- **prd**: `GCOS_PHASE30_REMEDIATION_GIT/phase30/final-closure/reports/24_PRD_REQUIREMENT_TRACEABILITY_FINAL.csv`, `docs/prd-audit/GCOS-PRD-FULL-COMPLETION-MATRIX.md`, `docs/prd-audit/prd_requirements.json`, `docs/prd-audit/PRD_V22_SOURCE.md`, `docs/prd-traceability-rebaseline/GCOS-PRD-CURRENT-TRACEABILITY-MATRIX-001.md`, `docs/prd-traceability-rebaseline/GCOS-PRD-POST-PHASE123-COMPLETION-REPORT-001.md`, `docs/unified-completion/PRD_REMAINING_MATRIX.csv`, `docs/unified-completion-input/PRD_IMPLEMENTATION_MAPPING.md`
+- **architecture**: `docs/frontend-handoff/01_ARCHITECTURE.md`, `docs/phase5-commercial-readiness/GCOS-PHASE5-FUNDS-FLOW-AND-ACCOUNT-ARCHITECTURE-001.md`, `docs/phase5-commercial-readiness/GCOS-PHASE5-OUTBOX-PERSISTENCE-ARCHITECTURE-001.md`, `docs/recovery/post-zip-history/GCOS_COMMERCIAL_V1_PHASE3_1_OPERATIONAL_P0_DECISION_001/KYB_KYC_UNIFIED_ARCHITECTURE.md`, `docs/recovery/post-zip-history/GCOS_MVP05_BUYER_GUEST_CHECKOUT_ARCHITECTURE_DECISION_001/ARCHITECTURE_ASSESSMENT.md`, `docs/recovery/post-zip-history/GCOS_MVP05_BUYER_GUEST_CHECKOUT_DECISION_PACK_COMPLETION_001/ARCHITECTURE_ASSESSMENT_SUPPLEMENT.md`, `docs/internal-readiness/phase11/SOURCE_SCALE_AND_ARCHITECTURE_AUDIT.md`, `docs/internal-readiness/phase16/P16_ARCHITECTURE_DEBT_REPORT.md`
+- **adr**: `docs/recovery/post-zip-history/0014A_ADR_DRAFT.md`, `docs/recovery/post-zip-history/GCOS_MVP05_BUYER_GUEST_CHECKOUT_ARCHITECTURE_DECISION_001/ADR_DRAFT.md`, `docs/recovery/post-zip-history/GCOS_MVP05_BUYER_GUEST_CHECKOUT_DECISION_PACK_COMPLETION_001/ADR_DRAFT.md`, `docs/recovery/post-zip-history/GCOS_MVP05_REFUND_FOUNDER_DECISION_ARCHIVE_001/ADR_REF_010_PAY008_M1A2_CONFLICT.md`, `docs/recovery/post-zip-history/GCOS_MVP05_REFUND_LIFECYCLE_IMPLEMENTATION_ROADMAP_001_G0/ADR_REF_010_PAY008_M1A2_CONFLICT_SIGNED.md`
+- **audit**: `docs/GCOS_PLATFORM_FUNCTIONAL_COMPLETENESS_AUDIT_FINAL_REPORT.md`, `GCOS_PHASE30_REMEDIATION_GIT/00_AUDIT_README.md`, `scripts/audit_definer_table_privileges_v1.py`, `scripts/audit_migration_ledger_coverage_v1.py`, `scripts/migration_ledger_historical_structure_audit.py`, `infrastructure/db/0010_platform_owner_audit_identity.down.sql`, `infrastructure/db/0010_platform_owner_audit_identity.sql`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/source-final/apps/api/src/website/phase29-audit-closure.integration.test.ts`
+- **report**: `docs/GCOS_PLATFORM_FUNCTIONAL_COMPLETENESS_AUDIT_FINAL_REPORT.md`, `infrastructure/db/0038_phase13_reporting_governance.down.sql`, `infrastructure/db/0038_phase13_reporting_governance.sql`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/01_FINAL_REMEDIATION_REPORT.md`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/03_SOURCE_DELIVERY_REPORT.md`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/04_DIFF_STATUS_REPORT.md`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/05_BROWSER_E2E_REPORT.md`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/06_BLOCK_RUNTIME_MATRIX_REPORT.md`
+- **test**: `GCOS_PHASE30_REMEDIATION_GIT/02_BROWSER_TEST_SCRIPT.md`, `GCOS_PHASE30_REMEDIATION_GIT/03_TEST_EVIDENCE.md`, `scripts/test_migration_ledger_successor.py`, `scripts/verify-migration-ledger.test.mjs`, `scripts/verify-test-secrets-compose.test.mjs`, `tests/credgen/NEGATIVE_TEST_EVIDENCE.md`, `tests/credgen/OFFLINE_TEST_RUN.log`, `tests/credgen/OFFLINE_TEST_RUN_INITIAL_FAIL.log`
+- **e2e**: `scripts/phase30-browser-e2e.mjs`, `scripts/phase30-final-evidence-closure-e2e.mjs`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/evidence/e2e-run.log`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/reports/05_BROWSER_E2E_REPORT.md`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/source-final/scripts/phase30-browser-e2e.mjs`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/evidence/e2e-run/E2E_CONSOLE.json`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/evidence/e2e-run/E2E_NETWORK.json`, `GCOS_PHASE30_REMEDIATION_READY_TO_PUSH/phase30/evidence/e2e-run/E2E_RESULTS.json`
+- **migration**: `docs/MIGRATION_EXECUTION_LEDGER.md`, `docs/MIGRATION_EXECUTION_LEDGER_V2.md`, `docs/MIGRATION_LEDGER_AUTHORITY_STATUS.md`, `scripts/audit_migration_ledger_coverage_v1.py`, `scripts/generate_migration_ledger_docs_v2.py`, `scripts/generate_migration_ledger_successor.py`, `scripts/migration_ledger_executor_v2.py`, `scripts/migration_ledger_historical_baseline_freeze.py`
+
+## 后续人工核验清单
+
+- [ ] 读取 PRD 与架构文档，确认业务边界
+- [ ] 读取最近实施报告、审计报告与遗留问题
+- [ ] 读取数据库 Migration 与 RLS 配置
+- [ ] 读取测试配置并确认可执行的验证命令
+- [ ] 核对真实版本与技术基线差异

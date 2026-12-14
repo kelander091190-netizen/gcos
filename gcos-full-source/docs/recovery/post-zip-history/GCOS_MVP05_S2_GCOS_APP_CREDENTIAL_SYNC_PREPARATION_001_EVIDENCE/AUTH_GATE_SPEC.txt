@@ -1,0 +1,69 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — INDEPENDENT AUTHENTICATION GATE SPEC
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+STATUS=DESIGN ONLY — NOT EXECUTED, NOT AUTHORIZED.
+
+=== A. PURPOSE ===
+A ONE-TIME, STANDALONE gate executed AFTER a successfully committed credential
+sync and BEFORE any re-run of CART-T1. Its ONLY purpose:
+  verify that `gcos_app` can authenticate through the CURRENT application
+  credential chain, using the CURRENT SRC-2-derived APP_DB_PASSWORD.
+It is NOT a business test. It must NOT execute CART-T1, any Fixture Seed,
+any business DML, or T1-T12.
+
+=== B. WHY IT MUST BE INDEPENDENT ===
+  - 003 failed at `withTenant() -> pool.connect()` with SQLSTATE 28P01.
+  - A G12-003 PASS proves only that the ADMIN connection is valid; it says
+    nothing about the gcos_app connection.
+  - Therefore a dedicated gate on the APP connection is required before
+    re-running an integration test, so that a 28P01 cannot again consume a
+    test execution and trigger a stop condition.
+
+=== C. GATE DESIGN (pseudo-code; implementation task) ===
+  G-0  reuse the SAME credential chain as the Harness — do NOT invent a new one:
+         loadTestDbEnvFile(TEST_DB_ENV_FILE)      (003 CRLF/LF-safe loader)
+         loadTestDbConfig()                       (fail-closed, no fallback)
+         new Pool({ connectionString: config.appConnectionString })
+       This guarantees the gate tests EXACTLY the string CART-T1 would use.
+  G-1  assert config.database is in the frozen allowlist
+       (gcos_test / gcos_mvp05_s2_test) and equals FROZEN_TEST_DB_NAME.
+  G-2  open ONE connection: pool.connect()
+  G-3  force read-only: PGOPTIONS="-c default_transaction_read_only=on"
+       (or `BEGIN READ ONLY`); execute ONLY:
+         SELECT current_user, current_database(), current_setting('transaction_read_only');
+  G-4  assert current_user = 'gcos_app'; assert read_only = 'on'.
+  G-5  client.release(); pool.end().
+  G-6  output ONLY: GATE_RESULT=PASS|FAIL, EXIT code, SQLSTATE category,
+       and redacted booleans. NEVER print the connection string, URL userinfo,
+       APP_DB_PASSWORD, or any raw driver error containing a password.
+
+=== D. PASS / FAIL MATRIX ===
+  CONDITION                                    | RESULT
+  ---------------------------------------------+------------------------------
+  connect OK + current_user=gcos_app + ro=on   | PASS
+  SQLSTATE 28P01                               | FAIL — STOP
+  SQLSTATE 28000 / 42501 / 3D000 / 08xxx      | FAIL — STOP
+  current_user != gcos_app                     | FAIL — STOP
+  transaction_read_only != on                  | FAIL — STOP
+  loader/config throws TestDbConfigError       | FAIL — STOP
+  any timeout / unexpected exception           | FAIL — STOP
+
+=== E. FAIL-CLOSED RULES ===
+  - On ANY FAIL: STOP immediately. Do NOT retry, do NOT re-sync the password,
+    do NOT re-run CART-T1, do NOT fall back to a hardcoded dev password,
+    do NOT inspect pg_authid, do NOT print plaintext.
+  - Preserve raw stderr in a redacted form, exit code, and state evidence.
+  - Report BLOCKED/FAIL and wait for a NEW founder authorization.
+  - A gate PASS is NOT an authorization to run CART-T1. CART-T1 / T1-T12
+    require their own separate founder approval (per 003 task book).
+
+=== F. SECRECY ===
+  - APP_DB_PASSWORD must be derived from SRC-2 by the same controlled mechanism
+    as the sync (inherited env / non-argv), never hand-typed into a command.
+  - The gate's stdout/stderr must pass the structured redactor before being
+    persisted; a secret leak scan must follow.
+  - No connection string, no URL, no password in any evidence file.
+
+=== G. EVIDENCE TO BE PRODUCED BY THE IMPLEMENTATION TASK ===
+  AUTH_GATE.meta.txt / AUTH_GATE.stdout.txt / AUTH_GATE.stderr.txt /
+  AUTH_GATE.exit ; pre/post pg_roles snapshot; G12-003 post result;
+  515-row Catalog diff; secret leak scan; SHA-256 manifest.

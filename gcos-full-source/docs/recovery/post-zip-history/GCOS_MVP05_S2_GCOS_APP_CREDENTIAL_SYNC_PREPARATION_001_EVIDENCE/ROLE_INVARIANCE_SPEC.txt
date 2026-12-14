@@ -1,0 +1,80 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — ROLE ATTRIBUTE INVARIANCE SPEC
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+STATUS=DESIGN ONLY — NOT EXECUTED, NOT AUTHORIZED.
+PRINCIPLE=Fail-Closed: missing / NULL / non-boolean / absent row => FAIL, never PASS.
+          (inherits the G12-3 R1-C JSONB "IS DISTINCT FROM" discipline)
+
+=== A. REQUIRED gcos_app ATTRIBUTES (task book minimum) ===
+  rolcanlogin    = true
+  rolsuper       = false
+  rolbypassrls   = false
+  rolcreatedb    = false
+  rolcreaterole  = false
+
+=== B. EXTENDED ATTRIBUTES THAT MUST ALSO STAY UNCHANGED ===
+  rolname        = 'gcos_app'          (no rename)
+  rolreplication = false
+  rolinherit     = true (record actual pre value; require post == pre)
+  rolconnlimit   = (record pre value; require post == pre, expected -1)
+  rolvaliduntil  = (record pre value; require post == pre, expected NULL)
+  oid            = (record pre value; require post == pre — proves no drop/recreate)
+  rolpassword / pg_authid verifier = NEVER SELECTED, NEVER COMPARED, NEVER EXPORTED
+
+=== C. PRE-SNAPSHOT (read-only, before ALTER ROLE) ===
+  SELECT oid, rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreatedb,
+         rolcreaterole, rolreplication, rolinherit, rolconnlimit, rolvaliduntil
+    FROM pg_roles
+   WHERE rolname = 'gcos_app';
+  -- Guard: exactly 1 row; if 0 rows or >1 rows => FAIL / STOP.
+  -- Also snapshot the other two in-scope roles and the five definer owners so
+  -- that "no other role changed" can be proven post-execution.
+
+=== D. IN-TRANSACTION ASSERTION (pseudo-code; implementation task) ===
+  v_pre  := pre-snapshot (JSONB or record, captured before BEGIN)
+  after ALTER ROLE, inside the SAME transaction:
+  IF NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname='gcos_app'
+                 AND r.rolcanlogin IS TRUE
+                 AND r.rolsuper IS FALSE
+                 AND r.rolbypassrls IS FALSE
+                 AND r.rolcreatedb IS FALSE
+                 AND r.rolcreaterole IS FALSE
+                 AND r.rolreplication IS FALSE
+                 AND r.oid = v_pre.oid
+                 AND r.rolinherit    IS NOT DISTINCT FROM v_pre.rolinherit
+                 AND r.rolconnlimit  IS NOT DISTINCT FROM v_pre.rolconnlimit
+                 AND r.rolvaliduntil IS NOT DISTINCT FROM v_pre.rolvaliduntil)
+  THEN
+    RAISE EXCEPTION 'SYNC_ATTRIBUTE_INVARIANCE_FAILED' USING ERRCODE='55000';
+    -- => implicit ROLLBACK, password change is undone
+  END IF;
+  Notes:
+   - `IS FALSE` / `IS TRUE` (not `= false`) so NULL can never silently pass.
+   - `IS NOT DISTINCT FROM` for nullable columns so NULL is handled explicitly.
+   - No rolpassword column is referenced anywhere.
+
+=== E. POST-COMMIT VERIFICATION ===
+  Repeat the C snapshot and compare field-by-field against the pre-snapshot.
+  Additionally:
+   - G12-003 FULL read-only acceptance (covers SECURITY DEFINER owners, ACL,
+     table/column privileges, RLS enable/force, policies, membership) => PASS
+   - 515-row Catalog snapshot diff = 0 (proves no schema/trigger/policy drift)
+   - pg_auth_members snapshot diff = 0 (no GRANT gcos_app TO gcos_test_app)
+   - explicit check that no new role appeared and no role disappeared
+   - explicit check that gcos_test_app / gcos_test_admin attribute rows unchanged
+
+=== F. WHAT "UNCHANGED" MEANS FOR THE SECURITY BOUNDARY ===
+  The following MUST remain at their frozen G12-003 state:
+   - RLS ENABLE + FORCE on tenant-scoped tables
+   - all policies and their expressions
+   - all table / column / function ACLs (gcos_app GRANT targets)
+   - all triggers (incl. trg_store_public_index)
+   - all SECURITY DEFINER function owners (5-role authoritative list)
+   - PUBLIC revocations
+  `ALTER ROLE ... WITH PASSWORD` changes ONLY the authentication verifier and
+  does not touch any of the above by PostgreSQL semantics; nevertheless the
+  implementation task must PROVE it at runtime via E, not assume it.
+
+=== G. FAILURE SEMANTICS ===
+  - Attribute mismatch INSIDE the transaction => ROLLBACK => verifier unchanged.
+  - Attribute mismatch AFTER COMMIT => STOP, no automatic fix, no replay without
+    a new authorization; report FAIL and preserve all evidence.

@@ -1,0 +1,7 @@
+PHASE1 exit=6 err='P0001' captured=True
+PHASE1_AFTER_HANDLER phase=S6 pstate=PUBLISHED
+SNAPSHOT phase=S0.7 pstate=PUBLISHED
+SNAPSHOT evidence.publish_state=PUBLISH_INTENT evidence.published=False
+RESUME exit=6 err='P0001'
+RESUME phase=S0.7 pstate=PUBLISHED commit_calls=0
+VERDICT=FAILED_CLOSED

@@ -1,0 +1,106 @@
+# Founder Decision Archive — G0 Signature Addendum
+
+| 字段 | 内容 |
+|---|---|
+| 任务编号 | `GCOS-MVP05-REFUND-LIFECYCLE-IMPLEMENTATION-ROADMAP-001 / G0` |
+| 文档版本 | `ARCHIVE-1.1-G0`（追加式，append-only） |
+| 归档日期 | 2026-12-03 |
+| 文件性质 | `FOUNDER DECISION ARCHIVE ADDENDUM / ADR SIGNATURE STATUS UPDATE` |
+| Supersedes（状态更新对象） | `GCOS_MVP05_REFUND_FOUNDER_DECISION_ARCHIVE_001/FOUNDER_DECISION_ARCHIVE.md`，SHA-256 `6c9dad07ce5030a017d1d2cd921fac7ff019be7f682283a7d41040f91749744d` |
+| 签署处理 | 依据创始人明确确认记录更新 ADR-REF-010 状态；**不伪造签名、不代签、不补造签署图片或时间戳** |
+
+---
+
+## 0. G0 后官方状态
+
+```text
+FOUNDER DECISIONS DR-REF-001…013: APPROVED
+ADR-REF-010 (PAY-008 / M1-A.2 CONFLICT): SIGNED
+BLOCKER-ADR-REF-010-SIGNOFF: RESOLVED / CLOSED
+REFUND IMPLEMENTATION AUTHORIZATION: PENDING (NOT GRANTED BY G0)
+R1 REFUND SOURCE IMPLEMENTATION: NOT AUTHORIZED
+R2 MIGRATION 0025 / PG16 RUNTIME: NOT AUTHORIZED
+DATABASE / SQL / MIGRATION / RLS / ROLE CHANGES: NOT AUTHORIZED
+PROVIDER / REAL FUNDS / SETTLEMENT / PAYOUT: NOT AUTHORIZED
+DR-M1A2-002: REMAINS OPEN
+PAY-SM: REMAINS FROZEN — NO REFUND TRANSITIONS ADDED
+0001–0024 / V2 CONTROL SQL: UNCHANGED
+COMMERCIAL RELEASE: NOT READY
+```
+
+本附录只记录 ADR-REF-010 的正式签署状态更新。**批准/签署 ≠ 实施授权。**
+
+## 1. 本次追加的创始人确认
+
+创始人于 2026-12-03 明确确认：
+
+```text
+DR-REF-010 的创始人批准即构成 ADR-REF-010 的正式签署依据，无需额外重复签署。
+授权将 ADR-REF-010 从 FORMALIZED / SIGNATURE PENDING 更新为 SIGNED。
+```
+
+完整证据索引见 `G0_SIGNATURE_EVIDENCE.md`。
+
+## 2. 对原归档 §0 的更新
+
+原归档 §0 中：
+
+```text
+ADR-REF-010 (PAY-008 / M1-A.2 CONFLICT): FORMALIZED — CONTRACT-LAYER RESOLUTION
+```
+
+在 G0 后更新为：
+
+```text
+ADR-REF-010 (PAY-008 / M1-A.2 CONFLICT): SIGNED — CONTRACT-LAYER RESOLUTION
+```
+
+原状态作为历史前态保留，不删除、不静默覆盖。
+
+## 3. 对原归档 §4.3 阻断项的更新
+
+原归档 §4.3 载明：若权威决策治理要求额外创始人签署，须获明确签署后才可将 ADR 从 `FORMALIZED` 升级为 `SIGNED`。
+
+G0 后处理：
+
+```text
+BLOCKER-ADR-REF-010-SIGNOFF: RESOLVED / CLOSED
+依据：创始人明确确认无需额外重复签署，批准即构成正式签署依据。
+```
+
+## 4. 对原归档签署处理行的更新
+
+原归档记载“本任务未提供签名栏、签名人或签名图像；不伪造签名、不代签、不补造签署信息”。该边界继续有效。
+
+G0 补充：
+
+- 已将 ADR-REF-010 状态更新为 `SIGNED`。
+- 签署依据是创始人明确确认记录，不是签名图片。
+- 未生成、伪造或引用不存在的签名图像、手写签名、独立时间戳。
+
+## 5. DR-REF-010 状态更新摘要
+
+| 字段 | 值 |
+|---|---|
+| 决策 | DR-REF-010 = A，复用 PAY-008 |
+| 前态 | APPROVED（附 ADR），ADR `FORMALIZED` |
+| 后态 | APPROVED（附 ADR），ADR **`SIGNED`** |
+| 契约解释 | 契约分层；非解冻 M1-A.2 |
+| 实施授权 | PENDING；G0 不授权 R1/R2 |
+
+## 6. 历史保留
+
+- 原 `FOUNDER_DECISION_ARCHIVE.md` 未修改。
+- 原 `DR_REF_DECISION_STATUS.md` 未修改。
+- 原 `ADR_REF_010_PAY008_M1A2_CONFLICT.md` 未修改。
+- 原 `FINAL_ACCEPTANCE_REPORT.md` 未修改。
+- G0 采用新增附录与更新版文件，保留前态 SHA，见 `HISTORY_PRESERVATION_G0.md`。
+
+## 7. 结论
+
+```text
+FOUNDER DECISION ARCHIVE G0 ADDENDUM: RECORDED
+ADR-REF-010: SIGNED
+REFUND FOUNDER DECISION ARCHIVE: PASS
+IMPLEMENTATION AUTHORIZATION: STILL PENDING
+```

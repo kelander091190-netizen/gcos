@@ -1,0 +1,421 @@
+import { Inject, Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Pool, PoolClient } from 'pg';
+import {
+  S3Client,
+  HeadObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { presignDownload } from './presign';
+import { createHash } from 'node:crypto';
+import { DATABASE_POOL, withTenant } from '../db/database.module';
+import { newUlid, type FileScanJobData } from '@gcos/shared';
+import { apiError } from '../common/api-error';
+import { S3_CLIENT, S3_BUCKET } from './minio.module';
+import { ScanQueueService } from './scan-queue';
+import {
+  ALLOWED_COVER_TYPES,
+  ALLOWED_DELIVERY_TYPES,
+  ConfirmUploadDto,
+  CreateUploadDto,
+  FileView,
+  UploadIntent,
+} from './file.dto';
+
+const PRESIGN_TTL = 15 * 60; // seconds
+
+function toView(row: Record<string, unknown>): FileView {
+  return {
+    id: row.id as string,
+    tenant_id: row.tenant_id as string,
+    object_key: row.object_key as string,
+    purpose: row.purpose as string,
+    filename: row.filename as string,
+    content_type: row.content_type as string,
+    size_bytes: Number(row.size_bytes),
+    sha256: (row.sha256 as string | null) ?? null,
+    status: row.status as string,
+    scan_status: row.scan_status as string,
+    upload_attempt: Number(row.upload_attempt ?? 1),
+    incoming_version_id: (row.incoming_version_id as string | null) ?? null,
+    final_object_key: (row.final_object_key as string | null) ?? null,
+    final_version_id: (row.final_version_id as string | null) ?? null,
+    final_sha256: (row.final_sha256 as string | null) ?? null,
+    final_size_bytes: row.final_size_bytes == null ? null : Number(row.final_size_bytes),
+    scan_engine_version: (row.scan_engine_version as string | null) ?? null,
+    scan_signature_version: (row.scan_signature_version as string | null) ?? null,
+    scan_result_detail: (row.scan_result_detail as string | null) ?? null,
+    scanned_at: row.scanned_at ? new Date(row.scanned_at as Date).toISOString() : null,
+    created_at: new Date(row.created_at as Date).toISOString(),
+    updated_at: new Date(row.updated_at as Date).toISOString(),
+  };
+}
+
+function safeExt(contentType: string): string {
+  const map: Record<string, string> = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'application/pdf': 'pdf',
+    'application/zip': 'zip',
+    'application/x-zip-compressed': 'zip',
+    'text/plain': 'txt',
+    'text/csv': 'csv',
+    'application/json': 'json',
+  };
+  return map[contentType] ?? 'bin';
+}
+
+@Injectable()
+export class FileService {
+  constructor(
+    @Inject(DATABASE_POOL) private readonly pool: Pool,
+    @Inject(S3_CLIENT) private readonly s3: S3Client,
+    @Inject(S3_BUCKET) private readonly bucket: string,
+    private readonly scanQueue: ScanQueueService,
+  ) {}
+
+  /**
+   * Create upload intent. Object key is an IMMUTABLE incoming key derived from a fresh
+   * fileId + attempt number. The final (downloadable) key is never exposed to the browser.
+   */
+  async createUploadIntent(
+    userId: string,
+    tenantId: string,
+    dto: CreateUploadDto,
+  ): Promise<UploadIntent> {
+    const allowed = dto.purpose === 'product_cover' ? ALLOWED_COVER_TYPES : ALLOWED_DELIVERY_TYPES;
+    if (!allowed.has(dto.contentType)) {
+      throw new BadRequestException(
+        JSON.stringify(
+          apiError('FILE_INVALID_TYPE', `contentType not allowed for ${dto.purpose}`, 'upload'),
+        ),
+      );
+    }
+    const safeName = Array.from(dto.filename)
+      .map((ch) => (ch === '/' || ch === '\\' || ch.charCodeAt(0) < 32 ? '_' : ch))
+      .join('')
+      .slice(0, 80);
+    const id = newUlid();
+    const uploadAttempt = 1;
+    const objectKey = `tenants/${tenantId}/incoming/${id}/attempt-${uploadAttempt}.${safeExt(dto.contentType)}`;
+
+    const file = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+      const r = await client.query(
+        `INSERT INTO file_object
+           (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes,
+            status, scan_status, upload_attempt)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending','pending',$9)
+         RETURNING *`,
+        [
+          id,
+          tenantId,
+          userId,
+          objectKey,
+          dto.purpose,
+          safeName,
+          dto.contentType,
+          dto.sizeBytes,
+          uploadAttempt,
+        ],
+      );
+      return toView(r.rows[0]);
+    });
+
+    const command = new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: objectKey,
+      ContentType: dto.contentType,
+    });
+    const uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: PRESIGN_TTL });
+    return {
+      file,
+      upload_url: uploadUrl,
+      upload_headers: { 'Content-Type': dto.contentType },
+      expires_in: PRESIGN_TTL,
+    };
+  }
+
+  /**
+   * Confirm upload: HEAD + read exact VersionId + compute SHA-256 from stored bytes.
+   * Transitions to QUARANTINED (never available) and enqueues a scan job.
+   * SHA-256 here is INTEGRITY ONLY — it is NOT an antivirus verdict.
+   */
+  async confirmUpload(
+    userId: string,
+    tenantId: string,
+    fileId: string,
+    dto: ConfirmUploadDto,
+  ): Promise<FileView> {
+    const file = await this.getOwned(userId, tenantId, fileId);
+    if (file.status !== 'pending') {
+      throw new BadRequestException(
+        JSON.stringify(apiError('FILE_NOT_READY', 'File is not in pending state', 'confirm')),
+      );
+    }
+    let head;
+    try {
+      head = await this.s3.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: file.object_key }),
+      );
+    } catch {
+      throw new NotFoundException(
+        JSON.stringify(
+          apiError('FILE_NOT_FOUND', 'Uploaded object not found in storage', 'confirm'),
+        ),
+      );
+    }
+    const versionId = head.VersionId;
+    if (!versionId) {
+      // Versioning is mandatory for the immutable-scan design; fail closed.
+      throw new BadRequestException(
+        JSON.stringify(apiError('FILE_NO_VERSION', 'Object versioning not available', 'confirm')),
+      );
+    }
+    const actualSize = Number(head.ContentLength ?? -1);
+    if (actualSize !== dto.sizeBytes || actualSize !== file.size_bytes) {
+      throw new BadRequestException(
+        JSON.stringify(apiError('VALIDATION_ERROR', 'Object size mismatch', 'confirm')),
+      );
+    }
+    if ((head.ContentType ?? '') !== file.content_type || dto.contentType !== file.content_type) {
+      throw new BadRequestException(
+        JSON.stringify(apiError('VALIDATION_ERROR', 'Object content type mismatch', 'confirm')),
+      );
+    }
+
+    const obj = await this.s3.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: file.object_key,
+        VersionId: versionId,
+      }),
+    );
+    const chunks: Buffer[] = [];
+    for await (const chunk of obj.Body as AsyncIterable<Uint8Array>)
+      chunks.push(Buffer.from(chunk));
+    const bytes = Buffer.concat(chunks);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    if (dto.sha256 && dto.sha256 !== sha256) {
+      throw new BadRequestException(
+        JSON.stringify(apiError('VALIDATION_ERROR', 'sha256 mismatch', 'confirm')),
+      );
+    }
+
+    // Quarantine with exact version binding; do NOT mark available.
+    const quarantined = await withTenant(
+      this.pool,
+      { tenantId, userId },
+      async (client: PoolClient) => {
+        const r = await client.query(
+          `UPDATE file_object SET
+           status='quarantined', scan_status='pending', sha256=$3, incoming_version_id=$4,
+           updated_at=now()
+         WHERE id=$1 AND tenant_id=$2 AND status='pending' RETURNING *`,
+          [fileId, tenantId, sha256, versionId],
+        );
+        if ((r.rowCount ?? 0) === 0) {
+          throw new NotFoundException(
+            JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
+          );
+        }
+        return toView(r.rows[0]);
+      },
+    );
+
+    const job: FileScanJobData = {
+      fileId,
+      tenantId,
+      uploadAttempt: file.upload_attempt,
+      objectKey: file.object_key,
+      versionId,
+      expectedSha256: sha256,
+      expectedSizeBytes: actualSize,
+      contentType: file.content_type,
+      jobId: `scan-${fileId}-a${file.upload_attempt}-v${versionId}`,
+    };
+    await this.scanQueue.enqueue(job);
+    return quarantined;
+  }
+
+  /**
+   * Re-scan an isolated file (quarantined/blocked/failed). Creates a NEW upload attempt
+   * with a fresh incoming object: server copies the last known source bytes to a new
+   * immutable incoming key, resets state to quarantined/pending, and enqueues a fresh scan.
+   * Used for legacy files (isolated by migration 0005) and locally re-uploaded test files.
+   * Never deletes business data.
+   */
+  async rescan(userId: string, tenantId: string, fileId: string): Promise<FileView> {
+    const file = await this.getOwned(userId, tenantId, fileId);
+    if (!['quarantined', 'blocked', 'failed'].includes(file.status)) {
+      throw new BadRequestException(
+        JSON.stringify(
+          apiError('FILE_NOT_READY', 'File cannot be rescanned from this state', 'rescan'),
+        ),
+      );
+    }
+    const newAttempt = file.upload_attempt + 1;
+    const ext = safeExt(file.content_type);
+    const newKey = `tenants/${tenantId}/incoming/${fileId}/attempt-${newAttempt}.${ext}`;
+
+    // Recover scan source bytes from the exact immutable version of the last verified
+    // source. Reading a key without VersionId could pick up a newer overwrite.
+    const finalSource =
+      file.final_object_key && file.final_version_id
+        ? { Key: file.final_object_key, VersionId: file.final_version_id }
+        : { Key: file.object_key, VersionId: file.incoming_version_id ?? undefined };
+    let bytes: Buffer;
+    try {
+      const obj = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, ...finalSource }));
+      const chunks: Buffer[] = [];
+      for await (const chunk of obj.Body as AsyncIterable<Uint8Array>)
+        chunks.push(Buffer.from(chunk));
+      bytes = Buffer.concat(chunks);
+    } catch {
+      throw new NotFoundException(
+        JSON.stringify(apiError('FILE_NOT_FOUND', 'Scan source object not found', 'rescan')),
+      );
+    }
+    const copy = await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: newKey,
+        Body: bytes,
+        ContentType: file.content_type,
+      }),
+    );
+    const versionId = copy.VersionId;
+    if (!versionId) {
+      throw new BadRequestException(
+        JSON.stringify(apiError('FILE_NO_VERSION', 'Object versioning not available', 'rescan')),
+      );
+    }
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+
+    const updated = await withTenant(
+      this.pool,
+      { tenantId, userId },
+      async (client: PoolClient) => {
+        const r = await client.query(
+          `UPDATE file_object SET
+           object_key=$3, upload_attempt=$4, incoming_version_id=$5, sha256=$6, size_bytes=$7,
+           status='quarantined', scan_status='pending',
+           final_object_key=NULL, final_version_id=NULL, final_sha256=NULL, final_size_bytes=NULL,
+           scan_result_detail=NULL, scan_job_id=NULL, scanned_at=NULL, updated_at=now()
+         WHERE id=$1 AND tenant_id=$2 RETURNING *`,
+          [fileId, tenantId, newKey, newAttempt, versionId, sha256, bytes.length],
+        );
+        return toView(r.rows[0]);
+      },
+    );
+
+    const job: FileScanJobData = {
+      fileId,
+      tenantId,
+      uploadAttempt: newAttempt,
+      objectKey: newKey,
+      versionId,
+      expectedSha256: sha256,
+      expectedSizeBytes: bytes.length,
+      contentType: file.content_type,
+      jobId: `scan-${fileId}-a${newAttempt}-v${versionId}`,
+    };
+    await this.scanQueue.enqueue(job);
+    return updated;
+  }
+
+  /**
+   * Generate a presigned GET only after ALL authorization checks pass:
+   * session/membership/tenant (SessionGuard) + product association + available + clean
+   * + a verified final object key/version. Browser never gets a write URL for final.
+   */
+  async getDownloadUrl(
+    userId: string,
+    tenantId: string,
+    fileId: string,
+  ): Promise<{ file: FileView; download_url: string; expires_in: number }> {
+    const result = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+      const r = await client.query(
+        `SELECT f.* FROM file_object f
+          WHERE f.id=$1 AND f.tenant_id=$2
+            AND f.status='available' AND f.scan_status='clean'
+            AND f.final_object_key IS NOT NULL AND f.final_version_id IS NOT NULL
+            AND EXISTS (
+              SELECT 1 FROM product p
+               WHERE p.tenant_id=f.tenant_id AND p.status <> 'archived'
+                 AND (p.cover_file_id=f.id OR p.digital_file_id=f.id)
+            )`,
+        [fileId, tenantId],
+      );
+      if ((r.rowCount ?? 0) === 0) {
+        throw new BadRequestException(
+          JSON.stringify(
+            apiError('FILE_NOT_DOWNLOADABLE', 'File is not authorized for download', 'download'),
+          ),
+        );
+      }
+      return toView(r.rows[0]);
+    });
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: result.final_object_key!,
+      VersionId: result.final_version_id!,
+    });
+    const downloadUrl = await presignDownload(this.s3, command, PRESIGN_TTL);
+    return { file: result, download_url: downloadUrl, expires_in: PRESIGN_TTL };
+  }
+
+  async list(userId: string, tenantId: string): Promise<FileView[]> {
+    return withTenant(this.pool, { tenantId, userId }, async (client) => {
+      const r = await client.query(
+        `SELECT * FROM file_object WHERE tenant_id=$1 ORDER BY created_at DESC`,
+        [tenantId],
+      );
+      return r.rows.map(toView);
+    });
+  }
+
+  /** Read a file owned by the authenticated tenant (RLS enforced). */
+  async getOwned(userId: string, tenantId: string, fileId: string): Promise<FileView> {
+    return withTenant(this.pool, { tenantId, userId }, async (client) => {
+      const r = await client.query(`SELECT * FROM file_object WHERE id=$1 AND tenant_id=$2`, [
+        fileId,
+        tenantId,
+      ]);
+      if ((r.rowCount ?? 0) === 0) {
+        throw new NotFoundException(
+          JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'read')),
+        );
+      }
+      return toView(r.rows[0]);
+    });
+  }
+
+  /**
+   * Attachment guard: file must be same tenant + available + clean + correct purpose.
+   * Rejects unscanned / scanning / infected / skipped / error / blocked files.
+   */
+  async assertAttachable(tenantId: string, fileId: string, purpose: string): Promise<void> {
+    return withTenant(this.pool, { tenantId }, async (client) => {
+      const r = await client.query(
+        `SELECT status, scan_status, purpose FROM file_object WHERE id=$1 AND tenant_id=$2`,
+        [fileId, tenantId],
+      );
+      const row = r.rows[0];
+      if (
+        (r.rowCount ?? 0) === 0 ||
+        row.status !== 'available' ||
+        row.scan_status !== 'clean' ||
+        row.purpose !== purpose
+      ) {
+        throw new BadRequestException(
+          JSON.stringify(
+            apiError('FILE_NOT_READY', 'File not attachable (must be scanned clean)', 'attach'),
+          ),
+        );
+      }
+    });
+  }
+}

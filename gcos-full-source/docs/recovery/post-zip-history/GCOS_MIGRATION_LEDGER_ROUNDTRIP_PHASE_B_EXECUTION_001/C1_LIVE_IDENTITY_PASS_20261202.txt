@@ -1,0 +1,28 @@
+C1 LIVE IDENTITY PRECHECK — PASS
+TASK: GCOS-MIGRATION-LEDGER-ROUNDTRIP-PHASE-B-EXECUTION-001
+TIME: 2026-12-02T16:32:08+08:00
+TARGET DATABASE: gcos_mvp05_rt_down_test
+
+WSL:
+  C:\Program Files\WSL\wsl.exe --status EXIT=0
+  WSL version 3.0.5.0, kernel 6.18.58.1-1, default distro Ubuntu, WSL 2
+  WorkBuddy sandbox.programBlacklist no longer contains wsl.exe
+
+DOCKER:
+  docker info ServerVersion=29.9.3 OSType=linux DockerRootDir=/var/lib/docker
+  Container: gcos-mvp05-s2-pg16-test
+  Image: postgres:16.6
+  Port binding: 127.0.0.1:55432 -> 5432/tcp
+  Volume: gcos-mvp05-s2-pg16-test-data -> /var/lib/postgresql/data
+  Container state: running
+
+POSTGRESQL IDENTITY:
+  server_version=16.6 (Debian 16.6-1.pgdg120+1)
+  server addr=172.17.0.2/32 server port=5432
+  postmaster start=2026-12-02 08:31:33.012804+00:00
+  admin role=gcos_test_admin
+  target database exists=True owner=gcos_test_admin
+  connected database=gcos_mvp05_rt_down_test
+  connected role=gcos_test_admin session_user=gcos_test_admin
+
+VERDICT: C1 PASS — live identity matches the authorized unique target.

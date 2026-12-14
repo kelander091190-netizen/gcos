@@ -1,0 +1,115 @@
+GCOS_APP CREDENTIAL SYNC — R-07 .. R-10 RISK DISPOSITION MATRIX
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-003
+STATUS=PENDING — AWAITING FOUNDER APPROVAL
+SCOPE=STATIC. Not executed. NO PLAINTEXT (values <REDACTED>/<PLACEHOLDER>).
+
+Each of R-07 / R-08 / R-09 / R-10 is listed with:
+  RISK | MITIGATION | RESIDUAL | FOUNDER DECISION (ACCEPT / MITIGATE / DEFER)
+The FOUNDER DECISION cells are INTENTIONALLY BLANK. The assistant does not decide.
+
+--------------------------------------------------------------------------------
+R-07  Server-side statement-text capture of the credential change
+--------------------------------------------------------------------------------
+RISK
+  Whatever text the ALTER ROLE statement carries can be captured by PostgreSQL
+  statement-capture paths. Under S1 the carried text is the PLAINTEXT; under S2
+  it is the ENCRYPTED VERIFIER. Capture paths include:
+    - log_statement (ddl/all), log_min_duration_statement
+    - log_min_error_statement (default 'error'): on an ERROR the full statement
+      is logged REGARDLESS of log_statement  <-- not addressed by the 002 SET list
+    - pgaudit / auto_explain / audit triggers (presence statically unknown)
+    - external log shippers / sidecars reading container stdout
+    - localhost packet capture (wire text)
+MITIGATION
+  - Session-local: SET log_statement='none'; SET log_min_duration_statement=-1;
+  - ADD (new in 003): SET log_min_error_statement='panic' where permitted (so an
+    errored statement is not logged); verify with pre-SHOW evidence.
+  - ADD (new in 003): also SET log_duration='off', log_min_duration_sample=-1,
+    log_statement_sample_rate=0, log_transaction_sample_rate=0 where permitted.
+  - Prefer S2 so the carried text is a verifier, not plaintext.
+  - Prove suppression only by the recorded SHOW outputs + exit codes; do NOT read
+    the server log afterwards.
+RESIDUAL
+  Even with all session SETs, these cannot be excluded statically:
+    pgaudit / auto_explain / superuser audit / external shippers / packet capture,
+  and the exact default of the sampling GUCs is unknown without DB access.
+  => Under S1: PLAINTEXT may still be captured (HIGH). Under S2: VERIFIER may
+     still be captured (MEDIUM). NEITHER is "eliminated".
+FOUNDER DECISION (blank — mark one per chosen scheme)
+  [ ] ACCEPT     [ ] MITIGATE (adopt S2 and/or add the extra SETs)     [ ] DEFER
+
+--------------------------------------------------------------------------------
+R-08  pg_stat_activity.query / pg_stat_statements capture
+--------------------------------------------------------------------------------
+RISK
+  - pg_stat_activity.query shows the LIVE statement text to superusers / same
+    backend while the ALTER runs; an external sampler can read it.
+  - pg_stat_statements may record utility statements when track_utility is on,
+    or if the session SET is not honored / capture occurs at commit.
+MITIGATION
+  - Session-local: SET pg_stat_statements.track='none' (if extension present and
+    SET permitted); keep the ALTER window as short as possible.
+  - Prefer S2 so any captured text is a verifier, not plaintext.
+  - Pre-check: SHOW pg_stat_statements.track / track_utility (read-only) where
+    the extension exists.
+RESIDUAL
+  pg_stat_activity is a live view and cannot be "turned off" per statement; a
+  concurrent superuser sampler may read the text during execution. Under S1 that
+  is PLAINTEXT (HIGH); under S2 a VERIFIER (MEDIUM). Not eliminable statically.
+FOUNDER DECISION (blank)
+  [ ] ACCEPT     [ ] MITIGATE (adopt S2 and/or track='none')     [ ] DEFER
+
+--------------------------------------------------------------------------------
+R-09  Container exec environment observable via docker inspect
+--------------------------------------------------------------------------------
+RISK
+  The `docker exec -e GCOS_SYNC_APP_PASSWORD` inherits the value into the exec
+  process environment. `docker inspect` on the exec/container may expose
+  environment details; a window exists while the exec is alive.
+MITIGATION
+  - Use `-e NAME` (inherited) WITHOUT `=value` so the value is not in the docker
+    CLI argv and does not alter the container's Config.Env (Create-time Env).
+  - Keep the exec short-lived; `unset` the host variable immediately after.
+  - Prefer S2 (where the plaintext need not be in the exec env at all if piped).
+RESIDUAL
+  A brief visibility window for the exec process environment cannot be fully
+  excluded. LOW likelihood, MEDIUM impact.
+FOUNDER DECISION (blank)
+  [ ] ACCEPT     [ ] MITIGATE (prefer S2 stdin pipe; shorten exec)     [ ] DEFER
+
+--------------------------------------------------------------------------------
+R-10  Sensitive literal in session JSONL / historical archive -> backup package
+--------------------------------------------------------------------------------
+RISK
+  A known PRE-EXISTING development literal exists in historical artifacts
+  (26A / 0001). The WorkBuddy session JSONL is a BACKUP SOURCE. If such a value
+  is echoed into the session stream, it lands in the backup package. This is a
+  pre-existing hygiene item, NOT created by this task; this task must not create,
+  quote, reproduce, delete, rewrite, or "clean" it.
+MITIGATION (expanded scope in 003 — see R10_SCAN_SCOPE_AND_ISOLATION.txt)
+  - The scan scope MUST cover ALL of:
+      (1) NEW deliverables (report + evidence + SHA manifest)
+      (2) the session JSONL (current project conversation log)
+      (3) historical reports/evidence under docs/recovery/post-zip-history
+      (4) the COMPLETE backup sources (workspace, recovery, archives, conversations)
+  - Classification on every hit: NEWLY-INTRODUCED (by this task/impl) vs
+    PRE-EXISTING (historical archive).
+  - NEWLY-INTRODUCED => BLOCK: fail-closed; redact in the new artifact; do NOT
+    promote that artifact into the backup; report FAIL.
+  - PRE-EXISTING => DO NOT delete/rewrite/clean; record location + classification
+    in a findings register with the value WITHHELD; require founder disposition;
+    a separate remediation task is the only path to alter history.
+  - This task's own NEW deliverables are scanned to 0 real hits.
+RESIDUAL
+  Pre-existing literals in history remain in the backup package unless a separate
+  remediation is authorized. Deleting/rewriting history is FORBIDDEN here.
+FOUNDER DECISION (blank)
+  [ ] ACCEPT (history stays as-is; declared)     [ ] MITIGATE (authorize a
+      separate, cautious remediation task later)  [ ] DEFER
+
+--------------------------------------------------------------------------------
+CROSS-REFERENCE
+  These four map to authorization item A-09 (per-risk ACCEPT/MITIGATE/DEFER) and
+  to A-03 (S1 vs S2 selection). Risk IDs R-01..R-15 are otherwise unchanged from
+  002; 003 only sharpens R-07/R-08 (plaintext vs verifier), expands R-10 scope,
+  and adds the C5/C6 capture paths that 002 omitted.

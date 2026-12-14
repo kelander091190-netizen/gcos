@@ -1,0 +1,26 @@
+== SNAPSHOT STATE ==
+journal.phase=S0.7 publish_state=PUBLISHED
+journal.target_sha256=dce640e31512 publish_nonce=0fefcb353c27
+journal.publish_intent_sha256=53cf46dcdfe0
+journal.publish_receipt_sha256=8e750837d016
+evidence.publish_state=PUBLISH_INTENT published=False
+evidence.journal_sha256=ceb4c004376d
+computed journal_binding_digest=0fb75577b067
+journal_sha256 MATCH=False
+evidence.target_sha256=dce640e31512
+evidence.publish_intent_sha256=53cf46dcdfe0
+evidence.publish_receipt_sha256=''
+== VALIDATE BRANCHES ==
+op match: True
+journal_sha256 match: False
+recovery_id match: True
+publish_state match: False
+target_sha256 match: True
+publish_nonce match: True
+publish_intent_sha256 match: True
+== RECOVER INPUTS ==
+target_exists=True receipt_exists=True
+receipt.journal_sha256=53cf46dcdfe0
+receipt.journal_sha256 == journal.publish_intent_sha256: True
+receipt.content_sha256 == journal.publish_receipt_sha256: True
+file_sha256(target) == journal.target_sha256: True

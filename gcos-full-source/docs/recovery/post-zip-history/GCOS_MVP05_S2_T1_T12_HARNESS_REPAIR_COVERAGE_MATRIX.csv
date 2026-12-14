@@ -1,0 +1,25 @@
+﻿id,scope,finding,fix,status,evidence
+F-01,test connection,test used buildConnectionString with gcos_dev fallback,test and harness now use loadTestDbConfig only; RUN_DB_TESTS gate; no buildConnectionString import,FIXED,FAIL_CLOSED_REVIEW
+F-02,database identity,strict config allowed only gcos_test while frozen DB is gcos_mvp05_s2_test,explicit ALLOWED_TEST_DB_NAMES set with both names; test asserts config.database equals FROZEN_TEST_DB_NAME; no rename/rebuild,FIXED,test-db.config.ts and integration test beforeAll
+F-03,T8/T9,expected DB triggers that frozen 0014 does not contain,it.skip with explicit NOT APPLICABLE (DB); no trigger creation and no DB write,FIXED,CART-T8/CART-T9 it.skip
+F-04,test data,fixed repeated-character IDs,newFixtureIds generates fresh ULID/run_id per test,FIXED,cart.postgres.integration.harness.ts
+F-05,fixture cleanup,no scoped fixtures or cleanup; global-state dependence,per-test seedFixtures/cleanupFixtures with exact ID sets; SET LOCAL session_replication_role only for immutable quote cleanup; no TRUNCATE,FIXED,harness seedFixtures/cleanupFixtures
+F-06,concurrency,T2/T3 were sequential,two independent pools simulate two clients; T2 expects 23505 cart_active_buyer_uq; T3 expects one winner and one null,FIXED,CART-T2/CART-T3
+F-07,error assertions,wide rejects.toThrow,expectPgFailure checks SQLSTATE and constraint names for T4/T5/T12 and unique index for T2; HTTP statuses asserted for T6/T7,FIXED,CART-T2/T4/T5/T6/T7/T12
+F-08,business paths,T6/T7/T10 used simple queries,real CartService.create/checkoutInput and QuoteService.revokeAccess/consumeQuote paths used; no HTTP server,FIXED,CART-T6/CART-T7/CART-T10
+F-09,RLS,T11 lacked role attributes UPDATE DELETE and cart_item,admin catalog asserts rolsuper/rolbypassrls false; cross-tenant UPDATE+DELETE on cart and cart_item all expect 0 rows,FIXED,CART-T11
+F-10,stale comment,quote.service said gcos_quote_access_revoke pending,comment updated to reflect 0013 patch plus 0015 hardening; no behavior change,FIXED,quote.service.ts
+F-11,ledger script,default docs/MIGRATION_EXECUTION_LEDGER.md missing,derived Markdown view generated from frozen SQL control file; script unchanged; verify PASS 34 files,FIXED,MIGRATION_EXECUTION_LEDGER.md and ledger verify log
+F-12,naming conflict,G12-3 T10/T11/T12 names overlap Cart tests,all cart tests use CART-Tnn prefix in titles and request IDs,FIXED,CART-prefix static review
+T1,tenant isolation,missing same-tenant positive assertion,CartService.create plus findById tenantA/tenantB assertions,PLANNED,CART-T1
+T2,active cart uniqueness,not concurrent,two independent clients with 23505/cart_active_buyer_uq assertion,PLANNED,CART-T2
+T3,CAS version,not concurrent,two independent clients with one winner,PLANNED,CART-T3
+T4,store boundary,generic throw,23503/cart_item_cart_store_tenant_fk,PLANNED,CART-T4
+T5,amount CHECK,generic throw,23514/cart_item_unit_amount_minor_check,PLANNED,CART-T5
+T6,quote states,not constructed,consumed/expired/cancelled fixtures through CartService.create,PLANNED,CART-T6
+T7,revoked credential,not constructed,revokeAccess then consumeQuote with no order rows,PLANNED,CART-T7
+T8,state guard,no DB trigger,NOT APPLICABLE (DB) and it.skip,N_A,CART-T8
+T9,updated_at,no DB trigger,NOT APPLICABLE (DB trigger) and it.skip,N_A,CART-T9
+T10,checkout input,simple query,CartService.checkoutInput with no order delta,PLANNED,CART-T10
+T11,RLS,partial,role attributes plus cart/cart_item UPDATE+DELETE,FIXED,CART-T11
+T12,BIGINT boundary,generic throw,23514 constraint and value unchanged,PLANNED,CART-T12

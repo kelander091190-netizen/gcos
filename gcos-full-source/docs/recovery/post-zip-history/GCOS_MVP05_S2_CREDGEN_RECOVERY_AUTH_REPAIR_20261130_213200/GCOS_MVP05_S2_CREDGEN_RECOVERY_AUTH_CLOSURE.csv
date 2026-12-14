@@ -1,0 +1,11 @@
+﻿item,original_status,result,evidence,residual_risk,notes
+A-06,FAIL,PASS,"test_recovery_auth_repair.py TestA06CommitRecovery 8项；test_fencing.py test_commit_failures_map_to_recovery_state；DIFF.diff","真实 PostgreSQL 提交结果仍 NOT TESTED","NOT_STARTED/FAILED/UNKNOWN 先做四向一致性再按 DB 实际状态判断；COMMITTING 写入先于条件提交；UNKNOWN 不再被外层 catch 覆盖；已提交不重复提交；未提交满足条件才恢复；无法确定即 S6"
+A-16,PARTIAL,PASS,"test_recovery_auth_repair.py TestA16AuthLedger 7项；test_fencing.py test_auth_ledger_exact_counts_and_order","真实双进程生产账本竞争仅离线命名互斥体证明","账本按 op 绑定并写入 Journal；生产 CLI 禁止 --auth-ledger；precheck 全生命周期一次；T-08 attempt/success 全生命周期一次；重复、缺失、损坏、替换、乱序均 Fail Closed"
+A-21,PARTIAL,PASS,"test_recovery_auth_repair.py 21项；OFFLINE_TEST_RUN_RECOVERY_AUTH_REPAIR.log","U-23/7g/R-43/R-44 与真实环境仍 NOT TESTED","新增行为级测试覆盖 NOT_STARTED、UNKNOWN、COMMIT 后断连、账本跨恢复、写入失败、TOCTOU、替换与不一致；原 45 项保留通过"
+Journal 持久化,PARTIAL,PASS,"test_journal_write_failure_during_recovery_is_not_swallowed；test_evidence_write_failure_leaves_journal_unchanged","文件系统级故障注入仍为离线模拟","enter_recovery 不再静默吞掉 write_journal 失败；证据写入与 Journal 写入结果可区分；任一关键证据无法持久化即安全失败且无发布副作用"
+RecoveryEvidence 一致性,PARTIAL,PASS,"test_evidence_is_read_exactly_once_and_later_change_is_ignored；test_evidence_content_damage_is_rejected；test_evidence_journal_mismatch_is_rejected；test_evidence_operation_mismatch_is_rejected","无密码学签名；防的是 TOCTOU、损坏与交叉不一致，不冒充防篡改签名","resume 单次读取；content_sha256 自校验；journal_sha256 与 recovery_id 双向绑定；op/目标/发布状态不一致即 Fail Closed"
+原21项PASS回归,PASS,PASS,"OFFLINE_TEST_RUN_RECOVERY_AUTH_REPAIR.log line 31-33；原 test_fencing.py 26项与 test_lock_semantics.py 中相关项","无","原独立复审 21 项 PASS 对应源码路径全部保留；未降低任何原判据"
+原9项回归测试,PASS,PASS,"OFFLINE_TEST_RUN_RECOVERY_AUTH_REPAIR.log line 31-57；26+19=45 项 OK","无","原 45 项测试全部通过；其中原 PASS 项无回归"
+新增测试,NEW,PASS,"OFFLINE_TEST_RUN_RECOVERY_AUTH_REPAIR.log line 81-83；Ran 21 tests OK","无","21 项新增定向测试全部通过；测试直接驱动 credgen.main/cmd_resume/AuthLedger，不测试 Fake Adapter 自身行为"
+冻结文件 SHA,MATCH,PASS,"FROZEN_BASELINE_CHECK.txt","无","主决策包/DL-01/D-21 保护脚本均 MATCH"
+超出授权范围变更,NONE,PASS,"MODIFIED_FILES.csv；GIT_STATUS.txt","无","仅修改 state.py/credgen.py/t08_auth_gate.py/test_fencing.py/test_lock_semantics.py，新增 test_recovery_auth_repair.py 与本独立目录证据；未触碰冻结文件、历史审计报告或备份仓库源码"

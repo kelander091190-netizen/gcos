@@ -1,0 +1,21 @@
+GCOS-MVP05-S2-T1-T12-TEST-HARNESS-REPAIR-001
+NO DATABASE / SQL / MIGRATION / TEST EXECUTION EVIDENCE
+
+Commands executed in this task (all filesystem/static only):
+1. filesystem reads and SHA-256 hashing of source/config/report files
+2. pnpm --filter @gcos/api typecheck
+3. env -u RUN_DB_TESTS -u TEST_DATABASE_URL -u APP_DB_PASSWORD pnpm --filter @gcos/api exec vitest run src/db/test-db.config.test.ts src/cart/cart.postgres.test.ts src/cart/cart.service.test.ts src/quote/quote.service.test.ts --reporter=basic
+4. node scripts/verify-migration-ledger.mjs (read-only file hashing against derived Markdown view)
+5. unified diff generation from frozen BEFORE snapshot to current files
+6. static pattern review with comments stripped
+
+Not executed:
+- psql, docker exec, any PostgreSQL connection string use
+- T1–T12 integration suite (RUN_DB_TESTS was explicitly unset for all test commands)
+- any INSERT/UPDATE/DELETE/TRUNCATE against a database
+- Migration Up/Down or migration SQL execution
+- container / volume / database creation, deletion or rebuild
+- CartModule switch, application startup, payment provider or live configuration changes
+
+The integration test file is gated by RUN_DB_TESTS === '1' and by loadTestDbConfig();
+no gate was opened in this task.

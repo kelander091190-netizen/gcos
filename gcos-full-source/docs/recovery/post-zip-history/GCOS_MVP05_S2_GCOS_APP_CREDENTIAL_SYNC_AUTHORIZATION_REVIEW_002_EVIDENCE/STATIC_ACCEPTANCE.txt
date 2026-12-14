@@ -1,0 +1,61 @@
+GCOS_APP CREDENTIAL SYNC AUTHORIZATION REVIEW 002 — STATIC ACCEPTANCE MATRIX
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-002
+METHOD=static authorization documentation only. NO PostgreSQL/Docker connection,
+       NO SQL/ALTER ROLE/Migration, NO plaintext read/print/copy/write,
+       NO source/env/role change, NO CART-T1/T1-T12, NO overwrite of history.
+
+=== A. TASK-BOOK MANDATORY ITEMS ("必须完成" 1-9) ===
+  #  | REQUIRED ITEM                                        | REPORT | VERDICT
+  1  | 唯一目标：gcos_app 验证器与 APP_DB_PASSWORD 同步到    | §1     | PASS
+     | 同一权威来源 SRC-2                                    |        |
+  2  | 唯一允许写语句 ALTER ROLE gcos_app WITH PASSWORD ...  | §2     | PASS
+  3  | 角色属性/权限/Owner/RLS/Policy 不变                    | §3     | PASS
+  4  | S1 秘密传递方案 + R-07/R-08/R-09 缓解                  | §4     | PASS
+  5  | R-10 历史归档风险 + 备份前扫描要求                     | §5     | PASS
+  6  | 备份/事务回滚/G12 只读后验/Catalog 515 行差异/认证门禁 | §6     | PASS
+  7  | 认证门禁失败立即停止、不重试、不执行 CART-T1           | §7     | PASS
+  8  | CART-T1 与 T1–T12 均不在本次授权范围                   | §8     | PASS
+  9  | 逐项授权清单，交由创始人决定，不得代替勾选             | §9     | PASS
+  TOTAL=9  PASS=9  FAIL=0
+
+=== B. DELIVERABLES ===
+  D1  授权确认稿（Authorization Confirmation Draft）
+      -> REPORT.md §1-§9 + AUTHORIZATION_CONFIRMATION_DRAFT.txt        PRESENT
+  D2  风险处置矩阵（Risk Disposition Matrix）
+      -> RISK_DISPOSITION_MATRIX.txt (R-01..R-15)                        PRESENT
+  D3  文件 SHA-256 清单
+      -> GCOS_MVP05_S2_..._AUTHORIZATION_REVIEW_002_SHA256.csv           PRESENT
+  D4  明确标注 PENDING — AWAITING FOUNDER APPROVAL
+      -> REPORT.md 头部 + §12 + DRAFT §10 + 本文件                       PRESENT
+  TOTAL=4  PRESENT=4  MISSING=0
+
+=== C. COMPLIANCE CHECKS (strict prohibitions) ===
+  C-01  connect PostgreSQL / Docker .................. NOT DONE   PASS
+  C-02  execute SQL / ALTER ROLE / Migration .......... NOT DONE   PASS
+  C-03  read/print/copy/write plaintext password ...... NOT DONE   PASS
+  C-04  modify source / env config / role privilege ... NOT DONE   PASS
+  C-05  execute CART-T1 / T1-T12 ...................... NOT DONE   PASS
+  C-06  overwrite historical report / frozen file ..... NOT DONE   PASS
+        (only NEW report + NEW evidence dir + NEW manifest created)
+  C-07  read/export pg_authid verifier ................ NOT DONE   PASS
+  C-08  connect production / cloud DB ................. NOT DONE   PASS
+  TOTAL=8  PASS=8  FAIL=0
+
+=== D. AUTHORIZATION-DRAFT INTEGRITY CHECKS ===
+  E-01  authorization checklist left BLANK (no pre-tick) ....... PASS
+  E-02  assistant does NOT check/approve any A-01..A-13 ........ PASS
+  E-03  founder sign-off block empty (not filled) .............. PASS
+  E-04  PENDING — AWAITING FOUNDER APPROVAL present ............ PASS
+  E-05  A-01..A-13 all present (13 items) ...................... PASS
+  E-06  R-07/R-08/R-09/R-10 all listed with ACCEPT/MITIGATE ... PASS
+  E-07  single write statement named exactly once as permitted .. PASS
+  E-08  CART-T1/T1-T12 explicitly excluded (§8, S-24) .......... PASS
+  E-09  gate-fail => stop/no-retry/no-CART-T1 stated (§7) ...... PASS
+  E-10  no plaintext in any new deliverable (scan 0 hits) ...... PASS
+  TOTAL=10  PASS=10  FAIL=0
+
+=== E. OVERALL ===
+  REQUIRED=9/9  DELIVERABLES=4/4  COMPLIANCE=8/8  DRAFT-INTEGRITY=10/10
+  PREPARATION_STATUS=PASS — AUTHORIZATION PACKAGE READY FOR FOUNDER REVIEW
+  AUTHORIZATION_STATUS=PENDING — AWAITING FOUNDER APPROVAL
+  IMPLEMENTATION_STATUS=NOT CREATED / NOT APPROVED / NOT EXECUTED

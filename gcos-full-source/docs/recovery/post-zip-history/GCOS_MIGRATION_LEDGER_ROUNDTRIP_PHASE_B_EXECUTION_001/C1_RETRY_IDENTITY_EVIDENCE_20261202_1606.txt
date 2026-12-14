@@ -1,0 +1,26 @@
+C1 LIVE IDENTITY RECHECK 2026-12-02T16:07:09+08:00
+TASK: GCOS-MIGRATION-LEDGER-ROUNDTRIP-PHASE-B-EXECUTION-001
+TARGET DATABASE: gcos_mvp05_rt_down_test
+RULE: live identity unavailable or mismatched -> STOP — BLOCKED
+
+COMMAND: docker ps --format '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'
+STDERR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+EXIT_CODE=1
+
+COMMAND: docker info --format 'ServerVersion={{.ServerVersion}}|OSType={{.OSType}}|DockerRootDir={{.DockerRootDir}}'
+STDERR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+EXIT_CODE=1
+
+PROCESS CHECK: Get-Process -Name 'Docker Desktop','com.docker.backend','com.docker.service','wslservice'
+RESULT: wslservice observed; no Docker Desktop, com.docker.backend, or com.docker.service process observed.
+
+PRIOR BLOCKER STATUS: wsl.exe (C:\Program Files\WSL\wsl.exe) remains on the configured Program Blacklist; no indication of user-side removal was provided in this turn.
+DOCKER START ATTEMPT: NO — prior security-policy denial remains final; no retry and no equivalent workaround.
+DB CONNECTION ATTEMPT: NO
+LOGICAL BACKUP: NOT STARTED
+T0 READ-ONLY CHECK: NOT STARTED
+SQL / DDL / DML / MIGRATION: NOT EXECUTED
+LEDGER V2 EXECUTION: NOT STARTED
+FROZEN FILES: UNCHANGED
+
+VERDICT: C1 FAILED — BLOCKED

@@ -1,0 +1,10 @@
+TEST=CART-T1
+FILTER=CART-T1 creates a cart
+START=2026-11-29 18:21:39 +0800
+END=2026-11-29 18:21:42 +0800
+EXIT_CODE=1
+CMD_REDACTED=pnpm --dir apps/api exec vitest run src/cart/cart.postgres.integration.test.ts --reporter=verbose -t <filter>
+RUN_DB_TESTS=1
+TEST_DB=gcos_mvp05_s2_test
+ADMIN_USER=gcos_test_admin
+APP_USER=gcos_app

@@ -1,0 +1,117 @@
+=== DB_IDENTITY ===
+            db            | cur_user |                                                     pg_version                                                      
+--------------------------+----------+---------------------------------------------------------------------------------------------------------------------
+ gcos_full_mig_verify_008 | migadmin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+(1 row)
+
+=== TABLE_COUNTS ===
+ total_tables 
+--------------
+          113
+(1 row)
+
+=== RLS_FORCE_SUMMARY ===
+ rls_enabled | force_rls | total 
+-------------+-----------+-------
+          77 |        77 |   113
+(1 row)
+
+=== APP_ROLE_ATTRIBUTES ===
+ rolname  | rolsuper | rolbypassrls | rolcanlogin 
+----------+----------+--------------+-------------
+ migadmin | t        | t            | t
+ gcos_app | f        | f            | t
+(2 rows)
+
+=== WEBSITE_TABLES ===
+    table_name    
+------------------
+ website
+ website_page
+ website_publish
+ website_release
+ website_template
+ website_theme
+ website_version
+(7 rows)
+
+=== WEBSITE_COLUMNS ===
+       table_name        |  column_name   |        data_type         
+-------------------------+----------------+--------------------------
+ product_category_policy | category_code  | text
+ product_category_policy | status         | text
+ product_category_policy | policy_version | text
+ product_category_policy | reason         | text
+ product_category_policy | updated_by     | character
+ product_category_policy | updated_at     | timestamp with time zone
+ website                 | id             | character
+ website                 | tenant_id      | character
+ website                 | store_id       | character
+ website                 | name           | text
+ website                 | slug           | text
+ website                 | status         | text
+ website                 | created_at     | timestamp with time zone
+ website                 | updated_at     | timestamp with time zone
+ website                 | deleted_at     | timestamp with time zone
+ website_page            | id             | character
+ website_page            | tenant_id      | character
+ website_page            | website_id     | character
+ website_page            | slug           | text
+ website_page            | title          | text
+ website_page            | is_home        | boolean
+ website_page            | draft_blocks   | jsonb
+ website_page            | created_at     | timestamp with time zone
+ website_page            | updated_at     | timestamp with time zone
+ website_page            | deleted_at     | timestamp with time zone
+ website_release         | id             | character
+ website_release         | tenant_id      | character
+ website_release         | website_id     | character
+ website_release         | release_no     | bigint
+ website_release         | pages          | jsonb
+ website_release         | theme_snapshot | jsonb
+ website_release         | note           | text
+ website_release         | immutable      | boolean
+ website_release         | created_at     | timestamp with time zone
+ website_version         | id             | character
+ website_version         | tenant_id      | character
+ website_version         | website_id     | character
+ website_version         | page_id        | character
+ website_version         | version_no     | integer
+ website_version         | blocks         | jsonb
+ website_version         | theme_tokens   | jsonb
+ website_version         | immutable      | boolean
+ website_version         | created_at     | timestamp with time zone
+(43 rows)
+
+=== RLS_POLICIES_WEBSITE ===
+ schemaname |    tablename     |         policyname         | permissive |  roles   | cmd |              qual              |           with_check           
+------------+------------------+----------------------------+------------+----------+-----+--------------------------------+--------------------------------
+ public     | website          | website_isolation          | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_page     | website_page_isolation     | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_publish  | website_publish_isolation  | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_release  | website_release_isolation  | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_template | website_template_isolation | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_theme    | website_theme_isolation    | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+ public     | website_version  | website_version_isolation  | PERMISSIVE | {public} | ALL | (tenant_id = gcos_tenant_id()) | (tenant_id = gcos_tenant_id())
+(7 rows)
+
+=== P27_FICTIONAL_DATA_COUNTS ===
+           rel           | count 
+-------------------------+-------
+ app_user                |     2
+ store                   |     2
+ website                 |     1
+ website_page            |     1
+ product_category_policy |     5
+(5 rows)
+
+=== CATEGORY_POLICY_SEED ===
+ category_code  |     status      | policy_version |           reason            |          updated_at           
+----------------+-----------------+----------------+-----------------------------+-------------------------------
+ design_service | allowed         | P26-DEFAULT-1  | Digital service admission   | 2026-12-10 22:03:40.021862+00
+ digital        | allowed         | P25-FIXTURE-1  | Phase25 isolated fixture    | 2026-12-10 17:57:33.751325+00
+ physical       | review_required | P26-DEFAULT-1  | Not admitted without review | 2026-12-10 22:03:40.025273+00
+ prohibited     | prohibited      | P26-DEFAULT-1  | Never admitted              | 2026-12-10 22:03:40.028055+00
+ restricted     | restricted      | P26-DEFAULT-1  | Existing listings only      | 2026-12-10 22:03:40.026525+00
+(5 rows)
+

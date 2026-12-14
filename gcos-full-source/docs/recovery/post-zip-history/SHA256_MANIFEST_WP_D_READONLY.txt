@@ -1,0 +1,63 @@
+# GCOS Work Package D — read-only SHA-256 manifest
+# Generated 2026-12-05 from PRIMARY WORKSPACE. No database connection, no SQL execution.
+# Frozen control SQL / acceptance scripts are recorded for comparison only; none were modified.
+# Format: <sha256>  <workspace-relative-path>
+
+## Frozen control SQL and acceptance scripts (READ ONLY)
+a1ee16cadfd03d1cfd5099338fe74d3d961128f5582d92a72a4e0a5df09c62c2  infrastructure/db/postgres_migration_ledger_control_v2.sql
+caf9dd9e708a1ebe8cd323d04552f2ad9378e51ee8b01b5d54734097628784b5  infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql
+aed3710037d70d5a4e280c0224512b0f1c45c02264ce16fac046191b4d61e344  infrastructure/db/postgres_security_acceptance.sql
+860257c02ab838463d9807f541e29f612e78a012d16bd224c160cb7d41dd1e63  infrastructure/db/postgres_security_acceptance_def30.sql
+
+## Isolated extension migration sources 0023-0027 (SOURCE EXISTS / ISOLATED EXTENSION ONLY / NOT IN FROZEN V2 CONTROL SQL)
+7aee7f8f390eb80668e1665af984c4fe87978f95474cecfc62b0877d75268ee8  infrastructure/db/0023_payment_event_intake.sql
+82bdc0a91a0b931f61fd5c052ab2aba0e24aa67924b22cc783b96e373e217de4  infrastructure/db/0023_payment_event_intake.down.sql
+f7ab0570caf2e3c41ed2d86454ccfe01e9c1c2a1fc103790455ed67135fca80d  infrastructure/db/0024_financial_ledger.sql
+fe9db5128204e4e94887239e178b23c74a5234a08a8e70bea5886b077c4005d5  infrastructure/db/0024_financial_ledger.down.sql
+9adf2d08254dd7487db6e1cc00a10b164b2c2da26dfc7fb27edc634d27ae557e  infrastructure/db/0025_refund_lifecycle.sql
+4ccf49aac053c84ece16a91201400b267c4ca3bbc7d7a7cc449f75df5f0a328f  infrastructure/db/0025_refund_lifecycle.down.sql
+fd8525059b31a1083cb082bb16bd2c97e5f0479116539b9e7fa8f9caeb94685e  infrastructure/db/0026_commercial_v1_operations.sql
+79f2346d2f1b55fb35ef99ff78c2421e2cc5ef1ed84b66f9e956af2ab6d3a2b9  infrastructure/db/0026_commercial_v1_operations.down.sql
+67eb053b567d025cf3c39c2b2c64ed09379a45e0b4f4d49bdb663bf2c30820cb  infrastructure/db/0027_mock_order_binding.sql
+6cc8259224d1c57a8db34602f7e1c89dce1c8db1ad164fbccecb4c75d6659ca9  infrastructure/db/0027_mock_order_binding.down.sql
+
+## Read-only verification scripts
+d22386c0bfeeef567d9e44b4dd782f118327601afae3c610645a4f3e9c5e84e7  scripts/verify-work-package-d.mjs
+e289c671d51c51432d62a8074d71ef2ba3bfba6140bc224130c137d65aa36412  scripts/verify-definer-baseline.mjs
+
+## Work package D — API runtime (new files)
+586e282ee436446b722f69c7b74706f9450b67bf284ca5820f5fd7c8871c6ca6  apps/api/src/payment-intake/runtime/noop-alert.transport.ts
+10853219555d2cdd4f80dfd9abc77fdd780334b8a3f47561960e4eb5aabcafc3  apps/api/src/payment-intake/runtime/recovery-orchestrator.ts
+956ad6a0e37335ab40771d1757bb37a71752f3e2270b442ddb150d5314ef0ed8  apps/api/src/payment-intake/runtime/recovery-runtime.controller.ts
+0ba5932b21f4703911df641e81d9040b5f388adcfab81d0c9f622ae29dba0d0f  apps/api/src/payment-intake/runtime/recovery-runtime.module.ts
+e97e6cb7bc2d20077eaba0482c93a95dc252dac3c31224026081481cd82f4bf7  apps/api/src/payment-intake/runtime/recovery-runtime.tokens.ts
+a1359a7cd2520a8af2790fbc0599a967939cd26e7372e858d0c4e70d724fc8ae  apps/api/src/payment-intake/runtime/recovery-runtime.test.ts
+b076d17407eabed02dbd452c80cd6083a84158f8d93e764c0b7f9afbe7d1a57c  apps/api/src/payment-intake/runtime/runtime-static.test.ts
+
+## Work package D — financial observation (new files)
+877652dd8c67c4269c9830ee774798e5340b8209cf94b11e2c37b192213e6190  apps/api/src/financial-ledger/observation/financial-observation-read.service.ts
+34d3497411bdd70ef9793a07dd1f4a52ac16e08ed26267fe1c167e09fb92a4f2  apps/api/src/financial-ledger/observation/financial-observation.controller.ts
+c0ece6100df2fcec21c40ae72edf614cdcd91f031913e3ed108d28e33178d83d  apps/api/src/financial-ledger/observation/financial-observation.module.ts
+dfbe6badee7e98aa12fa82b15bd0edcb7838dab93895a0ed63e45605c0806eb7  apps/api/src/financial-ledger/observation/financial-observation.types.ts
+5268a26ace6bcfe6947258add6a62911dddbf308bbae59f5358f39873e7ce0a7  apps/api/src/financial-ledger/observation/in-memory-financial-observation.adapter.ts
+419fc52aa667ca159ca19489130f65fc2a2b7768d6cd68a1ea58f3045af3ee67  apps/api/src/financial-ledger/observation/in-memory-reconciliation-read.adapter.ts
+16f069cebb7b7f3bb4ab327b3ab31517b7b716d10f67c5b59f7636c568d9c82a  apps/api/src/financial-ledger/observation/ledger-recovery-runner.ts
+c53c14a5ac72b257bcea3b060a0bf850db88861d72ee8fc389e37083206a6846  apps/api/src/financial-ledger/observation/financial-recovery.module.ts
+6abf564f5001400d2c5679f23deb095a1a219a6fad5e767649cb6731e66746e8  apps/api/src/financial-ledger/observation/observation.tokens.ts
+05984300b7c3e899abd18d88b94982e85a7cb78bccc5c3858ecbbcbff9eb8690  apps/api/src/financial-ledger/observation/financial-observation.test.ts
+bc1b27de3ae3b9b9454a8f4ec1482f72ba9833c093e1e40f4229ea83f8117ef7  apps/api/src/financial-ledger/observation/ledger-recovery.test.ts
+5c9aa5ad5180110303b9fa757921540665b200fe6a192dfca60ba810a37399ae  apps/api/src/financial-ledger/observation/reconciliation-read.test.ts
+
+## Work package D — static / web / worker tests and assets
+9cd303914f5dba56671b3801376b659d0589825e5573bcf3e224fb7b12860178  apps/api/src/work-package-d-wiring.static.test.ts
+752c373232b82ac38a7b795235c8d8d9ea2e743df97ff40dea5fcac8c0513424  apps/web/src/lib/fact-mode-label.ts
+cfdbc823e6d34c7644dcbb2eb7542861c926d35fec84191e097dea93c7ad636c  apps/web/src/lib/fact-mode-label.test.ts
+795edcd9b541d989baa47b7ab6ed108cae96b763fb081c42cdd43aff6d96f47c  apps/web/src/lib/reconciliation-api.ts
+671fabd4cad750fbfec37752f7aec832dab63b31ebca223aaa8c99ccda20d632  apps/web/src/lib/reconciliation-static.test.ts
+e86f1c0d65b14b6bfeff6cf8c78da1a758f2f791fcc0bc1e353b721707b9e5da  apps/web/src/app/platform/reconciliation/page.tsx
+9c5fd6b88135e10de132b4a0225a58fde19e5ec6ee7848f6f06c57f8b4fb3cc2  apps/worker/src/worker.behavior.test.ts
+
+## Audit report
+19342f05127267c168d017a8f54b5c33f3986d02c9a3aa511e815b59a6c31cba  docs/recovery/post-zip-history/GCOS_PLATFORM_FUNCTIONAL_COMPLETENESS_AUDIT_WP_D_READONLY_VERIFICATION_001.md
+
+# Current permission matrix: NEEDS_VERIFICATION (no PASS claim). No DB write was performed.

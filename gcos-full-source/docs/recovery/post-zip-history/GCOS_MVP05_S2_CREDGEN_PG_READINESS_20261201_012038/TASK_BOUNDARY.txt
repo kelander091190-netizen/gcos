@@ -1,0 +1,22 @@
+GCOS-MVP05-S2-CREDGEN-POSTGRES-READINESS-ASSESSMENT-001
+任务性质：FOUNDER-AUTHORIZED READ-ONLY ENVIRONMENT READINESS ASSESSMENT
+
+本轮只允许：
+- 读取源码、文档、配置元数据、历史报告与证据索引；
+- 独立计算 SHA-256；
+- 检查当前 Python 环境是否能识别 psycopg2；
+- 新增本任务报告与证据文件。
+
+本轮明确禁止且未执行：
+- 连接 PostgreSQL，包括测试连接；
+- 执行 SQL / Migration / G12 / T1–T12；
+- ALTER ROLE、修改用户、权限或密码；
+- 读取或输出密码、verifier、真实密钥或环境变量秘密；
+- 安装、升级、卸载依赖；
+- 启动、停止或修改 PostgreSQL 服务；
+- Docker / Compose 操作；
+- 修改 Credgen 源码；
+- 修改 D21–D24、R-42-A、R-43、R-44、SEC-14 或其他冻结决策；
+- 真实 T-08、真实凭证发布、正式恢复或生产操作。
+
+结论只可为 READY / BLOCKED / UNKNOWN。静态证据不得描述为真实数据库连接验证。

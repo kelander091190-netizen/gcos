@@ -1,0 +1,15 @@
+﻿Test ID,Layer,Command or evidence,Status,Result,Coverage,Notes
+TM-01,Type check,pnpm --dir apps/api typecheck,PASS,EXIT_CODE=0,All API TypeScript sources including new tests,No TS errors.
+TM-02,Targeted offline tests,vitest run deployment-environment rate-limit security-wiring --no-cache,PASS,52/52,IR-001 through IR-015 offline regression paths,Negative fail-closed logs are expected.
+TM-03,Full offline API tests,vitest run --no-cache,PASS,245 passed / 155 skipped / 400 total,Entire offline API suite,Skipped files are DB or external-service gated.
+TM-04,Static security check,evidence/STATIC_SECURITY_CHECK_V2.txt,PASS,PASS 20 / FAIL 0 / NOT RUN 7,Fix semantics and authorized scope,First output file was unwritable; V2 is authoritative.
+TM-05,Change scope,evidence/SOURCE_CHANGE_MANIFEST.txt,PASS,added=1 modified=16 removed=0 out_of_scope=0,Source baseline before and after,Only authorized files changed.
+TM-06,Route decorator coverage,security-wiring.test.ts metadata test,PASS,7/7 rules,auth register/login platform login order create/pay/query/download,Covers IR-004 and IR-007.
+TM-07,HTTP Set-Cookie coverage,security-wiring.test.ts HTTP tests,PASS,4/4 cookie assertions,Merchant/platform set and clear,Attributes asserted in production and development.
+TM-08,Proxy IP coverage,rate-limit.test.ts proxy tests,PASS,default false plus 7 parser cases plus spoofed and numeric hops,Covers IR-002 IR-012 IR-014,No real proxy involved.
+TM-09,Redis failure path,rate-limit.test.ts rejected eval test,PASS,1/1,RedisEvalClient rejection through store plus guard,Covers IR-013; real Redis NOT RUN.
+TM-10,Real PostgreSQL integration,RUN_DB_TESTS gated suites,SKIPPED,NOT RUN,order.service.test.ts and other DB gated tests,No PostgreSQL connection authorized this round.
+TM-11,Real Redis connection,None,NOT RUN,NOT RUN,RedisRateLimitStore real client,No Redis connection authorized this round.
+TM-12,Real payment provider,None,NOT RUN,NOT RUN,Mock pay and provider paths,No real payment or Provider operation authorized.
+TM-13,gcos_app real authentication,None,NOT RUN,NOT RUN,Database authentication chain,E13 remains UNKNOWN.
+TM-14,Migration Up/Down or ALTER ROLE,None,NOT RUN,NOT RUN,Database schema and roles,Strictly outside authorization.

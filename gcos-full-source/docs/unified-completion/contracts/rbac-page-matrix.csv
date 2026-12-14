@@ -1,0 +1,78 @@
+﻿页面路由,工作空间,最小页面角色,认证 Cookie/Credential,后端强制点,前端禁止行为
+/{locale}/contact,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/{locale}/help/faq,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/{locale}/help,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/{locale}/legal/{doc},官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/{locale},官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/cart/{cartId},买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/cart/recover,买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/checkout/{slug}/{productId},买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/contact,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/customers,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/disputes,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/files,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/fulfillment/{orderNo},商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/fulfillment,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/notifications,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/orders/{orderNo},商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/orders,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/products/{id}/edit,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/products/{id},商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/products/new,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/products,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/refunds,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/reports,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings/account,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings/identity,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings/profile,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings/provider,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settings/team,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/settlement,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/store,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/tickets,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/transactions,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/dashboard/website,商户,MERCHANT_OWNER 或具备对应 MerchantPermission 的成员,gcos_session + SessionGuard + MerchantRoleGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/help/faq,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/help,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/legal/{doc},官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/login,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/notifications,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/order/{orderNo},买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/orders,买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/page.tsx,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/pay/{orderNo}/dispute,买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/pay/{orderNo},买家/公开,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/audit,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/disputes/{id},平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/disputes,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/identity/cases,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/ledger,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/login,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/merchants/{id},平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/merchants,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/notifications,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/orders/{orderNo},平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/orders,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/products,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/reconciliation,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/refunds,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/reports,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/risk,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/roles,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/settings,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/stores,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/system,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/tickets/{id},平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/tickets,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/platform/users,平台,PLATFORM_ADMIN (最小)，敏感操作 OWNER/ADMIN,gcos_platform_session + PlatformGuard/CommercialPlatformGuard,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/refunds,官网/认证,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/register,官网/认证,GUEST/AUTHENTICATED,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/s/{slug},买家/公开,BUYER_SESSION / GUEST（按 API）,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/s/{slug}/products/{id},买家/公开,BUYER_SESSION / GUEST（按 API）,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/support/new,官网/认证,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/support/tickets,官网/认证,BUYER_SESSION / GUEST（按 API）,buyer session / one-time access token / CSRF,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/w/{slug}/{pageSlug},买家/公开,BUYER_SESSION / GUEST（按 API）,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户
+/w/{slug},买家/公开,BUYER_SESSION / GUEST（按 API）,PUBLIC 或 gcos_session,apps/api Guards + DB permissions (前端只隐藏 UI，不作为安全边界),不得仅凭隐藏按钮判定授权；不得本地计算权限或租户

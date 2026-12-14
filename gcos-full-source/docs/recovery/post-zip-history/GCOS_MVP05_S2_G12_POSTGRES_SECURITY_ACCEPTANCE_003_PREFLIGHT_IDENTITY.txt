@@ -1,0 +1,25 @@
+G12-003 PREFLIGHT IDENTITY EVIDENCE
+GENERATED_AT=2026-11-29 16:35:54 +0800
+
+=== docker inspect container ===
+7078212b61c2e4aad78d33ab6807ae6e3ce73236500b0b1680f06bec9edf6273|/gcos-mvp05-s2-pg16-test|running|healthy|0|postgres:16.6|sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36|{"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"55432"}]}|[{"Destination":"/docker-entrypoint-initdb.d","Mode":"ro","Propagation":"rprivate","RW":false,"Source":"/run/desktop/mnt/host/c/Users/Administrator/.gcos_pg16_env","Type":"bind"},{"Destination":"/var/lib/postgresql/data","Driver":"local","Mode":"z","Name":"gcos-mvp05-s2-pg16-test-data","Propagation":"","RW":true,"Source":"/var/lib/docker/volumes/gcos-mvp05-s2-pg16-test-data/_data","Type":"volume"}]
+EXIT=0
+
+=== docker image inspect ===
+sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36|["postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"]|2025-02-04T00:55:44Z
+EXIT=0
+
+=== docker volume inspect ===
+gcos-mvp05-s2-pg16-test-data|local|/var/lib/docker/volumes/gcos-mvp05-s2-pg16-test-data/_data
+EXIT=0
+
+=== db identity read-only ===
+gcos_mvp05_s2_test|gcos_test_admin|gcos_test_admin|PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit|f
+EXIT=0
+
+=== forced read-only session check ===
+on
+BEGIN
+on
+COMMIT
+EXIT=0

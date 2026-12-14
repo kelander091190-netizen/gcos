@@ -1,0 +1,102 @@
+Pager usage is off.
+Output format is unaligned.
+Field separator is "|".
+Null display is "<NULL>".
+BEGIN
+===T0_TRANSACTION===
+transaction_read_only
+on
+(1 row)
+===S1_SERVER_IDENTITY===
+version|current_database|current_user|session_user|pg_is_in_recovery|server_addr|server_port|server_version|server_version_num|postmaster_start|query_time
+PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit|gcos_mvp05_s2_test|gcos_test_admin|gcos_test_admin|f|<unix-socket>|<none>|16.6 (Debian 16.6-1.pgdg120+1)|160006|2026-11-29 08:07:09.849662+00|2026-11-29 14:57:15.446831+00
+(1 row)
+===S2_DATABASE_OBJECT===
+datname|datallowconn|datistemplate|datdba
+gcos_mvp05_s2_test|t|f|gcos_test_app
+(1 row)
+===S3_TARGET_GUC===
+name|setting|unit|context|vartype|source|sourcefile|sourceline|boot_val|reset_val|pending_restart
+log_destination|stderr||sighup|string|default|||stderr|stderr|f
+log_directory|log||sighup|string|default|||log|log|f
+logging_collector|off||postmaster|bool|default|||off|off|f
+log_min_duration_statement|-1|ms|superuser|integer|default|||-1|-1|f
+log_min_error_statement|error||superuser|enum|default|||error|error|f
+log_rotation_age|1440|min|sighup|integer|default|||1440|1440|f
+log_statement|none||superuser|enum|default|||none|none|f
+shared_preload_libraries|||postmaster|string|default|||||f
+track_activities|on||superuser|bool|default|||on|on|f
+track_activity_query_size|1024|B|postmaster|integer|default|||1024|1024|f
+(10 rows)
+===S4_PGSS_SETTINGS===
+name|setting|context|vartype|source|boot_val|reset_val|pending_restart
+(0 rows)
+===S4B_PGSS_TRACK_UTILITY_EXISTS===
+track_utility_defined_in_pg_settings
+0
+(1 row)
+===S5_EXTENSIONS_INSTALLED===
+extname|extversion|extowner|nspname
+plpgsql|1.0|gcos_test_admin|pg_catalog
+(1 row)
+===S5B_EXTENSIONS_AVAILABLE===
+name|default_version|installed_version
+pg_stat_statements|1.10|<not-installed>
+(1 row)
+===S5C_PGSS_RELATION_PRESENT===
+pgss_view|pgss_info_view
+<absent>|<absent>
+(1 row)
+===S6_PGAUDIT_SETTINGS===
+pgaudit_setting_count
+0
+(1 row)
+===S6B_PGAUDIT_SETTING_DETAIL===
+name|setting|source|context
+(0 rows)
+===S6C_PGAUDIT_INSTALLED===
+pgaudit_installed
+0
+(1 row)
+===S7_CURRENT_ROLE_ATTRIBUTES===
+rolname|rolsuper|rolinherit|rolcreaterole|rolcreatedb|rolcanlogin|rolreplication|rolbypassrls|rolconnlimit|has_validuntil
+gcos_test_admin|t|t|t|t|t|t|t|-1|f
+(1 row)
+===S8_PARAMETER_SET_PRIVILEGE===
+parameter|can_set|can_alter_system
+log_min_duration_statement|t|t
+log_min_error_statement|t|t
+log_statement|t|t
+track_activities|t|t
+(4 rows)
+===S9_GCOS_APP_ATTRIBUTES===
+rolname|rolsuper|rolinherit|rolcreaterole|rolcreatedb|rolcanlogin|rolreplication|rolbypassrls|rolconnlimit|has_validuntil
+gcos_app|f|t|f|f|t|f|f|-1|f
+(1 row)
+===S10_GCOS_APP_ABSENT_GUARD===
+gcos_app_row_count
+1
+(1 row)
+===S11_ROLE_MEMBERSHIPS===
+member|granted_role|admin_option|inherit_option
+pg_monitor|pg_read_all_settings|f|t
+pg_monitor|pg_read_all_stats|f|t
+pg_monitor|pg_stat_scan_tables|f|t
+(3 rows)
+===S12_PENDING_RESTART===
+name|setting|pending_restart
+(0 rows)
+===S13_SESSION_FACTS===
+backend_type|sessions
+autovacuum launcher|1
+background writer|1
+checkpointer|1
+client backend|1
+logical replication launcher|1
+walwriter|1
+(6 rows)
+===S14_END===
+marker
+PHASE_MINUS1_SELECT_ONLY_COMPLETE
+(1 row)
+COMMIT

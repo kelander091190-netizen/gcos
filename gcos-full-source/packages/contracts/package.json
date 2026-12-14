@@ -1,0 +1,18 @@
+{
+  "name": "@gcos/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "validate:openapi": "redocly lint --config redocly.yaml openapi.m1a2.yaml && redocly bundle --config redocly.yaml openapi.m1a2.yaml --output /tmp/gcos-m1a2-openapi-bundled.yaml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.82.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

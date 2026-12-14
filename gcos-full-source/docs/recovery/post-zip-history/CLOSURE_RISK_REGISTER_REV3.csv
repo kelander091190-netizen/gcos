@@ -1,0 +1,26 @@
+risk_id,category,description,level,statically_excludable,mitigation,status,source,blocks
+R-18,EXPOSURE,db.env 明文已存在于 I://GCOS 多份历史备份 且不可消除,高,否,历史备份不得清理（须逐项授权）；仓库保密等级等同源端；禁止外发／公有云,ACCEPTED（不可消除）,第3轮,否
+R-19,CONTROL,位置安全性依赖备份源清单保持不变,中,否,B-1 复检 + reparse point 检查 + 清单指纹比对（D-13）,MITIGATED（依赖 D-13）,第3轮,是（BL-3）
+R-20,COMPAT,ACL 断继承影响以 Administrators 身份运行的备份／同步工具,中,否,A-7 实测备份可读；手册声明'仅 Administrator+SYSTEM'为预期行为,MITIGATED（B-4 §5）,第3轮,是（D-12 前置）
+R-21,MEMORY,每次凭证操作期间明文驻留进程内存 四个位置 六条可观测路径,中高,否,压缩驻留窗口（禁 f-string／显式 del／禁 exc_info）；ACL 收窄不解决内存,REVISED→REV2（接受项）,第3轮 / B-1,否（D-14 须按 REV2 接受）
+R-22,CONSISTENCY,db.env 与 admin.pgpass 双副本可能不同步,高,否,CR-16 停机；只读勘察；禁止自动判定哪侧为期望值,UPGRADED→CR-16,第3轮 / 第4轮,是（新增 CR-16）
+R-23,CREDENTIAL,专用 OS 账户若采用 其自身凭据成为新的生命周期问题,中,否,方案 A 不引入新凭据；若采纳 B 须另设计该账户凭据来源,DEFERRED（D-15 转触发条件）,第3轮 / B-4,否
+R-24,ORACLE,第1轮清单登记了 db.env 内容 SHA-256 与精确字节数,高,否,基线不可改；新标准改用 size_bucket + 文件名集合哈希；本轮全部产物未复述该值,ACCEPTED（不可消除）,第3轮 / 第4轮,否
+R-25,INTEGRITY,SRC-5 完整性无法本地静态验证（结构校验必要不充分）,中,否,AC-28 REV3 三项条件（P5+持久化+独立认证）,CLOSED（设计层）,第4轮 / B-9,否（D-18 裁决后生效）
+R-26,CONTRADICTION,SRC5 §5.3 无条件删除 .tmp 与 CR-04/CR-06 直接复用互相矛盾,高,是,以 DB 代次决定 .tmp 存亡：G=J+1 必须保留／G=J 可删,CLOSED（B-2 §4.1）,第4轮,否
+R-27,DURABILITY,重命名元数据的断电持久性无法从 Python 强制,中,否,accept 为 UNKNOWN；CR-16 停机兜底；AC-28 第③项认证收口,OPEN（UNKNOWN 保留）,第4轮 / B-2,否（不得宣称已持久）
+R-28,MEMORY,conn.info.password 可把口令物化为 Python str,高,是,SEC-01 静态阻断；禁 conn.info 整体输出；启动自检仅记布尔,CLOSED（B-6）,第4轮,否（编码前必须关闭）
+R-29,AVAILABILITY,P4 后目标被占用导致替换持续失败,中,否,CR-15 有界重试 3 次后停机；保留 .tmp；不回滚 DB,CLOSED（CR-15）,第4轮,否
+R-30,PRIVILEGE,admin.pgpass 五字段用 * 使口令对本机任意 libpq 连接可用,高,是,四段全字面量；SEC-09 阻断,CLOSED（B-5）,第4轮,否（编码前必须关闭）
+R-31,RELIABILITY,口令字母表未约束导致 pgpass 转义歧义,中,是,字母表 A-Za-z0-9；固定 32 字符；禁 : \ # = 空白,CLOSED（B-5.5）,第4轮,否
+R-32,CONSISTENCY,人工执行 COMMENT ON ROLE 或批量清注释导致代次丢失,中,否,运维手册声明首行由 credgen 维护；代次不可读即停机（不推定 gen=0）,OPEN（需运维规程）,B-1,否
+R-33,PRIVILEGE,代次机制把 credgen 权限下限抬高至 CREATEROLE + ADMIN OPTION,中,否,D-10 若收紧须先解此耦合；四项 GUC 的 GRANT SET 是否可授为 UNKNOWN,OPEN（D-10 前置）,B-1,否
+R-34,BYPASS,人工直接 ALTER ROLE PASSWORD（不走 credgen 不拿锁）导致代次不推进,中高,否,运维规程禁止；credgen 启动时以 gen 与 oid 做一致性检查；无法技术阻断,OPEN（规程依赖）,B-1,否
+R-35,DISTRIBUTED,两台主机各自持有本机 .tmp 与 journal,中,否,设计要求单点执行；代次可防覆盖但不能统一文件副本,OPEN（部署约束）,B-1,否
+R-36,TOOLING,icacls 输出解析受系统语言／格式变化影响导致 ACL 断言误判,中,是,断言语义改为按 SID 匹配（S-1-5-18／S-1-5-32-544／S-1-5-32-545）而非本地化名称；或用 Get-Acl 结构化读取,OPEN（需在 T-16 实现）,B-4 / B-7,否
+U-16,UNKNOWN,passfile 连接参数的引入版本未在文档中标注,低,否,P0 探测增加'passfile 是否在 PQconndefaults 选项集合'；不支持时报 invalid connection option（fail-closed）,UNKNOWN,第4轮,否
+U-17,UNKNOWN,认证失败时密码是否可能出现在错误消息或日志中,中,否,不打印 str(exc)／不记录 dsn／重试次数为 0；无法获得文档承诺,UNKNOWN,第4轮,否
+U-18,UNKNOWN,替换后 .gcos_secrets 与两个秘密文件的实测 ACL,中,否,T-16 后以 icacls 断言 A-1..A-7；未验证前不得声称已加固,UNKNOWN,第4轮,否
+U-19,UNKNOWN,Windows 页面文件／休眠文件／内存压缩／WER LocalDumps 是否捕获明文,中,否,如实告知；D-14 接受范围须含此项；credgen 无法控制,UNKNOWN,第4轮,否
+U-20,UNKNOWN,具备 SeDebugPrivilege 的进程（EDR／调试器／管理员）读取内存,中,否,无法技术缓解；仅能靠运行身份最小化（D-15 未来选项）,UNKNOWN,第4轮,否
+U-21,UNKNOWN,Global\ 命名互斥体在本机是否可创建（降级到 Local\ 的可能）,低,否,失败时回退 Local\ 并记 degraded_local_only；此时跨会话保护依赖 advisory 锁,UNKNOWN,B-1,否

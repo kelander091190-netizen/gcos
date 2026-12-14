@@ -1,0 +1,13 @@
+﻿test_id,test_scope,status,result,evidence,notes
+CART-T1,create cart and cross-tenant read returns null,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T2,exactly one active cart per tenant/store/buyer under two clients,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T3,expectedVersion CAS with two independent clients,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T4,cross-store product rejected by composite FK,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T5,unit_amount_minor CHECK rejects out-of-range value,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T6,consumed/expired/cancelled quotes cannot anchor new cart,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T7,revoked credential not checked at create but at finalize,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T8,cancelled to active DB guard trigger,NOT APPLICABLE (DB),N/A,cart.postgres.integration.test.ts,frozen 0014 has no cart trigger; never describe as DB trigger PASS
+CART-T9,updated_at DB trigger,NOT APPLICABLE (DB),N/A,cart.postgres.integration.test.ts,frozen 0014 has no cart trigger; application time behavior remains unit-level only
+CART-T10,read-only checkout input hand-off creates no order,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T11,no BYPASSRLS and cross-tenant UPDATE/DELETE affect zero rows,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution
+CART-T12,BIGINT beyond MAX_SAFE_INTEGER fails closed and leaves data unchanged,NOT TESTED,BLOCKED,PRECHECK_STOP_SUMMARY.json,gcos_app authentication failed before any test execution

@@ -1,0 +1,85 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — BACKUP & RECOVERY BOUNDARY
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+STATUS=DESIGN ONLY — NOT EXECUTED, NOT AUTHORIZED.
+
+=== A. WHAT THE PRE-EXECUTION BACKUP COVERS (and what it does NOT) ===
+Historical pattern (002 / CART-T1 003 reports):
+  pg_dump -Fc -f <host>:/C:/Users/Administrator/.gcos_pg16_env/
+            pre_gcos_app_sync_<YYYYMMDD_HHMMSS>.dump
+  target database = gcos_mvp05_s2_test
+  verification    = pg_restore -l (TOC readability), EXIT 0
+  known pitfalls  : (1) Git Bash path conversion -> export MSYS_NO_PATHCONV=1
+                    (2) `pg_restore -l -` does NOT accept stdin; `/dev/stdin` is
+                        not seekable -> copy the dump back to a container file path
+                        before running `pg_restore -l` (002 report §backup).
+
+  COVERED by pg_dump -Fc:
+    - all schemas, tables, data, sequences, constraints, indexes
+    - table/column ACLs, RLS policies, triggers, functions, SECURITY DEFINER owners
+      (emitted as OWNER TO / GRANT statements referencing role NAMES only)
+    - therefore: business data + security structure can be restored
+
+  NOT COVERED by pg_dump -Fc (cluster-level objects):
+    - pg_authid / role definitions / PASSWORD VERIFIERS
+    - => THE BACKUP CANNOT ROLL BACK `ALTER ROLE ... PASSWORD`.
+  pg_dumpall --globals-only / --roles-only would export verifiers and is
+  EXPLICITLY FORBIDDEN by the task book (no verifier read/export).
+  => This asymmetry is a first-class design fact, not an oversight.
+
+=== B. RECOVERY MECHANISMS (in priority order) ===
+  M1  IN-TRANSACTION ROLLBACK (primary, before COMMIT)
+      The single ALTER ROLE is wrapped in BEGIN/COMMIT together with the exact-name
+      guard and the attribute-invariance assertion. Any failure => ROLLBACK, the
+      previous verifier is untouched, and no verifier is ever read.
+  M2  IDEMPOTENT REPLAY (after COMMIT, only under a NEW explicit authorization)
+      Re-executing the same single statement with the SAME SRC-2 value restores
+      authentication capability without knowing the previous verifier.
+      This is a recovery to a KNOWN-GOOD STATE, not a restoration of the old
+      (hardcoded dev) password.
+  M3  LOGICAL RESTORE (only if business data/schema were damaged)
+      pg_restore from the pre-execution dump. Requires roles to already exist;
+      does NOT change any password. Must be a separately authorized task.
+  M4  GCOS NON-DESTRUCTIVE PROJECT BACKUP (closing backup of THIS preparation task)
+      python gcos_backup.py backup --config config.json --no-prune
+      Covers the workspace/docs/website/conversation archives; contains NO
+      database verifier and NO db.env (verified ENV_DIR_IN_BACKUP_SOURCES=False).
+
+  NOT A RECOVERY MECHANISM / FORBIDDEN:
+    - "restore the old dev password" (would require reading/knowing the verifier
+      or reproducing an archived plaintext -> prohibited and undesirable)
+    - automatic retry on 28P01
+    - dropping and recreating the container / volume / database
+    - re-running Migrations 0001..0015
+    - pg_dumpall globals restore
+
+=== C. PRE-EXECUTION BACKUP GATE (implementation task) ===
+  G-B1  container identity: name = gcos-mvp05-s2-pg16-test,
+        ID = 7078212b61c2e4aad78d33ab6807ae6e3ce73236500b0b1680f06bec9edf6273,
+        image digest = postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36,
+        port = 127.0.0.1:55432 -> 5432/tcp, volume = gcos-mvp05-s2-pg16-test-data,
+        status = running|healthy, server_version = 16.6
+  G-B2  database identity: datname = gcos_mvp05_s2_test, owner = gcos_test_app
+  G-B3  frozen SHA: G12 SQL / migration ledger / 12 checked files unchanged
+  G-B4  G12-003 read-only acceptance PASS (pre)
+  G-B5  515-row Catalog snapshot recorded (pre)
+  G-B6  Fixture residual = 0 and public_store_index = 0 (pre)
+  G-B7  pg_dump -Fc EXIT 0 AND pg_restore -l EXIT 0
+  G-B8  dump SHA-256 recorded; dump stored in .gcos_pg16_env (outside backup package)
+  ANY failure of G-B1..G-B8 => STOP, no ALTER ROLE, report BLOCKED.
+
+=== D. POST-EXECUTION VERIFICATION GATE ===
+  G-A1  pg_roles attribute snapshot for gcos_app identical to pre (excluding the
+        intentionally changed verifier, which is NEVER read)
+  G-A2  G12-003 read-only acceptance PASS (post)
+  G-A3  515-row Catalog snapshot diff = 0
+  G-A4  Fixture residual = 0, public_store_index = 0
+  G-A5  secret leak scan = PASS (0 real hits) over report/evidence/manifest
+  G-A6  no other role (gcos_test_app / gcos_test_admin / definer owners) changed
+  ANY failure => STOP (no automatic rollback after COMMIT), report FAIL,
+  preserve evidence, wait for a NEW founder authorization.
+
+=== E. RESTORE TEST BOUNDARY ===
+  A `pg_restore -l` TOC readability check is REQUIRED (historical practice).
+  An ACTUAL pg_restore into the live test database is NOT part of the sync task;
+  it would be a destructive restore and needs its own separate authorization.
+  This preparation task performs NO backup and NO restore — it only defines them.

@@ -1,0 +1,139 @@
+CREDENTIAL CHAIN — PER-LINK STATIC VERIFICATION
+TASK=GCOS-MVP05-S2-APP-DB-CREDENTIAL-CHAIN-DIAGNOSTIC-001
+METHOD=static source/config reference tracing only; NO database connection, NO SQL,
+       NO authentication attempt, NO plaintext secret read/record/compare.
+LINE NUMBER BASIS=SOURCE_LINES_SANITIZED.txt (line-numbered, secret-redacted copy of
+       the 6 allowed source files) and ENV_DIR_METADATA.txt / *_SANITIZED.txt evidence.
+
+====================================================================
+LINK DIAGRAM (static, credential VALUE never shown)
+====================================================================
+
+  [A] db.env  (C:/Users/Administrator/.gcos_pg16_env/db.env)
+      keys present : POSTGRES_PASSWORD, APP_PASSWORD        (2 keys, LEN=43 each)
+      keys ABSENT  : TEST_DATABASE_URL, APP_DB_PASSWORD    <-- FACT F1
+      line endings : CRLF_COUNT=2 LF_COUNT=2; values TRAILING_CR=false INTERNAL_CR=false
+        |
+        | (23 env-provisioning: db.env injected to container via --env-file;
+        |  init script consumes $APP_PASSWORD; NO db.env value is read here)
+        v
+  [B] 01-create-test-role-db.sh
+      -v app_password="$APP_PASSWORD"                       (line 4)
+      CREATE ROLE gcos_test_app LOGIN PASSWORD :'app_password'  (line 5)  <-- FACT F2
+      CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app   (line 6)
+      => APP_PASSWORD is bound to role gcos_test_app, NOT gcos_app
+        |
+        | (independent path: Migrations 0001..0015 executed by gcos_test_admin)
+        v
+  [C] 0001_auth_tenant.sql
+      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='gcos_app') THEN   (line 13)
+        CREATE ROLE gcos_app LOGIN PASSWORD '<REDACTED>' ...               (line 14)
+      => gcos_app is created HERE with a hardcoded dev password; DO guard
+         sets it only on FIRST creation, never rotates if role already exists.
+      26A section D: requires explicit `ALTER ROLE gcos_app WITH PASSWORD
+         :'app_password'` to sync gcos_app to db.env APP_PASSWORD; if not done
+         -> BLOCKED, must NOT continue with the hardcoded dev password.
+      26F/26H/26I: password rotation + APP_DB_PASSWORD injection repeatedly
+         recorded as NOT EXECUTED / BLOCKED / needs separate founder authorization.
+        |
+        v
+  [D] TEST_DB_ENV_FILE (temp CRLF env file used by CART-T1 003, now deleted)
+      keys present (metadata only): TEST_DATABASE_URL, APP_DB_PASSWORD
+      APP_DB_PASSWORD_PRESENT=True, TRAILING_CR=false, INTERNAL_CR=false
+      => NOTE: this is a RECONSTRUCTED/derived key name, not a db.env key.
+         Static evidence CANNOT prove its value == db.env APP_PASSWORD == the
+         verifier currently stored for gcos_app inside PostgreSQL.
+        |
+        v
+  [E] loadTestDbEnvFile(filePath, env=process.env)      test-db.config.ts:126-150
+      parseTestDbEnvFile (90-119): normalizes CRLF/lone-CR -> LF; splits on '=';
+      alias map (71-75): APP_PASSWORD -> APP_DB_PASSWORD (canonical wins);
+      writes ONLY env['TEST_DATABASE_URL'] and env['APP_DB_PASSWORD'] (144-148).
+        |
+        v
+  [F] loadTestDbConfig(env=process.env)                 test-db.config.ts:187-305
+      rawUrl   = env.TEST_DATABASE_URL                  (189)
+      appPassword = env.APP_DB_PASSWORD                (196)  <-- ONLY source
+      appUrl.username = APP_DB_USER ('gcos_app')       (264)  <-- FACT F3
+      appUrl.password = appPassword                    (265)
+      adminUrl = base URL (management creds unchanged) (269-270)
+      returns appConnectionString / adminConnectionString (294-300)
+        |
+        v
+  [G] createHarnessPools()   harness.ts:191-198
+      appPool   = new Pool({ connectionString: config.appConnectionString }) (195)
+      appPool2  = new Pool({ connectionString: config.appConnectionString }) (196)
+      adminPool = new Pool({ connectionString: config.adminConnectionString})(197)
+        |
+        v
+  [H] beforeAll (test.ts:103-113): loadTestDbEnvFile(TEST_DB_ENV_FILE) -> createHarnessPools()
+      Fixture Seed uses adminPool (test.ts:120,125,137,141)  => SUCCEEDED (003 report)
+      CartService uses appPool via makeCartService(pools.appPool) (test.ts:151+)
+        |
+        v
+  [I] withTenant(pool, ...)  database.module.ts:52-75
+      const client = await pool.connect();            (57)  <-- FAILURE POINT
+      003 report: SQLSTATE 28P01, "password authentication failed for user gcos_app"
+
+====================================================================
+PER-LINK VERDICTS
+====================================================================
+Format: LINK | FILE:LINE | VARIABLE | DATA SOURCE | PRIORITY | OVERRIDE? | STATIC EVIDENCE | VERDICT
+
+L1 | .gcos_pg16_env/db.env (ENV_DIR_METADATA.txt:9-20) | POSTGRES_PASSWORD, APP_PASSWORD | provisioning --env-file | base source | n/a | only 2 keys; NO TEST_DATABASE_URL / NO APP_DB_PASSWORD | PASS (structure known)
+L2 | 01-create-test-role-db.sh:4-6 | app_password -> gcos_test_app | $APP_PASSWORD (db.env) | init-time only | later ALTER ROLE could override | ROLE bound = gcos_test_app, NOT gcos_app | FAIL (role/identity mismatch vs L4)
+L3 | 0001_auth_tenant.sql:13-14 | gcos_app password | hardcoded dev literal in migration | DO guard, first-creation only | explicit ALTER ROLE would override | 26A:106 "guard only sets dev password on first creation; never rotates" | FAIL (no evidence of sync to APP_PASSWORD)
+L4 | test-db.config.ts:32 | APP_DB_USER='gcos_app' | constant | fixed | cannot be overridden by env | SOURCE_LINES:36; ROLE_REFERENCES confirms gcos_app is the RLS app role | PASS (intentional) / mismatch vs L2 identity
+L5 | test-db.config.ts:71-75,105-117 | TEST_DB_ENV_ALIASES | APP_PASSWORD alias -> APP_DB_PASSWORD | canonical key wins (109-116) | alias fallback only if canonical absent | SOURCE_LINES:71-79,95-118 | PASS (no alias conflict statically)
+L6 | test-db.config.ts:90-119 / 126-150 | parseTestDbEnvFile / loadTestDbEnvFile | TEST_DB_ENV_FILE contents | writes only 2 canonical keys | env[key]=value overwrites process.env same-name | 003 report 2.4: CRLF normalized, no trailing/internal CR | PASS (loader correct)
+L7 | test-db.config.ts:189-202 | rawUrl, appPassword | process.env | fail-closed, no POSTGRES_* fallback | process.env could hold stale value if pre-set | SOURCE_LINES:193-202; 003 report: APP_DB_PASSWORD_PRESENT=True | PASS (config layer); value provenance UNKNOWN
+L8 | test-db.config.ts:204-292 | URL base validation | TEST_DATABASE_URL | strict allowlist/protocol/admin-user checks | app user forced to gcos_app, password forced to APP_DB_PASSWORD | adminUser != APP_DB_USER enforced (253-259) | PASS (no userinfo leakage into app URL)
+L9 | test-db.config.ts:294-300 / harness.ts:191-198 | appConnectionString -> appPool | loadTestDbConfig() | single source | none after creation | SOURCE_LINES:299-300,956-962 | PASS (correct wiring)
+L10 | database.module.ts:11-18 | buildConnectionString (production) | APP_DB_PASSWORD ?? dev fallback, POSTGRES_DB ?? gcos_dev | NOT used by harness | could be used by other modules | harness.test.ts never imports it; createHarnessPools uses test-db.config | PASS (not on this path) / residual risk noted
+L11 | database.module.ts:52-75 / cart.service.ts | withTenant -> pool.connect() | pool passed in (appPool) | runtime | none | 003 report: failure at withTenant -> pool.connect() | FAIL (runtime 28P01)
+L12 | .gcos_pg16_env/db.env -> gcos_app verifier | (not readable) | PostgreSQL pg_authid verifier | DB-side | ALTER ROLE | FORBIDDEN by task: cannot read/compare verifier | UNKNOWN (root cause ceiling)
+
+====================================================================
+EXCLUDED CAUSES (statically proven not the cause)
+====================================================================
+- CRLF trailing/embedded CR in APP_DB_PASSWORD ........ 003 loader normalized; 003 report 2.4
+- APP_PASSWORD alias conflict with canonical key ....... canonical wins (test-db.config.ts:109-116)
+- loader failing to write process.env ................... env[key]=value (144-148)
+- TEST_DATABASE_URL missing / malformed ................ config layer would throw before CartService
+- createHarnessPools using wrong connectionString ...... uses config.appConnectionString (195)
+- withTenant rebuilding credentials .................... only calls pool.connect() (57)
+- production buildConnectionString on test path ....... not imported by harness
+- public_store_index cleanup / Fixture residual ....... 003 post-check all 0, Catalog diff 0
+- G12 / catalog / RLS / trigger drift .................. 003 post-check unchanged
+- Fixture Seed failure ................................. adminPool succeeded (management creds OK)
+
+====================================================================
+MOST LIKELY CAUSE (static, INDIRECT — HIGH probability, NOT verifier proof)
+====================================================================
+The credential CHAIN is not synchronized end-to-end:
+  * db.env provides APP_PASSWORD, which the init script binds to gcos_test_app (L2);
+  * gcos_app is created independently by 0001 with a hardcoded dev password (L3);
+  * 26A requires an explicit `ALTER ROLE gcos_app WITH PASSWORD :'app_password'`
+    to align gcos_app with APP_PASSWORD, and 26F/26H/26I record this rotation +
+    APP_DB_PASSWORD injection as NEVER EXECUTED / BLOCKED / awaiting authorization;
+  * the harness nevertheless forces username=gcos_app with APP_DB_PASSWORD (L4/L7/L8).
+Therefore the value supplied by the app pool is NOT provably the same as the
+verifier stored for gcos_app inside PostgreSQL. Static evidence CANNOT confirm
+equality (task forbids reading/comparing verifiers and plaintext), so this is
+reported as "credential chain not synchronized / consistency unproven", NOT as
+"the DB role password is wrong".
+
+EVIDENCE GRADE:
+  - Chain wiring / loader / URL / Pool ................ DIRECT (static source, reproducible)
+  - Init-script role mismatch & rotation-not-executed . DIRECT (files + historical reports)
+  - gcos_app verifier state / value equality ......... INDIRECT / UNKNOWN (forbidden to inspect)
+
+====================================================================
+CANNOT BE CONFIRMED UNDER THIS TASK'S SAFETY BOUNDARY
+====================================================================
+- Actual verifier currently stored for gcos_app (pg_authid) and its hash method.
+- Whether any unrecorded ALTER ROLE gcos_app was ever executed outside reports.
+- Whether db.env APP_PASSWORD == temp env APP_DB_PASSWORD == gcos_app verifier.
+- URL percent-encoding / special-char handling between URL and pg auth.
+- pg_hba.conf method (SCRAM/MD5), password_encryption, connection-level overrides.
+- Real runtime process.env contents (any stale value outside this shell).

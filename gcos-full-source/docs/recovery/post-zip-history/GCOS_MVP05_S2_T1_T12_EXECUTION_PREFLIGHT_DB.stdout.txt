@@ -1,0 +1,37 @@
+=== SECTION 1: DB IDENTITY (read-only) ===
+BEGIN
+      database      |  current_user   |  session_user   |                                                       version                                                       | in_recovery | txn_read_only 
+--------------------+-----------------+-----------------+---------------------------------------------------------------------------------------------------------------------+-------------+---------------
+ gcos_mvp05_s2_test | gcos_test_admin | gcos_test_admin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | f           | on
+(1 row)
+
+=== SECTION 2: ROLE ATTRIBUTES ===
+     rolname     | rolsuper | rolbypassrls | rolcanlogin 
+-----------------+----------+--------------+-------------
+ gcos_app        | f        | f            | t
+ gcos_test_admin | t        | t            | t
+ gcos_test_app   | f        | f            | t
+(3 rows)
+
+=== SECTION 3: CONCURRENT ACTIVITY (excluding self) ===
+ pid | usename | application_name | state | query_head 
+-----+---------+------------------+-------+------------
+(0 rows)
+
+=== SECTION 4: LEFTOVER HARNESS-LIKE FIXTURE COUNTS ===
+   tbl    | n 
+----------+---
+ app_user | 0
+ tenant   | 0
+ quote    | 0
+ cart     | 0
+ store    | 0
+(5 rows)
+
+=== SECTION 5: BASELINE OBJECT COUNTS ===
+ tables | functions | triggers 
+--------+-----------+----------
+     33 |        33 |        9
+(1 row)
+
+COMMIT

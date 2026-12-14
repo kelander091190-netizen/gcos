@@ -1,0 +1,51 @@
+
+===== PRD_TABLE_F5_FEES.json =====
+R1: 项目 | 必须明确的合同／技术字段 | GCOS 处理原则
+R2: 买家平台服务费 | 是否允许向买家收取；fee recipient；计算基数；是否 mandatory；是否可按套餐／订单类型差异化；币种；退款处理；支付失败处理。 | 与商品本金及商户抽成分开保存；缺政策／Provider capability 不结账；价格披露遵循 corridor 规则。
+R3: 商户订单抽成 | merchant agreement id/version；费率、固定费、最低／最高额；计算基数；承担方；币种；退款冲回。 | 这是商户合同费用，不表示 GCOS 可从商户本金任意扣留；仅按获批资金流或独立合同结算。
+R4: 支付处理费 | Provider 实际费率、固定费、退款手续费、拒付费、计费币种、是否退还。 | 实际值与预估值分开；不可混入 GCOS 收入。
+R5: FX 与价差 | 汇率提供方、rate id、时间、价差、收费承担方、原始／目标币种、舍入差额。 | 保存报价快照；买家在确认前看到实际扣款币种与金额。
+R6: 商户本金 | Provider 定义的 gross/net proceeds、税费、退款、reserve、hold、dispute、payout 的处理顺序。 | GCOS 只保存 Provider reference 和核对记录；不能自行生成可提现本金数。
+
+===== PRD_TABLE_SETTLEMENT_STATUS.json =====
+R1: 内部标准状态 | 语义 | 页面可用文案 | 必须具备的来源
+R2: not_reported | Provider 没有返回相关状态或暂不支持。 | Provider 尚未提供此项状态 | capability registry / response metadata
+R3: pending | Provider 明确回报待结算或处理中前置状态。 | 待结算（Provider 状态） | Provider API/report event
+R4: available | Provider 明确回报可进入 payout 的状态；不是 GCOS 自算。 | Provider 显示可结算 | Provider API/report；并记录可用余额定义
+R5: payout_requested | Provider 确认已收到 payout request。 | 已提交结算请求 | Provider payout reference
+R6: payout_processing | Provider 回报结算处理中。 | 结算处理中 | Provider payout status
+R7: paid | Provider 回报已完成／已付款；若可取得银行到账证据则另记录。 | Provider 显示已完成 | Provider payout report/event
+R8: failed | Provider 回报结算失败。 | 结算失败，需要处理 | Provider failure code/reason
+R9: on_hold / reserved | Provider 明确回报资金受限／储备。 | 资金受限／储备中 | Provider balance / reserve evidence
+R10: unknown | 查询异常、状态缺失或无法确认。 | 状态待核实 | 同步查询与对账 case
+
+===== PRD_TABLE_REFUND_DISPUTE.json =====
+R1: 场景 | 触发方／执行主体需确定 | 资金责任需确定 | GCOS 系统行为 | 禁止行为
+R2: 买家／商户退款申请 | Buyer request、Merchant approval、Platform-authorized support 或 Provider automation，具体按合同。 | 本金、买家服务费、merchant commission、tax、processing fee、FX 各由谁承担。 | 创建 refund case；验证可退余额与原 transaction；使用 idempotency；以 Provider 确认标记完成。 | 不得仅因 API 请求返回 200 就标记到账；不得对未知状态重复发起。
+R3: Provider refund pending/failed | 谁可查询、重试、取消或升级。 | 退款处理中资金是否仍属原账户；失败后是否恢复 proceeds。 | 记录原交易 reference、退款 reference、状态和原因；超时先 retrieve。 | 不得人工修改 Provider 事实或账本历史。
+R4: Chargeback / dispute | Provider 事件、商户举证、平台协助和最终提交主体。 | 本金、chargeback fee、汇兑及外部罚款由合同指定。 | 建立 Dispute Case、截止日、证据 checklist、责任人、提交记录和结果。 | 不得保证争议结果；不得漏掉 Provider deadline。
+R5: Reserve / rolling reserve | 由 Provider 按合同设置或释放。 | 保留比例／金额、计算基数、期限、释放条件、适用交易。 | 记录 Provider source、effective date、release date、reason、currency。 | 不得由 GCOS 自行扣留或释放第三方本金。
+R6: Negative balance | Provider 向哪个合同主体追索；是否向商户追索；是否 offset 未来 proceeds。 | 责任上限、追索顺序、保证金／reserve、 insolvency 处置。 | 显示 Provider 回报的负余额事实；创建风险和财务 case；暂停风险范围内新交易。 | 不得未经授权从另一商户资金或 GCOS 账户填补。
+R7: Merchant account restricted/closed | Provider 或 GCOS 风险决策。 | 未结款项、退款、拒付、reserve、客户订单义务。 | 停止新支付；既有售后继续可访问；保留证据并跟进 Provider。 | 不得因账号关闭删除订单、财务和争议记录。
+
+===== PRD_TABLE_F11_LEDGER.json =====
+R1: 记录域 | 必须记录 | 不允许的简化
+R2: Order / Quote | 商品本金、折扣、税、买家平台服务费、预计商户费用、交易币种、政策版本、报价 hash。 | 将所有金额合并为一个 total_fee。
+R3: Provider transaction | Provider transaction reference、实际金额币种、支付状态、账户 reference、实际 provider fee。 | 用本地订单状态推断 Provider 已收款。
+R4: Merchant proceeds observation | Provider 报表行、商户账户 reference、金额币种、hold/reserve/adjustment 和有效时间。 | GCOS 自行算 merchant withdrawable balance。
+R5: GCOS revenue subledger | buyer fee receivable/collected、merchant commission receivable/collected、SaaS、resource fee、reversal/adjustment。 | 将商户商品本金计入 GCOS 营收。
+R6: Settlement / payout | Provider payout reference、净额、币种、状态、日期、费用、失败代码。 | 用订单金额直接表示实际结算金额。
+R7: Reconciliation case | 预期与实得差额、source refs、原因、owner、SLA、审批和关闭证据。 | 人工改账后删除差异历史。
+
+===== PRD_TABLE_FIN_LEDGER_NOTE.json =====
+R1: 提示｜GCOS 的内部 ledger 是用于记录平台合同费用、Provider 交易事件及核对差异的审计性子账，不构成商户可支配资金余额、托管账户、银行账户或电子货币账户。商户本金的持有、拆分和结算完全取决于获批 Provider 的法定资金流及结算安排。
+
+===== PRD_TABLE_REFUND_MATRIX.json =====
+R1: 场景 | 商品金额退款 | 买家平台服务费 | 商户订单抽成 | 处理要求
+R2: 全额退款：商户未开始／商户取消／平台技术错误 | 符合条件的商品金额 100% | 默认退还 100% | 默认冲回 100% | 记录 refund reason、approver、原交易及政策版本。
+R3: 全额退款：买家在开始前申请 | 依已披露取消政策 | 默认退还 100%；若当地法律或已审核合同另有合法规则，配置覆盖 | 默认冲回 100% | 必须检查当地取消权与服务类型。
+R4: 部分退款：部分项目／里程碑未完成 | 按批准金额 | 按可退款商品金额占比计算，最终不超过实收平台费 | 按可退款计费基础比例冲回 | 逐项保存分摊基数；采用币种舍入规则。
+R5: 交付后争议并获准退款 | 按争议裁决或批准金额 | 依适用政策按比例或全额退 | 按实际冲回比例处理 | 需人工审批与证据记录。
+R6: 退款被拒绝 | 0 | 0 | 0 | 不得创建退款账务分录；记录拒绝原因及申诉渠道。
+R7: 支付拒付／Chargeback | 不等同于退款 | 不自动视为退款 | 不自动冲回 | 单独建立 dispute 状态；等待 Provider 争议结果。
+R8: 订阅费或资源超额费 | 与订单退款分离 | 不适用 | 不适用 | 订单退款不自动撤销 SaaS 订阅／资源用量账单。

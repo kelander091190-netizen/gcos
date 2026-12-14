@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: GCOS Core API — M1-A.1 Engineering Base Contract
+  version: 0.1.0-m1a1
+  description: >
+    M1-A.1 enables ONLY health endpoints and the unified response/error envelope.
+    Derived from docs/07_OPENAPI_P0.yaml (M0 baseline). No business APIs are
+    declared here: adding one requires baseline approval. Provider/B-path endpoints
+    are NOT declared (live_enabled=false, capability DISABLED).
+servers:
+  - url: http://localhost:3001/api/v1
+    description: Local development
+tags:
+  - name: Ops
+paths:
+  /health/live:
+    get:
+      tags: [Ops]
+      security: []
+      operationId: healthLive
+      summary: Liveness probe
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+  /health/ready:
+    get:
+      tags: [Ops]
+      security: []
+      operationId: healthReady
+      summary: Readiness probe (DB/Redis/file store)
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '503': { $ref: '#/components/responses/ErrorResp' }
+components:
+  responses:
+    Ok:
+      description: Success
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/OkEnvelope' }
+    ErrorResp:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    OkEnvelope:
+      type: object
+      required: [ok, request_id]
+      properties:
+        ok: { type: boolean, const: true }
+        data: { type: object }
+        request_id: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id, retryable]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+            retryable: { type: boolean }
+            details: { type: array, items: { type: object } }

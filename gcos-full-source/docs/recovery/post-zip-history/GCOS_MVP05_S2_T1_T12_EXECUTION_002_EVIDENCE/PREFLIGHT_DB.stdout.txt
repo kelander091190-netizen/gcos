@@ -1,0 +1,40 @@
+BEGIN
+===IDENTITY===
+      database      |  current_user   |  session_user   |                                                       version                                                       | in_recovery 
+--------------------+-----------------+-----------------+---------------------------------------------------------------------------------------------------------------------+-------------
+ gcos_mvp05_s2_test | gcos_test_admin | gcos_test_admin | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | f
+(1 row)
+
+===ROLE_ATTRIBUTES===
+     rolname     | rolsuper | rolbypassrls | rolcanlogin 
+-----------------+----------+--------------+-------------
+ gcos_app        | f        | f            | t
+ gcos_test_admin | t        | t            | t
+ gcos_test_app   | f        | f            | t
+(3 rows)
+
+===OTHER_SESSIONS===
+ other_sessions 
+----------------
+              0
+(1 row)
+
+===FROZEN_DB_BASELINE_COUNTS===
+ tables | indexes | constraints | functions | triggers | rls_enabled | force_rls | policies 
+--------+---------+-------------+-----------+----------+-------------+-----------+----------
+     33 |     103 |         191 |        33 |        9 |          21 |        21 |       21
+(1 row)
+
+===HISTORICAL_RESIDUAL_GLOBAL_COUNTS===
+ app_user | tenant | store | product | quote | quote_access | quote_order_binding | fee_line | cart | cart_item | customer_order | approved_currency | public_store_index | public_website_index 
+----------+--------+-------+---------+-------+--------------+---------------------+----------+------+-----------+----------------+-------------------+--------------------+----------------------
+        0 |      0 |     0 |       0 |     0 |            0 |                   0 |        0 |    0 |         0 |              0 |                 0 |                  0 |                    0
+(1 row)
+
+===TRANSACTION_READ_ONLY===
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT

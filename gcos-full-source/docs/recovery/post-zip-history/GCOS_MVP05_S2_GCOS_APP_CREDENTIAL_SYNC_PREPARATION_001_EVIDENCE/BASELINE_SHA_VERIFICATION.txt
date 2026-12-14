@@ -1,0 +1,54 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — BASELINE SHA VERIFICATION
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+METHOD=local read-only file hashing only; NO PostgreSQL/Docker connection, NO SQL,
+       NO plaintext secret read/record/compare, NO verifier access.
+TIME=2026-11-29 20:09:40 +0800
+
+=== A. PREREQUISITE DIAGNOSTIC ARTIFACTS ===
+REPORT=docs/recovery/post-zip-history/GCOS_MVP05_S2_APP_DB_CREDENTIAL_CHAIN_DIAGNOSTIC_001_REPORT.md
+REPORT_SHA256=91d076a29e4a0c0de2dc1b86aeefe6f8eda69d51ec93dcccab73a663516da4d7
+REPORT_SHA_MATCH=True
+MANIFEST=docs/recovery/post-zip-history/GCOS_MVP05_S2_APP_DB_CREDENTIAL_CHAIN_DIAGNOSTIC_001_SHA256.csv
+MANIFEST_ROWS=22 (12 CHECKED_FILE + 9 EVIDENCE_FILE + 1 REPORT)
+EVIDENCE_DIR_FILES=9
+DIAGNOSTIC_FINAL_STATUS=PARTIAL — ROOT CAUSE NOT FULLY DETERMINED
+DIAGNOSTIC_CONCLUSION=credential chain not synchronized end-to-end / consistency unproven
+                     (NOT "the DB role password is wrong")
+
+=== B. 12 CHECKED FILES — RECOMPUTED vs #342 BASELINE ===
+SOURCE_BASELINE=GCOS_MVP05_S2_APP_DB_CREDENTIAL_CHAIN_DIAGNOSTIC_001_EVIDENCE/ALLOWED_FILES_SHA256.csv
+
+1  apps/api/src/db/test-db.config.ts                        49128b3db2674c3a2afcf7e5e26f94603c82c0ab562e3e74d934a29aaac50fcd  10685  MATCH
+2  apps/api/src/db/test-db.config.test.ts                   903e4c9efbc4ef4a38d99b5bada0c4b2e47f5f8b1d662bee26a0deff70498d01  14937  MATCH
+3  apps/api/src/cart/cart.postgres.integration.harness.ts  6d191d3f30f2813920a33d2d4cdee1b18aded31c63d96c19a83c11d0f714fb71  21461  MATCH
+4  apps/api/src/cart/cart.postgres.integration.test.ts     242f56d8db21af855fd7205714eb2df19fcb5c07dfe51b4f6424289cb0328877  16288  MATCH
+5  apps/api/src/db/database.module.ts                      06c53d6e5d42f67ea1910caac73e42eba55172baad9ad1fd53db7cbc557d4bbd   2348  MATCH
+6  apps/api/src/cart/cart.service.ts                       2edca953824f981eb64c9bb669e754f307cff6d1dbcc14b040964fce634783f0   8206  MATCH
+7  C:/Users/Administrator/.gcos_pg16_env/01-create-test-role-db.sh  152bfd5e8bcbb6cfe8a61a62e7a7cb57efe05e617966cb18098fa90f193403fc  304  MATCH
+8  C:/Users/Administrator/.gcos_pg16_env/db.env            cb0f1c563039fb832af3f36f15d6e54f4e9a202f1c54fde2943dc801ab81dbc5  121  MATCH
+9  .../pre_T1T12_002_20261129_182033.dump                  86a0f4d0ecb144356484c1d2fc12758d3938c6721387b530e099a2d72ddb09a2 203416  MATCH
+10 .../pre_T1T12_20261129_174032.dump                      35fde6832ed96f3ab3e04ca033070e3530679e9e6ca4569be463c93ca749ec5f 203416  MATCH
+11 .../pre_cart_t1_003_20261129_185308.dump                4d85e775f83d841d4d63051dd22b2d097ccd51f0bedb972d45485cf0408ffb18 203416  MATCH
+12 .../pre_public_store_index_recovery_20261129_182940.dump d6c0f020786c48eab2bc3d6b769497f2c25a41a48768f5bdd9be982dac5608aa 203550  MATCH
+
+TOTAL=12  MATCH=12  MISMATCH=0  ALL_UNCHANGED=True
+INTERPRETATION=No checked source, env, or dump file was modified by this preparation task.
+
+=== C. ENV FILE NON-SECRET METADATA (values never read) ===
+db.env: BYTES=121  CRLF_COUNT=2  LF_COUNT=2
+        KEY=POSTGRES_PASSWORD  LEN=43  TRAILING_CR=false  INTERNAL_CR=false
+        KEY=APP_PASSWORD       LEN=43  TRAILING_CR=false  INTERNAL_CR=false
+        ABSENT_KEYS=TEST_DATABASE_URL, APP_DB_PASSWORD
+01-create-test-role-db.sh: BYTES=304  CRLF_COUNT=0  LF_COUNT=7
+
+=== D. BACKUP PACKAGE SECRET BOUNDARY (static config review) ===
+CONFIG=GCOS_BACKUP_SYSTEM/config.json
+SOURCES_COUNT=27
+ENV_DIR_IN_BACKUP_SOURCES=False
+  (no source path contains ".gcos_pg16_env"; therefore db.env is NOT included in
+   the GCOS backup package)
+CONVERSATION_SOURCE=conversation_current -> WorkBuddy session jsonl IS included.
+  => Any plaintext appearing in a session transcript WOULD be backed up.
+  => This preparation task therefore emits NO plaintext anywhere, and a
+     full-directory secret scan is mandatory before the closing backup.
+EXCLUDE_DIRS=node_modules, __pycache__, .git

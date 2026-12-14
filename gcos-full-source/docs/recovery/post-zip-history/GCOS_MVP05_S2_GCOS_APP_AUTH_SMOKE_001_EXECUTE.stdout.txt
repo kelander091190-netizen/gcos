@@ -1,0 +1,23 @@
+=== CONFIG ===
+MODE=EXECUTE
+ENV_FILE_KEYS_LOADED=APP_DB_PASSWORD
+APP_DB_PASSWORD_PRESENT=yes
+ENV_WRITTEN_TO_PROCESS_ENV=no
+HOST=127.0.0.1
+PORT=55432
+USER=gcos_app
+DATABASE=gcos_mvp05_s2_test
+PG_VERSION=8.23.1
+PG_CLIENT_INSTANCES=1
+PG_POOL_CREATED=no
+
+=== AUTH ATTEMPT (SINGLE) ===
+CONNECT_CALLS=1
+RETRY_COUNT=0
+ELAPSED_MS=15
+AUTH_RESULT=FAILED
+SQLSTATE=28P01
+SEVERITY=FATAL
+ERROR_MESSAGE=password authentication failed for user "gcos_app"
+RESULT=FAIL
+NOTE=28P01 only indicates this authentication attempt failed; it does not by itself prove the stored verifier differs from APP_PASSWORD.

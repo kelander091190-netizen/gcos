@@ -1,0 +1,448 @@
+;
+; Archive created at 2026-12-02 08:32:58 UTC
+;     dbname: gcos_mvp05_rt_down_test
+;     TOC Entries: 437
+;     Compression: gzip
+;     Dump Version: 1.15-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 16.6 (Debian 16.6-1.pgdg120+1)
+;     Dumped by pg_dump version: 16.6 (Debian 16.6-1.pgdg120+1)
+;
+;
+; Selected TOC Entries:
+;
+4077; 0 0 ACL - SCHEMA public pg_database_owner
+2; 3079 28172 EXTENSION - pgcrypto 
+4078; 0 0 COMMENT - EXTENSION pgcrypto 
+984; 1247 27196 TYPE public membership_role gcos_test_admin
+4079; 0 0 ACL public TYPE membership_role gcos_test_admin
+1023; 1247 27493 TYPE public platform_role_name gcos_test_admin
+4080; 0 0 ACL public TYPE platform_role_name gcos_test_admin
+983; 1247 27188 TYPE public tenant_status gcos_test_admin
+4081; 0 0 ACL public TYPE tenant_status gcos_test_admin
+307; 1255 27905 FUNCTION public gcos_fee_line_build(character, character, timestamp with time zone, character, character varying, character[]) gcos_s1_owner
+4082; 0 0 ACL public FUNCTION gcos_fee_line_build(p_quote_id character, p_tenant_id character, p_pricing_at timestamp with time zone, p_region_code character, p_pricing_currency character varying, p_fee_line_ids character[]) gcos_s1_owner
+332; 1255 27898 FUNCTION public gcos_fee_policy_guard() gcos_s1_owner
+4083; 0 0 ACL public FUNCTION gcos_fee_policy_guard() gcos_s1_owner
+333; 1255 27897 FUNCTION public gcos_fee_policy_require(text, text) gcos_s1_owner
+4084; 0 0 ACL public FUNCTION gcos_fee_policy_require(p_token_hash text, p_permission text) gcos_s1_owner
+261; 1255 27153 FUNCTION public gcos_migration_assert_allowed(text, text, text) gcos_test_admin
+4085; 0 0 ACL public FUNCTION gcos_migration_assert_allowed(p_migration_id text, p_direction text, p_file_sha256 text) gcos_test_admin
+298; 1255 27151 FUNCTION public gcos_migration_assert_no_unknown_attempt(text, text) gcos_test_admin
+4086; 0 0 ACL public FUNCTION gcos_migration_assert_no_unknown_attempt(p_migration_id text, p_direction text) gcos_test_admin
+308; 1255 27154 FUNCTION public gcos_migration_attempt_begin(text, text, text, text) gcos_test_admin
+4087; 0 0 ACL public FUNCTION gcos_migration_attempt_begin(p_migration_id text, p_direction text, p_file_sha256 text, p_evidence_ref text) gcos_test_admin
+336; 1255 27156 FUNCTION public gcos_migration_attempt_finish(bigint, text, text, text, text) gcos_test_admin
+4088; 0 0 ACL public FUNCTION gcos_migration_attempt_finish(p_attempt_id bigint, p_outcome text, p_sqlstate text, p_error_message text, p_evidence_ref text) gcos_test_admin
+257; 1255 27157 FUNCTION public gcos_migration_attempt_resolve(bigint, text, text) gcos_test_admin
+4089; 0 0 ACL public FUNCTION gcos_migration_attempt_resolve(p_attempt_id bigint, p_resolved_status text, p_resolution_evidence text) gcos_test_admin
+326; 1255 27155 FUNCTION public gcos_migration_mark_applied(text, text, text, text) gcos_test_admin
+4090; 0 0 ACL public FUNCTION gcos_migration_mark_applied(p_migration_id text, p_direction text, p_file_sha256 text, p_evidence_ref text) gcos_test_admin
+293; 1255 27158 FUNCTION public gcos_migration_registry_seed() gcos_test_admin
+4091; 0 0 ACL public FUNCTION gcos_migration_registry_seed() gcos_test_admin
+266; 1255 27152 FUNCTION public gcos_migration_validate_registry(text, text, text) gcos_test_admin
+4092; 0 0 ACL public FUNCTION gcos_migration_validate_registry(p_migration_id text, p_direction text, p_file_sha256 text) gcos_test_admin
+324; 1255 27547 FUNCTION public gcos_platform_audit_list(text, integer) gcos_platform_definer
+4093; 0 0 ACL public FUNCTION gcos_platform_audit_list(p_token_hash text, p_limit integer) gcos_platform_definer
+276; 1255 27550 FUNCTION public gcos_platform_create_session(character, character, character, timestamp with time zone) gcos_platform_definer
+4094; 0 0 ACL public FUNCTION gcos_platform_create_session(p_session_id character, p_user_id character, p_token_hash character, p_expires_at timestamp with time zone) gcos_platform_definer
+259; 1255 27540 FUNCTION public gcos_platform_dashboard(text) gcos_platform_definer_rls
+4095; 0 0 ACL public FUNCTION gcos_platform_dashboard(p_token_hash text) gcos_platform_definer_rls
+319; 1255 27542 FUNCTION public gcos_platform_merchant_detail(text, character) gcos_platform_definer_rls
+4096; 0 0 ACL public FUNCTION gcos_platform_merchant_detail(p_token_hash text, p_tenant_id character) gcos_platform_definer_rls
+320; 1255 27541 FUNCTION public gcos_platform_merchants(text, text) gcos_platform_definer_rls
+4097; 0 0 ACL public FUNCTION gcos_platform_merchants(p_token_hash text, p_search text) gcos_platform_definer_rls
+273; 1255 27545 FUNCTION public gcos_platform_orders(text, text) gcos_platform_definer_rls
+4098; 0 0 ACL public FUNCTION gcos_platform_orders(p_token_hash text, p_status text) gcos_platform_definer_rls
+305; 1255 27557 FUNCTION public gcos_platform_owner_bootstrap(character, text, text, text, text) gcos_ops_definer
+4099; 0 0 ACL public FUNCTION gcos_platform_owner_bootstrap(p_user_id character, p_email text, p_password_hash text, p_name text, p_operation_ref text) gcos_ops_definer
+331; 1255 27558 FUNCTION public gcos_platform_owner_revoke(character, text, text) gcos_ops_definer
+4100; 0 0 ACL public FUNCTION gcos_platform_owner_revoke(p_user_id character, p_reason text, p_operation_ref text) gcos_ops_definer
+316; 1255 27544 FUNCTION public gcos_platform_products(text) gcos_platform_definer_rls
+4101; 0 0 ACL public FUNCTION gcos_platform_products(p_token_hash text) gcos_platform_definer_rls
+295; 1255 27539 FUNCTION public gcos_platform_require(text, text) gcos_platform_definer
+4102; 0 0 ACL public FUNCTION gcos_platform_require(p_token_hash text, p_permission text) gcos_platform_definer
+335; 1255 27538 FUNCTION public gcos_platform_resolve_session(text) gcos_platform_definer
+4103; 0 0 ACL public FUNCTION gcos_platform_resolve_session(p_token_hash text) gcos_platform_definer
+282; 1255 27551 FUNCTION public gcos_platform_revoke_session(character) gcos_platform_definer
+4104; 0 0 ACL public FUNCTION gcos_platform_revoke_session(p_token_hash character) gcos_platform_definer
+297; 1255 27549 FUNCTION public gcos_platform_role_for_user(character) gcos_platform_definer
+4105; 0 0 ACL public FUNCTION gcos_platform_role_for_user(p_user_id character) gcos_platform_definer
+284; 1255 27537 FUNCTION public gcos_platform_role_permissions(public.platform_role_name) gcos_test_admin
+4106; 0 0 ACL public FUNCTION gcos_platform_role_permissions(p_role public.platform_role_name) gcos_test_admin
+289; 1255 27546 FUNCTION public gcos_platform_set_tenant_status(text, character, text, text) gcos_platform_definer_rls
+4107; 0 0 ACL public FUNCTION gcos_platform_set_tenant_status(p_token_hash text, p_tenant_id character, p_new_status text, p_reason text) gcos_platform_definer_rls
+330; 1255 27543 FUNCTION public gcos_platform_stores(text) gcos_platform_definer_rls
+4108; 0 0 ACL public FUNCTION gcos_platform_stores(p_token_hash text) gcos_platform_definer_rls
+255; 1255 27910 FUNCTION public gcos_quote_access_create(character, character, character, timestamp with time zone) gcos_s1_owner
+4109; 0 0 ACL public FUNCTION gcos_quote_access_create(p_token_hash character, p_quote_id character, p_tenant_id character, p_credential_expires_at timestamp with time zone) gcos_s1_owner
+311; 1255 27899 FUNCTION public gcos_quote_access_lookup(character, character, text) gcos_s1_owner
+4110; 0 0 ACL public FUNCTION gcos_quote_access_lookup(p_token_hash character, p_quote_id character, p_intent text) gcos_s1_owner
+258; 1255 27915 FUNCTION public gcos_quote_access_revoke(character, character, character) gcos_s1_owner
+4111; 0 0 ACL public FUNCTION gcos_quote_access_revoke(p_token_hash character, p_quote_id character, p_tenant_id character) gcos_s1_owner
+291; 1255 27903 FUNCTION public gcos_quote_cancel(character, character) gcos_s1_owner
+4112; 0 0 ACL public FUNCTION gcos_quote_cancel(p_quote_id character, p_tenant_id character) gcos_s1_owner
+309; 1255 27900 FUNCTION public gcos_quote_column_guard() gcos_s1_owner
+4113; 0 0 ACL public FUNCTION gcos_quote_column_guard() gcos_s1_owner
+269; 1255 27902 FUNCTION public gcos_quote_consume(character, character, character) gcos_s1_owner
+4114; 0 0 ACL public FUNCTION gcos_quote_consume(p_quote_id character, p_tenant_id character, p_order_id character) gcos_s1_owner
+341; 1255 27901 FUNCTION public gcos_quote_order_bind(character, character, character) gcos_s1_owner
+4115; 0 0 ACL public FUNCTION gcos_quote_order_bind(p_quote_id character, p_tenant_id character, p_order_id character) gcos_s1_owner
+312; 1255 27904 FUNCTION public gcos_quote_order_finalize(character, character, character, text, text, bigint, text, text, character, character) gcos_s1_owner
+4116; 0 0 ACL public FUNCTION gcos_quote_order_finalize(p_quote_id character, p_tenant_id character, p_order_id character, p_order_no text, p_buyer_email text, p_amount_minor bigint, p_product_name_snapshot text, p_product_desc_snapshot text, p_token_hash character, p_request_hash character) gcos_s1_owner
+323; 1255 27375 FUNCTION public gcos_sync_public_store_index() gcos_public_index_definer
+4117; 0 0 ACL public FUNCTION gcos_sync_public_store_index() gcos_public_index_definer
+306; 1255 27736 FUNCTION public gcos_sync_public_website_index() gcos_public_index_definer
+4118; 0 0 ACL public FUNCTION gcos_sync_public_website_index() gcos_public_index_definer
+327; 1255 27248 FUNCTION public gcos_tenant_id() gcos_test_admin
+292; 1255 27548 FUNCTION public gcos_tenant_is_active(character) gcos_platform_definer_rls
+4119; 0 0 ACL public FUNCTION gcos_tenant_is_active(p_tenant_id character) gcos_platform_definer_rls
+338; 1255 27249 FUNCTION public gcos_user_id() gcos_test_admin
+274; 1255 27739 FUNCTION public gcos_website_immutable_guard() gcos_test_admin
+221; 1259 27171 TABLE public app_session gcos_test_admin
+4120; 0 0 COMMENT public TABLE app_session gcos_test_admin
+4121; 0 0 ACL public TABLE app_session gcos_test_admin
+220; 1259 27161 TABLE public app_user gcos_test_admin
+4122; 0 0 COMMENT public TABLE app_user gcos_test_admin
+4123; 0 0 ACL public TABLE app_user gcos_test_admin
+244; 1259 27742 TABLE public approved_currency gcos_s1_owner
+4124; 0 0 ACL public TABLE approved_currency gcos_s1_owner
+253; 1259 28048 TABLE public buyer_audit_log gcos_test_admin
+4125; 0 0 ACL public TABLE buyer_audit_log gcos_test_admin
+251; 1259 27921 TABLE public cart gcos_test_admin
+4126; 0 0 COMMENT public TABLE cart gcos_test_admin
+4127; 0 0 ACL public TABLE cart gcos_test_admin
+252; 1259 27955 TABLE public cart_item gcos_test_admin
+4128; 0 0 COMMENT public TABLE cart_item gcos_test_admin
+4129; 0 0 ACL public TABLE cart_item gcos_test_admin
+230; 1259 27377 TABLE public customer_order gcos_test_admin
+4130; 0 0 ACL public TABLE customer_order gcos_test_admin
+232; 1259 27445 TABLE public delivery_entitlement gcos_test_admin
+4131; 0 0 ACL public TABLE delivery_entitlement gcos_test_admin
+247; 1259 27821 TABLE public fee_line gcos_s1_owner
+4132; 0 0 ACL public TABLE fee_line gcos_s1_owner
+249; 1259 27860 TABLE public fee_policy_global gcos_s1_owner
+250; 1259 27878 TABLE public fee_policy_region gcos_s1_owner
+226; 1259 27273 TABLE public file_object gcos_test_admin
+4133; 0 0 ACL public TABLE file_object gcos_test_admin
+217; 1259 27120 TABLE public gcos_migration_applied gcos_test_admin
+219; 1259 27134 TABLE public gcos_migration_attempt gcos_test_admin
+218; 1259 27133 SEQUENCE public gcos_migration_attempt_attempt_id_seq gcos_test_admin
+4134; 0 0 SEQUENCE OWNED BY public gcos_migration_attempt_attempt_id_seq gcos_test_admin
+216; 1259 27107 TABLE public gcos_migration_sha_registry gcos_test_admin
+223; 1259 27217 TABLE public membership gcos_test_admin
+4135; 0 0 COMMENT public TABLE membership gcos_test_admin
+4136; 0 0 ACL public TABLE membership gcos_test_admin
+224; 1259 27234 TABLE public merchant_profile gcos_test_admin
+4137; 0 0 ACL public TABLE merchant_profile gcos_test_admin
+233; 1259 27481 TABLE public order_access gcos_test_admin
+4138; 0 0 ACL public TABLE order_access gcos_test_admin
+231; 1259 27414 TABLE public order_item gcos_test_admin
+4139; 0 0 ACL public TABLE order_item gcos_test_admin
+236; 1259 27528 TABLE public platform_audit_log gcos_test_admin
+4140; 0 0 COMMENT public TABLE platform_audit_log gcos_test_admin
+4141; 0 0 COMMENT public COLUMN platform_audit_log.actor_source gcos_test_admin
+4142; 0 0 COMMENT public COLUMN platform_audit_log.operation_ref gcos_test_admin
+4143; 0 0 ACL public TABLE platform_audit_log gcos_test_admin
+234; 1259 27501 TABLE public platform_role gcos_test_admin
+4144; 0 0 COMMENT public TABLE platform_role gcos_test_admin
+4145; 0 0 ACL public TABLE platform_role gcos_test_admin
+235; 1259 27514 TABLE public platform_session gcos_test_admin
+4146; 0 0 COMMENT public TABLE platform_session gcos_test_admin
+4147; 0 0 ACL public TABLE platform_session gcos_test_admin
+227; 1259 27300 TABLE public product gcos_test_admin
+4148; 0 0 ACL public TABLE product gcos_test_admin
+229; 1259 27365 TABLE public public_store_index gcos_test_admin
+4149; 0 0 ACL public TABLE public_store_index gcos_test_admin
+243; 1259 27725 TABLE public public_website_index gcos_test_admin
+4150; 0 0 ACL public TABLE public_website_index gcos_test_admin
+245; 1259 27749 TABLE public quote gcos_s1_owner
+4151; 0 0 ACL public TABLE quote gcos_s1_owner
+248; 1259 27848 TABLE public quote_access gcos_s1_owner
+246; 1259 27802 TABLE public quote_order_binding gcos_s1_owner
+228; 1259 27343 TABLE public scan_result gcos_test_admin
+4152; 0 0 ACL public TABLE scan_result gcos_test_admin
+225; 1259 27253 TABLE public store gcos_test_admin
+4153; 0 0 COMMENT public TABLE store gcos_test_admin
+4154; 0 0 COMMENT public COLUMN store.slug gcos_test_admin
+4155; 0 0 ACL public TABLE store gcos_test_admin
+222; 1259 27203 TABLE public tenant gcos_test_admin
+4156; 0 0 COMMENT public TABLE tenant gcos_test_admin
+4157; 0 0 ACL public TABLE tenant gcos_test_admin
+237; 1259 27559 TABLE public website gcos_test_admin
+4158; 0 0 ACL public TABLE website gcos_test_admin
+4159; 0 0 ACL public COLUMN website.id gcos_test_admin
+4160; 0 0 ACL public COLUMN website.tenant_id gcos_test_admin
+4161; 0 0 ACL public COLUMN website.slug gcos_test_admin
+4162; 0 0 ACL public COLUMN website.deleted_at gcos_test_admin
+238; 1259 27587 TABLE public website_page gcos_test_admin
+4163; 0 0 ACL public TABLE website_page gcos_test_admin
+242; 1259 27701 TABLE public website_publish gcos_test_admin
+4164; 0 0 ACL public TABLE website_publish gcos_test_admin
+4165; 0 0 ACL public COLUMN website_publish.website_id gcos_test_admin
+4166; 0 0 ACL public COLUMN website_publish.current_release_id gcos_test_admin
+4167; 0 0 ACL public COLUMN website_publish.status gcos_test_admin
+241; 1259 27673 TABLE public website_release gcos_test_admin
+4168; 0 0 ACL public TABLE website_release gcos_test_admin
+239; 1259 27617 TABLE public website_theme gcos_test_admin
+4169; 0 0 ACL public TABLE website_theme gcos_test_admin
+240; 1259 27640 TABLE public website_version gcos_test_admin
+4170; 0 0 ACL public TABLE website_version gcos_test_admin
+3438; 2604 27137 DEFAULT public gcos_migration_attempt attempt_id gcos_test_admin
+4038; 0 27171 TABLE DATA public app_session gcos_test_admin
+4037; 0 27161 TABLE DATA public app_user gcos_test_admin
+4061; 0 27742 TABLE DATA public approved_currency gcos_s1_owner
+4070; 0 28048 TABLE DATA public buyer_audit_log gcos_test_admin
+4068; 0 27921 TABLE DATA public cart gcos_test_admin
+4069; 0 27955 TABLE DATA public cart_item gcos_test_admin
+4047; 0 27377 TABLE DATA public customer_order gcos_test_admin
+4049; 0 27445 TABLE DATA public delivery_entitlement gcos_test_admin
+4064; 0 27821 TABLE DATA public fee_line gcos_s1_owner
+4066; 0 27860 TABLE DATA public fee_policy_global gcos_s1_owner
+4067; 0 27878 TABLE DATA public fee_policy_region gcos_s1_owner
+4043; 0 27273 TABLE DATA public file_object gcos_test_admin
+4034; 0 27120 TABLE DATA public gcos_migration_applied gcos_test_admin
+4036; 0 27134 TABLE DATA public gcos_migration_attempt gcos_test_admin
+4033; 0 27107 TABLE DATA public gcos_migration_sha_registry gcos_test_admin
+4040; 0 27217 TABLE DATA public membership gcos_test_admin
+4041; 0 27234 TABLE DATA public merchant_profile gcos_test_admin
+4050; 0 27481 TABLE DATA public order_access gcos_test_admin
+4048; 0 27414 TABLE DATA public order_item gcos_test_admin
+4053; 0 27528 TABLE DATA public platform_audit_log gcos_test_admin
+4051; 0 27501 TABLE DATA public platform_role gcos_test_admin
+4052; 0 27514 TABLE DATA public platform_session gcos_test_admin
+4044; 0 27300 TABLE DATA public product gcos_test_admin
+4046; 0 27365 TABLE DATA public public_store_index gcos_test_admin
+4060; 0 27725 TABLE DATA public public_website_index gcos_test_admin
+4062; 0 27749 TABLE DATA public quote gcos_s1_owner
+4065; 0 27848 TABLE DATA public quote_access gcos_s1_owner
+4063; 0 27802 TABLE DATA public quote_order_binding gcos_s1_owner
+4045; 0 27343 TABLE DATA public scan_result gcos_test_admin
+4042; 0 27253 TABLE DATA public store gcos_test_admin
+4039; 0 27203 TABLE DATA public tenant gcos_test_admin
+4054; 0 27559 TABLE DATA public website gcos_test_admin
+4055; 0 27587 TABLE DATA public website_page gcos_test_admin
+4059; 0 27701 TABLE DATA public website_publish gcos_test_admin
+4058; 0 27673 TABLE DATA public website_release gcos_test_admin
+4056; 0 27617 TABLE DATA public website_theme gcos_test_admin
+4057; 0 27640 TABLE DATA public website_version gcos_test_admin
+4171; 0 0 SEQUENCE SET public gcos_migration_attempt_attempt_id_seq gcos_test_admin
+3615; 2606 27178 CONSTRAINT public app_session app_session_pkey gcos_test_admin
+3617; 2606 27180 CONSTRAINT public app_session app_session_token_hash_key gcos_test_admin
+3611; 2606 27170 CONSTRAINT public app_user app_user_email_key gcos_test_admin
+3613; 2606 27168 CONSTRAINT public app_user app_user_pkey gcos_test_admin
+3733; 2606 27748 CONSTRAINT public approved_currency approved_currency_pkey gcos_s1_owner
+3783; 2606 28056 CONSTRAINT public buyer_audit_log buyer_audit_log_pkey gcos_test_admin
+3767; 2606 27937 CONSTRAINT public cart cart_id_store_tenant_uq gcos_test_admin
+3769; 2606 27935 CONSTRAINT public cart cart_id_tenant_uq gcos_test_admin
+3775; 2606 27974 CONSTRAINT public cart_item cart_item_cart_product_tenant_uq gcos_test_admin
+3777; 2606 27972 CONSTRAINT public cart_item cart_item_cart_product_uq gcos_test_admin
+3779; 2606 27970 CONSTRAINT public cart_item cart_item_id_tenant_uq gcos_test_admin
+3781; 2606 27968 CONSTRAINT public cart_item cart_item_pkey gcos_test_admin
+3772; 2606 27933 CONSTRAINT public cart cart_pkey gcos_test_admin
+3659; 2606 27395 CONSTRAINT public customer_order customer_order_id_tenant_uq gcos_test_admin
+3661; 2606 27393 CONSTRAINT public customer_order customer_order_order_no_key gcos_test_admin
+3663; 2606 27391 CONSTRAINT public customer_order customer_order_pkey gcos_test_admin
+3674; 2606 27456 CONSTRAINT public delivery_entitlement delivery_entitlement_order_id_key gcos_test_admin
+3676; 2606 27454 CONSTRAINT public delivery_entitlement delivery_entitlement_pkey gcos_test_admin
+3678; 2606 27458 CONSTRAINT public delivery_entitlement entitlement_id_tenant_uq gcos_test_admin
+3747; 2606 27834 CONSTRAINT public fee_line fee_line_id_tenant_uq gcos_s1_owner
+3749; 2606 27832 CONSTRAINT public fee_line fee_line_pkey gcos_s1_owner
+3751; 2606 27836 CONSTRAINT public fee_line fee_line_quote_type_uq gcos_s1_owner
+3757; 2606 27874 CONSTRAINT public fee_policy_global fee_policy_global_pkey gcos_s1_owner
+3759; 2606 27876 CONSTRAINT public fee_policy_global fee_policy_global_type_version_uq gcos_s1_owner
+3762; 2606 27893 CONSTRAINT public fee_policy_region fee_policy_region_pkey gcos_s1_owner
+3764; 2606 27895 CONSTRAINT public fee_policy_region fee_policy_region_scope_version_uq gcos_s1_owner
+3634; 2606 27291 CONSTRAINT public file_object file_object_id_tenant_uq gcos_test_admin
+3636; 2606 27289 CONSTRAINT public file_object file_object_object_key_key gcos_test_admin
+3638; 2606 27287 CONSTRAINT public file_object file_object_pkey gcos_test_admin
+3606; 2606 27132 CONSTRAINT public gcos_migration_applied gcos_migration_applied_pkey gcos_test_admin
+3609; 2606 27149 CONSTRAINT public gcos_migration_attempt gcos_migration_attempt_pkey gcos_test_admin
+3602; 2606 27119 CONSTRAINT public gcos_migration_sha_registry gcos_migration_sha_registry_direction_step_order_key gcos_test_admin
+3604; 2606 27117 CONSTRAINT public gcos_migration_sha_registry gcos_migration_sha_registry_pkey gcos_test_admin
+3622; 2606 27223 CONSTRAINT public membership membership_pkey gcos_test_admin
+3624; 2606 27242 CONSTRAINT public merchant_profile merchant_profile_pkey gcos_test_admin
+3682; 2606 27490 CONSTRAINT public order_access order_access_order_no_key gcos_test_admin
+3684; 2606 27488 CONSTRAINT public order_access order_access_pkey gcos_test_admin
+3667; 2606 27425 CONSTRAINT public order_item order_item_id_tenant_uq gcos_test_admin
+3669; 2606 27427 CONSTRAINT public order_item order_item_order_uq gcos_test_admin
+3671; 2606 27423 CONSTRAINT public order_item order_item_pkey gcos_test_admin
+3695; 2606 27535 CONSTRAINT public platform_audit_log platform_audit_log_pkey gcos_test_admin
+3686; 2606 27508 CONSTRAINT public platform_role platform_role_pkey gcos_test_admin
+3689; 2606 27519 CONSTRAINT public platform_session platform_session_pkey gcos_test_admin
+3691; 2606 27521 CONSTRAINT public platform_session platform_session_token_hash_key gcos_test_admin
+3640; 2606 27920 CONSTRAINT public product product_id_store_tenant_uq gcos_test_admin
+3642; 2606 27316 CONSTRAINT public product product_id_tenant_uq gcos_test_admin
+3644; 2606 27314 CONSTRAINT public product product_pkey gcos_test_admin
+3656; 2606 27373 CONSTRAINT public public_store_index public_store_index_pkey gcos_test_admin
+3729; 2606 27733 CONSTRAINT public public_website_index public_website_index_pkey gcos_test_admin
+3743; 2606 27807 CONSTRAINT public quote_order_binding qob_id_tenant_uq gcos_s1_owner
+3745; 2606 27809 CONSTRAINT public quote_order_binding qob_order_tenant_uq gcos_s1_owner
+3753; 2606 27853 CONSTRAINT public quote_access quote_access_pkey gcos_s1_owner
+3735; 2606 27780 CONSTRAINT public quote quote_consumed_order_uq gcos_s1_owner
+3737; 2606 27776 CONSTRAINT public quote quote_id_tenant_uq gcos_s1_owner
+3739; 2606 27778 CONSTRAINT public quote quote_idem_uq gcos_s1_owner
+3741; 2606 27774 CONSTRAINT public quote quote_pkey gcos_s1_owner
+3647; 2606 27355 CONSTRAINT public scan_result scan_result_file_attempt_uq gcos_test_admin
+3649; 2606 27357 CONSTRAINT public scan_result scan_result_id_tenant_uq gcos_test_admin
+3651; 2606 27353 CONSTRAINT public scan_result scan_result_job_uq gcos_test_admin
+3653; 2606 27351 CONSTRAINT public scan_result scan_result_pkey gcos_test_admin
+3626; 2606 27299 CONSTRAINT public store store_id_tenant_uq gcos_test_admin
+3628; 2606 27263 CONSTRAINT public store store_pkey gcos_test_admin
+3620; 2606 27211 CONSTRAINT public tenant tenant_pkey gcos_test_admin
+3697; 2606 27572 CONSTRAINT public website website_id_tenant_uq gcos_test_admin
+3705; 2606 27602 CONSTRAINT public website_page website_page_id_tenant_uq gcos_test_admin
+3707; 2606 27600 CONSTRAINT public website_page website_page_pkey gcos_test_admin
+3699; 2606 27570 CONSTRAINT public website website_pkey gcos_test_admin
+3724; 2606 27712 CONSTRAINT public website_publish website_publish_id_tenant_uq gcos_test_admin
+3726; 2606 27710 CONSTRAINT public website_publish website_publish_pkey gcos_test_admin
+3719; 2606 27688 CONSTRAINT public website_release website_release_no_uq gcos_test_admin
+3721; 2606 27686 CONSTRAINT public website_release website_release_pkey gcos_test_admin
+3711; 2606 27627 CONSTRAINT public website_theme website_theme_pkey gcos_test_admin
+3714; 2606 27655 CONSTRAINT public website_version website_version_page_no_uq gcos_test_admin
+3716; 2606 27653 CONSTRAINT public website_version website_version_pkey gcos_test_admin
+3618; 1259 27186 INDEX public app_session_user_idx gcos_test_admin
+3765; 1259 27953 INDEX public cart_active_buyer_uq gcos_test_admin
+3773; 1259 28005 INDEX public cart_item_cart_idx gcos_test_admin
+3770; 1259 27954 INDEX public cart_lookup_idx gcos_test_admin
+3664; 1259 27412 INDEX public customer_order_tenant_created_idx gcos_test_admin
+3665; 1259 27413 INDEX public customer_order_tenant_status_idx gcos_test_admin
+3679; 1259 27480 INDEX public entitlement_tenant_order_idx gcos_test_admin
+3755; 1259 27877 INDEX public fee_policy_global_one_enabled gcos_s1_owner
+3760; 1259 27896 INDEX public fee_policy_region_one_enabled gcos_s1_owner
+3632; 1259 27342 INDEX public file_object_final_key_uq gcos_test_admin
+3607; 1259 27150 INDEX public gcos_migration_attempt_lookup_idx gcos_test_admin
+3680; 1259 27491 INDEX public order_access_order_idx gcos_test_admin
+3672; 1259 27444 INDEX public order_item_tenant_order_idx gcos_test_admin
+3693; 1259 27536 INDEX public platform_audit_created_idx gcos_test_admin
+3687; 1259 27552 INDEX public platform_role_single_active_owner_uq gcos_test_admin
+4172; 0 0 COMMENT public INDEX platform_role_single_active_owner_uq gcos_test_admin
+3692; 1259 27527 INDEX public platform_session_user_idx gcos_test_admin
+3645; 1259 27338 INDEX public product_tenant_store_idx gcos_test_admin
+3657; 1259 27374 INDEX public public_store_index_tenant_idx gcos_test_admin
+3730; 1259 27735 INDEX public public_website_index_site_idx gcos_test_admin
+3731; 1259 27734 INDEX public public_website_index_tenant_idx gcos_test_admin
+3754; 1259 27859 INDEX public quote_access_quote_idx gcos_s1_owner
+3654; 1259 27364 INDEX public scan_result_tenant_file_idx gcos_test_admin
+3629; 1259 27270 INDEX public store_slug_active_uq gcos_test_admin
+3630; 1259 27269 INDEX public store_tenant_active_uq gcos_test_admin
+3631; 1259 27271 INDEX public store_tenant_idx gcos_test_admin
+3703; 1259 27614 INDEX public website_page_home_uq gcos_test_admin
+3708; 1259 27613 INDEX public website_page_site_slug_uq gcos_test_admin
+3709; 1259 27615 INDEX public website_page_tenant_site_idx gcos_test_admin
+3727; 1259 27723 INDEX public website_publish_tenant_idx gcos_test_admin
+3722; 1259 27699 INDEX public website_release_tenant_site_idx gcos_test_admin
+3700; 1259 27584 INDEX public website_slug_active_uq gcos_test_admin
+3701; 1259 27583 INDEX public website_tenant_active_uq gcos_test_admin
+3702; 1259 27585 INDEX public website_tenant_idx gcos_test_admin
+3712; 1259 27638 INDEX public website_theme_tenant_site_idx gcos_test_admin
+3717; 1259 27671 INDEX public website_version_tenant_site_idx gcos_test_admin
+3845; 2620 27906 TRIGGER public fee_line trg_fee_line_immutable gcos_s1_owner
+3846; 2620 27908 TRIGGER public fee_policy_global trg_fee_policy_global_guard gcos_s1_owner
+3847; 2620 27909 TRIGGER public fee_policy_region trg_fee_policy_region_guard gcos_s1_owner
+3844; 2620 27907 TRIGGER public quote trg_quote_column_guard gcos_s1_owner
+3839; 2620 27376 TRIGGER public store trg_store_public_index gcos_test_admin
+3840; 2620 27738 TRIGGER public website trg_website_public_index gcos_test_admin
+3843; 2620 27737 TRIGGER public website_publish trg_website_publish_public_index gcos_test_admin
+3842; 2620 27741 TRIGGER public website_release trg_website_release_immutable gcos_test_admin
+3841; 2620 27740 TRIGGER public website_version trg_website_version_immutable gcos_test_admin
+3784; 2606 27181 FK CONSTRAINT public app_session app_session_user_id_fkey gcos_test_admin
+3833; 2606 27985 FK CONSTRAINT public cart_item cart_item_cart_store_tenant_fk gcos_test_admin
+3834; 2606 27980 FK CONSTRAINT public cart_item cart_item_cart_tenant_fk gcos_test_admin
+3835; 2606 27995 FK CONSTRAINT public cart_item cart_item_product_store_tenant_fk gcos_test_admin
+4173; 0 0 COMMENT public CONSTRAINT cart_item_product_store_tenant_fk ON cart_item gcos_test_admin
+3836; 2606 27990 FK CONSTRAINT public cart_item cart_item_product_tenant_fk gcos_test_admin
+3837; 2606 28000 FK CONSTRAINT public cart_item cart_item_store_tenant_fk gcos_test_admin
+3838; 2606 27975 FK CONSTRAINT public cart_item cart_item_tenant_id_fkey gcos_test_admin
+3830; 2606 27948 FK CONSTRAINT public cart cart_quote_tenant_fk gcos_test_admin
+3831; 2606 27943 FK CONSTRAINT public cart cart_store_tenant_fk gcos_test_admin
+3832; 2606 27938 FK CONSTRAINT public cart cart_tenant_id_fkey gcos_test_admin
+3796; 2606 27406 FK CONSTRAINT public customer_order customer_order_product_fk gcos_test_admin
+3797; 2606 27401 FK CONSTRAINT public customer_order customer_order_store_fk gcos_test_admin
+3798; 2606 27396 FK CONSTRAINT public customer_order customer_order_tenant_id_fkey gcos_test_admin
+3802; 2606 27459 FK CONSTRAINT public delivery_entitlement delivery_entitlement_tenant_id_fkey gcos_test_admin
+3803; 2606 27474 FK CONSTRAINT public delivery_entitlement entitlement_file_fk gcos_test_admin
+3804; 2606 27469 FK CONSTRAINT public delivery_entitlement entitlement_item_fk gcos_test_admin
+3805; 2606 27464 FK CONSTRAINT public delivery_entitlement entitlement_order_fk gcos_test_admin
+3827; 2606 27842 FK CONSTRAINT public fee_line fee_line_quote_fk gcos_s1_owner
+3828; 2606 27837 FK CONSTRAINT public fee_line fee_line_tenant_id_fkey gcos_s1_owner
+3790; 2606 27292 FK CONSTRAINT public file_object file_object_tenant_id_fkey gcos_test_admin
+3786; 2606 27224 FK CONSTRAINT public membership membership_tenant_id_fkey gcos_test_admin
+3787; 2606 27229 FK CONSTRAINT public membership membership_user_id_fkey gcos_test_admin
+3788; 2606 27243 FK CONSTRAINT public merchant_profile merchant_profile_tenant_id_fkey gcos_test_admin
+3799; 2606 27438 FK CONSTRAINT public order_item order_item_file_fk gcos_test_admin
+3800; 2606 27433 FK CONSTRAINT public order_item order_item_order_fk gcos_test_admin
+3801; 2606 27428 FK CONSTRAINT public order_item order_item_tenant_id_fkey gcos_test_admin
+3806; 2606 27509 FK CONSTRAINT public platform_role platform_role_user_id_fkey gcos_test_admin
+3807; 2606 27522 FK CONSTRAINT public platform_session platform_session_user_id_fkey gcos_test_admin
+3791; 2606 27327 FK CONSTRAINT public product product_cover_file_fk gcos_test_admin
+3792; 2606 27332 FK CONSTRAINT public product product_digital_file_fk gcos_test_admin
+3793; 2606 27322 FK CONSTRAINT public product product_store_fk gcos_test_admin
+3794; 2606 27317 FK CONSTRAINT public product product_tenant_id_fkey gcos_test_admin
+3825; 2606 27815 FK CONSTRAINT public quote_order_binding qob_order_fk gcos_s1_owner
+3826; 2606 27810 FK CONSTRAINT public quote_order_binding qob_quote_fk gcos_s1_owner
+3829; 2606 27854 FK CONSTRAINT public quote_access quote_access_quote_tenant_fk gcos_s1_owner
+3821; 2606 27786 FK CONSTRAINT public quote quote_consumed_order_tenant_fk gcos_s1_owner
+3822; 2606 27791 FK CONSTRAINT public quote quote_pricing_approved_fk gcos_s1_owner
+3823; 2606 27796 FK CONSTRAINT public quote quote_product_fk gcos_s1_owner
+3824; 2606 27781 FK CONSTRAINT public quote quote_tenant_id_fkey gcos_s1_owner
+3795; 2606 27358 FK CONSTRAINT public scan_result scan_result_tenant_id_fkey gcos_test_admin
+3789; 2606 27264 FK CONSTRAINT public store store_tenant_id_fkey gcos_test_admin
+3785; 2606 27212 FK CONSTRAINT public tenant tenant_owner_user_id_fkey gcos_test_admin
+3810; 2606 27603 FK CONSTRAINT public website_page website_page_tenant_id_fkey gcos_test_admin
+3811; 2606 27608 FK CONSTRAINT public website_page website_page_website_fk gcos_test_admin
+3819; 2606 27713 FK CONSTRAINT public website_publish website_publish_tenant_id_fkey gcos_test_admin
+3820; 2606 27718 FK CONSTRAINT public website_publish website_publish_website_fk gcos_test_admin
+3817; 2606 27689 FK CONSTRAINT public website_release website_release_tenant_id_fkey gcos_test_admin
+3818; 2606 27694 FK CONSTRAINT public website_release website_release_website_fk gcos_test_admin
+3808; 2606 27578 FK CONSTRAINT public website website_store_fk gcos_test_admin
+3809; 2606 27573 FK CONSTRAINT public website website_tenant_id_fkey gcos_test_admin
+3812; 2606 27628 FK CONSTRAINT public website_theme website_theme_tenant_id_fkey gcos_test_admin
+3813; 2606 27633 FK CONSTRAINT public website_theme website_theme_website_fk gcos_test_admin
+3814; 2606 27666 FK CONSTRAINT public website_version website_version_page_fk gcos_test_admin
+3815; 2606 27656 FK CONSTRAINT public website_version website_version_tenant_id_fkey gcos_test_admin
+3816; 2606 27661 FK CONSTRAINT public website_version website_version_website_fk gcos_test_admin
+4010; 0 27921 ROW SECURITY public cart gcos_test_admin
+4031; 3256 28006 POLICY public cart cart_isolation gcos_test_admin
+4011; 0 27955 ROW SECURITY public cart_item gcos_test_admin
+4032; 3256 28007 POLICY public cart_item cart_item_isolation gcos_test_admin
+3998; 0 27377 ROW SECURITY public customer_order gcos_test_admin
+4019; 3256 27411 POLICY public customer_order customer_order_isolation gcos_test_admin
+4000; 0 27445 ROW SECURITY public delivery_entitlement gcos_test_admin
+4021; 3256 27479 POLICY public delivery_entitlement entitlement_isolation gcos_test_admin
+4009; 0 27821 ROW SECURITY public fee_line gcos_s1_owner
+4030; 3256 27847 POLICY public fee_line fee_line_isolation gcos_s1_owner
+3995; 0 27273 ROW SECURITY public file_object gcos_test_admin
+4016; 3256 27297 POLICY public file_object file_object_isolation gcos_test_admin
+3992; 0 27217 ROW SECURITY public membership gcos_test_admin
+4013; 3256 27251 POLICY public membership membership_isolation gcos_test_admin
+3993; 0 27234 ROW SECURITY public merchant_profile gcos_test_admin
+3999; 0 27414 ROW SECURITY public order_item gcos_test_admin
+4020; 3256 27443 POLICY public order_item order_item_isolation gcos_test_admin
+3996; 0 27300 ROW SECURITY public product gcos_test_admin
+4017; 3256 27337 POLICY public product product_isolation gcos_test_admin
+4014; 3256 27252 POLICY public merchant_profile profile_isolation gcos_test_admin
+4007; 0 27749 ROW SECURITY public quote gcos_s1_owner
+4028; 3256 27801 POLICY public quote quote_isolation gcos_s1_owner
+4008; 0 27802 ROW SECURITY public quote_order_binding gcos_s1_owner
+4029; 3256 27820 POLICY public quote_order_binding quote_order_binding_isolation gcos_s1_owner
+3997; 0 27343 ROW SECURITY public scan_result gcos_test_admin
+4018; 3256 27363 POLICY public scan_result scan_result_isolation gcos_test_admin
+3994; 0 27253 ROW SECURITY public store gcos_test_admin
+4015; 3256 27272 POLICY public store store_isolation gcos_test_admin
+3991; 0 27203 ROW SECURITY public tenant gcos_test_admin
+4012; 3256 27250 POLICY public tenant tenant_isolation gcos_test_admin
+4001; 0 27559 ROW SECURITY public website gcos_test_admin
+4022; 3256 27586 POLICY public website website_isolation gcos_test_admin
+4002; 0 27587 ROW SECURITY public website_page gcos_test_admin
+4023; 3256 27616 POLICY public website_page website_page_isolation gcos_test_admin
+4006; 0 27701 ROW SECURITY public website_publish gcos_test_admin
+4027; 3256 27724 POLICY public website_publish website_publish_isolation gcos_test_admin
+4005; 0 27673 ROW SECURITY public website_release gcos_test_admin
+4026; 3256 27700 POLICY public website_release website_release_isolation gcos_test_admin
+4003; 0 27617 ROW SECURITY public website_theme gcos_test_admin
+4024; 3256 27639 POLICY public website_theme website_theme_isolation gcos_test_admin
+4004; 0 27640 ROW SECURITY public website_version gcos_test_admin
+4025; 3256 27672 POLICY public website_version website_version_isolation gcos_test_admin

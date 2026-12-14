@@ -1,0 +1,18 @@
+﻿case_id,scope,test_case,expected,status,real_secret_used
+C01,runtime,builds a production connection string with explicit non-secret parameters,valid config with canonical password source,PASS,NO
+C02,runtime,exposes the same fail-closed path through buildConnectionString,buildConnectionString delegates to runtime loader,PASS,NO
+C03,runtime,fails closed when the profile is missing,DB_PROFILE_REQUIRED,PASS,NO
+C04,runtime,fails closed when the profile is unknown,DB_PROFILE_INVALID,PASS,NO
+C05,runtime,fails closed when the canonical password key is absent,APP_DB_PASSWORD_REQUIRED,PASS,NO
+C06,runtime,does not treat process APP_PASSWORD as an implicit application password,APP_DB_PASSWORD_REQUIRED,PASS,NO
+C07,runtime,fails closed when a non-secret parameter is absent,DB_ENV_VALUE_REQUIRED,PASS,NO
+C08,runtime,rejects a malformed port,DB_ENV_VALUE_INVALID,PASS,NO
+C09,runtime,rejects an unknown sslmode,DB_ENV_VALUE_INVALID,PASS,NO
+C10,runtime,forbids isolated test databases in the production profile,DB_NAME_FORBIDDEN_FOR_PROFILE,PASS,NO
+C11,runtime,forbids isolated test databases in the development profile,DB_NAME_FORBIDDEN_FOR_PROFILE,PASS,NO
+C12,runtime,rejects isolated-test profile in the runtime pool entry point,ISOLATED_TEST_PROFILE_NOT_SUPPORTED_BY_RUNTIME_POOL,PASS,NO
+C13,runtime,never includes a password value in a configuration error message,placeholder absent from message,PASS,NO
+C14,isolated,returns only validated non-secret target facts plus controlled connection strings,allowlisted database and fixed app role,PASS,NO
+C15,isolated,rejects a database outside the explicit test allowlist,TEST_DB_NAME_NOT_ALLOWED,PASS,NO
+C16,isolated,does not treat process APP_PASSWORD as a test database entry point,TEST_DATABASE_URL_REQUIRED,PASS,NO
+C17,mapping,maps only the declared historical alias and canonical key,canonical key mapping contract,PASS,NO

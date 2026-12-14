@@ -1,0 +1,183 @@
+GCOS_APP CREDENTIAL SYNC — S1 / S2 SECURITY COMPARISON
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-003
+STATUS=STATIC DESIGN REVIEW ONLY. Nothing here is executed.
+NO PLAINTEXT: all values <REDACTED>/<PLACEHOLDER>. No verifier/hash/literal stored.
+
+PURPOSE
+  Correct the over-simplification in Review 002. In particular:
+    - 002 implied S1's session-level logging suppression removes the capture risk.
+    - 002 treated S2 ("client-side encryption") as discharging R-07/R-08.
+  Both must be restated precisely and honestly.
+
+==============================================================================
+PART 1 — THE CENTRAL TECHNICAL FACT ABOUT S1
+==============================================================================
+S1 uses `ALTER ROLE gcos_app WITH PASSWORD :'app_password';`.
+
+  psql performs the `:'app_password'` variable substitution CLIENT-SIDE, BEFORE
+  the statement is sent. Therefore the SQL TEXT THAT REACHES POSTGRESQL is:
+
+      ALTER ROLE gcos_app WITH PASSWORD 'PLAINTEXT_VALUE';
+
+  => THE PLAINTEXT IS PRESENT IN THE STATEMENT TEXT SENT TO THE SERVER.
+     This is not avoidable inside S1. `:'var'` only removes the plaintext from
+     the argv / the typed script; it does NOT remove it from the wire text.
+
+CONSEQUENCE:
+  Any PostgreSQL component that captures STATEMENT TEXT can capture the plaintext.
+  Session-level GUCs reduce, but DO NOT eliminate, this class of capture.
+
+  What the S1 session SET actually covers (partial):
+    SET log_statement = 'none';               -- disables log_statement (ddl/all)
+    SET log_min_duration_statement = -1;      -- disables duration-based logging
+    SET pg_stat_statements.track = 'none';    -- (conditional) stop stats capture
+  These are NECESSARY but NOT SUFFICIENT.
+
+  EXPLICITLY NOT COVERED / NOT EXCLUDABLE (residual capture paths for S1):
+    C1  pg_stat_activity.query          live statement text is visible to
+                                        superusers / same backend while running;
+                                        an external sampler can read it.
+    C2  pg_stat_statements (utility)    if track_utility is on and the session SET
+                                        is not honored, or capture happens from a
+                                        different backend / at commit.
+    C3  pgaudit extension               if installed with log='ddl' or 'all', the
+                                        full statement incl. plaintext is logged.
+    C4  auto_explain                    if enabled; utility statements are less
+                                        commonly planned, but not excludable.
+    C5  log_min_error_statement         DEFAULT 'error': if the ALTER ROLE ERRORS,
+                                        the full statement (with plaintext) is
+                                        logged REGARDLESS of log_statement.
+                                        (S1 as written in 002 did NOT address this.)
+    C6  other sampling GUCs             log_duration, log_min_duration_sample,
+                                        log_statement_sample_rate,
+                                        log_transaction_sample_rate — not all are
+                                        reset by the 002 SET list.
+    C7  external log shippers           if PostgreSQL logs to container stdout, a
+                                        sidecar/fluentd/filebeat can capture it.
+    C8  localhost packet capture        the wire text is plaintext unless TLS with
+                                        a strong cipher is enforced; even then the
+                                        server decrypts and may log it.
+    C9  audit/observability agents       any superuser-level query audit or APM.
+  Because the DB is not connectable in this task, the PRESENCE of C3/C4/C9 and
+  the exact values of C2/C5/C6 are STATICALLY UNKNOWN. They cannot be proven
+  absent. => S1's capture risk is REDUCED, NOT ELIMINATED.
+
+  Therefore in Review 003, R-07 (S1) is a RESIDUAL risk of HIGH impact that the
+  founder must ACCEPT / MITIGATE / DEFER. It CANNOT be marked "eliminated".
+
+==============================================================================
+PART 2 — HOW S2 ACTUALLY WORKS (psql \password)
+==============================================================================
+`\password gcos_app` (psql meta-command) does the following, in order:
+
+  1. PROMPT  psql calls simple_prompt() twice:
+               "Enter new password:" / "Enter it again:"
+             Input is NOT echoed. It is read from the terminal (or, if no
+             terminal, the stdin stream) — see PART 3 for the TTY caveat.
+  2. NEGOTIATE ALGORITHM
+             psql issues `SHOW password_encryption` and reads the server's
+             configured algorithm (scram-sha-256 or md5).
+  3. ENCRYPT CLIENT-SIDE  (THE KEY POINT)
+             psql calls PQencryptPasswordConn(conn, plaintext, "gcos_app", NULL).
+             This runs INSIDE THE psql/libpq CLIENT PROCESS. For SCRAM it
+             generates a FRESH RANDOM SALT and computes:
+                 SCRAM-SHA-256$4096:<salt>$<StoredKey>:<ServerKey>
+             (or an md5 verifier if password_encryption=md5).
+             => The plaintext NEVER LEAVES THE CLIENT in cleartext.
+  4. SEND  psql sends a single statement:
+                 ALTER ROLE gcos_app PASSWORD 'SCRAM-SHA-256$4096:...$...:...';
+             (or the md5 verifier). What crosses the wire and what PostgreSQL
+             parses/stores is the ENCRYPTED VERIFIER, NOT the plaintext.
+
+  WHAT THE DATABASE RECEIVES: the encrypted verifier string only.
+  WHAT IT BECOMES: the pg_authid.rolpassword verifier value (already its normal
+  storage form). The plaintext is never in the statement text.
+
+  THIS IS THE REAL ADVANTAGE OF S2 OVER S1:
+     S1 wire text  = plaintext            (capture => plaintext leak)
+     S2 wire text  = encrypted verifier    (capture => verifier leak, NOT plaintext)
+
+==============================================================================
+PART 3 — S2 INPUT-METHOD ANALYSIS (honest, not assumed)
+==============================================================================
+  The plaintext must reach psql's simple_prompt WITHOUT traversing:
+     argv, stdout, stderr, or an ordinary on-disk temp file.
+  The ONLY acceptable transport is the STDIN pipe / terminal input of the psql
+  process inside the container.
+
+  TTY CAVEAT (must be verified, cannot be assumed):
+    - `simple_prompt` prefers `/dev/tty`. Under `docker exec -i` (stdin pipe,
+      NO -t) `/dev/tty` is typically unavailable, and prompt input is read from
+      stdin. Under `docker exec -t` a PTY exists, which is capturable by
+      `script`/terminal recording — FORBIDDEN.
+    - The exact behavior depends on psql/libpq version and container TTY state.
+      It MUST be verified in the implementation task by a SAFE probe (see the
+      command-flow file). If it cannot be verified WITHOUT issuing a write, S2
+      is BLOCKED and must not be attempted on a guess.
+
+  HISTORY CAVEAT:
+    - In interactive mode psql writes meta-commands to history; the password
+      itself is not readline-buffered, but to be safe: -X (no psqlrc),
+      PSQL_HISTORY=/dev/null, non-interactive stdin.
+
+  TRANSACTION CAVEAT:
+    - `\password` issues its own ALTER ROLE. To preserve the transactional
+      ROLLBACK guarantee, a `BEGIN;` must already be open on the same session so
+      that `\password`'s ALTER executes INSIDE that transaction, followed by the
+      invariance assertion and `COMMIT;` — any assertion error aborts the txn.
+      This orchestration MUST be verified, not assumed.
+
+  ALLOWED REALIZATIONS OF "S2" (both = client-side encryption; founder picks S2):
+    S2-a  psql `\password gcos_app`            (native; needs TTY/pipe verification)
+    S2-b  audited client-side verifier builder (compute the same SCRAM verifier
+          with a reviewed script, then a single
+          `ALTER ROLE gcos_app PASSWORD '<verifier>'` inside the normal
+          BEGIN/COMMIT). S2-b avoids the psql prompt/TTY issue and preserves the
+          transaction cleanly; it requires its own review of the builder script.
+    Either realization is S2 because in both the PLAINTEXT stays client-side and
+    only the verifier is sent.
+
+==============================================================================
+PART 4 — WHAT S2 DOES *NOT* FIX (residual for S2)
+==============================================================================
+  S2 removes PLAINTEXT from server-side capture, but the VERIFIER can still be
+  captured by the same paths (pg_stat_activity, pg_stat_statements, pgaudit,
+  log_min_error_statement, external shippers, packet capture).
+  A SCRAM verifier is a salted, iterated hash — it does not directly reveal the
+  password, but it IS authentication material (offline guessing possible).
+  => For S2, R-07/R-08 become "VERIFIER-in-capture" residual (lower severity than
+     plaintext, but NOT zero). The founder still must ACCEPT / MITIGATE / DEFER.
+  => 002's claim that S2 "discharges R-07/R-08" is CORRECTED here: S2 downgrades
+     the captured content from plaintext to verifier; it does not eliminate the
+     capture channel.
+
+==============================================================================
+PART 5 — SIDE-BY-SIDE COMPARISON
+==============================================================================
+  DIMENSION                    | S1 (psql \getenv variable) | S2 (client-side encryption)
+  -----------------------------+----------------------------+-----------------------------
+  Wire SQL text contains       | PLAINTEXT                  | ENCRYPTED VERIFIER
+  Client-side encryption       | No                         | Yes (PQencryptPasswordConn)
+  Plaintext in argv            | No                         | No
+  Plaintext in stdout/stderr   | No                         | No
+  Plaintext in temp file       | No (by design)             | No (by design)
+  Plaintext in server log      | YES if capture on (C1-C9)  | No (verifier only)
+  Plaintext in pg_stat_*       | YES if capture on          | No (verifier only)
+  Verifier in capture          | N/A (plaintext is worse)   | YES (residual)
+  Error-statement log (C5)     | logs PLAINTEXT on error    | logs VERIFIER on error
+  Needs TTY/pipe verification  | No                         | YES (S2-a)
+  Transaction rollback intact  | Yes (native BEGIN/COMMIT)  | Yes IF BEGIN open (verify)
+  Preserves "single write"     | Yes (one ALTER)            | Yes (one ALTER)
+  Residual risk level          | HIGH (plaintext)           | MEDIUM (verifier)
+  Founder decision             | ACCEPT R-07/R-08 or reject | ACCEPT R-07'/R-08' (verifier)
+
+==============================================================================
+PART 6 — BOTTOM LINE
+==============================================================================
+  - S1 is NOT "safe because logs are suppressed". S1 puts the PLAINTEXT in the
+    statement text; suppression covers only part of the capture surface (C1-C9
+    remain). This must be stated plainly to the founder.
+  - S2 genuinely removes the plaintext from the server side and is the stronger
+    option, but it is NOT risk-free (verifier exposure + TTY/pipe verification +
+    transaction-wrapping verification). It must be selected deliberately.
+  - Neither scheme authorizes CART-T1 / T1-T12 or any test run.

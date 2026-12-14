@@ -1,0 +1,8 @@
+# GCOS Cart Persistence — TypeScript typecheck
+
+COMMAND: pnpm.cmd --dir <workspace> --filter @gcos/api exec tsc --noEmit -p tsconfig.json
+EXIT: 0
+OUTPUT: none
+RESULT: PASS
+
+说明：TypeScript 成功时无 stdout/stderr；此文件记录真实执行命令的最终退出码 0。前次 PowerShell Tee-Object 因无输出流未创建文件，属于证据落盘问题，不是类型检查失败。

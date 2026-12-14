@@ -1,0 +1,48 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22mreturns valid App/Admin config for a correct TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22mkeeps a legal query parameter (sslmode=disable) without breaking db-name matching
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22maccepts the postgres: scheme alias
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22maccepts the frozen isolated database gcos_mvp05_s2_test without renaming it
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a missing TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects an empty TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a whitespace-only TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a missing APP_DB_PASSWORD
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects an empty APP_DB_PASSWORD
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects when only POSTGRES_DB=gcos_test is set but TEST_DATABASE_URL is absent
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects when POSTGRES_PASSWORD exists but APP_DB_PASSWORD is absent (no fallback)
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a malformed URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing hostname
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing port
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing username
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing password
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL with a non-PostgreSQL protocol
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name gcos_dev
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name staging
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name production
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects uppercase dangerous marker in hostname
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects a percent-encoded dangerous marker (gcos%5Fdev)
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects any other non-allowed database name via TEST_DB_NAME_NOT_ALLOWED
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — role boundary[2m > [22mrejects an Admin user equal to gcos_app
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — role boundary[2m > [22mnever lets the App pool inherit the Admin password
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — App/Admin target consistency[2m > [22mderives App and Admin from one URL so database/host/port always match
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — error hygiene[2m > [22mdoes not leak the password or connection URL in any error message
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — gate decoupling[2m > [22mis a pure function: RUN_DB_TESTS does not affect configuration values
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — gate decoupling[2m > [22mdoes not mutate the injected env object
+ [31m×[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mtreats LF and CRLF files identically without trimming password characters
+[31m   → expected '%20%20spa%23ce%20pass%20%20' to be '  spa#ce pass  ' // Object.is equality[39m
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mmaps historical APP_PASSWORD but lets canonical APP_DB_PASSWORD win
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mfails closed with a secret-free error when the env file is unreadable
+ [32m✓[39m src/cart/cart.postgres.integration.harness.test.ts[2m > [22mfixtureStoreIndexTargets — exact run-scoped triples[2m > [22mderives the same three slugs used by seedFixtures from the validated run ULID
+ [32m✓[39m src/cart/cart.postgres.integration.harness.test.ts[2m > [22mcleanupFixtures — public_store_index exact cleanup[2m > [22mdeletes the exact triples before store rows, inside one transaction, repeat-safely
+ [32m✓[39m src/cart/cart.postgres.integration.harness.test.ts[2m > [22mdetectFixtureResidual — public_store_index probe[2m > [22mincludes the exact public_store_index_by_this_run count with exact bind triples
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m34 passed[39m[22m[90m (35)[39m
+[2m   Start at [22m 18:43:44
+[2m   Duration [22m 2.44s[2m (transform 825ms, setup 0ms, collect 1.21s, tests 56ms, environment 0ms, prepare 190ms)[22m
+
+undefined
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "vitest" not found

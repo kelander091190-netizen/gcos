@@ -1,0 +1,287 @@
+openapi: 3.1.0
+info:
+  title: GCOS Core API — M1-A.2 Mock Provider A-path Contract
+  version: 0.2.0-m1a2
+  description: >
+    M1-A.2 declares ONLY the payment-intent and webhook data contracts required
+    by task T-A1-01 (DTO + OpenAPI). This is an independent subset contract,
+    NOT a diff of the frozen M0 skeleton docs/07_OPENAPI_P0.yaml, which is
+    unchanged. Every schema field is traced to PRD v2.2 and frozen documents
+    in docs/M1A2_TA101_DTO_TRACEABILITY.md.
+    Explicitly NOT declared: refund schemas/APIs (DR-M1A2-002 OPEN), any
+    business Payment API implementation, Mock Provider behavior, webhook
+    processing flow, or Live/B-path endpoints (live_enabled=false, DISABLED).
+servers:
+  - url: http://localhost:3001/api/v1
+    description: Local development only (CI also permitted; Production forbidden)
+tags:
+  - name: Payment-Contract
+    description: Data-contract placeholders only; endpoints are NOT authorized in T-A1-01.
+  - name: Webhook-Contract
+    description: Data-contract placeholders only; handler flow is NOT authorized in T-A1-01.
+paths: {}
+components:
+  schemas:
+    Ulid:
+      type: string
+      pattern: '^[0-9A-HJKMNP-TV-Z]{26}$'
+      description: Crockford Base32 ULID. Not an authorization credential.
+      x-trace: 'docs/04 §3; docs/07 components.parameters.TenantId'
+    CurrencyCode:
+      type: string
+      pattern: '^[A-Z]{3}$'
+      description: ISO 4217 currency code.
+      x-trace: 'docs/07 components.schemas.Money.currency'
+    PaymentState:
+      type: string
+      enum:
+        - created
+        - requires_payment
+        - requires_action
+        - processing
+        - succeeded
+        - failed
+        - cancelled
+        - expired
+        - unknown_review
+        - needs_review
+        - refund_pending
+        - refunded
+        - partially_refunded
+        - disputed
+      description: >
+        Frozen state vocabulary (docs/06 §2; PRD PAY-004). refund_*/disputed/
+        requires_action values are vocabulary only — M1-A.2 does not implement
+        their transitions (DR-M1A2-002 OPEN; plan §6.3).
+      x-trace: 'PRD PAY-004; docs/06 §2; M1A2_ENGINEERING_PLAN §6.3'
+    MoneyMinor:
+      type: object
+      required: [amount_minor, currency]
+      properties:
+        amount_minor:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 9007199254740991
+          description: >
+            D-01 safe-integer bound. Although the frozen M0 contract uses int64
+            (up to 2^63-1), this M1-A.2 number DTO is exact only up to
+            Number.MAX_SAFE_INTEGER (2^53-1 = 9007199254740991). Values above
+            the maximum are rejected with VALIDATION_ERROR by the DTO boundary
+            guard (validateAmountMinor). Stage-scoped Mock constraint, NOT a
+            claim of full int64 support; option B (decimal string + BigInt)
+            remains under review for formal payment/refund launch.
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
+      x-trace: 'docs/07 components.schemas.Money (int64); PRD FEE-004; M1A2_TA101_CONDITIONAL_REVIEW D-01'
+    PaymentContext:
+      type: object
+      required:
+        [
+          tenant_id,
+          payment_context_id,
+          amount_minor,
+          currency,
+          transaction_currency,
+          idempotency_key,
+          is_test,
+          provider_mode,
+        ]
+      properties:
+        tenant_id: { $ref: '#/components/schemas/Ulid' }
+        payment_context_id: { $ref: '#/components/schemas/Ulid' }
+        order_id: { type: string, description: 'Logical reference only; no FK in M1-A.2.' }
+        amount_minor:
+          allOf:
+            - $ref: '#/components/schemas/MoneyMinor/properties/amount_minor'
+          description: 'DTO test-fixture input; same D-01 safe-integer bound as MoneyMinor (0..9007199254740991).'
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
+        transaction_currency: { $ref: '#/components/schemas/CurrencyCode' }
+        quote_snapshot_hash: { type: string }
+        idempotency_key: { type: string }
+        is_test: { type: boolean, const: true }
+        provider_mode: { type: string, const: mock }
+      description: Test fixture input for createPaymentIntent (plan §5.2); browser must not supply account/ref/platform fee.
+      x-trace: 'M1A2_ENGINEERING_PLAN §5.2; PRD PAY-004/PAY-005; docs/14 §4.1 E-03'
+    PaymentIntent:
+      type: object
+      required:
+        [
+          id,
+          tenant_id,
+          state,
+          amount_minor,
+          currency,
+          transaction_currency,
+          idempotency_key,
+          provider_ref,
+          provider_mode,
+          is_test,
+          created_at,
+          updated_at,
+        ]
+      properties:
+        id: { $ref: '#/components/schemas/Ulid' }
+        tenant_id: { $ref: '#/components/schemas/Ulid' }
+        order_id: { type: string }
+        state: { $ref: '#/components/schemas/PaymentState' }
+        amount_minor:
+          allOf:
+            - $ref: '#/components/schemas/MoneyMinor/properties/amount_minor'
+          description: 'View DTO; same D-01 safe-integer bound as MoneyMinor (0..9007199254740991).'
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
+        transaction_currency: { $ref: '#/components/schemas/CurrencyCode' }
+        idempotency_key: { type: string }
+        provider_ref: { type: string, description: 'A-path mock_ prefixed reference.' }
+        provider_mode: { type: string, const: mock }
+        is_test: { type: boolean, const: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+      x-trace: 'PRD PAY-004/PAY-005; docs/04 §2.4; docs/07 PAY-002/PAY-004'
+    WebhookEventType:
+      type: string
+      enum: [E-03, E-04, E-05]
+      description: Payment-subset event types only. E-06/E-07 refund events NOT declared (DR-M1A2-002 OPEN).
+      x-trace: 'docs/14 §4.1; M1A2_ENGINEERING_PLAN §7.5'
+    SignatureResult:
+      type: string
+      enum: [VALID, INVALID, UNVERIFIED]
+      description: >
+        CANDIDATE values (OPEN-M1A2-02). docs/04 §2.4 names the field
+        `signature_result` and PRD PAY-006 describes verify/invalid semantics,
+        but neither freezes the literal enum VALID/INVALID/UNVERIFIED. These
+        remain candidate contract values until a frozen basis or ADR is approved.
+      x-trace: 'docs/04 §2.4 signature_result (field name only); PRD PAY-006 (semantics); OPEN-M1A2-02 (enum values = CANDIDATE)'
+    WebhookProcessState:
+      type: string
+      enum: [RECEIVED, PROCESSING, PROCESSED, FAILED, DEAD_LETTER]
+      description: >
+        CANDIDATE / NOT frozen (OPEN-M1A2-02). These 5 values are NOT approved by
+        any M0 frozen document. The previous trace to docs/14 §3.9 was INCORRECT:
+        §3.9 defines the `consumer_receipt` status (RECEIVED/PROCESSING/PROCESSED/
+        FAILED, 4 values), which is a DIFFERENT object from provider_event.
+        DEAD_LETTER derives only from the DLQ mechanism (docs/14 §3.7; PRD
+        PAY-006) and is a pending isolation/handling state, not an approved enum.
+        This provider_event.process_state enum is an OPEN_DECISION, not a frozen
+        contract; do not treat it as approved.
+      x-trace: 'OPEN-M1A2-02 (CANDIDATE, not frozen); prior docs/14 §3.9 trace CORRECTED — §3.9 is consumer_receipt status, NOT provider_event'
+    WebhookEvent:
+      type: object
+      required:
+        [
+          external_event_id,
+          event_type,
+          schema_version,
+          occurred_at,
+          received_at,
+          signature_result,
+          provider_mode,
+          is_test,
+          payload,
+        ]
+      properties:
+        external_event_id: { type: string, description: 'mock_ namespace prefix in M1-A.2.' }
+        event_type: { $ref: '#/components/schemas/WebhookEventType' }
+        schema_version: { type: string }
+        occurred_at: { type: string, format: date-time }
+        received_at: { type: string, format: date-time }
+        signature_result: { $ref: '#/components/schemas/SignatureResult' }
+        provider_mode: { type: string, const: mock }
+        is_test: { type: boolean, const: true }
+        payload: { type: object }
+      x-trace: 'PRD PAY-006; docs/14 §4.1; docs/M1A2_ENGINEERING_PLAN §7.3'
+    ProviderEventRecord:
+      type: object
+      required:
+        [
+          id,
+          tenant_id,
+          external_event_id,
+          event_type,
+          signature_result,
+          process_state,
+          raw_payload_hash,
+          occurred_at,
+          received_at,
+          is_test,
+        ]
+      properties:
+        id: { $ref: '#/components/schemas/Ulid' }
+        tenant_id: { $ref: '#/components/schemas/Ulid' }
+        external_event_id: { type: string }
+        event_type: { $ref: '#/components/schemas/WebhookEventType' }
+        signature_result: { $ref: '#/components/schemas/SignatureResult' }
+        process_state: { $ref: '#/components/schemas/WebhookProcessState' }
+        raw_payload_hash: { type: string }
+        occurred_at: { type: string, format: date-time }
+        received_at: { type: string, format: date-time }
+        is_test: { type: boolean, const: true }
+      description: External webhook persistence record. Distinct from internal inbox and consumer_receipt (plan §7.2).
+      x-trace: 'docs/04 §2.4; docs/M1A2_ENGINEERING_PLAN §7.2'
+    WebhookAck:
+      type: object
+      required: [ok, external_event_id, request_id, accepted_for_async_processing]
+      properties:
+        ok: { type: boolean, const: true }
+        external_event_id: { type: string }
+        request_id: { type: string }
+        accepted_for_async_processing: { type: boolean, const: true }
+      description: Persist-then-ACK acknowledgement; does not imply business side effects completed.
+      x-trace: 'PRD PAY-006; docs/14 §3.8'
+    OkEnvelope:
+      type: object
+      required: [ok, request_id]
+      properties:
+        ok: { type: boolean, const: true }
+        data:
+          type: [object, 'null']
+          description: >
+            OAS 3.1 / JSON Schema 2020-12 null expression (replaces the OAS 3.0
+            `nullable: true` that failed the 3.1 validator). Semantics unchanged:
+            optional payload, null when absent.
+        request_id: { type: string }
+      x-trace: 'docs/07 responses.Ok; packages/shared/src/response.ts; D-02 null expression fix'
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id, retryable]
+          properties:
+            code:
+              type: string
+              enum:
+                - AUTH_INVALID_CREDENTIALS
+                - AUTH_RATE_LIMITED
+                - TENANT_ACCESS_DENIED
+                - CART_MERCHANT_MISMATCH
+                - CART_VERSION_CONFLICT
+                - QUOTE_EXPIRED
+                - QUOTE_ALREADY_CONSUMED
+                - PRICE_CHANGED
+                - PAYMENT_STATE_CONFLICT
+                - REFUND_NOT_ALLOWED
+                - FILE_QUARANTINED
+                - POLICY_NOT_ALLOWED
+                - NOT_SUPPORTED
+                - VALIDATION_ERROR
+                - INTERNAL_ERROR
+                - NOT_FOUND
+                - QUOTE_IDEMPOTENCY_CONFLICT
+                - QUOTE_AMOUNT_MISMATCH
+            message: { type: string }
+            request_id: { type: string }
+            retryable: { type: boolean }
+            details: { type: array, items: { type: object } }
+      x-trace: 'docs/07 components.schemas.Error; packages/shared/src/response.ts'
+      description: >
+        Frozen error envelope. OPEN-3 (founder-approved 2026-11-24) fixes two
+        code-to-HTTP-status bindings declared here as contract metadata:
+        NOT_FOUND -> HTTP 404 (uniform anti-enumeration response; no resource
+        existence leak), and QUOTE_IDEMPOTENCY_CONFLICT -> HTTP 409 (same
+        idempotency key, different request content, distinct from
+        QUOTE_ALREADY_CONSUMED legal replay). No SQLSTATE mapping is expressed.
+        This contracts-only subset keeps paths: {} — no per-endpoint response
+        objects are added; the canonical 404/409 response objects live in
+        docs/07_OPENAPI_P0.yaml components.responses.ErrorResp.

@@ -1,0 +1,16 @@
+﻿ID,验收条件,通过证据,验证方法,通过判据,失败/停止判据,状态,证据锚点
+C-01,C阶段显式授权,创始人批准文件,"文件级确认授权范围包含一次 gcos_app 独立认证","授权存在且范围未扩大",无授权即STOP,UNKNOWN,本决策包§9
+C-02,基线未漂移,本轮证据SHA表,"实施前重算并比对冻结基线/Credgen源码/B清单",全部MATCH,任一MISMATCH即STOP,VERIFIED,"本决策包§2.1 E-01/E-02/E-11/E-12/E-13"
+C-03,五项配置只读采集,host/port/dbname/user/sslmode非秘密字段记录,读取应用实际部署配置且不读取口令值,五项均有唯一来源,来源缺失或多源冲突即STOP,UNKNOWN,B CONFIG_NON_SECRET_FIELDS
+C-04,五项逐字一致,逐项布尔比较结果,C计划与应用实际配置逐字比较,五项全为true,任一false即CONFIG_MISMATCH并STOP,UNKNOWN,CREDENTIAL_SEQUENCE_ORDER_SPEC_001四元组条款
+C-05,一次真实gcos_app认证,allowlist结果JSON,使用psycopg2关键字参数且仅一次尝试,"auth_ok true 且 current_user gcos_app",认证失败则STOP且重试次数0,NOT TESTED,D-21 A与D-24边界
+C-06,库身份运行态断言,current_database结果,只读SELECT current_database,等于gcos_mvp05_s2_test,不等即STOP,NOT TESTED,B FINAL_REPORT§4
+C-07,直连非池化,is_direct与uses_pool断言,连接对象安全属性检查,"is_direct true 且 uses_pool false",任一不符即STOP,NOT TESTED,production_adapter.py
+C-08,无秘密输出,输出秘密扫描结果,静态审查加输出扫描,"无 password/DSN/verifier/repr/exception/traceback",任一命中即SEC14_OUTPUT_STOP,NOT TESTED,D-21 SEC-14
+C-09,失败不重试,停止记录与pgcode,检查尝试计数与停止路径,单次尝试后停止,出现第二次尝试即STOP,NOT TESTED,本决策包§7
+C-10,无写和禁止操作,命令审计与只读事务属性,审计全部命令与SQL白名单,"无 DDL/DML/lock/publish/rotate/resume/T08",任一出现即FORBIDDEN_OPERATION_STOP,VERIFIED,"本任务禁止范围与B QUERY_AUDIT禁止项"
+C-11,会话关闭,close断言,检查连接关闭状态,closed=true,未关闭即STOP,NOT TESTED,B CONNECTION_SECURITY_REPORT§5
+C-12,证据包可复核,五份交付物SHA清单与秘密扫描,文件级复核,清单全部匹配且扫描0命中,任一失败即STOP,VERIFIED,本决策包§10
+C-13,历史管理连接不替代,E13保持UNKNOWN的B阶段证据,B FINAL_REPORT与矩阵复核,gcos_test_admin连接仅作B证据,把管理连接写成应用认证即FAIL,VERIFIED,"B FINAL_REPORT§6与§8"
+C-14,静态配置不替代运行态,源码约束与部署配置差异,比对production_adapter与test-db.config,"静态仅作辅助且必须配合C-03/C-05",仅凭常量或测试即标PASS则FAIL,VERIFIED,"E-11/E-14/E-15"
+C-15,T08仍需独立授权,D-24 AC-28③边界,决策证据复核,T08另行授权且C不执行,C中执行T08即STOP,VERIFIED,D-24与t08_auth_gate.py

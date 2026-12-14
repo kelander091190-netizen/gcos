@@ -1,0 +1,21 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/cart/cart.postgres.integration.test.ts[2m > [22mCART-T1..T12 PostgreSQL integration (RUN_DB_TESTS=1 only)[2m > [22mCART-T1 creates a cart through CartService and verifies cross-tenant reads return null
+[31m[1merror[22m: password authentication failed for user "gcos_app"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m Module.withTenant src/db/database.module.ts:[2m57:18[22m[39m
+    [90m 55| [39m  fn[33m:[39m (client[33m:[39m [33mPoolClient[39m) [33m=>[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m[33m,[39m
+    [90m 56| [39m)[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+    [90m 57| [39m  [35mconst[39m client [33m=[39m [35mawait[39m pool[33m.[39m[34mconnect[39m()[33m;[39m
+    [90m   | [39m                 [31m^[39m
+    [90m 58| [39m  [35mtry[39m {
+    [90m 59| [39m    [35mawait[39m client[33m.[39m[34mquery[39m([32m'BEGIN'[39m)[33m;[39m
+[90m [2m❯[22m src/cart/cart.service.ts:[2m111:21[22m[39m
+[90m [2m❯[22m CartService.run src/cart/cart.service.ts:[2m82:14[22m[39m
+[90m [2m❯[22m src/cart/cart.postgres.integration.test.ts:[2m132:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

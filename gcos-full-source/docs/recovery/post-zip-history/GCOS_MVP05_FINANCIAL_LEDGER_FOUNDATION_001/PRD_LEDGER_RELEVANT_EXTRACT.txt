@@ -1,0 +1,1367 @@
+
+===== RANGE 55-105 =====
+
+--- node=55 p56 Paragraph idx[8681,8681] ---
+
+--- node=56 p57 Table idx[8682,8776] ---
+不可采用的模式｜GCOS 
+
+--- node=57 p58 Paragraph idx[8777,8777] ---
+
+--- node=58 p59 Heading idx[8778,8802] ---
+F.4 買家付款至 Provider 的執行順序
+
+--- node=59 p60 Paragraph idx[8803,9005] ---
+1. Checkout eligibility：验证 corridor、商户 GCOS 状态、Provider account status、国家、商品类别、实际扣款币种、付款方式、buyer fee policy、merchant fee agreement 和对
+
+--- node=60 p61 Paragraph idx[9006,9090] ---
+2. Quote freeze：锁定商品版本、数量、交易币种、税费政策版本、买家服务费版本、商户合同费率版本、FX snapshot（如启用）、退款政策和条款同意版本。
+
+--- node=61 p62 Paragraph idx[9091,9197] ---
+3. Order creation：在数据库事务中创建 Order、OrderItem、FeeLine、PaymentIntent 本地记录与 Outbox message；Quote 仅能成功转成一张有效订单。
+
+--- node=62 p63 Paragraph idx[9198,9298] ---
+4. Payment initiation：后端按已映射的 Provider Adapter 创建支付；不得从浏览器传入 Provider account id、平台费金额或商户分配金额作为可信输入。
+
+--- node=63 p64 Paragraph idx[9299,9416] ---
+5. Provider response：记录 provider payment reference、账户 reference、交易金额和币种、状态、创建时间及 idempotency reference。超时先查询状态，不盲目重试。
+
+--- node=64 p65 Paragraph idx[9417,9496] ---
+6. Webhook：验签、去重、持久化、快速 ACK、异步处理；成功后再次核对金额、币种、订单引用和 Provider account reference。
+
+--- node=65 p66 Paragraph idx[9497,9570] ---
+7. Fulfillment release：仅在权威 Provider 状态确认成功且金额、币种、商户关联均匹配后，允许数字商品交付或委托接单。
+
+--- node=66 p67 Paragraph idx[9571,9696] ---
+8. Fee and finance events：根据已批准合同和 Provider 事件记录 GCOS 费用收入、Provider processing fee、FX、refund、reserve、dispute 等，严禁把预估值当现金结算事实
+
+--- node=67 p68 Heading idx[9697,9714] ---
+F.5 平台费用与商户本金分配规格
+
+--- node=68 p69 Table idx[9715,10292] ---
+项目 | 必须明确的合同／技术 | GCOS 处理原则
+买家平台服务费 | 是否允许向买家收取； | 与商品本金及商户抽成
+商户订单抽成 | merchant agreement id/version | 这是商户合同费用，不
+支付处理费 | Provider 实际费率、固定 | 实际值与预估值分开；
+FX 与价差 | 汇率提供方、rate id、 | 保存报价快照；买家在
+商户本金 | Provider 定义的 gross/net p | GCOS 只保存 Provider refere
+
+--- node=69 p70 Paragraph idx[10293,10293] ---
+
+--- node=70 p71 Heading idx[10294,10331] ---
+F.6 Provider settlement / Payout 状态模型
+
+--- node=71 p72 Table idx[10332,11098] ---
+内部标准状态 | 语义 | 页面可用文案 | 必须具备的来源
+not_reported | Provider 没有返回相关状 | Provider 尚未提供此项状 | capability registry / response
+pending | Provider 明确回报待结算 | 待结算（Provider 状态） | Provider API/report event
+available | Provider 明确回报可进入 | Provider 显示可结算 | Provider API/report；并记
+payout_requested | Provider 确认已收到 payou | 已提交结算请求 | Provider payout reference
+payout_processing | Provider 回报结算处理中 | 结算处理中 | Provider payout status
+paid | Provider 回报已完成／已 | Provider 显示已完成 | Provider payout report/event
+failed | Provider 回报结算失败。 | 结算失败，需要处理 | Provider failure code/reason
+on_hold / reserved | Provider 明确回报资金受 | 资金受限／储备中 | Provider balance / reserve evi
+unknown | 查询异常、状态缺失或 | 状态待核实 | 同步查询与对账 case
+
+--- node=72 p73 Paragraph idx[11099,11099] ---
+
+--- node=73 p74 Paragraph idx[11100,11225] ---
+不得把 available 映射成 GCOS 的 withdrawable wallet balance。该状态仅可在 Provider 明确提供且 GCOS 已获准展示时呈现，并必须标示 Provider 来源、查询时间、币种
+
+--- node=74 p75 Heading idx[11226,11280] ---
+F.7 Refund / Dispute / Reserve / Negative Balance 责任闭环
+
+--- node=75 p76 Table idx[11281,12418] ---
+场景 | 触发方／执行主体需确 | 资金责任需确定 | GCOS 系统行为 | 禁止行为
+买家／商户退款申请 | Buyer request、Merchant appro | 本金、买家服务费、mer | 创建 refund case；验证可 | 不得仅因 API 请求返回 
+Provider refund pending/failed | 谁可查询、重试、取消 | 退款处理中资金是否仍 | 记录原交易 reference、 | 不得人工修改 Provider 
+Chargeback / dispute | Provider 事件、商户举证 | 本金、chargeback fee、汇 | 建立 Dispute Case、截止 | 不得保证争议结果；不
+Reserve / rolling reserve | 由 Provider 按合同设置 | 保留比例／金额、计算 | 记录 Provider source、effec | 不得由 GCOS 自行扣留或
+Negative balance | Provider 向哪个合同主体 | 责任上限、追索顺序、 | 显示 Provider 回报的负 | 不得未经授权从另一商
+Merchant account restricted/cl | Provider 或 GCOS 风险决策 | 未结款项、退款、拒付 | 停止新支付；既有售后 | 不得因账号关闭删除订
+
+--- node=76 p77 Paragraph idx[12419,12419] ---
+
+--- node=77 p78 Heading idx[12420,12457] ---
+F.8 Provider Capability Registry 数据结构
+
+--- node=78 p79 Table idx[12458,13573] ---
+字段 | 类型／要求 | 说明
+capability_id / provider_id | ULID / FK | 唯一能力记录及 Provider
+provider_legal_entity / contra | 受控文本引用 | Provider 签约实体名称、
+product_name / api_version | 文本 | 正式产品名和 API 版本
+platform_entity / merchant_cou | 国家代码 + 法律实体引 | 限定获批 corridor。
+merchant_type / product_catego | 受控枚举 | 限定商户法律形态和业
+transaction_currency / settlem | ISO 4217 | 分别管理扣款及结算币
+account_model / onboarding_mod | 受控枚举 | 平台账户、Connected Accou
+capabilities | JSONB + normalized child rows | payment_create、fee_allocatio
+evidence_refs | 文档 ID / SHA256 / URL / rec | 合同、官方 API、Webhook
+approval_status / valid_from / | 状态 + 时间 | NOT_REVIEWED、EVIDENCE_PENDIN
+maker / checker / approvers | User reference | 创建、法律审查、技术
+last_verified_at / version | 时间 + 整数 | 复核时间和版本。
+
+--- node=79 p80 Paragraph idx[13574,13574] ---
+
+--- node=80 p81 Heading idx[13575,13613] ---
+F.9 Provider 字段映射登记（不得虚构 Airwallex 字段）
+
+--- node=81 p82 Paragraph idx[13614,13812] ---
+GCOS 先定义内部 canonical field，再由已取得的 Airwallex 官方文档把每个字段映射到 request path、response path、webhook event type、required scope、API version 和 source doc
+
+--- node=82 p83 Table idx[13813,14567] ---
+GCOS canonical field | 官方映射需填写 | 当前状态／处理
+provider_account_reference | 官方 account id 字段路径 | OPEN：等待 Platform Merchan
+payment_reference | 官方 payment/transaction id | OPEN：不得手写 endpoint 
+fee_allocation_reference | 费用分配／平台费的正 | OPEN：需合同与官方 API 
+merchant_proceeds_reference | 商户资金归属记录／交 | OPEN：需 Provider 说明其
+payout_reference | 结算请求、状态、失败 | OPEN：未批准不得展示
+refund_reference | 退款创建与检索字段、 | OPEN：以官方退款文档
+dispute_reference | 争议对象、证据提交、 | OPEN：以官方争议文档
+reserve / negative_balance | 余额、hold、reserve、负 | OPEN：若 Provider 不提供
+settlement_report_reference | 报告下载、时间范围、 | OPEN：等待正式报表规
+
+--- node=83 p84 Paragraph idx[14568,14568] ---
+
+--- node=84 p85 Heading idx[14569,14595] ---
+F.10 API Adapter 必须提供的内部接口
+
+--- node=85 p86 Table idx[14596,15574] ---
+内部接口（非 Airwallex e | 职责 | 必须的幂等／验证
+getCapabilities(corridor, merc | 读取获批 capability regist | 无唯一可用 capability 时
+createConnectedAccountOnboardi | 按获批 onboarding 模式生 | merchant + onboarding request 
+retrieveMerchantAccountStatus( | 同步账户状态和 requirem | 记录 Provider source、retri
+createPaymentIntent(order, quo | 按已核准资金流建立交 | Idempotency-Key、金额币种
+retrievePayment(reference) | 处理未知状态、超时和 | 不得重复扣款；结果需
+createRefund(payment, refund_r | 创建退款申请。 | 退款累计不超过可退额
+retrieveDispute(reference) / s | 同步争议状态、提交证 | Provider deadline、证据 has
+retrievePayouts(account, perio | 同步 Provider 结算与 Payo | 只读 Provider facts；支持
+importSettlementReport(batch) | 导入 Provider settlement/rec | 文件 hash、batch id 唯一
+
+--- node=86 p87 Paragraph idx[15575,15575] ---
+
+--- node=87 p88 Heading idx[15576,15592] ---
+F.11 財務帳本與三方對帳口徑
+
+--- node=88 p89 Paragraph idx[15593,15767] ---
+GCOS 财务子账必须将「交易经济金额」「Provider 实际资金事件」「GCOS 合同费用收入」分层记录。商户本金不是 GCOS 的钱包负债或可支配余额。若 Provider 
+
+--- node=89 p90 Table idx[15768,16457] ---
+记录域 | 必须记录 | 不允许的简化
+Order / Quote | 商品本金、折扣、税、 | 将所有金额合并为一个
+Provider transaction | Provider transaction reference | 用本地订单状态推断 Pr
+Merchant proceeds observation | Provider 报表行、商户账 | GCOS 自行算 merchant withdr
+GCOS revenue subledger | buyer fee receivable/collected | 将商户商品本金计入 GC
+Settlement / payout | Provider payout reference、 | 用订单金额直接表示实
+Reconciliation case | 预期与实得差额、source | 人工改账后删除差异历
+
+--- node=90 p91 Paragraph idx[16458,16458] ---
+
+--- node=91 p92 Heading idx[16459,16479] ---
+F.12 Webhook、事件与恢复要求
+
+--- node=92 p93 Paragraph idx[16480,16548] ---
+Provider webhook 先验证签名、时间窗和防重放，再保存事件原文（敏感字段脱敏／加密），然后快速 ACK；业务处理异步执行。
+
+--- node=93 p94 Paragraph idx[16549,16616] ---
+provider_event_id 建立唯一约束；若 Provider 没有唯一 event id，则建立经官方文档确认的复合去重键。
+
+--- node=94 p95 Paragraph idx[16617,16691] ---
+事件乱序时不能按接收时间盲目覆盖；必要时调用 retrieve authoritative status，以 Provider 权威状态及版本推进。
+
+--- node=95 p96 Paragraph idx[16692,16749] ---
+Provider 请求 timeout 后先查询既有 reference；不得在未知状态下生成新的付款／退款请求。
+
+--- node=96 p97 Paragraph idx[16750,16827] ---
+队列重试采用指数退避、最大次数、DLQ、人工 replay；重放不等于重复业务动作，必须保留 original_event_id 与 replay_id。
+
+--- node=97 p98 Paragraph idx[16828,16895] ---
+Provider API、Webhook、对账文件三种来源互相校验；冲突进入 reconciliation case，不允许自动忽略。
+
+--- node=98 p99 Heading idx[16896,16909] ---
+F.13 B 路徑驗收測試
+
+--- node=99 p100 Table idx[16910,17841] ---
+Case ID | 場景 | 預期結果
+B-001 | Provider capability 未审批 | Live payment endpoint 不被
+B-002 | GCOS 审核通过但 Provider  | 允许草稿店铺；禁止创
+B-003 | Provider account restricted /  | 暂停新 Live 交易，显示
+B-004 | 交易金额或币种与 Quote | 进入 unknown_review，禁止
+B-005 | Webhook 重复／乱序／签 | 重复无副作用；乱序不
+B-006 | Provider 返回付款成功但 | 不得通过 LTP；创建财
+B-007 | Payout 状态未提供。 | 显示 Not reported/Unknown，
+B-008 | 商户发起 Payout，但 capa | 隐藏／禁用主动结算按
+B-009 | 退款提交超时。 | retrieve 原交易／退款状
+B-010 | Chargeback 触发负余额。 | 保存 Provider 事实、合
+B-011 | Reserve 释放。 | 仅依据 Provider 事件更
+B-012 | Provider 合同／capability  | 立即关闭相关 corridor 
+B-013 | Settlement report 重复导入 | 文件 hash/batch id 去重，
+B-014 | Live key 误配置到 staging | 环境隔离门禁拒绝启动
+
+--- node=100 p101 Paragraph idx[17842,17842] ---
+
+--- node=101 p102 Heading idx[17843,17864] ---
+F.14 Airwallex 正式文件清單
+
+--- node=102 p103 Table idx[17865,18755] ---
+文件／證據 | 需要回答的问题 | 接收／核验记录
+Platform Merchant 产品与合 | GCOS 法律实体是否被接 | 文件名、版本、日期、
+Connected Account / sub-mercha | 开户主体、KYC/KYB、Hoste | 官方链接／文件版本／
+Platform funds flow diagram | 买家付款进入哪里；商 | Provider 书面确认的资金
+Platform fees / split / commis | 费用是否可同时收取、 | 合同条款 + API 文档双
+Payout / settlement guide | 自动／商户主动、频率 | 正式文档与 Sandbox eviden
+Refund / dispute / chargeback  | 谁可发起、部分退款、 | 责任矩阵与合同条款。
+API / Webhook / reconciliation | 准确 endpoint、字段、签 | API version、request/response
+Data processing / privacy / se | 数据控制／处理角色、 | DPA、政策、审计报告及
+
+--- node=103 p104 Paragraph idx[18756,18756] ---
+
+--- node=104 p105 Heading idx[18757,18796] ---
+附录 G Creator Payout Center（创作者结算中心）详细规格
+
+===== RANGE 750-850 =====
+
+--- node=750 p751 Paragraph idx[54215,54220] ---
+验收标准：
+
+--- node=751 p752 Paragraph idx[54221,54246] ---
+跨商户混合购物车被明确阻止或拆分，不产生混淆订单。
+
+--- node=752 p753 Paragraph idx[54247,54265] ---
+BUY-004｜结账前报价 [P0]
+
+--- node=753 p754 Paragraph idx[54266,54276] ---
+适用角色：买家、系统
+
+--- node=754 p755 Paragraph idx[54277,54300] ---
+需求：所有下单前必须由服务端创建 Quote。
+
+--- node=755 p756 Paragraph idx[54301,54309] ---
+业务规则与校验：
+
+--- node=756 p757 Paragraph idx[54310,54498] ---
+Quote 包含 items_subtotal、discount_total、tax_total、shipping_total（MVP 为 0／不适用）、buyer_platform_fee、other_mandatory_fee、grand_total、currency、fee_policy_version、tax_poli
+
+--- node=757 p758 Paragraph idx[54499,54538] ---
+服务端重新校验商品状态、库存／名额、可售国家、商户状态、套餐、订单类型和政策。
+
+--- node=758 p759 Paragraph idx[54539,54581] ---
+Quote 使用唯一 quote_id、生成时间及过期时间；客户端不得自行计算金额。
+
+--- node=759 p760 Paragraph idx[54582,54587] ---
+验收标准：
+
+--- node=760 p761 Paragraph idx[54588,54618] ---
+篡改客户端价格、税费、折扣和 fee 字段不能改变最终报价。
+
+--- node=761 p762 Paragraph idx[54619,54640] ---
+BUY-005｜强制费用主价展示 [P0]
+
+--- node=762 p763 Paragraph idx[54641,54651] ---
+适用角色：买家、商户
+
+--- node=763 p764 Paragraph idx[54652,54675] ---
+需求：依适用国家政策决定主标价与费用分项展示。
+
+--- node=764 p765 Paragraph idx[54676,54684] ---
+业务规则与校验：
+
+--- node=765 p766 Paragraph idx[54685,54738] ---
+当法规要求将可预先计算的强制费用纳入主标价时，列表页、详情页、购物车和结账统一展示含费价格；明细仍可拆分。
+
+--- node=766 p767 Paragraph idx[54739,54781] ---
+若法律允许且服务费必须另列，必须在消费者作出购买决定前清晰、醒目展示金额或计算方式。
+
+--- node=767 p768 Paragraph idx[54782,54842] ---
+服务费是否 mandatory、是否可计算、展示方式由 Country Fee Policy 决定；缺政策时不开放结账。
+
+--- node=768 p769 Paragraph idx[54843,54894] ---
+支付方式特有 surcharge 必须单独评估，不得改名为 platform service fee。
+
+--- node=769 p770 Paragraph idx[54895,54900] ---
+验收标准：
+
+--- node=770 p771 Paragraph idx[54901,54931] ---
+页面、移动端、语言和币种切换后总价一致，无临门增加强制费用。
+
+--- node=771 p772 Paragraph idx[54932,54955] ---
+BUY-006｜结账身份、条款与确认 [P0]
+
+--- node=772 p773 Paragraph idx[54956,54963] ---
+适用角色：买家
+
+--- node=773 p774 Paragraph idx[54964,54998] ---
+需求：在支付前确认买家资料、服务条款、退款政策、隐私说明和价格明细。
+
+--- node=774 p775 Paragraph idx[54999,55007] ---
+业务规则与校验：
+
+--- node=775 p776 Paragraph idx[55008,55043] ---
+记录条款版本、语言、时间、用户及订单关联；按司法辖区决定明确同意方式。
+
+--- node=776 p777 Paragraph idx[55044,55087] ---
+数字内容即时履约所需的消费者明确同意／权利确认须按国家规则配置，未经审核不得全球启用。
+
+--- node=777 p778 Paragraph idx[55088,55129] ---
+Guest checkout 是否允许按市场策略配置；涉及文件访问仍需可验证身份。
+
+--- node=778 p779 Paragraph idx[55130,55135] ---
+验收标准：
+
+--- node=779 p780 Paragraph idx[55136,55157] ---
+订单保存同意快照；未勾选必需条款不能下单。
+
+--- node=780 p781 Paragraph idx[55158,55181] ---
+BUY-007｜订单创建与防重复提交 [P0]
+
+--- node=781 p782 Paragraph idx[55182,55189] ---
+适用角色：买家
+
+--- node=782 p783 Paragraph idx[55190,55212] ---
+需求：由有效 Quote 创建 Order。
+
+--- node=783 p784 Paragraph idx[55213,55221] ---
+业务规则与校验：
+
+--- node=784 p785 Paragraph idx[55222,55271] ---
+创建接口必须支持 Idempotency-Key；同一买家、同一 key 和同一请求返回同一结果。
+
+--- node=785 p786 Paragraph idx[55272,55338] ---
+订单行、金额快照、费率快照、条款快照、需求答案、库存预留和待支付 Payment Intent 通过事务／可靠 Outbox 创建。
+
+--- node=786 p787 Paragraph idx[55339,55386] ---
+同一 Quote 是否可重复下单必须防护；一个 Quote 默认只能成功转成一个 Order。
+
+--- node=787 p788 Paragraph idx[55387,55392] ---
+验收标准：
+
+--- node=788 p789 Paragraph idx[55393,55411] ---
+网络重试不会创建重复订单或重复收费。
+
+--- node=789 p790 Paragraph idx[55412,55432] ---
+BUY-008｜结账异常及过期 [P0]
+
+--- node=790 p791 Paragraph idx[55433,55443] ---
+适用角色：买家、系统
+
+--- node=791 p792 Paragraph idx[55444,55485] ---
+需求：处理 Quote 过期、价格变更、商户暂停、商品下架、库存不足及地区不可售。
+
+--- node=792 p793 Paragraph idx[55486,55494] ---
+业务规则与校验：
+
+--- node=793 p794 Paragraph idx[55495,55520] ---
+失效时返回可理解错误和重新报价入口；不得静默改价。
+
+--- node=794 p795 Paragraph idx[55521,55563] ---
+支付过程中商品下架不自动取消 Provider 已成功的付款；转人工／自动补偿流程。
+
+--- node=795 p796 Paragraph idx[55564,55569] ---
+验收标准：
+
+--- node=796 p797 Paragraph idx[55570,55587] ---
+所有异常不会生成未解释的订单总价。
+
+--- node=797 p798 Paragraph idx[55588,55607] ---
+BUY-009｜买家订单中心 [P0]
+
+--- node=798 p799 Paragraph idx[55608,55615] ---
+适用角色：买家
+
+--- node=799 p800 Paragraph idx[55616,55652] ---
+需求：展示订单列表、详情、付款状态、履约进度、交付文件、退款和争议状态。
+
+--- node=800 p801 Paragraph idx[55653,55661] ---
+业务规则与校验：
+
+--- node=801 p802 Paragraph idx[55662,55685] ---
+状态描述不能误导；付款成功与交付完成分开显示。
+
+--- node=802 p803 Paragraph idx[55686,55712] ---
+隐去商户内部备注、Provider 密钥、风险分值。
+
+--- node=803 p804 Paragraph idx[55713,55729] ---
+下载使用短效、授权、可撤销链接。
+
+--- node=804 p805 Paragraph idx[55730,55735] ---
+验收标准：
+
+--- node=805 p806 Paragraph idx[55736,55749] ---
+买家只看到自身可访问订单。
+
+--- node=806 p807 Paragraph idx[55750,55768] ---
+BUY-010｜本地化显示 [P1]
+
+--- node=807 p808 Paragraph idx[55769,55779] ---
+适用角色：访客、买家
+
+--- node=808 p809 Paragraph idx[55780,55807] ---
+需求：根据用户选择或可信区域推断显示语言、时区和币种。
+
+--- node=809 p810 Paragraph idx[55808,55816] ---
+业务规则与校验：
+
+--- node=810 p811 Paragraph idx[55817,55865] ---
+地区推断不得作为唯一法律判断依据；结账前锁定 Country Context 并允许必要时修正。
+
+--- node=811 p812 Paragraph idx[55866,55921] ---
+金额显示遵循 Intl／currency registry；存储统一使用 ISO currency code。
+
+--- node=812 p813 Paragraph idx[55922,55941] ---
+时间存储 UTC，前端按用户时区显示。
+
+--- node=813 p814 Paragraph idx[55942,55947] ---
+验收标准：
+
+--- node=814 p815 Paragraph idx[55948,55968] ---
+页面语言切换不更改订单币种或已锁定报价。
+
+--- node=815 p816 Paragraph idx[55969,55983] ---
+12 订单、履约、交付与售后
+
+--- node=816 p817 Paragraph idx[55984,56005] ---
+ORD-001｜订单主数据与快照 [P0]
+
+--- node=817 p818 Paragraph idx[56006,56019] ---
+适用角色：买家、商户、平台
+
+--- node=818 p819 Paragraph idx[56020,56066] ---
+需求：订单保存买卖双方、Tenant、Store、商品行、金额、币种、地区、条款和政策快照。
+
+--- node=819 p820 Paragraph idx[56067,56075] ---
+业务规则与校验：
+
+--- node=820 p821 Paragraph idx[56076,56112] ---
+MVP 一单一商户；订单行保留商品版本、名称、选项、单位价格和数量快照。
+
+--- node=821 p822 Paragraph idx[56113,56148] ---
+订单不可通过普通编辑接口修改金额；需通过有权限的退款、调整或更正交易。
+
+--- node=822 p823 Paragraph idx[56149,56172] ---
+订单编号面向用户可读但不可预测；内部主键独立。
+
+--- node=823 p824 Paragraph idx[56173,56178] ---
+验收标准：
+
+--- node=824 p825 Paragraph idx[56179,56201] ---
+历史订单不随商品、套餐、国家政策变化而变化。
+
+--- node=825 p826 Paragraph idx[56202,56224] ---
+ORD-002｜订单与付款状态分离 [P0]
+
+--- node=826 p827 Paragraph idx[56225,56238] ---
+适用角色：系统、商户、买家
+
+--- node=827 p828 Paragraph idx[56239,56325] ---
+需求：分别维护 order_status、payment_status、fulfillment_status、refund_status 和 dispute_status。
+
+--- node=828 p829 Paragraph idx[56326,56334] ---
+业务规则与校验：
+
+--- node=829 p830 Paragraph idx[56335,56357] ---
+不得用单一 status 表示所有生命周期。
+
+--- node=830 p831 Paragraph idx[56358,56408] ---
+Provider 事件、履约事件和退款事件分别驱动对应状态；状态汇总按确定性 reducer 计算。
+
+--- node=831 p832 Paragraph idx[56409,56441] ---
+发生冲突进入 needs_review，不允许客户端直接写状态。
+
+--- node=832 p833 Paragraph idx[56442,56447] ---
+验收标准：
+
+--- node=833 p834 Paragraph idx[56448,56472] ---
+支付成功但订单仍待履约；退款不自动伪造交付状态。
+
+--- node=834 p835 Paragraph idx[56473,56491] ---
+ORD-003｜订单状态机 [P0]
+
+--- node=835 p836 Paragraph idx[56492,56505] ---
+适用角色：系统、商户、买家
+
+--- node=836 p837 Paragraph idx[56506,56672] ---
+需求：订单状态支持 draft、pending_payment、payment_processing、paid、in_fulfillment、delivered、completed、cancelled、expired、partially_refunded、refunded、disputed、late_payment
+
+--- node=837 p838 Paragraph idx[56673,56681] ---
+业务规则与校验：
+
+--- node=838 p839 Paragraph idx[56682,56715] ---
+每个转移定义触发事件、角色权限、前置状态、业务校验、审计与副作用。
+
+--- node=839 p840 Paragraph idx[56716,56760] ---
+终态不得回到普通处理中；late_payment_review 仅由系统／授权运营解除。
+
+--- node=840 p841 Paragraph idx[56761,56788] ---
+金额和支付状态不得由商户 UI 手动标记为 paid。
+
+--- node=841 p842 Paragraph idx[56789,56794] ---
+验收标准：
+
+--- node=842 p843 Paragraph idx[56795,56817] ---
+非法状态转移返回 409 且留下可审计事件。
+
+--- node=843 p844 Paragraph idx[56818,56837] ---
+ORD-004｜商户工作队列 [P0]
+
+--- node=844 p845 Paragraph idx[56838,56847] ---
+适用角色：商户成员
+
+--- node=845 p846 Paragraph idx[56848,56878] ---
+需求：商户查看待处理、已接单、需补充资料、待交付及售后队列。
+
+--- node=846 p847 Paragraph idx[56879,56887] ---
+业务规则与校验：
+
+--- node=847 p848 Paragraph idx[56888,56933] ---
+队列默认 tenant scoped；支持筛选、排序、cursor pagination。
+
+--- node=848 p849 Paragraph idx[56934,56950] ---
+内部备注与买家可见消息分栏存储。
+
+--- node=849 p850 Paragraph idx[56951,56977] ---
+SLA／逾期提醒按订单类型配置，不自动改变订单状态。
+
+===== RANGE 900-1135 =====
+
+--- node=900 p901 Paragraph idx[58138,58146] ---
+业务规则与校验：
+
+--- node=901 p902 Paragraph idx[58147,58169] ---
+消息、附件分级访问；运营可基于工单权限审查。
+
+--- node=902 p903 Paragraph idx[58170,58217] ---
+争议涉及支付拒付时同步 dispute workflow，但不可覆盖 Provider 事实。
+
+--- node=903 p904 Paragraph idx[58218,58232] ---
+保存沟通留存期限和导出审计。
+
+--- node=904 p905 Paragraph idx[58233,58238] ---
+验收标准：
+
+--- node=905 p906 Paragraph idx[58239,58256] ---
+不相关商户或买家不能读取订单沟通。
+
+--- node=906 p907 Paragraph idx[58257,58271] ---
+13 费率引擎与四类平台收入
+
+--- node=907 p908 Paragraph idx[58272,58352] ---
+费用引擎是 GCOS 商业模式的核心。所有费率必须可版本化、可追踪、可解释，并且在 Quote 生成时锁定。不得将支付手续费、FX 成本或当地强制费用任意
+
+--- node=908 p909 Paragraph idx[58353,58374] ---
+FEE-001｜四类收入独立建模 [P0]
+
+--- node=909 p910 Paragraph idx[58375,58390] ---
+适用角色：平台财务、商户、买家
+
+--- node=910 p911 Paragraph idx[58391,58491] ---
+需求：独立管理 buyer_platform_fee、merchant_transaction_commission、saas_subscription_fee、resource_usage_fee。
+
+--- node=911 p912 Paragraph idx[58492,58500] ---
+业务规则与校验：
+
+--- node=912 p913 Paragraph idx[58501,58547] ---
+每类收入有独立 policy、计算基础、付款责任人、账单／订单关联、收入确认状态与退款规则。
+
+--- node=913 p914 Paragraph idx[58548,58586] ---
+禁止合并为一个通用 fee 字段；数据库、发票、报表和 API 均需可区分。
+
+--- node=914 p915 Paragraph idx[58587,58604] ---
+广告收入模块不得创建、显示或启用。
+
+--- node=915 p916 Paragraph idx[58605,58610] ---
+验收标准：
+
+--- node=916 p917 Paragraph idx[58611,58635] ---
+四种收费在 UI、数据、对账和报表可以独立追踪。
+
+--- node=917 p918 Paragraph idx[58636,58657] ---
+FEE-002｜买家端平台服务费 [P0]
+
+--- node=918 p919 Paragraph idx[58658,58673] ---
+适用角色：平台政策管理员、买家
+
+--- node=919 p920 Paragraph idx[58674,58695] ---
+需求：依商户套餐或订单类型设置买家服务费。
+
+--- node=920 p921 Paragraph idx[58696,58704] ---
+业务规则与校验：
+
+--- node=921 p922 Paragraph idx[58705,58739] ---
+费率可为 0、固定金额或百分比；定义取整规则、适用范围、上限及币种。
+
+--- node=922 p923 Paragraph idx[58740,58827] ---
+支持依据 merchant_plan、order_type、merchant_country、buyer_country、category、currency 与生效时间匹配。
+
+--- node=923 p924 Paragraph idx[58828,58876] ---
+Quote 生成后保存费率 policy id/version、计算基数、公式、数值与结果金额。
+
+--- node=924 p925 Paragraph idx[58877,58914] ---
+若无法判断法律展示方式或支付商允许性，规则为 disabled，不得猜测。
+
+--- node=925 p926 Paragraph idx[58915,58920] ---
+验收标准：
+
+--- node=926 p927 Paragraph idx[58921,58963] ---
+规则冲突时按明确 precedence 处理；无唯一匹配时 fail closed。
+
+--- node=927 p928 Paragraph idx[58964,58983] ---
+FEE-003｜商户订单抽成 [P0]
+
+--- node=928 p929 Paragraph idx[58984,58996] ---
+适用角色：平台财务、商户
+
+--- node=929 p930 Paragraph idx[58997,59031] ---
+需求：根据商户套餐、商户协议和订单类别计算 GCOS 商户交易费用。
+
+--- node=930 p931 Paragraph idx[59032,59040] ---
+业务规则与校验：
+
+--- node=931 p932 Paragraph idx[59041,59114] ---
+默认建议基数为商品／服务小计减适用卖家折扣，不包含税、物流、买家服务费、支付处理费、FX；最终以双方已接受合同及获批 Provider 流程为准。
+
+--- node=932 p933 Paragraph idx[59115,59151] ---
+比例或固定费用、最低／最高额、币种、退款时冲回和负向调整规则全部版本化。
+
+--- node=933 p934 Paragraph idx[59152,59207] ---
+订单必须关联生效的 Merchant Fee Agreement 和 fee policy snapshot。
+
+--- node=934 p935 Paragraph idx[59208,59248] ---
+抽成只表示 GCOS 对商户的合同费用，不推导 GCOS 可占有／暂存买家本金。
+
+--- node=935 p936 Paragraph idx[59249,59254] ---
+验收标准：
+
+--- node=936 p937 Paragraph idx[59255,59280] ---
+无法找到有效商户合约／费率时阻止结账或转平台审批。
+
+--- node=937 p938 Paragraph idx[59281,59299] ---
+FEE-004｜计价与精度 [P0]
+
+--- node=938 p939 Paragraph idx[59300,59311] ---
+适用角色：所有金额服务
+
+--- node=939 p940 Paragraph idx[59312,59343] ---
+需求：使用确定性 Decimal 或最小货币单位进行金额计算。
+
+--- node=940 p941 Paragraph idx[59344,59352] ---
+业务规则与校验：
+
+--- node=941 p942 Paragraph idx[59353,59377] ---
+绝不使用 IEEE-754 浮点数进行金额运算。
+
+--- node=942 p943 Paragraph idx[59378,59421] ---
+对 ISO 4217 货币小数位、零／三位小数币种、百分比精度和中间精度定义统一策略。
+
+--- node=943 p944 Paragraph idx[59422,59467] ---
+取整规则必须明确（例如 half-up 或国家／合同指定），整单与行项目不能各自随意取整。
+
+--- node=944 p945 Paragraph idx[59468,59510] ---
+储存原始基数、rate、rounding mode、计算后金额及 currency。
+
+--- node=945 p946 Paragraph idx[59511,59516] ---
+验收标准：
+
+--- node=946 p947 Paragraph idx[59517,59547] ---
+相同输入与费率版本产生完全相同结果；边界测试覆盖大额和精度。
+
+--- node=947 p948 Paragraph idx[59548,59571] ---
+FEE-005｜费率优先级与政策命中 [P0]
+
+--- node=948 p949 Paragraph idx[59572,59584] ---
+适用角色：平台政策管理员
+
+--- node=949 p950 Paragraph idx[59585,59624] ---
+需求：确定国家、付款方式、套餐、订单类型、商品类别和商户合约之间的匹配优先级。
+
+--- node=950 p951 Paragraph idx[59625,59633] ---
+业务规则与校验：
+
+--- node=951 p952 Paragraph idx[59634,59688] ---
+国家法定限制、Provider capability／contract 是硬约束，高于 GCOS 商业费率。
+
+--- node=952 p953 Paragraph idx[59689,59762] ---
+推荐优先级：硬性禁用／地区规则 → Provider 能力 → 商户合约 → 商户套餐 → 订单类型默认 → 平台默认；具体冲突规则写入配置说明。
+
+--- node=953 p954 Paragraph idx[59763,59820] ---
+规则重叠、有效期冲突或条件缺失时 fail closed 并产生 policy evaluation trace。
+
+--- node=954 p955 Paragraph idx[59821,59826] ---
+验收标准：
+
+--- node=955 p956 Paragraph idx[59827,59847] ---
+可从订单审计到最终命中规则及未命中原因。
+
+--- node=956 p957 Paragraph idx[59848,59871] ---
+FEE-006｜退款、取消与费用冲回 [P0]
+
+--- node=957 p958 Paragraph idx[59872,59887] ---
+适用角色：平台财务、商户、买家
+
+--- node=958 p959 Paragraph idx[59888,59913] ---
+需求：对买家平台服务费与商户抽成分别定义退款处理。
+
+--- node=959 p960 Paragraph idx[59914,59922] ---
+业务规则与校验：
+
+--- node=960 p961 Paragraph idx[59923,59964] ---
+每一市场政策明确买家服务费可退／不可退／比例退／条件退及披露措辞；不能设全球默认。
+
+--- node=961 p962 Paragraph idx[59965,60018] ---
+商户抽成退回与否依商户协议、已确认履约阶段及 Provider 实际 reverse／refund 结果。
+
+--- node=962 p963 Paragraph idx[60019,60057] ---
+原始费用记录不可删除；以反向 entry／credit note 记录调整。
+
+--- node=963 p964 Paragraph idx[60058,60081] ---
+分次部分退款要支持累计退款上限和剩余可退金额。
+
+--- node=964 p965 Paragraph idx[60082,60087] ---
+验收标准：
+
+--- node=965 p966 Paragraph idx[60088,60111] ---
+重复退款、部分退款和失败退款不会重复冲回收入。
+
+--- node=966 p967 Paragraph idx[60112,60132] ---
+FEE-007｜费率模拟与审计 [P1]
+
+--- node=967 p968 Paragraph idx[60133,60148] ---
+适用角色：平台财务、政策审批人
+
+--- node=968 p969 Paragraph idx[60149,60182] ---
+需求：上线前可模拟给定国家／币种／套餐／商品／订单类型的费用计算。
+
+--- node=969 p970 Paragraph idx[60183,60191] ---
+业务规则与校验：
+
+--- node=970 p971 Paragraph idx[60192,60219] ---
+模拟只读、不创建真实交易；显示命中规则与价格披露模式。
+
+--- node=971 p972 Paragraph idx[60220,60253] ---
+费率变更采用 maker-checker 双人审批和预约生效时间。
+
+--- node=972 p973 Paragraph idx[60254,60278] ---
+历史订单保留原版本；回滚新费率不覆盖已生成快照。
+
+--- node=973 p974 Paragraph idx[60279,60284] ---
+验收标准：
+
+--- node=974 p975 Paragraph idx[60285,60308] ---
+未审批变更不能生效；所有模拟和发布动作有日志。
+
+--- node=975 p976 Paragraph idx[60309,60338] ---
+14 支付、退款、拒付与 Provider Adapter
+
+--- node=976 p977 Table idx[60339,60518] ---
+提示｜重要限制：GCOS 
+
+--- node=977 p978 Paragraph idx[60519,60519] ---
+
+--- node=978 p979 Paragraph idx[60520,60554] ---
+PAY-001｜Provider Adapter 标准接口 [P0]
+
+--- node=979 p980 Paragraph idx[60555,60566] ---
+适用角色：后端支付模块
+
+--- node=980 p981 Paragraph idx[60567,60599] ---
+需求：建立与业务无关的 Provider Adapter 契约。
+
+--- node=981 p982 Paragraph idx[60600,60608] ---
+业务规则与校验：
+
+--- node=982 p983 Paragraph idx[60609,60822] ---
+接口包括 capability discovery、merchant onboarding reference、create payment intent、retrieve payment、cancel/expire payment、refund、verify webhook、list/retrieve dispute、provider settle
+
+--- node=983 p984 Paragraph idx[60823,60869] ---
+只有被正式批准和官方文档支持的 capability 才可启用；不能用猜测字段模拟真实能力。
+
+--- node=984 p985 Paragraph idx[60870,60907] ---
+Provider API 凭证在 Secret Manager；日志脱敏。
+
+--- node=985 p986 Paragraph idx[60908,60913] ---
+验收标准：
+
+--- node=986 p987 Paragraph idx[60914,60959] ---
+Mock Adapter 可覆盖完整接口；未实现能力返回明确 NOT_SUPPORTED。
+
+--- node=987 p988 Paragraph idx[60960,60986] ---
+PAY-002｜Mock Provider [P0]
+
+--- node=988 p989 Paragraph idx[60987,61002] ---
+适用角色：开发、QA、平台运营
+
+--- node=989 p990 Paragraph idx[61003,61025] ---
+需求：提供仅限开发／测试环境的模拟支付服务。
+
+--- node=990 p991 Paragraph idx[61026,61034] ---
+业务规则与校验：
+
+--- node=991 p992 Paragraph idx[61035,61182] ---
+可模拟 succeeded、failed、requires_action、processing、timeout、duplicate webhook、out-of-order webhook、late success、refund pending/success/failure、dispute。
+
+--- node=992 p993 Paragraph idx[61183,61211] ---
+Mock 交易绝不触发真实资金流；页面清晰标注模拟状态。
+
+--- node=993 p994 Paragraph idx[61212,61248] ---
+生产环境配置校验阻止 Mock 被误当真实收款启用，除非明确为受控演练。
+
+--- node=994 p995 Paragraph idx[61249,61254] ---
+验收标准：
+
+--- node=995 p996 Paragraph idx[61255,61274] ---
+自动化测试可以确定性重现所有支付异常。
+
+--- node=996 p997 Paragraph idx[61275,61296] ---
+PAY-003｜商户支付资格闸门 [P0]
+
+--- node=997 p998 Paragraph idx[61297,61311] ---
+适用角色：平台审核、支付模块
+
+--- node=998 p999 Paragraph idx[61312,61364] ---
+需求：在创建真实支付前检查 Tenant 与 Provider account eligibility。
+
+--- node=999 p1000 Paragraph idx[61365,61373] ---
+业务规则与校验：
+
+--- node=1000 p1001 Paragraph idx[61374,61426] ---
+GCOS onboarding approved 与 Provider enabled 是两个独立状态。
+
+--- node=1001 p1002 Paragraph idx[61427,61530] ---
+要求 merchant category、country、currency、payment method、connected-account capability 均匹配 active allowlist。
+
+--- node=1002 p1003 Paragraph idx[61531,61604] ---
+任何 unknown、restricted、action_required 或 missing capability 都 fail closed。
+
+--- node=1003 p1004 Paragraph idx[61605,61610] ---
+验收标准：
+
+--- node=1004 p1005 Paragraph idx[61611,61644] ---
+不符合资格不调用 Provider create payment。
+
+--- node=1005 p1006 Paragraph idx[61645,61677] ---
+PAY-004｜Payment Intent 生命周期 [P0]
+
+--- node=1006 p1007 Paragraph idx[61678,61690] ---
+适用角色：买家、支付模块
+
+--- node=1007 p1008 Paragraph idx[61691,61750] ---
+需求：订单创建时建立本地 Payment Intent，记录外部 Provider intent reference。
+
+--- node=1008 p1009 Paragraph idx[61751,61759] ---
+业务规则与校验：
+
+--- node=1009 p1010 Paragraph idx[61760,61885] ---
+状态 created、requires_action、processing、succeeded、failed、cancelled、expired、partially_refunded、refunded、disputed、unknown_review。
+
+--- node=1010 p1011 Paragraph idx[61886,61942] ---
+本地状态以经过验证的 Provider 事实更新；不能从浏览器 return URL alone 判定支付成功。
+
+--- node=1011 p1012 Paragraph idx[61943,62019] ---
+每个 Payment Intent 记录预期金额、币种、订单、Idempotency-Key 和 Provider account reference。
+
+--- node=1012 p1013 Paragraph idx[62020,62025] ---
+验收标准：
+
+--- node=1013 p1014 Paragraph idx[62026,62055] ---
+只能在 Provider 验证的金额和币种匹配后标记成功。
+
+--- node=1014 p1015 Paragraph idx[62056,62080] ---
+PAY-005｜支付创建幂等与金额校验 [P0]
+
+--- node=1015 p1016 Paragraph idx[62081,62090] ---
+适用角色：支付模块
+
+--- node=1016 p1017 Paragraph idx[62091,62112] ---
+需求：创建支付操作必须幂等并校验订单报价。
+
+--- node=1017 p1018 Paragraph idx[62113,62121] ---
+业务规则与校验：
+
+--- node=1018 p1019 Paragraph idx[62122,62177] ---
+请求幂等键与 Provider idempotency key 关联；网络超时后先查询状态，不盲目创建新支付。
+
+--- node=1019 p1020 Paragraph idx[62178,62242] ---
+Provider 回传金额、币种、merchant reference 不匹配时进入 unknown_review 并冻结交付。
+
+--- node=1020 p1021 Paragraph idx[62243,62270] ---
+支付有效期、重复支付和多 intent 处理策略明确。
+
+--- node=1021 p1022 Paragraph idx[62271,62276] ---
+验收标准：
+
+--- node=1022 p1023 Paragraph idx[62277,62299] ---
+重复请求不会造成重复扣款；错金额不触发履约。
+
+--- node=1023 p1024 Paragraph idx[62300,62328] ---
+PAY-006｜Webhook 验签与重放保护 [P0]
+
+--- node=1024 p1025 Paragraph idx[62329,62338] ---
+适用角色：支付模块
+
+--- node=1025 p1026 Paragraph idx[62339,62372] ---
+需求：接收 Provider webhook 并安全、幂等地处理。
+
+--- node=1026 p1027 Paragraph idx[62373,62381] ---
+业务规则与校验：
+
+--- node=1027 p1028 Paragraph idx[62382,62419] ---
+验证签名、时间戳、来源和 payload；对支持的签名机制按官方文档实现。
+
+--- node=1028 p1029 Paragraph idx[62420,62455] ---
+使用 provider_event_id 唯一约束；重复事件无副作用。
+
+--- node=1029 p1030 Paragraph idx[62456,62492] ---
+先持久化原始事件（敏感字段脱敏／加密），快速 ACK，再由队列异步处理。
+
+--- node=1030 p1031 Paragraph idx[62493,62537] ---
+处理乱序事件时按 Provider 查询 API／状态版本解决，不按到达时间覆盖新状态。
+
+--- node=1031 p1032 Paragraph idx[62538,62569] ---
+无法验证签名／解析事件隔离到 dead-letter 并告警。
+
+--- node=1032 p1033 Paragraph idx[62570,62575] ---
+验收标准：
+
+--- node=1033 p1034 Paragraph idx[62576,62599] ---
+签名无效、重放、重复、乱序和队列重试测试通过。
+
+--- node=1034 p1035 Paragraph idx[62600,62620] ---
+PAY-007｜买家支付返回页 [P0]
+
+--- node=1035 p1036 Paragraph idx[62621,62628] ---
+适用角色：买家
+
+--- node=1036 p1037 Paragraph idx[62629,62660] ---
+需求：从 Provider 返回后显示处理中／成功／失败结果。
+
+--- node=1037 p1038 Paragraph idx[62661,62669] ---
+业务规则与校验：
+
+--- node=1038 p1039 Paragraph idx[62670,62711] ---
+页面必须重新向 GCOS 查询 Payment Intent，不能信任客户端参数。
+
+--- node=1039 p1040 Paragraph idx[62712,62751] ---
+Provider 尚未确认时显示 processing，不显示已付款／已完成。
+
+--- node=1040 p1041 Paragraph idx[62752,62773] ---
+支持用户安全重试查看状态，不重复创建支付。
+
+--- node=1041 p1042 Paragraph idx[62774,62779] ---
+验收标准：
+
+--- node=1042 p1043 Paragraph idx[62780,62804] ---
+伪造 success query 无法改变订单。
+
+--- node=1043 p1044 Paragraph idx[62805,62827] ---
+PAY-008｜部分退款与全额退款 [P0]
+
+--- node=1044 p1045 Paragraph idx[62828,62844] ---
+适用角色：商户授权用户、平台财务
+
+--- node=1045 p1046 Paragraph idx[62845,62885] ---
+需求：在 Provider 能力及权限范围内创建 refund request。
+
+--- node=1046 p1047 Paragraph idx[62886,62894] ---
+业务规则与校验：
+
+--- node=1047 p1048 Paragraph idx[62895,62918] ---
+校验已捕获金额减成功退款金额；不超过可退余额。
+
+--- node=1048 p1049 Paragraph idx[62919,62940] ---
+部分退款与多商品行分配规则确定并保留审计。
+
+--- node=1049 p1050 Paragraph idx[62941,62974] ---
+Provider 异步退款状态逐事件更新；提交成功不等于退款到账。
+
+--- node=1050 p1051 Paragraph idx[62975,63009] ---
+需人工审批的金额阈值和 maker-checker 由平台政策配置。
+
+--- node=1051 p1052 Paragraph idx[63010,63015] ---
+验收标准：
+
+--- node=1052 p1053 Paragraph idx[63016,63036] ---
+超额、重复、未成功支付的退款请求被拒绝。
+
+--- node=1053 p1054 Paragraph idx[63037,63055] ---
+PAY-009｜拒付／争议 [P1]
+
+--- node=1054 p1055 Paragraph idx[63056,63071] ---
+适用角色：平台风险、财务、商户
+
+--- node=1055 p1056 Paragraph idx[63072,63120] ---
+需求：支持 Provider dispute webhook、资料收集、截止日、响应状态及结果。
+
+--- node=1056 p1057 Paragraph idx[63121,63129] ---
+业务规则与校验：
+
+--- node=1057 p1058 Paragraph idx[63130,63181] ---
+Dispute 与 Order、Payment、Provider case reference 关联。
+
+--- node=1058 p1059 Paragraph idx[63182,63221] ---
+保存证据提交时间、责任人和 Provider decision；截止日有提醒。
+
+--- node=1059 p1060 Paragraph idx[63222,63237] ---
+不得宣称平台能控制发卡行裁决。
+
+--- node=1060 p1061 Paragraph idx[63238,63270] ---
+拒付可能引发负向调整、商户限制和风险调查；按合同及当地规则处理。
+
+--- node=1061 p1062 Paragraph idx[63271,63276] ---
+验收标准：
+
+--- node=1062 p1063 Paragraph idx[63277,63299] ---
+重复争议事件幂等；未处理截止日产生升级告警。
+
+--- node=1063 p1064 Paragraph idx[63300,63337] ---
+PAY-010｜Provider settlement 状态展示 [P0]
+
+--- node=1064 p1065 Paragraph idx[63338,63350] ---
+适用角色：商户、平台财务
+
+--- node=1065 p1066 Paragraph idx[63351,63400] ---
+需求：仅展示 Provider 回报的结算状态、金额、币种、预计／实际日期和 reference。
+
+--- node=1066 p1067 Paragraph idx[63401,63409] ---
+业务规则与校验：
+
+--- node=1067 p1068 Paragraph idx[63410,63441] ---
+不得推算为可提现余额；不得给商户提供 GCOS 自有钱包提现。
+
+--- node=1068 p1069 Paragraph idx[63442,63473] ---
+结算信息注明来源和最后同步时间；未知状态标识 unknown。
+
+--- node=1069 p1070 Paragraph idx[63474,63517] ---
+若 Provider 不提供 split／settlement 资料，则不模拟或伪造。
+
+--- node=1070 p1071 Paragraph idx[63518,63523] ---
+验收标准：
+
+--- node=1071 p1072 Paragraph idx[63524,63546] ---
+UI 不将账务记录描述为银行余额或电子货币。
+
+--- node=1072 p1073 Paragraph idx[63547,63566] ---
+PAY-011｜付款方式开关 [P0]
+
+--- node=1073 p1074 Paragraph idx[63567,63582] ---
+适用角色：平台运营、支付管理员
+
+--- node=1074 p1075 Paragraph idx[63583,63623] ---
+需求：按 Provider capability 与国家政策启用／停用付款方式。
+
+--- node=1075 p1076 Paragraph idx[63624,63632] ---
+业务规则与校验：
+
+--- node=1076 p1077 Paragraph idx[63633,63666] ---
+支付方式白名单按商户国家、买家国家、币种、商品类型和合同能力匹配。
+
+--- node=1077 p1078 Paragraph idx[63667,63695] ---
+必须展示可用性与费用规则；不因方法差异而暗中变更服务费。
+
+--- node=1078 p1079 Paragraph idx[63696,63716] ---
+可紧急关闭新支付但不能删除既有付款记录。
+
+--- node=1079 p1080 Paragraph idx[63717,63722] ---
+验收标准：
+
+--- node=1080 p1081 Paragraph idx[63723,63750] ---
+停用后新订单不创建对应 payment method。
+
+--- node=1081 p1082 Paragraph idx[63751,63773] ---
+PAY-012｜支付超时与迟到结果 [P0]
+
+--- node=1082 p1083 Paragraph idx[63774,63788] ---
+适用角色：支付模块、平台支持
+
+--- node=1083 p1084 Paragraph idx[63789,63835] ---
+需求：处理 API timeout、用户关闭页面、订单过期后 Provider 成功等场景。
+
+--- node=1084 p1085 Paragraph idx[63836,63844] ---
+业务规则与校验：
+
+--- node=1085 p1086 Paragraph idx[63845,63878] ---
+状态 unknown 时先同步查询 Provider，再判定失败。
+
+--- node=1086 p1087 Paragraph idx[63879,63950] ---
+late success 进入 late_payment_review，禁止自动交付；通知财务／客服按政策决定 refund、履约或联系买家。
+
+--- node=1087 p1088 Paragraph idx[63951,63988] ---
+重试使用同一关联 reference／idempotency，不重复收费。
+
+--- node=1088 p1089 Paragraph idx[63989,63994] ---
+验收标准：
+
+--- node=1089 p1090 Paragraph idx[63995,64013] ---
+迟到成功有明确工单和可执行处理步骤。
+
+--- node=1090 p1091 Paragraph idx[64014,64043] ---
+PAY-013｜真实 Provider 上线审批 [P0]
+
+--- node=1091 p1092 Paragraph idx[64044,64066] ---
+适用角色：平台 Owner、法律、财务、技术
+
+--- node=1092 p1093 Paragraph idx[64067,64095] ---
+需求：对每个 Provider 和市场建立书面批准记录。
+
+--- node=1093 p1094 Paragraph idx[64096,64104] ---
+业务规则与校验：
+
+--- node=1094 p1095 Paragraph idx[64105,64261] ---
+保存合同实体、approved product、approved countries、merchant onboarding、fund flow、fee split、settlement、refund、dispute、reserve、negative balance、data processing 与版本日期
+
+--- node=1095 p1096 Paragraph idx[64262,64315] ---
+对照 API capability matrix 和官方文档建立字段映射及 contract tests。
+
+--- node=1096 p1097 Paragraph idx[64316,64342] ---
+审批范围之外不得启用；商业名称／地区扩张需重新审批。
+
+--- node=1097 p1098 Paragraph idx[64343,64348] ---
+验收标准：
+
+--- node=1098 p1099 Paragraph idx[64349,64402] ---
+发布 pipeline 检查 provider capability allowlist 与批准文档状态。
+
+--- node=1099 p1100 Paragraph idx[64403,64425] ---
+PAY-014｜支付密钥和环境隔离 [P0]
+
+--- node=1100 p1101 Paragraph idx[64426,64438] ---
+适用角色：平台技术管理员
+
+--- node=1101 p1102 Paragraph idx[64439,64487] ---
+需求：对 sandbox、staging、production Provider 凭证分离存储。
+
+--- node=1102 p1103 Paragraph idx[64488,64496] ---
+业务规则与校验：
+
+--- node=1103 p1104 Paragraph idx[64497,64532] ---
+Secret Manager 存储和轮换；后台 UI 只显示末尾标识。
+
+--- node=1104 p1105 Paragraph idx[64533,64565] ---
+禁止密钥写入数据库明文、前端 bundle、Git、日志或报错。
+
+--- node=1105 p1106 Paragraph idx[64566,64580] ---
+生产密钥访问最小权限并审计。
+
+--- node=1106 p1107 Paragraph idx[64581,64586] ---
+验收标准：
+
+--- node=1107 p1108 Paragraph idx[64587,64608] ---
+扫描仓库和构建产物无 secret 泄露。
+
+--- node=1108 p1109 Paragraph idx[64609,64626] ---
+15 平台账务、结算核对与财务控制
+
+--- node=1109 p1110 Table idx[64627,64759] ---
+提示｜GCOS 的内部 ledger
+
+--- node=1110 p1111 Paragraph idx[64760,64760] ---
+
+--- node=1111 p1112 Paragraph idx[64761,64781] ---
+FIN-001｜不可变事件账本 [P0]
+
+--- node=1112 p1113 Paragraph idx[64782,64794] ---
+适用角色：平台财务、系统
+
+--- node=1113 p1114 Paragraph idx[64795,64869] ---
+需求：记录 Provider payment/refund/dispute/settlement 和 GCOS 自身费用收入的不可变事件及借贷分录。
+
+--- node=1114 p1115 Paragraph idx[64870,64878] ---
+业务规则与校验：
+
+--- node=1115 p1116 Paragraph idx[64879,65002] ---
+每条事件唯一 event_id、source、external_reference、amount、currency、effective_at、recorded_at、event_type、related_order、policy_version。
+
+--- node=1116 p1117 Paragraph idx[65003,65054] ---
+更正采用 reversal／adjustment 新分录，不 UPDATE／DELETE 已记账记录。
+
+--- node=1117 p1118 Paragraph idx[65055,65085] ---
+每笔财务分录必须借贷平衡；多币种分别平衡，不强制跨币种净额。
+
+--- node=1118 p1119 Paragraph idx[65086,65128] ---
+禁止显示 merchant withdrawable balance 或可提现钱包。
+
+--- node=1119 p1120 Paragraph idx[65129,65134] ---
+验收标准：
+
+--- node=1120 p1121 Paragraph idx[65135,65155] ---
+可从汇总报表追溯原事件、分录和审计记录。
+
+--- node=1121 p1122 Paragraph idx[65156,65180] ---
+FIN-002｜GCOS 收入确认记录 [P0]
+
+--- node=1122 p1123 Paragraph idx[65181,65188] ---
+适用角色：财务
+
+--- node=1123 p1124 Paragraph idx[65189,65217] ---
+需求：跟踪四类收入的应计、已收、退款、冲回和待核对状态。
+
+--- node=1124 p1125 Paragraph idx[65218,65226] ---
+业务规则与校验：
+
+--- node=1125 p1126 Paragraph idx[65227,65271] ---
+收入确认时间与会计政策由财务／专业会计确认；系统提供可配置 event mapping。
+
+--- node=1126 p1127 Paragraph idx[65272,65288] ---
+订单费用和现金实际结算分开记录。
+
+--- node=1127 p1128 Paragraph idx[65289,65330] ---
+支付处理费、FX、税额、拒付费等作为独立成本／调整字段，不与 GCOS 收入混同。
+
+--- node=1128 p1129 Paragraph idx[65331,65336] ---
+验收标准：
+
+--- node=1129 p1130 Paragraph idx[65337,65359] ---
+收入报表可按费用类别、币种、时期和来源追溯。
+
+--- node=1130 p1131 Paragraph idx[65360,65377] ---
+FIN-003｜三方对账 [P0]
+
+--- node=1131 p1132 Paragraph idx[65378,65387] ---
+适用角色：财务运营
+
+--- node=1132 p1133 Paragraph idx[65388,65426] ---
+需求：按订单／支付 intent／Provider 交易／结算报告执行对账。
+
+--- node=1133 p1134 Paragraph idx[65427,65435] ---
+业务规则与校验：
+
+--- node=1134 p1135 Paragraph idx[65436,65495] ---
+匹配金额、币种、merchant reference、external transaction id、状态和时间窗口。
+
+===== RANGE 1840-1880 =====
+
+--- node=1840 p1841 Paragraph idx[101514,101645] ---
+[DEFAULT] 标准数字商品 Quote TTL=15 分钟；定制委托报价 TTL=72 小时；待创始人确认后冻结。服务端保存 quote_id、报价币种、商品版本、费用政策版本、各项
+
+--- node=1841 p1842 Paragraph idx[101646,101694] ---
+Quote 创建后不可修改；任何金额、币种、数量、税、折扣或费用规则变化必须创建新 Quote。
+
+--- node=1842 p1843 Paragraph idx[101695,101744] ---
+结账时使用数据库事务锁定 Quote，并以唯一约束保证一个 Quote 只能成功创建一个有效订单。
+
+--- node=1843 p1844 Paragraph idx[101745,101805] ---
+多标签页同时结账时，首个事务成功；其他请求返回 QUOTE_ALREADY_CONSUMED，并给出已有订单的安全链接。
+
+--- node=1844 p1845 Paragraph idx[101806,101883] ---
+Quote 过期后禁止创建支付 Intent；用户须重新确认新金额。支付服务商异步回调到达时，按已创建 Intent 的金额核对，不能按当前商品价格核算。
+
+--- node=1845 p1846 Paragraph idx[101884,101912] ---
+Quote 不能复用到不同买家、商户、币种或购物车版本。
+
+--- node=1846 p1847 Heading idx[101913,101935] ---
+D4. 委托服务状态、超时与僵局处理（M4）
+
+--- node=1847 p1848 Table idx[101936,102420] ---
+状态 | 触发条件 | 超时／边界
+PENDING_CONFIRMATION | 买家下单，等待商户确 | 建议 3 个工作日无回应
+READY_TO_START | 商户确认订单并给出开 | 未开始超过约定日期 2 
+IN_PROGRESS | 商户标记开始制作 | 按里程碑期限提醒；不
+WAITING_BUYER_REVIEW | 商户提交阶段成果／最 | 建议 7 天提醒；14 天后
+REVISION_REQUESTED | 买家按订单快照提交修 | 验证剩余修改次数、截
+REVISION_EXHAUSTED | 修改额度为 0 | 继续修改必须由商户提
+DELIVERED_ACCEPTED | 买家主动验收或合规自 | 保留验收证据、时间戳
+
+--- node=1848 p1849 Paragraph idx[102421,102421] ---
+
+--- node=1849 p1850 Paragraph idx[102422,102500] ---
+时间默认按 UTC 存储，页面按用户时区显示；工作日历及自动验收是否启用必须由市场政策／合同模板控制。自动状态变更必须提前披露、发送通知，并
+
+--- node=1850 p1851 Heading idx[102501,102517] ---
+E. 费用、退款、币种与财务规则
+
+--- node=1851 p1852 Heading idx[102518,102530] ---
+E1. 折扣范围（M0）
+
+--- node=1852 p1853 Table idx[102531,102613] ---
+MVP 范围冻结｜MVP 不做
+
+--- node=1853 p1854 Paragraph idx[102614,102614] ---
+
+--- node=1854 p1855 Paragraph idx[102615,102684] ---
+若未来加入商户折扣，必须明确折扣承担方、计费基础、平台费是否以折后金额计算、税前／税后顺序与退款冲回方式；所有优惠均需 Quote 快照。
+
+--- node=1855 p1856 Heading idx[102685,102711] ---
+E2. 退款与费用冲回矩阵（M0 定义，M4 单测）
+
+--- node=1856 p1857 Paragraph idx[102712,102798] ---
+下表是 GCOS MVP 建议默认商业处理，不是任何国家的法定退款结论。国家法律、消费者合同、商品类型、服务商政策或商户合同更严格时，以其为准；系
+
+--- node=1857 p1858 Table idx[102799,103349] ---
+场景 | 商品金额退款 | 买家平台服务费 | 商户订单抽成 | 处理要求
+全额退款：商户未开始 | 符合条件的商品金额 10 | 默认退还 100% | 默认冲回 100% | 记录 refund reason、approve
+全额退款：买家在开始 | 依已披露取消政策 | 默认退还 100%；若当地 | 默认冲回 100% | 必须检查当地取消权与
+部分退款：部分项目／ | 按批准金额 | 按可退款商品金额占比 | 按可退款计费基础比例 | 逐项保存分摊基数；采
+交付后争议并获准退款 | 按争议裁决或批准金额 | 依适用政策按比例或全 | 按实际冲回比例处理 | 需人工审批与证据记录
+退款被拒绝 | 0 | 0 | 0 | 不得创建退款账务分录
+支付拒付／Chargeback | 不等同于退款 | 不自动视为退款 | 不自动冲回 | 单独建立 dispute 状态；
+订阅费或资源超额费 | 与订单退款分离 | 不适用 | 不适用 | 订单退款不自动撤销 Sa
+
+--- node=1858 p1859 Paragraph idx[103350,103350] ---
+
+--- node=1859 p1860 Paragraph idx[103351,103666] ---
+建议计算：buyer_fee_refund = min(original_buyer_fee, round_half_up(original_buyer_fee × refundable_item_basis / original_item_basis))；merchant_commission_reversal = min(original_commission, ro
+
+--- node=1860 p1861 Paragraph idx[103667,103769] ---
+[MUST] 每次退款以原币种、原支付渠道发起；不允许把 A 币种付款直接按当前汇率退款为 B 币种。若 Provider 不支持原币种退款，进入人工财务流程并在执
+
+--- node=1861 p1862 Heading idx[103770,103789] ---
+E3. 金额精度、舍入与跨币种（M4）
+
+--- node=1862 p1863 Paragraph idx[103790,103846] ---
+金额使用整数 minor units 或 Decimal 精确类型；禁止 IEEE-754 浮点数参与金额计算。
+
+--- node=1863 p1864 Paragraph idx[103847,103916] ---
+币种小数位从受维护的 ISO 4217 currency metadata 读取，不在代码中散落硬编码；零位、两位、三位小数币种均需测试。
+
+--- node=1864 p1865 Paragraph idx[103917,104003] ---
+[DEFAULT] 百分比费用使用 basis points（整数基点）；每一个可显示费用项独立计算并按 half-up 舍入到币种最小单位，然后汇总，防止前后端结果不同。
+
+--- node=1865 p1866 Paragraph idx[104004,104129] ---
+订单、退款、账本均记录 transaction_currency；跨币种场景另存 source_currency、settlement_currency、fx_rate、fx_provider、fx_timestamp、rounding_delta。
+
+--- node=1866 p1867 Paragraph idx[104130,104207] ---
+MVP 一个商品／订单仅允许一个交易币种；买家展示币种可转换为参考价，但结账币种必须明确。未获 Provider 与法律确认前禁止多币种收款及跨币种退款
+
+--- node=1867 p1868 Paragraph idx[104208,104287] ---
+对同一 Quote，前端、后端、Provider request 和账本分录必须匹配同一金额与币种；误差超过一个 minor unit 即阻断并进入异常处理。
+
+--- node=1868 p1869 Heading idx[104288,104303] ---
+F. 通知、消息与最小客服范围
+
+--- node=1869 p1870 Heading idx[104304,104328] ---
+F1. MVP 通知范围与消重（M1 / M7）
+
+--- node=1870 p1871 Paragraph idx[104329,104377] ---
+[MVP-P0] 仅做订单绑定消息／系统通知，不做复杂客服工单 SLA、队列路由和多层升级系统。
+
+--- node=1871 p1872 Table idx[104378,104770] ---
+事件 | 去重键 | 合并／发送规则
+订单状态变更 | tenant_id + order_id + event_t | 同一 state_version 只发一
+文件交付 | order_id + delivery_version | 每个交付版本只通知一
+付款／退款事件 | provider_event_id 或 internal | 事件级幂等；不能按时
+安全告警 | user_id + security_event + tim | 可合并重复失败提醒，
+营销通知 | campaign_id + recipient_id | MVP 不实现营销群发；
+
+--- node=1872 p1873 Paragraph idx[104771,104771] ---
+
+--- node=1873 p1874 Paragraph idx[104772,104848] ---
+[DEFAULT] 普通非财务站内通知保留 180 天后归档；财务、安全、争议通知依审计与法定保留策略保存。已读仅改变 read_at，不删除审计事件。
+
+--- node=1874 p1875 Heading idx[104849,104863] ---
+G. 安全编码与隐私工程规则
+
+--- node=1875 p1876 Heading idx[104864,104887] ---
+G1. 文件上传安全矩阵（M1，MVP 必须）
+
+--- node=1876 p1877 Table idx[104888,105244] ---
+类别 | 允许格式（初始白名单 | 默认单文件上限 | 特殊检查
+图片预览 | jpg、jpeg、png、webp | 50 MB | 文件签名检测、图片解
+文档 | pdf | 100 MB | PDF 恶意脚本／嵌入文
+创作源文件 | psd、clip、csp、blend 等 | 2 GB | 以独立 allowlist 配置；M
+压缩包 | zip（MVP 可按套餐关闭 | 2 GB | 异步扫描、解压深度最
+禁止 | exe、dll、bat、cmd、ps1、 | 0 | 直接拒绝；不得仅靠改
+
+--- node=1877 p1878 Paragraph idx[105245,105245] ---
+
+--- node=1878 p1879 Paragraph idx[105246,105440] ---
+病毒扫描状态：PENDING_SCAN → CLEAN 才可供买家下载；INFECTED、SCAN_FAILED、TIMEOUT 一律 QUARANTINED，不得公开访问。扫描超时 10 分钟触发重试和告警；连续失
+
+--- node=1879 p1880 Heading idx[105441,105461] ---
+G2. 限流与防暴力破解（M1 默认值）

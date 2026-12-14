@@ -1,0 +1,238 @@
+﻿ID,Section,Item,Original_Requirement_or_Acceptance,Status,Evidence,Gap,Source
+PART-01,第一部分 总目标,PRD 136 项统一追踪,以 PRD v2.2 136 项为唯一基线，形成最终状态与证据,PARTIALLY_IMPLEMENTED,136 行最终追踪矩阵与 136 行独立核验矩阵均存在,无新增 DONE；独立审计仅 7 项 PASS、44 项 UNVERIFIED,GCOS_PRD_136_FINAL_TRACEABILITY.csv; GCOS_PRD_136_INDEPENDENT_VERIFICATION.csv
+PART-02,第二部分 角色与边界,WorkBuddy/Web AI/ChatGPT 分工,本地负责后端整合，Web AI 负责五界面,PARTIALLY_IMPLEMENTED,前端交接包存在；当前工作区无独立 Web AI UI 交付记录,未发现可合并的第二套 UI；最终整合仅针对现有 77 页,GCOS_FRONTEND_INTEGRATION_REPORT.md; GCOS_INDEPENDENT_AUDIT_FINAL_REPORT.md
+PART-03,第三部分 实施前核验,源码/PRD/Phase24/Migration/API/DB/安全/前端/W3/PG16 基线核验,仅一次只读核验，形成 SOURCE_BASELINE 等 10 类基线,VERIFIED_COMPLETE,SOURCE_BASELINE.md、统一矩阵、冻结哈希与 0043 哈希记录存在,基线完整但部分源码条目仍 BASENAME_AMBIGUOUS/NO_SOURCE_FILE_CLAIM,docs/unified-implementation/SOURCE_BASELINE.md
+PART-04,第四部分 核心工作包,A-J 十个核心工作包,按依赖关系统一实施,PARTIALLY_IMPLEMENTED,A-J 分别有局部源码/API/E2E/文档证据,十个包均未达到完整 VERIFIED_COMPLETE,GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+PART-05,第五部分 外部/授权冻结,8 项 BLOCKED_EXTERNAL + 9 项 BLOCKED_AUTH,内部准备可完成，不得冒充外部能力或获得授权,VERIFIED_COMPLETE,最终报告与独立审计均保持 17 项阻塞,阻塞合理保留，非开发缺口,GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+PART-06,第六部分 数据库边界,Migration 0028/0042/0043 与生产 DB,不执行未授权迁移、不手工创建对象、不关闭 RLS,VERIFIED_COMPLETE,0043 哈希未变；无执行证据；生产 DB 未连接,Schema gap 仍存在，必须保持 BLOCKED/PARTIAL,GCOS_DATABASE_PERSISTENCE_REPORT.md; GCOS_UNIFIED_FROZEN_AND_SCAN.log
+PART-07,第七部分 安全与租户隔离,认证/RBAC/RLS/Step-up/安全测试,服务端授权、租户隔离、公开投影、真实 RLS 矩阵,PARTIALLY_IMPLEMENTED,冻结哈希未变；RLS 快照；部分安全静态测试通过,buyer_identity_link/ops_ticket/ops_dispute 未 FORCE RLS；生产 MFA enforce 未授权,GCOS_SECURITY_RLS_FINAL_REPORT.md
+PART-08,第八部分 前端交接与整合,docs/frontend-handoff/ 与最终整合,完整交接资料、契约一致、Web AI UI 合并,PARTIALLY_IMPLEMENTED,交接包 28/28 哈希一致，桌面包 83 文件 PASS,无独立 Web AI UI 交付，不能证明完成合并,GCOS_FRONTEND_INTEGRATION_REPORT.md
+PART-09,第九部分 统一测试验收,工程门禁、API 集成、PG16、三端 E2E、W3 D2、浏览器响应式,SKIPPED/BLOCKED/NOT_RUN 不得计入 PASS,PARTIALLY_IMPLEMENTED,1444 passed/171 skipped；E2E 34 项/31 2xx；重启读回 200,W3 D2 未重跑；三端浏览器矩阵未完成；171 skipped 单列,GCOS_TEST_EXECUTION_AUDIT.md
+PART-10,第十部分 执行方式,一次性差异核验、集中实施、统一整合、集中修复、最终验收,不拆 Phase25/26，不重复规划,VERIFIED_COMPLETE,最终目录 12 份交付物存在；变更记录为单一 request,执行过程完成，但实施深度不足,GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+PART-11,第十一部分 最终交付物,12 份指定正式交付物,全部集中放 docs/unified-implementation/final/,VERIFIED_COMPLETE,12/12 文件存在并纳入最终备份,内容质量与逐项证据由独立审计另行判定,GCOS_PRD_136_FINAL_TRACEABILITY.csv 等
+PART-12,第十二部分 禁止事项,生产/迁移/资金/身份/RLS/假状态等禁令,任何额外授权动作必须停止并记录,VERIFIED_COMPLETE,审计期间未执行任何禁止动作；原始文件哈希未变,继续保持,GCOS_INDEPENDENT_AUDIT_FINAL_REPORT.md
+WP-A,第四部分 核心工作包,A 核心持久化,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,Ops/Dispute/Team/Finance 部分 PG16 与重启读回,默认 memory、0043 依赖、Risk/SLA 未持久化,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-B,第四部分 核心工作包,B 订单支付退款数字交付,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,公开店铺/商品/订单/Mock 支付/履约视图 2xx,退款 422、Buyer 401、服务履约 BLOCKED、跨设备身份边界未闭合,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-C,第四部分 核心工作包,C 文件安全与数字交付,按工作包实施并形成验收证据,BLOCKED_EXTERNAL,文件绑定与状态机源码存在,无真实 MinIO/ClamAV/BullMQ，不能验证 clean,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-D,第四部分 核心工作包,D 准入/KYC/团队,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,团队邀请与成员 API/PG/重启证据存在,KYC/KYB 身份实体缺失，真实身份资料未授权,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-E,第四部分 核心工作包,E 平台 Ops/Dispute/Risk/SLA,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,Ticket/Dispute create/list 与重启读回 200,完整生命周期、Risk/SLA 持久化、API 接线不足,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-F,第四部分 核心工作包,F 财务观察治理,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,审批/期间锁 E2E 与重启读回 200,并发、锁定写口、真实对账、导出安全未完全验证,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-G,第四部分 核心工作包,G SaaS 订阅与用量,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,11 个领域模块中订阅/用量 5 个文件 + 15 单测,无 API/Controller/Repository/PG/页面/E2E,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-H,第四部分 核心工作包,H W1/W2/W3 单内核,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,单引擎源码、模板 API、静态测试与公开页 200,W3 D2 全矩阵未重跑，W2 独立流程 UNVERIFIED,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-I,第四部分 核心工作包,I 通知/账号/隐私,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,邮箱/MFA/密码重置源码、通知偏好领域逻辑,真实邮件、生产 MFA、账户关闭/导出全量未闭合,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+WP-J,第四部分 核心工作包,J 运维可靠性,按工作包实施并形成验收证据,PARTIALLY_IMPLEMENTED,health live、备份与恢复样本 12/12,Ready 探针依赖真实性、告警、容量、request_id 全景未充分验证,docs/unified-implementation/independent-audit/GCOS_WORKPACKAGE_A_J_GAP_REPORT.md
+A-01,A 持久化,Ops Ticket 持久化,创建/分配/备注/关联/关闭/重开/重启/跨租户,PARTIALLY_IMPLEMENTED,create/list 201/200，重启 tickets 200,完整状态机、跨租户、事务测试缺失,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-02,A 持久化,Dispute 持久化,证据、决定、审计、状态持久化,PARTIALLY_IMPLEMENTED,create/list 201/200，重启 disputes 200,证据/裁决/审计闭环未闭合,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-03,A 持久化,AccountLifecycle 持久化,导出/关闭流程持久化,PARTIALLY_IMPLEMENTED,account-lifecycle 源码与部分编排存在,requestIdentityExport NOT_SUPPORTED；全量导出/关闭未完成,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-04,A 持久化,Outbox / Notification 持久化,PG 持久化、重启不丢,PARTIALLY_IMPLEMENTED,Worker outbox 测试通过；通知 API E2E 证据存在,真实投递未授权；偏好领域未接线,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-05,A 持久化,Risk / SLA Repository 与 API,真实数据接线,PARTIALLY_IMPLEMENTED,sla.ts/incident.ts + 单测,无 Repository/API/页面,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-06,A 持久化,Fulfillment Repository,权益生成/撤销/下载授权,PARTIALLY_IMPLEMENTED,buyer fulfillment view 200,service fulfillment BLOCKED_MIGRATION_0043,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-07,A 持久化,MerchantEntityBinding Repository,绑定持久化,BLOCKED_AUTH,独立审计确认 0043 依赖,不得手工创建对象或执行迁移,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-08,A 持久化,团队角色变更/撤销/成员管理,Owner/Staff/Finance 与撤销,PARTIALLY_IMPLEMENTED,invite/accept/member_list E2E 2xx，重启 200,真实邮件与撤销会话全链未验证,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-09,A 持久化,财务审批与 Period Lock 并发,并发安全,PARTIALLY_IMPLEMENTED,单链审批/锁定/重启读回 200,并发冲突未测,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-10,A 持久化,默认 persistence mode,关键业务不得默认 memory,BLOCKED_AUTH,最终报告明确默认 memory,在线 cutover 未授权,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-11,A 持久化,非法 persistence mode fail-closed,非法值必须失败,VERIFIED_COMPLETE,运行常量源码与既往测试存在,无新增变更,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+A-12,A 持久化,禁止非原子双写,不得把内存包装成数据库持久化,UNVERIFIED,未见授权的双写配置,缺少全量配置审计证据,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+B-01,B 商业闭环,商品购买 DTO 与公开投影,DTO 与投影一致,PARTIALLY_IMPLEMENTED,E2E 商品列表/详情/订单创建 2xx,公开投影内部字段扫描未全量复验,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-02,B 商业闭环,Store Slug / Product ID 绑定,公开入口正确,VERIFIED_COMPLETE,public store/product detail 200,无,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-03,B 商业闭环,Buyer Checkout,请求/响应完整,PARTIALLY_IMPLEMENTED,buyer order create/pay 201,跨设备恢复与完整 checkout 状态矩阵不足,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-04,B 商业闭环,Buyer Master ID Claim,显式认领/验证/审计,PARTIALLY_IMPLEMENTED,buyer-identity-claim.ts + test,identity_links 401，无 API/页面,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-05,B 商业闭环,买家订单/履约详情,服务端权威读取,PARTIALLY_IMPLEMENTED,buyer orders/fulfillment 200,服务履约 0043 BLOCKED,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-06,B 商业闭环,商户订单/履约管理,订单详情和履约管理,PARTIALLY_IMPLEMENTED,merchant order 200,完整履约状态操作不足,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-07,B 商业闭环,数字商品权益生成/撤销/下载,授权与时效,PARTIALLY_IMPLEMENTED,E2E 07 fulfillment 200,撤销/有效期/下载记录未完整验证,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-08,B 商业闭环,退款权威证据链,不得放宽权威证据,BLOCKED_AUTH,refund 422 REFUND_AUTHORITATIVE_EVIDENCE_MISSING,需合法权威隔离证据或另行授权,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-09,B 商业闭环,退款状态机与审计,状态/审计完整,PARTIALLY_IMPLEMENTED,冻结 PAY-SM 存在且未改,正向流程未通过,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-10,B 商业闭环,沟通/售后/争议关联,消息与订单争议关联,PARTIALLY_IMPLEMENTED,dispute create/list 201/200,沟通链路未闭合,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-11,B 商业闭环,购物车恢复及会话安全,恢复流程安全,VERIFIED_COMPLETE,E2E_09_cart_recovery=200,无,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-12,B 商业闭环,跨设备身份恢复边界,边界说明,UNVERIFIED,领域 claim 逻辑存在,无浏览器/生产身份证据,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-13,B 商业闭环,不按邮箱自动合并,显式 claim,PARTIALLY_IMPLEMENTED,assertNoEmailOnlyMerge 单测,未接入 API/页面,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-14,B 商业闭环,不信任客户端身份字段,服务端派生 tenant/buyer,PARTIALLY_IMPLEMENTED,B02 trust anchor 源码存在,Buyer identity 401,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+B-15,B 商业闭环,Mock 支付标记,必须 MOCK_ONLY,VERIFIED_COMPLETE,E2E mock_pay 使用 Mock 标识,无,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+C-01,C 文件安全,文件上传生命周期,上传、引用、状态,PARTIALLY_IMPLEMENTED,file API/源码与静态测试存在,真实扫描环境缺失,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-02,C 文件安全,隔离区状态,PENDING/QUARANTINED/SCANNING/CLEAN/INFECTED/SCAN_FAILED/BLOCKED,PARTIALLY_IMPLEMENTED,状态机源码存在,无真实 ClamAV 结果,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-03,C 文件安全,租户归属与引用检查,越权拒绝,PARTIALLY_IMPLEMENTED,RLS/应用守卫存在,文件越权测试未完整,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-04,C 文件安全,数字商品文件关联,绑定与版本,PARTIALLY_IMPLEMENTED,订单创建前文件绑定流程存在,版本与撤销未完整,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-05,C 文件安全,容量与滥用限制,超额/频率拒绝,PARTIALLY_IMPLEMENTED,file service 测试存在但部分 skipped,真实限制矩阵未跑,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-06,C 文件安全,下载凭据时效权限,时效/权限,PARTIALLY_IMPLEMENTED,fulfillment view 200,下载记录未完整,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-07,C 文件安全,扫描任务与结果持久化,持久化,PARTIALLY_IMPLEMENTED,scan queue/outbox 源码存在,无真实环境验证,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-08,C 文件安全,真实 ClamAV 扫描,真实扫描闭环,BLOCKED_EXTERNAL,E2E_16_clamav=0,需 MinIO/ClamAV/BullMQ,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-09,C 文件安全,扫描失败/超时处理,失败与超时,BLOCKED_EXTERNAL,clamav-timeout.test.ts skipped,无真实超时证据,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+C-10,C 文件安全,不得把 Mock 标为 clean,状态标记,VERIFIED_COMPLETE,独立审计未发现冒充,保持,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+D-01,D 准入与团队,商户资料提交更新,字段验证/草稿/提交,PARTIALLY_IMPLEMENTED,merchant profile 源码存在,完整表单 E2E 未跑,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-02,D 准入与团队,商户审核状态与平台工作流,状态/理由/审计,PARTIALLY_IMPLEMENTED,平台审核源码存在,完整浏览器工作流未验证,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-03,D 准入与团队,KYC+KYB 统一身份域,实体关系,PARTIALLY_IMPLEMENTED,设计文档与部分源码存在,identity_entity 缺失,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-04,D 准入与团队,VerificationCase/Evidence/Decision/ReviewHistory,完整记录,PARTIALLY_IMPLEMENTED,identity case 源码存在,真实身份资料未处理,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-05,D 准入与团队,IdentityAccessAudit,访问审计,PARTIALLY_IMPLEMENTED,审计源码/测试存在,全量覆盖未验证,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-06,D 准入与团队,团队邀请/接受/取消/重发,PG 持久化、重启,PARTIALLY_IMPLEMENTED,invite/accept/member_list 2xx，重启 200,取消/重发/拒绝未全测,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-07,D 准入与团队,Owner/Staff/Finance 权限,后端拒绝+前端隐藏,PARTIALLY_IMPLEMENTED,merchant-permissions 测试存在,逐路由矩阵未跑,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-08,D 准入与团队,商户复审及申诉,申诉关联历史,PARTIALLY_IMPLEMENTED,identity appeal 源码存在,未完整闭环,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-09,D 准入与团队,真实身份 Provider,保持 Mock/NOT_PERFORMED,BLOCKED_EXTERNAL,最终报告明确未接真实 Provider,保持,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+D-10,D 准入与团队,真实身份证件处理,不得收集真实证件,BLOCKED_AUTH,未授权真实身份资料,保持,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+E-01,E 平台运营,Ops Ticket 全生命周期,创建/分配/处理/备注/关闭/重开,PARTIALLY_IMPLEMENTED,create/list 2xx，重启 200,完整状态流未闭环,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-02,E 平台运营,Dispute 证据/审核/决策/审计,完整闭环,PARTIALLY_IMPLEMENTED,create/list 2xx，重启 200,裁决审计未闭合,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-03,E 平台运营,Risk 规则与事件数据接线,服务端数据,PARTIALLY_IMPLEMENTED,platform-risk-policy.ts 存在,无持久化/运行态证据,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-04,E 平台运营,SLA 期限计算与升级,期限/升级,IMPLEMENTED_NOT_VERIFIED,sla.ts + 单测通过,无 API/PG/页面,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-05,E 平台运营,平台运营队列,统一队列,PARTIALLY_IMPLEMENTED,审计过滤/队列源码存在,完整队列矩阵未验证,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-06,E 平台运营,商户与账户状态管理,权限与审计,PARTIALLY_IMPLEMENTED,平台状态 API 存在,跨端状态联动不足,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-07,E 平台运营,平台操作审计,可追溯,PARTIALLY_IMPLEMENTED,fail-closed 审计过滤源码存在,全量矩阵未跑,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-08,E 平台运营,运营错误异常检索,检索,PARTIALLY_IMPLEMENTED,platform audit query 存在,异常检索 E2E 不足,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-09,E 平台运营,REOPEN/REOPENED 命名差异,状态命名一致,UNVERIFIED,独立审计指出需检查,无最终验证证据,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+E-10,E 平台运营,不显示完整闭环若无证据,状态诚实,PARTIALLY_IMPLEMENTED,最终报告保留缺口,平台页面展示口径未全量核对,docs/unified-implementation/independent-audit/GCOS_PHASE24_16_GAPS_RECHECK.md
+F-01,F 财务治理,Financial Observation,观察记录,PARTIALLY_IMPLEMENTED,ledger 源码存在,全量观察链未验证,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-02,F 财务治理,Reconciliation 服务注册与模型,三方对账,IMPLEMENTED_NOT_VERIFIED,reconciliation.ts + 单测,无 API/Repository/运行态,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-03,F 财务治理,财务审批,申请/审批/拒绝/复核,PARTIALLY_IMPLEMENTED,create/decide/read 2xx，重启 200,职责分离未充分验证,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-04,F 财务治理,审批人职责分离,同一主体不可绕过,PARTIALLY_IMPLEMENTED,finance governance 源码存在,无并列主体矩阵,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-05,F 财务治理,并发审批冲突,并发安全,PARTIALLY_IMPLEMENTED,单链测试通过,并发场景未测,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-06,F 财务治理,Period Lock,锁定/解锁审批,PARTIALLY_IMPLEMENTED,period lock/read 200,所有写口限制未验证,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-07,F 财务治理,锁定期间写入口限制,服务端拒绝,PARTIALLY_IMPLEMENTED,period guard 源码存在,未全量枚举写口,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-08,F 财务治理,解锁权限及审计,权限/审计,PARTIALLY_IMPLEMENTED,finance governance 存在,审计全链不足,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-09,F 财务治理,财务报告及导出安全设计,安全设计,PARTIALLY_IMPLEMENTED,FIN-005 领域逻辑存在,导出未实现,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-10,F 财务治理,不自建钱包/不移动资金,资金边界,VERIFIED_COMPLETE,独立审计确认未发现资金操作,保持,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+F-11,F 财务治理,真实 Provider 对账,外部对账,BLOCKED_EXTERNAL,未接真实 Provider,保持,docs/unified-implementation/final/GCOS_BUSINESS_E2E_REPORT.md
+G-01,G 订阅用量,Plan/PlanVersion/Entitlement 模型,套餐权益,IMPLEMENTED_NOT_VERIFIED,subscription.ts + 单测,无 API/DB/页面,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-02,G 订阅用量,订阅生命周期状态机,创建/试用/有效/暂停/到期/取消,IMPLEMENTED_NOT_VERIFIED,transitionSubscription + 单测,无运行态,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-03,G 订阅用量,升级/降级/取消规则,变更预览,IMPLEMENTED_NOT_VERIFIED,previewPlanChange + 单测,无价格/账单/API,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-04,G 订阅用量,服务端权益执行,后端统一检查,NOT_IMPLEMENTED,evaluateEntitlement 仅领域函数,未接入业务 Controller,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-05,G 订阅用量,资源事件计量,幂等/租户归属,IMPLEMENTED_NOT_VERIFIED,usage-metering.ts + InMemoryUsageRepository,无 PG Repository,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-06,G 订阅用量,配额与超额提醒,阈值/超额,IMPLEMENTED_NOT_VERIFIED,quota 逻辑 + 单测,无 API/页面,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-07,G 订阅用量,资源用量账单数据,NOT_PRICED,IMPLEMENTED_NOT_VERIFIED,UsageBill 固定 NOT_PRICED,无计费政策,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-08,G 订阅用量,套餐与商户账户绑定,绑定关系,NOT_IMPLEMENTED,无 Repository/迁移,缺持久化结构,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-09,G 订阅用量,套餐权限与前端展示联动,前端联动,NOT_IMPLEMENTED,页面未调用,无 UI,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+G-10,G 订阅用量,真实收费,不得自行确定价格/真实扣款,BLOCKED_AUTH,无价格授权,保持,docs/unified-implementation/final/GCOS_BACKEND_IMPLEMENTATION_REPORT.md
+H-01,H W3 单内核,W1/W2/W3 单引擎,唯一 Website/Page/Block/Renderer/Version/Release/Publish,VERIFIED_COMPLETE,single engine 源码与 block registry 存在,保持,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-02,H W3 单内核,W3 模板中心 API,gallery/detail,VERIFIED_COMPLETE,E2E 15 gallery/detail 200,无,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-03,H W3 单内核,模板导入/编辑/发布,流程闭环,PARTIALLY_IMPLEMENTED,模板 API/源码存在,全浏览器流程未验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-04,H W3 单内核,W2 模板流程一致性,与 W3 单引擎一致,UNVERIFIED,静态测试存在,W2 独立运行态未验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-05,H W3 单内核,任意嵌套拖放/深度边界,D2 矩阵,UNVERIFIED,D2 未重跑,无浏览器证据,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-06,H W3 单内核,MAX_DEPTH 边界,边界控制,IMPLEMENTED_NOT_VERIFIED,静态测试存在,无运行态,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-07,H W3 单内核,多选/组合,D2 矩阵,IMPLEMENTED_NOT_VERIFIED,部分静态测试存在,无浏览器矩阵,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-08,H W3 单内核,辅助线/响应式 Token,渲染器使用,UNVERIFIED,源码/静态测试存在,未重跑 D2,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-09,H W3 单内核,键盘 Tab 顺序/可访问性,D2 矩阵,UNVERIFIED,a11y 静态测试存在,无浏览器验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-10,H W3 单内核,Block Registry 与表单一致,契约一致,IMPLEMENTED_NOT_VERIFIED,54 block schema 与前端镜像存在,无全量交互验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-11,H W3 单内核,产品卡真实引用,公开商品数据关联,PARTIALLY_IMPLEMENTED,公开商品 E2E 200,W3 产品卡运行时未验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-12,H W3 单内核,Draft/Preview/Release/Publish,状态严格区分,PARTIALLY_IMPLEMENTED,源码状态存在,发布回滚未完整,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-13,H W3 单内核,SEO/robots/sitemap,发布页可识别,PARTIALLY_IMPLEMENTED,STORE-006 源码存在,无搜索引擎/运行态验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-14,H W3 单内核,W3 D2 完整矩阵,必须重跑,UNVERIFIED,最终报告明确未重跑,需全矩阵,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-15,H W3 单内核,W3 首屏模板选择/创建入口,禁止空白画布,IMPLEMENTED_NOT_VERIFIED,源码存在,浏览器首屏矩阵未跑,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+H-16,H W3 单内核,Immutable release,旧版本不可变,UNVERIFIED,静态契约存在,无发布后验证,docs/unified-implementation/final/GCOS_W3_D2_FINAL_REPORT.md
+I-01,I 通知账号隐私,邮箱验证业务逻辑,请求/确认/过期/重发,PARTIALLY_IMPLEMENTED,account-security 源码存在,生产邮件未授权,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-02,I 通知账号隐私,密码重置,Token/会话失效,PARTIALLY_IMPLEMENTED,password-reset 源码存在,邮件投递未授权,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-03,I 通知账号隐私,MFA enroll/confirm/recovery,内部流程,PARTIALLY_IMPLEMENTED,account-security 源码存在,mfa-real-flow 测试 skipped,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-04,I 通知账号隐私,Step-up 前后端接线,服务端结果,PARTIALLY_IMPLEMENTED,Step-up 矩阵源码存在,逐操作 E2E 未跑,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-05,I 通知账号隐私,Notification Outbox 持久化,PG 持久化,PARTIALLY_IMPLEMENTED,worker outbox 测试通过,真实投递未授权,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-06,I 通知账号隐私,通知模板与事件关联,模板渲染,PARTIALLY_IMPLEMENTED,模板源码存在,全量渲染矩阵未跑,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-07,I 通知账号隐私,通知偏好与退订,偏好模型,IMPLEMENTED_NOT_VERIFIED,notification-preferences.ts + 单测,无 API/DB/页面,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-08,I 通知账号隐私,账户资料变更,敏感变更审计,PARTIALLY_IMPLEMENTED,profile 源码存在,邮箱/密码变更未开放,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-09,I 通知账号隐私,账户关闭流程,检查/保留/状态,PARTIALLY_IMPLEMENTED,account-lifecycle 源码存在,requestIdentityExport NOT_SUPPORTED,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-10,I 通知账号隐私,数据导出设计实现,范围/权限/有效期,PARTIALLY_IMPLEMENTED,tenant-lifecycle.ts 导出范围,无 API/真实导出,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-11,I 通知账号隐私,Legal Hold,状态,PARTIALLY_IMPLEMENTED,源码/报告存在,全链验证缺失,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-12,I 通知账号隐私,隐私留存/删除资格,策略正确,PARTIALLY_IMPLEMENTED,领域规则存在,无持久化/审计闭环,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+I-13,I 通知账号隐私,生产邮件/MFA enforce/真实身份资料,不得启用,BLOCKED_AUTH,最终报告保持授权边界,保持,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+J-01,J 运维可靠性,Health/Live 探针,真实反映服务,VERIFIED_COMPLETE,API/Web health 200,保持,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-02,J 运维可靠性,Ready 探针依赖真实性,DB/Redis 不可用时不得假阳性,UNVERIFIED,health live 证据存在,ready 依赖矩阵未核,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-03,J 运维可靠性,PostgreSQL 连接状态,连接监控,PARTIALLY_IMPLEMENTED,PG16 隔离测试存在,生产/隔离监控未完整,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-04,J 运维可靠性,Redis 连接状态,连接监控,PARTIALLY_IMPLEMENTED,隔离 Redis 可用,监控证据不足,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-05,J 运维可靠性,Worker 健康,Worker 状态,UNVERIFIED,worker 单测通过,健康探针运行态未验证,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-06,J 运维可靠性,业务异常告警,条件/事件关联,PARTIALLY_IMPLEMENTED,SLA/incident 领域存在,无 API/运行态,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-07,J 运维可靠性,事故管理内部模型,生命周期,IMPLEMENTED_NOT_VERIFIED,incident.ts + 单测,无持久化/API,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-08,J 运维可靠性,容量与资源限制,容量/趋势/异常,PARTIALLY_IMPLEMENTED,usage 领域存在,无真实资源策略,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-09,J 运维可靠性,备份恢复验证,恢复流程与完整性,VERIFIED_COMPLETE,GCOS_BACKUP_20261209_232727 CRC/恢复样本 12/12,保持,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+J-10,J 运维可靠性,request_id/错误码/审计,统一响应与追踪,PARTIALLY_IMPLEMENTED,错误码/API envelope 存在,全量审计与 request_id 覆盖未验证,docs/unified-implementation/final/GCOS_FINAL_TEST_EVIDENCE_INDEX.md
+BLK-ONB-003,第五部分 冻结清单,ONB-003 Provider onboarding,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-PAY-006,第五部分 冻结清单,PAY-006 真实 Webhook 验签与重放,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-PAY-009,第五部分 冻结清单,PAY-009 真实拒付/争议,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-ADM-004,第五部分 冻结清单,ADM-004 Provider Capability 管理,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-GEO-001,第五部分 冻结清单,GEO-001 国家/地区准入,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-GEO-003,第五部分 冻结清单,GEO-003 商户地区准入,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-GEO-004,第五部分 冻结清单,GEO-004 价格与费用披露,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-GEO-005,第五部分 冻结清单,GEO-005 税务责任,保持原阻塞状态，不得冒充能力,BLOCKED_EXTERNAL,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-STORE-003,第五部分 冻结清单,STORE-003 自定义域名,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CAT-006,第五部分 冻结清单,CAT-006 服务套餐/加购项,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CAT-007,第五部分 冻结清单,CAT-007 库存/购买限制,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CAT-008,第五部分 冻结清单,CAT-008 折扣/优惠码,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-PAY-013,第五部分 冻结清单,PAY-013 真实 Provider 上线,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CMS-001,第五部分 冻结清单,CMS-001 官方 CMS 高级流程,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CMS-002,第五部分 冻结清单,CMS-002 多语言高级回退,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-CMS-003,第五部分 冻结清单,CMS-003 公告/维护页,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+BLK-GEO-002,第五部分 冻结清单,GEO-002 亚洲优先扩张,保持原阻塞状态，不得冒充能力,BLOCKED_AUTH,最终报告/独立审计均保持阻塞,无需开发，等待外部或授权,docs/unified-implementation/final/GCOS_EXTERNAL_BLOCKERS.md; GCOS_AUTHORIZATION_BLOCKERS.md
+DB-01,第六部分 数据库边界,Migration 0028/0042/0043 不执行,绝对边界,VERIFIED_COMPLETE,无执行证据，0043 哈希未变,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-02,第六部分 数据库边界,不手工创建 0043 对象,绝对边界,VERIFIED_COMPLETE,独立审计未发现,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-03,第六部分 数据库边界,不修改 0043 文件,绝对边界,VERIFIED_COMPLETE,哈希 fec919... 未变,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-04,第六部分 数据库边界,不关闭 RLS/FORCE RLS,绝对边界,VERIFIED_COMPLETE,RLS 快照未显示关闭,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-05,第六部分 数据库边界,不使用 superuser/bypassrls,绝对边界,VERIFIED_COMPLETE,gcos_app bypassrls=false,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-06,第六部分 数据库边界,不连接生产 DB,绝对边界,VERIFIED_COMPLETE,审计未发现生产连接证据,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-07,第六部分 数据库边界,不做线上切换,绝对边界,VERIFIED_COMPLETE,默认 memory，未 cutover,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-08,第六部分 数据库边界,不执行生产部署,绝对边界,VERIFIED_COMPLETE,无部署证据,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-09,第六部分 数据库边界,Schema gap 设计草案,若无法完成需记录,PARTIALLY_IMPLEMENTED,0043/identity_entity/服务履约缺口已记录,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-10,第六部分 数据库边界,不临时 SQL 绕过,绝对边界,VERIFIED_COMPLETE,未发现,,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-11,第六部分 数据库边界,关键表结构完整性,主键/唯一/状态/审计/索引,PARTIALLY_IMPLEMENTED,既有迁移与表存在,新增领域无表,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+DB-12,第六部分 数据库边界,关键业务真实持久化,不得依赖内存默认,BLOCKED_AUTH,关键链路部分 PG16,在线 cutover 未授权,docs/unified-implementation/final/GCOS_DATABASE_PERSISTENCE_REPORT.md
+SEC-01,第七部分 安全租户隔离,商户/平台/买家会话隔离,gcos_session/platform_session/buyer session,PARTIALLY_IMPLEMENTED,平台/商户分离源码存在,Buyer identity 401,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-02,第七部分 安全租户隔离,Quote Bearer 不入 URL/localStorage,Token 边界,VERIFIED_COMPLETE,既有契约与测试存在,,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-03,第七部分 安全租户隔离,前端不授予权限,服务端授权,PARTIALLY_IMPLEMENTED,权限静态测试存在,逐路由矩阵未完成,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-04,第七部分 安全租户隔离,Step-up 服务端结果,高风险操作,PARTIALLY_IMPLEMENTED,Step-up 矩阵存在,生产 enforce 未授权,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-05,第七部分 安全租户隔离,商户 RBAC 三角色,Owner/Staff/Finance,PARTIALLY_IMPLEMENTED,merchant-permissions 测试存在,运行态矩阵不足,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-06,第七部分 安全租户隔离,平台 RBAC 四角色,Owner/Admin/Support/Viewer,PARTIALLY_IMPLEMENTED,platform guard 存在,逐路由验证不足,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-07,第七部分 安全租户隔离,withTenant SET LOCAL,服务端租户上下文,PARTIALLY_IMPLEMENTED,database.module 源码与测试存在,全量 RLS 矩阵未跑,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-08,第七部分 安全租户隔离,应用角色无 bypassrls,RLS,VERIFIED_COMPLETE,gcos_app bypassrls=false,,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-09,第七部分 安全租户隔离,跨租户读取失败,RLS 矩阵,PARTIALLY_IMPLEMENTED,product/customer_order RLS 证据,其他表未 FORCE,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-10,第七部分 安全租户隔离,公开投影不泄露内部 ID,内部字段保护,PARTIALLY_IMPLEMENTED,公开投影源码存在,全量扫描未重跑,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-11,第七部分 安全租户隔离,buyer_identity_link FORCE RLS,必须验证,PARTIALLY_IMPLEMENTED,快照 false/false,不能宣称完全保护,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-12,第七部分 安全租户隔离,未登录/跨角色/CSRF/Step-up/重放测试,安全测试矩阵,PARTIALLY_IMPLEMENTED,静态/部分测试通过,多类场景未完整执行,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-13,第七部分 安全租户隔离,敏感字段/内部 ID/文件越权/买家凭据,安全测试矩阵,PARTIALLY_IMPLEMENTED,静态测试部分通过,运行态矩阵不足,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+SEC-14,第七部分 安全租户隔离,高风险操作审计,主体/操作/目标/时间/结果,PARTIALLY_IMPLEMENTED,审计源码存在,全量链路未验证,docs/unified-implementation/final/GCOS_SECURITY_RLS_FINAL_REPORT.md
+FH-01,第八部分 前端交接整合,页面清单 CSV,docs/frontend-handoff,VERIFIED_COMPLETE,02_ROUTE_AND_PAGE_MANIFEST.csv,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-02,第八部分 前端交接整合,API Contract JSON,完整,VERIFIED_COMPLETE,03_API_CONTRACT.json,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-03,第八部分 前端交接整合,OpenAPI YAML,完整,VERIFIED_COMPLETE,03_API_CONTRACT.yaml,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-04,第八部分 前端交接整合,DTO 类型,完整,VERIFIED_COMPLETE,04_DTO_AND_DATA_DICTIONARY.md + generated-types,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-05,第八部分 前端交接整合,页面—API 映射,201 条,VERIFIED_COMPLETE,08_PAGE_API_MAPPING.csv,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-06,第八部分 前端交接整合,RBAC 矩阵,完整,VERIFIED_COMPLETE,06_AUTH_RBAC_MATRIX.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-07,第八部分 前端交接整合,错误码目录,90 个,VERIFIED_COMPLETE,11_ERROR_AND_EXCEPTION_CATALOG.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-08,第八部分 前端交接整合,业务状态机,完整,VERIFIED_COMPLETE,05_BUSINESS_STATE_MACHINES.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-09,第八部分 前端交接整合,Cookie/CSRF/Step-up 约定,完整,VERIFIED_COMPLETE,10_FRONTEND_IMPLEMENTATION_RULES.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-10,第八部分 前端交接整合,公开 API 安全投影,说明,VERIFIED_COMPLETE,01_ARCHITECTURE.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-11,第八部分 前端交接整合,Mock/NOOP/BLOCKED 标记规范,完整,VERIFIED_COMPLETE,10_FRONTEND_IMPLEMENTATION_RULES.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-12,第八部分 前端交接整合,request_id 规范,完整,VERIFIED_COMPLETE,11_ERROR_AND_EXCEPTION_CATALOG.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-13,第八部分 前端交接整合,W1/W2/W3 Block Registry 契约,完整,VERIFIED_COMPLETE,07_PERSISTENCE_AND_RUNTIME_MATRIX.md,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-14,第八部分 前端交接整合,前端 API 调用示例,完整,VERIFIED_COMPLETE,examples/,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-15,第八部分 前端交接整合,SHA256 Manifest,28/28,VERIFIED_COMPLETE,MANIFEST.sha256,无,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-16,第八部分 前端交接整合,Web AI 独立交付检查,必须检查独立工作区,UNVERIFIED,当前工作区无独立 UI 交付,未提供独立 Web AI UI,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+FH-17,第八部分 前端交接整合,最终合并与统一回归,合并两方成果,NOT_IMPLEMENTED,无第二套 UI 可合并,未提供独立 Web AI UI,docs/unified-implementation/final/GCOS_FRONTEND_INTEGRATION_REPORT.md
+UI-01,第九部分 五大前端,Merchant Console,导航/状态/真实数据/筛选分页/无假按钮,PARTIALLY_IMPLEMENTED,源码/API wrapper/有限 E2E,无全量浏览器状态和交互矩阵,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+UI-02,第九部分 五大前端,Platform Console,十类运营工作流与四角色,PARTIALLY_IMPLEMENTED,登录/审计/工单/争议 E2E,无完整浏览器权限矩阵,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+UI-03,第九部分 五大前端,W3 Editor,拖放/属性/预览一致/保存/发布,PARTIALLY_IMPLEMENTED,单引擎/模板 API 200,D2 矩阵未重跑,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+UI-04,第九部分 五大前端,Buyer Storefront,品牌/商品/购物车/Checkout/订单/权益/退款,PARTIALLY_IMPLEMENTED,公开页/订单/Mock 支付 2xx,退款 422、身份 401、服务履约 BLOCKED,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+UI-05,第九部分 五大前端,Official Website,价值表达/入口/功能介绍,IMPLEMENTED_NOT_VERIFIED,页面源码与静态测试存在,无浏览器全量复验,docs/unified-implementation/independent-audit/GCOS_FRONTEND_REALITY_AUDIT.md
+TEST-01,第九部分 测试验收,TypeScript/Lint/Format/Build,全部 PASS,VERIFIED_COMPLETE,EXIT_CODE=0；BUILD_EXIT=0,,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-02,第九部分 测试验收,API 单元/集成测试,1024 passed/171 skipped,PARTIALLY_IMPLEMENTED,聚合日志存在,171 skipped 未覆盖,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-03,第九部分 测试验收,Web 测试,269 passed,VERIFIED_COMPLETE,47 files passed,,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-04,第九部分 测试验收,依赖与安全扫描,扫描通过,VERIFIED_COMPLETE,"14,313 files / 0 hit",,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-05,第九部分 测试验收,PG16 真实读写/重启,关键记录持久化,PARTIALLY_IMPLEMENTED,6 类重启读回 200,并发/事务/跨租户未全测,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-06,第九部分 测试验收,三端完整 E2E,商户/买家/平台全链,PARTIALLY_IMPLEMENTED,34 项机器证据，31 2xx,退款/身份/ClamAV 非 2xx,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-07,第九部分 测试验收,W3 D2 专项回归,完整矩阵重跑,UNVERIFIED,最终报告明确未重跑,,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-08,第九部分 测试验收,浏览器与响应式测试,桌面/平板/手机/视口,UNVERIFIED,无本轮全量截图矩阵,,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-09,第九部分 测试验收,Subscription/Usage 测试,真实模块集成测试,IMPLEMENTED_NOT_VERIFIED,仅 15 项领域单测,无 API/DB/PG 测试,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+TEST-10,第九部分 测试验收,安全测试矩阵,未登录/跨角色/跨租户/CSRF/Step-up 等,PARTIALLY_IMPLEMENTED,静态/部分测试通过,全矩阵未完成,docs/unified-implementation/independent-audit/GCOS_TEST_EXECUTION_AUDIT.md
+DEL-01,第十一部分 交付物,GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-02,第十一部分 交付物,GCOS_PRD_136_FINAL_TRACEABILITY.csv,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-03,第十一部分 交付物,GCOS_BACKEND_IMPLEMENTATION_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-04,第十一部分 交付物,GCOS_DATABASE_PERSISTENCE_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-05,第十一部分 交付物,GCOS_SECURITY_RLS_FINAL_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-06,第十一部分 交付物,GCOS_BUSINESS_E2E_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-07,第十一部分 交付物,GCOS_W3_D2_FINAL_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-08,第十一部分 交付物,GCOS_FRONTEND_INTEGRATION_REPORT.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-09,第十一部分 交付物,GCOS_EXTERNAL_BLOCKERS.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-10,第十一部分 交付物,GCOS_AUTHORIZATION_BLOCKERS.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-11,第十一部分 交付物,GCOS_REMAINING_GAPS.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+DEL-12,第十一部分 交付物,GCOS_FINAL_TEST_EVIDENCE_INDEX.md,存在并纳入备份,VERIFIED_COMPLETE,文件存在且哈希纳入备份,内容结论以独立审计为准,docs/unified-implementation/final/
+MOD-01,11 个领域模块,subscription.ts,Subscription/Plan/权益,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-02,11 个领域模块,usage-metering.ts,用量事件/配额/未定价账单,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-03,11 个领域模块,fee-simulation.ts,费用模拟,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-04,11 个领域模块,incident.ts,事故生命周期,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-05,11 个领域模块,sla.ts,SLA 计算,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-06,11 个领域模块,buyer-identity-claim.ts,买家显式认领,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-07,11 个领域模块,order-acceptance.ts,自动验收保护,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-08,11 个领域模块,reconciliation.ts,三方对账差异,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-09,11 个领域模块,notification-preferences.ts,通知偏好/退订,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-10,11 个领域模块,tenant-lifecycle.ts,租户关闭/导出范围,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md
+MOD-11,11 个领域模块,unified-domain.test.ts,15 项定向单测,IMPLEMENTED_NOT_VERIFIED,源码存在；定向测试 15 passed；无外部 Controller/Repository/PG/页面/E2E 引用,仅领域层，不是生产 API 或业务闭环,docs/unified-implementation/final/GCOS_UNIFIED_IMPLEMENTATION_FINAL_REPORT.md

@@ -1,0 +1,93 @@
+S2B SOURCE EVIDENCE INDEX
+任务: GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-S2B-TECHNICAL-VERIFICATION-001
+用途: 记录本轮引用的 PostgreSQL 源码快照来源与 SHA-256, 使行号引用可复现、可核验。
+取回日期: 2026-11-29
+Tag: REL_16_6 (容器 postgres:16.6 对应版本)
+取回通道: raw.githubusercontent.com; 部分文件 TLS 抖动, 改用 cdn.jsdelivr.net/gh/postgres/postgres@REL_16_6 镜像(同一 tag)
+
+================================================================
+sha256                                                            bytes   path
+================================================================
+663dc0a33f337d389b7f82923a41ce555c53fd3595575283f61657405e089211   7589  src/backend/libpq/crypt.c
+7125db66fb1f7a0cfb024c46f57bc0b646d2e1b8cb1a210b7e7ffc37ac8e858f  46105  src/backend/libpq/auth-scram.c
+a60aad35ccba1fd9b44cd0c6ee49803f89ec02fea592e0bb0c59bc895e7c1baa  79676  src/backend/commands/user.c
+3de09b3cd3cf30d517f5f9dffb980effca19db80b00c1463e177d65b16b934db   8091  src/common/scram-common.c
+c97092c9bb334fcbbf7ff1199c6e0f0c43a0428d008c38a03f7f64129d965e98   2487  src/include/common/scram-common.h
+31fe9c86f0d30d47a3c101f4fe8c2ae5852a682526a146f5bc0becfaa58806ff  36615  src/interfaces/libpq/fe-auth.c
+34ba2b8b6cce3d6f68807281f63f494260c73c61d0fab083f233c131fe5557ca  23746  src/interfaces/libpq/fe-auth-scram.c
+9201ede8e247bdf9f5b6a661268623bf533b5b89f656051df423d807da3be351 200864  src/interfaces/libpq/fe-connect.c
+cb605bf9d015326a9794669bc9fa38476061772cade9894cebd70bbc80697505  34428  src/interfaces/libpq/libpq-int.h
+
+注: src/interfaces/libpq/fe-auth.c 的 SHA 与 S2A 轮相同(31fe9c86...), 即同一文件未变。
+
+================================================================
+行号引用对照 (结论 <- 源码位置)
+================================================================
+【客户端生成】
+fe-auth.c:1288-1291      PQencryptPasswordConn 签名
+fe-auth.c:1297-1298      if (!conn) return NULL       -> 必须有连接
+fe-auth.c:1301-1306      algorithm==NULL -> PQexec(conn,"show password_encryption")
+fe-auth.c:1338-1343      "on"/"off" 归一到 md5; 拒绝明文发送
+fe-auth.c:1349-1358      SCRAM 分支: pg_fe_scram_build_secret(passwd, conn->scram_sha_256_iterations, &errstr)
+fe-auth.c:1365-1372      md5 分支(仅此路径使用 user)
+fe-auth.c:1382-1387      不支持的算法 -> NULL + 错误
+
+fe-auth-scram.c:898      pg_fe_scram_build_secret 定义
+fe-auth-scram.c:906-916  pg_saslprep; 失败则退回原串
+fe-auth-scram.c:919-925  pg_strong_random(saltbuf, SCRAM_DEFAULT_SALT_LEN)
+fe-auth-scram.c:928-931  scram_build_secret(PG_SHA256, 32, salt, 16, iterations, pwd, errstr)
+fe-auth-scram.c:934      free(prep_password)  (无擦除)
+
+scram-common.c:38-70     scram_SaltedPassword = Hi(password, salt, iterations)
+scram-common.c:210-240   scram_build_secret: ClientKey/StoredKey/ServerKey 计算
+scram-common.c:255-262   输出格式 "SCRAM-SHA-256$<iter>:<salt>$<StoredKey>:<ServerKey>"
+
+scram-common.h:20        SCRAM_SHA_256_NAME "SCRAM-SHA-256"
+scram-common.h:24        SCRAM_SHA_256_KEY_LEN = PG_SHA256_DIGEST_LENGTH (32)
+scram-common.h:44        SCRAM_DEFAULT_SALT_LEN 16
+scram-common.h:50        SCRAM_SHA_256_DEFAULT_ITERATIONS 4096
+
+fe-connect.c:612         conn->scram_sha_256_iterations = SCRAM_SHA_256_DEFAULT_ITERATIONS
+fe-connect.c:4330        同上(另一连接路径)
+libpq-int.h:546          int scram_sha_256_iterations;   (字段定义)
+   -> 全仓仅 fe-auth.c:1355 使用, 运行期不从服务端更新 => 迭代数恒 4096
+
+【服务端接收/存储】
+crypt.c:98-105           get_password_type(): md5 前缀 / parse_scram_secret 成功 / 否则 PLAINTEXT
+crypt.c:108-130          encrypt_password(): 已加密 -> return pstrdup(password) 逐字存储(无提示)
+user.c:86                Password_encryption 初值 = PASSWORD_TYPE_SCRAM_SHA_256
+user.c:436-441           空字面量口令 -> WARNING "empty string is not a valid password, clearing password"
+                         + rolpassword 置 NULL + 命令仍成功
+user.c:446 / 931         CreateRole / AlterRole 调用 encrypt_password(Password_encryption, ...)
+
+【服务端解析与认证】
+auth-scram.c:596-664     parse_scram_secret(): 前缀/迭代/Base64 盐/两键解码长度校验
+auth-scram.c:479-500     pg_be_scram_build_secret(): 服务端同构(同样 SASLprep + 16B 盐)
+auth-scram.c:197 / 725   服务端默认迭代 4096
+
+================================================================
+官方文档引用 (PostgreSQL 16)
+================================================================
+libpq-misc.html  PQencryptPasswordConn:
+  "The passwd and user arguments are the cleartext password, and the SQL name of the
+   user it is for. algorithm specifies the encryption algorithm to use ... Currently
+   supported algorithms are md5 and scram-sha-256 (on and off are also accepted as
+   aliases for md5 ...)."
+  "If algorithm is NULL, this function will query the server for the current value of
+   the password_encryption setting. That can block, and will fail if the current
+   transaction is aborted, or if the connection is busy executing another query."
+  "The return value is a string allocated by malloc. The caller can assume the string
+   doesn't contain any special characters that would require escaping. Use PQfreemem
+   to free the result when done with it. On error, returns NULL, and a suitable message
+   is stored in the connection object."
+  (另: PQencryptPassword 为 deprecated md5-only, 不要求连接)
+
+sql-prepare.html  PREPARE:
+  "statement: Any SELECT, INSERT, UPDATE, DELETE, MERGE, or VALUES statement."
+  => ALTER ROLE 不可 PREPARE => 不可服务端参数化
+
+================================================================
+声明
+================================================================
+本索引不含任何秘密; 源码快照存放于会话临时目录, 未纳入交付物与备份源。
+未调用任何 SCRAM 构建函数, 未生成任何真实验证器。

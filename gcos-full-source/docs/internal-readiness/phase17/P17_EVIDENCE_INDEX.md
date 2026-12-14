@@ -1,0 +1,86 @@
+# P17 完整证据索引及归档清单
+
+- 归档目录：`docs/internal-readiness/phase17/`
+- 文件总数：**74**；正式交付物文件：**12**（第 11 项为本索引自身，不进入自身清单）
+- 占位符扫描：**0 hit**
+- 所有 SHA-256 见 `P17_ARCHIVE_MANIFEST.json`；此索引为只读生成，不修改源证据。
+
+## 正式交付物
+
+- `docs/internal-readiness/phase17/evidence/P17_BACKUP_RESTORE_REPORT.md` · `fce017bc47eb8577…` · 2216 B
+- `docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_REPORT.md` · `4f951a793c4edc2f…` · 3350 B
+- `docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md` · `cc735b8c3755e91e…` · 3326 B
+- `docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md` · `05f6ff83e80d49f9…` · 3270 B
+- `docs/internal-readiness/phase17/evidence/P17_RISK_GAP_REGISTER.md` · `95981ecd5f4af521…` · 3980 B
+- `docs/internal-readiness/phase17/evidence/P17_SECURITY_AND_REGRESSION_REPORT.md` · `7dc6f1c4a9bda32a…` · 3199 B
+- `docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md` · `4986ad084342224f…` · 2854 B
+- `docs/internal-readiness/phase17/P17_FINAL_REPORT.md` · `7b521cec7e69a16a…` · 4818 B
+- `docs/internal-readiness/phase17/P17_PRD_STATUS_DIFF.json` · `2f442f5c2ebc38bd…` · 994 B
+- `docs/internal-readiness/phase17/P17_PRD_STATUS_DIFF.md` · `a8c70bd131c8dcfc…` · 1284 B
+- `docs/internal-readiness/phase17/P17_REQUIREMENT_TRACEABILITY_MATRIX.json` · `b2f9eda1e6cff0de…` · 174878 B
+- `docs/internal-readiness/phase17/P17_REQUIREMENT_TRACEABILITY_MATRIX.md` · `76f820b241fe4e57…` · 46313 B
+
+## 证据与运行记录（节选）
+
+- `docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log` · `8e56233268f36a43…`
+- `docs/internal-readiness/phase17/evidence/P17_BROWSER_buyer.evidence.json` · `ddbe1df8a1223191…`
+- `docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json` · `9846c999353f316e…`
+- `docs/internal-readiness/phase17/evidence/P17_BROWSER_merchant.evidence.json` · `f5bc5357bad7700c…`
+- `docs/internal-readiness/phase17/evidence/P17_BROWSER_platform.evidence.json` · `352971345797dec6…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_01_home.png` · `7ae4ca60054cbb71…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_02_store.png` · `5e4808319ffad85a…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_03_product.png` · `755b129e0bc4e1f4…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_04_cart.png` · `740926abd8b45482…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_05_checkout.png` · `981fe9cda6a330a6…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_06_paid.png` · `fdeb17662507e2cb…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_07_order.png` · `fdeb17662507e2cb…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_08_notifications.png` · `6b7182e39a0c83a6…`
+- `docs/internal-readiness/phase17/evidence/P17_buyer_09_refund-entry.png` · `592b51377d08861f…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_01_dashboard.png` · `d5981e37a4779b8c…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_02_products.png` · `58c280a8ed659ed5…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_03_store.png` · `da618a2e389ebe30…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_04_orders.png` · `0e3c609bceac3b72…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_05_fulfillment.png` · `f09cc34caafb89e7…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_06_refunds.png` · `a7c9ab21bad6e196…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_07_settlement.png` · `d01689e21780b041…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_08_reports.png` · `4129b781e1b9533c…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_09_tickets.png` · `adf5fdccf4757216…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_10_website.png` · `cc1287139ced736b…`
+- `docs/internal-readiness/phase17/evidence/P17_merchant_11_notifications.png` · `70bcf9a85b2f8640…`
+- `docs/internal-readiness/phase17/evidence/P17_MIGRATION_0042.evidence.log` · `7533f02c36e07cc8…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_01_home.png` · `36cc24603b548baa…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_02_merchants.png` · `07fba0387174cf84…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_03_roles.png` · `cf043527ca892784…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_04_refunds.png` · `533ce26358fe6746…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_05_risk.png` · `d3b8f370474f0151…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_06_ledger.png` · `7a35bd49c2199437…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_07_reconciliation.png` · `233ab0f0ae0244d0…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_08_reports.png` · `8348137f02caf08b…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_09_system.png` · `91f39cb13dfeed89…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_10_audit.png` · `99d507864a57ef4a…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_11_tickets.png` · `9c6a588145c29efe…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_12_users.png` · `cf043527ca892784…`
+- `docs/internal-readiness/phase17/evidence/P17_platform_13_users-permission-gate.png` · `cf043527ca892784…`
+- `docs/internal-readiness/phase17/evidence/P17_SENSITIVE_SCAN.log` · `99b131ba3a1377d8…`
+- `docs/internal-readiness/phase17/runtime/P17_API_3102.log` · `52cc7607daa411c9…`
+- `docs/internal-readiness/phase17/runtime/P17_BROWSER_E2E.mjs` · `17c82604e4287203…`
+- `docs/internal-readiness/phase17/runtime/P17_BROWSER_E2E_RERUN.log` · `4829a953f3e135c0…`
+- `docs/internal-readiness/phase17/runtime/P17_BUILD_EVIDENCE_INDEX.py` · `666e0fa594edc923…`
+- `docs/internal-readiness/phase17/runtime/P17_BUILD_MATRIX.py` · `6844002c1a2f2ec8…`
+- `docs/internal-readiness/phase17/runtime/P17_E2E_FIXTURES.local.json` · `594e4f5d2c37f5ad…`
+- `docs/internal-readiness/phase17/runtime/P17_FINAL_BACKUP.log` · `42f4a3ceaf24f331…`
+- `docs/internal-readiness/phase17/runtime/P17_FINAL_GATES.log` · `8123234cc9d1aa11…`
+- `docs/internal-readiness/phase17/runtime/P17_GATE_BUILD.log` · `53261af823055e2f…`
+- `docs/internal-readiness/phase17/runtime/P17_GATE_STATIC.log` · `82895d1a6870f37f…`
+- `docs/internal-readiness/phase17/runtime/P17_GATE_TEST.log` · `03bc1432baf9de3a…`
+- `docs/internal-readiness/phase17/runtime/P17_MIGRATION_0042.evidence.log` · `3d7fe410d4bc7930…`
+- `docs/internal-readiness/phase17/runtime/P17_PROBE_PLATFORM_500.mjs` · `bafddbfcfd444370…`
+- `docs/internal-readiness/phase17/runtime/P17_RUN_BROWSER_E2E.py` · `e5d2f4b6dd001eb5…`
+- `docs/internal-readiness/phase17/runtime/P17_WEB_RUNTIME.log` · `4b49cb8235fbc7af…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/help-desktop.png` · `3745eca886be9258…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/help-mobile.png` · `ba7e465b4054e8f4…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/help-tablet.png` · `291d78e68f27b8cb…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/home-desktop.png` · `99db2a93b06fa1bf…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/home-mobile.png` · `95ba9bc6d334dc05…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/home-tablet.png` · `883278c81840dc21…`
+- `docs/internal-readiness/phase17/runtime/visual-baseline/W3_VISUAL_BASELINE.json` · `a1496f8edc99696e…`

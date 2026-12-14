@@ -1,0 +1,177 @@
+﻿界面,页面路由,事件,按钮/表单文案,触发的API函数,前端请求,前后端匹配,后端控制器文件,Controller.方法,Guard/权限
+商户后台,/dashboard/customers,Click,刷新,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/customers,Click,刷新,auth-api.listCustomers,GET /merchant/customers,EXACT,apps/api/src/merchant/merchant.controller.ts,MerchantController.customers,SessionGuard
+商户后台,/dashboard/disputes,Click,提交回应,(无 API 调用),,,,,
+商户后台,/dashboard/files,Click,详情,auth-api.getFile,GET /files/${encodeURIComponent(id)},EXACT,apps/api/src/files/file.controller.ts,FileController.get,SessionGuard
+商户后台,/dashboard/files,Click,详情,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,刷新,(无 API 调用),,,,,
+商户后台,/dashboard/files,Click,,auth-api.getDownloadUrl,GET /files/${encodeURIComponent(id)}/download-url,EXACT,apps/api/src/files/file.controller.ts,FileController.downloadUrl,SessionGuard
+商户后台,/dashboard/files,Click,,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,,file-management.isDownloadCandidate,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,,file-management.isRescanAllowed,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,确认重新扫描,file-management.runRescanFlow,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,确认重新扫描,file-management.scanState,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/files,Click,取消,(无 API 调用),,,,,
+商户后台,/dashboard/fulfillment,Click,void run(async () => { const created,fulfillment-api.createProfile,GET /merchant/fulfillment/service-profiles,EXACT,apps/api/src/fulfillment/fulfillment.controller.ts,FulfillmentController.profiles,SessionGuard
+商户后台,/dashboard/fulfillment,Click,void run( () => fulfillmentApi.creat,fulfillment-api.createOrder,GET /merchant/fulfillment/orders,EXACT,apps/api/src/fulfillment/fulfillment.controller.ts,FulfillmentController.orders,SessionGuard
+商户后台,/dashboard/fulfillment/[orderNo],Click,,fulfillment-api.recordEvent,GET /merchant/fulfillment/orders/${encodeURIComponent(orderNo)}/events,EXACT,apps/api/src/fulfillment/fulfillment.controller.ts,FulfillmentController.events,SessionGuard
+商户后台,/dashboard/notifications,Click,标为已读,(无 API 调用),,,,,
+商户后台,/dashboard/orders,Click,,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/orders,Click,,export-csv.exportCSV,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/orders,Click,,order-api.listMerchantOrders,(客户端未抽取到端点),UNKNOWN,,,
+商户后台,/dashboard/orders,Click,刷新,(无 API 调用),,,,,
+商户后台,/dashboard/orders,Click,应用筛选,order-filters.parseDateRange,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/orders,Click,清除日期,(无 API 调用),,,,,
+商户后台,/dashboard/orders,Click,上一页,(无 API 调用),,,,,
+商户后台,/dashboard/orders,Click,,(无 API 调用),,,,,
+商户后台,/dashboard/orders,Click,下一页,(无 API 调用),,,,,
+商户后台,/dashboard/products,Click,下架,auth-api.changeProductStatus,PATCH /products/${encodeURIComponent(id)}/status,EXACT,apps/api/src/product/product.controller.ts,ProductController.changeStatus,SessionGuard
+商户后台,/dashboard/products,Click,下架,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products,Click,上架,auth-api.changeProductStatus,PATCH /products/${encodeURIComponent(id)}/status,EXACT,apps/api/src/product/product.controller.ts,ProductController.changeStatus,SessionGuard
+商户后台,/dashboard/products,Click,上架,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products,Click,恢复,auth-api.changeProductStatus,PATCH /products/${encodeURIComponent(id)}/status,EXACT,apps/api/src/product/product.controller.ts,ProductController.changeStatus,SessionGuard
+商户后台,/dashboard/products,Click,恢复,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products,Click,归档,auth-api.changeProductStatus,PATCH /products/${encodeURIComponent(id)}/status,EXACT,apps/api/src/product/product.controller.ts,ProductController.changeStatus,SessionGuard
+商户后台,/dashboard/products,Click,归档,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products,Click,,(无 API 调用),,,,,
+商户后台,/dashboard/products,Click,导出 CSV,export-csv.exportCSV,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products,Click,清空筛选,(无 API 调用),,,,,
+商户后台,/dashboard/products,Click,重试,(无 API 调用),,,,,
+商户后台,/dashboard/products,Click,清空筛选,(无 API 调用),,,,,
+商户后台,/dashboard/products/[id],Click,下载封面（授权预签名）,auth-api.getDownloadUrl,GET /files/${encodeURIComponent(id)}/download-url,EXACT,apps/api/src/files/file.controller.ts,FileController.downloadUrl,SessionGuard
+商户后台,/dashboard/products/[id],Click,下载封面（授权预签名）,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/products/[id],Click,下载交付文件（授权预签名）,auth-api.getDownloadUrl,GET /files/${encodeURIComponent(id)}/download-url,EXACT,apps/api/src/files/file.controller.ts,FileController.downloadUrl,SessionGuard
+商户后台,/dashboard/products/[id],Click,下载交付文件（授权预签名）,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/refunds,Click,,auth-api.isAuthoritativeEvidenceMissing,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/refunds,Click,,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/refunds,Click,,auth-api.listMerchantRefunds,(客户端未抽取到端点),UNKNOWN,,,
+商户后台,/dashboard/refunds,Click,,auth-api.requestMerchantRefund,POST /merchant/refunds,EXACT,apps/api/src/merchant/merchant-operations.controller.ts,MerchantOperationsController.requestRefund,SessionGuard
+商户后台,/dashboard/refunds,Click,关闭详情,(无 API 调用),,,,,
+商户后台,/dashboard/refunds,Click,,auth-api.getMerchantRefund,GET /merchant/refunds/${encodeURIComponent(refundId)},EXACT,apps/api/src/merchant/merchant-operations.controller.ts,MerchantOperationsController.refund,SessionGuard
+商户后台,/dashboard/refunds,Click,,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/reports,Click,刷新,(无 API 调用),,,,,
+商户后台,/dashboard/settings,Submit,(表单提交),auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/settings,Submit,(表单提交),auth-api.submitMerchantKyb,POST /merchant/kyb/submissions,EXACT,apps/api/src/identity/merchant-kyb.controller.ts,MerchantKybController.submit,SessionGuard
+商户后台,/dashboard/settings/identity,Click,void run( () => identityApi.merchant,(无 API 调用),,,,,
+商户后台,/dashboard/settings/identity,Click,void run( () => identityApi.merchant,(无 API 调用),,,,,
+商户后台,/dashboard/settings/identity,Click,void run( () => identityApi.merchant,(无 API 调用),,,,,
+商户后台,/dashboard/settings/identity,Click,void run(async () => { const created,(无 API 调用),,,,,
+商户后台,/dashboard/settings/identity,Click,void run( () => identityApi.merchant,(无 API 调用),,,,,
+商户后台,/dashboard/settings/identity,Click,为上述 person_id 开启 KYC,(无 API 调用),,,,,
+商户后台,/dashboard/settings/profile,Click,{ setErrors( ); setError(''); setNot,(无 API 调用),,,,,
+商户后台,/dashboard/settings/profile,Submit,(表单提交),auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/settings/profile,Submit,(表单提交),auth-api.updateProfile,PATCH /merchant/profile,EXACT,apps/api/src/merchant/merchant.controller.ts,MerchantController.updateProfile,SessionGuard
+商户后台,/dashboard/settings/profile,Submit,(表单提交),profile-form.hasErrors,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/settings/profile,Submit,(表单提交),profile-form.profileErrorMessage,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/settings/profile,Submit,(表单提交),profile-form.validateProfileForm,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/settings/profile,Click,取消,(无 API 调用),,,,,
+商户后台,/dashboard/settings/provider,Click,刷新,(无 API 调用),,,,,
+商户后台,/dashboard/settings/subscription,Submit,(表单提交),subscription-api.createTrialSubscription,POST /merchant/subscription,EXACT,apps/api/src/unified/subscription.controller.ts,SubscriptionController.createTrial,SessionGuard
+商户后台,/dashboard/settings/subscription,Click,act( () => transitionSubscription(ev,subscription-api.transitionSubscription,POST /merchant/subscription/transitions,EXACT,apps/api/src/unified/subscription.controller.ts,SubscriptionController.transition,SessionGuard
+商户后台,/dashboard/settings/subscription,Submit,act( () => transitionSubscription(ev,subscription-api.checkEntitlement,GET /merchant/subscription/entitlement?feature=${encodeURIComponent(feature)},EXACT,apps/api/src/unified/subscription.controller.ts,SubscriptionController.entitlement,SessionGuard
+商户后台,/dashboard/settings/team,Click,移除,team-api.removeTeamMember,PATCH /merchant/team/members/${encodeURIComponent(userId)}/remove,EXACT,apps/api/src/merchant/merchant-team.controller.ts,MerchantTeamController.remove,SessionGuard
+商户后台,/dashboard/settings/team,Submit,(表单提交),team-api.inviteTeamMember,POST /merchant/team/invitations,EXACT,apps/api/src/merchant/merchant-team.controller.ts,MerchantTeamController.invite,SessionGuard
+商户后台,/dashboard/settings/team,Click,重发,team-api.resendTeamInvitation,POST /merchant/team/invitations/${encodeURIComponent(id)}/resend,EXACT,apps/api/src/merchant/merchant-team.controller.ts,MerchantTeamController.resend,SessionGuard
+商户后台,/dashboard/settings/team,Click,取消,team-api.cancelTeamInvitation,PATCH /merchant/team/invitations/${encodeURIComponent(id)}/cancel,EXACT,apps/api/src/merchant/merchant-team.controller.ts,MerchantTeamController.cancel,SessionGuard
+商户后台,/dashboard/store,Click,发布 / 恢复公开,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/store,Click,发布 / 恢复公开,auth-api.pauseStore,POST /store/${encodeURIComponent(id)}/pause,EXACT,apps/api/src/store/store.controller.ts,StoreController.pause,SessionGuard
+商户后台,/dashboard/store,Click,发布 / 恢复公开,auth-api.publishStore,POST /store/${encodeURIComponent(id)}/publish,EXACT,apps/api/src/store/store.controller.ts,StoreController.publish,SessionGuard
+商户后台,/dashboard/store,Click,发布 / 恢复公开,auth-api.resumeStore,POST /store/${encodeURIComponent(id)}/resume,EXACT,apps/api/src/store/store.controller.ts,StoreController.resume,SessionGuard
+商户后台,/dashboard/store,Click,暂停公开,auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/store,Click,暂停公开,auth-api.pauseStore,POST /store/${encodeURIComponent(id)}/pause,EXACT,apps/api/src/store/store.controller.ts,StoreController.pause,SessionGuard
+商户后台,/dashboard/store,Click,暂停公开,auth-api.publishStore,POST /store/${encodeURIComponent(id)}/publish,EXACT,apps/api/src/store/store.controller.ts,StoreController.publish,SessionGuard
+商户后台,/dashboard/store,Click,暂停公开,auth-api.resumeStore,POST /store/${encodeURIComponent(id)}/resume,EXACT,apps/api/src/store/store.controller.ts,StoreController.resume,SessionGuard
+商户后台,/dashboard/store,Submit,(表单提交),auth-api.createStore,POST /store,EXACT,apps/api/src/store/store.controller.ts,StoreController.create,SessionGuard
+商户后台,/dashboard/store,Submit,(表单提交),auth-api.isOk,(纯前端辅助函数，不发请求),HELPER_NO_ENDPOINT,,,
+商户后台,/dashboard/store,Submit,(表单提交),auth-api.updateStore,PATCH /store/${encodeURIComponent(id)},EXACT,apps/api/src/store/store.controller.ts,StoreController.update,SessionGuard
+商户后台,/dashboard/tickets,Click,,(无 API 调用),,,,,
+商户后台,/dashboard/tickets,Click,回复,(无 API 调用),,,,,
+商户后台,/dashboard/tickets,Click,重开工单,(无 API 调用),,,,,
+平台后台,/platform/audit,Click,清空过滤,(无 API 调用),,,,,
+平台后台,/platform/disputes,Click,刷新,ops-api.disputes,GET /buyer/ops/disputes,EXACT,apps/api/src/ops/buyer-ops.controller.ts,BuyerOpsController.listDisputes,BuyerSessionGuard
+平台后台,/platform/disputes/[id],Click,关联商户,(无 API 调用),,,,,
+平台后台,/platform/disputes/[id],Click,要求证据,(无 API 调用),,,,,
+平台后台,/platform/disputes/[id],Click,进入复核,(无 API 调用),,,,,
+平台后台,/platform/disputes/[id],Click,裁决买家,(无 API 调用),,,,,
+平台后台,/platform/disputes/[id],Click,裁决商户,(无 API 调用),,,,,
+平台后台,/platform/disputes/[id],Click,关闭,(无 API 调用),,,,,
+平台后台,/platform/identity/cases,Click,刷新,(无 API 调用),,,,,
+平台后台,/platform/identity/cases,Click,查看历史 / 复核,(无 API 调用),,,,,
+平台后台,/platform/identity/cases,Click,提交人工复核决定,(无 API 调用),,,,,
+平台后台,/platform/incidents,Click,} > 刷新,platform-api.incidents,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/incidents,Click,登记,platform-api.createIncident,POST /platform/ops/incidents,EXACT,apps/api/src/unified/incident.controller.ts,IncidentController.create,PlatformGuard
+平台后台,/platform/incidents,Click,登记,platform-api.incidents,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/incidents,Click,,platform-api.incidents,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/incidents,Click,,platform-api.transitionIncident,POST /platform/ops/incidents/${encodeURIComponent(id)}/transitions,EXACT,apps/api/src/unified/incident.controller.ts,IncidentController.transition,PlatformGuard
+平台后台,/platform/ledger,Click,,platform-api.ledgerProjection,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/login,Submit,(表单提交),platform-api.platformLogin,POST /platform/auth/login,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.login,
+平台后台,/platform/merchants,Click,刷新,platform-api.merchants,GET /platform/merchants?search=${encodeURIComponent(search)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchants,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants,Click,搜索,platform-api.merchants,GET /platform/merchants?search=${encodeURIComponent(search)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchants,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants,Click,} > 重置,platform-api.merchants,GET /platform/merchants?search=${encodeURIComponent(search)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchants,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants,Click,} > 清除筛选,platform-api.merchants,GET /platform/merchants?search=${encodeURIComponent(search)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchants,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,,platform-api.decideMerchantReview,POST /platform/merchant-reviews/${encodeURIComponent(tenantId)}/decide,EXACT,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.decideMerchantReview,CommercialPlatformGuard | platform:merchant:suspend
+平台后台,/platform/merchants/[id],Click,,platform-api.merchantDetail,GET /platform/merchants/${encodeURIComponent(id)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchantDetail,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,,platform-api.merchantReviews,POST /platform/merchant-reviews,PATH_ONLY_METHOD_DIFF,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.merchantReviews,CommercialPlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,限制商户,platform-api.merchantDetail,GET /platform/merchants/${encodeURIComponent(id)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchantDetail,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,限制商户,platform-api.merchantReviews,POST /platform/merchant-reviews,PATH_ONLY_METHOD_DIFF,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.merchantReviews,CommercialPlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,限制商户,platform-api.setStatus,POST /platform/merchants/${encodeURIComponent(id)}/status,EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.setStatus,PlatformGuard | platform:merchant:suspend
+平台后台,/platform/merchants/[id],Click,恢复商户（申诉复核）,platform-api.merchantDetail,GET /platform/merchants/${encodeURIComponent(id)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.merchantDetail,PlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,恢复商户（申诉复核）,platform-api.merchantReviews,POST /platform/merchant-reviews,PATH_ONLY_METHOD_DIFF,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.merchantReviews,CommercialPlatformGuard | platform:merchant:read
+平台后台,/platform/merchants/[id],Click,恢复商户（申诉复核）,platform-api.setStatus,POST /platform/merchants/${encodeURIComponent(id)}/status,EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.setStatus,PlatformGuard | platform:merchant:suspend
+平台后台,/platform/notifications,Click,刷新,(无 API 调用),,,,,
+平台后台,/platform/notifications,Click,标为已读,(无 API 调用),,,,,
+平台后台,/platform/notifications,Click,批量重投 PENDING,(无 API 调用),,,,,
+平台后台,/platform/notifications,Click,重试,(无 API 调用),,,,,
+平台后台,/platform/orders,Click,刷新,platform-api.orders,GET /platform/orders?status=${encodeURIComponent(status)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.orders,PlatformGuard | platform:order:read
+平台后台,/platform/orders,Click,} > 重置,platform-api.orders,GET /platform/orders?status=${encodeURIComponent(status)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.orders,PlatformGuard | platform:order:read
+平台后台,/platform/orders,Click,} > 查看全部,platform-api.orders,GET /platform/orders?status=${encodeURIComponent(status)},EXACT,apps/api/src/platform/platform.controller.ts,PlatformController.orders,PlatformGuard | platform:order:read
+平台后台,/platform/products,Click,{ setLoading(true); setError(''); pl,platform-api.products,POST /platform/products,PATH_ONLY_METHOD_DIFF,apps/api/src/platform/platform.controller.ts,PlatformController.products,PlatformGuard | platform:product:read
+平台后台,/platform/refunds,Click,开始审核,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,开始审核,platform-api.refundDecision,POST /platform/refunds/${encodeURIComponent(refundId)}/decision,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.decision,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,开始审核,platform-api.refundResolveUnknown,POST /platform/refunds/${encodeURIComponent(refundId)}/resolve-unknown,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.resolveUnknown,"PlatformGuard, CommercialPlatformGuard | platform:refund:resolve"
+平台后台,/platform/refunds,Click,开始审核,platform-api.refundReview,POST /platform/refunds/${encodeURIComponent(refundId)}/review,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.review,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,开始审核,platform-api.refundSubmit,POST /platform/refunds/${encodeURIComponent(refundId)}/submit,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.submit,"PlatformGuard, CommercialPlatformGuard | platform:refund:submit"
+平台后台,/platform/refunds,Click,开始审核,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/refunds,Click,批准,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,批准,platform-api.refundDecision,POST /platform/refunds/${encodeURIComponent(refundId)}/decision,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.decision,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,批准,platform-api.refundResolveUnknown,POST /platform/refunds/${encodeURIComponent(refundId)}/resolve-unknown,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.resolveUnknown,"PlatformGuard, CommercialPlatformGuard | platform:refund:resolve"
+平台后台,/platform/refunds,Click,批准,platform-api.refundReview,POST /platform/refunds/${encodeURIComponent(refundId)}/review,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.review,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,批准,platform-api.refundSubmit,POST /platform/refunds/${encodeURIComponent(refundId)}/submit,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.submit,"PlatformGuard, CommercialPlatformGuard | platform:refund:submit"
+平台后台,/platform/refunds,Click,批准,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/refunds,Click,拒绝,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,拒绝,platform-api.refundDecision,POST /platform/refunds/${encodeURIComponent(refundId)}/decision,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.decision,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,拒绝,platform-api.refundResolveUnknown,POST /platform/refunds/${encodeURIComponent(refundId)}/resolve-unknown,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.resolveUnknown,"PlatformGuard, CommercialPlatformGuard | platform:refund:resolve"
+平台后台,/platform/refunds,Click,拒绝,platform-api.refundReview,POST /platform/refunds/${encodeURIComponent(refundId)}/review,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.review,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,拒绝,platform-api.refundSubmit,POST /platform/refunds/${encodeURIComponent(refundId)}/submit,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.submit,"PlatformGuard, CommercialPlatformGuard | platform:refund:submit"
+平台后台,/platform/refunds,Click,拒绝,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.refundDecision,POST /platform/refunds/${encodeURIComponent(refundId)}/decision,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.decision,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.refundResolveUnknown,POST /platform/refunds/${encodeURIComponent(refundId)}/resolve-unknown,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.resolveUnknown,"PlatformGuard, CommercialPlatformGuard | platform:refund:resolve"
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.refundReview,POST /platform/refunds/${encodeURIComponent(refundId)}/review,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.review,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.refundSubmit,POST /platform/refunds/${encodeURIComponent(refundId)}/submit,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.submit,"PlatformGuard, CommercialPlatformGuard | platform:refund:submit"
+平台后台,/platform/refunds,Click,提交 Mock 退款,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.refundDecision,POST /platform/refunds/${encodeURIComponent(refundId)}/decision,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.decision,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.refundResolveUnknown,POST /platform/refunds/${encodeURIComponent(refundId)}/resolve-unknown,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.resolveUnknown,"PlatformGuard, CommercialPlatformGuard | platform:refund:resolve"
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.refundReview,POST /platform/refunds/${encodeURIComponent(refundId)}/review,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.review,"PlatformGuard, CommercialPlatformGuard | platform:refund:decide"
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.refundSubmit,POST /platform/refunds/${encodeURIComponent(refundId)}/submit,EXACT,apps/api/src/refund/platform-refund.controller.ts,PlatformRefundController.submit,"PlatformGuard, CommercialPlatformGuard | platform:refund:submit"
+平台后台,/platform/refunds,Click,恢复 UNKNOWN,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/refunds,Click,刷新,platform-api.platformMe,GET /platform/auth/me,EXACT,apps/api/src/platform/platform-auth.controller.ts,PlatformAuthController.me,
+平台后台,/platform/refunds,Click,刷新,platform-api.refunds,(客户端未抽取到端点),UNKNOWN,,,
+平台后台,/platform/reports,Click,刷新,(无 API 调用),,,,,
+平台后台,/platform/risk,Click,{ setLoading(true); setError(''); pl,platform-api.risk,GET /platform/risk,EXACT,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.risk,CommercialPlatformGuard | platform:risk:read
+平台后台,/platform/risk,Click,{ setLoading(true); setError(''); pl,platform-api.risk,GET /platform/risk,EXACT,apps/api/src/platform/platform-operations.controller.ts,PlatformOperationsController.risk,CommercialPlatformGuard | platform:risk:read
+平台后台,/platform/roles,Click,刷新,ops-api.roles,GET /platform/ops/roles,EXACT,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.roles,PlatformGuard
+平台后台,/platform/settings,Click,刷新,ops-api.settings,GET /platform/ops/settings,EXACT,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.settings,PlatformGuard
+平台后台,/platform/settings,Click,保存,(无 API 调用),,,,,
+平台后台,/platform/stores,Click,{ setLoading(true); setError(''); pl,platform-api.stores,POST /platform/stores,PATH_ONLY_METHOD_DIFF,apps/api/src/platform/platform.controller.ts,PlatformController.stores,PlatformGuard | platform:store:read
+平台后台,/platform/system,Click,刷新,(无 API 调用),,,,,
+平台后台,/platform/tickets,Click,刷新,ops-api.tickets,GET /buyer/ops/tickets,EXACT,apps/api/src/ops/buyer-ops.controller.ts,BuyerOpsController.listTickets,BuyerSessionGuard
+平台后台,/platform/tickets/[id],Click,分派,ops-api.assign,GET /platform/ops/tickets/${encodeURIComponent(id)}/assign,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.assign,PlatformGuard
+平台后台,/platform/tickets/[id],Click,开始处理,ops-api.start,GET /platform/ops/tickets/${encodeURIComponent(id)}/start,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.start,PlatformGuard
+平台后台,/platform/tickets/[id],Click,回复,ops-api.reply,GET /platform/ops/tickets/${encodeURIComponent(id)}/reply,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.reply,PlatformGuard
+平台后台,/platform/tickets/[id],Click,办结,ops-api.resolveTicket,GET /platform/ops/tickets/${encodeURIComponent(id)}/resolve,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.resolveTicket,PlatformGuard
+平台后台,/platform/tickets/[id],Click,关闭,ops-api.closeTicket,GET /platform/ops/tickets/${encodeURIComponent(id)}/close,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.closeTicket,PlatformGuard
+平台后台,/platform/tickets/[id],Click,重开,ops-api.reopenTicket,GET /buyer/ops/tickets/${encodeURIComponent(id)}/reopen,PATH_ONLY_METHOD_DIFF,apps/api/src/ops/buyer-ops.controller.ts,BuyerOpsController.reopenTicket,BuyerSessionGuard
+平台后台,/platform/users,Click,刷新,ops-api.users,GET /platform/ops/users,EXACT,apps/api/src/ops/platform-ops.controller.ts,PlatformOpsController.users,PlatformGuard
+平台后台,/platform/users,Click,,(无 API 调用),,,,,

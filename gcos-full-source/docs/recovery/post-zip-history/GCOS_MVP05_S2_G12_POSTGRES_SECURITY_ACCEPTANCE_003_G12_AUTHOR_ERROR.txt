@@ -1,0 +1,15 @@
+G12-003 G12 EXECUTION AUTHOR ERROR (NOT A G12 ASSERTION FAILURE)
+GENERATED_AT=2026-11-29 16:36:34 +0800
+
+Cause: the shell input redirection path was written as ../../infrastructure/db/postgres_security_acceptance.sql from docs/recovery/post-zip-history. The correct relative path is ../../../infrastructure/db/postgres_security_acceptance.sql. Bash failed to open the SQL input file before launching docker exec/psql, so no database connection and no G12 assertion were executed in this attempt.
+
+Captured stderr:
+C:\Users\Administrator\.workbuddy\binaries\PortableGit\versions\1.3.0\bin\bash.exe: line 10: ../../infrastructure/db/postgres_security_acceptance.sql: No such file or directory
+sha256sum: ../../infrastructure/db/postgres_security_acceptance.sql: No such file or directory
+wc: GCOS_MVP05_S2_G12_POSTGRES_SECURITY_ACCEPTANCE_003_G12.stdout.txt: No such file or directory
+wc: GCOS_MVP05_S2_G12_POSTGRES_SECURITY_ACCEPTANCE_003_G12.stderr.txt: No such file or directory
+
+Misleading meta file produced by the failed shell attempt (SQL_SHA256 empty, no stdout/stderr evidence file created):
+GCOS_MVP05_S2_G12_POSTGRES_SECURITY_ACCEPTANCE_003_G12.meta.txt
+
+Disposition: preserved as authoring-error evidence. Corrected path used for the single authorized G12 execution. No database state change occurred in this attempt.

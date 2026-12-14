@@ -1,0 +1,13 @@
+﻿finding_id,area,requirement,result,severity,source_location,evidence,residual_risk
+IA-A06-A,COMMITTED 持久化,A,PASS,—,credgen.py::apply_commit_outcome COMMITTED 分支,"动态探针 P1；test_committed_outcome_is_persisted_immediately；独立测试日志",无源码级残留
+IA-A06-B,写盘失败停止后续动作,B,PASS,—,credgen.py::cmd_rotate except / enter_recovery,"P1：exit 6、target_count=0、commit_calls=1",真实强杀/半写不在本轮行为证据范围
+IA-A06-C,陈旧 COMMITTING 恢复五向校验,C,PASS,—,credgen.py::cmd_resume committed_db 分支 / state.py::five_way_equal,"P1/P4；test_committed_db_with_stale_journal_resumes_without_recommit",仅 Fake Adapter
+IA-A06-D,恢复不重复 COMMIT,D,PASS,—,credgen.py::cmd_resume committed_db 分支,"P1/P6 commit_calls 1→1",无
+IA-A06-E,不重复发布,E,PASS,—,credgen.py::cmd_resume published 分支,"P1/P6 target_count=1；第二次 resume exit 6",无
+IA-A06-F,重复 UNKNOWN 语义,F,PASS,—,credgen.py::apply_commit_outcome UNKNOWN 分支,"P2：S6/UNKNOWN/COMMIT_RESULT_UNKNOWN，evidence digest 匹配",显式 resume 每次最多一次提交
+IA-A06-G,UNKNOWN + DB 已提交,G,PASS,—,credgen.py::cmd_resume committed_db 分支,"P6：resume exit 0，journal 仍 UNKNOWN，账本 3 行，commit_calls 不变",状态非收敛为 COMMITTED，需人工解释
+IA-A06-H,证据缺失损坏不匹配,H,PASS,—,credgen.py::cmd_resume / validate_recovery_evidence / state.py::RecoveryEvidence.from_dict,"P3；test_insufficient_evidence_fails_closed；既有四项证据测试",自校验非防恶意签名
+IA-A06-I,崩溃与写盘状态窗口,I,PARTIAL,MEDIUM,credgen.py::write_journal；credgen.py::cmd_resume 发布后 rebind_recovery_evidence,"P4：target=1、journal=S0.5/COMMITTED、evidence.published=false、第二次 resume exit 6",保持 Fail-Closed 但无法自动收敛；需创始人裁决是否纳入 A-06 关闭范围
+IA-SHA-V3,SHA 清单一致性,SHA,PARTIAL,LOW,本轮 V3 清单 vs 最终修复报告,"INDEPENDENT_SHA256_CHECK.txt：V3 29 行中 1 行 MISMATCH；报告 mtime 晚于清单且出现 Markdown 表格对齐/行尾空格",源码和测试哈希一致；证据清单整体不自洽
+IA-FRZ,冻结与计划内变更,SHA,PASS,—,D21-D24 / DL-01 / 保护脚本 / 上一轮 26 项,"INDEPENDENT_SHA256_CHECK.txt：冻结三项 MATCH；上一轮 25 MATCH + 1 计划内变化 credgen.py",新增测试已纳入 V3
+IA-ENV,环境验证,NOT TESTED,—,真实 PostgreSQL/psycopg2/T-08/R-43/R-44,"NOT_TESTED.md",不得据离线 PASS 推断生产可用

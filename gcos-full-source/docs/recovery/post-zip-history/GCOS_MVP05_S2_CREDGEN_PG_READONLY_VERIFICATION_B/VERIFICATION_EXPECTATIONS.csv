@@ -1,0 +1,19 @@
+id,item,status,evidence_summary
+E01,DB identity/version/recovery,PASS,current_database=gcos_mvp05_s2_test; current_user=gcos_test_admin; server_version_num=160006; in_recovery=false
+E02,Read-only transaction and application_name,PASS,transaction_read_only=true; application_name=gcos-pg-readonly-verify
+E03,SSL state evidence,PASS,current_setting(ssl)=off; pg_stat_ssl.ssl=False; local isolated non-TLS path
+E04,Target database exists/connectable,PASS,one row; datallowconn=true; datconnlimit=-1; owner=gcos_test_app
+E05,gcos_app role attributes,PASS,canlogin=true; super=false; bypassrls=false; connlimit=-1; validuntil=NULL; verifier NOT queried
+E06,gcos_app database/schema privileges,PASS,CONNECT/TEMPORARY/public USAGE all true
+E07,R-43 pg_hba SCRAM path,UNKNOWN,"client_addr=172.17.0.1; first matching host rule line=128; method=scram-sha-256; earlier trust rules cover local/127.0.0.1/::1 only, not observed client_addr"
+E08,R-44 connection quota,PASS,gcos_app rolconnlimit=-1; current_connections=0; has_at_least_one_free=true
+E09,4d/U-23 direct topology,PASS,host 127.0.0.1:55432 maps to server 172.17.0.2:5432; application_name echoed; version=PostgreSQL 16.6; not a pooled endpoint
+E10,RLS/FORCE RLS boundary,PASS,13 required isolation tables ENABLE+FORCE; public index tables no RLS; total public tables checked=33
+E11,Role membership boundary,PASS,no gcos% membership rows; app/test/admin have no Owner membership
+E12,gcos_app public index privileges,FAIL,gcos_app public.table grants=96; dangerous public-index DML grants=3
+E13,D-21 runtime four-tuple with application role,UNKNOWN,B uses gcos_test_admin by design; gcos_app authentication and exact app-side sslmode remain for C stage
+E14,D-21 psycopg2 parameter passing,PASS,production_adapter.py uses psycopg2.connect keyword parameters; no DSN/command-line secret; frozen SHA matched
+E15,D-22/D-23/D-24/DL-01 frozen consistency,PASS,frozen 3/3 MATCH; D-23 fixed DB/key present in source; D-22 manual recovery; D-24 dual auth decision registered
+E16,SEC-14 error boundary,PASS,static grep found no str(exc)/repr(exc)/repr(conn)/traceback/pgerror/conn.info.password in output paths; offline sentinel probe PASS
+E17,7g repr(conn) risk boundary,PASS,static source and prior audit show repr(conn) not emitted; no real repr(conn) probe performed in B
+E18,Query/session safety,PASS,10 explicit SELECT queries; readonly startup option; rollback; connection closed; no secret printed

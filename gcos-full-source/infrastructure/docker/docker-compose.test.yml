@@ -1,0 +1,56 @@
+name: gcos-mvp05-s1b-test
+
+# GCOS MVP-05 S1-B — isolated local PostgreSQL TEST stack.
+# Created under GCOS-MVP05-S1-B-TEST-POSTGRES-COMPOSE-CREATION-001 (G1 APPROVED).
+#
+# SCOPE: static config file ONLY. This file is NOT started by the creation task.
+#   NO container start, NO database/role creation, NO SQL,
+#   NO Migration 0001-0013 / SQL Patch / Up / Down.
+#
+# ISOLATION INVARIANTS:
+#   * Dedicated project name / container / host port / data volume / network —
+#     all separate from docker-compose.dev.yml (project gcos-m1a1-dev) and
+#     docker-compose.security.yml. NO shared or inherited dev network.
+#   * Credentials are injected ONLY via TEST_-prefixed host variables with the
+#     `:?` fail-closed form: a missing/empty value ABORTS compose parsing; there
+#     is NO fallback to the dev POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB.
+#   * Database name is the fixed literal `gcos_test` (never a variable, so it
+#     cannot drift to gcos_dev).
+#   * NO initdb mount, NO *.sql mount, NO command/entrypoint that executes SQL
+#     or Migrations. Schema initialization is a separate, later authorization.
+#   * NO dev volume (pgdata) is mounted — only the dedicated pgdata_test volume.
+#
+# NOTE: POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB are the variable names
+#   the official postgres image reads INSIDE the container; their VALUES here
+#   come exclusively from TEST_-prefixed host variables. They are not the dev
+#   environment variables and inherit nothing from docker-compose.dev.yml.
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    container_name: gcos-s1b-test-postgres
+    environment:
+      # fail-closed: empty/unset aborts parsing; no dev default, no fallback.
+      POSTGRES_USER: ${TEST_POSTGRES_USER:?TEST_POSTGRES_USER is required; no dev fallback}
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:?TEST_POSTGRES_PASSWORD is required; no dev fallback}
+      POSTGRES_DB: gcos_test
+    ports:
+      - '127.0.0.1:${TEST_POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+    networks:
+      - gcos-s1b-test-net
+    healthcheck:
+      # $$ escapes to a literal $ so the check reads the container's own env.
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  pgdata_test:
+
+networks:
+  gcos-s1b-test-net:
+    driver: bridge

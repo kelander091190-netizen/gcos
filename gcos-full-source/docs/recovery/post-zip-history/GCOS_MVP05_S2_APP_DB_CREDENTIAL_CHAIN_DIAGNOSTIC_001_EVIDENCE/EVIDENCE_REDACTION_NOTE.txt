@@ -1,0 +1,31 @@
+EVIDENCE REDACTION REPAIR + FULL-DIRECTORY SECRET SCAN
+TASK=GCOS-MVP05-S2-APP-DB-CREDENTIAL-CHAIN-DIAGNOSTIC-001
+METHOD=precise credential-context regex; NO plaintext value is stored, printed or compared
+DB_ENV=not read; real secret values are NOT loaded into this script
+
+ROLE_REFERENCES_REPAIR=NO_CHANGE LINES_CHANGED=0 TOTAL_LINES=308
+
+FILES_SCANNED=9
+  SCANNED=ALLOWED_FILES_SHA256.csv
+  SCANNED=CHAIN_LINKS_STATIC_VERIFICATION.txt
+  SCANNED=ENV_DIR_METADATA.txt
+  SCANNED=EVIDENCE_REDACTION_NOTE.txt
+  SCANNED=INIT_REFERENCES_SANITIZED.txt
+  SCANNED=ROLE_REFERENCES_SANITIZED.txt
+  SCANNED=SECRET_LEAK_CHECK.txt
+  SCANNED=SOURCE_LINES_SANITIZED.txt
+  SCANNED=GCOS_MVP05_S2_APP_DB_CREDENTIAL_CHAIN_DIAGNOSTIC_001_REPORT.md
+LEAKING_FILES=0
+REAL_SUSPECTED_SECRET_HITS=0
+
+BENIGN-BY-DESIGN (not secrets, excluded from hits):
+  - <REDACTED> placeholders introduced by the sanitizer
+  - code identifiers: env.APP_DB_PASSWORD, process.env.*, appPassword, config.*
+  - psql variable references: :'app_password'
+  - non-secret defaults: gcos_app / gcos_dev / 127.0.0.1 / 5432 / db names
+  - ${VAR:?hint} compose messages (no embedded value)
+
+FINDING: the single pre-existing plaintext compose DEFAULT literal previously
+present in ROLE_REFERENCES_SANITIZED.txt was replaced with <REDACTED>. No db.env
+secret value was ever read, copied, recorded, or compared by this diagnostic.
+STATUS=PASS

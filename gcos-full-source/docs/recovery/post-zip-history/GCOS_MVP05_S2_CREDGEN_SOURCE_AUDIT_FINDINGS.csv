@@ -1,0 +1,26 @@
+﻿finding_id,focus,status,severity,location,evidence,attack_or_failure_path,fix_acceptance
+A-01,L2 同会话覆盖,UNKNOWN,LOW,credgen.py:121-176,assert_held 每次读取当前 backend_pid；未记录 acquire 时 pid 并在后续断言中比较,若 adapter 内部重连且新会话重新取锁，pg_locks 仍可匹配当前 pid,记录 acquire 后 backend_pid，后续每次 assert_held 必须全等；增加重连负向测试
+A-02,固定数据库身份断言,FAIL,CRITICAL,credgen.py:141-160,database 只与 conn.current_database_oid() 比较，未断言 current_database()==GCOS_LOCK_DB,连接错库但 row 与错库 OID 一致时通过；实测 PROOF-4 database=999 仍 PASS,连接后断言 current_database()==GCOS_LOCK_DB，并用其 OID 与 pg_locks 比较
+A-03,连接池/事务级池防护,FAIL,HIGH,credgen.py:91-105; tests/credgen/test_lock_semantics.py:65-74,仅检查 conn.uses_pool 属性；生产 psycopg2 连接无该属性，测试 Fake 自报 False,事务级池 adapter 不设置该属性即可通过,强制 adapter 提供可验证的直连证据（如 backend_pid 稳定、无池配置、应用名审计），并在真实环境验证
+A-04,取/解锁与 pg_locks 结构,PASS,—,credgen.py:128-176; test_lock_semantics.py:87-106,单次取锁/解锁计数、九类 pg_locks 错误注入均通过,—,保留；但与 A-02/A-03 合并后仍不足
+A-05,有界等待,PASS,—,credgen.py:128-139; test_lock_semantics.py:78-85,使用 try_advisory_lock + timeout；源码无 pg_advisory_lock( 调用,—,保留
+A-06,S0.5 基线固定,FAIL,HIGH,"credgen.py:183-196,302-306",generation 只在 journal 记录；源码无 DB 端 generation 预留/atomic write/COMMIT,两个 adapter 实现若未在 DB 持久化 generation，并发操作可能复用 J+1,"实现 DB 写阶段与 COMMIT，journal 与 DB (gen,op) 同锁内提交；增加并发负向测试"
+A-07,COMMIT→发布失败恢复状态,FAIL,CRITICAL,credgen.py:287-323; PROOF-5,T-08 失败后 journal.phase 仍为 S0.5，target 已有文件；finally 只释放锁,发布后失败不留 RECOVERY_REQUIRED；resume 可能重复发布或覆盖,失败后写 phase=RECOVERY_REQUIRED/S6，禁止自动发布；resume 必须先校验目标状态；负向测试覆盖
+A-08,resume 五项一致性,FAIL,HIGH,state.py:111-144; credgen.py:342-353,五项检查未验证 journal.op_db==GCOS_LOCK_DB；journal 被读取 3 次，存在 TOCTOU,篡改 journal.op_db 或运行中替换 journal 可绕过库绑定/阶段,读取一次 journal；加入 op_db 固定库校验；phase 与返回值使用同一次读取
+A-09,他人 .tmp 删除,PASS,—,state.py:147-155; test_fencing.py:216-224,safe_delete_tmp 归属判断正确,—,但 credgen.py 未调用该函数，见 A-10
+A-10,tmp 归属函数集成,FAIL,MEDIUM,"credgen.py:21-33,209-216",safe_delete_tmp 被导入但未使用；生产清理路径无归属校验调用,异常清理若另加实现可能绕过归属规则,在所有清理路径显式调用 safe_delete_tmp 或无清理路径并静态证明
+A-11,SEC-14 异常输出,FAIL,CRITICAL,state.py:38-49; credgen.py:406-410; t08:31-39; PROOF-1,pgcode 仅检查非空字符串，未限制 SQLSTATE 格式,异常对象 pgcode 可为任意文本并被逐字输出，构成泄露通道,白名单 ^[0-9A-Z]{5}$，否则 P0001
+A-12,子进程 stderr 清理,FAIL,CRITICAL,credgen.py:269-272; PROOF-3,run_t08 将 stderr 第一行直接作为 pgcode,子进程 import 崩溃/traceback 第一行被 credgen 回显，违反 SEC-14,stderr 必须匹配 SQLSTATE 白名单；否则 P0001，禁止回显
+A-13,T-08 argparse 失败分支,FAIL,HIGH,"t08_auth_gate.py:85-98,125-135; PROOF-2",使用普通 argparse，错误先打印 usage 到 stderr 再抛 SystemExit,参数错误即产生非 pgcode 输出，且可被 A-12 回显,T-08 使用 SafeArgumentParser，错误仅输出安全 pgcode
+A-14,秘密输出静态扫描,PASS,—,test_fencing.py:79-91,str(exc)/repr(exc)/repr(conn)/traceback/os.environ/print( 零命中,—,不能覆盖 A-11/A-12/A-13 的动态泄露
+A-15,T-08 独立进程,PASS,—,credgen.py:252-276; t08:138-139; test_fencing.py:93-99,credgen 不 import T-08，使用 subprocess.run；T-08 有 __main__ 入口,—,保留
+A-16,认证计数强制,FAIL,HIGH,"credgen.py:219-225,252-276; t08:78-82; test_fencing.py:192-207",counter 文件可选且仅追加，源码不校验 precheck/t08 各恰好 1 次,counter 可缺失/预填/追加；重复或缺失认证无法在运行时发现,生产必须使用不可绕过计数账本并在发布前断言 2 次且主体不同
+A-17,CLI adapter 注入,FAIL,HIGH,"credgen.py:69-88,382; t08:42-56,91",--adapter-path 可加载任意 Python 模块作为 DB adapter,攻击者控制 argv 即可注入假 adapter，绕过所有锁/认证语义,生产构建禁用该选项；仅测试构建允许白名单路径或内部依赖注入
+A-18,真实 psycopg2 adapter,FAIL,HIGH,credgen.py:83-88; 环境 psycopg2_present=False,无 adapter_path 时 import 后立即 fail(P0001)，无生产 adapter 实现,生产 CLI 无法执行任何 rotate/resume,实现真实 adapter 并在环境任务中验证；离线测试保持 Fake
+A-19,L1 本机互斥,FAIL,HIGH,"credgen.py:41,108-118",threading.Lock 仅进程内互斥，非命名内核互斥体,同主机两个 credgen 进程可同时进入 L1 之后流程,实现 OS 级命名互斥体或等价跨进程锁并测试
+A-20,测试断言充分性,FAIL,MEDIUM,test_fencing.py:131-140,"assertIsNot(connect_calls[0], connect_calls[1]) 比较字典对象，恒不为同一对象，属自证",无法证明两条真实连接对象不同,保留实际连接对象并断言 identity；增加 A-02/A-03/A-07/A-11~A-13 负向测试
+A-21,离线测试覆盖范围,UNKNOWN,MEDIUM,OFFLINE_TEST_RUN.log; NEGATIVE_TEST_EVIDENCE.md,30/30 通过，但未覆盖 COMMIT、current_database 绝对断言、子进程 usage、恢复状态、真实池语义,不能据 30/30 推断运行/环境安全,补齐负向用例；环境项保持 NOT TESTED
+A-22,D-21 A 口令参数路径,PASS,—,"credgen.py:91-102,228-249; test_fencing.py:161-179",password 作为 connect 参数传入；未使用 argv/env/DSN,—,保留
+A-23,D-22 禁止自动恢复,PASS,—,state.py:98-108; credgen.py:371-388; test_fencing.py:265-273,resume 必需 --op；S6 拒绝继续；源码无 auto_retry/auto_resume,—,但 A-07 的恢复状态缺失削弱此结论
+A-24,D-23 固定常量,PASS,—,"credgen.py:36-39,52-55; test_lock_semantics.py:36-63",库名与 Key 为常量，CLI 覆盖被拒,—,但 A-17 的 adapter 注入仍可改变行为
+A-25,D-24 两次认证边界,PASS,—,credgen.py:228-276; test_fencing.py:192-207,发布前预检 + T-08 子进程；credgen 不内部调用 T-08,—,计数强制不足见 A-16

@@ -1,0 +1,20 @@
+﻿ID,CATEGORY,ITEM,STATUS,COMMAND_OR_METHOD,RESULT_DETAIL,EVIDENCE
+T-01,BASELINE,修改前 typecheck,PASS,"cd apps/api && pnpm typecheck","退出码 0",evidence/BASELINE_BEFORE.txt
+T-02,BASELINE,修改前全量 API 单测,FAIL,"cd apps/api && pnpm exec vitest run","测试断言 193 passed / 155 skipped / 348 total；命令因写 node_modules/.vite/vitest/results.json 的 EPERM 退出码 1；不得记为命令 PASS",evidence/BASELINE_BEFORE.txt
+T-03,TYPECHECK,修改后 typecheck,PASS,"cd apps/api && pnpm typecheck","退出码 0；tsc --noEmit -p tsconfig.json",evidence/TYPECHECK_AFTER.log
+T-04,UNIT,部署环境与 Cookie 安全单测,PASS,"cd apps/api && pnpm exec vitest run src/common/deployment-environment.test.ts --no-cache","12 passed / 0 failed",evidence/TARGETED_SECURITY_TESTS.log
+T-05,UNIT,API 限流单测,PASS,"cd apps/api && pnpm exec vitest run src/common/rate-limit/rate-limit.test.ts --no-cache","11 passed / 0 failed",evidence/TARGETED_SECURITY_TESTS.log
+T-06,UNIT,定向安全单测合计,PASS,"cd apps/api && pnpm exec vitest run src/common/deployment-environment.test.ts src/common/rate-limit/rate-limit.test.ts --no-cache","Test Files 2 passed；Tests 23 passed",evidence/TARGETED_SECURITY_TESTS.log
+T-07,UNIT,修改后全量 API 离线单测,PASS,"cd apps/api && pnpm exec vitest run --no-cache","Test Files 18 passed / 11 skipped；Tests 216 passed / 155 skipped / 371 total；退出码 0",evidence/API_UNIT_TESTS_AFTER.log
+T-08,STATIC,DB 配置修复权威清单复核,PASS,"python 逐文件 SHA-256 比对 SHA256SUMS_V4.txt","21/21 MATCH",evidence/STATIC_SECURITY_CHECK_V2.txt
+T-09,STATIC,源码变更范围核对,PASS,"python BUILD_SOURCE_MANIFEST.py 对比任务前备份快照","新增 9 / 修改 9 / 删除 0；范围外变化 0",SOURCE_CHANGE_MANIFEST.md
+T-10,STATIC,静态安全检查,PASS,"python STATIC_SECURITY_CHECK.py","PASS 32 / FAIL 0 / SKIPPED 1 / NOT RUN 5",evidence/STATIC_SECURITY_CHECK_V2.txt
+T-11,STATIC,秘密扫描,PASS,"python SECRET_SCAN.py","FILES=30 HITS=0 ALLOWLISTED=4 MISSING=0",evidence/SECRET_SCAN_RESULT_V2.txt
+T-12,DESIGN,订单幂等离线测试 ID-01～ID-10,NOT RUN,"仅提交测试设计；本轮未新增或执行相关测试","未连接数据库；真实并发与唯一冲突未测试",ORDER_IDEMPOTENCY_DESIGN.md
+T-13,DB,真实 gcos_app 认证,NOT RUN,"本任务明确禁止","AUTH_FAIL 历史证据不重试；E13 仍 UNKNOWN",DB_AUTH_RECOVERY_PREPARATION.md
+T-14,DB,真实数据库连接或 SQL,NOT RUN,"本任务明确禁止","未执行 DML/DDL/GRANT/REVOKE/advisory lock",DB_AUTH_RECOVERY_PREPARATION.md
+T-15,DB,Migration Up/Down,NOT RUN,"本任务明确禁止","未创建、未修改、未执行任何 Migration",ORDER_IDEMPOTENCY_DESIGN.md
+T-16,PAYMENT,真实支付或 Provider 调用,NOT RUN,"本任务明确禁止","仅修改 Mock 支付门禁；未改真实 Provider",SECURITY_FIX_BEFORE_AFTER.md
+T-17,CREDENTIAL,Credgen resume / T-08 / 正式凭证发布,NOT RUN,"本任务明确禁止","未执行",FINAL_REPORT.md
+T-18,INTEGRATION,Cart PostgreSQL 集成 CART-T1～T12,NOT RUN,"认证前置失败且本任务未授权恢复","保持 BLOCKED / NOT RUN",DB_AUTH_RECOVERY_PREPARATION.md
+T-19,INTEGRATION,商业发布端到端验证,NOT RUN,"商业链路仍存在多项阻断","COMMERCIAL RELEASE READINESS: BLOCKED",FINAL_REPORT.md

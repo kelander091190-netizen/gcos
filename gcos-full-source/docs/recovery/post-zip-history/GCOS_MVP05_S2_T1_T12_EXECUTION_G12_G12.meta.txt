@@ -1,0 +1,5 @@
+START_HUMAN=2026-11-29 17:40:53 +0800
+END_HUMAN=2026-11-29 17:40:54 +0800
+EXIT_CODE=0
+SQL_SHA256=aed3710037d70d5a4e280c0224512b0f1c45c02264ce16fac046191b4d61e344
+COMMAND_REDACTED=docker exec -i <container> sh -c "<db.env sourced; PGPASSWORD from env; PGOPTIONS=-c default_transaction_read_only=on; psql -X -v ON_ERROR_STOP=1 -U gcos_test_admin -d gcos_mvp05_s2_test>" < infrastructure/db/postgres_security_acceptance.sql

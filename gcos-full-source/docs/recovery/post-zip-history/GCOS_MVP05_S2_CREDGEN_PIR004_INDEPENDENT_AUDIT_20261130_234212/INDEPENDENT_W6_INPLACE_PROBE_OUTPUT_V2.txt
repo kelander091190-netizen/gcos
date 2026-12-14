@@ -1,0 +1,12 @@
+capture done=True
+rebind temps in capture: []
+CAPTURE journal.phase=S0.7 pstate=PUBLISHED
+CAPTURE evidence.pstate=PUBLISH_INTENT published=False
+CAPTURE evidence.target == journal.target_path: True
+CAPTURE evidence.journal_sha256 == journal_binding_digest(journal): False
+CAPTURE evidence.pstate == journal.pstate: False
+RESUME exit=6 err='P0001'
+RESUME journal.phase=S0.7 pstate=PUBLISHED
+RESUME evidence.pstate=PUBLISH_INTENT published=False
+RESUME commit_calls=0
+VERDICT=FAILED_CLOSED

@@ -1,0 +1,58 @@
+Pager usage is off.
+Output format is unaligned.
+Field separator is "|".
+Null display is "<NULL>".
+BEGIN
+===T0_TRANSACTION===
+transaction_read_only
+on
+(1 row)
+===S1_IDENTITY===
+current_user|session_user|current_database|server_version|server_version_num|pg_is_in_recovery|server_addr|server_port|query_time
+gcos_test_admin|gcos_test_admin|gcos_mvp05_s2_test|16.6 (Debian 16.6-1.pgdg120+1)|160006|f|<unix-socket>|<none>|2026-11-29 15:35:35.492697+00
+(1 row)
+===S2_PRE_STATE===
+datname|numbackends|xact_commit|xact_rollback|tup_returned|tup_fetched|tup_inserted|tup_updated|tup_deleted|blks_read|blks_hit|deadlocks|temp_files
+gcos_mvp05_s2_test|1|1068|17|1904096|359223|51|0|46|796|372478|0|0
+(1 row)
+===U1_ROLPASSWORD_NULL_CHECK===
+u1_result
+NOT NULL
+(1 row)
+===U1B_ROLE_PRESENCE_AND_ATTRIBUTES===
+rolname|rolsuper|rolcanlogin|rolreplication|rolbypassrls|rolconnlimit
+gcos_app|f|t|f|f|-1
+(1 row)
+===U2_HBA_FILE_PATH===
+hba_file
+/var/lib/postgresql/data/pg_hba.conf
+(1 row)
+===U2_RELEVANT_SETTINGS===
+name|setting|source
+hba_file|/var/lib/postgresql/data/pg_hba.conf|override
+listen_addresses|*|configuration file
+password_encryption|scram-sha-256|default
+ssl|off|default
+(4 rows)
+===U2_HBA_RULE_ERROR_COUNT===
+total_rules|rules_with_error
+7|0
+(1 row)
+===U2_HBA_RULES===
+rule_number|line_number|type|databases|users|addr|mask|auth_method|options|error
+1|117|local|all|all|<NULL>|<NULL>|trust|<none>|<none>
+2|119|host|all|all|127.0.0.1|255.255.255.255|trust|<none>|<none>
+3|121|host|all|all|::1|ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff|trust|<none>|<none>
+4|124|local|replication|all|<NULL>|<NULL>|trust|<none>|<none>
+5|125|host|replication|all|127.0.0.1|255.255.255.255|trust|<none>|<none>
+6|126|host|replication|all|::1|ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff|trust|<none>|<none>
+7|128|host|all|all|all|<NULL>|scram-sha-256|<none>|<none>
+(7 rows)
+===U2_HBA_ERRORS===
+rule_number|line_number|error
+(0 rows)
+===S3_END===
+marker
+READONLY_DIAGNOSTIC_COMPLETE
+(1 row)
+ROLLBACK

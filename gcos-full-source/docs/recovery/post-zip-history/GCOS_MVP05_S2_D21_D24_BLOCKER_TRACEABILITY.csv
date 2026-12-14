@@ -1,0 +1,33 @@
+﻿item_id,category,source,original_verdict,current_status,evidence,closure_condition,closure_path,blocks_implementation,next_task
+1c,REV5_BLOCKER,CREDENTIAL_SEQUENCE_VERIFICATION_MATRIX_001.csv / ITEM-1 / 1c,FAIL,OPEN_CODE,Rev5: 基线读取早于 L2，J 来自锁外；反例 S-07,"L2 内读取 (gen,op) 并落盘；锁外值不得参与 generation 计算",新增 S0.5 BASELINE_PINNED；credgen.read_baseline_in_lock/pin_baseline；测试 S-07,YES,P3
+1d,REV5_BLOCKER,... / ITEM-1 / 1d,FAIL,OPEN_CODE,Rev5: 锁外值承担基准角色，锁内值只承担证据角色,禁止使用锁外 DB 状态决定本轮 generation；锁内基线文件成为唯一来源,state.journal_write 双段写；generation=J+1 仅用锁内 J；交叉场景测试,YES,P3
+3a,REV5_BLOCKER,... / ITEM-3 / 3a,FAIL,OPEN_CODE,Rev4 未规定预检连接形态；反例 S-09,预检必须使用独立新连接，不得复用 L2 会话,credgen.auth_precheck 新建连接；测试连接对象身份不同,YES,P4
+3b,REV5_BLOCKER,... / ITEM-3 / 3b,FAIL,OPEN_CODE,Rev4 未规定四元组绑定；反例 S-11,绑定并验证 host/port/database/role 四元组，sslmode 一并固定,credgen.auth_precheck 四元组断言；四元组漂移负向测试,YES,P4
+3e,REV5_BLOCKER,... / ITEM-3 / 3e,FAIL,OPEN_CODE,Rev4 写成“可选但推荐”；反例 S-13,发布前认证预检必须为强制步骤，缺失即 S6,cmd_rotate 强制调用 auth_precheck；缺预检负向测试,YES,P4
+3f,REV5_BLOCKER,... / ITEM-3 / 3f,FAIL,SPEC_CLOSED,D-21 签署内容选择 A：psycopg2.connect(password=...)；SEC-14 已定,规格已明确口令投递路径；代码实现后关闭实施阻塞,credgen.auth_precheck 使用 password= 参数；静态+运行时泄露面测试,YES,P4
+4a,REV5_BLOCKER,... / ITEM-4 / 4a,FAIL,SPEC_CLOSED,任务书给定 GCOS_LOCK_DB=gcos_mvp05_s2_test，GCOS_LOCK_KEY=5135035219162842436；D-23 §4.2 要求编译期常量,固定库名与 Key 的决策已给出；代码常量化后关闭实施阻塞,常量写入 credgen.py；禁止 env/CLI 覆盖；启动时断言,YES,P2
+4b,REV5_BLOCKER,... / ITEM-4 / 4b,FAIL,SPEC_CLOSED,PG16 文档逐字：Advisory locks are local to each database；D-23 §4.1/§4.3 已承认,规格错误已纠正；代码不得按同集群互斥实现,代码中固定 dbname 并按库级锁实现；静态审查不得出现“同集群即互斥”,YES,P3
+4c,REV5_BLOCKER,... / ITEM-4 / 4c,FAIL,SPEC_CLOSED,D-23 §4.2 第1/4/5项固定 dbname 并要求 current_database() 断言,规格已明确；代码断言+环境复核后关闭实施阻塞,acquire_l2_lock 连接固定库并断言 current_database(),YES,P3
+4d / U-23,REV5_BLOCKER+UNKNOWN,... / ITEM-4 / 4d；主报告 §0.1 / U-23,UNKNOWN,OPEN_ENV,事务级池下会话与后端不一一对应；D-23 §4.2-8 禁止连接池但未验证,证明 L2 为直连且无 pgbouncer/事务级池代理路径,环境检查连接来源；application_name=gcos-credgen；禁止池配置,YES,P8
+4f,REV5_BLOCKER,... / ITEM-4 / 4f,FAIL,OPEN_CODE,Rev5: pg_backend_pid 只证明会话在，不证明锁在；反例 S-04,原会话 pg_locks 六项断言：locktype/advisory/objsubid=1/database/pid/granted/mode/classid/objid,assert_l2_held 完整断言；任一项缺即 S6,YES,P3
+4g,REV5_BLOCKER,... / ITEM-4 / 4g,FAIL,OPEN_CODE,会话级 advisory lock 计数式可重入；取锁成功不等于独占,释放期证明 unlock=true 且计数=0；禁止循环解锁,release_l2_once 返回 true + 计数归零；否则 S6/exit 6,YES,P3
+5b,REV5_BLOCKER,... / ITEM-5 / 5b,FAIL,OPEN_CODE,Rev4 无 lock_timeout/try+deadline；pg_advisory_lock 无界等待,使用 pg_try_advisory_lock + 截止时间；lock_timeout 冗余,acquire_l2_lock 实现有界等待；超时负向测试,YES,P3
+5c,REV5_BLOCKER,... / ITEM-5 / 5c,FAIL,OPEN_CODE,Rev4 无禁止 pg_terminate_backend / 代解锁明文禁令,新增 N-14/N-15；禁止抢锁、清理他人锁、同会话重取,静态扫描禁止调用；负向测试不得接管,YES,P3
+6a,REV5_BLOCKER,... / ITEM-6 / 6a,FAIL,OPEN_CODE,K-01～K-12 复核为 10 PASS/2 FAIL；K-10 附条件,重跑 K-01～K-12，K-03/K-04 按新规则反转,tests/credgen/test_fencing.py 全量重跑并留痕,YES,P5
+6b,REV5_BLOCKER,... / ITEM-6 / 6b,FAIL,OPEN_CODE,K-03 允许 B 删除 A 的 .tmp 与 N-3 冲突,按 C-6-5 改写 N-3：禁止删除 op==op_db 或归属不可证的 .tmp,state.cleanup_tmp 归属证明；冲突场景测试,YES,P5
+6c,REV5_BLOCKER,... / ITEM-6 / 6c,FAIL,OPEN_CODE,S3 自动恢复=是；“同 op”是自证属性不可验证,S3 自动恢复改否；唯一入口 credgen resume --op 五项全等,cmd_resume 实现五项全等；无 --op 即 S6/exit 6,YES,P5
+6d,REV5_BLOCKER,... / ITEM-6 / 6d,FAIL,OPEN_CODE,S3 自动恢复+CR-09 使他人 .tmp 可被发布,新增 N-16；禁止自动续做前任 op 发布,publish_candidate 只接受当前 op；他人 .tmp 负向测试,YES,P5
+6e,REV5_BLOCKER,... / ITEM-6 / 6e,FAIL,SPEC_CLOSED,D-22 决策为只允许人工恢复；D-19 不得默认批准,规格已明确；代码实现后关闭实施阻塞,cmd_resume 人工显式 op；默认路径无自动续做,YES,P5
+7f,REV5_BLOCKER,... / ITEM-7 / 7f,FAIL,OPEN_CODE,预检引入第二条认证连接，conn.info.password 可读性未登记,禁止输出/记录 conn.info.password；静态与运行时均无秘密,SEC-01..SEC-14 覆盖预检连接；秘密扫描负向测试,YES,P4
+7g (task calls U-7),UNKNOWN,... / ITEM-7 / 7g；主报告 §9.3,UNKNOWN,OPEN_ENV,字面编号 U-7 未找到；正式项为 7g/UNK-7g；本机无 psycopg2，repr(conn) 未复核,在 psycopg2 可用环境复核 repr(conn)；SEC-04 仍硬阻断,隔离环境安装 psycopg2；输出仅作安全判定，不输出连接值,YES,P8
+7h,REV5_BLOCKER,... / ITEM-7 / 7h,FAIL,OPEN_CODE,预检必然抛 OperationalError，失败分支输出未规定,SEC-14/C-7-1：异常只允许输出 exc.pgcode；禁止 str(exc)/traceback,异常路径静态扫描 + traceback 负向测试,YES,P4
+7j,REV5_BLOCKER,... / ITEM-7 / 7j,FAIL,SPEC_CLOSED,D-24 接受两次认证；R-21 真实次数=2；AC-28③ 保留,规格已明确两次认证；代码计数与 T-08 边界测试后关闭,认证计数=2；独立进程 T-08 不得内部调用,YES,P6
+R-43,PREREQ,主决策包 §2.8/§6；最终审查报告 §3.2,HIGH,OPEN_ENV,pg_hba 必须允许 credgen 主机以 SCRAM 登录 ROLE-A 并连到 gcos_mvp05_s2_test,只读验证 pg_hba 路径与角色/库映射正确,环境任务 P8；不得执行写 SQL,YES,P8
+R-44,PREREQ,主决策包 §2.8/§6；最终审查报告 §3.2,MEDIUM,OPEN_ENV,ROLE-A 必须有至少 1 个空闲 CONNECTION LIMIT,只读查询 CONNECTION LIMIT 与当前连接数,环境任务 P8；不得修改角色,YES,P8
+SEC-14,PREREQ,主决策包 §2.2.2/§2.5/§2.6/§6 D-2,MANDATORY,OPEN_CODE,异常仅允许读取 exc.pgcode；禁止格式化/打印/记录预检异常,代码路径 + 异常分支测试证明零泄露,credgen 异常处理器；秘密扫描必须零命中,YES,P4
+D-22_SIGN,DECISION_RECORD,主决策包 §3.10；终审报告 §9,PENDING,OPEN_DOC,未找到正式签署文件；主文件 §3.10 签署栏空白,创始人本人签署人工恢复决策并留档,签署任务 P1；本任务不得代填,YES,P1
+D-23_SIGN,DECISION_RECORD,主决策包 §4.4/§4.9；D-23 勘误；终审报告 §9,PENDING,OPEN_DOC,未找到正式签署文件；GCOS_LOCK_KEY 栏空白,创始人本人填写 Key=5135035219162842436 并签署,签署任务 P1；若同步主档另取受控发布授权,YES,P1
+D-24_SIGN,DECISION_RECORD,主决策包 §5.10；终审报告 §9,PENDING,OPEN_DOC,未找到正式签署文件；主文件 §5.10 签署栏空白,创始人本人签署两次认证及暴露接受,签署任务 P1,YES,P1
+D-21_MAIN_SYNC,DECISION_RECORD,D-21 签署登记报告 §5,SIGNED_EXTERNAL,OPEN_DOC,独立签署证据存在；冻结主文件 §2.10 签署栏仍空白,如需主档同步，另取精确差异与受控发布授权,可选任务 P1b；不自行代填,NO,P1
+F-01..F-03,OPEN_TEXT,终审报告 §8,OPEN,NON_BLOCKING,三处文本/记录项：五件事实为6行、清单计数27 vs 33、勘误记录未列,不要求关闭即可申请实施授权，但须随签署记录明示,登记说明，不触发技术设计循环,NO,P9
+SOURCE_ABSENT,IMPLEMENTATION,工作区 apps/scripts/infrastructure 搜索,NONE,OPEN_CODE,未发现 credgen 或 T-08 源代码文件,新建源码并通过测试后方可进入实施授权评审,任务 P2～P6,YES,P2

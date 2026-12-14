@@ -1,0 +1,19 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/cart/cart.postgres.integration.test.ts[2m > [22mCART-T1..T12 PostgreSQL integration (RUN_DB_TESTS=1 only)[2m > [22mCART-T1 creates a cart through CartService and verifies cross-tenant reads return null
+[31m[1merror[22m: duplicate key value violates unique constraint "store_tenant_active_uq"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m Module.seedFixtures src/cart/cart.postgres.integration.harness.ts:[2m194:5[22m[39m
+    [90m192| [39m    )[33m;[39m
+    [90m193| [39m    [35mconst[39m suffix [33m=[39m ids[33m.[39mrunId[33m.[39m[34mslice[39m([33m-[39m[34m12[39m)[33m.[39m[34mtoLowerCase[39m()[33m;[39m
+    [90m194| [39m    [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   | [39m    [31m^[39m
+    [90m195| [39m      [32m`INSERT INTO store (id, tenant_id, name, slug)
+    [90m196| [39m       VALUES ($1,$2,$3,$4), ($5,$6,$7,$8), ($9,$10,$11,$12)`[39m[33m,[39m
+[90m [2m❯[22m src/cart/cart.postgres.integration.test.ts:[2m103:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 236, severity: 'ERROR', code: '23505', detail: 'Key (tenant_id)=(01M8KAXYZAV8S02P8SF2XZ1TJP) already exists.', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'store', column: undefined, dataType: undefined, constraint: 'store_tenant_active_uq', file: 'nbtinsert.c', line: '666', routine: '_bt_check_unique' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

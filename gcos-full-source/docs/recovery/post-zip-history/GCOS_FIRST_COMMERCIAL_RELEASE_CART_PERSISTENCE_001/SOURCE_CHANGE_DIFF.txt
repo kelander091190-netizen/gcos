@@ -1,0 +1,577 @@
+# Cart Persistence Source Change Diff
+# before = GCOS_BACKUP_20261201_032028 / baseline SHA; after = current workspace
+
+--- a/apps/api/src/cart/cart.module.ts
+
++++ b/apps/api/src/cart/cart.module.ts
+
+@@ -1,21 +1,26 @@
+
+ import { Module } from '@nestjs/common';
+
+ import { CartController } from './cart.controller';
+
+ import { CartService } from './cart.service';
+
+-import { InMemoryCartCatalog, InMemoryCartQuotes, InMemoryCartRepository } from './cart.memory';
+
++import {
+
++  PostgresCartCatalog,
+
++  PostgresCartQuotes,
+
++  PostgresCartRepository,
+
++} from './cart.postgres';
+
+ import { CART_CATALOG, CART_QUOTES, CART_REPOSITORY } from './cart.ports';
+
+ 
+
+ /**
+
+- * S2 wiring. The in-memory adapters are NON-PERSISTENT reference adapters that
+
+- * implement the real ports; a production deployment MUST replace them with
+
+- * RLS-scoped database adapters. No SQL/Migration is executed in this round.
+
++ * Production Cart wiring. All three ports are PostgreSQL adapters sharing the
+
++ * global DATABASE_POOL. Every read/write runs through withTenant(), which binds
+
++ * app.tenant_id with SET LOCAL and rolls back on failure. In-memory adapters
+
++ * remain available only to explicitly constructed unit tests.
+
+  */
+
+ @Module({
+
+   controllers: [CartController],
+
+   providers: [
+
+     CartService,
+
+-    { provide: CART_CATALOG, useClass: InMemoryCartCatalog },
+
+-    { provide: CART_QUOTES, useClass: InMemoryCartQuotes },
+
+-    { provide: CART_REPOSITORY, useClass: InMemoryCartRepository },
+
++    { provide: CART_CATALOG, useClass: PostgresCartCatalog },
+
++    { provide: CART_QUOTES, useClass: PostgresCartQuotes },
+
++    { provide: CART_REPOSITORY, useClass: PostgresCartRepository },
+
+   ],
+
+   exports: [CartService],
+
+ })
+
+
+--- a/apps/api/src/cart/cart.postgres.ts
+
++++ b/apps/api/src/cart/cart.postgres.ts
+
+@@ -2,19 +2,24 @@
+
+ import { Pool, PoolClient } from 'pg';
+
+ import { amountToString, newUlid, toBigIntAmount } from '@gcos/shared';
+
+ import { DATABASE_POOL, withTenant } from '../db/database.module';
+
+-import type { Cart, CartItem, CartStatus } from './cart.domain';
+
+-import type { CartRepositoryPort } from './cart.ports';
+
++import type {
+
++  Cart,
+
++  CartItem,
+
++  CartProductSnapshot,
+
++  CartQuoteSnapshot,
+
++  CartStatus,
+
++} from './cart.domain';
+
++import type { CartCatalogPort, CartQuotePort, CartRepositoryPort } from './cart.ports';
+
+ 
+
+ /**
+
+- * SOURCE-ONLY PostgreSQL cart repository (NOT WIRED INTO CartModule).
+
++ * Production PostgreSQL adapters for the three Cart ports.
+
+  *
+
+- * This adapter implements the existing CartRepositoryPort without changing any
+
+- * business semantics. It reuses DATABASE_POOL + withTenant so every statement
+
+- * runs inside a transaction with app.tenant_id bound via SET LOCAL, and every
+
+- * query carries an explicit tenant predicate in addition to RLS.
+
++ * Every adapter reuses DATABASE_POOL + withTenant so each statement runs inside
+
++ * a transaction with app.tenant_id bound via SET LOCAL, and every query carries
+
++ * an explicit tenant predicate in addition to RLS.
+
+  *
+
+- * NO SQL IS EXECUTED BY THIS FILE AT IMPORT TIME. The public.cart / cart_item
+
+- * schema is from 15A §3 and is NOT created here (0014 remains unauthorized).
+
++ * NO SQL IS EXECUTED AT IMPORT TIME. Schema objects come from the frozen
+
++ * 0014/0014a/0015 migrations; this file never creates or alters schema.
+
+  */
+
+ 
+
+ type DbRow = Record<string, unknown>;
+
+@@ -180,6 +185,83 @@
+
+   );
+
+   if (head.rowCount === 0 || head.rows.length === 0) return null;
+
+   return mapCartRow(head.rows[0], await loadItems(client, tenantId, cartId));
+
++}
+
++
+
++function assertRowTenant(row: DbRow, tenantId: string, field: string): void {
+
++  if (asString(row.tenant_id, 'tenant_id') !== tenantId) {
+
++    throw new RangeError(`cart repository: ${field} tenant mismatch`);
+
++  }
+
++}
+
++
+
++function mapProductRow(value: unknown, tenantId: string): CartProductSnapshot {
+
++  const row = asRow(value);
+
++  assertRowTenant(row, tenantId, 'product');
+
++  return {
+
++    productId: asString(row.id, 'id'),
+
++    tenantId: asString(row.tenant_id, 'tenant_id'),
+
++    storeId: asString(row.store_id, 'store_id'),
+
++    name: asString(row.name, 'name'),
+
++    description: asNullableString(row.description, 'description'),
+
++    status: asString(row.status, 'status'),
+
++    type: asString(row.type, 'type'),
+
++    amountMinor: amountFromDb(row.amount_minor, 'amount_minor'),
+
++    pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
+
++  };
+
++}
+
++
+
++function mapQuoteRow(value: unknown, tenantId: string): CartQuoteSnapshot {
+
++  const row = asRow(value);
+
++  assertRowTenant(row, tenantId, 'quote');
+
++  return {
+
++    quoteId: asString(row.id, 'id'),
+
++    tenantId: asString(row.tenant_id, 'tenant_id'),
+
++    productId: asString(row.product_id, 'product_id'),
+
++    status: asString(row.status, 'status'),
+
++    expiresAt: isoFromDb(row.expires_at, 'expires_at'),
+
++    productAmountMinor: amountFromDb(row.product_amount_minor, 'product_amount_minor'),
+
++    productNameSnapshot: asString(row.product_name_snapshot, 'product_name_snapshot'),
+
++    productDescSnapshot: asNullableString(row.product_desc_snapshot, 'product_desc_snapshot'),
+
++    pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
+
++    requestHash: asString(row.request_hash, 'request_hash'),
+
++  };
+
++}
+
++
+
++@Injectable()
+
++export class PostgresCartCatalog implements CartCatalogPort {
+
++  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+
++
+
++  async findProduct(tenantId: string, productId: string): Promise<CartProductSnapshot | null> {
+
++    return withTenant(this.pool, { tenantId }, async (client) => {
+
++      const result = await client.query(
+
++        `SELECT id, tenant_id, store_id, name, description, status, type,
+
++                amount_minor, pricing_currency
+
++           FROM public.product
+
++          WHERE id = $1 AND tenant_id = $2`,
+
++        [productId, tenantId],
+
++      );
+
++      if (result.rows.length === 0) return null;
+
++      return mapProductRow(result.rows[0], tenantId);
+
++    });
+
++  }
+
++}
+
++
+
++@Injectable()
+
++export class PostgresCartQuotes implements CartQuotePort {
+
++  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+
++
+
++  async findQuote(tenantId: string, quoteId: string): Promise<CartQuoteSnapshot | null> {
+
++    return withTenant(this.pool, { tenantId }, async (client) => {
+
++      const result = await client.query(
+
++        `SELECT id, tenant_id, product_id, status, expires_at, product_amount_minor,
+
++                product_name_snapshot, product_desc_snapshot, pricing_currency, request_hash
+
++           FROM public.quote
+
++          WHERE id = $1 AND tenant_id = $2`,
+
++        [quoteId, tenantId],
+
++      );
+
++      if (result.rows.length === 0) return null;
+
++      return mapQuoteRow(result.rows[0], tenantId);
+
++    });
+
++  }
+
+ }
+
+ 
+
+ @Injectable()
+
+
+--- a/apps/api/src/cart/cart.domain.check.mjs
+
++++ b/apps/api/src/cart/cart.domain.check.mjs
+
+@@ -4,7 +4,7 @@
+
+  * not a fixed-success mock API. Results are written to S2_DOMAIN_CHECK_RESULT.json.
+
+  */
+
+ import assert from 'node:assert/strict';
+
+-import { writeFileSync } from 'node:fs';
+
++import { readFileSync, writeFileSync } from 'node:fs';
+
+ import {
+
+   addItem,
+
+   assertSameQuoteAnchor,
+
+@@ -307,6 +307,15 @@
+
+     results.slice(0, 16).every((r) => r.result === 'PASS'),
+
+     'one of the original 16 scenarios regressed',
+
+   );
+
++});
+
++
+
++await scenario('23_production_cart_module_uses_postgres_adapters', async () => {
+
++  const source = readFileSync(new URL('./cart.module.ts', import.meta.url), 'utf8');
+
++  const providers = source.match(/providers:\s*\[([\s\S]*?)\]/)?.[1] ?? '';
+
++  assert.ok(providers.includes('PostgresCartCatalog'), 'catalog provider must be PostgreSQL');
+
++  assert.ok(providers.includes('PostgresCartQuotes'), 'quotes provider must be PostgreSQL');
+
++  assert.ok(providers.includes('PostgresCartRepository'), 'repository provider must be PostgreSQL');
+
++  assert.equal(providers.includes('InMemoryCart'), false, 'production module must not bind in-memory adapters');
+
+ });
+
+ 
+
+ function summarize(system, entries) {
+
+
+--- a/apps/api/src/cart/cart.postgres.test.ts
+
++++ b/apps/api/src/cart/cart.postgres.test.ts
+
+@@ -3,6 +3,8 @@
+
+ import type { Cart, CartItem } from './cart.domain';
+
+ import type { CartRepositoryPort } from './cart.ports';
+
+ import {
+
++  PostgresCartCatalog,
+
++  PostgresCartQuotes,
+
+   PostgresCartRepository,
+
+   amountFromDb,
+
+   amountToDb,
+
+@@ -348,3 +350,90 @@
+
+     expect(fake.commits).toHaveLength(0);
+
+   });
+
+ });
+
++
+
++describe('PostgresCartCatalog / PostgresCartQuotes — production read adapters', () => {
+
++  function dbProductRow(overrides: Record<string, unknown> = {}) {
+
++    return {
+
++      id: PRODUCT,
+
++      tenant_id: TENANT,
+
++      store_id: STORE,
+
++      name: 'Product',
+
++      description: 'desc',
+
++      status: 'active',
+
++      type: 'digital',
+
++      amount_minor: '1000',
+
++      pricing_currency: 'USD',
+
++      ...overrides,
+
++    };
+
++  }
+
++
+
++  function dbQuoteRow(overrides: Record<string, unknown> = {}) {
+
++    return {
+
++      id: QUOTE,
+
++      tenant_id: TENANT,
+
++      product_id: PRODUCT,
+
++      status: 'active',
+
++      expires_at: new Date(NOW),
+
++      product_amount_minor: '1000',
+
++      product_name_snapshot: 'Product',
+
++      product_desc_snapshot: 'desc',
+
++      pricing_currency: 'USD',
+
++      request_hash: 'r'.repeat(64),
+
++      ...overrides,
+
++    };
+
++  }
+
++
+
++  it('findProduct binds tenant context and maps server-owned product snapshot', async () => {
+
++    const fake = makeFakePool((call) =>
+
++      call.sql.includes('FROM public.product') ? { rows: [dbProductRow()] } : { rows: [] },
+
++    );
+
++    const product = await new PostgresCartCatalog(fake.pool).findProduct(TENANT, PRODUCT);
+
++    expect(product).not.toBeNull();
+
++    expect(product!.amountMinor).toBe(1000);
+
++    expect(product!.storeId).toBe(STORE);
+
++    const read = fake.calls.find((call) => call.sql.includes('FROM public.product'))!;
+
++    expect(read.params).toEqual([PRODUCT, TENANT]);
+
++    expect(fake.calls.some((call) => call.sql.includes('set_config'))).toBe(true);
+
++    expect(fake.commits).toHaveLength(1);
+
++  });
+
++
+
++  it('findProduct returns null when no row exists', async () => {
+
++    const fake = makeFakePool(() => ({ rows: [] }));
+
++    await expect(new PostgresCartCatalog(fake.pool).findProduct(TENANT, PRODUCT)).resolves.toBeNull();
+
++  });
+
++
+
++  it('findQuote binds tenant context and maps immutable quote snapshot', async () => {
+
++    const fake = makeFakePool((call) =>
+
++      call.sql.includes('FROM public.quote') ? { rows: [dbQuoteRow()] } : { rows: [] },
+
++    );
+
++    const quote = await new PostgresCartQuotes(fake.pool).findQuote(TENANT, QUOTE);
+
++    expect(quote).not.toBeNull();
+
++    expect(quote!.productAmountMinor).toBe(1000);
+
++    expect(quote!.requestHash).toBe('r'.repeat(64));
+
++    const read = fake.calls.find((call) => call.sql.includes('FROM public.quote'))!;
+
++    expect(read.params).toEqual([QUOTE, TENANT]);
+
++    expect(fake.calls.some((call) => call.sql.includes('set_config'))).toBe(true);
+
++  });
+
++
+
++  it('fails closed when a returned row violates the requested tenant', async () => {
+
++    const productFake = makeFakePool((call) =>
+
++      call.sql.includes('FROM public.product')
+
++        ? { rows: [dbProductRow({ tenant_id: OTHER_TENANT })] }
+
++        : { rows: [] },
+
++    );
+
++    await expect(
+
++      new PostgresCartCatalog(productFake.pool).findProduct(TENANT, PRODUCT),
+
++    ).rejects.toThrow(RangeError);
+
++    expect(productFake.rollbacks).toHaveLength(1);
+
++
+
++    const quoteFake = makeFakePool((call) =>
+
++      call.sql.includes('FROM public.quote')
+
++        ? { rows: [dbQuoteRow({ tenant_id: OTHER_TENANT })] }
+
++        : { rows: [] },
+
++    );
+
++    await expect(new PostgresCartQuotes(quoteFake.pool).findQuote(TENANT, QUOTE)).rejects.toThrow(
+
++      RangeError,
+
++    );
+
++    expect(quoteFake.rollbacks).toHaveLength(1);
+
++  });
+
++});
+
+

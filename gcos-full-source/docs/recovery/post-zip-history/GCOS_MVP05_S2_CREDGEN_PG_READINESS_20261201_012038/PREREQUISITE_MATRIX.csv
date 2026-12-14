@@ -1,0 +1,17 @@
+﻿ID,前置条件,要求来源,已核验证据,状态,缺失证据,后续授权需求,判定说明
+D21-A-SIGNED,D-21 Option A 已正式签署并接受 R-42-A/SEC-14/前置条件,D-21 签署内容 §1-§7,D-21 signed content SHA 65e639ac…；签署登记报告 PASS,READY,无,无,正式签署证据完整；但签署本身明确要求 R-43/R-44 前置验证
+D21-A-CODE,源码实现 connect(password=...) 且固定库名/拒绝覆盖,决策包 §2.5；D-21 Option A,production_adapter.py/credgen.py/t08_auth_gate.py 静态摘录,READY,真实运行调用证据,真实环境验证授权,静态 READY 不等于真实 psycopg2 连接验证
+D21-SEC14-CODE,SEC-14 异常/连接对象泄露边界已实现,D-21 安全约束；PIR005,credgen.py safe_error_code；t08_auth_gate.py SafeArgumentParser；PIR005 INDEPENDENT AUDIT PASS,READY,真实 repr(conn) 输出判定,7g 专项授权,代码层与离线负向测试已覆盖；运行时 7g 另列
+D21-CRASH-RECOVERY,PIR005 硬崩溃恢复缺陷已关闭,PIR005 任务书,PIR005_INDEPENDENT_AUDIT_REPORT.md：INDEPENDENT AUDIT PASS；18/18 负向探针 PASS,READY,真实 PostgreSQL 恢复运行证据,真实环境验证授权,关闭的是 A-P4-01/A-P4-02 代码缺陷；不是数据库环境验证
+DEP-PSYCOPG2,运行时 Python 环境可识别 psycopg2,E1 / D21 实施前置,ENVIRONMENT_PROBE.txt：Python 3.13.14 MISSING；Python 3.12.10 MISSING,BLOCKED,可用版本与安装记录,隔离环境安装授权,确认为缺失；本轮禁止安装依赖
+DEP-REAL-ADAPTER,真实 psycopg2 adapter 路径可执行,E1 / 源码实现报告 §7,仅有 Fake Adapter 与源码；真实路径未执行,BLOCKED,真实 adapter 执行证据,真实环境验证授权,依赖 psycopg2 且需连接授权；不得由离线测试替代
+R43-PGHBA,pg_hba 允许 credgen 主机以 SCRAM 登录 ROLE-A 并连接 GCOS_LOCK_DB,决策包 §2.8-1 / R-43；E2,历史报告：7 条规则中唯一 scram 规则覆盖 all/all/all；历史 28P01 证明 SCRAM 路径曾命中,UNKNOWN,当前 pg_hba_file_rules；credgen 主机实际源地址；当前角色/库映射,只读环境验证授权,历史静态规则不能证明当前 credgen 主机可达；不得写成 PASS
+R44-CONNQUOTA,ROLE-A 至少 1 个空闲 CONNECTION LIMIT,决策包 §2.8-2 / R-44；E3,历史报告：gcos_app rolconnlimit=-1 且无过期；未查询当前会话数,UNKNOWN,当前 CONNECTION LIMIT；当前连接数；credgen 执行角色额度,只读环境验证授权,历史 -1 仅表示当时无限制；当前状态与 ROLE-A 身份仍需验证
+DB-IDENTITY,目标库 gcos_mvp05_s2_test 与实例身份为预期对象,D-23 依赖 §4.6；历史环境证据,历史报告：容器 gcos-mvp05-s2-pg16-test / PostgreSQL 16.6 / 库 gcos_mvp05_s2_test / 管理身份 gcos_test_admin,UNKNOWN,当前容器/库/版本/身份只读核验,只读环境检查授权,历史证据有效于当时；本轮未连接、未 Docker 检查
+ROLE-A-ATTR,ROLE-A=gcos_app 且登录属性/权限满足应用与 credgen 约束,ERRATA 源角色设计；G1A；根因报告,历史：gcos_app rolcanlogin=true / super=false / bypassrls=false / connlimit=-1 / validuntil NULL；历史 28P01,UNKNOWN,当前角色存在性、属性、密码同步状态、执行角色权限,只读角色核验授权,历史 28P01 与高置信密码不同步推断未被修复证据关闭；不得推断当前密码正确
+FOUR-TUPLE,预检与应用 host/port/dbname/user/sslmode 完全一致,决策包 §2.8-3,源码强制 database=GCOS_LOCK_DB 与 role 参数校验；无运行时配置对照,UNKNOWN,当前预检四元组与应用四元组逐字对照及 sslmode,只读配置核验授权,源码静态约束不等于部署配置一致
+NO-POOL-4D-U23,真实路径为直连且无 pgbouncer/事务级池,Rev5 4d/U-23；E4,源码拒绝 uses_pool 且 PIR005 测试覆盖静态约束,UNKNOWN,实际网络拓扑与连接池配置,只读拓扑验证授权,源码防池不等于环境无池
+REPR-7G,真实 psycopg2 连接对象 repr 输出不泄露连接参数,Rev5 7g；E5,无 psycopg2；SEC-14 静态规则存在,UNKNOWN,真实 repr(conn) 安全判定记录,7g 专项环境授权,不能由静态规则或 Fake Adapter 冒充
+T08-REAL,独立进程 T-08 用真实 adapter 完成发布后认证,D-24/7j；E6,t08_auth_gate.py 源码与离线测试；PIR005 代码审计,UNKNOWN,真实独立进程认证证据与认证计数,真实 T-08 环境授权,本轮禁止真实认证与凭证发布
+D24-APPROVED,D-24 两次认证已独立正式批准,决策包 §2.8-4；D-21 签署内容 D-24 联动,D-21 签署明确不构成 D-24 批准；签署前审查显示 D-24 签署栏为空,BLOCKED,D-24 正式独立签署记录,创始人独立签署或书面确认,未找到可核验的 D-24 正式签署；不得从 D-21 批准推定
+D23-CONSTANTS,D-23 库名与 Key 决策记录闭合,决策包 §4；历史就绪收敛报告,源码中有固定库名与 Key 常量；历史报告称 D-23 正式签署记录缺失且主档 Key 栏空白,UNKNOWN,D-23 正式签署记录或后续授权登记,创始人独立签署或书面确认,源码常量存在不能替代正式决策记录；本轮不修改冻结文档

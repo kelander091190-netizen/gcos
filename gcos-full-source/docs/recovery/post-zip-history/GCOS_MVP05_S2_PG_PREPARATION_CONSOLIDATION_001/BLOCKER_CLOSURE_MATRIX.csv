@@ -1,0 +1,21 @@
+﻿ID,项目,收敛前状态,收敛后状态,证据,关闭条件,剩余条件,后续任务,授权需求
+D21-DECISION,D-21 Option A 决策与签署,FOUNDER APPROVED + SIGNED,FOUNDER APPROVED + SIGNED,独立签署内容 SHA 65E639AC...；签署登记报告,无需本轮处理,无,无,无
+D23-DECISION,D-23 固定库与 session advisory lock,历史签署文件缺失导致 READINESS 记为未闭合,FOUNDER APPROVED,对话逐字记录第 16241/16350 行；摘录 SHA 970812BA.../424759B0...,对话决策证据登记完成,无,无,无
+D24-DECISION,D-24 发布前预检 + 发布后独立 T-08 两次认证,历史签署文件缺失导致 READINESS 记为未闭合,FOUNDER APPROVED,对话逐字记录第 16241/16350 行；摘录 SHA 970812BA.../424759B0...,对话决策证据登记完成,无,无,无
+D23-IMPL,D-23 源码固定库/Key/锁协议实现,STATIC READY,STATIC READY,credgen.py 与 production_adapter.py SHA；PIR005 PASS,源码与离线测试关闭,运行态未验证,B,专项 B 只读核验授权
+D24-IMPL,D-24 两次认证代码路径与独立进程实现,STATIC READY,STATIC READY,credgen.py::run_t08 subprocess；t08_auth_gate.py；PIR005 PASS,源码与离线测试关闭,真实认证未执行,C,专项 C 真实认证授权
+PIR005-CRASH,A-P4-01/A-P4-02 硬崩溃恢复,CLOSED,CLOSED,PIR005 INDEPENDENT AUDIT PASS；18/18 负向探针,独立审计关闭,真实 PostgreSQL 崩溃未覆盖,无或 C 负向复测,如做真实崩溃需另行授权
+PLAN-PSYCOPG2,psycopg2 隔离环境方案,NO PLAN,READY,PSYCOPG2_ISOLATED_ENVIRONMENT_PLAN.md；PyPI 2.9.13 wheel SHA,方案形成,环境未创建且依赖未安装,A,下一项最小授权
+PLAN-READONLY,PostgreSQL 当前状态只读核验方案,NO TASKBOOK,READY,POSTGRES_READONLY_VERIFICATION_TASKBOOK.md,任务书逐条查询与失败处理完成,未连接数据库,B,专项 B 只读核验授权
+PLAN-T08,真实独立进程 T-08 方案,NO TASKBOOK,READY,T08_INDEPENDENT_AUTH_TASKBOOK.md,任务书包含进程边界/计数/Fail-Closed/秘密隔离,未执行真实认证,C,专项 C 真实认证授权
+ENV-PSYCOPG2,psycopg2 依赖可用,MISSING,BLOCKED,Python 3.13.14/3.12.10 均 MISSING；本轮禁止安装,需在隔离 venv 安装 pinned 2.9.13,安装与验证未执行,A,下一项最小授权
+ENV-DB-CONNECT,当前 PostgreSQL 只读连接核验,NOT TESTED,BLOCKED BY POLICY,本轮任务边界禁止连接；任务书已就绪,需专项 B 授权并实际执行,尚未取得当前运行态证据,B,专项 B 只读核验授权
+ENV-REAL-T08,真实独立进程 T-08 认证,NOT TESTED,BLOCKED BY POLICY,本轮任务边界禁止真实认证；任务书已就绪,需 A/B PASS 后专项 C 授权,尚未真实执行,C,专项 C 真实认证授权
+R43,当前 pg_hba SCRAM 匹配路径,UNKNOWN,UNKNOWN,历史 pg_hba 与 28P01 证据；只读任务书 V-06,需 B V-06 实测,当前源地址与规则未验证,B,专项 B 只读核验授权
+R44,当前 ROLE-A 连接额度与空闲配额,UNKNOWN,UNKNOWN,历史 rolconnlimit=-1；只读任务书 V-07,需 B V-07 实测,当前连接数与额度未验证,B,专项 B 只读核验授权
+DB-IDENTITY,当前实例/版本/库/角色身份,UNKNOWN,UNKNOWN,历史容器/库/角色报告；只读任务书 V-01～V-04,需 B 实测,当前状态未验证,B,专项 B 只读核验授权
+FOUR-TUPLE,D-21 四元组与 SSL 模式一致性,UNKNOWN,UNKNOWN,源码静态约束；只读任务书 V-09,需 B 对照部署配置,当前 host/port/user/sslmode 未验证,B,专项 B 只读核验授权
+TOPOLOGY-4D,直连拓扑无 PgBouncer/事务池,UNKNOWN,UNKNOWN,源码拒绝 pool；只读任务书 V-08,需 B 从 credgen 计划主机探针,当前拓扑未验证,B,专项 B 只读核验授权
+SEC14-RUNTIME,SEC-14 真实连接对象输出边界,UNKNOWN,UNKNOWN,静态规则/离线探针 PASS；任务书 V-10 与 C §7,需真实连接负向探针,真实 repr(conn) 输出未验证,B/C,V-10 可在 B 本地执行；真实对象探针随 C
+CRED-STATE,当前 gcos_app 口令与配置是否同步,UNKNOWN,UNKNOWN,历史 28P01 高置信不同步推断,需真实 T-08 成功证明,未执行真实认证,C,专项 C 真实认证授权
+OVERALL,真实 PostgreSQL 验证整体,BLOCKED,BLOCKED,上述 BLOCKED/UNKNOWN 项,至少 A/B/C 三项按序 PASS,A/B/C 尚未执行,按 NEXT_EXECUTION_ORDER.md,分项最小授权；不得合并为无限授权

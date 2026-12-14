@@ -1,0 +1,12 @@
+﻿task_id,title,scope,depends_on,new_authorization_required,production_risk,acceptance_refs,notes
+T-01,CI 静态门禁扩展,"在 .github/workflows/ci.yml 追加 R-CI-1（SQL 口令字面量）与 R-CI-2（JS 凭证回退默认）；对 0001_auth_tenant.sql 配置单点白名单并强制注释",D-1、D-6 裁决,是（改 CI 文件）,无,AC-2、AC-15,"白名单只允许该一个文件；规则需排除 PASSWORD :'var' 形式以避免误报"
+T-02,移除运行时凭证回退默认,"database.module.ts:11-18 改为 fail-closed：APP_DB_PASSWORD 缺失即抛错；删除 SRC-6 字面量",D-1、D-5 裁决,是（改源码）,有（生产启动行为变化）,AC-3、AC-19,"需同批产出生产发布说明；须先做 pre-edit 文件级备份（项目无 .git）"
+T-03,建立独立凭证源 SRC-5,"新建 .gcos_pg16_env/app-db.env，唯一键 APP_DB_PASSWORD；设置与 db.env 同级 ACL；键集合双向禁令",D-2 裁决,是（新建凭证文件）,无,AC-5、AC-6,"db.env 键集合必须保持不变（仍为 2 键）；app-db.env 禁止出现 APP_PASSWORD/POSTGRES_PASSWORD"
+T-04,加载器解耦,"test-db.config.ts：删除 APP_PASSWORD → APP_DB_PASSWORD 别名；新增键名拒绝表；新增路径白名单拒绝 basename=db.env；新增错误码 TEST_DB_ENV_FILE_FORBIDDEN_KEY",D-2 裁决,是（改源码）,无（仅测试路径）,AC-4,"不采用值比较（比较明文属 NOT AUTHORIZED）；采用结构隔离"
+T-05,依赖安装,"创建 .venv-credgen；--no-index --require-hashes --no-deps 安装 psycopg2-binary==2.9.13；执行安装前后验证与能力探测",D-4 裁决,是（装软件）,无,AC-18、AC-19,"wheel SHA-256 691da68ae5dd7c3ac77514357d35ece7b1ba8b5f3e6c92735198aa6159c355c8；能力探测不生成真实验证器"
+T-06,新环境安全初始化,"新建 02-provision-app-credential.sh：迁移之前创建 gcos_app 并设置独立口令（psql 变量引用，非字面量）；仅在角色不存在时创建",T-03,是（新增初始化步骤）,无（仅影响新环境）,AC-7,"严禁""每次初始化都轮换""；属性必须与 0001 完全一致（LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE）"
+T-07,Phase 1 凭证同步,"唯一写语句 ALTER ROLE gcos_app WITH PASSWORD <verifier>；与前置守卫、属性不变式断言同处一个 BEGIN/COMMIT；抑制集严格限定 4 项",T-03、T-04、T-05、T-06、D-3 裁决,是（数据库写）,有,AC-8~AC-13、AC-17,"角色名一律目录派生（D-7）；SQL 模板（含占位符）执行前留档作为 CA-1；不得声称零暴露"
+T-08,独立认证门,"复用 Harness 同一凭证链；单次连接；仅 BEGIN READ ONLY + 三项断言 + ROLLBACK",T-07,是（一次认证）,有,AC-14,"必须走宿主 TCP 并断言 inet_server_addr() IS NOT NULL，避免命中 trust 规则造成假通过"
+T-09,轮换记录与归档,"文件型轮换记录（时间/执行者/目标角色/方法/退出码/备份 ID）；随制度备份归档",T-07,否（沿用既有备份制度）,无,AC-16、AC-20,"记录不含任何秘密；角色名来自目录派生结果而非硬编码"
+T-10,CART-T1 与 T1-T12 重跑,"在 T-08 通过后另行申请授权重跑集成测试",T-08 通过,是（独立任务书）,有,—,"不得因 T-08 通过而自动获得此授权"
+T-11,角色标识解析加固,"门禁 SQL 与 Phase 1 全部改为目录派生；执行前查询 pg_roles 确认并留痕；新增可观测性说明文件（不原地修改历史证据）",D-7 裁决,是（改门禁 SQL / 新增说明文件）,无,AC-20,"历史证据文件不得原地修改（会破坏其 SHA 记录）；参照 26I-A1_ERRATA 惯例"

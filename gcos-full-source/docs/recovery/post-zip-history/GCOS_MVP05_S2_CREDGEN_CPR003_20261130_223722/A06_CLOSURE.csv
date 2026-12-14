@@ -1,0 +1,8 @@
+﻿requirement_id,requirement,result,primary_evidence,residual_boundary
+A-06-1,"COMMIT 成功立即持久化 Journal，写盘失败进入 fail-closed 恢复",CLOSED,"credgen.py::apply_commit_outcome COMMITTED 分支；test_committed_outcome_is_persisted_immediately；test_committed_journal_write_failure_fails_closed","真实磁盘/文件系统故障未注入"
+A-06-2,"DB 已提交但 Journal 陈旧时安全恢复，不重复 COMMIT、不重复发布、不绕过校验，证据不足 Fail-Closed",CLOSED,"credgen.py::cmd_resume committed_db 分支；test_committed_db_with_stale_journal_resumes_without_recommit；test_insufficient_evidence_fails_closed；STATE_MACHINE_PROOF.md"," Fake Adapter 下的 DB 状态，不等同真实 PostgreSQL"
+A-06-3,"保留 UNKNOWN 语义，不回退 COMMITTING，不清除失败阶段或恢复证据，不自动重试 COMMIT",CLOSED,"credgen.py::apply_commit_outcome UNKNOWN/FAILED 分支；test_repeated_unknown_preserves_state_and_evidence；test_unknown_with_committed_db_does_not_retry_commit","显式 resume 每次最多一次 COMMIT；非自动循环"
+A-06-4,"新增故障注入测试覆盖落盘、写盘失败、崩溃后恢复、重复 UNKNOWN、证据不足、不重复发布与 A-16/A-21 不回退",CLOSED,"tests/credgen/test_commit_persistence_repair.py 9/9 PASS；OFFLINE_TEST_RUN_COMMIT_PERSISTENCE_REPAIR_V2.log；NEW_TESTS_03_FINAL.log","T-08 子进程认证计入账本但不计入父 Adapter 探针数"
+A-16-NO-REGRESSION,"认证账本仍按 op 绑定，全生命周期 precheck/T-08 各一次",CLOSED,"原有 66 项测试全部 PASS；test_committed_db_with_stale_journal_resumes_without_recommit 断言账本 3 行","自校验边界未改变"
+A-21-NO-REGRESSION,"原有 66 项测试与新增 9 项测试真实离线执行",CLOSED,"OFFLINE_TEST_RUN_COMMIT_PERSISTENCE_REPAIR_V2.log：26+19+21+9=75，全部 EXIT=0","Fake Adapter 不等于真实环境"
+FROZEN,"D-21～D-24、DL-01、保护脚本与历史审计证据未修改",CLOSED,"FROZEN_BASELINE_CHECK.txt：冻结三项 MATCH；上一轮 26 项受控文件 25 MATCH，唯一计划内变更 credgen.py","无"

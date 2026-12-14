@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\recovery\post-zip-history\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\probes\AUDIT_NEGATIVE_PROBES.py", line 188, in <module>
+    rd["content_sha256"] = state.receipt_binding_digest(state.PublishReceipt.from_dict(rd))
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\recovery\post-zip-history\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\audit_snapshot\scripts\credgen\state.py", line 288, in from_dict
+    fail(SAFE_FALLBACK_PGCODE)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\recovery\post-zip-history\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\audit_snapshot\scripts\credgen\state.py", line 52, in fail
+    raise FencingError(pgcode)
+state.FencingError: P0001

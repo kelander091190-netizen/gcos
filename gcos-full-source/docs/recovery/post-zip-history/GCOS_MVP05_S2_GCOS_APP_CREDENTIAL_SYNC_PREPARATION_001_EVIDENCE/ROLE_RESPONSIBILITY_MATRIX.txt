@@ -1,0 +1,84 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — ROLE RESPONSIBILITY MATRIX
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+METHOD=static document/source review only; no DB connection, no SQL, no verifier access.
+NOTE=All password values are <REDACTED> and never reproduced in this task.
+
+=== A. THREE IN-SCOPE ROLES ===
+
+ROLE: gcos_test_admin
+  CREATED_BY      : 23号一次性隔离环境 (POSTGRES_USER via --env-file db.env)
+  AUTHORITY       : docs/recovery/post-zip-history/23_GCOS_POSTGRES_16_6_ISOLATED_TEST_ENVIRONMENT_PROVISIONING_REPORT.md:79
+                    docs/recovery/post-zip-history/26A_GCOS_POSTGRES_EXECUTION_READINESS_FINALIZATION_REPORT.md:87
+                    infrastructure/db/postgres_security_acceptance.sql (G12-003 rolsuper=TRUE assertion)
+  ATTRIBUTES      : LOGIN / SUPERUSER (isolated DB only) / rolcanlogin=true / rolsuper=true
+  CREDENTIAL_SRC  : db.env key POSTGRES_PASSWORD (LEN=43, value <REDACTED>)
+  DUTIES          : (1) execute Migrations 0001..0015 (step 15-17 frozen ledger)
+                    (2) G12-003 read-only security acceptance
+                    (3) Catalog snapshots (515 rows) and read-only state verification
+                    (4) Fixture Seed / exact-ID cleanup / residual detection via adminPool
+                    (5) EXECUTE the future gcos_app credential sync (ALTER ROLE)
+  NOT_A_DUTY      : application connection identity; NEVER used by loadTestDbConfig as app user
+                    (test-db.config.ts enforces adminUser != 'gcos_app')
+  IN_SYNC_TASK    : EXECUTOR of the single ALTER ROLE statement. Its own password is NOT touched.
+  ACL/RLS_BOUNDARY: must remain unchanged.
+
+ROLE: gcos_test_app
+  CREATED_BY      : C:/Users/Administrator/.gcos_pg16_env/01-create-test-role-db.sh:5
+  AUTHORITY       : INIT_REFERENCES_SANITIZED.txt:6-7
+                    23号报告:82-83,111,144 (owner + attributes)
+                    26A:90 (R1: no longer an application connection account)
+                    infrastructure/db/0015_security_definer_owner_hardening.sql:63-64
+                    (migration precondition: role gcos_test_app must exist)
+  ATTRIBUTES      : LOGIN / NOSUPERUSER / NOBYPASSRLS / NOCREATEDB / NOCREATEROLE
+                    (23号报告实查: gcos_test_app|t|f|f|f|f)
+  CREDENTIAL_SRC  : db.env key APP_PASSWORD bound at INIT time via
+                    `-v app_password="$APP_PASSWORD"` -> CREATE ROLE gcos_test_app LOGIN PASSWORD :'app_password'
+  DUTIES          : (1) Owner of database gcos_mvp05_s2_test
+                    (2) one-time smoke/provisioning account
+                    (3) still required as an existence precondition by 0015
+  NOT_A_DUTY      : application runtime identity (26A R1 decision: use gcos_app directly;
+                    DO NOT execute GRANT gcos_app TO gcos_test_app)
+  IN_SYNC_TASK    : NOT A TARGET. Must not be modified, dropped, granted, or re-passworded.
+                    Its verifier is never read.
+  KEY_FACT        : This is the role that currently receives APP_PASSWORD, while the app
+                    connection forcibly uses gcos_app => identity mismatch (diagnostic L2).
+
+ROLE: gcos_app
+  CREATED_BY      : infrastructure/db/0001_auth_tenant.sql:13-14 DO guard
+  AUTHORITY       : 0001:13-14; 26A:88 (R1 final matrix); 26A:92 (R1 decision)
+                    test-db.config.ts:32 APP_DB_USER = 'gcos_app'
+                    ROLE_REFERENCES_SANITIZED.txt (all frozen GRANT targets = gcos_app)
+  ATTRIBUTES      : LOGIN / NOSUPERUSER / NOBYPASSRLS / NOCREATEDB / NOCREATEROLE
+                    REQUIRED INVARIANT: rolcanlogin=true, rolsuper=false,
+                    rolbypassrls=false, rolcreatedb=false, rolcreaterole=false
+  CREDENTIAL_SRC  : hardcoded dev password in 0001 (literal <REDACTED>) set ONLY on first
+                    creation by the DO guard; never rotated when the role already exists (26A:106)
+  DUTIES          : (1) formal runtime application account
+                    (2) integration-test application connection identity (appPool / appPool2)
+                    (3) sole GRANT target of all frozen Migrations 0001..0015
+                    (4) RLS-enforced tenant boundary (NOSUPERUSER NOBYPASSRLS)
+                    (5) EXECUTE-grantee of outward SECURITY DEFINER facades
+  IN_SYNC_TASK    : SOLE TARGET of the single `ALTER ROLE gcos_app WITH PASSWORD ...` statement.
+                    Only its password verifier may change; ALL other attributes must be invariant.
+  KEY_FACT        : 26A §D / 26F:261-263 / 26H:506 / 26I:48 all record the explicit
+                    `ALTER ROLE gcos_app WITH PASSWORD :'app_password'` rotation as
+                    NEVER EXECUTED / BLOCKED / awaiting separate founder authorization.
+
+=== B. OUT-OF-SCOPE ROLES (must not be touched) ===
+  gcos_platform_definer_rls, gcos_platform_definer, gcos_ops_definer,
+  gcos_public_index_definer, gcos_s1_owner
+  (26A:89 / G12-003 v_owner_spec authoritative list; frozen SECURITY DEFINER owners)
+  Also out of scope: postgres superuser, any production/cloud role, PUBLIC.
+
+=== C. HISTORICAL NAMING DRIFT (root-cause context) ===
+  23号报告:83 labelled "应用测试账户 = gcos_test_app" at provisioning time.
+  26A R1 (later, authoritative) changed the application connection identity to gcos_app.
+  The provisioning-time label was never reflected in db.env / init script / 0001.
+  => This drift is the structural origin of the L2 identity mismatch and must be
+     explicitly documented in the implementation task book so it is not repeated.
+
+=== D. IDENTITY BOUNDARY TABLE ===
+  ROLE             | DB LOGIN | SUPERUSER | BYPASSRLS | APP CONNECTION | SYNC TARGET
+  gcos_test_admin  | yes      | yes       | (n/a)     | NO             | NO (executor)
+  gcos_test_app    | yes      | no        | no        | NO (26A R1)    | NO
+  gcos_app         | yes      | no        | no        | YES (fixed)    | YES (sole)

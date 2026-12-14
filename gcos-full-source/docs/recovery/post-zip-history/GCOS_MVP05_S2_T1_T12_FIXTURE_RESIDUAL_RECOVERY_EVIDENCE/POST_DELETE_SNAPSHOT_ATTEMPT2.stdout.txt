@@ -1,0 +1,526 @@
+Pager usage is off.
+Output format is unaligned.
+Field separator is "|".
+Null display is "<NULL>".
+BEGIN
+===IDENTITY===
+current_database|current_user|session_user|version|pg_is_in_recovery
+gcos_mvp05_s2_test|gcos_test_admin|gcos_test_admin|PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit|f
+(1 row)
+===READ_ONLY_TRANSACTION===
+transaction_read_only
+on
+(1 row)
+===COUNTS===
+tables|indexes|constraints|functions|triggers|rls_enabled|force_rls|policies|db_ledger_tables
+33|103|191|33|9|21|21|21|0
+(1 row)
+===TABLES===
+table_name|owner|rls|force_rls
+app_session|gcos_test_admin|f|f
+app_user|gcos_test_admin|f|f
+approved_currency|gcos_s1_owner|f|f
+cart|gcos_test_admin|t|t
+cart_item|gcos_test_admin|t|t
+customer_order|gcos_test_admin|t|t
+delivery_entitlement|gcos_test_admin|t|t
+fee_line|gcos_s1_owner|t|t
+fee_policy_global|gcos_s1_owner|f|f
+fee_policy_region|gcos_s1_owner|f|f
+file_object|gcos_test_admin|t|t
+membership|gcos_test_admin|t|t
+merchant_profile|gcos_test_admin|t|t
+order_access|gcos_test_admin|f|f
+order_item|gcos_test_admin|t|t
+platform_audit_log|gcos_test_admin|f|f
+platform_role|gcos_test_admin|f|f
+platform_session|gcos_test_admin|f|f
+product|gcos_test_admin|t|t
+public_store_index|gcos_test_admin|f|f
+public_website_index|gcos_test_admin|f|f
+quote|gcos_s1_owner|t|t
+quote_access|gcos_s1_owner|f|f
+quote_order_binding|gcos_s1_owner|t|t
+scan_result|gcos_test_admin|t|t
+store|gcos_test_admin|t|t
+tenant|gcos_test_admin|t|t
+website|gcos_test_admin|t|t
+website_page|gcos_test_admin|t|t
+website_publish|gcos_test_admin|t|t
+website_release|gcos_test_admin|t|t
+website_theme|gcos_test_admin|t|t
+website_version|gcos_test_admin|t|t
+(33 rows)
+===INDEXES===
+index_name|table_name|owner|definition
+app_session_pkey|app_session|gcos_test_admin|CREATE UNIQUE INDEX app_session_pkey ON public.app_session USING btree (id)
+app_session_token_hash_key|app_session|gcos_test_admin|CREATE UNIQUE INDEX app_session_token_hash_key ON public.app_session USING btree (token_hash)
+app_session_user_idx|app_session|gcos_test_admin|CREATE INDEX app_session_user_idx ON public.app_session USING btree (user_id)
+app_user_email_key|app_user|gcos_test_admin|CREATE UNIQUE INDEX app_user_email_key ON public.app_user USING btree (email)
+app_user_pkey|app_user|gcos_test_admin|CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (id)
+approved_currency_pkey|approved_currency|gcos_s1_owner|CREATE UNIQUE INDEX approved_currency_pkey ON public.approved_currency USING btree (code)
+cart_active_buyer_uq|cart|gcos_test_admin|CREATE UNIQUE INDEX cart_active_buyer_uq ON public.cart USING btree (tenant_id, store_id, buyer_ref) WHERE (status = 'active'::text)
+cart_id_store_tenant_uq|cart|gcos_test_admin|CREATE UNIQUE INDEX cart_id_store_tenant_uq ON public.cart USING btree (id, store_id, tenant_id)
+cart_id_tenant_uq|cart|gcos_test_admin|CREATE UNIQUE INDEX cart_id_tenant_uq ON public.cart USING btree (id, tenant_id)
+cart_item_cart_idx|cart_item|gcos_test_admin|CREATE INDEX cart_item_cart_idx ON public.cart_item USING btree (tenant_id, cart_id)
+cart_item_cart_product_tenant_uq|cart_item|gcos_test_admin|CREATE UNIQUE INDEX cart_item_cart_product_tenant_uq ON public.cart_item USING btree (cart_id, product_id, tenant_id)
+cart_item_cart_product_uq|cart_item|gcos_test_admin|CREATE UNIQUE INDEX cart_item_cart_product_uq ON public.cart_item USING btree (cart_id, product_id)
+cart_item_id_tenant_uq|cart_item|gcos_test_admin|CREATE UNIQUE INDEX cart_item_id_tenant_uq ON public.cart_item USING btree (id, tenant_id)
+cart_item_pkey|cart_item|gcos_test_admin|CREATE UNIQUE INDEX cart_item_pkey ON public.cart_item USING btree (id)
+cart_lookup_idx|cart|gcos_test_admin|CREATE INDEX cart_lookup_idx ON public.cart USING btree (tenant_id, id)
+cart_pkey|cart|gcos_test_admin|CREATE UNIQUE INDEX cart_pkey ON public.cart USING btree (id)
+customer_order_id_tenant_uq|customer_order|gcos_test_admin|CREATE UNIQUE INDEX customer_order_id_tenant_uq ON public.customer_order USING btree (id, tenant_id)
+customer_order_order_no_key|customer_order|gcos_test_admin|CREATE UNIQUE INDEX customer_order_order_no_key ON public.customer_order USING btree (order_no)
+customer_order_pkey|customer_order|gcos_test_admin|CREATE UNIQUE INDEX customer_order_pkey ON public.customer_order USING btree (id)
+customer_order_tenant_created_idx|customer_order|gcos_test_admin|CREATE INDEX customer_order_tenant_created_idx ON public.customer_order USING btree (tenant_id, created_at DESC)
+customer_order_tenant_status_idx|customer_order|gcos_test_admin|CREATE INDEX customer_order_tenant_status_idx ON public.customer_order USING btree (tenant_id, status)
+delivery_entitlement_order_id_key|delivery_entitlement|gcos_test_admin|CREATE UNIQUE INDEX delivery_entitlement_order_id_key ON public.delivery_entitlement USING btree (order_id)
+delivery_entitlement_pkey|delivery_entitlement|gcos_test_admin|CREATE UNIQUE INDEX delivery_entitlement_pkey ON public.delivery_entitlement USING btree (id)
+entitlement_id_tenant_uq|delivery_entitlement|gcos_test_admin|CREATE UNIQUE INDEX entitlement_id_tenant_uq ON public.delivery_entitlement USING btree (id, tenant_id)
+entitlement_tenant_order_idx|delivery_entitlement|gcos_test_admin|CREATE INDEX entitlement_tenant_order_idx ON public.delivery_entitlement USING btree (tenant_id, order_id)
+fee_line_id_tenant_uq|fee_line|gcos_s1_owner|CREATE UNIQUE INDEX fee_line_id_tenant_uq ON public.fee_line USING btree (id, tenant_id)
+fee_line_pkey|fee_line|gcos_s1_owner|CREATE UNIQUE INDEX fee_line_pkey ON public.fee_line USING btree (id)
+fee_line_quote_type_uq|fee_line|gcos_s1_owner|CREATE UNIQUE INDEX fee_line_quote_type_uq ON public.fee_line USING btree (quote_id, fee_type)
+fee_policy_global_one_enabled|fee_policy_global|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_global_one_enabled ON public.fee_policy_global USING btree (fee_type) WHERE (status = 'enabled'::text)
+fee_policy_global_pkey|fee_policy_global|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_global_pkey ON public.fee_policy_global USING btree (id)
+fee_policy_global_type_version_uq|fee_policy_global|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_global_type_version_uq ON public.fee_policy_global USING btree (fee_type, version)
+fee_policy_region_one_enabled|fee_policy_region|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_region_one_enabled ON public.fee_policy_region USING btree (region_code, fee_type) WHERE (status = 'enabled'::text)
+fee_policy_region_pkey|fee_policy_region|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_region_pkey ON public.fee_policy_region USING btree (id)
+fee_policy_region_scope_version_uq|fee_policy_region|gcos_s1_owner|CREATE UNIQUE INDEX fee_policy_region_scope_version_uq ON public.fee_policy_region USING btree (region_code, fee_type, version)
+file_object_final_key_uq|file_object|gcos_test_admin|CREATE UNIQUE INDEX file_object_final_key_uq ON public.file_object USING btree (final_object_key) WHERE (final_object_key IS NOT NULL)
+file_object_id_tenant_uq|file_object|gcos_test_admin|CREATE UNIQUE INDEX file_object_id_tenant_uq ON public.file_object USING btree (id, tenant_id)
+file_object_object_key_key|file_object|gcos_test_admin|CREATE UNIQUE INDEX file_object_object_key_key ON public.file_object USING btree (object_key)
+file_object_pkey|file_object|gcos_test_admin|CREATE UNIQUE INDEX file_object_pkey ON public.file_object USING btree (id)
+membership_pkey|membership|gcos_test_admin|CREATE UNIQUE INDEX membership_pkey ON public.membership USING btree (tenant_id, user_id)
+merchant_profile_pkey|merchant_profile|gcos_test_admin|CREATE UNIQUE INDEX merchant_profile_pkey ON public.merchant_profile USING btree (tenant_id)
+order_access_order_idx|order_access|gcos_test_admin|CREATE INDEX order_access_order_idx ON public.order_access USING btree (order_no)
+order_access_order_no_key|order_access|gcos_test_admin|CREATE UNIQUE INDEX order_access_order_no_key ON public.order_access USING btree (order_no)
+order_access_pkey|order_access|gcos_test_admin|CREATE UNIQUE INDEX order_access_pkey ON public.order_access USING btree (token_hash)
+order_item_id_tenant_uq|order_item|gcos_test_admin|CREATE UNIQUE INDEX order_item_id_tenant_uq ON public.order_item USING btree (id, tenant_id)
+order_item_order_uq|order_item|gcos_test_admin|CREATE UNIQUE INDEX order_item_order_uq ON public.order_item USING btree (order_id)
+order_item_pkey|order_item|gcos_test_admin|CREATE UNIQUE INDEX order_item_pkey ON public.order_item USING btree (id)
+order_item_tenant_order_idx|order_item|gcos_test_admin|CREATE INDEX order_item_tenant_order_idx ON public.order_item USING btree (tenant_id, order_id)
+platform_audit_created_idx|platform_audit_log|gcos_test_admin|CREATE INDEX platform_audit_created_idx ON public.platform_audit_log USING btree (created_at DESC)
+platform_audit_log_pkey|platform_audit_log|gcos_test_admin|CREATE UNIQUE INDEX platform_audit_log_pkey ON public.platform_audit_log USING btree (id)
+platform_role_pkey|platform_role|gcos_test_admin|CREATE UNIQUE INDEX platform_role_pkey ON public.platform_role USING btree (user_id)
+platform_role_single_active_owner_uq|platform_role|gcos_test_admin|CREATE UNIQUE INDEX platform_role_single_active_owner_uq ON public.platform_role USING btree (role) WHERE ((role = 'PLATFORM_OWNER'::platform_role_name) AND (revoked_at IS NULL))
+platform_session_pkey|platform_session|gcos_test_admin|CREATE UNIQUE INDEX platform_session_pkey ON public.platform_session USING btree (id)
+platform_session_token_hash_key|platform_session|gcos_test_admin|CREATE UNIQUE INDEX platform_session_token_hash_key ON public.platform_session USING btree (token_hash)
+platform_session_user_idx|platform_session|gcos_test_admin|CREATE INDEX platform_session_user_idx ON public.platform_session USING btree (user_id)
+product_id_store_tenant_uq|product|gcos_test_admin|CREATE UNIQUE INDEX product_id_store_tenant_uq ON public.product USING btree (id, store_id, tenant_id)
+product_id_tenant_uq|product|gcos_test_admin|CREATE UNIQUE INDEX product_id_tenant_uq ON public.product USING btree (id, tenant_id)
+product_pkey|product|gcos_test_admin|CREATE UNIQUE INDEX product_pkey ON public.product USING btree (id)
+product_tenant_store_idx|product|gcos_test_admin|CREATE INDEX product_tenant_store_idx ON public.product USING btree (tenant_id, store_id, status)
+public_store_index_pkey|public_store_index|gcos_test_admin|CREATE UNIQUE INDEX public_store_index_pkey ON public.public_store_index USING btree (slug)
+public_store_index_tenant_idx|public_store_index|gcos_test_admin|CREATE INDEX public_store_index_tenant_idx ON public.public_store_index USING btree (tenant_id)
+public_website_index_pkey|public_website_index|gcos_test_admin|CREATE UNIQUE INDEX public_website_index_pkey ON public.public_website_index USING btree (slug)
+public_website_index_site_idx|public_website_index|gcos_test_admin|CREATE INDEX public_website_index_site_idx ON public.public_website_index USING btree (website_id)
+public_website_index_tenant_idx|public_website_index|gcos_test_admin|CREATE INDEX public_website_index_tenant_idx ON public.public_website_index USING btree (tenant_id)
+qob_id_tenant_uq|quote_order_binding|gcos_s1_owner|CREATE UNIQUE INDEX qob_id_tenant_uq ON public.quote_order_binding USING btree (quote_id, tenant_id)
+qob_order_tenant_uq|quote_order_binding|gcos_s1_owner|CREATE UNIQUE INDEX qob_order_tenant_uq ON public.quote_order_binding USING btree (order_id, tenant_id)
+quote_access_pkey|quote_access|gcos_s1_owner|CREATE UNIQUE INDEX quote_access_pkey ON public.quote_access USING btree (token_hash)
+quote_access_quote_idx|quote_access|gcos_s1_owner|CREATE INDEX quote_access_quote_idx ON public.quote_access USING btree (quote_id, tenant_id)
+quote_consumed_order_uq|quote|gcos_s1_owner|CREATE UNIQUE INDEX quote_consumed_order_uq ON public.quote USING btree (consumed_order_id)
+quote_id_tenant_uq|quote|gcos_s1_owner|CREATE UNIQUE INDEX quote_id_tenant_uq ON public.quote USING btree (id, tenant_id)
+quote_idem_uq|quote|gcos_s1_owner|CREATE UNIQUE INDEX quote_idem_uq ON public.quote USING btree (tenant_id, idempotency_key)
+quote_pkey|quote|gcos_s1_owner|CREATE UNIQUE INDEX quote_pkey ON public.quote USING btree (id)
+scan_result_file_attempt_uq|scan_result|gcos_test_admin|CREATE UNIQUE INDEX scan_result_file_attempt_uq ON public.scan_result USING btree (file_id, upload_attempt)
+scan_result_id_tenant_uq|scan_result|gcos_test_admin|CREATE UNIQUE INDEX scan_result_id_tenant_uq ON public.scan_result USING btree (id, tenant_id)
+scan_result_job_uq|scan_result|gcos_test_admin|CREATE UNIQUE INDEX scan_result_job_uq ON public.scan_result USING btree (job_id)
+scan_result_pkey|scan_result|gcos_test_admin|CREATE UNIQUE INDEX scan_result_pkey ON public.scan_result USING btree (id)
+scan_result_tenant_file_idx|scan_result|gcos_test_admin|CREATE INDEX scan_result_tenant_file_idx ON public.scan_result USING btree (tenant_id, file_id)
+store_id_tenant_uq|store|gcos_test_admin|CREATE UNIQUE INDEX store_id_tenant_uq ON public.store USING btree (id, tenant_id)
+store_pkey|store|gcos_test_admin|CREATE UNIQUE INDEX store_pkey ON public.store USING btree (id)
+store_slug_active_uq|store|gcos_test_admin|CREATE UNIQUE INDEX store_slug_active_uq ON public.store USING btree (slug) WHERE (deleted_at IS NULL)
+store_tenant_active_uq|store|gcos_test_admin|CREATE UNIQUE INDEX store_tenant_active_uq ON public.store USING btree (tenant_id) WHERE (deleted_at IS NULL)
+store_tenant_idx|store|gcos_test_admin|CREATE INDEX store_tenant_idx ON public.store USING btree (tenant_id)
+tenant_pkey|tenant|gcos_test_admin|CREATE UNIQUE INDEX tenant_pkey ON public.tenant USING btree (id)
+website_id_tenant_uq|website|gcos_test_admin|CREATE UNIQUE INDEX website_id_tenant_uq ON public.website USING btree (id, tenant_id)
+website_page_home_uq|website_page|gcos_test_admin|CREATE UNIQUE INDEX website_page_home_uq ON public.website_page USING btree (website_id) WHERE (is_home AND (deleted_at IS NULL))
+website_page_id_tenant_uq|website_page|gcos_test_admin|CREATE UNIQUE INDEX website_page_id_tenant_uq ON public.website_page USING btree (id, tenant_id)
+website_page_pkey|website_page|gcos_test_admin|CREATE UNIQUE INDEX website_page_pkey ON public.website_page USING btree (id)
+website_page_site_slug_uq|website_page|gcos_test_admin|CREATE UNIQUE INDEX website_page_site_slug_uq ON public.website_page USING btree (website_id, slug) WHERE (deleted_at IS NULL)
+website_page_tenant_site_idx|website_page|gcos_test_admin|CREATE INDEX website_page_tenant_site_idx ON public.website_page USING btree (tenant_id, website_id)
+website_pkey|website|gcos_test_admin|CREATE UNIQUE INDEX website_pkey ON public.website USING btree (id)
+website_publish_id_tenant_uq|website_publish|gcos_test_admin|CREATE UNIQUE INDEX website_publish_id_tenant_uq ON public.website_publish USING btree (website_id, tenant_id)
+website_publish_pkey|website_publish|gcos_test_admin|CREATE UNIQUE INDEX website_publish_pkey ON public.website_publish USING btree (website_id)
+website_publish_tenant_idx|website_publish|gcos_test_admin|CREATE INDEX website_publish_tenant_idx ON public.website_publish USING btree (tenant_id)
+website_release_no_uq|website_release|gcos_test_admin|CREATE UNIQUE INDEX website_release_no_uq ON public.website_release USING btree (website_id, release_no)
+website_release_pkey|website_release|gcos_test_admin|CREATE UNIQUE INDEX website_release_pkey ON public.website_release USING btree (id)
+website_release_tenant_site_idx|website_release|gcos_test_admin|CREATE INDEX website_release_tenant_site_idx ON public.website_release USING btree (tenant_id, website_id, release_no DESC)
+website_slug_active_uq|website|gcos_test_admin|CREATE UNIQUE INDEX website_slug_active_uq ON public.website USING btree (slug) WHERE (deleted_at IS NULL)
+website_tenant_active_uq|website|gcos_test_admin|CREATE UNIQUE INDEX website_tenant_active_uq ON public.website USING btree (tenant_id) WHERE (deleted_at IS NULL)
+website_tenant_idx|website|gcos_test_admin|CREATE INDEX website_tenant_idx ON public.website USING btree (tenant_id)
+website_theme_pkey|website_theme|gcos_test_admin|CREATE UNIQUE INDEX website_theme_pkey ON public.website_theme USING btree (id)
+website_theme_tenant_site_idx|website_theme|gcos_test_admin|CREATE INDEX website_theme_tenant_site_idx ON public.website_theme USING btree (tenant_id, website_id)
+website_version_page_no_uq|website_version|gcos_test_admin|CREATE UNIQUE INDEX website_version_page_no_uq ON public.website_version USING btree (page_id, version_no)
+website_version_pkey|website_version|gcos_test_admin|CREATE UNIQUE INDEX website_version_pkey ON public.website_version USING btree (id)
+website_version_tenant_site_idx|website_version|gcos_test_admin|CREATE INDEX website_version_tenant_site_idx ON public.website_version USING btree (tenant_id, website_id, page_id)
+(103 rows)
+===CONSTRAINTS===
+constraint_name|table_name|contype|definition|owner
+app_session_pkey|app_session|p|PRIMARY KEY (id)|gcos_test_admin
+app_session_token_hash_key|app_session|u|UNIQUE (token_hash)|gcos_test_admin
+app_session_user_id_fkey|app_session|f|FOREIGN KEY (user_id) REFERENCES app_user(id)|gcos_test_admin
+app_user_email_key|app_user|u|UNIQUE (email)|gcos_test_admin
+app_user_pkey|app_user|p|PRIMARY KEY (id)|gcos_test_admin
+approved_currency_code_check|approved_currency|c|CHECK (((code)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+approved_currency_pkey|approved_currency|p|PRIMARY KEY (code)|gcos_s1_owner
+cart_id_store_tenant_uq|cart|u|UNIQUE (id, store_id, tenant_id)|gcos_test_admin
+cart_id_tenant_uq|cart|u|UNIQUE (id, tenant_id)|gcos_test_admin
+cart_item_cart_product_tenant_uq|cart_item|u|UNIQUE (cart_id, product_id, tenant_id)|gcos_test_admin
+cart_item_cart_product_uq|cart_item|u|UNIQUE (cart_id, product_id)|gcos_test_admin
+cart_item_cart_store_tenant_fk|cart_item|f|FOREIGN KEY (cart_id, store_id, tenant_id) REFERENCES cart(id, store_id, tenant_id)|gcos_test_admin
+cart_item_cart_tenant_fk|cart_item|f|FOREIGN KEY (cart_id, tenant_id) REFERENCES cart(id, tenant_id)|gcos_test_admin
+cart_item_id_tenant_uq|cart_item|u|UNIQUE (id, tenant_id)|gcos_test_admin
+cart_item_pkey|cart_item|p|PRIMARY KEY (id)|gcos_test_admin
+cart_item_pricing_currency_check|cart_item|c|CHECK ((pricing_currency ~ '^[A-Z]{3}$'::text))|gcos_test_admin
+cart_item_product_store_tenant_fk|cart_item|f|FOREIGN KEY (product_id, store_id, tenant_id) REFERENCES product(id, store_id, tenant_id)|gcos_test_admin
+cart_item_product_tenant_fk|cart_item|f|FOREIGN KEY (product_id, tenant_id) REFERENCES product(id, tenant_id)|gcos_test_admin
+cart_item_quantity_check|cart_item|c|CHECK (((quantity >= 1) AND (quantity <= 99)))|gcos_test_admin
+cart_item_store_tenant_fk|cart_item|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+cart_item_tenant_id_fkey|cart_item|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+cart_item_unit_amount_minor_check|cart_item|c|CHECK (((unit_amount_minor >= 0) AND (unit_amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+cart_item_version_check|cart_item|c|CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))|gcos_test_admin
+cart_pkey|cart|p|PRIMARY KEY (id)|gcos_test_admin
+cart_quote_tenant_fk|cart|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_test_admin
+cart_status_check|cart|c|CHECK ((status = ANY (ARRAY['active'::text, 'checked_out'::text, 'cancelled'::text])))|gcos_test_admin
+cart_store_tenant_fk|cart|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+cart_tenant_id_fkey|cart|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+cart_version_check|cart|c|CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))|gcos_test_admin
+customer_order_amount_minor_check|customer_order|c|CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+customer_order_id_tenant_uq|customer_order|u|UNIQUE (id, tenant_id)|gcos_test_admin
+customer_order_order_no_check|customer_order|c|CHECK ((order_no ~ '^GC-[0-9]{8}-[A-Z0-9]{8}$'::text))|gcos_test_admin
+customer_order_order_no_key|customer_order|u|UNIQUE (order_no)|gcos_test_admin
+customer_order_pkey|customer_order|p|PRIMARY KEY (id)|gcos_test_admin
+customer_order_pricing_currency_check|customer_order|c|CHECK ((pricing_currency ~ '^[A-Z]{3}$'::text))|gcos_test_admin
+customer_order_product_fk|customer_order|f|FOREIGN KEY (product_id, tenant_id) REFERENCES product(id, tenant_id)|gcos_test_admin
+customer_order_status_check|customer_order|c|CHECK ((status = ANY (ARRAY['pending_payment'::text, 'paid'::text, 'cancelled'::text, 'payment_failed'::text])))|gcos_test_admin
+customer_order_store_fk|customer_order|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+customer_order_tenant_id_fkey|customer_order|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+delivery_entitlement_order_id_key|delivery_entitlement|u|UNIQUE (order_id)|gcos_test_admin
+delivery_entitlement_pkey|delivery_entitlement|p|PRIMARY KEY (id)|gcos_test_admin
+delivery_entitlement_status_check|delivery_entitlement|c|CHECK ((status = ANY (ARRAY['active'::text, 'revoked'::text])))|gcos_test_admin
+delivery_entitlement_tenant_id_fkey|delivery_entitlement|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+entitlement_file_fk|delivery_entitlement|f|FOREIGN KEY (file_id, tenant_id) REFERENCES file_object(id, tenant_id)|gcos_test_admin
+entitlement_id_tenant_uq|delivery_entitlement|u|UNIQUE (id, tenant_id)|gcos_test_admin
+entitlement_item_fk|delivery_entitlement|f|FOREIGN KEY (order_item_id, tenant_id) REFERENCES order_item(id, tenant_id)|gcos_test_admin
+entitlement_order_fk|delivery_entitlement|f|FOREIGN KEY (order_id, tenant_id) REFERENCES customer_order(id, tenant_id)|gcos_test_admin
+fee_line_amount_minor_check|fee_line|c|CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+fee_line_currency_check|fee_line|c|CHECK (((currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+fee_line_fee_type_check|fee_line|c|CHECK ((fee_type = ANY (ARRAY['buyer_platform_fee'::text, 'merchant_commission'::text])))|gcos_s1_owner
+fee_line_id_tenant_uq|fee_line|u|UNIQUE (id, tenant_id)|gcos_s1_owner
+fee_line_pkey|fee_line|p|PRIMARY KEY (id)|gcos_s1_owner
+fee_line_quote_fk|fee_line|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+fee_line_quote_type_uq|fee_line|u|UNIQUE (quote_id, fee_type)|gcos_s1_owner
+fee_line_rate_bps_check|fee_line|c|CHECK (((rate_bps >= 0) AND (rate_bps <= 10000)))|gcos_s1_owner
+fee_line_tenant_id_fkey|fee_line|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_s1_owner
+fee_policy_global_fee_type_check|fee_policy_global|c|CHECK ((fee_type = ANY (ARRAY['buyer_platform_fee'::text, 'merchant_commission'::text])))|gcos_s1_owner
+fee_policy_global_pkey|fee_policy_global|p|PRIMARY KEY (id)|gcos_s1_owner
+fee_policy_global_rate_bps_check|fee_policy_global|c|CHECK (((rate_bps >= 0) AND (rate_bps <= 10000)))|gcos_s1_owner
+fee_policy_global_status_check|fee_policy_global|c|CHECK ((status = ANY (ARRAY['draft'::text, 'enabled'::text, 'disabled'::text, 'history'::text])))|gcos_s1_owner
+fee_policy_global_type_version_uq|fee_policy_global|u|UNIQUE (fee_type, version)|gcos_s1_owner
+fee_policy_global_version_check|fee_policy_global|c|CHECK ((version > 0))|gcos_s1_owner
+fee_policy_region_fee_type_check|fee_policy_region|c|CHECK ((fee_type = ANY (ARRAY['buyer_platform_fee'::text, 'merchant_commission'::text])))|gcos_s1_owner
+fee_policy_region_pkey|fee_policy_region|p|PRIMARY KEY (id)|gcos_s1_owner
+fee_policy_region_rate_bps_check|fee_policy_region|c|CHECK (((rate_bps >= 0) AND (rate_bps <= 10000)))|gcos_s1_owner
+fee_policy_region_region_code_check|fee_policy_region|c|CHECK ((region_code ~ '^[A-Z]{2}$'::text))|gcos_s1_owner
+fee_policy_region_scope_version_uq|fee_policy_region|u|UNIQUE (region_code, fee_type, version)|gcos_s1_owner
+fee_policy_region_status_check|fee_policy_region|c|CHECK ((status = ANY (ARRAY['draft'::text, 'enabled'::text, 'disabled'::text, 'history'::text])))|gcos_s1_owner
+fee_policy_region_version_check|fee_policy_region|c|CHECK ((version > 0))|gcos_s1_owner
+file_object_id_tenant_uq|file_object|u|UNIQUE (id, tenant_id)|gcos_test_admin
+file_object_object_key_key|file_object|u|UNIQUE (object_key)|gcos_test_admin
+file_object_pkey|file_object|p|PRIMARY KEY (id)|gcos_test_admin
+file_object_purpose_check|file_object|c|CHECK ((purpose = ANY (ARRAY['product_cover'::text, 'digital_delivery'::text])))|gcos_test_admin
+file_object_scan_status_check|file_object|c|CHECK ((scan_status = ANY (ARRAY['pending'::text, 'scanning'::text, 'clean'::text, 'infected'::text, 'error'::text, 'skipped'::text])))|gcos_test_admin
+file_object_size_bytes_check|file_object|c|CHECK (((size_bytes > 0) AND (size_bytes <= 52428800)))|gcos_test_admin
+file_object_status_check|file_object|c|CHECK ((status = ANY (ARRAY['pending'::text, 'quarantined'::text, 'scanning'::text, 'available'::text, 'blocked'::text, 'failed'::text])))|gcos_test_admin
+file_object_tenant_id_fkey|file_object|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+membership_pkey|membership|p|PRIMARY KEY (tenant_id, user_id)|gcos_test_admin
+membership_tenant_id_fkey|membership|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+membership_user_id_fkey|membership|f|FOREIGN KEY (user_id) REFERENCES app_user(id)|gcos_test_admin
+merchant_profile_pkey|merchant_profile|p|PRIMARY KEY (tenant_id)|gcos_test_admin
+merchant_profile_tenant_id_fkey|merchant_profile|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+order_access_order_no_key|order_access|u|UNIQUE (order_no)|gcos_test_admin
+order_access_pkey|order_access|p|PRIMARY KEY (token_hash)|gcos_test_admin
+order_item_amount_minor_check|order_item|c|CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+order_item_file_fk|order_item|f|FOREIGN KEY (digital_file_id, tenant_id) REFERENCES file_object(id, tenant_id)|gcos_test_admin
+order_item_id_tenant_uq|order_item|u|UNIQUE (id, tenant_id)|gcos_test_admin
+order_item_order_fk|order_item|f|FOREIGN KEY (order_id, tenant_id) REFERENCES customer_order(id, tenant_id)|gcos_test_admin
+order_item_order_uq|order_item|u|UNIQUE (order_id)|gcos_test_admin
+order_item_pkey|order_item|p|PRIMARY KEY (id)|gcos_test_admin
+order_item_pricing_currency_check|order_item|c|CHECK ((pricing_currency ~ '^[A-Z]{3}$'::text))|gcos_test_admin
+order_item_tenant_id_fkey|order_item|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+platform_audit_actor_source_chk|platform_audit_log|c|CHECK ((actor_source = ANY (ARRAY['PLATFORM_SESSION'::text, 'OPS_CONTROLLED'::text])))|gcos_test_admin
+platform_audit_log_pkey|platform_audit_log|p|PRIMARY KEY (id)|gcos_test_admin
+platform_role_pkey|platform_role|p|PRIMARY KEY (user_id)|gcos_test_admin
+platform_role_user_id_fkey|platform_role|f|FOREIGN KEY (user_id) REFERENCES app_user(id)|gcos_test_admin
+platform_session_pkey|platform_session|p|PRIMARY KEY (id)|gcos_test_admin
+platform_session_token_hash_key|platform_session|u|UNIQUE (token_hash)|gcos_test_admin
+platform_session_user_id_fkey|platform_session|f|FOREIGN KEY (user_id) REFERENCES app_user(id)|gcos_test_admin
+product_amount_minor_check|product|c|CHECK (((amount_minor >= 0) AND (amount_minor <= '9007199254740991'::bigint)))|gcos_test_admin
+product_cover_file_fk|product|f|FOREIGN KEY (cover_file_id, tenant_id) REFERENCES file_object(id, tenant_id)|gcos_test_admin
+product_digital_file_fk|product|f|FOREIGN KEY (digital_file_id, tenant_id) REFERENCES file_object(id, tenant_id)|gcos_test_admin
+product_id_store_tenant_uq|product|u|UNIQUE (id, store_id, tenant_id)|gcos_test_admin
+product_id_tenant_uq|product|u|UNIQUE (id, tenant_id)|gcos_test_admin
+product_pkey|product|p|PRIMARY KEY (id)|gcos_test_admin
+product_pricing_currency_check|product|c|CHECK ((pricing_currency ~ '^[A-Z]{3}$'::text))|gcos_test_admin
+product_status_check|product|c|CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'archived'::text])))|gcos_test_admin
+product_store_fk|product|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+product_tenant_id_fkey|product|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+product_type_check|product|c|CHECK ((type = ANY (ARRAY['digital'::text, 'physical'::text])))|gcos_test_admin
+public_store_index_pkey|public_store_index|p|PRIMARY KEY (slug)|gcos_test_admin
+public_website_index_pkey|public_website_index|p|PRIMARY KEY (slug)|gcos_test_admin
+qob_id_tenant_uq|quote_order_binding|u|UNIQUE (quote_id, tenant_id)|gcos_s1_owner
+qob_order_fk|quote_order_binding|f|FOREIGN KEY (order_id, tenant_id) REFERENCES customer_order(id, tenant_id) DEFERRABLE INITIALLY DEFERRED|gcos_s1_owner
+qob_order_tenant_uq|quote_order_binding|u|UNIQUE (order_id, tenant_id)|gcos_s1_owner
+qob_quote_fk|quote_order_binding|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+quote_access_pkey|quote_access|p|PRIMARY KEY (token_hash)|gcos_s1_owner
+quote_access_quote_tenant_fk|quote_access|f|FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)|gcos_s1_owner
+quote_amount_relation_chk|quote|c|CHECK (((buyer_payable_total_minor = (product_amount_minor + buyer_platform_fee_minor)) AND (merchant_net_amount_minor = (product_amount_minor - merchant_commission_minor))))|gcos_s1_owner
+quote_buyer_payable_total_minor_check|quote|c|CHECK (((buyer_payable_total_minor >= 0) AND (buyer_payable_total_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+quote_buyer_platform_fee_minor_check|quote|c|CHECK (((buyer_platform_fee_minor >= 0) AND (buyer_platform_fee_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+quote_consumed_order_tenant_fk|quote|f|FOREIGN KEY (consumed_order_id, tenant_id) REFERENCES customer_order(id, tenant_id) DEFERRABLE INITIALLY DEFERRED|gcos_s1_owner
+quote_consumed_order_uq|quote|u|UNIQUE (consumed_order_id)|gcos_s1_owner
+quote_display_currency_check|quote|c|CHECK (((display_currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+quote_id_tenant_uq|quote|u|UNIQUE (id, tenant_id)|gcos_s1_owner
+quote_idem_uq|quote|u|UNIQUE (tenant_id, idempotency_key)|gcos_s1_owner
+quote_merchant_commission_minor_check|quote|c|CHECK (((merchant_commission_minor >= 0) AND (merchant_commission_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+quote_merchant_net_amount_minor_check|quote|c|CHECK (((merchant_net_amount_minor >= 0) AND (merchant_net_amount_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+quote_pkey|quote|p|PRIMARY KEY (id)|gcos_s1_owner
+quote_pricing_approved_fk|quote|f|FOREIGN KEY (pricing_currency) REFERENCES approved_currency(code)|gcos_s1_owner
+quote_pricing_currency_check|quote|c|CHECK (((pricing_currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+quote_product_amount_minor_check|quote|c|CHECK (((product_amount_minor >= 0) AND (product_amount_minor <= '9007199254740991'::bigint)))|gcos_s1_owner
+quote_product_amount_same_chk|quote|c|CHECK ((product_amount_minor = product_amount_snapshot))|gcos_s1_owner
+quote_product_fk|quote|f|FOREIGN KEY (product_id, tenant_id) REFERENCES product(id, tenant_id)|gcos_s1_owner
+quote_same_currency_chk|quote|c|CHECK ((((display_currency)::text = (pricing_currency)::text) AND ((transaction_currency)::text = (pricing_currency)::text) AND ((settlement_currency)::text = (pricing_currency)::text)))|gcos_s1_owner
+quote_settlement_currency_check|quote|c|CHECK (((settlement_currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+quote_status_check|quote|c|CHECK ((status = ANY (ARRAY['active'::text, 'consumed'::text, 'expired'::text, 'cancelled'::text])))|gcos_s1_owner
+quote_tenant_id_fkey|quote|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_s1_owner
+quote_transaction_currency_check|quote|c|CHECK (((transaction_currency)::text ~ '^[A-Z]{3}$'::text))|gcos_s1_owner
+quote_ttl_chk|quote|c|CHECK ((expires_at = (created_at + '00:30:00'::interval)))|gcos_s1_owner
+scan_result_file_attempt_uq|scan_result|u|UNIQUE (file_id, upload_attempt)|gcos_test_admin
+scan_result_id_tenant_uq|scan_result|u|UNIQUE (id, tenant_id)|gcos_test_admin
+scan_result_job_uq|scan_result|u|UNIQUE (job_id)|gcos_test_admin
+scan_result_pkey|scan_result|p|PRIMARY KEY (id)|gcos_test_admin
+scan_result_scan_status_check|scan_result|c|CHECK ((scan_status = ANY (ARRAY['clean'::text, 'infected'::text, 'error'::text, 'skipped'::text])))|gcos_test_admin
+scan_result_tenant_id_fkey|scan_result|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+store_id_tenant_uq|store|u|UNIQUE (id, tenant_id)|gcos_test_admin
+store_pkey|store|p|PRIMARY KEY (id)|gcos_test_admin
+store_slug_format_chk|store|c|CHECK ((((length(slug) >= 3) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
+store_tenant_id_fkey|store|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+tenant_owner_user_id_fkey|tenant|f|FOREIGN KEY (owner_user_id) REFERENCES app_user(id)|gcos_test_admin
+tenant_pkey|tenant|p|PRIMARY KEY (id)|gcos_test_admin
+website_id_tenant_uq|website|u|UNIQUE (id, tenant_id)|gcos_test_admin
+website_page_blocks_chk|website_page|c|CHECK ((jsonb_typeof(draft_blocks) = 'array'::text))|gcos_test_admin
+website_page_blocks_size_chk|website_page|c|CHECK ((length((draft_blocks)::text) <= 2097152))|gcos_test_admin
+website_page_id_tenant_uq|website_page|u|UNIQUE (id, tenant_id)|gcos_test_admin
+website_page_pkey|website_page|p|PRIMARY KEY (id)|gcos_test_admin
+website_page_slug_fmt_chk|website_page|c|CHECK ((((length(slug) >= 1) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
+website_page_tenant_id_fkey|website_page|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_page_website_fk|website_page|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
+website_pkey|website|p|PRIMARY KEY (id)|gcos_test_admin
+website_publish_id_tenant_uq|website_publish|u|UNIQUE (website_id, tenant_id)|gcos_test_admin
+website_publish_pkey|website_publish|p|PRIMARY KEY (website_id)|gcos_test_admin
+website_publish_status_check|website_publish|c|CHECK ((status = ANY (ARRAY['published'::text, 'unpublished'::text, 'failed'::text])))|gcos_test_admin
+website_publish_tenant_id_fkey|website_publish|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_publish_website_fk|website_publish|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
+website_release_immutable_chk|website_release|c|CHECK ((immutable = true))|gcos_test_admin
+website_release_no_uq|website_release|u|UNIQUE (website_id, release_no)|gcos_test_admin
+website_release_pages_chk|website_release|c|CHECK ((jsonb_typeof(pages) = 'array'::text))|gcos_test_admin
+website_release_pkey|website_release|p|PRIMARY KEY (id)|gcos_test_admin
+website_release_release_no_check|website_release|c|CHECK ((release_no > 0))|gcos_test_admin
+website_release_tenant_id_fkey|website_release|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_release_theme_chk|website_release|c|CHECK ((jsonb_typeof(theme_snapshot) = 'object'::text))|gcos_test_admin
+website_release_website_fk|website_release|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
+website_slug_fmt_chk|website|c|CHECK ((((length(slug) >= 3) AND (length(slug) <= 40)) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))|gcos_test_admin
+website_status_check|website|c|CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'unpublished'::text])))|gcos_test_admin
+website_store_fk|website|f|FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)|gcos_test_admin
+website_tenant_id_fkey|website|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_theme_pkey|website_theme|p|PRIMARY KEY (id)|gcos_test_admin
+website_theme_tenant_id_fkey|website_theme|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_theme_tokens_chk|website_theme|c|CHECK ((jsonb_typeof(tokens) = 'object'::text))|gcos_test_admin
+website_theme_website_fk|website_theme|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
+website_version_blocks_chk|website_version|c|CHECK ((jsonb_typeof(blocks) = 'array'::text))|gcos_test_admin
+website_version_immutable_chk|website_version|c|CHECK ((immutable = true))|gcos_test_admin
+website_version_page_fk|website_version|f|FOREIGN KEY (page_id, tenant_id) REFERENCES website_page(id, tenant_id)|gcos_test_admin
+website_version_page_no_uq|website_version|u|UNIQUE (page_id, version_no)|gcos_test_admin
+website_version_pkey|website_version|p|PRIMARY KEY (id)|gcos_test_admin
+website_version_tenant_id_fkey|website_version|f|FOREIGN KEY (tenant_id) REFERENCES tenant(id)|gcos_test_admin
+website_version_theme_chk|website_version|c|CHECK ((jsonb_typeof(theme_tokens) = 'object'::text))|gcos_test_admin
+website_version_version_no_check|website_version|c|CHECK ((version_no > 0))|gcos_test_admin
+website_version_website_fk|website_version|f|FOREIGN KEY (website_id, tenant_id) REFERENCES website(id, tenant_id)|gcos_test_admin
+(191 rows)
+===FUNCTIONS===
+signature|owner|secdef|proconfig
+gcos_fee_line_build(character,character,timestamp with time zone,character,character varying,character[])|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_fee_policy_guard()|gcos_s1_owner|f|{"search_path=pg_catalog, public, pg_temp"}
+gcos_fee_policy_require(text,text)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_platform_audit_list(text,integer)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_create_session(character,character,character,timestamp with time zone)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_dashboard(text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_merchant_detail(text,character)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_merchants(text,text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_orders(text,text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_owner_bootstrap(character,text,text,text,text)|gcos_ops_definer|t|{search_path=public}
+gcos_platform_owner_revoke(character,text,text)|gcos_ops_definer|t|{search_path=public}
+gcos_platform_products(text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_require(text,text)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_resolve_session(text)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_revoke_session(character)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_role_for_user(character)|gcos_platform_definer|t|{search_path=public}
+gcos_platform_role_permissions(platform_role_name)|gcos_test_admin|f|{search_path=public}
+gcos_platform_set_tenant_status(text,character,text,text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_platform_stores(text)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_quote_access_create(character,character,character,timestamp with time zone)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_access_lookup(character,character,text)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_access_revoke(character,character,character)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_cancel(character,character)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_column_guard()|gcos_s1_owner|f|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_consume(character,character,character)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_order_bind(character,character,character)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_quote_order_finalize(character,character,character,text,text,bigint,text,text,character,character)|gcos_s1_owner|t|{"search_path=pg_catalog, public, pg_temp"}
+gcos_sync_public_store_index()|gcos_public_index_definer|t|{search_path=public}
+gcos_sync_public_website_index()|gcos_public_index_definer|t|{search_path=public}
+gcos_tenant_id()|gcos_test_admin|f|<NULL>
+gcos_tenant_is_active(character)|gcos_platform_definer_rls|t|{search_path=public}
+gcos_user_id()|gcos_test_admin|f|<NULL>
+gcos_website_immutable_guard()|gcos_test_admin|f|<NULL>
+(33 rows)
+===TRIGGERS===
+trigger_name|table_name|owner|definition
+trg_fee_line_immutable|fee_line|gcos_s1_owner|CREATE TRIGGER trg_fee_line_immutable BEFORE DELETE OR UPDATE ON public.fee_line FOR EACH ROW EXECUTE FUNCTION gcos_website_immutable_guard()
+trg_fee_policy_global_guard|fee_policy_global|gcos_s1_owner|CREATE TRIGGER trg_fee_policy_global_guard BEFORE DELETE OR UPDATE ON public.fee_policy_global FOR EACH ROW EXECUTE FUNCTION gcos_fee_policy_guard()
+trg_fee_policy_region_guard|fee_policy_region|gcos_s1_owner|CREATE TRIGGER trg_fee_policy_region_guard BEFORE DELETE OR UPDATE ON public.fee_policy_region FOR EACH ROW EXECUTE FUNCTION gcos_fee_policy_guard()
+trg_quote_column_guard|quote|gcos_s1_owner|CREATE TRIGGER trg_quote_column_guard BEFORE DELETE OR UPDATE ON public.quote FOR EACH ROW EXECUTE FUNCTION gcos_quote_column_guard()
+trg_store_public_index|store|gcos_test_admin|CREATE TRIGGER trg_store_public_index AFTER INSERT OR UPDATE ON public.store FOR EACH ROW EXECUTE FUNCTION gcos_sync_public_store_index()
+trg_website_public_index|website|gcos_test_admin|CREATE TRIGGER trg_website_public_index AFTER INSERT OR DELETE OR UPDATE ON public.website FOR EACH ROW EXECUTE FUNCTION gcos_sync_public_website_index()
+trg_website_publish_public_index|website_publish|gcos_test_admin|CREATE TRIGGER trg_website_publish_public_index AFTER INSERT OR DELETE OR UPDATE ON public.website_publish FOR EACH ROW EXECUTE FUNCTION gcos_sync_public_website_index()
+trg_website_release_immutable|website_release|gcos_test_admin|CREATE TRIGGER trg_website_release_immutable BEFORE DELETE OR UPDATE ON public.website_release FOR EACH ROW EXECUTE FUNCTION gcos_website_immutable_guard()
+trg_website_version_immutable|website_version|gcos_test_admin|CREATE TRIGGER trg_website_version_immutable BEFORE DELETE OR UPDATE ON public.website_version FOR EACH ROW EXECUTE FUNCTION gcos_website_immutable_guard()
+(9 rows)
+===RLS_TABLES===
+table_name|rls_enabled|force_rls
+cart|t|t
+cart_item|t|t
+customer_order|t|t
+delivery_entitlement|t|t
+fee_line|t|t
+file_object|t|t
+membership|t|t
+merchant_profile|t|t
+order_item|t|t
+product|t|t
+quote|t|t
+quote_order_binding|t|t
+scan_result|t|t
+store|t|t
+tenant|t|t
+website|t|t
+website_page|t|t
+website_publish|t|t
+website_release|t|t
+website_theme|t|t
+website_version|t|t
+(21 rows)
+===POLICIES===
+tablename|policyname|roles|cmd|qual|with_check
+cart|cart_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+cart_item|cart_item_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+customer_order|customer_order_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+delivery_entitlement|entitlement_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+fee_line|fee_line_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+file_object|file_object_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+membership|membership_isolation|{public}|ALL|((tenant_id = gcos_tenant_id()) OR (user_id = gcos_user_id()))|((tenant_id = gcos_tenant_id()) OR (user_id = gcos_user_id()))
+merchant_profile|profile_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+order_item|order_item_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+product|product_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+quote|quote_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+quote_order_binding|quote_order_binding_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+scan_result|scan_result_isolation|{public}|ALL|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))|(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::character(26))
+store|store_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+tenant|tenant_isolation|{public}|ALL|(id = gcos_tenant_id())|(id = gcos_tenant_id())
+website|website_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+website_page|website_page_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+website_publish|website_publish_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+website_release|website_release_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+website_theme|website_theme_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+website_version|website_version_isolation|{public}|ALL|(tenant_id = gcos_tenant_id())|(tenant_id = gcos_tenant_id())
+(21 rows)
+===OWNER_ROLE_ATTRIBUTES===
+rolname|rolsuper|rolbypassrls|rolinherit|rolcanlogin|rolcreatedb|rolcreaterole|rolreplication
+gcos_app|f|f|t|t|f|f|f
+gcos_ops_definer|f|f|f|f|f|f|f
+gcos_platform_definer|f|f|f|f|f|f|f
+gcos_platform_definer_rls|f|t|f|f|f|f|f
+gcos_public_index_definer|f|f|f|f|f|f|f
+gcos_s1_owner|f|f|f|f|f|f|f
+gcos_test_admin|t|t|t|t|t|t|t
+gcos_test_app|f|f|t|t|f|f|f
+(8 rows)
+===SECDEF_OWNER_DISTRIBUTION===
+owner|function_count
+gcos_ops_definer|2
+gcos_platform_definer|6
+gcos_platform_definer_rls|8
+gcos_public_index_definer|2
+gcos_s1_owner|9
+(5 rows)
+===ROLE_MEMBERSHIPS===
+member|granted_role|admin_option|inherit_option|set_option
+pg_monitor|pg_read_all_settings|f|t|t
+pg_monitor|pg_read_all_stats|f|t|t
+pg_monitor|pg_stat_scan_tables|f|t|t
+(3 rows)
+===EXECUTE_ACL===
+signature|public_exec|app_exec|test_exec
+gcos_fee_line_build(character,character,timestamp with time zone,character,character varying,character[])|f|t|f
+gcos_fee_policy_require(text,text)|f|t|f
+gcos_platform_audit_list(text,integer)|f|t|f
+gcos_platform_create_session(character,character,character,timestamp with time zone)|f|t|f
+gcos_platform_dashboard(text)|f|t|f
+gcos_platform_merchant_detail(text,character)|f|t|f
+gcos_platform_merchants(text,text)|f|t|f
+gcos_platform_orders(text,text)|f|t|f
+gcos_platform_owner_bootstrap(character,text,text,text,text)|f|f|f
+gcos_platform_owner_revoke(character,text,text)|f|f|f
+gcos_platform_products(text)|f|t|f
+gcos_platform_require(text,text)|f|t|f
+gcos_platform_resolve_session(text)|f|t|f
+gcos_platform_revoke_session(character)|f|t|f
+gcos_platform_role_for_user(character)|f|t|f
+gcos_platform_set_tenant_status(text,character,text,text)|f|t|f
+gcos_platform_stores(text)|f|t|f
+gcos_quote_access_create(character,character,character,timestamp with time zone)|f|t|f
+gcos_quote_access_lookup(character,character,text)|f|t|f
+gcos_quote_access_revoke(character,character,character)|f|t|f
+gcos_quote_cancel(character,character)|f|t|f
+gcos_quote_consume(character,character,character)|f|f|f
+gcos_quote_order_bind(character,character,character)|f|f|f
+gcos_quote_order_finalize(character,character,character,text,text,bigint,text,text,character,character)|f|t|f
+gcos_sync_public_store_index()|f|f|f
+gcos_sync_public_website_index()|f|f|f
+gcos_tenant_is_active(character)|f|t|f
+(27 rows)
+===COLUMN_SELECT_PRIVILEGES===
+table_name|column_name
+public_store_index|is_public
+public_store_index|slug
+public_store_index|store_id
+public_store_index|tenant_id
+public_store_index|updated_at
+public_website_index|current_release_id
+public_website_index|is_public
+public_website_index|slug
+public_website_index|tenant_id
+public_website_index|updated_at
+public_website_index|website_id
+website|deleted_at
+website|id
+website|slug
+website|tenant_id
+website_publish|current_release_id
+website_publish|status
+website_publish|website_id
+(18 rows)
+COMMIT

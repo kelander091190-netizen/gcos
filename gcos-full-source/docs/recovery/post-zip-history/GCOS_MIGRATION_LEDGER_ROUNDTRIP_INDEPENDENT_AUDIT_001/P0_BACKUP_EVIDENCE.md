@@ -1,0 +1,76 @@
+# P0 备份证据 — Migration Ledger Roundtrip 独立审计
+
+**任务：** `GCOS-MIGRATION-LEDGER-ROUNDTRIP-INDEPENDENT-AUDIT-001`  
+**策略：** `GCOS-PERMANENT-BACKUP-POLICY-001`  
+**模式：** `--no-prune`，仅新增，不删除、不覆盖、不清理
+
+---
+
+## 1. 备份结果
+
+```text
+BACKUP_ID: GCOS_BACKUP_20261202_021819
+PATH: I:/GCOS/GCOS_BACKUP_20261202_021819
+FILE_COUNT: 10342
+TOTAL_BYTES: 962479983
+ZIP_COUNT: 22
+STATUS: BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
+NON_DESTRUCTIVE_MODE: true
+RESTORE_SAMPLE: 12 sampled / 12 verified / 0 mismatches / PASS
+SOURCE_SHA_VERIFY: 10342/10342 PASS
+ZIP_CRC: PASS
+```
+
+`GCOS_BACKUP_REPORT.md:9` 标记备份数据本身为 `BACKUP PASS`。备份程序最后追加 `backup_log.ndjson` 时再次出现已知 `PermissionError`；按既有统一口径记录为：
+
+```text
+BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
+```
+
+未重试、未改账本、未删除任何备份。
+
+---
+
+## 2. 会话竞态处理
+
+当前会话 jsonl 先复制到短路径稳定快照：
+
+```text
+SNAPSHOT_ROOT: I:/.gcos_mlr_snap
+CURRENT_JSONL: I:/.gcos_mlr_snap/WORKBUDDY_CURRENT/1e16c140-4afd-480b-8f3d-5119c130c4eb.jsonl
+JSONL_SHA256: 954c7b2c9ae08defd905db851356d0731eeb143dec67ce23670b548539480b79
+STAGING_ROOT: I:/.s9
+TMPDIR/TEMP/TMP: I:/.btmp
+```
+
+四路会话源均替换为该短路径快照；未使用当前仍在增长的 jsonl 作为备份源。
+
+---
+
+## 3. 审计交付物双副本核对
+
+| 文件 | 源端 SHA-256 | 备份端 SHA-256 | 结果 |
+|---|---|---|---|
+| `MIGRATION_LEDGER_ROUNDTRIP_INDEPENDENT_AUDIT.md` | `cb761ad772bdb3749ec3beb3ea048e3d93dc25a607d61ab1af20ed94bedff52b` | `cb761ad772bdb3749ec3beb3ea048e3d93dc25a607d61ab1af20ed94bedff52b` | MATCH |
+| `AUDIT_VERIFY_FINAL.log` | `2cb512f5187bbefe844e3b405f7c7460ff096b4113d13c9b150044ecc6b0fb2e` | `2cb512f5187bbefe844e3b405f7c7460ff096b4113d13c9b150044ecc6b0fb2e` | MATCH |
+| `DELIVERY_SHA256.txt` | 备份时为 12 条目版本；本文件写入后已追加 `P0_BACKUP_EVIDENCE.md` 条目 | 备份内为 12 条目版本 | NOT COMPARED（清单在备份后更新） |
+
+备份内路径：
+
+```text
+I:/GCOS/GCOS_BACKUP_20261202_021819/implementation_reports/POST_ZIP_HISTORY/GCOS_MIGRATION_LEDGER_ROUNDTRIP_INDEPENDENT_AUDIT_001/
+```
+
+---
+
+## 4. 边界确认
+
+```text
+NEW UP/DOWN EXECUTION: NONE
+DATABASE CONNECTION BY AUDIT: NONE
+FROZEN MIGRATION MODIFICATION: NONE
+LEDGER CONTROL MODIFICATION: NONE
+PRODUCTION CONNECTION: NONE
+PAYMENT / EMAIL / CLOUD: NONE
+BACKUP PRUNE / DELETE / OVERWRITE: NONE
+```

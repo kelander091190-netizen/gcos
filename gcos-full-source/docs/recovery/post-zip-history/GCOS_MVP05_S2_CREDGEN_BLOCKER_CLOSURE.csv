@@ -1,0 +1,24 @@
+﻿rev5_id,scope,status,evidence,test,notes
+1c,CODE,PASS,"L2 内读取 (gen, op)；journal 记录 generation=10/expected=11",test_1c_1d_baseline_read_after_lock_and_generation,离线 Fake Adapter，非 PostgreSQL 环境验证
+1d,CODE,PASS,generation 仅由锁内 J+1 推导，锁外值不参与,test_1c_1d_baseline_read_after_lock_and_generation,S0.5 BASELINE_PINNED 代码路径
+3a,CODE,PASS,预检使用独立新连接，application_name=gcos-credgen-precheck,test_3a_independent_precheck_connection,未复用 L2 会话
+3b,CODE,PASS,host/port/database/role 四元组强制校验,test_3b_four_tuple_validation,database 固定为 gcos_mvp05_s2_test
+3e,CODE,PASS,发布前预检为强制路径；预检失败即不发布,test_3e_precheck_is_mandatory,负向故障注入 28P01
+3f,CODE,PASS,D-21 A 落实为 psycopg2.connect(password=...) 参数路径,test_3f_7f_password_parameter_and_no_secret_output,离线使用合成 ref，无真实口令
+4a,CODE,PASS,GCOS_LOCK_DB / GCOS_LOCK_KEY 为编译期常量；CLI/env/config 覆盖被拒,test_lock_constants_are_compile_time_values; test_cli_env_config_override_rejected,Key=5135035219162842436
+4b,CODE,PASS,按库级 advisory lock 实现；不做同集群互斥假设,test_connect_direct_does_not_pass_pool_options; test_pg_locks_full_assertion_all_fields,database 固定 + current_database OID 断言
+4c,CODE,PASS,连接固定库并断言 current_database OID / Key 分半比较,test_pg_locks_full_assertion_all_fields,禁止不同库绕过
+4f,CODE,PASS,原会话 pg_locks 完整断言：objsubid/database/pid/granted/mode/classid/objid,test_pg_locks_full_assertion_all_fields,缺项/错项均 S6
+4g,CODE,PASS,取锁恰 1 次，释放期 unlock=true 且计数归零；禁止循环解锁,test_release_exactly_once_and_zero_remaining; test_unlock_false_and_leftover_lock_fail_closed,无 unlock_all
+5b,CODE,PASS,pg_try_advisory_lock + timeout；无界等待调用零命中,test_bounded_wait_rejects_unbounded_and_timeout,离线有界等待
+5c,CODE,PASS,禁止 pg_terminate_backend / pg_cancel_backend / 代解锁 / unlock_all,test_no_lock_takeover_calls,静态扫描 + 行为测试
+6a,CODE,PASS,K-01～K-12 离线等价用例 12/12,test_6a_k01_to_k12_offline_equivalents,非原始 Rev4 案例文件的运行验证
+6b,CODE,PASS,N-3 归属规则：只删当前 op 的 .tmp,test_6b_tmp_ownership_rules,他人 .tmp 拒绝删除
+6c,CODE,PASS,人工 resume --op；五项全等；无 --op 即 S6,test_6c_6d_6e_five_way_equal_fail_closed; test_6c_no_op_resume_rejected,S3 自动恢复否
+6d,CODE,PASS,禁止发布他人 .tmp / 自动续做前任 op,test_6d_no_automatic_continuation; test_6c_6d_6e_five_way_equal_fail_closed,源码无 auto_retry/auto_resume
+6e,CODE,PASS,D-22 人工恢复边界落实；D-19 不默认批准,test_6e_resume_valid_five_way_equal; test_no_auto_recovery_or_takeover,人工显式 op
+7f,CODE,PASS,禁止 conn.info.password 读取/输出；口令仅作 connect 参数,test_3f_7f_password_parameter_and_no_secret_output,输出捕获无合成凭证
+7h,CODE,PASS,SEC-14：异常仅输出 pgcode；禁止 str(exc)/repr/traceback,test_7h_security_14_only_pgcode; test_no_secret_output_primitives,28P01 单一输出
+7j,CODE,PASS,发布前预检 + 发布后 T-08 两次认证；T-08 为独立子进程,test_7j_two_auth_and_t08_boundary,"counter=precheck,t08"
+4d / U-23,ENV,NOT TESTED,连接池/代理路由下会话锁语义需真实环境,—,D-23 禁止池已代码化，但语义未环境验证
+7g (task calls U-7),ENV,NOT TESTED,真实 psycopg2 repr(conn) 输出需环境验证,—,psycopg2_present=False；未安装

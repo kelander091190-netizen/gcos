@@ -1,0 +1,2105 @@
+SOURCE LINES — SECRET VALUES REDACTED
+SCOPE: allowed source files only
+
+=== apps/api/src/db/test-db.config.ts ===
+0001| import { readFileSync } from 'node:fs';
+0002| 
+0003| /**
+0004|  * GCOS test-only database configuration (fail-closed).
+0005|  *
+0006|  * This is the SINGLE, validated entry point for database integration tests.
+0007|  * It is intentionally isolated from the production `DatabaseModule`:
+0008|  * production connection helpers (buildConnectionString / DatabaseModule /
+0009|  * createDbPool) MUST NOT import this file. Only gated `*.test.ts` files call
+0010|  * `loadTestDbConfig()`, and only after their RUN_DB_TESTS gate is open.
+0011|  *
+0012|  * Security invariants (task GCOS-MVP05-S1-B-TEST-DATABASE-ISOLATION-IMPLEMENTATION-001):
+0013|  *  - The only test DB entry point is TEST_DATABASE_URL. No POSTGRES_DB fallback.
+0014|  *  - The database name must be in the explicit ALLOWED_TEST_DB_NAMES set.
+0015|  *  - App Pool and Admin Pool derive from the SAME TEST_DATABASE_URL.
+0016|  *  - App Pool user is fixed to gcos_app; its password comes only from APP_DB_PASSWORD.
+0017|  *  - Admin Pool uses the management credentials embedded in TEST_DATABASE_URL.
+0018|  *  - Admin user must not be gcos_app.
+0019|  *  - Missing / malformed / illegal target => fail closed (throw); never fall back.
+0020|  *  - This module never logs a credential or a full connection string.
+0021|  */
+0022| 
+0023| /** Legacy fail-closed test database name. */
+0024| export const TEST_DB_NAME = 'gcos_test';
+0025| /** Frozen GCOS MVP-05 S2 isolated database; identity preserved, never renamed. */
+0026| export const FROZEN_TEST_DB_NAME = 'gcos_mvp05_s2_test';
+0027| /** Explicit allowlist. Any other database target fails closed. */
+0028| export const ALLOWED_TEST_DB_NAMES: ReadonlySet<string> = new Set([
+0029|   TEST_DB_NAME,
+0030|   FROZEN_TEST_DB_NAME,
+0031| ]);
+0032| export const APP_DB_USER = 'gcos_app';
+0033| 
+0034| const ALLOWED_PROTOCOLS = new Set(['postgresql:', 'postgres:']);
+0035| const DANGEROUS_MARKERS = ['gcos_dev', 'staging', 'production'] as const;
+0036| 
+0037| export type TestDbConfigErrorCode =
+0038|   | '<REDACTED>'
+0039|   | '<REDACTED>'
+0040|   | 'CONNECTION_STRING_INVALID'
+0041|   | 'DANGEROUS_DB_TARGET'
+0042|   | 'TEST_DB_NAME_NOT_ALLOWED'
+0043|   | 'ADMIN_USER_NOT_ALLOWED'
+0044|   | 'POOL_TARGET_MISMATCH'
+0045|   | 'TEST_DB_ENV_FILE_UNREADABLE';
+0046| 
+0047| /** Stable, code-bearing error. Messages never contain URLs, passwords or credentials. */
+0048| export class TestDbConfigError extends Error {
+0049|   readonly code: TestDbConfigErrorCode;
+0050| 
+0051|   constructor(code: TestDbConfigErrorCode, message: string) {
+0052|     super(message);
+0053|     this.name = 'TestDbConfigError';
+0054|     this.code = code;
+0055|     Object.setPrototypeOf(this, TestDbConfigError.prototype);
+0056|   }
+0057| }
+0058| 
+0059| export interface TestDbConfig {
+0060|   appConnectionString: string;
+0061|   adminConnectionString: string;
+0062|   database: string;
+0063|   host: string;
+0064|   port: string;
+0065| }
+0066| 
+0067| const TEST_DB_ENV_KEYS = ['<REDACTED>', '<REDACTED>'] as const;
+0068| type TestDbEnvKey = (typeof TEST_DB_ENV_KEYS)[number];
+0069| 
+0070| /** Historical db.env names the gcos_app credential APP_PASSWORD. */
+0071| const TEST_DB_ENV_ALIASES: Readonly<Record<string, TestDbEnvKey>> = {
+0072|   TEST_DATABASE_URL: '<REDACTED>',
+0073|   APP_DB_PASSWORD: '<REDACTED>',
+0074|   APP_PASSWORD: '<REDACTED>',
+0075| };
+0076| 
+0077| export interface TestDbEnvFileLoadResult {
+0078|   loaded: readonly TestDbEnvKey[];
+0079| }
+0080| 
+0081| /**
+0082|  * Parse a test-only env file. CLEANUP-REPAIR-003 constraints:
+0083|  *  - only CRLF and lone CR line endings are normalized to LF;
+0084|  *  - values are taken byte-for-byte after '=': no trim, no quote stripping,
+0085|  *    no alteration of internal or leading/trailing spaces;
+0086|  *  - full-line comments and blank lines are skipped; inline '#' is data;
+0087|  *  - only the two fail-closed connection keys are recognized;
+0088|  *  - nothing is logged, so no credential can reach stdout/stderr.
+0089|  */
+0090| export function parseTestDbEnvFile(contents: string): Partial<Record<TestDbEnvKey, string>> {
+0091|   const normalized = contents.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+0092|   const canonical: Partial<Record<TestDbEnvKey, string>> = {};
+0093|   const aliasFallback: Partial<Record<TestDbEnvKey, string>> = {};
+0094| 
+0095|   for (const line of normalized.split('\n')) {
+0096|     const trimmed = line.trim();
+0097|     if (trimmed.length === 0 || trimmed.startsWith('#')) continue;
+0098|     const separator = line.indexOf('=');
+0099|     if (separator < 0) continue;
+0100|     const key = line.slice(0, separator).trim();
+0101|     const value = line.slice(separator + 1);
+0102|     const target = TEST_DB_ENV_ALIASES[key];
+0103|     if (target === undefined) continue;
+0104| 
+0105|     if (key === target) {
+0106|       canonical[target] = value;
+0107|     } else if (aliasFallback[target] === undefined) {
+0108|       aliasFallback[target] = value;
+0109|     }
+0110|   }
+0111| 
+0112|   // A canonical key always wins; APP_PASSWORD is only a fallback alias.
+0113|   for (const key of TEST_DB_ENV_KEYS) {
+0114|     if (canonical[key] === undefined && aliasFallback[key] !== undefined) {
+0115|       canonical[key] = aliasFallback[key];
+0116|     }
+0117|   }
+0118|   return canonical;
+0119| }
+0120| 
+0121| /**
+0122|  * Load only TEST_DATABASE_URL / APP_DB_PASSWORD from an explicit env-file path.
+0123|  * The caller stays fail-closed: loadTestDbConfig() still validates everything
+0124|  * and no POSTGRES_* fallback is introduced. Errors never include file contents.
+0125|  */
+0126| export function loadTestDbEnvFile(
+0127|   filePath: string,
+0128|   env: NodeJS.ProcessEnv = process.env,
+0129| ): TestDbEnvFileLoadResult {
+0130|   let contents: string;
+0131|   try {
+0132|     contents = readFileSync(filePath, 'utf8');
+0133|   } catch {
+0134|     throw new TestDbConfigError(
+0135|       'TEST_DB_ENV_FILE_UNREADABLE',
+0136|       'TEST_DB_ENV_FILE could not be read.',
+0137|     );
+0138|   }
+0139| 
+0140|   const parsed = parseTestDbEnvFile(contents);
+0141|   const loaded: TestDbEnvKey[] = [];
+0142|   for (const key of TEST_DB_ENV_KEYS) {
+0143|     const value = parsed[key];
+0144|     if (value !== undefined) {
+0145|       env[key] = value;
+0146|       loaded.push(key);
+0147|     }
+0148|   }
+0149|   return { loaded };
+0150| }
+0151| 
+0152| function isNonEmptyString(value: unknown): value is string {
+0153|   return typeof value === 'string' && value.trim().length > 0;
+0154| }
+0155| 
+0156| /** Extract the database segment from a URL pathname. Query params live in URL.search. */
+0157| function dbNameFromPathname(pathname: string): string {
+0158|   return pathname.replace(/^\//, '');
+0159| }
+0160| 
+0161| /** Case-insensitive forbidden-marker check on raw AND percent-decoded forms. */
+0162| function hasDangerousMarker(value: string): boolean {
+0163|   const candidates = [value.toLowerCase()];
+0164|   try {
+0165|     candidates.push(decodeURIComponent(value).toLowerCase());
+0166|   } catch {
+0167|     // Malformed percent sequences are normally rejected by the URL parser.
+0168|   }
+0169|   return candidates.some((candidate) =>
+0170|     DANGEROUS_MARKERS.some((marker) => candidate.includes(marker)),
+0171|   );
+0172| }
+0173| 
+0174| /**
+0175|  * Load and validate the test database configuration as a pure function.
+0176|  * Only TEST_DATABASE_URL and APP_DB_PASSWORD are read. POSTGRES_DB /
+0177|  * POSTGRES_PASSWORD / POSTGRES_USER are deliberately never consulted.
+0178|  *
+0179|  * Validation order (fail-closed at the first violation):
+0180|  *   1. required variables        -> *_REQUIRED
+0181|  *   2. URL format / required fields -> CONNECTION_STRING_INVALID
+0182|  *   3. forbidden target markers  -> DANGEROUS_DB_TARGET
+0183|  *   4. explicit db-name allowlist -> TEST_DB_NAME_NOT_ALLOWED
+0184|  *   5. admin user == gcos_app    -> ADMIN_USER_NOT_ALLOWED
+0185|  *   6. app/admin target mismatch -> POOL_TARGET_MISMATCH
+0186|  */
+0187| export function loadTestDbConfig(env: NodeJS.ProcessEnv = process.env): TestDbConfig {
+0188|   // 1. Required variables: no defaults, no POSTGRES_* fallback.
+0189|   const rawUrl = env.TEST_DATABASE_URL;
+0190|   if (!isNonEmptyString(rawUrl)) {
+0191|     throw new TestDbConfigError(
+0192|       '<REDACTED>',
+0193|       '<REDACTED>',
+0194|     );
+0195|   }
+0196|   const appPassword = env.APP_DB_PASSWORD;
+0197|   if (!isNonEmptyString(appPassword)) {
+0198|     throw new TestDbConfigError(
+0199|       '<REDACTED>',
+0200|       '<REDACTED>',
+0201|     );
+0202|   }
+0203| 
+0204|   // 2. URL format + required fields (URL object, never regex path replacement).
+0205|   let base: URL;
+0206|   try {
+0207|     base = new URL(rawUrl);
+0208|   } catch {
+0209|     throw new TestDbConfigError(
+0210|       'CONNECTION_STRING_INVALID',
+0211|       '<REDACTED>',
+0212|     );
+0213|   }
+0214|   if (!ALLOWED_PROTOCOLS.has(base.protocol)) {
+0215|     throw new TestDbConfigError(
+0216|       'CONNECTION_STRING_INVALID',
+0217|       '<REDACTED>',
+0218|     );
+0219|   }
+0220|   // The URL parser leaves an absent field as an empty string.
+0221|   if (!base.hostname || !base.port || !base.username || !base.password) {
+0222|     throw new TestDbConfigError(
+0223|       'CONNECTION_STRING_INVALID',
+0224|       '<REDACTED>',
+0225|     );
+0226|   }
+0227|   const pathDb = dbNameFromPathname(base.pathname);
+0228|   if (!pathDb) {
+0229|     throw new TestDbConfigError(
+0230|       'CONNECTION_STRING_INVALID',
+0231|       '<REDACTED>',
+0232|     );
+0233|   }
+0234| 
+0235|   // 3. Forbidden target markers, case-insensitive, on protocol/user/host/path.
+0236|   const partsToInspect = [base.protocol, base.username, base.hostname, base.pathname];
+0237|   if (partsToInspect.some(hasDangerousMarker)) {
+0238|     throw new TestDbConfigError(
+0239|       'DANGEROUS_DB_TARGET',
+0240|       '<REDACTED>',
+0241|     );
+0242|   }
+0243| 
+0244|   // 4. Explicit database-name allowlist (query params such as sslmode=disable are allowed).
+0245|   if (!ALLOWED_TEST_DB_NAMES.has(pathDb)) {
+0246|     throw new TestDbConfigError(
+0247|       'TEST_DB_NAME_NOT_ALLOWED',
+0248|       'TEST database name is not in the explicit allowlist.',
+0249|     );
+0250|   }
+0251| 
+0252|   // 5. Admin user must not be gcos_app.
+0253|   const adminUser = decodeURIComponent(base.username);
+0254|   if (adminUser.toLowerCase() === APP_DB_USER) {
+0255|     throw new TestDbConfigError(
+0256|       'ADMIN_USER_NOT_ALLOWED',
+0257|       '<REDACTED>',
+0258|     );
+0259|   }
+0260| 
+0261|   // 6. Derive App / Admin connection strings from the SAME validated base URL.
+0262|   //    App: fixed gcos_app user + APP_DB_PASSWORD only.
+0263|   const appUrl = new URL(base.toString());
+0264|   appUrl.username = APP_DB_USER;
+0265|   appUrl.password = appPassword;
+0266|   appUrl.pathname = `/${pathDb}`;
+0267| 
+0268|   //    Admin: credentials unchanged from TEST_DATABASE_URL (management role).
+0269|   const adminUrl = new URL(base.toString());
+0270|   adminUrl.pathname = `/${pathDb}`;
+0271| 
+0272|   // 7. Cross-check that App and Admin target the same database, host and port.
+0273|   const appTarget = {
+0274|     database: dbNameFromPathname(appUrl.pathname),
+0275|     host: appUrl.hostname,
+0276|     port: appUrl.port,
+0277|   };
+0278|   const adminTarget = {
+0279|     database: dbNameFromPathname(adminUrl.pathname),
+0280|     host: adminUrl.hostname,
+0281|     port: adminUrl.port,
+0282|   };
+0283|   if (
+0284|     appTarget.database !== adminTarget.database ||
+0285|     appTarget.host !== adminTarget.host ||
+0286|     appTarget.port !== adminTarget.port
+0287|   ) {
+0288|     throw new TestDbConfigError(
+0289|       'POOL_TARGET_MISMATCH',
+0290|       'App and Admin pools must target the same database, host and port.',
+0291|     );
+0292|   }
+0293| 
+0294|   return {
+0295|     appConnectionString: appUrl.toString(),
+0296|     adminConnectionString: adminUrl.toString(),
+0297|     database: appTarget.database,
+0298|     host: appTarget.host,
+0299|     port: appTarget.port,
+0300|   };
+0301| }
+
+=== apps/api/src/db/test-db.config.test.ts ===
+0001| import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+0002| import { tmpdir } from 'node:os';
+0003| import { join } from 'node:path';
+0004| import { afterEach, describe, it, expect } from 'vitest';
+0005| import {
+0006|   loadTestDbConfig,
+0007|   loadTestDbEnvFile,
+0008|   parseTestDbEnvFile,
+0009|   TestDbConfigError,
+0010|   type TestDbConfigErrorCode,
+0011|   APP_DB_USER,
+0012|   TEST_DB_NAME,
+0013|   FROZEN_TEST_DB_NAME,
+0014| } from './test-db.config';
+0015| 
+0016| /**
+0017|  * PURE configuration tests. These NEVER open a PostgreSQL connection: they
+0018|  * call loadTestDbConfig() with injected env objects and assert on the returned
+0019|  * strings / thrown error codes. No URL below is contacted.
+0020|  */
+0021| 
+0022| const ADMIN_USER = 'gcos_owner';
+0023| const ADMIN_PASSWORD = '<REDACTED>';
+0024| const APP_PASSWORD = '<REDACTED>';
+0025| const HOST = '127.0.0.1';
+0026| const PORT = '5432';
+0027| 
+0028| function baseEnv(overrides: Record<string, string | undefined> = {}): NodeJS.ProcessEnv {
+0029|   return {
+0030|     TEST_DATABASE_URL: `<REDACTED>`,
+0031|     APP_DB_PASSWORD: APP_PASSWORD,
+0032|     ...overrides,
+0033|   };
+0034| }
+0035| 
+0036| function expectErrorCode(build: () => unknown, expected: TestDbConfigErrorCode): void {
+0037|   try {
+0038|     build();
+0039|     throw new Error(`EXPECTED_THROW:${expected}`);
+0040|   } catch (err) {
+0041|     expect(err).toBeInstanceOf(TestDbConfigError);
+0042|     expect((err as TestDbConfigError).code).toBe(expected);
+0043|   }
+0044| }
+0045| 
+0046| describe('loadTestDbConfig — happy path', () => {
+0047|   it('<REDACTED>', () => {
+0048|     const cfg = loadTestDbConfig(baseEnv());
+0049|     const app = new URL(cfg.appConnectionString);
+0050|     const admin = new URL(cfg.adminConnectionString);
+0051| 
+0052|     expect(cfg.database).toBe(TEST_DB_NAME);
+0053|     expect(cfg.host).toBe(HOST);
+0054|     expect(cfg.port).toBe(PORT);
+0055|     expect(app.protocol).toBe('postgresql:');
+0056|     expect(app.username).toBe(APP_DB_USER);
+0057|     expect(app.password).toBe(APP_PASSWORD);
+0058|     expect(app.pathname).toBe(`/${TEST_DB_NAME}`);
+0059|     expect(admin.username).toBe(ADMIN_USER);
+0060|     expect(admin.password).toBe(ADMIN_PASSWORD);
+0061|     expect(admin.pathname).toBe(`/${TEST_DB_NAME}`);
+0062|     // Admin user must differ from the fixed App user.
+0063|     expect(admin.username).not.toBe(APP_DB_USER);
+0064|   });
+0065| 
+0066|   it('keeps a legal query parameter (sslmode=disable) without breaking db-name matching', () => {
+0067|     const cfg = loadTestDbConfig(
+0068|       baseEnv({
+0069|         TEST_DATABASE_URL: `<REDACTED>`,
+0070|       }),
+0071|     );
+0072|     expect(new URL(cfg.appConnectionString).searchParams.get('sslmode')).toBe('disable');
+0073|     expect(new URL(cfg.adminConnectionString).searchParams.get('sslmode')).toBe('disable');
+0074|     expect(cfg.database).toBe(TEST_DB_NAME);
+0075|   });
+0076| 
+0077|   it('accepts the postgres: scheme alias', () => {
+0078|     const cfg = loadTestDbConfig(
+0079|       baseEnv({
+0080|         TEST_DATABASE_URL: `<REDACTED>`,
+0081|       }),
+0082|     );
+0083|     expect(cfg.database).toBe(TEST_DB_NAME);
+0084|   });
+0085| 
+0086|   it('accepts the frozen isolated database gcos_mvp05_s2_test without renaming it', () => {
+0087|     const cfg = loadTestDbConfig(
+0088|       baseEnv({
+0089|         TEST_DATABASE_URL: `<REDACTED>`,
+0090|       }),
+0091|     );
+0092|     const app = new URL(cfg.appConnectionString);
+0093|     const admin = new URL(cfg.adminConnectionString);
+0094|     expect(cfg.database).toBe(FROZEN_TEST_DB_NAME);
+0095|     expect(app.pathname).toBe(`/${FROZEN_TEST_DB_NAME}`);
+0096|     expect(admin.pathname).toBe(`/${FROZEN_TEST_DB_NAME}`);
+0097|     expect(app.username).toBe(APP_DB_USER);
+0098|     expect(admin.username).toBe(ADMIN_USER);
+0099|   });
+0100| });
+0101| 
+0102| describe('loadTestDbConfig — required variables', () => {
+0103|   it('<REDACTED>', () => {
+0104|     expectErrorCode(
+0105|       () => loadTestDbConfig({ APP_DB_PASSWORD: APP_PASSWORD }),
+0106|       '<REDACTED>',
+0107|     );
+0108|   });
+0109| 
+0110|   it('<REDACTED>', () => {
+0111|     expectErrorCode(
+0112|       () => loadTestDbConfig(baseEnv({ TEST_DATABASE_URL: '<REDACTED>' })),
+0113|       '<REDACTED>',
+0114|     );
+0115|   });
+0116| 
+0117|   it('<REDACTED>', () => {
+0118|     expectErrorCode(
+0119|       () => loadTestDbConfig(baseEnv({ TEST_DATABASE_URL: '<REDACTED>' })),
+0120|       '<REDACTED>',
+0121|     );
+0122|   });
+0123| 
+0124|   it('<REDACTED>', () => {
+0125|     expectErrorCode(
+0126|       () =>
+0127|         loadTestDbConfig({
+0128|           TEST_DATABASE_URL: `<REDACTED>`,
+0129|         }),
+0130|       '<REDACTED>',
+0131|     );
+0132|   });
+0133| 
+0134|   it('<REDACTED>', () => {
+0135|     expectErrorCode(
+0136|       () => loadTestDbConfig(baseEnv({ APP_DB_PASSWORD: '<REDACTED>' })),
+0137|       '<REDACTED>',
+0138|     );
+0139|   });
+0140| 
+0141|   it('<REDACTED>', () => {
+0142|     expectErrorCode(
+0143|       () => loadTestDbConfig({ POSTGRES_DB: TEST_DB_NAME, APP_DB_PASSWORD: APP_PASSWORD }),
+0144|       '<REDACTED>',
+0145|     );
+0146|   });
+0147| 
+0148|   it('<REDACTED>', () => {
+0149|     expectErrorCode(
+0150|       () =>
+0151|         loadTestDbConfig({
+0152|           TEST_DATABASE_URL: `<REDACTED>`,
+0153|           POSTGRES_PASSWORD: ADMIN_PASSWORD,
+0154|         }),
+0155|       '<REDACTED>',
+0156|     );
+0157|   });
+0158| });
+0159| 
+0160| describe('loadTestDbConfig — connection string validity', () => {
+0161|   it('rejects a malformed URL', () => {
+0162|     expectErrorCode(
+0163|       () => loadTestDbConfig(baseEnv({ TEST_DATABASE_URL: '<REDACTED>' })),
+0164|       'CONNECTION_STRING_INVALID',
+0165|     );
+0166|   });
+0167| 
+0168|   it('rejects a URL missing hostname', () => {
+0169|     expectErrorCode(
+0170|       () =>
+0171|         loadTestDbConfig(
+0172|           baseEnv({
+0173|             TEST_DATABASE_URL: `<REDACTED>`,
+0174|           }),
+0175|         ),
+0176|       'CONNECTION_STRING_INVALID',
+0177|     );
+0178|   });
+0179| 
+0180|   it('rejects a URL missing port', () => {
+0181|     expectErrorCode(
+0182|       () =>
+0183|         loadTestDbConfig(
+0184|           baseEnv({
+0185|             TEST_DATABASE_URL: `<REDACTED>`,
+0186|           }),
+0187|         ),
+0188|       'CONNECTION_STRING_INVALID',
+0189|     );
+0190|   });
+0191| 
+0192|   it('rejects a URL missing username', () => {
+0193|     expectErrorCode(
+0194|       () =>
+0195|         loadTestDbConfig(
+0196|           baseEnv({
+0197|             TEST_DATABASE_URL: `<REDACTED>`,
+0198|           }),
+0199|         ),
+0200|       'CONNECTION_STRING_INVALID',
+0201|     );
+0202|   });
+0203| 
+0204|   it('<REDACTED>', () => {
+0205|     expectErrorCode(
+0206|       () =>
+0207|         loadTestDbConfig(
+0208|           baseEnv({
+0209|             TEST_DATABASE_URL: `<REDACTED>`,
+0210|           }),
+0211|         ),
+0212|       'CONNECTION_STRING_INVALID',
+0213|     );
+0214|   });
+0215| 
+0216|   it('rejects a URL with a non-PostgreSQL protocol', () => {
+0217|     expectErrorCode(
+0218|       () =>
+0219|         loadTestDbConfig(
+0220|           baseEnv({
+0221|             TEST_DATABASE_URL: `<REDACTED>`,
+0222|           }),
+0223|         ),
+0224|       'CONNECTION_STRING_INVALID',
+0225|     );
+0226|   });
+0227| });
+0228| 
+0229| describe('loadTestDbConfig — dangerous targets (case-insensitive, decoded)', () => {
+0230|   it('rejects database name gcos_dev', () => {
+0231|     expectErrorCode(
+0232|       () =>
+0233|         loadTestDbConfig(
+0234|           baseEnv({
+0235|             TEST_DATABASE_URL: `<REDACTED>`,
+0236|           }),
+0237|         ),
+0238|       'DANGEROUS_DB_TARGET',
+0239|     );
+0240|   });
+0241| 
+0242|   it('rejects database name staging', () => {
+0243|     expectErrorCode(
+0244|       () =>
+0245|         loadTestDbConfig(
+0246|           baseEnv({
+0247|             TEST_DATABASE_URL: `<REDACTED>`,
+0248|           }),
+0249|         ),
+0250|       'DANGEROUS_DB_TARGET',
+0251|     );
+0252|   });
+0253| 
+0254|   it('rejects database name production', () => {
+0255|     expectErrorCode(
+0256|       () =>
+0257|         loadTestDbConfig(
+0258|           baseEnv({
+0259|             TEST_DATABASE_URL: `<REDACTED>`,
+0260|           }),
+0261|         ),
+0262|       'DANGEROUS_DB_TARGET',
+0263|     );
+0264|   });
+0265| 
+0266|   it('rejects uppercase dangerous marker in hostname', () => {
+0267|     expectErrorCode(
+0268|       () =>
+0269|         loadTestDbConfig(
+0270|           baseEnv({
+0271|             TEST_DATABASE_URL: `<REDACTED>`,
+0272|           }),
+0273|         ),
+0274|       'DANGEROUS_DB_TARGET',
+0275|     );
+0276|   });
+0277| 
+0278|   it('rejects a percent-encoded dangerous marker (gcos%5Fdev)', () => {
+0279|     expectErrorCode(
+0280|       () =>
+0281|         loadTestDbConfig(
+0282|           baseEnv({
+0283|             TEST_DATABASE_URL: `<REDACTED>`,
+0284|           }),
+0285|         ),
+0286|       'DANGEROUS_DB_TARGET',
+0287|     );
+0288|   });
+0289| 
+0290|   it('rejects any other non-allowed database name via TEST_DB_NAME_NOT_ALLOWED', () => {
+0291|     expectErrorCode(
+0292|       () =>
+0293|         loadTestDbConfig(
+0294|           baseEnv({
+0295|             TEST_DATABASE_URL: `<REDACTED>`,
+0296|           }),
+0297|         ),
+0298|       'TEST_DB_NAME_NOT_ALLOWED',
+0299|     );
+0300|   });
+0301| });
+0302| 
+0303| describe('loadTestDbConfig — role boundary', () => {
+0304|   it('rejects an Admin user equal to gcos_app', () => {
+0305|     expectErrorCode(
+0306|       () =>
+0307|         loadTestDbConfig(
+0308|           baseEnv({
+0309|             TEST_DATABASE_URL: `<REDACTED>`,
+0310|           }),
+0311|         ),
+0312|       'ADMIN_USER_NOT_ALLOWED',
+0313|     );
+0314|   });
+0315| 
+0316|   it('<REDACTED>', () => {
+0317|     const cfg = loadTestDbConfig(baseEnv());
+0318|     const app = new URL(cfg.appConnectionString);
+0319|     expect(app.password).toBe(APP_PASSWORD);
+0320|     expect(app.password).not.toBe(ADMIN_PASSWORD);
+0321|     expect(app.username).toBe(APP_DB_USER);
+0322|   });
+0323| });
+0324| 
+0325| describe('loadTestDbConfig — App/Admin target consistency', () => {
+0326|   it('derives App and Admin from one URL so database/host/port always match', () => {
+0327|     const cfg = loadTestDbConfig(baseEnv());
+0328|     const app = new URL(cfg.appConnectionString);
+0329|     const admin = new URL(cfg.adminConnectionString);
+0330| 
+0331|     // POOL_TARGET_MISMATCH is structurally unreachable: both strings are cloned
+0332|     // from the same validated URL with only username/password changed, and
+0333|     // pathname is derived from the validated TEST_DATABASE_URL and never
+0334|     // rewritten to another database. We prove it by inspection, not by a
+0335|     // synthetic config knob.
+0336|     expect(app.pathname).toBe(admin.pathname);
+0337|     expect(app.hostname).toBe(admin.hostname);
+0338|     expect(app.port).toBe(admin.port);
+0339|     expect(cfg.database).toBe(TEST_DB_NAME);
+0340|   });
+0341| });
+0342| 
+0343| describe('loadTestDbConfig — error hygiene', () => {
+0344|   it('<REDACTED>', () => {
+0345|     const url = `postgresql://${ADMIN_USER}:<REDACTED>@${HOST}:${PORT}/gcos_dev`;
+0346|     let message = '';
+0347|     try {
+0348|       loadTestDbConfig(baseEnv({ TEST_DATABASE_URL: url }));
+0349|     } catch (err) {
+0350|       message = (err as Error).message;
+0351|     }
+0352|     expect(message).not.toContain(ADMIN_PASSWORD);
+0353|     expect(message).not.toContain(APP_PASSWORD);
+0354|     expect(message).not.toContain('postgresql://');
+0355|     expect(message).not.toContain(HOST);
+0356|   });
+0357| });
+0358| 
+0359| describe('loadTestDbConfig — gate decoupling', () => {
+0360|   it('is a pure function: RUN_DB_TESTS does not affect configuration values', () => {
+0361|     const open = loadTestDbConfig(baseEnv({ RUN_DB_TESTS: '1' }));
+0362|     const closed = loadTestDbConfig(baseEnv({ RUN_DB_TESTS: '0' }));
+0363|     const absent = loadTestDbConfig(baseEnv({ RUN_DB_TESTS: undefined }));
+0364|     expect(closed).toEqual(open);
+0365|     expect(absent).toEqual(open);
+0366|   });
+0367| 
+0368|   it('does not mutate the injected env object', () => {
+0369|     const env = baseEnv();
+0370|     const snapshot = { ...env };
+0371|     loadTestDbConfig(env);
+0372|     expect(env).toEqual(snapshot);
+0373|   });
+0374| });
+0375| 
+0376| describe('test db env-file loader — CRLF/LF safety', () => {
+0377|   const tempDirs: string[] = [];
+0378| 
+0379|   afterEach(() => {
+0380|     while (tempDirs.length > 0) {
+0381|       const dir = tempDirs.pop();
+0382|       if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
+0383|     }
+0384|   });
+0385| 
+0386|   function writeEnv(contents: string): string {
+0387|     const dir = mkdtempSync(join(tmpdir(), 'gcos-test-env-'));
+0388|     tempDirs.push(dir);
+0389|     const file = join(dir, 'db.env');
+0390|     writeFileSync(file, contents, 'utf8');
+0391|     return file;
+0392|   }
+0393| 
+0394|   it('<REDACTED>', () => {
+0395|     // Fake test-secret only. Leading/trailing/internal spaces and '#' are data.
+0396|     const secret = '  spa#ce pass  ';
+0397|     const url = `postgresql://${ADMIN_USER}:<REDACTED>@${HOST}:${PORT}/${TEST_DB_NAME}`;
+0398|     const lf = writeEnv(`TEST_DATABASE_URL=<REDACTED>;
+0399|     const crlf = writeEnv(`TEST_DATABASE_URL=<REDACTED>;
+0400| 
+0401|     const lfEnv: NodeJS.ProcessEnv = {};
+0402|     const crlfEnv: NodeJS.ProcessEnv = {};
+0403|     expect(loadTestDbEnvFile(lf, lfEnv).loaded).toEqual([
+0404|       '<REDACTED>',
+0405|       '<REDACTED>',
+0406|     ]);
+0407|     expect(loadTestDbEnvFile(crlf, crlfEnv).loaded).toEqual([
+0408|       '<REDACTED>',
+0409|       '<REDACTED>',
+0410|     ]);
+0411| 
+0412|     expect(lfEnv.APP_DB_PASSWORD).toBe(secret);
+0413|     expect(crlfEnv.APP_DB_PASSWORD).toBe(secret);
+0414|     expect(crlfEnv).toEqual(lfEnv);
+0415| 
+0416|     const cfg = loadTestDbConfig(crlfEnv);
+0417|     // URL.password stays percent-encoded; decode before asserting the exact
+0418|     // caller-supplied characters survived CRLF normalization unchanged.
+0419|     expect(decodeURIComponent(new URL(cfg.appConnectionString).password)).toBe(secret);
+0420|   });
+0421| 
+0422|   it('<REDACTED>', () => {
+0423|     const file = writeEnv(
+0424|       '# historical isolated db.env\r\n' +
+0425|         'APP_PASSWORD=<REDACTED> +
+0426|         'APP_DB_PASSWORD=<REDACTED> +
+0427|         'POSTGRES_PASSWORD=<REDACTED>
+0428|     );
+0429|     const parsed = parseTestDbEnvFile('APP_PASSWORD=<REDACTED>;
+0430|     expect(parsed.APP_DB_PASSWORD).toBe('<REDACTED>');
+0431| 
+0432|     const env: NodeJS.ProcessEnv = {};
+0433|     loadTestDbEnvFile(file, env);
+0434|     expect(env.APP_DB_PASSWORD).toBe('<REDACTED>');
+0435|     expect('<REDACTED>' in env).toBe(false);
+0436|   });
+0437| 
+0438|   it('fails closed with a secret-free error when the env file is unreadable', () => {
+0439|     const dir = mkdtempSync(join(tmpdir(), 'gcos-test-env-'));
+0440|     tempDirs.push(dir);
+0441|     const missing = join(dir, 'missing.env');
+0442|     const secret = 'must-not-appear';
+0443|     const env: NodeJS.ProcessEnv = { APP_DB_PASSWORD: secret };
+0444|     expectErrorCode(() => loadTestDbEnvFile(missing, env), 'TEST_DB_ENV_FILE_UNREADABLE');
+0445|     expect(env.APP_DB_PASSWORD).toBe(secret);
+0446| 
+0447|     let message = '';
+0448|     try {
+0449|       loadTestDbEnvFile(missing, env);
+0450|     } catch (err) {
+0451|       message = (err as Error).message;
+0452|     }
+0453|     expect(message).not.toContain(secret);
+0454|     expect(message).not.toContain(missing);
+0455|   });
+0456| });
+
+=== apps/api/src/cart/cart.postgres.integration.harness.ts ===
+0001| import { createHash } from 'node:crypto';
+0002| import { Pool } from 'pg';
+0003| import { newUlid } from '@gcos/shared';
+0004| import { hashToken } from '../auth/crypto';
+0005| import { withTenant } from '../db/database.module';
+0006| import {
+0007|   APP_DB_USER,
+0008|   FROZEN_TEST_DB_NAME,
+0009|   loadTestDbConfig,
+0010|   type TestDbConfig,
+0011| } from '../db/test-db.config';
+0012| import { CartService } from './cart.service';
+0013| import { PostgresCartRepository, amountFromDb } from './cart.postgres';
+0014| import type { CartProductSnapshot, CartQuoteSnapshot } from './cart.domain';
+0015| import type { CartCatalogPort, CartQuotePort } from './cart.ports';
+0016| 
+0017| /**
+0018|  * Test-only harness for CART-T1..T12. No connection is opened at import time.
+0019|  * Every connection is derived from loadTestDbConfig(), which is fail-closed and
+0020|  * only accepts an explicit TEST_DATABASE_URL + APP_DB_PASSWORD.
+0021|  *
+0022|  * Fixtures are scoped by a fresh run_id/ULID on every test. Cleanup uses exact
+0023|  * ID sets and never TRUNCATE CASCADE. The frozen database identity
+0024|  * gcos_mvp05_s2_test is preserved; it is never renamed or rebuilt here.
+0025|  */
+0026| 
+0027| export interface HarnessPools {
+0028|   config: TestDbConfig;
+0029|   appPool: Pool;
+0030|   appPool2: Pool;
+0031|   adminPool: Pool;
+0032| }
+0033| 
+0034| export interface FixtureIds {
+0035|   runId: string;
+0036|   tenantA: string;
+0037|   tenantB: string;
+0038|   userA: string;
+0039|   userB: string;
+0040|   storeA: string;
+0041|   storeOther: string;
+0042|   storeB: string;
+0043|   productA: string;
+0044|   productOtherStore: string;
+0045|   productB: string;
+0046|   quoteA: string;
+0047|   quoteB: string;
+0048|   quoteConsumed: string;
+0049|   quoteExpired: string;
+0050|   quoteCancelled: string;
+0051|   tokenA: string;
+0052|   tokenB: string;
+0053|   cartA: string;
+0054|   cartItemA: string;
+0055| }
+0056| 
+0057| export function newFixtureIds(): FixtureIds {
+0058|   return {
+0059|     runId: newUlid(),
+0060|     tenantA: newUlid(),
+0061|     tenantB: newUlid(),
+0062|     userA: newUlid(),
+0063|     userB: newUlid(),
+0064|     storeA: newUlid(),
+0065|     storeOther: newUlid(),
+0066|     storeB: newUlid(),
+0067|     productA: newUlid(),
+0068|     productOtherStore: newUlid(),
+0069|     productB: newUlid(),
+0070|     quoteA: newUlid(),
+0071|     quoteB: newUlid(),
+0072|     quoteConsumed: newUlid(),
+0073|     quoteExpired: newUlid(),
+0074|     quoteCancelled: newUlid(),
+0075|     tokenA: newUlid(),
+0076|     tokenB: newUlid(),
+0077|     cartA: newUlid(),
+0078|     cartItemA: newUlid(),
+0079|   };
+0080| }
+0081| 
+0082| /** Crockford base32 ULID, identical to @gcos/shared ULID_RE. */
+0083| const FIXTURE_ULID_RE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+0084| 
+0085| /**
+0086|  * Fail closed before any fixture write or cleanup: every id must be a
+0087|  * well-formed 26-char ULID and all ids must be distinct. This prevents a
+0088|  * malformed or partially built id set from turning an exact-ID DELETE into a
+0089|  * broad cleanup, and guarantees cleanup can only target this run's ids.
+0090|  */
+0091| function assertFixtureIds(ids: FixtureIds): void {
+0092|   const values = Object.values(ids);
+0093|   for (const value of values) {
+0094|     if (typeof value !== 'string' || !FIXTURE_ULID_RE.test(value)) {
+0095|       throw new TypeError('cart harness: fixture id set contains a non-ULID value');
+0096|     }
+0097|   }
+0098|   if (new Set(values).size !== values.length) {
+0099|     throw new TypeError('cart harness: fixture ids must be distinct');
+0100|   }
+0101| }
+0102| 
+0103| export interface PublicStoreIndexTarget {
+0104|   slug: string;
+0105|   tenantId: string;
+0106|   storeId: string;
+0107| }
+0108| 
+0109| /**
+0110|  * Single authoritative source for the three public_store_index rows this run
+0111|  * may create. Slugs are derived from the validated run ULID exactly the same
+0112|  * way seedFixtures uses them. No prefix, LIKE, tenant-range or all-row match
+0113|  * is ever constructed here; cleanup and residual probing both consume these
+0114|  * exact (slug, tenant_id, store_id) triples.
+0115|  */
+0116| export function fixtureStoreIndexTargets(ids: FixtureIds): readonly PublicStoreIndexTarget[] {
+0117|   assertFixtureIds(ids);
+0118|   const suffix = ids.runId.slice(-12).toLowerCase();
+0119|   return [
+0120|     { slug: `store-${suffix}-a`, tenantId: ids.tenantA, storeId: ids.storeA },
+0121|     { slug: `store-${suffix}-o`, tenantId: ids.tenantA, storeId: ids.storeOther },
+0122|     { slug: `store-${suffix}-b`, tenantId: ids.tenantB, storeId: ids.storeB },
+0123|   ];
+0124| }
+0125| 
+0126| function fixtureStoreSlugs(ids: FixtureIds): { a: string; other: string; b: string } {
+0127|   const [a, other, b] = fixtureStoreIndexTargets(ids).map((target) => target.slug);
+0128|   return { a, other, b };
+0129| }
+0130| 
+0131| /** Flattened bind parameters for the exact-triple WHERE clause below. */
+0132| function publicStoreIndexParams(ids: FixtureIds): string[] {
+0133|   return fixtureStoreIndexTargets(ids).flatMap((target) => [
+0134|     target.slug,
+0135|     target.tenantId,
+0136|     target.storeId,
+0137|   ]);
+0138| }
+0139| 
+0140| /** Exact-triple predicate shared by residual detection and cleanup. */
+0141| const PUBLIC_STORE_INDEX_WHERE = `(
+0142|      slug = $8 AND tenant_id = $9 AND store_id = $10
+0143|   ) OR (
+0144|      slug = $11 AND tenant_id = $12 AND store_id = $13
+0145|   ) OR (
+0146|      slug = $14 AND tenant_id = $15 AND store_id = $16
+0147|   )`;
+0148| 
+0149| /** Same triple predicate renumbered for the standalone cleanup statement. */
+0150| const PUBLIC_STORE_INDEX_CLEANUP_WHERE = `(
+0151|      slug = $1 AND tenant_id = $2 AND store_id = $3
+0152|   ) OR (
+0153|      slug = $4 AND tenant_id = $5 AND store_id = $6
+0154|   ) OR (
+0155|      slug = $7 AND tenant_id = $8 AND store_id = $9
+0156|   )`;
+0157| 
+0158| export function buyerRef(ids: FixtureIds, label: string): string {
+0159|   return `buyer-${label}-${ids.runId.toLowerCase()}@example.com`;
+0160| }
+0161| 
+0162| export function plaintextToken(ids: FixtureIds, which: 'A' | 'B'): string {
+0163|   return `gcos-cart-${which}-${ids.runId}-credential-token`;
+0164| }
+0165| 
+0166| export function tokenHash(ids: FixtureIds, which: 'A' | 'B'): string {
+0167|   return hashToken(plaintextToken(ids, which));
+0168| }
+0169| 
+0170| function requestHash(runId: string, label: string): string {
+0171|   return createHash('sha256').update(`${runId}:${label}`).digest('hex');
+0172| }
+0173| 
+0174| function asString(value: unknown, field: string): string {
+0175|   if (typeof value !== 'string' || value.length === 0) {
+0176|     throw new TypeError(`cart harness: ${field} must be a non-empty string`);
+0177|   }
+0178|   return value;
+0179| }
+0180| 
+0181| function nullableString(value: unknown): string | null {
+0182|   return value === null || value === undefined ? null : asString(value, 'nullable string');
+0183| }
+0184| 
+0185| function iso(value: unknown, field: string): string {
+0186|   const date = value instanceof Date ? value : new Date(asString(value, field));
+0187|   if (Number.isNaN(date.getTime())) throw new RangeError(`cart harness: invalid ${field}`);
+0188|   return date.toISOString();
+0189| }
+0190| 
+0191| export function createHarnessPools(): HarnessPools {
+0192|   const config = loadTestDbConfig();
+0193|   return {
+0194|     config,
+0195|     appPool: new Pool({ connectionString: config.appConnectionString }),
+0196|     appPool2: new Pool({ connectionString: config.appConnectionString }),
+0197|     adminPool: new Pool({ connectionString: config.adminConnectionString }),
+0198|   };
+0199| }
+0200| 
+0201| /**
+0202|  * Approved-currency seeding is now part of the caller's transaction (the
+0203|  * supplied client is the same PoolClient that owns BEGIN/COMMIT). Previously
+0204|  * this wrote on the pool outside the fixture transaction, so its INSERT was
+0205|  * auto-committed and survived a later seed failure. Returns true only when
+0206|  * this run inserted the USD row, so cleanup stays run-scoped.
+0207|  */
+0208| async function ensureApprovedCurrency(
+0209|   client: { query: (sql: string, values?: unknown[]) => Promise<{ rowCount?: number | null }> },
+0210|   createdBy: string,
+0211| ): Promise<boolean> {
+0212|   const found = await client.query('SELECT 1 FROM approved_currency WHERE code = $1', ['USD']);
+0213|   if ((found.rowCount ?? 0) > 0) return false;
+0214|   await client.query('INSERT INTO approved_currency (code, created_by) VALUES ($1, $2)', [
+0215|     'USD',
+0216|     createdBy,
+0217|   ]);
+0218|   return true;
+0219| }
+0220| 
+0221| async function insertQuote(
+0222|   client: { query: (sql: string, values?: unknown[]) => Promise<{ rowCount?: number | null }> },
+0223|   params: {
+0224|     id: string;
+0225|     tenantId: string;
+0226|     productId: string;
+0227|     status: string;
+0228|     idempotencyKey: string;
+0229|     requestHashValue: string;
+0230|   },
+0231| ): Promise<void> {
+0232|   await client.query(
+0233|     `INSERT INTO quote (
+0234|         id, tenant_id, idempotency_key, request_hash, status,
+0235|         product_amount_minor, buyer_platform_fee_minor, buyer_payable_total_minor,
+0236|         merchant_commission_minor, merchant_net_amount_minor,
+0237|         pricing_currency, display_currency, transaction_currency, settlement_currency,
+0238|         product_id, product_name_snapshot, product_desc_snapshot,
+0239|         product_amount_snapshot, product_currency_snapshot,
+0240|         expires_at, created_at, updated_at
+0241|      ) VALUES (
+0242|         $1,$2,$3,$4,$5,
+0243|         1000,0,1000,0,1000,
+0244|         'USD','USD','USD','USD',
+0245|         $6,'Harness product','harness description',1000,'USD',
+0246|         now() + interval '30 minutes', now(), now()
+0247|      )`,
+0248|     [
+0249|       params.id,
+0250|       params.tenantId,
+0251|       params.idempotencyKey,
+0252|       params.requestHashValue,
+0253|       params.status,
+0254|       params.productId,
+0255|     ],
+0256|   );
+0257| }
+0258| 
+0259| /**
+0260|  * Creates one fully scoped fixture set in a SINGLE atomic transaction.
+0261|  *
+0262|  * Invariants (FIXTURE-REPAIR-002):
+0263|  *  - approved_currency is seeded inside this transaction, never auto-committed
+0264|  *    on the pool beforehand;
+0265|  *  - at most one ACTIVE store exists per tenant. store_tenant_active_uq is a
+0266|  *    partial unique index ON store(tenant_id) WHERE deleted_at IS NULL, so a
+0267|  *    second store for the same tenant is created with deleted_at set (archived).
+0268|  *    CART-T4 uses that archived store's product to exercise the composite FK
+0269|  *    without weakening any frozen constraint;
+0270|  *  - any failure rolls back the whole transaction and rethrows, so the caller
+0271|  *    receives a deterministic zero-residual state.
+0272|  *
+0273|  * Returns whether this run inserted the USD row (for run-scoped cleanup only).
+0274|  */
+0275| export async function seedFixtures(admin: Pool, ids: FixtureIds): Promise<boolean> {
+0276|   assertFixtureIds(ids);
+0277|   const client = await admin.connect();
+0278|   let currencyInserted = false;
+0279|   try {
+0280|     await client.query('BEGIN');
+0281|     currencyInserted = await ensureApprovedCurrency(client, ids.userA);
+0282|     await client.query(
+0283|       `<REDACTED>`,
+0284|       [
+0285|         ids.userA,
+0286|         buyerRef(ids, 'owner-a'),
+0287|         '<REDACTED>',
+0288|         ids.userB,
+0289|         buyerRef(ids, 'owner-b'),
+0290|       ],
+0291|     );
+0292|     await client.query(
+0293|       `INSERT INTO tenant (id, owner_user_id, name) VALUES ($1,$2,$3), ($4,$5,$6)`,
+0294|       [ids.tenantA, ids.userA, `tenant-a-${ids.runId}`, ids.tenantB, ids.userB, `tenant-b-${ids.runId}`],
+0295|     );
+0296|     const slugs = fixtureStoreSlugs(ids);
+0297|     // storeA = the single ACTIVE store of tenantA; storeOther = ARCHIVED store
+0298|     // of tenantA (deleted_at set) used by CART-T4; storeB = ACTIVE store of
+0299|     // tenantB. No tenant has two active stores.
+0300|     await client.query(
+0301|       `INSERT INTO store (id, tenant_id, name, slug, deleted_at)
+0302|        VALUES ($1,$2,$3,$4,NULL),
+0303|               ($5,$6,$7,$8,now()),
+0304|               ($9,$10,$11,$12,NULL)`,
+0305|       [
+0306|         ids.storeA,
+0307|         ids.tenantA,
+0308|         'store-a',
+0309|         slugs.a,
+0310|         ids.storeOther,
+0311|         ids.tenantA,
+0312|         'store-other',
+0313|         slugs.other,
+0314|         ids.storeB,
+0315|         ids.tenantB,
+0316|         'store-b',
+0317|         slugs.b,
+0318|       ],
+0319|     );
+0320|     await client.query(
+0321|       `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
+0322|        VALUES ($1,$2,$3,$4,1000,'USD','digital','active'),
+0323|               ($5,$6,$7,$8,1000,'USD','digital','active'),
+0324|               ($9,$10,$11,$12,1000,'USD','digital','active')`,
+0325|       [
+0326|         ids.productA,
+0327|         ids.tenantA,
+0328|         ids.storeA,
+0329|         'product-a',
+0330|         ids.productOtherStore,
+0331|         ids.tenantA,
+0332|         ids.storeOther,
+0333|         'product-other-store',
+0334|         ids.productB,
+0335|         ids.tenantB,
+0336|         ids.storeB,
+0337|         'product-b',
+0338|       ],
+0339|     );
+0340| 
+0341|     const quotes = [
+0342|       { id: ids.quoteA, status: 'active', label: 'a' },
+0343|       { id: ids.quoteB, status: 'active', label: 'b' },
+0344|       { id: ids.quoteConsumed, status: 'consumed', label: 'consumed' },
+0345|       { id: ids.quoteExpired, status: 'expired', label: 'expired' },
+0346|       { id: ids.quoteCancelled, status: 'cancelled', label: 'cancelled' },
+0347|     ];
+0348|     for (const quote of quotes) {
+0349|       await insertQuote(client, {
+0350|         id: quote.id,
+0351|         tenantId: ids.tenantA,
+0352|         productId: ids.productA,
+0353|         status: quote.status,
+0354|         idempotencyKey: `idem-${ids.runId}-${quote.label}`,
+0355|         requestHashValue: requestHash(ids.runId, quote.label),
+0356|       });
+0357|     }
+0358| 
+0359|     await client.query(
+0360|       `INSERT INTO quote_access
+0361|          (token_hash, quote_id, tenant_id, credential_expires_at)
+0362|        VALUES ($1,$2,$3, now() + interval '30 minutes'),
+0363|               ($4,$5,$3, now() + interval '30 minutes')`,
+0364|       [
+0365|         tokenHash(ids, 'A'),
+0366|         ids.quoteA,
+0367|         ids.tenantA,
+0368|         tokenHash(ids, 'B'),
+0369|         ids.quoteB,
+0370|       ],
+0371|     );
+0372| 
+0373|     await client.query(
+0374|       `INSERT INTO cart
+0375|          (id, tenant_id, store_id, buyer_ref, quote_id, status, version)
+0376|        VALUES ($1,$2,$3,$4,$5,'active',1)`,
+0377|       [ids.cartA, ids.tenantA, ids.storeA, buyerRef(ids, 'seed'), ids.quoteA],
+0378|     );
+0379|     await client.query(
+0380|       `INSERT INTO cart_item
+0381|          (id, tenant_id, cart_id, product_id, store_id, quantity,
+0382|           unit_amount_minor, pricing_currency, name_snapshot)
+0383|        VALUES ($1,$2,$3,$4,$5,1,1000,'USD','product-a')`,
+0384|       [ids.cartItemA, ids.tenantA, ids.cartA, ids.productA, ids.storeA],
+0385|     );
+0386|     await client.query('COMMIT');
+0387|     return currencyInserted;
+0388|   } catch (error) {
+0389|     // Deterministic rollback path: the single transaction is always unwound.
+0390|     try {
+0391|       await client.query('ROLLBACK');
+0392|     } catch {
+0393|       // Preserve the original seeding error if the connection is already lost.
+0394|     }
+0395|     throw error;
+0396|   } finally {
+0397|     client.release();
+0398|   }
+0399| }
+0400| 
+0401| /**
+0402|  * Read-only residual probe for a single fixture set. Used for post-failure
+0403|  * investigation evidence; it never writes and is scoped to this run's exact
+0404|  * ids (or the run's created_by marker for the shared currency row).
+0405|  */
+0406| export async function detectFixtureResidual(
+0407|   admin: Pool,
+0408|   ids: FixtureIds,
+0409| ): Promise<Record<string, number>> {
+0410|   assertFixtureIds(ids);
+0411|   const result = await admin.query(
+0412|     `SELECT
+0413|        (SELECT count(*) FROM app_user WHERE id::text = ANY($1::text[]))::int AS app_user,
+0414|        (SELECT count(*) FROM tenant WHERE id::text = ANY($2::text[]))::int AS tenant,
+0415|        (SELECT count(*) FROM store WHERE id::text = ANY($3::text[]))::int AS store,
+0416|        (SELECT count(*) FROM product WHERE id::text = ANY($4::text[]))::int AS product,
+0417|        (SELECT count(*) FROM quote WHERE id::text = ANY($5::text[]))::int AS quote,
+0418|        (SELECT count(*) FROM cart WHERE id::text = ANY($6::text[]))::int AS cart,
+0419|        (SELECT count(*) FROM cart_item WHERE tenant_id::text = ANY($2::text[]))::int AS cart_item,
+0420|        (SELECT count(*) FROM approved_currency
+0421|           WHERE code = 'USD' AND created_by = $7)::int AS currency_by_this_run,
+0422|        (SELECT count(*) FROM public_store_index WHERE ${PUBLIC_STORE_INDEX_WHERE})::int
+0423|          AS public_store_index_by_this_run`,
+0424|     [
+0425|       [ids.userA, ids.userB],
+0426|       [ids.tenantA, ids.tenantB],
+0427|       [ids.storeA, ids.storeOther, ids.storeB],
+0428|       [ids.productA, ids.productOtherStore, ids.productB],
+0429|       [ids.quoteA, ids.quoteB, ids.quoteConsumed, ids.quoteExpired, ids.quoteCancelled],
+0430|       [ids.cartA],
+0431|       ids.userA,
+0432|       ...publicStoreIndexParams(ids),
+0433|     ],
+0434|   );
+0435|   const row = result.rows[0] as Record<string, string | number>;
+0436|   const counts: Record<string, number> = {};
+0437|   for (const [key, value] of Object.entries(row)) counts[key] = Number(value);
+0438|   return counts;
+0439| }
+0440| 
+0441| /**
+0442|  * Exact-ID cleanup. SET LOCAL session_replication_role=replica is transaction
+0443|  * scoped and only used to remove immutable quote/fee fixtures; it is not used
+0444|  * by any test assertion. No TRUNCATE and no global table reset.
+0445|  *
+0446|  * CLEANUP-REPAIR-003: trg_store_public_index is AFTER INSERT OR UPDATE only,
+0447|  * and session_replication_role=replica suppresses it during cleanup. Store
+0448|  * deletion therefore cannot remove public_store_index rows. We explicitly
+0449|  * delete this run's exact (slug, tenant_id, store_id) triples BEFORE the store
+0450|  * rows, in the same transaction. Re-running cleanup only matches those same
+0451|  * three triples (zero rows on the second pass) and can never match another
+0452|  * run's slug or a broad tenant/LIKE range.
+0453|  */
+0454| export async function cleanupFixtures(
+0455|   admin: Pool,
+0456|   ids: FixtureIds,
+0457|   currencyInserted: boolean,
+0458| ): Promise<void> {
+0459|   assertFixtureIds(ids);
+0460|   const client = await admin.connect();
+0461|   try {
+0462|     await client.query('BEGIN');
+0463|     await client.query("SET LOCAL session_replication_role = 'replica'");
+0464|     const tenants = [ids.tenantA, ids.tenantB];
+0465|     const quotes = [
+0466|       ids.quoteA,
+0467|       ids.quoteB,
+0468|       ids.quoteConsumed,
+0469|       ids.quoteExpired,
+0470|       ids.quoteCancelled,
+0471|     ];
+0472|     await client.query('DELETE FROM quote_access WHERE token_hash IN ($1,$2)', [
+0473|       tokenHash(ids, 'A'),
+0474|       tokenHash(ids, 'B'),
+0475|     ]);
+0476|     await client.query('DELETE FROM fee_line WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+0477|     await client.query(
+0478|       'DELETE FROM quote_order_binding WHERE tenant_id::text = ANY($1::text[])',
+0479|       [tenants],
+0480|     );
+0481|     await client.query('DELETE FROM quote WHERE id::text = ANY($1::text[])', [quotes]);
+0482|     await client.query('DELETE FROM customer_order WHERE tenant_id::text = ANY($1::text[])', [
+0483|       tenants,
+0484|     ]);
+0485|     await client.query('DELETE FROM cart_item WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+0486|     await client.query('DELETE FROM cart WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+0487|     await client.query('DELETE FROM product WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+0488|     // Exact-triple public index cleanup must precede store deletion. The
+0489|     // store trigger is AFTER INSERT OR UPDATE (never DELETE) and is suppressed
+0490|     // by session_replication_role=replica, so it cannot clean this table.
+0491|     await client.query(
+0492|       `DELETE FROM public_store_index WHERE ${PUBLIC_STORE_INDEX_CLEANUP_WHERE}`,
+0493|       publicStoreIndexParams(ids),
+0494|     );
+0495|     await client.query('DELETE FROM store WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+0496|     await client.query('DELETE FROM tenant WHERE id::text = ANY($1::text[])', [tenants]);
+0497|     await client.query('DELETE FROM app_user WHERE id::text = ANY($1::text[])', [
+0498|       [ids.userA, ids.userB],
+0499|     ]);
+0500|     if (currencyInserted) {
+0501|       // Run-scoped currency cleanup: only remove a row created by THIS run.
+0502|       await client.query(
+0503|         "DELETE FROM approved_currency WHERE code = 'USD' AND created_by = $1",
+0504|         [ids.userA],
+0505|       );
+0506|     }
+0507|     await client.query('COMMIT');
+0508|   } catch (error) {
+0509|     try {
+0510|       await client.query('ROLLBACK');
+0511|     } catch {
+0512|       // Preserve the original cleanup error.
+0513|     }
+0514|     throw error;
+0515|   } finally {
+0516|     client.release();
+0517|   }
+0518| }
+0519| 
+0520| class DbCartCatalog implements CartCatalogPort {
+0521|   constructor(private readonly pool: Pool) {}
+0522| 
+0523|   async findProduct(tenantId: string, productId: string): Promise<CartProductSnapshot | null> {
+0524|     return withTenant(this.pool, { tenantId }, async (client) => {
+0525|       const result = await client.query(
+0526|         `SELECT id, tenant_id, store_id, name, description, status, type,
+0527|                 amount_minor, pricing_currency
+0528|            FROM product WHERE id = $1 AND tenant_id = $2`,
+0529|         [productId, tenantId],
+0530|       );
+0531|       if ((result.rowCount ?? 0) === 0) return null;
+0532|       const row = result.rows[0] as Record<string, unknown>;
+0533|       return {
+0534|         productId: asString(row.id, 'id'),
+0535|         tenantId: asString(row.tenant_id, 'tenant_id'),
+0536|         storeId: asString(row.store_id, 'store_id'),
+0537|         name: asString(row.name, 'name'),
+0538|         description: nullableString(row.description),
+0539|         status: asString(row.status, 'status'),
+0540|         type: asString(row.type, 'type'),
+0541|         amountMinor: amountFromDb(row.amount_minor, 'amount_minor'),
+0542|         pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
+0543|       };
+0544|     });
+0545|   }
+0546| }
+0547| 
+0548| class DbCartQuotes implements CartQuotePort {
+0549|   constructor(private readonly pool: Pool) {}
+0550| 
+0551|   async findQuote(tenantId: string, quoteId: string): Promise<CartQuoteSnapshot | null> {
+0552|     return withTenant(this.pool, { tenantId }, async (client) => {
+0553|       const result = await client.query(
+0554|         `SELECT id, tenant_id, product_id, status, expires_at, product_amount_minor,
+0555|                 product_name_snapshot, product_desc_snapshot, pricing_currency, request_hash
+0556|            FROM quote WHERE id = $1 AND tenant_id = $2`,
+0557|         [quoteId, tenantId],
+0558|       );
+0559|       if ((result.rowCount ?? 0) === 0) return null;
+0560|       const row = result.rows[0] as Record<string, unknown>;
+0561|       return {
+0562|         quoteId: asString(row.id, 'id'),
+0563|         tenantId: asString(row.tenant_id, 'tenant_id'),
+0564|         productId: asString(row.product_id, 'product_id'),
+0565|         status: asString(row.status, 'status'),
+0566|         expiresAt: iso(row.expires_at, 'expires_at'),
+0567|         productAmountMinor: amountFromDb(row.product_amount_minor, 'product_amount_minor'),
+0568|         productNameSnapshot: asString(row.product_name_snapshot, 'product_name_snapshot'),
+0569|         productDescSnapshot: nullableString(row.product_desc_snapshot),
+0570|         pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
+0571|         requestHash: asString(row.request_hash, 'request_hash'),
+0572|       };
+0573|     });
+0574|   }
+0575| }
+0576| 
+0577| export function makeCartService(pool: Pool): {
+0578|   service: CartService;
+0579|   repository: PostgresCartRepository;
+0580| } {
+0581|   const repository = new PostgresCartRepository(pool);
+0582|   return {
+0583|     service: new CartService(new DbCartCatalog(pool), new DbCartQuotes(pool), repository),
+0584|     repository,
+0585|   };
+0586| }
+0587| 
+0588| export const HARNESS_DB_NAME = FROZEN_TEST_DB_NAME;
+0589| export const HARNESS_APP_USER = APP_DB_USER;
+
+=== apps/api/src/cart/cart.postgres.integration.test.ts ===
+0001| import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+0002| import { newUlid } from '@gcos/shared';
+0003| import type { AuthContext } from '../auth/session.guard';
+0004| import { withTenant } from '../db/database.module';
+0005| import {
+0006|   APP_DB_USER,
+0007|   FROZEN_TEST_DB_NAME,
+0008|   loadTestDbEnvFile,
+0009| } from '../db/test-db.config';
+0010| import { QuoteService } from '../quote/quote.service';
+0011| import {
+0012|   cleanupFixtures,
+0013|   createHarnessPools,
+0014|   detectFixtureResidual,
+0015|   makeCartService,
+0016|   newFixtureIds,
+0017|   plaintextToken,
+0018|   buyerRef,
+0019|   seedFixtures,
+0020|   type FixtureIds,
+0021|   type HarnessPools,
+0022| } from './cart.postgres.integration.harness';
+0023| 
+0024| /**
+0025|  * CART-T1..T12 — REAL PostgreSQL integration suite.
+0026|  *
+0027|  * HARNESS REPAIR COMPLETE (static only). This file is gated by RUN_DB_TESTS=1
+0028|  * and a fail-closed loadTestDbConfig(). It is NOT executed in the repair task.
+0029|  * When TEST_DB_ENV_FILE is set, credentials are loaded through the CRLF/LF-safe
+0030|  * parser that normalizes only line endings and never trims value characters.
+0031|  * Every test seeds its own run_id/ULID-scoped fixtures and cleans them up by
+0032|  * exact ID sets, including public_store_index. No TRUNCATE CASCADE, no
+0033|  * shared-table reset, no CartModule swap.
+0034|  *
+0035|  * CART-T8 and CART-T9 remain NOT APPLICABLE (DB) because frozen 0014 contains
+0036|  * no cart trigger. Never describe them as DB trigger PASS.
+0037|  */
+0038| 
+0039| const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+0040| 
+0041| type PgFailure = { code?: unknown; constraint?: unknown };
+0042| type HttpFailure = { getStatus?: () => number; status?: number; message?: string };
+0043| 
+0044| function expectPgFailure(error: unknown, code: string, constraint?: string): void {
+0045|   const pg = (typeof error === 'object' && error !== null ? error : {}) as PgFailure;
+0046|   expect(pg.code).toBe(code);
+0047|   if (constraint !== undefined) expect(pg.constraint).toBe(constraint);
+0048| }
+0049| 
+0050| async function expectSqlRejection(
+0051|   work: Promise<unknown>,
+0052|   code: string,
+0053|   constraint?: string,
+0054| ): Promise<void> {
+0055|   try {
+0056|     await work;
+0057|   } catch (error) {
+0058|     expectPgFailure(error, code, constraint);
+0059|     return;
+0060|   }
+0061|   throw new Error(`EXPECTED_SQL_REJECTION:${code}:${constraint ?? '-'}`);
+0062| }
+0063| 
+0064| async function expectHttpRejection(work: Promise<unknown>, statuses: number[]): Promise<void> {
+0065|   try {
+0066|     await work;
+0067|   } catch (error) {
+0068|     const candidate = (typeof error === 'object' && error !== null ? error : {}) as HttpFailure;
+0069|     const status =
+0070|       typeof candidate.getStatus === 'function' ? candidate.getStatus() : candidate.status;
+0071|     expect(statuses).toContain(status);
+0072|     expect(candidate.message ?? '').not.toContain('INTERNAL_ERROR');
+0073|     return;
+0074|   }
+0075|   throw new Error(`EXPECTED_HTTP_REJECTION:${statuses.join(',')}`);
+0076| }
+0077| 
+0078| type CountResult = { rows: Array<Record<string, unknown>> };
+0079| 
+0080| async function countRows(
+0081|   pool: { query: (sql: string, values?: unknown[]) => Promise<CountResult> },
+0082|   sql: string,
+0083|   values: unknown[],
+0084| ): Promise<number> {
+0085|   const result = await pool.query(sql, values);
+0086|   return Number(result.rows[0].count);
+0087| }
+0088| 
+0089| function auth(ids: FixtureIds, tenantId = ids.tenantA): AuthContext {
+0090|   return {
+0091|     userId: ids.userA,
+0092|     tenantId,
+0093|     role: 'BUYER',
+0094|     sessionId: ids.runId,
+0095|   };
+0096| }
+0097| 
+0098| describeDb('CART-T1..T12 PostgreSQL integration (RUN_DB_TESTS=1 only)', () => {
+0099|   let pools: HarnessPools;
+0100|   let ids: FixtureIds;
+0101|   let currencyInserted = false;
+0102| 
+0103|   beforeAll(() => {
+0104|     // CLEANUP-REPAIR-003: if an env-file path is supplied, normalize CRLF/LF
+0105|     // only. The loader never prints or logs a credential and never trims the
+0106|     // password value. Directly supplied process.env remains valid too.
+0107|     const envFile = process.env.TEST_DB_ENV_FILE;
+0108|     if (envFile !== undefined && envFile.length > 0) {
+0109|       loadTestDbEnvFile(envFile);
+0110|     }
+0111|     pools = createHarnessPools();
+0112|     // F-02: preserve the frozen isolated database identity. Never rename/rebuild.
+0113|     expect(pools.config.database).toBe(FROZEN_TEST_DB_NAME);
+0114|   });
+0115| 
+0116|   beforeEach(async () => {
+0117|     ids = newFixtureIds();
+0118|     currencyInserted = false;
+0119|     try {
+0120|       currencyInserted = await seedFixtures(pools.adminPool, ids);
+0121|     } catch (error) {
+0122|       // FIXTURE-REPAIR-002: on any seed failure, capture a read-only residual
+0123|       // snapshot for this run's exact ids before propagating. Atomic rollback
+0124|       // inside seedFixtures should leave every count at zero.
+0125|       const residual = await detectFixtureResidual(pools.adminPool, ids);
+0126|       const nonzero = Object.entries(residual).filter(([, count]) => count !== 0);
+0127|       // eslint-disable-next-line no-console
+0128|       console.error(
+0129|         `FIXTURE_SEED_FAILURE residual run_id=${ids.runId} ` +
+0130|           `${JSON.stringify(residual)} nonzero=${JSON.stringify(nonzero)}`,
+0131|       );
+0132|       throw error;
+0133|     }
+0134|   });
+0135| 
+0136|   afterEach(async () => {
+0137|     await cleanupFixtures(pools.adminPool, ids, currencyInserted);
+0138|     // CLEANUP-REPAIR-003: cleanup is not trusted by assertion. Probe this
+0139|     // run's exact ids (including public_store_index) and fail closed if any
+0140|     // expected residue remains after cleanup.
+0141|     const residual = await detectFixtureResidual(pools.adminPool, ids);
+0142|     const nonzero = Object.entries(residual).filter(([, count]) => count !== 0);
+0143|     expect(nonzero).toEqual([]);
+0144|   });
+0145| 
+0146|   afterAll(async () => {
+0147|     await Promise.all([pools.appPool.end(), pools.appPool2.end(), pools.adminPool.end()]);
+0148|   });
+0149| 
+0150|   it('CART-T1 creates a cart through CartService and verifies cross-tenant reads return null', async () => {
+0151|     const { service, repository } = makeCartService(pools.appPool);
+0152|     const view = await service.create(
+0153|       { buyerEmail: buyerRef(ids, 't1'), quoteId: ids.quoteA },
+0154|       auth(ids),
+0155|       `CART-T1-${ids.runId}`,
+0156|     );
+0157| 
+0158|     expect(view.tenantId).toBe(ids.tenantA);
+0159|     expect(view.quoteId).toBe(ids.quoteA);
+0160|     expect(await repository.findById(ids.tenantA, view.cartId)).not.toBeNull();
+0161|     expect(await repository.findById(ids.tenantB, view.cartId)).toBeNull();
+0162|   });
+0163| 
+0164|   it('CART-T2 two independent clients: exactly one active cart for tenant/store/buyer', async () => {
+0165|     const first = makeCartService(pools.appPool);
+0166|     const second = makeCartService(pools.appPool2);
+0167|     const buyer = buyerRef(ids, 't2');
+0168|     const dto = { buyerEmail: buyer, quoteId: ids.quoteA };
+0169|     const results = await Promise.allSettled([
+0170|       first.service.create(dto, auth(ids), `CART-T2-A-${ids.runId}`),
+0171|       second.service.create(dto, auth(ids), `CART-T2-B-${ids.runId}`),
+0172|     ]);
+0173| 
+0174|     const fulfilled = results.filter((r) => r.status === 'fulfilled');
+0175|     const rejected = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
+0176|     expect(fulfilled).toHaveLength(1);
+0177|     expect(rejected).toHaveLength(1);
+0178|     expectPgFailure(rejected[0].reason, '23505', 'cart_active_buyer_uq');
+0179| 
+0180|     const activeCount = await countRows(
+0181|       pools.adminPool,
+0182|       `SELECT count(*)::int AS count FROM cart
+0183|         WHERE tenant_id::text = $1 AND store_id::text = $2 AND buyer_ref = $3 AND status = 'active'`,
+0184|       [ids.tenantA, ids.storeA, buyer],
+0185|     );
+0186|     expect(activeCount).toBe(1);
+0187|   });
+0188| 
+0189|   it('CART-T3 two independent clients with same expectedVersion: one wins, one returns null', async () => {
+0190|     const read = makeCartService(pools.appPool).repository;
+0191|     const current = await read.findById(ids.tenantA, ids.cartA);
+0192|     expect(current).not.toBeNull();
+0193|     const expectedVersion = current!.version;
+0194|     const next = { ...current!, version: expectedVersion + 1 };
+0195| 
+0196|     const first = makeCartService(pools.appPool).repository;
+0197|     const second = makeCartService(pools.appPool2).repository;
+0198|     const results = await Promise.all([
+0199|       first.compareAndSave(next, expectedVersion),
+0200|       second.compareAndSave(next, expectedVersion),
+0201|     ]);
+0202|     expect(results.filter((result) => result !== null)).toHaveLength(1);
+0203| 
+0204|     const after = await read.findById(ids.tenantA, ids.cartA);
+0205|     expect(after?.version).toBe(expectedVersion + 1);
+0206|   });
+0207| 
+0208|   it('CART-T4 cross-store product is rejected by cart_item_cart_store_tenant_fk; frozen active-store uniqueness intact', async () => {
+0209|     // FIXTURE-REPAIR-002: store_tenant_active_uq is a PARTIAL unique index
+0210|     // ON store(tenant_id) WHERE deleted_at IS NULL. The second store of
+0211|     // tenantA is therefore created ARCHIVED (deleted_at set), which is legal
+0212|     // without weakening the frozen constraint. Assert exactly one active
+0213|     // store remains for tenantA before exercising the composite FK.
+0214|     const activeStores = await countRows(
+0215|       pools.adminPool,
+0216|       'SELECT count(*)::int AS count FROM store WHERE tenant_id::text = $1 AND deleted_at IS NULL',
+0217|       [ids.tenantA],
+0218|     );
+0219|     expect(activeStores).toBe(1);
+0220| 
+0221|     const archived = await pools.adminPool.query(
+0222|       'SELECT deleted_at FROM store WHERE id::text = $1 AND tenant_id::text = $2',
+0223|       [ids.storeOther, ids.tenantA],
+0224|     );
+0225|     expect(archived.rows[0]).toBeDefined();
+0226|     expect(archived.rows[0].deleted_at).not.toBeNull();
+0227| 
+0228|     // cartA is anchored to storeA, so a cart_item referencing the archived
+0229|     // storeOther violates cart_item_cart_store_tenant_fk (cart_id,store_id,
+0230|     // tenant_id) -> cart(id,store_id,tenant_id). No frozen constraint changed.
+0231|     await expectSqlRejection(
+0232|       withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
+0233|         await client.query(
+0234|           `INSERT INTO cart_item
+0235|              (id, tenant_id, cart_id, product_id, store_id, quantity,
+0236|               unit_amount_minor, pricing_currency, name_snapshot)
+0237|            VALUES ($1,$2,$3,$4,$5,1,1000,'USD','archived-store-product')`,
+0238|           [newUlid(), ids.tenantA, ids.cartA, ids.productOtherStore, ids.storeOther],
+0239|         );
+0240|       }),
+0241|       '23503',
+0242|       'cart_item_cart_store_tenant_fk',
+0243|     );
+0244|   });
+0245| 
+0246|   it('CART-T5 an out-of-range unit_amount_minor is rejected by CHECK', async () => {
+0247|     await expectSqlRejection(
+0248|       withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
+0249|         await client.query(
+0250|           `INSERT INTO cart_item
+0251|              (id, tenant_id, cart_id, product_id, store_id, quantity,
+0252|               unit_amount_minor, pricing_currency, name_snapshot)
+0253|            VALUES ($1,$2,$3,$4,$5,1,$6,'USD','oversized')`,
+0254|           [
+0255|             newUlid(),
+0256|             ids.tenantA,
+0257|             ids.cartA,
+0258|             ids.productA,
+0259|             ids.storeA,
+0260|             '9007199254740992',
+0261|           ],
+0262|         );
+0263|       }),
+0264|       '23514',
+0265|       'cart_item_unit_amount_minor_check',
+0266|     );
+0267|   });
+0268| 
+0269|   it('CART-T6 consumed/expired/cancelled quotes cannot anchor a new cart', async () => {
+0270|     const { service } = makeCartService(pools.appPool);
+0271|     const cases: Array<[string, string]> = [
+0272|       [ids.quoteConsumed, 'consumed'],
+0273|       [ids.quoteExpired, 'expired'],
+0274|       [ids.quoteCancelled, 'cancelled'],
+0275|     ];
+0276|     for (const [quoteId, label] of cases) {
+0277|       await expectHttpRejection(
+0278|         service.create(
+0279|           { buyerEmail: buyerRef(ids, `t6-${label}`), quoteId },
+0280|           auth(ids),
+0281|           `CART-T6-${label}-${ids.runId}`,
+0282|         ),
+0283|         [404, 422],
+0284|       );
+0285|     }
+0286|     const created = await countRows(
+0287|       pools.adminPool,
+0288|       `SELECT count(*)::int AS count FROM cart
+0289|         WHERE tenant_id::text = $1 AND buyer_ref LIKE $2`,
+0290|       [ids.tenantA, `buyer-t6-%`],
+0291|     );
+0292|     expect(created).toBe(0);
+0293|   });
+0294| 
+0295|   it('CART-T7 revoked credential is not checked at cart create, only at finalize', async () => {
+0296|     const { service } = makeCartService(pools.appPool);
+0297|     const view = await service.create(
+0298|       { buyerEmail: buyerRef(ids, 't7'), quoteId: ids.quoteA },
+0299|       auth(ids),
+0300|       `CART-T7-CREATE-${ids.runId}`,
+0301|     );
+0302|     expect(view.quoteId).toBe(ids.quoteA);
+0303| 
+0304|     const quoteService = new QuoteService(pools.appPool);
+0305|     await quoteService.revokeAccess(
+0306|       ids.quoteA,
+0307|       { accessToken: plaintextToken(ids, 'A') },
+0308|       auth(ids),
+0309|       `CART-T7-REVOKE-${ids.runId}`,
+0310|     );
+0311| 
+0312|     const before = await countRows(
+0313|       pools.adminPool,
+0314|       'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
+0315|       [ids.tenantA],
+0316|     );
+0317|     await expectHttpRejection(
+0318|       quoteService.consumeQuote(
+0319|         ids.quoteA,
+0320|         {
+0321|           buyerEmail: buyerRef(ids, 't7-finalize'),
+0322|           requestId: `CART-T7-FINALIZE-${ids.runId}`,
+0323|           accessToken: plaintextToken(ids, 'A'),
+0324|         },
+0325|         auth(ids),
+0326|         `CART-T7-FINALIZE-${ids.runId}`,
+0327|       ),
+0328|       [400, 404],
+0329|     );
+0330|     const after = await countRows(
+0331|       pools.adminPool,
+0332|       'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
+0333|       [ids.tenantA],
+0334|     );
+0335|     expect(after).toBe(before);
+0336|   });
+0337| 
+0338|   it.skip('CART-T8 NOT APPLICABLE (DB): frozen 0014 has no cancelled->active guard trigger; no DB write is performed', () => {
+0339|     // Intentionally empty. Do not enable until a trigger is separately authorized.
+0340|   });
+0341| 
+0342|   it.skip('CART-T9 NOT APPLICABLE (DB): frozen 0014 has no updated_at trigger; no DB write is performed', () => {
+0343|     // Intentionally empty. Application now() behavior is covered by unit tests.
+0344|   });
+0345| 
+0346|   it('CART-T10 checkout-input is a real read-only service hand-off producing no order rows', async () => {
+0347|     const { service } = makeCartService(pools.appPool);
+0348|     const before = await countRows(
+0349|       pools.adminPool,
+0350|       'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
+0351|       [ids.tenantA],
+0352|     );
+0353|     const input = await service.checkoutInput(ids.cartA, auth(ids), `CART-T10-${ids.runId}`);
+0354| 
+0355|     expect(input.cartId).toBe(ids.cartA);
+0356|     expect(input.items.length).toBeGreaterThan(0);
+0357|     expect(input.subtotalMinor).toBe(1000);
+0358|     const keys = Object.keys(input);
+0359|     expect(keys).not.toContain('orderId');
+0360|     expect(keys).not.toContain('paymentStatus');
+0361|     expect(keys).not.toContain('amountFromClient');
+0362| 
+0363|     const after = await countRows(
+0364|       pools.adminPool,
+0365|       'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
+0366|       [ids.tenantA],
+0367|     );
+0368|     expect(after).toBe(before);
+0369|   });
+0370| 
+0371|   it('CART-T11 gcos_app has no BYPASSRLS and cross-tenant cart/cart_item UPDATE+DELETE affect 0 rows', async () => {
+0372|     const role = await pools.adminPool.query(
+0373|       'SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = $1',
+0374|       [APP_DB_USER],
+0375|     );
+0376|     expect(role.rows[0]).toBeDefined();
+0377|     expect(role.rows[0].rolsuper).toBe(false);
+0378|     expect(role.rows[0].rolbypassrls).toBe(false);
+0379| 
+0380|     await withTenant(pools.appPool, { tenantId: ids.tenantB }, async (client) => {
+0381|       const cartUpdate = await client.query(
+0382|         "UPDATE cart SET status = 'cancelled' WHERE id::text = $1 AND tenant_id::text = $2",
+0383|         [ids.cartA, ids.tenantA],
+0384|       );
+0385|       expect(cartUpdate.rowCount).toBe(0);
+0386|       const cartDelete = await client.query(
+0387|         'DELETE FROM cart WHERE id::text = $1 AND tenant_id::text = $2',
+0388|         [ids.cartA, ids.tenantA],
+0389|       );
+0390|       expect(cartDelete.rowCount).toBe(0);
+0391|       const itemUpdate = await client.query(
+0392|         'UPDATE cart_item SET quantity = 99 WHERE id::text = $1 AND tenant_id::text = $2',
+0393|         [ids.cartItemA, ids.tenantA],
+0394|       );
+0395|       expect(itemUpdate.rowCount).toBe(0);
+0396|       const itemDelete = await client.query(
+0397|         'DELETE FROM cart_item WHERE id::text = $1 AND tenant_id::text = $2',
+0398|         [ids.cartItemA, ids.tenantA],
+0399|       );
+0400|       expect(itemDelete.rowCount).toBe(0);
+0401|     });
+0402| 
+0403|     const state = await pools.adminPool.query(
+0404|       "SELECT status FROM cart WHERE id = $1 AND tenant_id = $2",
+0405|       [ids.cartA, ids.tenantA],
+0406|     );
+0407|     expect(state.rows[0].status).toBe('active');
+0408|   });
+0409| 
+0410|   it('CART-T12 BIGINT beyond MAX_SAFE_INTEGER fails closed at DB CHECK and leaves data unchanged', async () => {
+0411|     await expectSqlRejection(
+0412|       withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
+0413|         await client.query(
+0414|           `UPDATE cart_item SET unit_amount_minor = $1
+0415|             WHERE id::text = $2 AND tenant_id::text = $3`,
+0416|           ['9007199254740992', ids.cartItemA, ids.tenantA],
+0417|         );
+0418|       }),
+0419|       '23514',
+0420|       'cart_item_unit_amount_minor_check',
+0421|     );
+0422|     const after = await pools.adminPool.query(
+0423|       'SELECT unit_amount_minor::text AS amount FROM cart_item WHERE id = $1 AND tenant_id = $2',
+0424|       [ids.cartItemA, ids.tenantA],
+0425|     );
+0426|     expect(after.rows[0].amount).toBe('1000');
+0427|   });
+0428| });
+
+=== apps/api/src/db/database.module.ts ===
+0001| import { Global, Module, OnApplicationShutdown, Inject } from '@nestjs/common';
+0002| import { Pool, PoolClient } from 'pg';
+0003| 
+0004| export const DATABASE_POOL = 'DATABASE_POOL';
+0005| 
+0006| export interface DbConfig {
+0007|   connectionString: string;
+0008| }
+0009| 
+0010| /** Build a pg connection string from environment (NO real secrets in source). */
+0011| export function buildConnectionString(): string {
+0012|   const user = process.env.APP_DB_USER ?? 'gcos_app';
+0013|   const password = process.env.APP_DB_PASSWORD ?? '<REDACTED>';
+0014|   const host = process.env.POSTGRES_HOST ?? '127.0.0.1';
+0015|   const port = process.env.POSTGRES_PORT ?? '5432';
+0016|   const database = process.env.POSTGRES_DB ?? 'gcos_dev';
+0017|   return `postgresql://${encodeURIComponent(user)}:<REDACTED>@${host}:${port}/${database}`;
+0018| }
+0019| 
+0020| /**
+0021|  * Single pg Pool shared by the API (only business API allowed to touch DB).
+0022|  * Row-level security context is applied per transaction via SET LOCAL.
+0023|  */
+0024| @Global()
+0025| @Module({
+0026|   providers: [
+0027|     {
+0028|       provide: DATABASE_POOL,
+0029|       useFactory: () =>
+0030|         new Pool({
+0031|           connectionString: buildConnectionString(),
+0032|           max: 10,
+0033|           idleTimeoutMillis: 30_000,
+0034|         }),
+0035|     },
+0036|   ],
+0037|   exports: [DATABASE_POOL],
+0038| })
+0039| export class DatabaseModule implements OnApplicationShutdown {
+0040|   constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+0041| 
+0042|   async onApplicationShutdown(): Promise<void> {
+0043|     await this.pool.end();
+0044|   }
+0045| }
+0046| 
+0047| /**
+0048|  * Run `fn` in a transaction with tenant + user context bound via SET LOCAL.
+0049|  * SET LOCAL is transaction-scoped and auto-reverts on COMMIT/ROLLBACK, so no
+0050|  * DISCARD ALL is required and pool reuse cannot leak tenant context.
+0051|  */
+0052| export async function withTenant<T>(
+0053|   pool: Pool,
+0054|   params: { tenantId?: string; userId?: string },
+0055|   fn: (client: PoolClient) => Promise<T>,
+0056| ): Promise<T> {
+0057|   const client = await pool.connect();
+0058|   try {
+0059|     await client.query('BEGIN');
+0060|     if (params.tenantId) {
+0061|       await client.query('SELECT set_config($1, $2, true)', ['app.tenant_id', params.tenantId]);
+0062|     }
+0063|     if (params.userId) {
+0064|       await client.query('SELECT set_config($1, $2, true)', ['app.user_id', params.userId]);
+0065|     }
+0066|     const result = await fn(client);
+0067|     await client.query('COMMIT');
+0068|     return result;
+0069|   } catch (error) {
+0070|     await client.query('ROLLBACK');
+0071|     throw error;
+0072|   } finally {
+0073|     client.release();
+0074|   }
+0075| }
+
+=== apps/api/src/cart/cart.service.ts ===
+0001| import { HttpException, Inject, Injectable } from '@nestjs/common';
+0002| import { isQuoteUlid, newUlid } from '@gcos/shared';
+0003| import { apiError, type ApiErrorCode } from '../common/api-error';
+0004| import type { AuthContext } from '../auth/session.guard';
+0005| import {
+0006|   CartDomainError,
+0007|   addItem,
+0008|   assertSameQuoteAnchor,
+0009|   buildCheckoutInput,
+0010|   createCart,
+0011|   removeItem,
+0012|   toCartView,
+0013|   transitionStatus,
+0014|   updateQuantity,
+0015|   type Cart,
+0016|   type CartQuoteSnapshot,
+0017|   type CartView,
+0018|   type CheckoutInput,
+0019| } from './cart.domain';
+0020| import {
+0021|   CART_CATALOG,
+0022|   CART_QUOTES,
+0023|   CART_REPOSITORY,
+0024|   type CartCatalogPort,
+0025|   type CartQuotePort,
+0026|   type CartRepositoryPort,
+0027| } from './cart.ports';
+0028| import type {
+0029|   AddCartItemDto,
+0030|   CancelCartDto,
+0031|   CreateCartDto,
+0032|   UpdateCartItemDto,
+0033| } from './cart.dto';
+0034| 
+0035| /**
+0036|  * API-local HTTP status mapping. Existing codes keep their frozen statuses;
+0037|  * CART_QUOTE_CONFLICT is the only addition (founder-approved 2026-11-28).
+0038|  */
+0039| function httpStatusFor(code: ApiErrorCode): number {
+0040|   switch (code) {
+0041|     case 'NOT_FOUND':
+0042|       return 404;
+0043|     case 'CART_MERCHANT_MISMATCH':
+0044|     case 'CART_QUOTE_CONFLICT':
+0045|     case 'CART_VERSION_CONFLICT':
+0046|     case 'PRICE_CHANGED':
+0047|       return 409;
+0048|     case 'QUOTE_EXPIRED':
+0049|     case 'QUOTE_ALREADY_CONSUMED':
+0050|     case 'QUOTE_AMOUNT_MISMATCH':
+0051|       return 422;
+0052|     default:
+0053|       return 400;
+0054|   }
+0055| }
+0056| 
+0057| /**
+0058|  * S2 cart application service.
+0059|  *
+0060|  * Tenant is taken ONLY from SessionGuard AuthContext. Product and Quote data
+0061|  * come ONLY from server-side ports. No client field can carry money, currency,
+0062|  * tenant, store, order id or payment state.
+0063|  */
+0064| @Injectable()
+0065| export class CartService {
+0066|   constructor(
+0067|     @Inject(CART_CATALOG) private readonly catalog: CartCatalogPort,
+0068|     @Inject(CART_QUOTES) private readonly quotes: CartQuotePort,
+0069|     @Inject(CART_REPOSITORY) private readonly repository: CartRepositoryPort,
+0070|   ) {}
+0071| 
+0072|   private domainException(error: CartDomainError, requestId: string): HttpException {
+0073|     const code = error.code as ApiErrorCode;
+0074|     return new HttpException(
+0075|       JSON.stringify(apiError(code, error.message, requestId)),
+0076|       httpStatusFor(code),
+0077|     );
+0078|   }
+0079| 
+0080|   private async run<T>(work: () => Promise<T>, requestId: string): Promise<T> {
+0081|     try {
+0082|       return await work();
+0083|     } catch (error) {
+0084|       if (error instanceof CartDomainError) throw this.domainException(error, requestId);
+0085|       throw error;
+0086|     }
+0087|   }
+0088| 
+0089|   private async loadCart(tenantId: string, cartId: string, requestId: string): Promise<Cart> {
+0090|     const cart = await this.repository.findById(tenantId, cartId);
+0091|     if (!cart) {
+0092|       throw new HttpException(
+0093|         JSON.stringify(apiError('NOT_FOUND', 'Cart not found', requestId)),
+0094|         404,
+0095|       );
+0096|     }
+0097|     return cart;
+0098|   }
+0099| 
+0100|   private fail(code: ApiErrorCode, message: string, requestId: string): never {
+0101|     throw new HttpException(
+0102|       JSON.stringify(apiError(code, message, requestId)),
+0103|       httpStatusFor(code),
+0104|     );
+0105|   }
+0106| 
+0107|   async create(dto: CreateCartDto, auth: AuthContext, requestId: string): Promise<CartView> {
+0108|     return this.run(async () => {
+0109|       if (!isQuoteUlid(auth.tenantId)) this.fail('VALIDATION_ERROR', 'Invalid tenant context', requestId);
+0110|       const buyerRef = dto.buyerEmail.trim().toLowerCase();
+0111|       const quote = await this.quotes.findQuote(auth.tenantId, dto.quoteId);
+0112|       if (!quote) this.fail('NOT_FOUND', 'Quote not found', requestId);
+0113|       const product = await this.catalog.findProduct(auth.tenantId, quote.productId);
+0114|       if (!product) this.fail('NOT_FOUND', 'Product not found', requestId);
+0115| 
+0116|       const existing = await this.repository.findActiveByBuyer(
+0117|         auth.tenantId,
+0118|         product.storeId,
+0119|         buyerRef,
+0120|       );
+0121|       // Q-03 (founder-approved 2026-11-28): an active cart may only be reused
+0122|       // for the SAME Quote. A different Quote must never be composed into the
+0123|       // old cart's view/checkoutReady, and must never silently replace it.
+0124|       if (existing) {
+0125|         assertSameQuoteAnchor(existing, dto.quoteId);
+0126|         return toCartView(existing, quote, new Date());
+0127|       }
+0128| 
+0129|       const cart = createCart({
+0130|         id: newUlid(),
+0131|         tenantId: auth.tenantId,
+0132|         buyerRef,
+0133|         quote,
+0134|         product,
+0135|         now: new Date(),
+0136|       });
+0137|       const saved = await this.repository.save(cart);
+0138|       return toCartView(saved, quote, new Date());
+0139|     }, requestId);
+0140|   }
+0141| 
+0142|   async get(cartId: string, auth: AuthContext, requestId: string): Promise<CartView> {
+0143|     return this.run(async () => {
+0144|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0145|       const quote = await this.quotes.findQuote(auth.tenantId, cart.quoteId);
+0146|       return toCartView(cart, quote, new Date());
+0147|     }, requestId);
+0148|   }
+0149| 
+0150|   async add(
+0151|     cartId: string,
+0152|     dto: AddCartItemDto,
+0153|     auth: AuthContext,
+0154|     requestId: string,
+0155|   ): Promise<CartView> {
+0156|     return this.run(async () => {
+0157|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0158|       const quote = await this.quotes.findQuote(auth.tenantId, cart.quoteId);
+0159|       if (!quote) this.fail('NOT_FOUND', 'Quote not found', requestId);
+0160|       const product = await this.catalog.findProduct(auth.tenantId, dto.productId);
+0161|       if (!product) this.fail('NOT_FOUND', 'Product not found', requestId);
+0162| 
+0163|       const next = addItem(cart, product, dto.expectedVersion, new Date(), quote);
+0164|       const saved = await this.repository.compareAndSave(next, dto.expectedVersion);
+0165|       if (!saved) this.fail('CART_VERSION_CONFLICT', 'Cart was modified concurrently', requestId);
+0166|       return toCartView(saved, quote, new Date());
+0167|     }, requestId);
+0168|   }
+0169| 
+0170|   async setQuantity(
+0171|     cartId: string,
+0172|     productId: string,
+0173|     dto: UpdateCartItemDto,
+0174|     auth: AuthContext,
+0175|     requestId: string,
+0176|   ): Promise<CartView> {
+0177|     return this.run(async () => {
+0178|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0179|       const quote = await this.quotes.findQuote(auth.tenantId, cart.quoteId);
+0180|       const next = updateQuantity(
+0181|         cart,
+0182|         productId,
+0183|         dto.quantity,
+0184|         dto.expectedVersion,
+0185|         new Date(),
+0186|       );
+0187|       const saved = await this.repository.compareAndSave(next, dto.expectedVersion);
+0188|       if (!saved) this.fail('CART_VERSION_CONFLICT', 'Cart was modified concurrently', requestId);
+0189|       return toCartView(saved, quote, new Date());
+0190|     }, requestId);
+0191|   }
+0192| 
+0193|   async remove(
+0194|     cartId: string,
+0195|     productId: string,
+0196|     expectedVersion: number,
+0197|     auth: AuthContext,
+0198|     requestId: string,
+0199|   ): Promise<CartView> {
+0200|     return this.run(async () => {
+0201|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0202|       const quote = await this.quotes.findQuote(auth.tenantId, cart.quoteId);
+0203|       const next = removeItem(cart, productId, expectedVersion, new Date());
+0204|       const saved = await this.repository.compareAndSave(next, expectedVersion);
+0205|       if (!saved) this.fail('CART_VERSION_CONFLICT', 'Cart was modified concurrently', requestId);
+0206|       return toCartView(saved, quote, new Date());
+0207|     }, requestId);
+0208|   }
+0209| 
+0210|   async cancel(
+0211|     cartId: string,
+0212|     dto: CancelCartDto,
+0213|     auth: AuthContext,
+0214|     requestId: string,
+0215|   ): Promise<CartView> {
+0216|     return this.run(async () => {
+0217|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0218|       const quote = await this.quotes.findQuote(auth.tenantId, cart.quoteId);
+0219|       const next = transitionStatus(cart, 'cancelled', dto.expectedVersion, new Date());
+0220|       const saved = await this.repository.compareAndSave(next, dto.expectedVersion);
+0221|       if (!saved) this.fail('CART_VERSION_CONFLICT', 'Cart was modified concurrently', requestId);
+0222|       return toCartView(saved, quote, new Date());
+0223|     }, requestId);
+0224|   }
+0225| 
+0226|   /** Read-only hand-off for a future Checkout service. Creates NO order. */
+0227|   async checkoutInput(
+0228|     cartId: string,
+0229|     auth: AuthContext,
+0230|     requestId: string,
+0231|   ): Promise<CheckoutInput> {
+0232|     return this.run(async () => {
+0233|       const cart = await this.loadCart(auth.tenantId, cartId, requestId);
+0234|       const quote: CartQuoteSnapshot | null = await this.quotes.findQuote(
+0235|         auth.tenantId,
+0236|         cart.quoteId,
+0237|       );
+0238|       return buildCheckoutInput(cart, quote, new Date());
+0239|     }, requestId);
+0240|   }
+0241| }
+

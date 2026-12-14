@@ -1,0 +1,64 @@
+# 最终交付报告 — E 财务政策最终化与实施准备
+
+任务编号：`GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-FINALIZATION-AND-IMPLEMENTATION-READINESS-001`
+
+## 1. 分层最终状态
+
+```text
+DOCUMENTATION: PASS
+LEDGER FEASIBILITY: BLOCKED
+E IMPLEMENTATION READINESS: BLOCKED
+F/G: DESIGN ONLY
+SOURCE IMPLEMENTATION: NOT AUTHORIZED
+MIGRATION / PG16 EXECUTION: NOT AUTHORIZED
+COMMERCIAL RELEASE: NOT READY
+```
+
+## 2. 已完成内容
+
+1. 修订 `FIN_P31_ZERO_JOURNAL_01_INDEPENDENT_DECISION.md`，补齐强制条款 3.1–3.5：Journal 业务性质、金额规则、账户语义、退款约束、保留决策状态。
+2. 基于当前源码完成 Ledger v1 A–F 可行性审查，结论 `LEDGER_V1_MOCK_ONLY_JOURNAL_FEASIBILITY: BLOCKED`。
+3. 给出唯一推荐方案：当前 Ledger v1 不生成 Mock-only Journal，采用 `MOCK_ONLY_ORDER_BINDING + FinancialEvent + FinancialObservation` 作为权威退款证据模型；若坚持 Journal，须另案完成 Ledger v2 事实模式能力。
+4. 完成 E 阶段源码文件变更设计、Binding 不变量、Migration Up/Down、RLS/ACL/DEFINER、PG16 验收矩阵、冻结保护、实施顺序与分项授权清单。
+5. 明确 F/G 只做依赖设计，不实施；H Runtime Acceptance 未授权。
+6. 将修订文档同步到 CURRENT 指向备份的对应路径，未创建新备份、未更新 CURRENT、未删除旧备份。
+
+## 3. 关键证据
+
+| 项目 | 结果 |
+|---|---|
+| FIN 独立页 | 已修订；签署栏空白，仍 `PENDING FOUNDER DECISION` |
+| 账户模型 | `MEMO_OBSERVATION` 不可 postable；postable 账户均为真实会计语义 |
+| Journal 不变量 | 至少两行、正数、借贷平衡、postable 账户；无 `fact_mode` |
+| 支付结算现状 | `postPaymentCaptured()` 返回 `OBSERVED_ONLY, journalId: null` |
+| 退款上下文风险 | `0025.gcos_refund_load_order_context()` 存在 tenant 最新 Journal fallback |
+| Registry | 当前最高 0026；0027/0028 不存在；本包不预设编号 |
+| 文档同步 | 10/10 文件 PRIMARY ↔ BACKUP SHA-256 OK |
+| EFG 清单 | 4/4 OK |
+| 授权包清单 | 4/4 OK |
+| CURRENT | 仍为 `GCOS_BACKUP_20261204_062739`，哈希 `6e312aa30bb22c0047861a5710343cc6b00d51f334d8b234c869e86ae5122c98` |
+
+## 4. 未完成 / 未授权
+
+```text
+Founder decision on FIN: PENDING
+Founder decision on MOCK_ONLY_ORDER_BINDING: PENDING
+E source implementation: NOT AUTHORIZED
+E Migration creation/registration/execution: NOT AUTHORIZED
+PG16 runtime execution: NOT AUTHORIZED
+F implementation: NOT AUTHORIZED
+G implementation: NOT AUTHORIZED
+Real Provider / real funds / production: PROHIBITED
+```
+
+## 5. 交付文件
+
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-EFG-FOUNDER-DECISION-CLOSURE-PACKAGE-001/FIN_P31_ZERO_JOURNAL_01_INDEPENDENT_DECISION.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-EFG-FOUNDER-DECISION-CLOSURE-PACKAGE-001/FOUNDER_DECISION_CLOSURE_PACKAGE.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-EFG-FOUNDER-DECISION-CLOSURE-PACKAGE-001/EVIDENCE_INDEX.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-EFG-FOUNDER-DECISION-CLOSURE-PACKAGE-001/FOUNDER_SIGNATURE_SHEET.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001/GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001/BEFORE_AFTER_SHA256.txt`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001/DOCUMENT_SYNC_REPORT.md`
+- `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001/FINAL_DELIVERY_REPORT.md`
+- 两个目录内的 `SHA256_MANIFEST.txt`

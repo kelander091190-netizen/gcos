@@ -1,0 +1,64 @@
+GCOS_APP CREDENTIAL SYNC PREPARATION 001 — STATIC ACCEPTANCE MATRIX
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-PREPARATION-001
+METHOD=static review only. NO PostgreSQL/Docker connection, NO SQL execution,
+       NO ALTER ROLE, NO Migration, NO authentication attempt, NO verifier access.
+
+=== A. TASK-BOOK REQUIRED SECTIONS (10/10) ===
+  #  | REQUIRED SECTION                              | REPORT | EVIDENCE                              | VERDICT
+  1  | 角色职责矩阵                                   | §2     | ROLE_RESPONSIBILITY_MATRIX.txt        | PASS
+  2  | 凭证来源及同步关系                             | §3     | CREDENTIAL_SOURCE_SYNC_MAP.txt        | PASS
+  3  | 安全秘密传递方案及其风险分析                   | §4     | SECRET_TRANSFER_DESIGN.txt            | PASS
+  4  | 精确 SQL 操作范围                             | §5     | SQL_SCOPE_SPEC.txt                    | PASS
+  5  | 执行前备份及恢复边界                           | §6     | BACKUP_RECOVERY_BOUNDARY.txt          | PASS
+  6  | 角色属性不变性检查                             | §7     | ROLE_INVARIANCE_SPEC.txt              | PASS
+  7  | 独立认证门禁                                   | §8     | AUTH_GATE_SPEC.txt                    | PASS
+  8  | 失败停止条件                                   | §9     | STOP_CONDITIONS_AND_AUTHORIZATION.txt | PASS
+  9  | 所需创始人授权清单                             | §10    | STOP_CONDITIONS_AND_AUTHORIZATION.txt | PASS
+  10 | SHA-256 清单                                   | §12    | *_SHA256.csv (generated last)         | PASS
+  TOTAL=10  PASS=10  FAIL=0
+
+=== B. COMPLIANCE CHECKS (strict prohibitions) ===
+  C-01  connect PostgreSQL / Docker .................. NOT DONE   PASS
+  C-02  execute SQL / psql / ALTER ROLE / Migration ... NOT DONE   PASS
+  C-03  modify role / password / verifier ............. NOT DONE   PASS
+  C-04  modify env file / source code / config ........ NOT DONE   PASS
+  C-05  execute CART-T1 / T1-T12 ...................... NOT DONE   PASS
+  C-06  read/export pg_authid verifier ................ NOT DONE   PASS
+  C-07  connect production / cloud DB ................. NOT DONE   PASS
+  C-08  overwrite historical report / frozen file ..... NOT DONE   PASS
+        (only NEW report + NEW evidence dir + NEW manifest created)
+  C-09  plaintext in NEW deliverables ................. NONE      PASS
+        (all values <REDACTED>; scan 0 real hits. A read-only command
+         echoed a PRE-EXISTING archived literal into the session stream;
+         declared as R-10 and A-09, not written to any deliverable)
+  C-10  put plaintext into argv/stdout/stderr/logs .... NOT DONE   PASS
+  C-11  read db.env secret VALUES ..................... NOT DONE   PASS
+        (only non-secret metadata: key names, LEN, CR/LF counts, CRLF count)
+  C-12  12 checked files unchanged ..................... VERIFIED  PASS (12/12 MATCH)
+  C-13  prerequisite diagnostic report SHA ............ VERIFIED  PASS
+  TOTAL=13  PASS=13  FAIL=0
+
+=== C. DESIGN SELF-CONSISTENCY CHECKS ===
+  D-01  one and only one write statement .............. PASS (ALTER ROLE ... PASSWORD)
+  D-02  sole target role = gcos_app ................... PASS
+  D-03  gcos_test_app / gcos_test_admin untouched ..... PASS
+  D-04  NO GRANT gcos_app TO gcos_test_app ............ PASS (26A R1 preserved)
+  D-05  no verifier read even for rollback ............ PASS (ROLLBACK / replay design)
+  D-06  backup cannot roll back password => declared .. PASS (explicit boundary)
+  D-07  single authoritative credential source ........ PASS (SRC-2 only)
+  D-08  equality never proven by plaintext comparison . PASS (auth gate instead)
+  D-09  historical 26A -v argv defect identified ...... PASS (corrected by S1)
+  D-10  server-side statement logging addressed ....... PASS (session SET + residual declared)
+  D-11  transaction wraps ALTER ROLE + assertions ..... PASS
+  D-12  fail-closed on NULL / missing / unexpected .... PASS (IS TRUE/IS FALSE pattern)
+  D-13  auth gate PASS is NOT CART-T1 authorization ... PASS (explicit scope guard)
+  D-14  implementation remains PENDING ................ PASS
+  D-15  secret leak scan before closing backup ........ PASS (script + result)
+  TOTAL=15  PASS=15  FAIL=0
+
+=== D. OVERALL ===
+  SECTIONS=10/10  COMPLIANCE=13/13  DESIGN=15/15
+  DESIGN_ISSUES_REMAIN=0
+  BLOCKERS=0
+  PREPARATION_STATUS=PASS — PREPARATION COMPLETE
+  IMPLEMENTATION_STATUS=PENDING — AWAITING FOUNDER WRITTEN APPROVAL

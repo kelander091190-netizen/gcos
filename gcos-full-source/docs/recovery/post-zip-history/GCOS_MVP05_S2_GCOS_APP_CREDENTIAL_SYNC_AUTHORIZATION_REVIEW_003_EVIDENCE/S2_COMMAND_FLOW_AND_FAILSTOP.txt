@@ -1,0 +1,131 @@
+GCOS_APP CREDENTIAL SYNC — S2 COMMAND FLOW & FAIL-STOP SPEC
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-003
+STATUS=STATIC DESIGN ONLY. NOT EXECUTED, NOT AUTHORIZED.
+NO PLAINTEXT: values shown as <REDACTED> / <ENV_VAR> / <VERIFIER>. No literal stored.
+
+This file satisfies the requirement: "不得仅凭方案名称认定 S2 安全，必须给出可
+审查的命令流程和失败停止条件。"
+
+==============================================================================
+A. PRECONDITIONS (all must hold, else STOP — no attempt)
+==============================================================================
+  P-1  Founder has selected S2 (not S1) in A-03.
+  P-2  G-B1..G-B8 pre-execution gate PASS (see Review report §6).
+  P-3  515-row Catalog pre-snapshot captured.
+  P-4  G12-003 read-only acceptance (pre) = PASS.
+  P-5  psql/libpq version supports `\password` + PQencryptPasswordConn with the
+       server's password_encryption algorithm (checked read-only: SHOW server_version,
+       SHOW password_encryption; client `psql --version`).
+  P-6  S2 INPUT-METHOD PROBE (below) PASS. If it cannot be performed WITHOUT a
+       write, S2 is BLOCKED (do not guess).
+
+==============================================================================
+B. S2 INPUT-METHOD PROBE (read-only, no role change)
+==============================================================================
+  GOAL: prove psql `\password` reads its two prompts from a STDIN PIPE without
+        echo, so no argv/stdout/stderr/temp-file is needed.
+  SAFE PROBE (no ALTER of any real role):
+     - Use a SEPARATE, THROWAWAY connection that runs `\password` for a role name
+       that DOES NOT EXIST (or a probe that aborts before executing), so that
+       even if the prompt pipeline works, no existing role's verifier changes.
+       If the environment cannot guarantee "no real role change", the probe is
+       NOT safe => S2-e is BLOCKED and S2-b must be used instead.
+     - Confirm: prompts are consumed from stdin; no plaintext appears in stdout
+       or stderr; no history file is written; the trailing statement (if any)
+       errors harmlessly WITHOUT altering a real role.
+  PROBE FAIL => STOP. Do not proceed with S2-a. Choose S2-b or DEFER.
+
+==============================================================================
+C. S2-a COMMAND FLOW (native psql \password), reviewable, no literal secrets
+==============================================================================
+  Constraints enforced throughout:
+     - NO `set -x` / xtrace / `script` / `tee`.
+     - NO `source db.env`; controlled reader normalizes CRLF/LF, does not trim,
+       does not echo, keeps SRC-2 only in current-process memory.
+     - NO plaintext in: argv, stdout, stderr, ordinary temp file, SQL file,
+       heredoc-to-DISK. The plaintext travels ONLY through a stdin PIPE.
+     - psql started with: -X -q -v ON_ERROR_STOP=1 PSQL_HISTORY=/dev/null.
+     - NO -a / -e / -E / \set ECHO all.
+
+  High-level flow (conceptual; the implementation task writes the concrete steps):
+
+    # 1) controlled read of SRC-2 into an ENV VAR in the current process (no echo)
+    #    (variable name example: GCOS_SYNC_APP_PASSWORD)
+
+    # 2) build the stdin script so that:
+    #      BEGIN;
+    #      \password gcos_app          <-- consumes the NEXT two stdin lines as prompts
+    #      <password line 1>           <-- from ENV VAR, never from a file on disk
+    #      <password line 2>
+    #      <invariance-assertion DO block>   <-- runs inside the SAME transaction
+    #      COMMIT;
+    #    Piped to:  docker exec -i -e GCOS_SYNC_APP_PASSWORD <container> \
+    #                   psql -X -q -v ON_ERROR_STOP=1 PSQL_HISTORY=/dev/null \
+    #                        -U gcos_test_admin -d postgres
+    #    NOTE: `-i` (stdin, NO `-t`) so there is NO PTY to capture. If P-6 proved
+    #          that `\password` REQUIRES a TTY, S2-a is BLOCKED -> use S2-b.
+
+    # 3) the ALTER ROLE emitted by `\password` executes INSIDE the open BEGIN,
+    #    containing only the ENCRYPTED VERIFIER; the assertion then validates
+    #    attributes; COMMIT only if assertion passes.
+
+  WHY `BEGIN; \password ... COMMIT;` : preserves the transactional ROLLBACK
+  guarantee. If the assertion RAISEs, ON_ERROR_STOP aborts the txn => ROLLBACK =>
+  the previous verifier is untouched and is never read.
+
+  CRITICAL SUBTLETY the implementation MUST verify (not assume):
+     - that `\password`'s internal `SHOW password_encryption` + ALTER run on the
+       SAME connection and WITHIN the already-open transaction (psql uses one
+       connection; this is expected but MUST be confirmed by the probe/log).
+     - that no plaintext is echoed by the prompt when stdin is a pipe.
+
+==============================================================================
+D. S2-b COMMAND FLOW (audited client-side verifier builder) — fallback realization
+==============================================================================
+  Used if P-6 cannot prove the TTY/pipe behavior safely, or founder prefers it.
+    # 1) controlled read of SRC-2 (no echo).
+    # 2) audited local script computes the SCRAM-SHA-256 verifier
+    #      SCRAM-SHA-256$4096:<random 16-byte salt>$<StoredKey>:<ServerKey>
+    #    using PBKDF2-HMAC-SHA256; plaintext stays in the script's memory; the
+    #    script prints ONLY the verifier to the pipe (never the plaintext).
+    # 3) ONE statement inside the normal BEGIN/COMMIT:
+    #      ALTER ROLE gcos_app PASSWORD '<VERIFIER>';
+    # 4) invariance assertion + COMMIT.
+  S2-b requires its OWN review of the builder script (correctness of SCRAM
+  computation, salt randomness, no plaintext output) BEFORE use.
+
+==============================================================================
+E. FAIL-STOP CONDITIONS FOR S2 (any one => STOP, no retry, no CART-T1)
+==============================================================================
+  F-01  Founder did not select S2, or selected REJECT/DEFER.
+  F-02  Any G-B1..G-B8 gate fails.
+  F-03  S2 input-method probe cannot prove pipe/TTY behavior WITHOUT a write,
+        OR the probe shows any plaintext echo to stdout/stderr.
+  F-04  `\password` requires a TTY and only `-t` works (PTY capturable) and S2-b
+        is not authorized => BLOCKED.
+  F-05  password_encryption algorithm unsupported by client / encryption fails.
+  F-06  plaintext is ever observed in argv, stdout, stderr, a temp file, history,
+        the report, the evidence, or the backup package.
+  F-07  the ALTER does not run inside the intended transaction (rollback not
+        guaranteed) / assertion cannot be placed in the same txn.
+  F-08  invariance assertion fails => ROLLBACK => STOP.
+  F-09  post-commit pg_roles differs on any invariant field.
+  F-10  post G12-003 != PASS or 515-row Catalog diff != 0.
+  F-11  any other role changed / any GRANT-REVOKE / DML / DDL / Migration / config.
+  F-12  verifier (or any plaintext) detected by the secret scan in a NEW artifact.
+  F-13  independent authentication gate FAIL (incl. 28P01).
+  F-14  any connection to production / cloud / another DB.
+  F-15  temp secret file created / env var not unset.
+  On any F-xx: preserve redacted evidence, report FAIL/BLOCKED, wait for a NEW
+  founder authorization. NO automatic retry. Gate PASS is NOT a CART-T1 approval.
+
+==============================================================================
+F. WHAT S2 PRESERVES (unchanged from the original contract)
+==============================================================================
+  - Exactly ONE write statement remains: `ALTER ROLE gcos_app ... PASSWORD ...`
+    (its argument is the verifier instead of a psql-substituted plaintext).
+  - Transaction ROLLBACK on assertion failure.
+  - G12-003 read-only post acceptance.
+  - 515-row Catalog diff = 0.
+  - Independent authentication gate (28P01 => STOP).
+  - CART-T1 / T1-T12 remain OUT OF SCOPE, requiring separate authorization.

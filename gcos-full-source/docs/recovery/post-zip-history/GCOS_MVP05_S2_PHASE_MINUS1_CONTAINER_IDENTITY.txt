@@ -1,0 +1,37 @@
+# Phase -1 容器身份与只读前置核验证据
+# 采集时间：2026-11-29T22:57:32+08:00
+# 采集方式：docker inspect --format（只读，未打印任何环境变量值）
+
+NAME=/gcos-mvp05-s2-pg16-test
+ID=7078212b61c2e4aad78d33ab6807ae6e3ce73236500b0b1680f06bec9edf6273
+IMAGE=postgres:16.6
+IMAGE_ID=sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+STATE=running
+HEALTH=healthy
+EXITCODE=0
+RESTARTS=0
+STARTED=2026-11-29T08:07:09.531449176Z
+
+---MOUNTS---
+bind||/docker-entrypoint-initdb.d|RW=false
+volume|gcos-mvp05-s2-pg16-test-data|/var/lib/postgresql/data|RW=true
+
+---PORTS---
+5432/tcp->127.0.0.1:55432
+
+---ENV_KEYS_ONLY (values intentionally omitted)---
+POSTGRES_PASSWORD
+APP_PASSWORD
+POSTGRES_USER
+POSTGRES_DB
+TZ
+PATH
+GOSU_VERSION
+LANG
+PG_MAJOR
+PG_VERSION
+PGDATA
+
+---IMAGE_DIGEST---
+REPO_DIGESTS=[postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36]
+IMAGE_ID=sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36

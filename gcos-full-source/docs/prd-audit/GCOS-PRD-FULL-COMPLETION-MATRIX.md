@@ -1,0 +1,177 @@
+# GCOS PRD 全量功能完成矩阵（GCOS-PRD-FULL-COMPLETION-MATRIX）
+
+任务：`GCOS-PRD-FULL-SCOPE-TRACEABILITY-AND-REMAINING-WORK-AUDIT-001`
+审计基线：`GCOS_BACKUP_20261206_015053`　审计性质：只读
+需求来源：`GCOS_Core_Product_Production_PRD_v2.2.md`（SHA-256 `33172ba5...`，对应权威 DOCX `771f4cd7...`）
+
+状态定义：A=COMPLETE_AND_ACCEPTED｜B=IMPLEMENTED_NOT_FULLY_VERIFIED｜C=PARTIALLY_IMPLEMENTED｜D=MOCK_ONLY｜E=NOT_IMPLEMENTED｜F=EXTERNALLY_BLOCKED｜G=DEFERRED
+
+> 判定口径：代码存在 ≠ 功能实现 ≠ 模块集成 ≠ 完整验收。接口/页面/表/测试文件存在不直接认定完成；Mock、内存态、Noop、NOT_SUPPORTED 均不认定为真实商业能力；外部依赖阻断（Provider/合同/资金/合规/生产）单独标记 F，不伪装为代码未完成。
+
+## 一、136 条标准需求逐项矩阵
+
+| 功能编号 | PRD 来源 | 所属模块 | 优先级 | 当前实现状态 | 代码证据 | 测试证据 | 验收证据 | 未完成原因 | 后续处理建议 |
+|---|---|---|---|---|---|---|---|---|---|
+| AUTH-001 | PRD v2.2 L1105 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | C PARTIALLY_IMPLEMENTED | apps/api/src/auth/auth.controller.ts:27 POST /auth/register; auth.service.ts register() | apps/api/src/auth/auth.service.test.ts | internal-platform-completion REGRESSION_TEST.log (887 PASS) | 注册与唯一身份实现；但邮箱验证/滥用防护未落地，非完整账户闭环 | 补邮箱验证与防滥用后再评 A |
+| AUTH-002 | PRD v2.2 L1127 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | E NOT_IMPLEMENTED | 无邮箱验证/MFA/密码重置符号（apps/api/src/auth 全局 grep 0 命中） | 无 | 无 | PRD 要求的邮箱验证与滥用防护未见任何源码实现 | 新建 P0 账户安全任务：验证邮件/限流/滥用防护 |
+| AUTH-003 | PRD v2.2 L1145 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | A COMPLETE_AND_ACCEPTED | auth.controller.ts:47/67 POST login/logout, :76 GET me；platform-auth.controller.ts 独立平台会话 | auth.service.test.ts、session 相关测试 | Buyer/Guest 授权 D-1~D-13、平台会话测试 PASS | 登录/会话/登出有真实 API 与测试 | 保持 |
+| AUTH-004 | PRD v2.2 L1163 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | E NOT_IMPLEMENTED | auth 模块 grep mfa/2fa/twoFactor 0 命中 | 无 | 无 | 多因素认证未实现 | 新建 MFA 任务（P0 账户安全） |
+| AUTH-005 | PRD v2.2 L1181 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | E NOT_IMPLEMENTED | auth 模块 grep resetPassword/forgotPassword 0 命中 | 无 | 无 | 密码重置与账户恢复未实现 | 新建密码重置任务 |
+| AUTH-006 | PRD v2.2 L1197 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | C PARTIALLY_IMPLEMENTED | auth.controller.ts GET me；merchant.controller.ts PATCH profile；account 页面存在 | merchant controller 测试 | website-remediation 报告 §1 | 部分资料可改（商户 profile）；登录邮箱/密码修改未开放（历史 F-14 类） | 补账户安全设置页 API |
+| AUTH-007 | PRD v2.2 L1213 / 身份认证与账户安全 | 身份认证与账户安全 | P0 | C PARTIALLY_IMPLEMENTED | platform-ops.controller.ts:457 POST users/:id/status（平台侧）；identity appealDecision | identity/platform-review.test.ts | internal-platform-completion B 工作包 | 平台用户限制与身份申诉有内部实现；账户级限制/申诉闭环不完整 | 统一账户限制与申诉链路 |
+| AUTH-008 | PRD v2.2 L1231 / 身份认证与账户安全 | 身份认证与账户安全 | P1 | E NOT_IMPLEMENTED | 无账户关闭/数据导出 API（identity requestIdentityExport 为 NOT_SUPPORTED_IN_SOURCE_IMPL 且仅身份资料） | 无 | 无 | 数据导出与账户关闭（P1）未实现 | P1 排期 |
+| TEN-001 | PRD v2.2 L1251 / 多租户与团队 | 多租户与团队 | P0 | A COMPLETE_AND_ACCEPTED | 0001_auth_tenant.sql；db/database.module.ts withTenant/withAuthenticatedTenant；auth register 建 tenant | db/database.module.test、auth 测试 | credgen 安全测试、PG16 迁移 0001 PASS（历史） | Tenant 创建与上下文解析有真实持久化与安全门禁 | 保持 |
+| TEN-002 | PRD v2.2 L1269 / 多租户与团队 | 多租户与团队 | P0 | A COMPLETE_AND_ACCEPTED | 0001_auth_tenant.sql；db/database.module.ts withTenant/withAuthenticatedTenant；auth register 建 tenant | db/database.module.test、auth 测试 | credgen 安全测试、PG16 迁移 0001 PASS（历史） | Tenant 创建与上下文解析有真实持久化与安全门禁 | 保持 |
+| TEN-003 | PRD v2.2 L1287 / 多租户与团队 | 多租户与团队 | P0 | C PARTIALLY_IMPLEMENTED | 0001 membership 表；platform-ops users/:id/role；商户侧仅 owner 断言 | platform-admin.test.ts | internal-platform-completion B 工作包 | 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29） | 补团队邀请与商户 RBAC |
+| TEN-004 | PRD v2.2 L1305 / 多租户与团队 | 多租户与团队 | P0 | C PARTIALLY_IMPLEMENTED | 0001 membership 表；platform-ops users/:id/role；商户侧仅 owner 断言 | platform-admin.test.ts | internal-platform-completion B 工作包 | 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29） | 补团队邀请与商户 RBAC |
+| TEN-005 | PRD v2.2 L1323 / 多租户与团队 | 多租户与团队 | P0 | A COMPLETE_AND_ACCEPTED | 0001 tenant.status + 0009 lifecycle；platform.controller.ts:47 POST merchants/:id/status | platform 测试 | PG16 0009 lifecycle PASS（历史） | 组织状态机完整 | 保持 |
+| TEN-006 | PRD v2.2 L1339 / 多租户与团队 | 多租户与团队 | P0 | A COMPLETE_AND_ACCEPTED | db/database.module.ts SET LOCAL + ULID 校验；RLS/FORCE RLS 全表；跨租户负向测试 | order-settlement-transaction.test、credgen 安全测试 | K4 隔离 + credgen A 118 PASS、PAY-EI 34/34 | 多租户隔离有源码、测试与 PG16 证据 | 保持（F-36 DEFINER 基线仍 NEEDS_VERIFICATION） |
+| TEN-007 | PRD v2.2 L1359 / 多租户与团队 | 多租户与团队 | P1 | E NOT_IMPLEMENTED | 无租户导出/关闭 API | 无 | 无 | P1 租户导出关闭未实现 | P1 排期 |
+| ONB-001 | PRD v2.2 L1377 / 商户准入 | 商户准入 | P0 | C PARTIALLY_IMPLEMENTED | merchant-operations.service.ts getProfile/patchProfile；dashboard/settings 表单 | merchant 测试 | website-remediation 报告 | 商户资料表单存在，但部分字段/审核联动不完整 | 补齐资料表单与 onboarding 状态联动 |
+| ONB-002 | PRD v2.2 L1395 / 商户准入 | 商户准入 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform/platform-operations.service.ts merchant-reviews/decide；0007/0026 merchant_review 表；merchant-kyb.controller | platform-review.test.ts、identity 测试 | internal-platform-completion C/D 工作包（源码+离线测试 PASS） | 平台审核工作流有源码与测试；运行态 PG16 与真实审核数据未验证 | 隔离环境 PG16 审核链路验证 |
+| ONB-003 | PRD v2.2 L1413 / 商户准入 | 商户准入 | P0 | C PARTIALLY_IMPLEMENTED | identity/merchant-kyb.controller.ts:20 GET status；identity.types.ts provider_verification=NOT_PERFORMED | identity/internal-simulation.test.ts | POST_E SEC-04 PARTIAL | Provider onboarding 仅独立状态字段/内部模拟，无真实 Provider 状态 | Provider 合同后接真实 onboarding |
+| ONB-004 | PRD v2.2 L1431 / 商户准入 | 商户准入 | P0 | C PARTIALLY_IMPLEMENTED | product 分类字段 category；无独立准入规则引擎 | product.service.test.ts | 无 | 商品类别字段存在，准入政策判定未建模 | 补类别准入规则 |
+| ONB-005 | PRD v2.2 L1449 / 商户准入 | 商户准入 | P1 | C PARTIALLY_IMPLEMENTED | identity-lifecycle.controller.ts:152 appeal；platform review decision | platform-review.test.ts | internal-platform-completion C | 身份申诉有内部实现；商户复审申诉完整流程未闭合 | 补商户复审/申诉工作流 |
+| STORE-001 | PRD v2.2 L1467 / 店铺与建站 | 店铺与建站 | P0 | A COMPLETE_AND_ACCEPTED | store.controller.ts POST/GET/PATCH/:id/publish/:id/pause/:id/resume；0002_store.sql | store 相关测试 | 功能完整性审计 COMPLETE + PG16 0002 历史 PASS | 店铺创建/暂停/恢复有真实 API 与持久化 | 保持 |
+| STORE-002 | PRD v2.2 L1483 / 店铺与建站 | 店铺与建站 | P0 | A COMPLETE_AND_ACCEPTED | store 子域名 slug 字段；public-store controller；s/[slug] 路由 | public-order 测试 | 功能完整性审计 COMPLETE | GCOS 子域名与公开店铺已实现 | 保持 |
+| STORE-003 | PRD v2.2 L1501 / 店铺与建站 | 店铺与建站 | P1 | G DEFERRED | store.controller.ts 无自定义域名路由；PRD 0.3 明确降级 P0.5；C2 域名降级规则在补充规格 | 无 | PRD 0.3 降级决策、v2.1 补充 C2 | 自定义域名有正式降级/延期决策（P0.5） | 按 PRD 排期，首笔交易后实施 |
+| STORE-004 | PRD v2.2 L1521 / 店铺与建站 | 店铺与建站 | P0 | A COMPLETE_AND_ACCEPTED | website.controller.ts pages CRUD/draft/publish/rollback；website-editor 组件 | website-api.w2.test.ts、website-w2.service.test.ts | website-remediation 报告 E 域 PASS | 模板与区块编辑（2 套 starter）完整实现并测试 | 保持；多模板市场 UI 未做（见矩阵备注） |
+| STORE-005 | PRD v2.2 L1539 / 店铺与建站 | 店铺与建站 | P0 | A COMPLETE_AND_ACCEPTED | website.controller.ts publish/unpublish/rollback/releases；0011/0012 | website 测试 | website-remediation E 域 PASS | 页面发布与回滚实现并接线 | 保持 |
+| STORE-006 | PRD v2.2 L1557 / 店铺与建站 | 店铺与建站 | P1 | C PARTIALLY_IMPLEMENTED | website SEO generateMetadata；sitemap.ts/robots.ts 未生成 | website 静态测试 | website-remediation §2 未完成项 2 | SEO 元数据实现，但 sitemap/robots 缺失 | 补 sitemap.ts/robots.ts（P2） |
+| STORE-007 | PRD v2.2 L1575 / 店铺与建站 | 店铺与建站 | P1 | C PARTIALLY_IMPLEMENTED | website theme-presets 路由 + settings；品牌主题字段 | website-api.w2.test.ts | website-remediation E | 主题预设与站点设置实现；深度品牌定制有限 | 按需求增强 |
+| STORE-008 | PRD v2.2 L1591 / 店铺与建站 | 店铺与建站 | P0 | A COMPLETE_AND_ACCEPTED | store.controller.ts POST/GET/PATCH/:id/publish/:id/pause/:id/resume；0002_store.sql | store 相关测试 | 功能完整性审计 COMPLETE + PG16 0002 历史 PASS | 店铺创建/暂停/恢复有真实 API 与持久化 | 保持 |
+| CAT-001 | PRD v2.2 L1611 / 商品目录 | 商品目录 | P0 | A COMPLETE_AND_ACCEPTED | product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段 | product.service.test.ts | 功能完整性审计 COMPLETE | 商品类型/草稿发布/版本审计实现 | 保持 |
+| CAT-002 | PRD v2.2 L1629 / 商品目录 | 商品目录 | P0 | A COMPLETE_AND_ACCEPTED | product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段 | product.service.test.ts | 功能完整性审计 COMPLETE | 商品类型/草稿发布/版本审计实现 | 保持 |
+| CAT-003 | PRD v2.2 L1649 / 商品目录 | 商品目录 | P0 | A COMPLETE_AND_ACCEPTED | product 价格最小货币单位字段；quote snapshot 定价 | product/quote 测试 | 金额一致 P0 门禁 | 价格与可售范围实现 | 保持 |
+| CAT-004 | PRD v2.2 L1669 / 商品目录 | 商品目录 | P0 | C PARTIALLY_IMPLEMENTED | file.assertAttachable；product 文件关联；0003/0005 | file 测试 | 功能完整性审计 | 数字商品文件关联有实现；深层授权校验依赖文件模块 | 保持并补关联负向测试 |
+| CAT-005 | PRD v2.2 L1687 / 商品目录 | 商品目录 | P0 | C PARTIALLY_IMPLEMENTED | fulfillment.service-profiles；quote 委托报价；product form | fulfillment.test.ts | internal-platform-completion C | 委托需求表单元数据实现；完整委托表单体验有限 | 补委托表单 UI |
+| CAT-006 | PRD v2.2 L1705 / 商品目录 | 商品目录 | P1 | G DEFERRED | P1；PRD 0.3 明确降级 P0.5 | 无 | PRD 0.3 降级决策 | 委托套餐/库存限制有正式降级决策 | P0.5 排期 |
+| CAT-007 | PRD v2.2 L1723 / 商品目录 | 商品目录 | P1 | G DEFERRED | P1；PRD 0.3 明确降级 P0.5 | 无 | PRD 0.3 降级决策 | 委托套餐/库存限制有正式降级决策 | P0.5 排期 |
+| CAT-008 | PRD v2.2 L1741 / 商品目录 | 商品目录 | P1 | G DEFERRED | 无优惠码 API；DEC-006 MVP 不做优惠券；PRD P1 | 无 | DEC-006 创始人默认值 | 折扣与优惠码有正式不做决策 | P1/DEC-006 确认后实施 |
+| CAT-009 | PRD v2.2 L1759 / 商品目录 | 商品目录 | P0 | A COMPLETE_AND_ACCEPTED | product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段 | product.service.test.ts | 功能完整性审计 COMPLETE | 商品类型/草稿发布/版本审计实现 | 保持 |
+| BUY-001 | PRD v2.2 L1777 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | public-order.controller.ts GET stores/:slug/products；buyer/session + claim request/confirm；0020 trust anchor | buyer 测试、public-order 测试 | Buyer/Guest D-1~D-13 全批准 + PG16 D-7 PASS | 公开浏览与买家归属/认领实现并冻结 | 保持 |
+| BUY-002 | PRD v2.2 L1795 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | public-order.controller.ts GET stores/:slug/products；buyer/session + claim request/confirm；0020 trust anchor | buyer 测试、public-order 测试 | Buyer/Guest D-1~D-13 全批准 + PG16 D-7 PASS | 公开浏览与买家归属/认领实现并冻结 | 保持 |
+| BUY-003 | PRD v2.2 L1813 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | cart.controller.ts + buyer-scoped-cart.controller.ts CRUD/cancel；0014/0014a | cart 测试 8、buyer-scoped-cart.test | 隔离 PG 4/4、0016–0022 83/83（历史） | 单商户购物车实现（跨商户按 PRD 排除） | 保持 |
+| BUY-004 | PRD v2.2 L1831 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge | quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test | Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7 | 报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现 | 保持（冻结，不改） |
+| BUY-005 | PRD v2.2 L1849 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge | quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test | Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7 | 报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现 | 保持（冻结，不改） |
+| BUY-006 | PRD v2.2 L1869 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge | quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test | Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7 | 报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现 | 保持（冻结，不改） |
+| BUY-007 | PRD v2.2 L1887 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge | quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test | Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7 | 报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现 | 保持（冻结，不改） |
+| BUY-008 | PRD v2.2 L1905 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge | quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test | Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7 | 报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现 | 保持（冻结，不改） |
+| BUY-009 | PRD v2.2 L1921 / 买家结账 | 买家结账 | P0 | A COMPLETE_AND_ACCEPTED | buyer-order-center.controller.ts GET /buyer/orders；0029_buyer_order_list.sql；orders 页面 | buyer-order-center.test.ts、buyer-order-page.static.test.ts | website-remediation A 域本轮实现 + 全量测试 PASS | 买家订单中心本轮新增并测试 | 保持 |
+| BUY-010 | PRD v2.2 L1939 / 买家结账 | 买家结账 | P1 | C PARTIALLY_IMPLEMENTED | site-i18n 五语言官网；checkout 本地化显示有限 | site-i18n.test.ts | website-remediation E 域 PASS | 官网本地化实现；买家交易链路本地化不完整 | 扩展交易链路 i18n |
+| ORD-001 | PRD v2.2 L1959 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离 | order.service.test.ts、order-cancel.unit.test.ts | Commerce Lifecycle 20/20、功能完整性审计 COMPLETE | 订单主数据/状态分离/状态机/取消过期实现 | 保持 |
+| ORD-002 | PRD v2.2 L1977 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离 | order.service.test.ts、order-cancel.unit.test.ts | Commerce Lifecycle 20/20、功能完整性审计 COMPLETE | 订单主数据/状态分离/状态机/取消过期实现 | 保持 |
+| ORD-003 | PRD v2.2 L1995 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离 | order.service.test.ts、order-cancel.unit.test.ts | Commerce Lifecycle 20/20、功能完整性审计 COMPLETE | 订单主数据/状态分离/状态机/取消过期实现 | 保持 |
+| ORD-004 | PRD v2.2 L2013 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.controller.ts listMerchantOrdersPage；merchant dashboard/orders | order 测试 | 功能完整性审计 COMPLETE | 商户工作队列实现 | 保持 |
+| ORD-005 | PRD v2.2 L2031 / 订单履约 | 订单履约 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | fulfillment.controller.ts service-profiles/orders/events；FulfillmentModule；0021 bridge | fulfillment.test.ts | internal-platform-completion C 源码 + 离线测试 PASS | 委托履约阶段有源码与测试；完整里程碑为 P0.5 降级且运行态未验证 | 隔离 PG16 履约链路验证 |
+| ORD-006 | PRD v2.2 L2049 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.service.ts getBuyerDownload + entitlement；file download-url；0006 | entitlement 测试、order 测试 | 功能完整性审计 COMPLETE | 数字交付实现 | 保持 |
+| ORD-007 | PRD v2.2 L2067 / 订单履约 | 订单履约 | P1 | E NOT_IMPLEMENTED | 无验收自动完成定时器/规则 | 无 | 无 | P1 自动完成未实现 | P1 排期 |
+| ORD-008 | PRD v2.2 L2085 / 订单履约 | 订单履约 | P0 | A COMPLETE_AND_ACCEPTED | order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离 | order.service.test.ts、order-cancel.unit.test.ts | Commerce Lifecycle 20/20、功能完整性审计 COMPLETE | 订单主数据/状态分离/状态机/取消过期实现 | 保持 |
+| ORD-009 | PRD v2.2 L2103 / 订单履约 | 订单履约 | P0 | C PARTIALLY_IMPLEMENTED | refund-buyer.controller.ts refund-requests；订单详情退款入口 | refund 测试 7 | R2 REFUND PASS（源码+PG16 隔离） | 退款申请入口实现；真实退款受 Provider 阻断 | Provider 授权后完成真实退款闭环 |
+| ORD-010 | PRD v2.2 L2121 / 订单履约 | 订单履约 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops dispute + ticket API（buyer/merchant/platform）；OrderMessage 部分 | dispute/ticket 测试 2+1 | internal-platform-completion B | 订单沟通与争议内部实现；运行态与订单级消息关联未完全验证 | 补订单级消息关联测试 |
+| FEE-001 | PRD v2.2 L2143 / 费率引擎 | 费率引擎 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中 | quote 测试、financial-ledger domain.test | 冻结费率语义 + 金额一致门禁 | 四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本） | 保持 |
+| FEE-002 | PRD v2.2 L2161 / 费率引擎 | 费率引擎 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中 | quote 测试、financial-ledger domain.test | 冻结费率语义 + 金额一致门禁 | 四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本） | 保持 |
+| FEE-003 | PRD v2.2 L2181 / 费率引擎 | 费率引擎 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中 | quote 测试、financial-ledger domain.test | 冻结费率语义 + 金额一致门禁 | 四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本） | 保持 |
+| FEE-004 | PRD v2.2 L2201 / 费率引擎 | 费率引擎 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中 | quote 测试、financial-ledger domain.test | 冻结费率语义 + 金额一致门禁 | 四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本） | 保持 |
+| FEE-005 | PRD v2.2 L2221 / 费率引擎 | 费率引擎 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中 | quote 测试、financial-ledger domain.test | 冻结费率语义 + 金额一致门禁 | 四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本） | 保持 |
+| FEE-006 | PRD v2.2 L2239 / 费率引擎 | 费率引擎 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | refund 费用冲回矩阵；financial-ledger postRefundSucceeded | refund 测试、posting-services.test | R2 REFUND PASS（隔离） | 退款冲回有源码与测试；真实资金冲回受 Provider 阻断 | Provider 授权后验证真实冲回 |
+| FEE-007 | PRD v2.2 L2259 / 费率引擎 | 费率引擎 | P1 | E NOT_IMPLEMENTED | 无费率模拟与审计 API | 无 | 无 | P1 费率模拟审计未实现 | P1 排期 |
+| PAY-001 | PRD v2.2 L2282 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-002 | PRD v2.2 L2300 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-003 | PRD v2.2 L2318 / 支付退款 | 支付退款 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | order.service.ts mockPaymentAllowed；deployment-environment.ts 环境闸门 | deployment-environment.test.ts | SEC-05 PARTIAL | 商户支付资格闸门部分实现（环境级）；Provider 能力级资格未建模 | Provider 合同后补能力级闸门 |
+| PAY-004 | PRD v2.2 L2336 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-005 | PRD v2.2 L2354 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-006 | PRD v2.2 L2372 / 支付退款 | 支付退款 | P0 | F EXTERNALLY_BLOCKED | payment-internal.controller.ts:10-13 明确无 Provider 验签；仅内部 token SHA-256 常量比较 | contracts webhook types（CANDIDATE） | POST_E SEC-07 FAIL | Webhook 验签与重放保护受 Provider 合同/密钥阻断（源码明确无验签） | Provider 合同后实现验签/密钥轮换 |
+| PAY-007 | PRD v2.2 L2394 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | app/pay/[orderNo]/page.tsx、pay/[orderNo]/dispute | web 静态测试 | 功能完整性审计 | 买家支付返回页实现 | 保持 |
+| PAY-008 | PRD v2.2 L2412 / 支付退款 | 支付退款 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | refund 模块全额/部分退款状态机 + 0025 | refund 测试 7、PG16 102/102（历史） | R2 REFUND PASS（隔离 PG16） | 退款源码+隔离 PG16 通过；真实 Provider 退款受阻断 | Provider 授权后验证真实退款 |
+| PAY-009 | PRD v2.2 L2432 / 支付退款 | 支付退款 | P1 | F EXTERNALLY_BLOCKED | ops dispute 状态机（内部）；PAY-009 拒付为 P1 | dispute-state-machine.test | POST_E 记录拒付为外部依赖 | 拒付/争议内部实现；真实拒付依赖 Provider dispute 事件 | Provider 合同后接真实拒付 |
+| PAY-010 | PRD v2.2 L2452 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-011 | PRD v2.2 L2470 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-012 | PRD v2.2 L2488 / 支付退款 | 支付退款 | P0 | A COMPLETE_AND_ACCEPTED | payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay | contracts 76/76、payment-intake 测试 | PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34 | Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现 | 保持（真实 Provider 另见 PAY-013） |
+| PAY-013 | PRD v2.2 L2506 / 支付退款 | 支付退款 | P0 | F EXTERNALLY_BLOCKED | .env.example PROVIDER_MODE=mock/B_PATH_ENABLED=false 仅配置；无真实 Provider adapter | deployment-environment.test | POST_E SEC-05/06 PARTIAL | 真实 Provider 上线审批受合同/API/书面批准阻断 | 创始人授权 + Provider 合同 + corridor 决策 |
+| PAY-014 | PRD v2.2 L2524 / 支付退款 | 支付退款 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | deployment-environment.ts；.env.example 密钥配置边界；无硬编码密钥（安全扫描 PASS） | deployment-environment.test | website-remediation 安全扫描 PASS | 环境隔离与密钥管理边界部分实现；Provider 密钥轮换未闭合 | Provider 合同后补密钥轮换 |
+| FIN-001 | PRD v2.2 L2547 / 财务账本 | 财务账本 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger 0024 + append-only + 幂等；posting services | financial-ledger tests 7 | FINAL SOURCE GATE PASS + PG16 Runtime PASS | 不可变账本与收入确认 records 实现并验收（observation-only） | 保持 |
+| FIN-002 | PRD v2.2 L2567 / 财务账本 | 财务账本 | P0 | A COMPLETE_AND_ACCEPTED | financial-ledger 0024 + append-only + 幂等；posting services | financial-ledger tests 7 | FINAL SOURCE GATE PASS + PG16 Runtime PASS | 不可变账本与收入确认 records 实现并验收（observation-only） | 保持 |
+| FIN-003 | PRD v2.2 L2585 / 财务账本 | 财务账本 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | reconciliation.service.ts（未注册 module）；financial-observation.controller.ts GET reconciliation | migration-0024.static.test | POST_E SEC-08 PARTIAL（服务未注册） | 三方对账服务源码存在但 adapter/UI/注册不完整（F-12） | 注册 ReconciliationService + adapter + 差异工作台 |
+| FIN-004 | PRD v2.2 L2605 / 财务账本 | 财务账本 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform guard step-up；financial approval 职责分离语义 | commercial-platform 测试 | POST_E FIN 相关 | 财务审批与职责分离部分实现（平台权限），完整审批流未验证 | 补财务审批工作流 |
+| FIN-005 | PRD v2.2 L2623 / 财务账本 | 财务账本 | P1 | E NOT_IMPLEMENTED | 无财务导出与期间锁定 API | 无 | 无 | P1 财务导出期间锁定未实现 | P1 排期 |
+| FIN-006 | PRD v2.2 L2641 / 财务账本 | 财务账本 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | reconciliation case 设计（0024）；ops 差异工单可能为 dispute/ticket 复用 | migration static test | POST_E SEC-08 PARTIAL | 差异工单有设计；独立升级流程未运营化 | 补差异 case 工单与升级 |
+| SUB-001 | PRD v2.2 L2659 / SaaS订阅 | SaaS订阅 | P0 | E NOT_IMPLEMENTED | apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅 | 无 | 无 | SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐） | 新建订阅域任务（P0，但 PRD 0.3 按量计费降级需澄清） |
+| SUB-002 | PRD v2.2 L2677 / SaaS订阅 | SaaS订阅 | P0 | E NOT_IMPLEMENTED | apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅 | 无 | 无 | SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐） | 新建订阅域任务（P0，但 PRD 0.3 按量计费降级需澄清） |
+| SUB-003 | PRD v2.2 L2695 / SaaS订阅 | SaaS订阅 | P1 | E NOT_IMPLEMENTED | apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅 | 无 | 无 | SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐） | 新建订阅域任务（P0，但 PRD 0.3 按量计费降级需澄清） |
+| SUB-004 | PRD v2.2 L2713 / SaaS订阅 | SaaS订阅 | P0 | E NOT_IMPLEMENTED | apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅 | 无 | 无 | SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐） | 新建订阅域任务（P0，但 PRD 0.3 按量计费降级需澄清） |
+| USAGE-001 | PRD v2.2 L2729 / 资源计量 | 资源计量 | P0 | E NOT_IMPLEMENTED | 无 usageEvent/metering/quota 符号（全局 grep=0） | 无 | 无 | 资源事件计量/额度/账单未实现 | 新建计量域任务（P0.5/P1 按 PRD 0.3） |
+| USAGE-002 | PRD v2.2 L2747 / 资源计量 | 资源计量 | P1 | E NOT_IMPLEMENTED | 无 usageEvent/metering/quota 符号（全局 grep=0） | 无 | 无 | 资源事件计量/额度/账单未实现 | 新建计量域任务（P0.5/P1 按 PRD 0.3） |
+| USAGE-003 | PRD v2.2 L2765 / 资源计量 | 资源计量 | P1 | E NOT_IMPLEMENTED | 无 usageEvent/metering/quota 符号（全局 grep=0） | 无 | 无 | 资源事件计量/额度/账单未实现 | 新建计量域任务（P0.5/P1 按 PRD 0.3） |
+| FILE-001 | PRD v2.2 L2783 / 文件存储 | 文件存储 | P0 | A COMPLETE_AND_ACCEPTED | file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement | file 测试 6、scan-queue.test | 功能完整性审计 COMPLETE | 私有存储/上传授权/安全下载/版本固定/保留删除实现 | 保持 |
+| FILE-002 | PRD v2.2 L2801 / 文件存储 | 文件存储 | P0 | A COMPLETE_AND_ACCEPTED | file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement | file 测试 6、scan-queue.test | 功能完整性审计 COMPLETE | 私有存储/上传授权/安全下载/版本固定/保留删除实现 | 保持 |
+| FILE-003 | PRD v2.2 L2819 / 文件存储 | 文件存储 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | file.service.ts QUARANTINED + scan-queue.enqueue（ioredis 加固）；外部 Worker 写 PG | scan-queue.test 3 | F-16 外部 Worker 运行态 NEEDS_VERIFICATION | API 侧隔离与入队实现；最终扫描判定依赖外部 ClamAV Worker 运行态 | 核实 ClamAV Worker 部署与运行 |
+| FILE-004 | PRD v2.2 L2839 / 文件存储 | 文件存储 | P0 | A COMPLETE_AND_ACCEPTED | file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement | file 测试 6、scan-queue.test | 功能完整性审计 COMPLETE | 私有存储/上传授权/安全下载/版本固定/保留删除实现 | 保持 |
+| FILE-005 | PRD v2.2 L2857 / 文件存储 | 文件存储 | P0 | A COMPLETE_AND_ACCEPTED | file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement | file 测试 6、scan-queue.test | 功能完整性审计 COMPLETE | 私有存储/上传授权/安全下载/版本固定/保留删除实现 | 保持 |
+| FILE-006 | PRD v2.2 L2875 / 文件存储 | 文件存储 | P1 | C PARTIALLY_IMPLEMENTED | 容量字段存在；滥用保护部分 | 无专门测试 | 无 | P1 容量滥用保护不完整 | P1 排期 |
+| FILE-007 | PRD v2.2 L2891 / 文件存储 | 文件存储 | P0 | A COMPLETE_AND_ACCEPTED | file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement | file 测试 6、scan-queue.test | 功能完整性审计 COMPLETE | 私有存储/上传授权/安全下载/版本固定/保留删除实现 | 保持 |
+| NOT-001 | PRD v2.2 L2911 / 通知 | 通知 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops/ops.notification.ts enqueueAndDeliver/deliver/retryOutbox；Noop sink | notification-outbox.test 3 | internal-platform-completion B（LOCAL_DELIVERED） | 通知模板/outbox 内部实现；真实渠道（邮件/短信）未接 | Provider 授权后接真实 transport |
+| NOT-002 | PRD v2.2 L2929 / 通知 | 通知 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops.notification.ts enqueue/listOutbox/retryOutbox/relayOutbox；platform outbox 端点 | outbox-platform.test 8、outbox-security-static.test | internal-platform-completion B | 通知队列与送达日志（内存 outbox）实现；重启丢失（历史 F-06 类） | 持久化 outbox（PG） |
+| NOT-003 | PRD v2.2 L2947 / 通知 | 通知 | P1 | E NOT_IMPLEMENTED | 无通知偏好/退订 API | 无 | 无 | P1 通知偏好退订未实现 | P1 排期 |
+| SUP-001 | PRD v2.2 L2963 / 客服支持 | 客服支持 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机 | ticket-state-machine.test、platform-admin.test | internal-platform-completion B | 支持工单与客服受控访问内部实现；SLA 自动升级不完整 | 补 SLA 升级规则 |
+| SUP-002 | PRD v2.2 L2981 / 客服支持 | 客服支持 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机 | ticket-state-machine.test、platform-admin.test | internal-platform-completion B | 支持工单与客服受控访问内部实现；SLA 自动升级不完整 | 补 SLA 升级规则 |
+| SUP-003 | PRD v2.2 L2999 / 客服支持 | 客服支持 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机 | ticket-state-machine.test、platform-admin.test | internal-platform-completion B | 支持工单与客服受控访问内部实现；SLA 自动升级不完整 | 补 SLA 升级规则 |
+| CMS-001 | PRD v2.2 L3017 / 内容管理 | 内容管理 | P1 | G DEFERRED | 无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态 | site-i18n.test（官网内容） | PRD 0.3 降级决策 | 官方内容管理高级工作流有正式降级决策；当前以静态内容实现 | P0.5 排期 |
+| CMS-002 | PRD v2.2 L3035 / 内容管理 | 内容管理 | P1 | G DEFERRED | 无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态 | site-i18n.test（官网内容） | PRD 0.3 降级决策 | 官方内容管理高级工作流有正式降级决策；当前以静态内容实现 | P0.5 排期 |
+| CMS-003 | PRD v2.2 L3051 / 内容管理 | 内容管理 | P1 | G DEFERRED | 无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态 | site-i18n.test（官网内容） | PRD 0.3 降级决策 | 官方内容管理高级工作流有正式降级决策；当前以静态内容实现 | P0.5 排期 |
+| ADM-001 | PRD v2.2 L3067 / 平台管理 | 平台管理 | P0 | A COMPLETE_AND_ACCEPTED | platform.guard.ts、commercial-platform.guard.ts、权限位 step-up | platform-admin.test.ts | 功能完整性审计 COMPLETE | 平台管理权限实现 | 保持 |
+| ADM-002 | PRD v2.2 L3085 / 平台管理 | 平台管理 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform.controller.ts merchants CRUD/status；merchant-reviews；0026 | platform 测试 | 功能完整性审计 PARTIAL | 商户/账户管理读与状态变更实现；KYB 资料桥接不完整 | 补 KYB 资料桥接 |
+| ADM-003 | PRD v2.2 L3103 / 平台管理 | 平台管理 | P0 | C PARTIALLY_IMPLEMENTED | 国家与费率政策台：feePolicy 有实现；国家政策台缺独立界面（GEO 符号 0） | quote 测试 | POST_E SEC-03 PARTIAL | 费率政策部分实现；国家政策台与 capability registry 缺失 | 补国家政策台 |
+| ADM-004 | PRD v2.2 L3121 / 平台管理 | 平台管理 | P0 | D MOCK_ONLY | 无 capability registry（grep=0）；.env 仅配置声明 | 无 | POST_E SEC-03 FAIL | Provider Capability 管理未实现（配置声明非能力） | Provider 合同后实现 registry |
+| ADM-005 | PRD v2.2 L3139 / 平台管理 | 平台管理 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform.controller.ts dashboard/orders/risk；financial-observation；ops 风险队列 | platform 测试 | internal-platform-completion D | 运营看板与风险队列有读面；独立风险规则/评分缺失 | 补独立风控 case/rule |
+| ADM-006 | PRD v2.2 L3155 / 平台管理 | 平台管理 | P0 | C PARTIALLY_IMPLEMENTED | deployment-environment gate；平台设置 platform-ops PUT settings/:key | deployment-environment.test、platform-admin.test | website-remediation 安全扫描 | 功能开关与紧急关闭部分实现；无统一开关中心 | 补统一 feature flag 中心 |
+| ADM-007 | PRD v2.2 L3173 / 平台管理 | 平台管理 | P0 | A COMPLETE_AND_ACCEPTED | platform.controller.ts audit；platform_audit_log；platform-ops GET audit | platform 测试 | 功能完整性审计 COMPLETE | 审计搜索与导出实现 | 保持 |
+| GEO-001 | PRD v2.2 L3193 / 全球化税务 | 全球化税务 | P0 | E NOT_IMPLEMENTED | 无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案） | 无 | 无 | 国家准入/资格/价格披露/税务政策未实现（PRD 0.5 corridor 待决策） | 创始人 corridor 决策后实现政策域 |
+| GEO-002 | PRD v2.2 L3211 / 全球化税务 | 全球化税务 | P1 | G DEFERRED | 亚洲优先扩张计划为规划项；PRD P1 | 无 | PRD 0.5/GEO-002 | 扩张计划属规划，非工程功能 | 按商业计划推进 |
+| GEO-003 | PRD v2.2 L3229 / 全球化税务 | 全球化税务 | P0 | E NOT_IMPLEMENTED | 无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案） | 无 | 无 | 国家准入/资格/价格披露/税务政策未实现（PRD 0.5 corridor 待决策） | 创始人 corridor 决策后实现政策域 |
+| GEO-004 | PRD v2.2 L3247 / 全球化税务 | 全球化税务 | P0 | E NOT_IMPLEMENTED | 无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案） | 无 | 无 | 国家准入/资格/价格披露/税务政策未实现（PRD 0.5 corridor 待决策） | 创始人 corridor 决策后实现政策域 |
+| GEO-005 | PRD v2.2 L3267 / 全球化税务 | 全球化税务 | P0 | E NOT_IMPLEMENTED | 无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案） | 无 | 无 | 国家准入/资格/价格披露/税务政策未实现（PRD 0.5 corridor 待决策） | 创始人 corridor 决策后实现政策域 |
+| GEO-006 | PRD v2.2 L3285 / 全球化税务 | 全球化税务 | P1 | C PARTIALLY_IMPLEMENTED | site-i18n 五语言官网；多币种字段；无汇率/FX Quote 实现（grep fxQuote=0） | site-i18n.test | website-remediation E | 语言/币种本地化部分实现；FX 未实现 | 补 FX Quote 与币种 registry |
+| SEC-001 | PRD v2.2 L3452 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | AGENTS.md 安全规则；deployment-environment；静态扫描；安全测试资产 | 安全静态扫描 log | POST_E SEC 审计 | 安全开发生命周期部分落地（规则+扫描）；无 S SDL 完整门禁 | 补 SDL 流程门禁 |
+| SEC-002 | PRD v2.2 L3472 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform guard + BuyerSessionGuard + CSRF；identity 权限 | platform-admin.test、安全测试 | POST_E SEC-02 PARTIAL | 认证授权防护部分实现；Provider 权威回查子项缺失 | Provider 合同后闭合回查 |
+| SEC-003 | PRD v2.2 L3492 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | DTO 校验、React 转义、全局异常过滤器；无跨源 fetch（安全扫描 PASS） | 安全静态扫描 log | website-remediation 安全扫描 | 输入输出与网络安全部分实现 | 补独立渗透测试 |
+| SEC-004 | PRD v2.2 L3512 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | env 配置、无硬编码密钥、identity 加密文档存储 | 安全扫描、identity-document-store.test | POST_E SEC-04 PARTIAL | 密钥加密部分实现；Provider 状态模型缺失 | 补 Provider 能力状态模型 |
+| SEC-005 | PRD v2.2 L3532 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | platform_audit_log、request-id、异常过滤器；identity_access_audit 表 | platform 测试 | POST_E SEC-05 PARTIAL | 审计与监控部分实现；统一日志检索不足 | 补集中日志 |
+| SEC-006 | PRD v2.2 L3550 / 安全隐私 | 安全隐私 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | identity requestIdentityDelete/Export（导出 NOT_SUPPORTED）；数据留存表 | identity 测试 | 功能完整性审计 F-07 | 隐私与数据主体权利部分实现；导出未支持 | 实现受控导出 |
+| SEC-007 | PRD v2.2 L3570 / 安全隐私 | 安全隐私 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | buyer risk_state、platform risk 读面、退款索引；无独立评分引擎 | commercial-v1.test | 功能完整性审计 PARTIAL | 风控部分实现（内部模拟） | 补独立风控引擎 |
+| OPS-001 | PRD v2.2 L3656 / 运维可观测 | 运维可观测 | P0 | C PARTIALLY_IMPLEMENTED | health.controller.ts live/ready；health.service.ts DB/Redis 恒 skipped | health 测试 | F-20 Health ready 假阳性 | 监控与告警基础存在但 ready 探针假阳性 | 实现真实依赖探针 |
+| OPS-002 | PRD v2.2 L3674 / 运维可观测 | 运维可观测 | P0 | C PARTIALLY_IMPLEMENTED | health.controller.ts live/ready；health.service.ts DB/Redis 恒 skipped | health 测试 | F-20 Health ready 假阳性 | 监控与告警基础存在但 ready 探针假阳性 | 实现真实依赖探针 |
+| OPS-003 | PRD v2.2 L3690 / 运维可观测 | 运维可观测 | P0 | E NOT_IMPLEMENTED | 无事故管理流程/工具 | 无 | 无 | 事故管理未实现 | P1 排期 |
+| OPS-004 | PRD v2.2 L3708 / 运维可观测 | 运维可观测 | P0 | B IMPLEMENTED_NOT_FULLY_VERIFIED | POLICY-004 备份制度 + gcos_backup.py（verify PASS 30521 文件） | gcos_backup.py selftest | POLICY-004 制度 + 本轮备份验证 PASS | 备份制度与工具实现；恢复演练未执行（历史未演练） | 执行恢复演练并留证 |
+| OPS-005 | PRD v2.2 L3728 / 运维可观测 | 运维可观测 | P1 | E NOT_IMPLEMENTED | 无灾备服务连续性实现 | 无 | 无 | P1 灾备未实现 | P1 排期 |
+| OPS-006 | PRD v2.2 L3746 / 运维可观测 | 运维可观测 | P1 | E NOT_IMPLEMENTED | 无容量成本管理工具 | 无 | 无 | P1 容量成本未实现 | P1 排期 |
+| AN-001 | PRD v2.2 L3764 / 分析报表 | 分析报表 | P1 | B IMPLEMENTED_NOT_FULLY_VERIFIED | 业务事件概念 + ops 读面；无完整分析模型 | commercial-v1.test | 功能完整性审计 PARTIAL | 业务事件分析部分实现 | 补分析模型 |
+| AN-002 | PRD v2.2 L3782 / 分析报表 | 分析报表 | P1 | C PARTIALLY_IMPLEMENTED | merchant overview 数据来自订单（曾虚报模块） | merchant 测试 | F-19 已整改（website-remediation） | 商户经营报表部分实现 | 补真实报表口径 |
+| AN-003 | PRD v2.2 L3800 / 分析报表 | 分析报表 | P1 | C PARTIALLY_IMPLEMENTED | platform dashboard + financial projection；无配置报表 | platform 测试 | 功能完整性审计 PARTIAL | 平台运营报表部分实现 | 补可配置报表 |
+
+## 二、附录 F–N 规格矩阵（PMF/FX/PC/DEC，共 28 项；按组统计）
+
+| 项组 | PRD 来源 | 类别 | 状态 | 代码证据 | 测试证据 | 验收证据 | 未完成原因 | 后续建议 |
+|---|---|---|---|---|---|---|---|---|
+| PMF-001 | 附录F.9 | 平台资金流 | A | 系统不依 API key 自动打开 Live capability；.env 默认 mock/B path=false | deployment-environment.test.ts | POST_E SEC-05 PARTIAL | 配置声明与闸门存在，无真实 Provider 消费 | Provider 合同后验证 |
+| PMF-002 | 附录F.9 | 平台资金流 | C | financial-ledger 记录交易/费用/结算口径（observation-only） | financial-ledger tests | FINAL SOURCE GATE PASS | 每笔交易资金流图在 Mock 范围可重建，真实资金未验证 | Provider 授权后验证真实资金图 |
+| PMF-003 | 附录F.9 | 平台资金流 | A | 无 GCOS 商户钱包/代收代付；dashboard 文案明示 | UI 文案 + 安全扫描 | POST_E SEC-01 PASS | 架构与代码扫描无自营钱包 | 保持 |
+| PMF-004 | 附录F.9 | 平台资金流 | A | ledger total 不标记为 withdrawable（OBSERVED_ONLY, journalId=null） | posting-services.test.ts | SEC-01 PASS | 账本为审计性子账 | 保持 |
+| PMF-005 | 附录F.9 | 平台资金流 | F | Provider 未提供字段不推导；无 Provider adapter 提供权威字段 | 无 | POST_E SEC-02 PARTIAL | 依赖 Provider 合同字段清单 | Provider 合同后实现字段映射 |
+| PMF-006 | 附录F.9 | 平台资金流 | F | 未确认责任项 capability 保持 disabled | 无 registry | POST_E SEC-03 FAIL | 无 capability registry | Provider 合同 + 法务确认 |
+| FX-001~007 | 附录H.5 | 四币种FX场景 | E | 全局 grep fxQuote=0，无 FX Quote/汇率快照实现 | 无 | 无 | 七项 FX 场景均未实现（PRD H 详细规格） | 新建 FX 域任务 |
+| PC-001~007 | 附录G.5 | Payout Center 场景 | D | payout 仅在文案/类型出现；identity payout-eligibility 为状态展示 | financial-observation.test.ts | SEC-01 PASS（无钱包） | Payout 中心为 Provider 状态展示场景，无真实 payout 且多场景未实现 | Provider 合同后实现展示中心 |
+| DEC-001~008 | 附录M | 创始人默认值 | G | PRD 记录为建议默认值/待确认（部分已在决策包批准） | 无（决策项） | 决策记录 | 默认值为决策项，非工程功能 | 按创始人决策登记执行 |
+
+## 三、状态分布（分母 136 条标准需求）
+
+| 状态 | 数量 | 占比 |
+|---|---:|---:|
+| A COMPLETE_AND_ACCEPTED | 51 | 37.5% |
+| B IMPLEMENTED_NOT_FULLY_VERIFIED | 27 | 19.9% |
+| C PARTIALLY_IMPLEMENTED | 23 | 16.9% |
+| D MOCK_ONLY | 1 | 0.7% |
+| E NOT_IMPLEMENTED | 23 | 16.9% |
+| F EXTERNALLY_BLOCKED | 3 | 2.2% |
+| G DEFERRED | 8 | 5.9% |
+| **合计** | **136** | **100%** |

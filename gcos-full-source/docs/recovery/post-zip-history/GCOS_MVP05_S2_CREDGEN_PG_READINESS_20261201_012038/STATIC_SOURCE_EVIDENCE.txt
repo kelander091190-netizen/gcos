@@ -1,0 +1,60 @@
+GCOS-MVP05-S2-CREDGEN-POSTGRES-READINESS-ASSESSMENT-001
+STATIC SOURCE EVIDENCE
+性质：只读源码/文档摘录与 SHA-256；不是数据库连接验证，不是 SQL 执行结果。
+
+[1] 当前源码 SHA-256
+b96fd01f8a62efb1b3e56bd8b31ef64877609881ed5e243d31d1feee194ed938  scripts/credgen/production_adapter.py
+688e71a5928847de3ada5bdeebcd55b2d7effc2896ed6e01a19e74f29c028d6b  scripts/credgen/credgen.py
+135275bbd51dd90bd8aa995a547f4778dcd937cf9257bfb33909bd5b30ac894b  scripts/credgen/t08_auth_gate.py
+
+[2] production_adapter.py 静态摘录
+line 10: GCOS_LOCK_DB = "gcos_mvp05_s2_test"
+line 144-156:
+    def connect(self, host, port, database, user, password, application_name):
+        if database != GCOS_LOCK_DB:
+            raise RuntimeError("fixed database mismatch")
+        import psycopg2  # 本任务仅保留源码，不安装、不导入执行
+
+        conn = psycopg2.connect(
+            host=host,
+            port=port,
+            dbname=database,
+            user=user,
+            password=password,
+            application_name=application_name,
+        )
+        return ProductionConnection(conn)
+
+[3] credgen.py 静态摘录
+line 82-90: validate_four_tuple() 校验 host/port/database/role，其中 database 必须等于 GCOS_LOCK_DB。
+line 97-118: connect_direct() 调用 adapter.connect(database=GCOS_LOCK_DB, password=password)，随后拒绝 pool，断言 current_database()==GCOS_LOCK_DB，并校验 database_oid()。
+静态结论：D-21 Option A 的 connect(password=...) 路径与固定库名约束已在源码中存在；这不证明真实 psycopg2 连接成功。
+
+[4] t08_auth_gate.py 静态摘录
+line 138-145:
+    conn = adapter.connect(
+        host=args.host,
+        port=args.port,
+        database=GCOS_LOCK_DB,
+        user=args.role,
+        password=credential_ref,
+        application_name="gcos-t08-auth-gate",
+    )
+line 104-113: validate_direct_connection() 拒绝 pool，断言 current_database()==GCOS_LOCK_DB 并校验 database_oid()。
+静态结论：T-08 独立入口使用同一固定库约束；真实独立进程认证本轮未执行。
+
+[5] D-21 创始人签署内容（SHA-256 65e639ac23d4a29587a92ade72e5abf148560f961765eb1e1e1e145520eafe38）
+- 决策选择：A — psycopg2.connect(password=...)
+- 风险接受：R-42-A 中等级风险及 OS 层残留风险
+- 安全约束：严格执行 SEC-14
+- 前置条件原文：R-43、R-44 及决策包规定的其他前置条件必须在实施前逐项验证。任何前置条件未满足，均不得实施。
+- D-24 联动原文：本次 D-21 选择不构成 D-24 批准。D-24 必须独立审议和签署。
+
+[6] D-21 决策包 §2.8 依赖条件（静态原文语义）
+1. pg_hba.conf 允许 credgen 主机以 SCRAM 登录 ROLE-A 并连到 GCOS_LOCK_DB（R-43，高）。
+2. ROLE-A 有至少 1 个空闲连接配额（R-44，中）。
+3. 预检连接使用与应用完全一致的 host/port/dbname/user/sslmode。
+4. D-24 同时被批准为“两次认证”。
+
+[7] 边界声明
+以上内容全部来自本地源码与文档读取。本轮未导入 psycopg2 连接对象，未执行 connect()，未执行任何 SQL，未读取真实口令或 verifier，未连接 PostgreSQL。

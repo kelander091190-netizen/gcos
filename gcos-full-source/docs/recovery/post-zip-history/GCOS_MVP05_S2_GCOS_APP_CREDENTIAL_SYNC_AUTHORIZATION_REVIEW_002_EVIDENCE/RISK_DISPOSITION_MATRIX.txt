@@ -1,0 +1,72 @@
+GCOS_APP CREDENTIAL SYNC — RISK DISPOSITION MATRIX
+TASK=GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SYNC-AUTHORIZATION-REVIEW-002
+STATUS=PENDING — AWAITING FOUNDER APPROVAL
+SCOPE=STATIC AUTHORIZATION DOCUMENTATION ONLY. Nothing here is executed.
+NO PLAINTEXT: all values <REDACTED>; no verifier/hash/literal read or stored.
+SOURCE=SECRET_TRANSFER_DESIGN.txt (PREPARATION-001), R-01..R-15.
+
+Legend
+  DISPOSITION = what the future implementation does about it.
+  ELIMINATED  = removed by design (no founder action needed).
+  RESIDUAL    = cannot be removed statically; requires founder ACCEPT or
+                MITIGATE (e.g. by selecting S2).
+  Founder column is INTENTIONALLY BLANK — the assistant does not decide.
+
++------+--------------------------------------------------+--------+--------+-------------------------------+---------------------------+
+| ID   | RISK                                             | LIKELY | IMPACT | DISPOSITION                   | FOUNDER DECISION (blank)  |
++------+--------------------------------------------------+--------+--------+-------------------------------+---------------------------+
+| R-01 | plaintext in process argv (ps / audit)           | HIGH   | HIGH   | ELIMINATED (S1 `-e NAME` +    | (n/a — eliminated)        |
+|      |   (only if flawed S0 `-v ...=value` were used)   |        |        | \getenv)                      |                           |
+| R-02 | shell xtrace / history / set -x                  | MED    | HIGH   | ELIMINATED (set +x, no-echo,  | (n/a — eliminated)        |
+|      |                                                  |        |        | no source db.env)             |                           |
+| R-03 | CRLF trailing \r on APP_PASSWORD (002 defect)    | MED    | MED    | ELIMINATED (CRLF-normalize,   | (n/a — eliminated)        |
+|      |                                                  |        |        | no-trim controlled reader)    |                           |
+| R-04 | psql -a/-e/ECHO all echoes expanded SQL          | MED    | HIGH   | ELIMINATED (-X -q, forbids     | (n/a — eliminated)        |
+|      |                                                  |        |        | flags)                        |                           |
+| R-05 | psql history file (~/.psql_history)              | MED    | HIGH   | ELIMINATED (PSQL_HISTORY=     | (n/a — eliminated)        |
+|      |                                                  |        |        | /dev/null + -X)               |                           |
+| R-06 | stdout/stderr of exec captured to evidence       | MED    | HIGH   | ELIMINATED (output hygiene +  | (n/a — eliminated)        |
+|      |                                                  |        |        | redactor + scan)              |                           |
+| R-07 | PostgreSQL server log records DDL w/ plaintext   | MED    | HIGH   | RESIDUAL: session SET         | [ ] ACCEPT  [ ] MITIGATE  |
+|      |                                                  |        |        | log_statement='none' + pre-   |     (choose S2)           |
+|      |                                                  |        |        | SHOW; superuser audit trigger | [ ] DEFER                 |
+|      |                                                  |        |        | cannot be excluded statically |                           |
+| R-08 | pg_stat_activity.query / pg_stat_statements      | LOW-MED| HIGH   | RESIDUAL: track='none' +      | [ ] ACCEPT  [ ] MITIGATE  |
+|      |                                                  |        |        | pre-check; same residual as   |     (choose S2)           |
+|      |                                                  |        |        | R-07                          | [ ] DEFER                 |
+| R-09 | container exec env visible via docker inspect    | LOW    | MED    | RESIDUAL: `-e NAME` leaves    | [ ] ACCEPT  [ ] MITIGATE  |
+|      |                                                  |        |        | Config.Env intact; short-lived| [ ] DEFER                 |
+|      |                                                  |        |        | exec; unset after use         |                           |
+| R-10 | plaintext in WorkBuddy session jsonl -> backup   | MED    | HIGH   | RESIDUAL: task emits no       | [ ] ACCEPT  [ ] MITIGATE  |
+|      |                                                  |        |        | plaintext; pre-backup scan 0  | [ ] DEFER                 |
+|      |                                                  |        |        | hits; archived literal is     |                           |
+|      |                                                  |        |        | pre-existing (A-09)           |                           |
+| R-11 | backup package includes db.env                   | NONE   | HIGH   | ELIMINATED (VERIFIED:         | (n/a — eliminated)        |
+|      |                                                  |        |        | ENV_DIR_IN_BACKUP_SOURCES=    |                           |
+|      |                                                  |        |        | False)                        |                           |
+| R-12 | special chars break SQL literal / injection      | LOW    | MED    | ELIMINATED (psql `:'var'`     | (n/a — eliminated)        |
+|      |                                                  |        |        | auto-quoting)                 |                           |
+| R-13 | wrong role targeted (gcos_test_app / admin)      | LOW    | CRIT   | ELIMINATED (single stmt +     | (n/a — eliminated)        |
+|      |                                                  |        |        | exact-name guard + pre/post   |                           |
+|      |                                                  |        |        | pg_roles snapshot)            |                           |
+| R-14 | plaintext written into a secret file on disk     | NONE   | HIGH   | ELIMINATED (S1 creates NO     | (n/a — eliminated)        |
+|      |                                                  |        |        | secret file)                  |                           |
+| R-15 | password written into dump / pg_dumpall          | NONE   | HIGH   | ELIMINATED (pg_dump -Fc DB-   | (n/a — eliminated)        |
+|      |                                                  |        |        | only; pg_dumpall forbidden)   |                           |
++------+--------------------------------------------------+--------+--------+-------------------------------+---------------------------+
+
+=== SUMMARY ===
+  TOTAL RISKS              = 15
+  ELIMINATED BY DESIGN     = 11  (R-01..R-06, R-11..R-15)
+  RESIDUAL (FOUNDER GATE)  = 4   (R-07, R-08, R-09, R-10)
+  RESIDUAL DISPOSITION REQUIRED BEFORE IMPLEMENTATION:
+      - ACCEPT each of R-07 / R-08 / R-09 / R-10, OR
+      - select scheme S2 (discharges R-07 / R-08 server-side capture), AND
+      - run the pre-backup secret scan (0 real hits) to keep R-10 controlled.
+  If the founder REJECTS R-07 and R-08 acceptance and does not select S2,
+  implementation MUST NOT start (authorization cannot be completed).
+
+=== CROSS-CHECK AGAINST PREPARATION-001 ===
+  - Risk IDs and residual set match SECRET_TRANSFER_DESIGN.txt lines 113-146.
+  - R-07/08/09/10 correspond to A-09 in the authorization checklist.
+  - No new risk is introduced by this review; no risk is silently dropped.
