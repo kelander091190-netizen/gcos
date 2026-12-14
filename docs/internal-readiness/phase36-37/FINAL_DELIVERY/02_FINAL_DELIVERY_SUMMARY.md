@@ -6,6 +6,7 @@
 - DECIDED_AT: `2026-12-14T08:45+08:00`
 - 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（唯一）
 - 备份：`I:\GCOS\CURRENT`（滚动镜像，retention=1，捕获点 2026-12-14T05:25:27+08:00）
+- ERRATA: 最终记录口径校正见 `04_FINAL_CLOSEOUT_ERRATA.md`（QA `NOT_READY` 风险意见 vs team-lead `PASS_WITH_GAPS` 门禁决定的适用范围、`READY` 精确定义与 56 PARTIAL/8 未验证/1 NOT_IMPLEMENTED/200 skipped 差距、E 源与 CURRENT 三份捕获后文档时效差、D14 与门禁口径统一）；既有工程验收结论不变，QA 原始报告未删改。
 
 ---
 
