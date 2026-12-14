@@ -160,3 +160,14 @@
 | TEN-002 | Tenant 上下文解析 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | db/database.module.tes…; F_QA_AUDIT/evidence/23_db_verify_independent.log; F_QA_AUDIT/evidence/09_unified_pg_8tests_independent_55433.log; 04_… |
 | TEN-005 | 组织状态 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | PG16 0009 lifecycle P…; F_QA_AUDIT/evidence/23_db_verify_independent.log; F_QA_AUDIT/evidence/09_unified_pg_8tests_independent_55433.log; 04_… |
 | TEN-006 | 多租户隔离 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | K4 隔离 +…; F_QA_AUDIT/evidence/23_db_verify_independent.log; F_QA_AUDIT/evidence/09_unified_pg_8tests_independent_55433.log; 04_… |
+| STORE-001 | 店铺创建和标识 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | store.controller.ts；0002_store.sql；QA D1–D13/P17/D14 复核通过，非生产/真实资金 |
+| STORE-002 | GCOS 子域名 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | public-order 测试；QA D1–D13/P17/D14 复核通过，非生产/真实资金 |
+| STORE-003 | 自定义域名 | BLOCKED_AUTH | C | 创始人授权阻断（Phase37 已判定） | store.controller.ts 无自定义域名路由；PRD 0.3 降级 P0.5；需创始人授权，不得接真实 DNS/证书/生产域名 |
+| STORE-004 | 模板和区块编辑 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | website.controller.ts；website-api.w2.test.ts、website-w2.service.test.ts；QA 复核通过 |
+| STORE-005 | 页面发布和回滚 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | website.controller.ts；website 测试；QA D1–D13/P17/D14 复核通过 |
+| STORE-006 | SEO 与搜索 | PARTIAL | B? | 待 FRONTEND/W3 EVIDENCE 行号级实证 | sitemap.ts/robots.ts 源码映射未逐端点实测；QA 08 §5 归类无测试证据；见 FRONTEND_EVIDENCE |
+| STORE-007 | 品牌主题 | PARTIAL | A | 主要缺验证证据 | 店铺与建站见源码映射，未逐表落证；QA 08 §5 无测试证据分类；见 FRONTEND_EVIDENCE |
+| STORE-008 | 店铺暂停 | IMPLEMENTED_AND_VERIFIED | DONE | 内部隔离环境已验证；非商业可用 | store.controller.ts；0002_store.sql；QA D1–D13/P17/D14 复核通过 |
+| USAGE-001 | 资源事件计量 | IMPLEMENTED_NOT_VERIFIED | A | 源码已实现，缺产品级验证证据 | usage event→PG 幂等写入→unpriced statement；无真实计费；apps/api/src/unified/usage-{metering,controller,repository,service}.ts |
+| USAGE-002 | 额度、警告与超额 | IMPLEMENTED_NOT_VERIFIED | A | 源码已实现，缺产品级验证证据 | usage event→PG 幂等写入→unpriced statement；无真实计费；同上源码 |
+| USAGE-003 | 资源费用账单 | IMPLEMENTED_NOT_VERIFIED | A | 源码已实现，缺产品级验证证据 | usage event→PG 幂等写入→unpriced statement；无真实计费；同上源码 |

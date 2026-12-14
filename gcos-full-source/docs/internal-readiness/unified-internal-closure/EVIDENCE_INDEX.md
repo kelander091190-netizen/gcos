@@ -7,12 +7,19 @@
 
 | 文件 | 状态 |
 |---|---|
-| `UNIFIED_136_BASELINE.md` | 修订版：136/136 对账闭合；SUB-001~004 源码实证纠正；已完成项标 DONE |
-| `PARTIAL_56_CLASSIFICATION.md` | 修订版：补入 STORE-006/007（54→56）；SUB 误判纠正 |
+| `UNIFIED_136_BASELINE.md` | 修订版：136/136 对账闭合（本轮实测脚本复核：矩阵 136、基线表格 136，缺失 0、多出 0）；状态分布 52/8/56/1/10/9 与官方口径一致；本轮补入 11 项（STORE-001~008、USAGE-001~003）；SUB-001~004 源码实证纠正；已完成项标 DONE |
+| `PARTIAL_56_CLASSIFICATION.md` | 修订版：补入 STORE-006/007（54→56）；汇总表已按逐项表重新点算闭合到 56（A1/B28/B?23/C2+补入2）；SUB 误判纠正 |
 | `PARTIAL_56_RECONCILIATION.md` | 本轮新增：56 项唯一 ID 对账，找出缺的 2 项 |
 | `IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md` | 本轮新增：8 项全 ID 实证（含 USAGE-001~003） |
-| `BLOCKED_ITEMS_REGISTER.md` | 本轮新增：19 项阻断（10 外部+9 授权） |
+| `BLOCKED_ITEMS_REGISTER.md` | 本轮新增：19 项阻断（10 外部阻断暂缓 + 9 创始人授权已批准） |
 | `OPS-005_DISASTER_RECOVERY_TASK_CHARTER_DRAFT.md` | 本轮新增：唯一未实现项任务书草案 |
+| `GITHUB_SNAPSHOT_INTEGRITY_REPORT.md` | 本轮新增：GitHub 快照补正核验（根级 11 文件补齐 + pyc 清理 + 远端 HEAD 389b378 一致）→ PASS |
+| `BACKEND_EVIDENCE.md` | 在途（backend-lead 重新派发，行号级实证） |
+| `FRONTEND_EVIDENCE.md` | 在途（frontend-lead，含 STORE-006/007 行号级） |
+| `DATABASE_EVIDENCE.md` | 在途（db-lead，表/Repo/Migration/RLS 实证） |
+| `SECURITY_EVIDENCE.md` | 在途（security-lead，SEC-001~007/AUTH 项 + 三哈希） |
+| `QA_EVIDENCE.md` | 在途（qa-lead，8 项产品级 E2E 实测） |
+| `ARCHITECTURE_EVIDENCE.md` | 在途（w3-lead，W3 引擎边界 + 冻结架构） |
 | `EVIDENCE_INDEX.md` | 本文件 |
 
 ## 2. 权威资料哈希（本阶段开始时记录）
@@ -41,6 +48,9 @@
 4. 源码实证推翻初判 SUB-001~004「SaaS 订阅未实现」误判：`apps/api/src/unified/subscription.{ts,service.ts,controller.ts,repository.ts,dto.ts}` 存在，8 态状态机 + 9 个 `/merchant/subscription/*` 路由（@Get current/entitlement/events，@Post createTrial/transitions/renewals/plan-change/plan-preview）。
 5. 源码实证 USAGE-001~003：`apps/api/src/unified/usage-{metering,controller,repository,service}.ts` 存在。
 6. 修正 47 项已完成项的「未分类」标记为 DONE（内部隔离环境已验证，非商业可用）。
+7. 基线表格实测补入 11 个缺失 ID（STORE-001~008、USAGE-001~003），脚本复核矩阵 136 ↔ 基线表格 136，缺失 0、多出 0，状态分布 52/8/56/1/10/9。
+8. PARTIAL_56_CLASSIFICATION 汇总表按逐项表重新点算，闭合到 56（此前汇总表仍写 54，为 ChatGPT 审查点）。
+9. GitHub 交付快照补正：根级 11 文件（此前从未被 git 跟踪）已补提交、7 个误跟踪 pyc 已删除；commit 389b378，远端 ls-remote HEAD 与本地一致；Phase37 矩阵与 Phase20 追踪矩阵经 HTTP 200 + API 复核到位；冻结三哈希 MATCH。详见 GITHUB_SNAPSHOT_INTEGRITY_REPORT.md。
 
 ## 5. 尚未闭合项（如实标注，不冒充完成）
 
