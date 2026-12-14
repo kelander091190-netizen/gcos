@@ -15,15 +15,15 @@
 PHASE36_ENGINEERING_GATE   = PASS_WITH_GAPS
 PHASE37_PRODUCT_ACCEPTANCE = PASS_WITH_GAPS
 D14                        = PASS_WITH_GAPS
-FINAL_DELIVERY_STATUS      = LOCAL_COMPLETE_GITHUB_BLOCKED_AUTH
-GITHUB_SYNC                = BLOCKED_AUTH（集成令牌 contents:write 403；远端 HEAD 仍基线，无部分提交）
+FINAL_DELIVERY_STATUS      = COMPLETE
+GITHUB_SYNC                = SUCCESS（PAT 授权后 REST Git Data API 提交完成；首批 commit 8c502cc…，父节点 = 基线 9f4213a…；8/8 远端 SHA256 三方一致；03/02/MANIFEST 补正后再次提交）
 COMMERCIAL_RELEASE         = NOT_READY
 INTERNAL_ENGINEERING_AND_PRODUCT_ACCEPTANCE = READY
 ```
 
 两阶段均**不是无条件 PASS**：内部工程与产品在隔离环境达可验收状态，但真实 Provider / 真实资金 / 身份合规 / 法律税务 / 生产部署未授权未接入，按任务书第十一节保留商业发布 NOT_READY。
 
-**GitHub 同步阻塞（如实披露）**：9 份交付文件已在 E 源生成并 8/8 校验通过，但 WorkBuddy GitHub 集成令牌对目标仓库返回 `403 Resource not accessible by integration`（Git Data API 与 Contents API 两端点均被拒；代理令牌直连 401；环境无 gh/本地 PAT）。按 fail-closed 未强行 push、未伪造 commit。远端 main HEAD 仍 `9f4213a…`，目标目录远端不存在，无部分提交/无截断。解除条件：为集成令牌授予该仓库 Contents:write 并重连连接器，或提供有写权限的 PAT / 已认证 gh 会话；脚本 `scripts/phase37-github-final-delivery.py` 可一键重跑并完成父节点与 9 文件远端 SHA256 全套核验。详见 `03_GITHUB_SYNC_REPORT.md`。
+**GitHub 同步（已完成，含阻塞—授权—补正全过程）**：WorkBuddy 集成令牌曾对目标仓库返回 `403 Resource not accessible by integration`（Git Data API 与 Contents API 两端点均被拒，fail-closed 未伪造 commit）。用户提供有写权限的 PAT 后，由 team-lead 直连 `api.github.com` 经 REST Git Data API 完成提交：首批 commit `8c502ccb1617408e6a73171388811e9e3d271ed0`，父节点 `9f4213a…`，8/8 文件远端 SHA256 与本地/清单三方一致，矩阵 151144 B / 总账 107055 B 无截断。独立核验时发现在线 Manifest 第 9 条引用的 `03_GITHUB_SYNC_REPORT.md` 因生成时序未纳入首批，且 03/02 状态仍记"阻塞"；已在 E 源修正三者并补提交。全过程失败与补正证据见 `03_GITHUB_SYNC_REPORT.md`。PAT 未写入任何文件或日志。
 
 ---
 
