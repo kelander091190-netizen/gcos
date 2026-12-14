@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Clock, Circle, AlertCircle, ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardBody } from "@/components/ui/primitives";
 import { CapabilityBanner, EmptyHint } from "@/components/ui/Capability";
 import { ApiTable } from "@/components/domain/ApiTable";
+import { AcceptanceEvaluator } from "@/components/domain/AcceptanceEvaluator";
 import { serviceStates } from "@/lib/mock-data";
 
 const stateLabels: Record<string, string> = {
@@ -16,6 +18,7 @@ const stateLabels: Record<string, string> = {
 
 /** 履约列表走 GET /merchant/fulfillment/orders；状态机图为契约说明，不是数据。 */
 export default function FulfillmentPage() {
+  const [evalOrderNo, setEvalOrderNo] = useState('');
   return (
     <>
       <PageHeader
@@ -66,6 +69,30 @@ export default function FulfillmentPage() {
         <CardHeader title="数字商品交付" desc="安全下载与文件扫描状态" />
         <CardBody><EmptyHint kind="scan" /><Link href="/dashboard/files" className="mt-2 inline-flex items-center gap-1 text-xs text-brand-600 hover:underline">查看文件 <ArrowRight className="h-3.5 w-3.5" /></Link></CardBody>
       </Card>
+
+      <div className="mt-5">
+        <Card className="mb-3 max-w-3xl">
+          <CardHeader title="验收判定入口（ORD-007）" desc="输入订单号查询只读验收判定，不改变订单状态" />
+          <CardBody>
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] text-slate-500">订单号（orderNo）</span>
+              <input
+                value={evalOrderNo}
+                onChange={(e) => setEvalOrderNo(e.target.value)}
+                placeholder="例如 ORD-2026-XXXX"
+                className="h-10 w-full max-w-md rounded-lg border border-surface-line px-3 text-sm font-mono"
+              />
+            </label>
+          </CardBody>
+        </Card>
+        {evalOrderNo.trim() ? (
+          <AcceptanceEvaluator orderNo={evalOrderNo.trim()} />
+        ) : (
+          <div className="max-w-3xl rounded-lg border border-dashed border-surface-line p-4 text-[12px] text-slate-400">
+            请输入订单号后查询验收判定。判定为只读，不提供验收/自动完成写按钮。
+          </div>
+        )}
+      </div>
     </>
   );
 }

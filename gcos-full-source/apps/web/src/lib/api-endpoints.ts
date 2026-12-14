@@ -174,6 +174,28 @@ export const API_PATHS = {
   usage: {
     // Phase36 BILLING_HISTORY 口径：unpriced usage statement（不收费、不开票、非支付历史）
     merchant_usage_bill_get: '/merchant/usage/bill',
+    // USAGE-002 额度判定：state=OK|WARNING|EXCEEDED，查询需 metric/from/to/limit
+    merchant_usage_quota_get: '/merchant/usage/quota',
+  },
+  tenantLifecycle: {
+    // TEN-007 租户级生命周期（严格区别个人 account-lifecycle，仅请求不执行真实删除）
+    merchant_tenant_lifecycle_closure_eligibility_get: '/merchant/tenant-lifecycle/closure-eligibility',
+    merchant_tenant_lifecycle_export_request_post: '/merchant/tenant-lifecycle/export-request',
+    merchant_tenant_lifecycle_closure_request_post: '/merchant/tenant-lifecycle/closure-request',
+  },
+  fees: {
+    // FEE-007 费率模拟：INTERNAL_SIMULATION，不产生真实计费/不写权威账本
+    merchant_fees_simulate_post: '/merchant/fees/simulate',
+  },
+  notificationPreferences: {
+    // NOT-003 通知偏好与退订：SECURITY 类目渠道必选，真实 EMAIL/SMS 送达属 BLOCKED_EXTERNAL
+    merchant_notification_preferences_get: '/merchant/notification-preferences',
+    merchant_notification_preferences_patch: '/merchant/notification-preferences',
+    merchant_notification_preferences_unsubscribe_post: '/merchant/notification-preferences/unsubscribe',
+  },
+  orderAcceptance: {
+    // ORD-007 验收判定（只读判定，不改状态，不绕过 fact.to）
+    merchant_orders_orderNo_acceptance_evaluate_post: '/merchant/orders/:orderNo/acceptance/evaluate',
   },
   ops: {
     buyer_ops_disputes_get: '/buyer/ops/disputes',
@@ -2377,6 +2399,70 @@ export const INTERNAL_OPERATIONS: readonly ApiOperation[] = [
     tag: 'payment-intake',
     operationId: 'treap_internal_payment_events_worker_treap',
     summary: 'treap',
+  },
+  // GCOS-UNIFIED-...-IMPLEMENTATION-001：5 个内部能力前端入口（真实 API，INTERNAL_SIMULATION 明示）
+  {
+    method: 'GET',
+    path: '/merchant/usage/quota',
+    tag: 'usage',
+    operationId: 'merchantUsageQuota',
+    summary: 'Read quota decision (OK/WARNING/EXCEEDED) for a metric and window',
+  },
+  {
+    method: 'GET',
+    path: '/merchant/tenant-lifecycle/closure-eligibility',
+    tag: 'tenant-lifecycle',
+    operationId: 'merchantTenantClosureEligibility',
+    summary: 'Read tenant closure eligibility (deletionPerformed always false)',
+  },
+  {
+    method: 'POST',
+    path: '/merchant/tenant-lifecycle/export-request',
+    tag: 'tenant-lifecycle',
+    operationId: 'merchantTenantExportRequest',
+    summary: 'Request tenant-level data export (does not delete anything)',
+  },
+  {
+    method: 'POST',
+    path: '/merchant/tenant-lifecycle/closure-request',
+    tag: 'tenant-lifecycle',
+    operationId: 'merchantTenantClosureRequest',
+    summary: 'Request tenant closure (deferred; no real deletion in this phase)',
+  },
+  {
+    method: 'POST',
+    path: '/merchant/fees/simulate',
+    tag: 'fees',
+    operationId: 'merchantFeesSimulate',
+    summary: 'Simulate fees (INTERNAL_SIMULATION, no real charge, no ledger write)',
+  },
+  {
+    method: 'GET',
+    path: '/merchant/notification-preferences',
+    tag: 'notification-preferences',
+    operationId: 'merchantNotificationPreferencesGet',
+    summary: 'Read notification preferences by category and channel',
+  },
+  {
+    method: 'PATCH',
+    path: '/merchant/notification-preferences',
+    tag: 'notification-preferences',
+    operationId: 'merchantNotificationPreferencesPatch',
+    summary: 'Update notification preference enabled state (SECURITY channels required)',
+  },
+  {
+    method: 'POST',
+    path: '/merchant/notification-preferences/unsubscribe',
+    tag: 'notification-preferences',
+    operationId: 'merchantNotificationUnsubscribe',
+    summary: 'Unsubscribe by category and channel',
+  },
+  {
+    method: 'POST',
+    path: '/merchant/orders/:orderNo/acceptance/evaluate',
+    tag: 'order-acceptance',
+    operationId: 'merchantOrderAcceptanceEvaluate',
+    summary: 'Evaluate acceptance decision (read-only, does not change order state)',
   },
 ];
 

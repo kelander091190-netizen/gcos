@@ -5,7 +5,7 @@ import {
   Building2, UserCheck, Tags, ArrowLeftRight,
   LifeBuoy, AlertTriangle, Coins, Plug, Activity,
   ScrollText, SlidersHorizontal, Zap, PenTool, Layers, FileText, Gavel,
-  Fingerprint, UserCog, ReceiptText, Scale,
+  Fingerprint, UserCog, ReceiptText, Scale, Archive, Calculator, MailCheck,
 } from "lucide-react";
 
 /**
@@ -78,6 +78,9 @@ export const merchantNav: NavGroup[] = [
       { label: "团队权限", href: "/dashboard/settings/team", icon: UserCog, cap: "TEAM" },
       { label: "账户安全", href: "/dashboard/settings/account", icon: ShieldCheck, cap: "MFA" },
       { label: "订阅与权益", href: "/dashboard/settings/subscription", icon: ReceiptText, cap: "ENTITLEMENT" },
+      { label: "费率模拟", href: "/dashboard/settings/fee-simulation", icon: Calculator, cap: "FEE_RULES" },
+      { label: "租户导出与关闭", href: "/dashboard/settings/tenant-lifecycle", icon: Archive, cap: "ENTITLEMENT" },
+      { label: "通知偏好", href: "/dashboard/settings/notification-preferences", icon: MailCheck, cap: "OPS" },
       { label: "通知中心", href: "/dashboard/notifications", icon: Bell },
     ],
   },

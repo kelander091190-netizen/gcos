@@ -27,6 +27,10 @@ import { IncidentService } from './incident.service';
 import { SubscriptionController } from './subscription.controller';
 import { UsageController } from './usage.controller';
 import { IncidentController } from './incident.controller';
+import { TenantLifecycleController } from './tenant-lifecycle.controller';
+import { FeeSimulationController } from './fee-simulation.controller';
+import { OrderAcceptanceController } from './order-acceptance.controller';
+import { NotificationPreferencesController, InMemoryNotificationPreferenceStore } from './notification-preferences.controller';
 
 /**
  * Second unified remaining implementation — subscription / usage / incident.
@@ -38,8 +42,17 @@ import { IncidentController } from './incident.controller';
  */
 @Module({
   imports: [AuthModule],
-  controllers: [SubscriptionController, UsageController, IncidentController],
+  controllers: [
+    SubscriptionController,
+    UsageController,
+    IncidentController,
+    TenantLifecycleController,
+    FeeSimulationController,
+    OrderAcceptanceController,
+    NotificationPreferencesController,
+  ],
   providers: [
+    InMemoryNotificationPreferenceStore,
     InMemorySubscriptionRepository,
     PostgresSubscriptionRepository,
     {

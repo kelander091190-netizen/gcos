@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Building2, Fingerprint, Plug, UserCog, ShieldCheck, Bell,
-  ArrowRight, CheckCircle2, AlertTriangle, Clock,
+  ArrowRight, CheckCircle2, AlertTriangle, Clock, Archive, Calculator, MailCheck,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardBody, Badge } from "@/components/ui/primitives";
@@ -15,6 +15,9 @@ export default function SettingsPage() {
     { href: "/dashboard/settings/provider", icon: Plug, title: "Provider 账户", desc: "支付服务商绑定与能力", status: "未激活", tone: "red", cap: "PROVIDER" },
     { href: "/dashboard/settings/team", icon: UserCog, title: "团队权限", desc: "成员、角色与邀请", status: "5 名成员", tone: "slate", cap: "TEAM" },
     { href: "/dashboard/settings/account", icon: ShieldCheck, title: "账户安全", desc: "密码、MFA 与会话", status: "MFA 已启用", tone: "green", cap: "MFA" },
+    { href: "/dashboard/settings/fee-simulation", icon: Calculator, title: "费率模拟", desc: "版本化费率内部试算（不产生真实计费）", status: "INTERNAL_SIM", tone: "amber" },
+    { href: "/dashboard/settings/notification-preferences", icon: MailCheck, title: "通知偏好", desc: "按类目/渠道管理通知开关与退订", status: "SECURITY 必选", tone: "amber" },
+    { href: "/dashboard/settings/tenant-lifecycle", icon: Archive, title: "租户导出与关闭", desc: "租户级数据导出与关闭申请（非个人生命周期）", status: "NOT_LIVE", tone: "amber" },
     { href: "/dashboard/notifications", icon: Bell, title: "通知中心", desc: "订单、退款、结算与合规通知", status: "7 条未读", tone: "amber" },
   ] as const;
 

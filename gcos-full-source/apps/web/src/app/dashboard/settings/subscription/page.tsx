@@ -13,6 +13,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { ApiTable } from '@/components/domain/ApiTable';
 import { SubscriptionLifecycleActions } from '@/components/domain/SubscriptionLifecycleActions';
 import { UsageStatementPanel } from '@/components/domain/UsageStatementPanel';
+import { UsageQuotaPanel } from '@/components/domain/UsageQuotaPanel';
 import { CapabilityBanner, CapabilityBadge } from '@/components/ui/Capability';
 import { apiGet, apiPost, API_PATHS, csrfHeaders } from '@/lib/api-client';
 import { useApiDetail, useApiList } from '@/lib/use-api-list';
@@ -194,10 +195,13 @@ export default function SubscriptionPage() {
                 <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
                   <CapabilityBadge cap="BILLING_HISTORY" showRef />
                   <span>
-                    下方仅提供用量对账单（unpriced statement）；订阅生命周期不收费、不开票，非账单或支付历史。
+                    下方仅提供用量对账单（unpriced statement）与额度判定（quota）；订阅生命周期不收费、不开票，非账单或支付历史。
                   </span>
                 </div>
-                <UsageStatementPanel />
+                <div className="space-y-5">
+                  <UsageQuotaPanel />
+                  <UsageStatementPanel />
+                </div>
               </>
             ),
           },

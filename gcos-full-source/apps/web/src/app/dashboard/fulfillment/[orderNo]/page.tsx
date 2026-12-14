@@ -3,6 +3,7 @@ import { Truck, AlertTriangle, User, Clock, ShieldX } from 'lucide-react';
 import { Card, CardHeader, CardBody, Badge, Button } from '@/components/ui/primitives';
 import { CapabilityBanner, CapabilityBadge, EmptyHint } from '@/components/ui/Capability';
 import { DetailScaffold, DetailSection, FieldList } from '@/components/domain/DetailScaffold';
+import { AcceptanceEvaluator } from '@/components/domain/AcceptanceEvaluator';
 
 /**
  * 委托服务履约详情（Phase32 / GAP-FE-05 闭合）。
@@ -47,6 +48,13 @@ export default async function FulfillmentDetailPage({
                 0043。 本页不会因为订单存在就推断履约状态；支付成功也不等于服务已开始处理或已交付。
               </div>
             </div>
+          </DetailSection>
+
+          <DetailSection
+            title="验收判定（ORD-007 · 只读）"
+            desc="服务端只读判定，不改变订单状态，不绕过 fact.to 唯一履约出口"
+          >
+            <AcceptanceEvaluator orderNo={orderNo} />
           </DetailSection>
 
           <DetailSection title="履约事件" desc="事件为追加写入，不可编辑或删除">
