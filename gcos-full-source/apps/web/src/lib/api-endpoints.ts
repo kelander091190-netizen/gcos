@@ -94,9 +94,9 @@ export const API_PATHS = {
   },
   identity: {
     merchant_account_lifecycle_tenantId_userId_legal_hold_post:
-      '/merchant/account-lifecycle/:tenantId/:userId/legal-hold',
+      '/platform/account-lifecycle/:tenantId/:userId/legal-hold',
     merchant_account_lifecycle_tenantId_userId_legal_hold_release_post:
-      '/merchant/account-lifecycle/:tenantId/:userId/legal-hold/release',
+      '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
     merchant_account_lifecycle_close_post: '/merchant/account-lifecycle/close',
     merchant_account_lifecycle_closure_request_post: '/merchant/account-lifecycle/closure-request',
     merchant_account_lifecycle_current_get: '/merchant/account-lifecycle/current',
@@ -119,7 +119,7 @@ export const API_PATHS = {
       '/merchant/identity/lifecycle/objects/download-request',
     merchant_identity_lifecycle_payout_eligibility_get:
       '/merchant/identity/lifecycle/payout-eligibility',
-    merchant_identity_lifecycle_review_policy_get: '/merchant/identity/lifecycle/review-policy',
+    merchant_identity_lifecycle_review_policy_get: '/platform/identity/lifecycle/review-policy',
     merchant_identity_lifecycle_subjects_get: '/merchant/identity/lifecycle/subjects',
     merchant_identity_lifecycle_subjects_post: '/merchant/identity/lifecycle/subjects',
     merchant_identity_persons_post: '/merchant/identity/persons',
@@ -142,8 +142,8 @@ export const API_PATHS = {
     merchant_onboarding_draft_patch: '/merchant/onboarding/draft',
     merchant_onboarding_provider_status_get: '/merchant/onboarding/provider-status',
     merchant_onboarding_provider_status_tenantId_post:
-      '/merchant/onboarding/provider-status/:tenantId',
-    merchant_onboarding_review_tenantId_post: '/merchant/onboarding/review/:tenantId',
+      '/platform/onboarding/provider-status/:tenantId',
+    merchant_onboarding_review_tenantId_post: '/platform/onboarding/review/:tenantId',
     merchant_onboarding_submit_post: '/merchant/onboarding/submit',
     merchant_overview_get: '/merchant/overview',
     merchant_profile_get: '/merchant/profile',
@@ -323,9 +323,9 @@ export const API_PATHS = {
     platform_refunds_refundId_submit_post: '/platform/refunds/:refundId/submit',
   },
   reporting: {
-    merchant_reports_ops_governance_get: '/merchant/reports/ops/governance',
+    merchant_reports_ops_governance_get: '/platform/ops/governance',
     merchant_reports_overview_get: '/merchant/reports/overview',
-    merchant_reports_reports_overview_get: '/merchant/reports/reports/overview',
+    merchant_reports_reports_overview_get: '/platform/reports/overview',
   },
   settlement: {
     merchant_settlement_applications_get: '/merchant/settlement/applications',
@@ -800,14 +800,14 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'POST',
-    path: '/merchant/account-lifecycle/:tenantId/:userId/legal-hold',
+    path: '/platform/account-lifecycle/:tenantId/:userId/legal-hold',
     tag: 'identity',
     operationId: 'applylegalhold_merchant_account_lifecycle_tenantid_userid_legal_hold',
     summary: 'applyLegalHold',
   },
   {
     method: 'POST',
-    path: '/merchant/account-lifecycle/:tenantId/:userId/legal-hold/release',
+    path: '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
     tag: 'identity',
     operationId: 'releaselegalhold_merchant_account_lifecycle_tenantid_userid_legal_hold_release',
     summary: 'releaseLegalHold',
@@ -933,7 +933,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'GET',
-    path: '/merchant/identity/lifecycle/review-policy',
+    path: '/platform/identity/lifecycle/review-policy',
     tag: 'identity',
     operationId: 'reviewpolicy_merchant_identity_lifecycle_review_policy',
     summary: 'reviewPolicy',
@@ -1073,14 +1073,14 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'POST',
-    path: '/merchant/onboarding/provider-status/:tenantId',
+    path: '/platform/onboarding/provider-status/:tenantId',
     tag: 'merchant',
     operationId: 'recordprovider_merchant_onboarding_provider_status_tenantid',
     summary: 'recordProvider',
   },
   {
     method: 'POST',
-    path: '/merchant/onboarding/review/:tenantId',
+    path: '/platform/onboarding/review/:tenantId',
     tag: 'merchant',
     operationId: 'review_merchant_onboarding_review_tenantid',
     summary: 'review',
@@ -2007,7 +2007,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'GET',
-    path: '/merchant/reports/ops/governance',
+    path: '/platform/ops/governance',
     tag: 'reporting',
     operationId: 'governance_merchant_reports_ops_governance',
     summary: 'governance',
@@ -2021,7 +2021,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'GET',
-    path: '/merchant/reports/reports/overview',
+    path: '/platform/reports/overview',
     tag: 'reporting',
     operationId: 'overview_merchant_reports_reports_overview',
     summary: 'overview',

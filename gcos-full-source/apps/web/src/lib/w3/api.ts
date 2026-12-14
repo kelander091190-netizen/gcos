@@ -690,6 +690,47 @@ export interface PublicProductDetail {
 }
 
 /**
+ * 读取某个公开店铺下的在售数字商品列表（GET /public/stores/:slug/products）。
+ * 公开店铺页唯一的商品信息来源：页面不再维护任何本地商品表。
+ * 失败/店铺不公开时返回原始 ApiResult 错误，调用方须显示错误态，绝不回落示例商品。
+ */
+export async function getPublicStoreProducts(
+  storeSlug: string,
+): Promise<ApiResult<PublicProductDetail[]>> {
+  const path = fillPath(API_PATHS.order.public_stores_slug_products_get, { slug: storeSlug });
+  const res = await apiGet<unknown>(path);
+  if (!res.ok) return res;
+  const raw = Array.isArray(res.data)
+    ? res.data
+    : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+      ? (res.data as { items: unknown[] }).items
+      : [];
+  const items: PublicProductDetail[] = [];
+  for (const entry of raw) {
+    const record = asRecord(entry);
+    if (!record) continue;
+    const id = pickString(record, ['id']);
+    if (!id) continue;
+    const amountRaw = record.amount_minor ?? record.amountMinor;
+    const amount =
+      typeof amountRaw === 'number' && Number.isSafeInteger(amountRaw) && amountRaw >= 0
+        ? amountRaw
+        : null;
+    const description = record.description;
+    const category = record.category;
+    items.push({
+      id,
+      name: pickString(record, ['name']),
+      description: typeof description === 'string' && description ? description : null,
+      category: typeof category === 'string' && category ? category : null,
+      amountMinor: amount,
+      pricingCurrency: pickString(record, ['pricing_currency', 'pricingCurrency']),
+    });
+  }
+  return { ...res, data: items };
+}
+
+/**
  * 读取某个公开店铺下的单个已上架数字商品。
  * 这是结算页唯一的商品信息来源：页面不再维护任何本地商品表。
  */
