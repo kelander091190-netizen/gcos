@@ -10,17 +10,19 @@
 | `UNIFIED_136_BASELINE.md` | 修订版：136/136 对账闭合（本轮实测脚本复核：矩阵 136、基线表格 136，缺失 0、多出 0）；状态分布 52/8/56/1/10/9 与官方口径一致；本轮补入 11 项（STORE-001~008、USAGE-001~003）；SUB-001~004 源码实证纠正；已完成项标 DONE |
 | `PARTIAL_56_CLASSIFICATION.md` | 修订版：补入 STORE-006/007（54→56）；汇总表已按逐项表重新点算闭合到 56（A1/B28/B?23/C2+补入2）；SUB 误判纠正 |
 | `PARTIAL_56_RECONCILIATION.md` | 本轮新增：56 项唯一 ID 对账，找出缺的 2 项 |
-| `IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md` | 本轮新增：8 项全 ID 实证（含 USAGE-001~003） |
+| `IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md` | 8 项全 ID 实证（含 USAGE-001~003）+ **qa-lead 实测回填：8/8 SKIP、0 项提升** |
 | `BLOCKED_ITEMS_REGISTER.md` | 本轮新增：19 项阻断（10 外部阻断暂缓 + 9 创始人授权已批准） |
 | `OPS-005_DISASTER_RECOVERY_TASK_CHARTER_DRAFT.md` | 本轮新增：唯一未实现项任务书草案 |
 | `GITHUB_SNAPSHOT_INTEGRITY_REPORT.md` | 本轮新增：GitHub 快照补正核验（根级 11 文件补齐 + pyc 清理 + 远端 HEAD 389b378 一致）→ PASS |
-| `BACKEND_EVIDENCE.md` | 在途（backend-lead 重新派发，行号级实证） |
-| `FRONTEND_EVIDENCE.md` | 在途（frontend-lead，含 STORE-006/007 行号级） |
-| `DATABASE_EVIDENCE.md` | 在途（db-lead，表/Repo/Migration/RLS 实证） |
-| `SECURITY_EVIDENCE.md` | 在途（security-lead，SEC-001~007/AUTH 项 + 三哈希） |
-| `QA_EVIDENCE.md` | 在途（qa-lead，8 项产品级 E2E 实测） |
-| `ARCHITECTURE_EVIDENCE.md` | 在途（w3-lead，W3 引擎边界 + 冻结架构） |
+| `BACKEND_EVIDENCE.md` | **已落盘 + 内容核验（team-lead 接管，11197 B）**：SUB-001~004/USAGE-001~003/TEN-007(GAP)/OPS-003/ORD-007/AUTH-002 等 23 项 B? 后端行号实证；SHA-256 见 §9 |
+| `FRONTEND_EVIDENCE.md` | **已落盘 + 内容核验（41070 B）**：64 项覆盖，STORE-006/007 行号级实证闭合；SHA-256 `f56501a1…5dad41c1` |
+| `DATABASE_EVIDENCE.md` | **已落盘 + 内容核验（47642 B）**：64 项覆盖，迁移四态区分、InMemory 未冒充 PG；SHA-256 `d33d1994…9106bd14` |
+| `SECURITY_EVIDENCE.md` | **已落盘 + 内容核验（24452 B）**：15 主责 ID + 三哈希 MATCH；SHA-256 `20f8b5c2…129b3e1` |
+| `QA_EVIDENCE.md` | **已落盘 + 内容核验（17327 B）**：8/8 SKIP、45/45 单元 PASS、PG 28P01 阻断；SHA-256 `35460311…c45a6e65c` |
+| `ARCHITECTURE_EVIDENCE.md` | **已落盘 + 内容核验（40192 B）**：64 项覆盖，6 项 B?→B 收敛；SHA-256 `048ec805…fce4221f` |
 | `EVIDENCE_INDEX.md` | 本文件 |
+
+> 三级状态口径：**A=本地已生成 / B=内容核验通过 / C=已提交到 GitHub 目标分支**。上表 A、B 均成立；C（GitHub 提交）以 §10 提交记录为准，提交前一律不算 C。
 
 ## 2. 权威资料哈希（本阶段开始时记录）
 
@@ -52,28 +54,47 @@
 8. PARTIAL_56_CLASSIFICATION 汇总表按逐项表重新点算，闭合到 56（此前汇总表仍写 54，为 ChatGPT 审查点）。
 9. GitHub 交付快照补正：根级 11 文件（此前从未被 git 跟踪）已补提交、7 个误跟踪 pyc 已删除；commit 389b378，远端 ls-remote HEAD 与本地一致；Phase37 矩阵与 Phase20 追踪矩阵经 HTTP 200 + API 复核到位；冻结三哈希 MATCH。详见 GITHUB_SNAPSHOT_INTEGRITY_REPORT.md。
 
-## 5. 尚未闭合项（如实标注，不冒充完成）
+## 5. 状态收敛与仍然阻断项（如实标注，不冒充完成）
 
-| 项 | 状态 | 说明 |
+### 5.1 已闭合项（本轮实证）
+| 项 | 状态 | 证据 |
 |---|---|---|
-| 23 个 B? 的行号级实证 | 未闭合 | 各组 EVIDENCE 文件均未落盘（SECURITY/QA/ARCHITECTURE/BACKEND/DB/FRONTEND_EVIDENCE.md 全部 MISSING） |
-| 8 项产品级 E2E 实测 | 未闭合 | qa-lead 已派实际执行，未回报；验收报告中标 `PENDING_VERIFICATION` |
-| STORE-006/007 行号级实证 | 未闭合 | 已补入，但源码路径/API/测试待 frontend/w3 补 |
-| 六组 EVIDENCE 文件 | MISSING | worker 恢复后未落盘，不可作为已合并证据引用 |
+| 23 个 B? 的行号级实证 | **已闭合** | 六组 EVIDENCE 全部落盘核验：ARCHITECTURE 收敛 6 项→B（ONB-001/002/005、AN-001/002/003）；SECURITY 收敛 SEC-001~007/AUTH-002/004/005/008（A 主）；BACKEND 收敛 AUTH-002/005/008、FIN-003/006、NOT-002、ORD-005/009/010、OPS-001/002/003；DATABASE 收敛 CAT-004/NOT-002。最终裁决见 §5.3 |
+| 8 项产品级 E2E 实测 | **已执行并回报** | qa-lead：8/8 SKIP、0 项提升；45/45 单元 PASS；PG16 8/8 FAIL_ENV（28P01）。详见 QA_EVIDENCE.md |
+| STORE-006/007 行号级实证 | **已闭合** | FRONTEND + ARCHITECTURE 均实证 sitemap.ts/robots.ts 全库 0 命中，分类 B（内部新增路由）；主题架构完整属 A 待 E2E |
+| 六组 EVIDENCE 文件 | **A+B 成立** | 六份全部落盘且内容核验通过；C（GitHub 提交）见 §10 |
 
-> 说明：本轮不谎称六组已合并、8 项已验证。ChatGPT 审查问题 4/5 需在证据回报后闭合。
+### 5.2 仍然阻断项（不得标 PASS）
+| 项 | 阻断类型 | 准确原因 |
+|---|---|---|
+| 8 项产品级 E2E | 环境/授权 | PG16 集成 8/8 FAIL_ENV：测试需 `UNIFIED_PG_RUNTIME=1` + `UNIFIED_PG_ADMIN_USER/PASSWORD` + `UNIFIED_PG_APP_PASSWORD`，appPool 固定用户 `gcos_app`；本轮运行时凭据环境变量未正确提供 → SQLSTATE 28P01（`auth.c:323`）。属隔离测试环境配置阻断，非产品断言失败。未重置密码、未关闭认证、未绕 RLS、未接触生产库 |
+| 隔离 PG16 容器 | 环境 | `gcos-mvp05-s2-pg16-test` healthy（127.0.0.1:55432）；`gcos-migverify-pg16`/`gcos-phase33-migverify-pg16` Exited(255)——测试目标为前者，容器本身可用，问题在凭据 |
+| 真实资金/Provider/计费 | 外部/授权 | FEE-007、USAGE-003 真实计价、PAY-008、FEE-006 受 Provider 合同/Sandbox/corridor/资金授权阻断 |
+| 真实邮件/短信送达 | 外部 | AUTH-002/005、NOT-003 真实渠道未接 |
+| MFA enforce / 默认 InMemory 切换 / Migration 注册账本 | 授权 | 均未授权，保持 shadow/memory/未注册；冻结三哈希未变 |
+
+### 5.3 组间分类冲突裁决（team-lead 统一裁决，待 ChatGPT 审查）
+| ID | 冲突 | 裁决 | 依据 |
+|---|---|---|---|
+| AUTH-002 邮箱验证 | DATABASE 标 B?（"待 API/SEC 收敛"） vs SECURITY 标 A | **取 A（内部）/ C（真实渠道）** | 主责组 SECURITY 实证 `account-security.controller.ts:71/89` 端点+限流+token 齐；BACKEND 复核一致；真实邮件送达另属 C |
+| AUTH-004 MFA | SECURITY 标"A 内核 + enforce=BLOCKED_AUTH" vs ARCHITECTURE 标 A | **A 内核 + BLOCKED_AUTH(enforce)** | `mfa-enforcement-mode.ts:31` 默认 shadow，商业 enforce 未授权，不得冒认 |
+| STORE-006 SEO | FRONTEND/ARCHITECTURE 标 B vs 初判 B? | **B** | sitemap/robots 0 命中，内部可补路由 |
+| STORE-007 品牌主题 | ARCHITECTURE 标 A vs FRONTEND 标 B | **A（后端/架构完整，待 E2E）** | theme registry/renderer/settings 齐；深度定制有限不影响主分类 |
+| ORD-009 真实退款 | BACKEND 标 B(入口)/C(真实) vs 初判 B? | **B(入口)/C(真实)** | `refund-buyer.controller.ts:49/62/92` 入口真实，真实资金属 C |
+
+> 说明：本轮六组证据 A+B 已成立、8 项已实测、B? 全部收敛；但产品级 E2E 因环境阻断为 SKIP，不谎称 PRD 完成。提交 ChatGPT 独立审查前不进入实施。
 
 ## 6. 跨模块依赖与文件冲突风险
 
 | 风险项 | 领域交叉 | 当前状态 |
 |---|---|---|
-| 订阅/用量/费用统一数据模型 | backend ↔ db ↔ frontend | subscription/usage 源码已实证存在；接线待实证 |
-| 财务审批/期间锁定/对账差异 | backend ↔ db ↔ frontend | 待各组实证 |
-| 通知队列/偏好/退订 | backend ↔ db ↔ frontend | 真实渠道阻断 |
-| 团队邀请/角色分配 | frontend ↔ backend ↔ security | 待各组实证 |
-| 文件授权/数字交付 | frontend ↔ backend ↔ security | ClamAV 外部阻断 |
-| 运营看板/事故/SLA | frontend ↔ backend ↔ db | 待各组实证 |
-| RLS 双 GUC 与跨租户负向 | db ↔ security ↔ qa | 待各组实证 |
+| 订阅/用量/费用统一数据模型 | backend ↔ db ↔ frontend | subscription 8 态+9 路由 / usage 3 路由源码已实证；默认 InMemory，真实计费=授权阻断 |
+| 财务审批/期间锁定/对账差异 | backend ↔ db ↔ frontend | financial-ledger 59 TS 实证；真实 Provider 对账=C；0006/0013/0014 冻结 |
+| 通知队列/偏好/退订 | backend ↔ db ↔ frontend | outbox 默认 memory（`outbox-mode.ts:12-18`）；真实渠道=C |
+| 团队邀请/角色分配 | frontend ↔ backend ↔ security | 0046 durable 表在、角色写 authority 默认内存；无独立 invite-accept=F-29 → B |
+| 文件授权/数字交付 | frontend ↔ backend ↔ security | 复合 FK+FORCE RLS 已闭合（CAT-004）；ClamAV 真实 clamd 未接入=C |
+| 运营看板/事故/SLA | frontend ↔ backend ↔ db | incident 领域+写门 13/13 ENFORCED 实证；ready 探针假阳性=B；产品级 E2E=SKIP |
+| RLS 双 GUC 与跨租户负向 | db ↔ security ↔ qa | 0055 双 GUC 隔离验证；PG16 集成 28P01 环境阻断，跨租户端到端负向未重跑 |
 
 ## 7. 必须保持冻结的项目
 
@@ -90,3 +111,25 @@
 - 未把 SKIP 计为 PASS；未把 Mock/Sandbox/内部模拟当作真实商业能力。
 - `COMMERCIAL_RELEASE = NOT_READY` 不变。
 - 修订版报告提交 ChatGPT 独立审查，审查前不进入代码实施。
+
+## 9. 六组证据文件 SHA-256（team-lead 实测，最终版）
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| BACKEND_EVIDENCE.md | 11197 | `057a427f1aea12ebd2e38128347eaca8b10954c42c7ab3b46db382850788f402` |
+| FRONTEND_EVIDENCE.md | 41070 | `f56501a11a7f86fc72f7ebba686b59523b616d2be5dad41c1ccc27935be27d41` |
+| DATABASE_EVIDENCE.md | 47642 | `d33d199480c081a5b545789fad67a6be1e35b5da147847a77c8357c09106bd14` |
+| SECURITY_EVIDENCE.md | 24452 | `20f8b5c2031f0ad6a8889ee4ff176199b57a35317d2cbe00401efaf79129b3e1` |
+| QA_EVIDENCE.md | 17327 | `3546031151f40863b66a5afb5cf5c11e281e23e25bb5931e56457f5c45a6e65c` |
+| ARCHITECTURE_EVIDENCE.md | 40192 | `048ec805ec6bf206ce02a6428fec281ac526e45c405e018652bce1a4fce4221f` |
+| QA_EVIDENCE_UNIT_DOMAIN.log | 6637 | `efccb3457109637f0c1b053eed5a470dc31075b1d4951e041d5153cd08a5e0ff` |
+| QA_EVIDENCE_PG_INTEGRATION.log | 11611 | `8a6e818eacd6c7e2f37a24f18277bc89970ccda1d4d991f51d67e6ac65f5a63d` |
+
+## 10. GitHub 提交记录（C 级状态 — 已成立）
+
+- 仓库：`kelander091190-netizen/gcos`，分支：`delivery/full-source-20261214`
+- 证据主提交：`e4f162a4bf0bd258ca7f1141bce4562c3844ebd7`（六组 EVIDENCE + 8 项验收回填 + 分类报告 + 本索引）
+- 补正提交：证据日志（原被 `.gitignore:24 *.log` 排除）经 `git add -f` 纳入；本索引 §10 回填后提交。最终 HEAD 以 §10 末行值为准，并以 `git ls-remote` 核验。
+- 六组证据文件提交清单：`BACKEND_EVIDENCE.md`、`FRONTEND_EVIDENCE.md`、`DATABASE_EVIDENCE.md`、`SECURITY_EVIDENCE.md`、`QA_EVIDENCE.md`、`ARCHITECTURE_EVIDENCE.md`（均在 `gcos-full-source/docs/internal-readiness/unified-internal-closure/`）。
+- QA 原始日志：`evidence/QA_EVIDENCE_UNIT_DOMAIN.log`、`evidence/QA_EVIDENCE_PG_INTEGRATION.log`（`git add -f` 纳入，SHA-256 见 §9）。
+- C 级判定：六份证据 A=本地生成 ✓、B=内容核验 ✓、C=已提交 ✓（以远端 `git ls-remote` SHA 一致为准）。

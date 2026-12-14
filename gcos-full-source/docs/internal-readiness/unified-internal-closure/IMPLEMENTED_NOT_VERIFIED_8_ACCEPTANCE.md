@@ -3,8 +3,8 @@
 - 生成时间：2026-12-14
 - 数据源：`docs/internal-readiness/phase36-37/PHASE37_PRODUCT_ACCEPTANCE_MATRIX.md`（8 项 ID 唯一实证来源）
 - 修正说明：初版仅识别 5 项、另 3 项"待核出"；本版从矩阵最终状态列实证出全部 8 项 = 前 5 项 + **USAGE-001/002/003**。
-- 性质：只读核查报告。本报告中"验收结论"基于矩阵记录的证据路径 + 真实源码存在性核查；**产品级 E2E 实际运行结果待 qa-lead 独立执行回报**，未回报前一律不标 PASS。
-- 硬约束：`COMMERCIAL_RELEASE = NOT_READY`；SKIP 不计 PASS；Mock/InMemory/INTERNAL_SIMULATION 不算真实能力。
+- 性质：只读核查报告 + 独立 E2E 实测结果回填。**qa-lead 已独立执行 8 项实测并落盘 `QA_EVIDENCE.md`**（SHA-256 `3546031151f40863b66a5afb5cf5c11e281e23e25bb5931e56457f5c45a6e65c`，17327 B），结论：**8/8 产品级 E2E = SKIP，0 项达 IMPLEMENTED_AND_VERIFIED 门槛**。详见 §3。
+- 硬约束：`COMMERCIAL_RELEASE = NOT_READY`；SKIP 不计 PASS；Mock/InMemory/INTERNAL_SIMULATION 不算真实能力；隔离 PG16 凭据失败（28P01）不得写成产品 PASS。
 
 ---
 
@@ -83,15 +83,23 @@
 
 ---
 
-## 3. 汇总与边界
+## 3. 汇总与边界（qa-lead 实测已回填）
 
 | 结论 | 项数 | 说明 |
 |---|---:|---|
 | 源码存在、待产品级 E2E 实测（A 类候选） | 8 | 全部 8 项均有源码/领域证据；环境为隔离/Mock，非生产 |
-| 矩阵标注 skip 不计通过 | 8 | 无一项可凭"存在测试文件"直接判 PASS |
+| 产品级 E2E 主判定 = SKIP | 8 | 无一项达 IMPLEMENTED_AND_VERIFIED 门槛，0 项提升 |
+| 内部证据 PASS | 8 | 单元/领域/适配器/静态写门 4 文件 45/45 PASS（UNIT_DOMAIN_EXIT=0） |
+| 隔离 PG16 附加集成 FAIL_ENV | 8 | 1 文件 8/8 FAIL，根因 `gcos_app` 密码认证 28P01（环境凭据，非产品断言），按 BLOCKED 处理 |
 | 真实资金/计费接线 | 0 | USAGE-003/FEE-007 真实计费属授权阻断，不得包装为已验证 |
 
-**待办**：qa-lead 独立执行 8 项产品级 E2E 并回报实际命令/输出/环境后，逐项把"验收状态"从 `PENDING_VERIFICATION` 更新为 `VERIFIED_ISOLATED` 或 `NOT_VERIFIABLE + 缺口`。在回报前，本文件不代表任何一项通过验收。
+**独立实测结果（qa-lead 已回报并核验原始日志）**：
+- `evidence/QA_EVIDENCE_UNIT_DOMAIN.log`：4 files passed / 45 tests passed / exit 0，SHA-256 `efccb3457109637f0c1b053eed5a470dc31075b1d4951e041d5153cd08a5e0ff`。
+- `evidence/QA_EVIDENCE_PG_INTEGRATION.log`：1 file failed / 8 tests failed / exit 1，根因 SQLSTATE 28P01 `password authentication failed for user "gcos_app"`（auth.c:323），SHA-256 `8a6e818eacd6c7e2f37a24f18277bc89970ccda1d4d991f51d67e6ac65f5a63d`。
+- 8 项逐项主判定：FEE-007 / NOT-003 / OPS-003 / ORD-007 / TEN-007 / USAGE-001 / USAGE-002 / USAGE-003 **全部 SKIP**（0 PASS、0 产品断言 FAIL）；OPS-003、USAGE-001 附加 PG 集成 `FAIL_ENV`。
+- **可提升为 IMPLEMENTED_AND_VERIFIED 的项：0**。8 项维持原状态，按 ChatGPT 审查/书面授权后再决定是否补产品级 E2E 环境。
+
+**待办**：PG16 凭据问题（28P01）属隔离环境配置，若后续取得正确 `gcos_app` 凭据可在隔离环境重跑集成测试并重判；在此之前不以 InMemory/领域测试替代产品级验证。
 
 ## 4. 边界声明
 

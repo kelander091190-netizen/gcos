@@ -1,0 +1,168 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api
+
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists a subscription aggregate and its CREATE audit row
+   → password authentication failed for user "gcos_app"
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists a state transition atomically with its audit row
+   → password authentication failed for user "gcos_app"
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > rejects a stale transition against the stored state
+   → expected [Function] to throw error matching /SUBSCRIPTION_STATE_CONFLICT|state cha…/ but got 'password authentication failed for us…'
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > enforces tenant isolation through FORCE RLS on read
+   → password authentication failed for user "gcos_app"
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > rejects a cross-tenant write through the RLS WITH CHECK predicate
+   → expected '28P01' to be '42501' // Object.is equality
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > keeps usage metering idempotent at the database level
+   → password authentication failed for user "gcos_app"
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists incident state and SLA history across a fresh connection pool
+   → password authentication failed for user "gcos_app"
+ × src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > refuses an illegal incident transition on persisted state
+   → password authentication failed for user "gcos_app"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists a subscription aggregate and its CREATE audit row
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ Module.withTenant src/db/database.module.ts:67:18
+     65|     throw new Error('DB_USER_CONTEXT_INVALID');
+     66|   }
+     67|   const client = await pool.connect();
+       |                  ^
+     68|   try {
+     69|     await client.query('BEGIN');
+ ❯ SubscriptionService.createTrial src/unified/subscription.service.ts:98:9
+ ❯ src/unified/unified-postgres.integration.test.ts:140:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists a state transition atomically with its audit row
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ Module.withTenant src/db/database.module.ts:67:18
+     65|     throw new Error('DB_USER_CONTEXT_INVALID');
+     66|   }
+     67|   const client = await pool.connect();
+       |                  ^
+     68|   try {
+     69|     await client.query('BEGIN');
+ ❯ SubscriptionService.transition src/unified/subscription.service.ts:137:21
+ ❯ src/unified/unified-postgres.integration.test.ts:172:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > rejects a stale transition against the stored state
+AssertionError: expected [Function] to throw error matching /SUBSCRIPTION_STATE_CONFLICT|state cha…/ but got 'password authentication failed for us…'
+
+[32m- Expected:[39m 
+/SUBSCRIPTION_STATE_CONFLICT|state changed/
+
+[31m+ Received:[39m 
+"password authentication failed for user \"gcos_app\""
+
+ ❯ src/unified/unified-postgres.integration.test.ts:195:5
+    193|   it('rejects a stale transition against the stored state', async () =…
+    194|     const repository = new PostgresSubscriptionRepository(app);
+    195|     await expect(
+       |     ^
+    196|       repository.transition(
+    197|         'TRIALING',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > enforces tenant isolation through FORCE RLS on read
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ Module.withTenant src/db/database.module.ts:67:18
+     65|     throw new Error('DB_USER_CONTEXT_INVALID');
+     66|   }
+     67|   const client = await pool.connect();
+       |                  ^
+     68|   try {
+     69|     await client.query('BEGIN');
+ ❯ src/unified/unified-postgres.integration.test.ts:232:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > rejects a cross-tenant write through the RLS WITH CHECK predicate
+AssertionError: expected '28P01' to be '42501' // Object.is equality
+
+Expected: [32m"[7m425[27m01"[39m
+Received: [31m"[7m28P[27m01"[39m
+
+ ❯ src/unified/unified-postgres.integration.test.ts:254:22
+    252|     }
+    253| 
+    254|     expect(sqlState).toBe('42501');
+       |                      ^
+    255|     const crossRows = await admin.query(
+    256|       'SELECT 1 FROM public.merchant_subscription WHERE plan_id = $1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > keeps usage metering idempotent at the database level
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ Module.withTenant src/db/database.module.ts:67:18
+     65|     throw new Error('DB_USER_CONTEXT_INVALID');
+     66|   }
+     67|   const client = await pool.connect();
+       |                  ^
+     68|   try {
+     69|     await client.query('BEGIN');
+ ❯ Object.record src/unified/usage-metering.ts:96:24
+ ❯ UsageService.record src/unified/usage.service.ts:46:20
+ ❯ src/unified/unified-postgres.integration.test.ts:268:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > persists incident state and SLA history across a fresh connection pool
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ PostgresIncidentRepository.create src/unified/postgres-unified.repository.ts:345:20
+    343| 
+    344|   async create(incident: Incident, record: IncidentTransitionRecord): …
+    345|     const client = await this.pool.connect();
+       |                    ^
+    346|     try {
+    347|       await client.query('BEGIN');
+ ❯ IncidentService.create src/unified/incident.service.ts:59:20
+ ❯ src/unified/unified-postgres.integration.test.ts:313:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/unified/unified-postgres.integration.test.ts > unified persistence against isolated PostgreSQL 16 > refuses an illegal incident transition on persisted state
+error: password authentication failed for user "gcos_app"
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ PostgresIncidentRepository.create src/unified/postgres-unified.repository.ts:345:20
+    343| 
+    344|   async create(incident: Incident, record: IncidentTransitionRecord): …
+    345|     const client = await this.pool.connect();
+       |                    ^
+    346|     try {
+    347|       await client.query('BEGIN');
+ ❯ IncidentService.create src/unified/incident.service.ts:59:20
+ ❯ src/unified/unified-postgres.integration.test.ts:342:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'FATAL', code: '28P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, column: undefined, dataType: undefined, constraint: undefined, file: 'auth.c', line: '323', routine: 'auth_failed' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  00:55:15
+   Duration  939ms (transform 147ms, setup 0ms, collect 504ms, tests 124ms, environment 0ms, prepare 107ms)
+
+undefined
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "vitest" not found

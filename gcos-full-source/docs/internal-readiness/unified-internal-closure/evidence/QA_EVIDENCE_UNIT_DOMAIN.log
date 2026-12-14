@@ -1,0 +1,55 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api
+
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > creates a TRIALING aggregate with an append-only CREATE audit row
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > rejects a second aggregate for the same tenant with a 409 conflict
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > applies ACTIVATE and records the transition in history and the audit log
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > refuses a transition the domain state machine does not allow
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > reports a missing aggregate as 404 rather than synthesising one
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > evaluates entitlement against plan snapshot and expiry window
+ ✓ src/unified/unified-persistence.test.ts > subscription persistence slice > previews a downgrade that the plan forbids without mutating state
+ ✓ src/unified/unified-persistence.test.ts > usage metering persistence slice > records once and ignores an idempotent replay
+ ✓ src/unified/unified-persistence.test.ts > usage metering persistence slice > computes WARNING then EXCEEDED quota states from stored units
+ ✓ src/unified/unified-persistence.test.ts > usage metering persistence slice > never prices a usage statement
+ ✓ src/unified/unified-persistence.test.ts > usage metering persistence slice > rejects a reversed window and a missing quota limit
+ ✓ src/unified/unified-persistence.test.ts > incident and SLA persistence slice > creates a DETECTED incident with a single detection event
+ ✓ src/unified/unified-persistence.test.ts > incident and SLA persistence slice > assigns an owner on acknowledgement and keeps the event log append-only
+ ✓ src/unified/unified-persistence.test.ts > incident and SLA persistence slice > escalates an unacknowledged SEV1 past its response target
+ ✓ src/unified/unified-persistence.test.ts > incident and SLA persistence slice > refuses an incident state jump and a missing incident
+ ✓ src/unified/unified-persistence.test.ts > unified persistence wiring > defaults to memory and fails closed on an unknown mode
+ ✓ src/unified/unified-persistence.test.ts > unified persistence wiring > is registered in the application module
+ ✓ src/unified/unified-persistence.test.ts > unified persistence wiring > selects exactly one adapter per token (no dual write)
+ ✓ src/unified/unified-persistence.test.ts > unified persistence wiring > guards every merchant route with session, role and CSRF as appropriate
+ ✓ src/unified/unified-persistence.test.ts > unified persistence wiring > ships a 0044 migration with FORCE RLS and least-privilege grants
+ ✓ src/unified/unified-domain.test.ts > subscription and entitlement domain > transitions active subscription to paused and rejects terminal transitions
+ ✓ src/unified/unified-domain.test.ts > subscription and entitlement domain > checks entitlement by state, effective time, expiry and feature set
+ ✓ src/unified/unified-domain.test.ts > subscription and entitlement domain > previews plan changes without inventing price or mutating history
+ ✓ src/unified/unified-domain.test.ts > usage metering domain > records idempotently and reports quota states
+ ✓ src/unified/unified-domain.test.ts > usage metering domain > rejects invalid events and builds unpriced bills
+ ✓ src/unified/unified-domain.test.ts > fee simulation domain > calculates merchant-borne fees as internal simulation only
+ ✓ src/unified/unified-domain.test.ts > fee simulation domain > rejects invalid currency, fee and refund parameters
+ ✓ src/unified/unified-domain.test.ts > incident and SLA domain > keeps incident lifecycle append-only and ordered
+ ✓ src/unified/unified-domain.test.ts > incident and SLA domain > computes SLA breach and escalation
+ ✓ src/unified/unified-domain.test.ts > buyer identity claim domain > requires verified contact and explicit claim even with matching email digest
+ ✓ src/unified/unified-domain.test.ts > buyer identity claim domain > never merges by email string alone
+ ✓ src/unified/unified-domain.test.ts > order acceptance domain > accepts only after the auto-accept window and protects disputes/refunds
+ ✓ src/unified/unified-domain.test.ts > reconciliation domain > detects differences without applying corrections
+ ✓ src/unified/unified-domain.test.ts > notification preference domain > honours unsubscribe and keeps security notices on internal channel
+ ✓ src/unified/unified-domain.test.ts > tenant lifecycle domain > blocks closure under legal hold or open business and builds scoped exports
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > in-memory adapter is idempotent by snapshotKey and never mutates history
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > in-memory list filters by server tenant and currency, with bounded limit
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > Postgres adapter appends with ON CONFLICT DO NOTHING and no UPDATE/DELETE
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > Postgres read adapters keep minor values as strings and fail closed
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > service skips persistence when the simulation fails
+ ✓ src/fees/fee-snapshot.adapter.test.ts > Phase33 C fee snapshot adapters (observation only) > DI resolves the repository through the exported port token
+ ✓ src/unified/incident-write-gate.test.ts > Phase31 incident write gate > create and transition declare write permission + high-risk step-up metadata
+ ✓ src/unified/incident-write-gate.test.ts > Phase31 incident write gate > read handlers do NOT carry the write gate
+ ✓ src/unified/incident-write-gate.test.ts > Phase31 incident write gate > registry binds incident_mutation to ENFORCED real handlers
+ ✓ src/unified/incident-write-gate.test.ts > Phase31 incident write gate > all 13 operations remain bound
+
+ Test Files  4 passed (4)
+      Tests  45 passed (45)
+   Start at  00:55:06
+   Duration  2.75s (transform 233ms, setup 0ms, collect 1.59s, tests 40ms, environment 1ms, prepare 455ms)
+
