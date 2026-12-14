@@ -1,7 +1,8 @@
 # EVIDENCE INDEX & CROSS-CUTTING RISK — GCOS-UNIFIED-INTERNAL-CAPABILITY-CLOSURE-001
 
-- 初版生成：2026-12-14 21:49；**统一执行修订：2026-12-14**
-- 本轮性质：team-lead 亲自统一执行，修正 ChatGPT 审查指出的问题 1/2/3/6；问题 4/5（23 个 B? 行号级实证、六组逐项证据）尚未闭合，见 §5。
+- 初版生成：2026-12-14 21:49；**最终一致性修订：2026-12-15**
+- 历史阶段（已结束）：初版统一执行曾修正 ChatGPT 审查问题 1/2/3/6，当时问题 4/5（23 个 B? 行号级实证、六组逐项证据）尚未闭合。**该阶段已结束**。
+- **当前状态（本文件最终口径）**：六组 EVIDENCE 已全部落盘、内容核验通过并已提交 GitHub；56 项已逐项完成最终分类（A=0/B=54/C=2，23 个 B? 全部消除）；8 项产品级 E2E 实测 8/8 SKIP、内部实现全判 B；PG 28P01 根因为凭据不匹配、具体原因未定；9 项 BLOCKED_AUTH 仍为未获授权阻断状态。以上均以 §5、§9、§10 为准。仍需 ChatGPT 独立审计，不自行宣布盘点通过。
 
 ## 1. 本阶段产出文件（含本轮修订）
 
@@ -131,12 +132,26 @@
 
 ## 10. GitHub 提交记录（C 级状态 — 已成立）
 
-- 仓库：`kelander091190-netizen/gcos`，分支：`delivery/full-source-20261214`
-- **远端实际提交（唯一权威）**：`5a46a25e980b95a00febdfa6d0103aff70d88ecc`（经 GitHub REST Git Data API 提交，因本地网络代理 502 / 直连超时导致 git 传输层不可用；API 提交已由 `list_commits` 与 blob SHA 双重核验）。
-  - 提交前分支 HEAD：`b272dc5f489bf62da536daed7f95f477ccdf23fd`。
-  - 提交树：`391e15e836536df7dc8fb66cbfcaf2d257cd2e5f`。
-  - 说明：本地 git 仓库另有 `e4f162a`/`8cc1a0a` 两个等价内容的 commit，但因 git 传输层失败未推送到远端，**不作为交付依据**；远端以 API 提交 `5a46a25` 为准。
-- 六组证据文件提交清单：`BACKEND_EVIDENCE.md`、`FRONTEND_EVIDENCE.md`、`DATABASE_EVIDENCE.md`、`SECURITY_EVIDENCE.md`、`QA_EVIDENCE.md`、`ARCHITECTURE_EVIDENCE.md`（均在 `gcos-full-source/docs/internal-readiness/unified-internal-closure/`），远端 blob SHA 经 API 逐一核验 MATCH（见下）。
-- QA 原始日志：`evidence/QA_EVIDENCE_UNIT_DOMAIN.log`、`evidence/QA_EVIDENCE_PG_INTEGRATION.log`（原被 `.gitignore:24 *.log` 排除，经 API 强制写入远端点，SHA-256 见 §9）。
-- 远端 blob SHA 核验（API 实测 vs 本地 git blob，全部 MATCH）：BACKEND `ddafcbd8e043`、FRONTEND `b02ae422d478`、DATABASE `0de650f013d9`、SECURITY `7548f0018551`、QA `b55845cf50c7`、ARCHITECTURE `dc3538ce66f2`。
-- C 级判定：六份证据 A=本地生成 ✓、B=内容核验 ✓、C=已提交到 GitHub 目标分支 ✓（远端 HEAD `5a46a25`，blob SHA 一致）。
+- 仓库：`kelander091190-netizen/gcos`，分支：`delivery/full-source-20261214`（未建新分支/新 Phase，未开 PR，未合并 main）。
+- **当前分支 HEAD：不在本文件写死**。以提交后实时读取 `git ls-remote` / GitHub API `GET /commits/{branch}` 的结果为准，并在交付回复中报告实际 SHA。以下均为**历史阶段提交**，不得误作当前 HEAD。
+
+### 10.1 提交关系（按时间顺序，历史记录）
+| 阶段 | commit SHA | 内容 |
+|---|---|---|
+| 快照基线 | `b272dc5f489bf62da536daed7f95f477ccdf23fd` | 根级文件补齐、pyc 清理、基线/分类初修；六组 EVIDENCE 提交前的分支 HEAD |
+| **六组证据主提交** | `5a46a25e980b95a00febdfa6d0103aff70d88ecc` | 六组 EVIDENCE + 8 项验收回填 + 分类报告 + QA 日志首次提交（REST Git Data API） |
+| 索引状态回填 | `50e5b9681e57d29cfab784eefe7e97fe7ac2d1d6` | EVIDENCE_INDEX §10 回填实际提交 SHA |
+| **ChatGPT 第一轮审查修正** | `08bc63afa578521fb472d9734823daedfdc4c1ae` | 56 项逐项重判（A=0/B=54/C=2）、8 项改判 B、PG 根因修正、INDEX 状态清理 |
+| 本轮文档一致性修正 | 提交后读取 | 仅修订 PARTIAL_56_CLASSIFICATION.md 第 6 行阶段说明与 EVIDENCE_INDEX.md 过期表述/提交关系；SHA 提交后实测报告 |
+
+> 说明：git 传输层持续不可用（本地代理 502 / 直连超时），上述提交均经 GitHub REST Git Data API 完成并由 `list_commits` + blob SHA 双重核验。本地 git 仓库另有 `e4f162a`/`8cc1a0a` 等未推送的等价内容 commit，**不作为交付依据**。
+
+### 10.2 六组证据 C 级判定（与历史主提交对应）
+- 提交清单：`BACKEND_EVIDENCE.md`、`FRONTEND_EVIDENCE.md`、`DATABASE_EVIDENCE.md`、`SECURITY_EVIDENCE.md`、`QA_EVIDENCE.md`、`ARCHITECTURE_EVIDENCE.md`（均在 `gcos-full-source/docs/internal-readiness/unified-internal-closure/`）。
+- QA 原始日志：`evidence/QA_EVIDENCE_UNIT_DOMAIN.log`、`evidence/QA_EVIDENCE_PG_INTEGRATION.log`（原被 `.gitignore:24 *.log` 排除，经 API 强制写入远端，SHA-256 见 §9）。
+- 六组证据远端 blob SHA（在主提交 `5a46a25` 处 API 实测 vs 本地 git blob，全部 MATCH）：BACKEND `ddafcbd8e043`、FRONTEND `b02ae422d478`、DATABASE `0de650f013d9`、SECURITY `7548f0018551`、QA `b55845cf50c7`、ARCHITECTURE `dc3538ce66f2`。
+- C 级判定：六份证据 A=本地生成 ✓、B=内容核验 ✓、C=已提交到 GitHub 目标分支 ✓（`5a46a25` 已入库且 blob SHA 一致；该 SHA 为历史主提交，非当前 HEAD）。
+
+### 10.3 当前最终口径（与 §5 一致）
+- 56 项分类：A=0 / B=54 / C=2；8 项验收：全部 B、E2E 8/8 SKIP、PG 集成 FAIL_ENV（凭据不匹配，原因未定）；9 项 BLOCKED_AUTH 仍为未获授权阻断；`COMMERCIAL_RELEASE = NOT_READY`。
+- 仍需 ChatGPT 最终独立审计，不自行宣布盘点通过。
