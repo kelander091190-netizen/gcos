@@ -8,10 +8,10 @@
 | 文件 | 状态 |
 |---|---|
 | `UNIFIED_136_BASELINE.md` | 修订版：136/136 对账闭合（本轮实测脚本复核：矩阵 136、基线表格 136，缺失 0、多出 0）；状态分布 52/8/56/1/10/9 与官方口径一致；本轮补入 11 项（STORE-001~008、USAGE-001~003）；SUB-001~004 源码实证纠正；已完成项标 DONE |
-| `PARTIAL_56_CLASSIFICATION.md` | 修订版：补入 STORE-006/007（54→56）；汇总表已按逐项表重新点算闭合到 56（A1/B28/B?23/C2+补入2）；SUB 误判纠正 |
+| `PARTIAL_56_CLASSIFICATION.md` | **最终版：56 项逐项重判**（依据六组已提交 EVIDENCE，非仅改汇总数字）：**A=0 / B=54 / C=2 = 56**；23 个 B? 全部消除；ONB-004、STORE-007 原判 A 已修正为 B |
 | `PARTIAL_56_RECONCILIATION.md` | 本轮新增：56 项唯一 ID 对账，找出缺的 2 项 |
-| `IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md` | 8 项全 ID 实证（含 USAGE-001~003）+ **qa-lead 实测回填：8/8 SKIP、0 项提升** |
-| `BLOCKED_ITEMS_REGISTER.md` | 本轮新增：19 项阻断（10 外部阻断暂缓 + 9 创始人授权已批准） |
+| `IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md` | 8 项全 ID 实证 + **qa-lead 实测回填（8/8 SKIP、0 项提升）** + **分类按判据重判：8 项内部实现全部 B**；真实计费/渠道单独记 C；PG 28P01 根因修正为「凭据不匹配，原因未定」 |
+| `BLOCKED_ITEMS_REGISTER.md` | 19 项阻断登记：BLOCKED_EXTERNAL 10 项 + BLOCKED_AUTH 9 项。**9 项创始人授权仍为阻断状态（未获授权不得实施）**，与登记表一致；本索引不得写成"已批准" |
 | `OPS-005_DISASTER_RECOVERY_TASK_CHARTER_DRAFT.md` | 本轮新增：唯一未实现项任务书草案 |
 | `GITHUB_SNAPSHOT_INTEGRITY_REPORT.md` | 本轮新增：GitHub 快照补正核验（根级 11 文件补齐 + pyc 清理 + 远端 HEAD 389b378 一致）→ PASS |
 | `BACKEND_EVIDENCE.md` | **已落盘 + 内容核验（team-lead 接管，11197 B）**：SUB-001~004/USAGE-001~003/TEN-007(GAP)/OPS-003/ORD-007/AUTH-002 等 23 项 B? 后端行号实证；SHA-256 见 §9 |
@@ -59,28 +59,32 @@
 ### 5.1 已闭合项（本轮实证）
 | 项 | 状态 | 证据 |
 |---|---|---|
-| 23 个 B? 的行号级实证 | **已闭合** | 六组 EVIDENCE 全部落盘核验：ARCHITECTURE 收敛 6 项→B（ONB-001/002/005、AN-001/002/003）；SECURITY 收敛 SEC-001~007/AUTH-002/004/005/008（A 主）；BACKEND 收敛 AUTH-002/005/008、FIN-003/006、NOT-002、ORD-005/009/010、OPS-001/002/003；DATABASE 收敛 CAT-004/NOT-002。最终裁决见 §5.3 |
-| 8 项产品级 E2E 实测 | **已执行并回报** | qa-lead：8/8 SKIP、0 项提升；45/45 单元 PASS；PG16 8/8 FAIL_ENV（28P01）。详见 QA_EVIDENCE.md |
-| STORE-006/007 行号级实证 | **已闭合** | FRONTEND + ARCHITECTURE 均实证 sitemap.ts/robots.ts 全库 0 命中，分类 B（内部新增路由）；主题架构完整属 A 待 E2E |
-| 六组 EVIDENCE 文件 | **A+B 成立** | 六份全部落盘且内容核验通过；C（GitHub 提交）见 §10 |
+| 56 项最终分类 | **已逐项闭合** | `PARTIAL_56_CLASSIFICATION.md` 依据六组 EVIDENCE **逐项**重判（非仅改汇总）：**A=0 / B=54 / C=2 = 56**。23 个 B? 全部消除。判据：缺 HTTP API/前端入口/DB 持久化落地者不得判 A；本项目默认持久化 memory（`unified-persistence-mode.ts:20`），无一具备 DB 落地，故 A=0 |
+| 8 项产品级 E2E 实测 | **已执行并回报** | qa-lead：8/8 SKIP、0 项提升；45/45 单元 PASS；PG16 8/8 FAIL_ENV（28P01，凭据不匹配原因未定）。详见 QA_EVIDENCE.md |
+| 8 项验收分类 | **已按判据重判** | 8 项内部实现全部判 **B**（FEE-007 缺独立 API；USAGE-002 缺前端入口；USAGE-001/003 缺 DB 落地；TEN-007 租户级 API 与前端均不存在=GAP）；真实计费/渠道单独记 **C**，不混合 |
+| STORE-006/007 行号级实证 | **已闭合** | FRONTEND + ARCHITECTURE 均实证 sitemap.ts/robots.ts 全库 0 命中；两项最终均判 **B**（主题架构完整但缺产品级浏览器证据与 DB 落地，原判 A 已修正） |
+| 六组 EVIDENCE 文件 | **A+B+C 全部成立** | 六份全部落盘、内容核验通过、**已提交 GitHub（远端 blob SHA 逐一 MATCH）**，见 §10 |
 
 ### 5.2 仍然阻断项（不得标 PASS）
 | 项 | 阻断类型 | 准确原因 |
 |---|---|---|
-| 8 项产品级 E2E | 环境/授权 | PG16 集成 8/8 FAIL_ENV：测试需 `UNIFIED_PG_RUNTIME=1` + `UNIFIED_PG_ADMIN_USER/PASSWORD` + `UNIFIED_PG_APP_PASSWORD`，appPool 固定用户 `gcos_app`；本轮运行时凭据环境变量未正确提供 → SQLSTATE 28P01（`auth.c:323`）。属隔离测试环境配置阻断，非产品断言失败。未重置密码、未关闭认证、未绕 RLS、未接触生产库 |
+| 8 项产品级 E2E | 环境/授权 | PG16 集成 8/8 FAIL_ENV：测试 `unified-postgres.integration.test.ts` 实际读取 `UNIFIED_PG_RUNTIME`（:26）、`UNIFIED_PG_HOST`（:29）、`UNIFIED_PG_PORT`（:30，默认 55432）、admin 用 `UNIFIED_PG_ADMIN_USER`（:45）/`UNIFIED_PG_ADMIN_PASSWORD`（:46）、**app pool 密码取 `APP_DB_PASSWORD`（:57，用户固定 `gcos_app`）**。QA 命令**已提供 `APP_DB_PASSWORD`**，故 **28P01 根因记录为「凭据不匹配，具体原因尚未确定」**，不再断言环境变量未提供。未确定项：`APP_DB_PASSWORD` 值与容器内 `gcos_app` 角色实际密码是否一致、目标库 `gcos_phase8_e2e_pg16_rt_001` 内角色密码是否与容器初始化一致，均未经核实。未重置密码、未关闭认证、未绕 RLS、未接触生产库 |
 | 隔离 PG16 容器 | 环境 | `gcos-mvp05-s2-pg16-test` healthy（127.0.0.1:55432）；`gcos-migverify-pg16`/`gcos-phase33-migverify-pg16` Exited(255)——测试目标为前者，容器本身可用，问题在凭据 |
-| 真实资金/Provider/计费 | 外部/授权 | FEE-007、USAGE-003 真实计价、PAY-008、FEE-006 受 Provider 合同/Sandbox/corridor/资金授权阻断 |
-| 真实邮件/短信送达 | 外部 | AUTH-002/005、NOT-003 真实渠道未接 |
+| 真实资金/Provider/计费 | 外部/授权 | FEE-007、USAGE-002/003 真实计价、PAY-008、FEE-006 受 Provider 合同/Sandbox/corridor/资金授权阻断（逐项标注 C 成分） |
+| 真实邮件/短信送达 | 外部 | AUTH-002/005、NOT-003 真实渠道未接（逐项标注 C 成分） |
+| 9 项创始人授权 | 授权 | **仍为 BLOCKED_AUTH 阻断状态，未获授权不得实施**（CAT-006/007/008、CMS-001/002/003、GEO-002、PAY-013、STORE-003）；与 BLOCKED_ITEMS_REGISTER.md 一致 |
 | MFA enforce / 默认 InMemory 切换 / Migration 注册账本 | 授权 | 均未授权，保持 shadow/memory/未注册；冻结三哈希未变 |
 
-### 5.3 组间分类冲突裁决（team-lead 统一裁决，待 ChatGPT 审查）
-| ID | 冲突 | 裁决 | 依据 |
+### 5.3 组间分类冲突裁决（team-lead 统一裁决）
+| ID | 冲突 | 最终裁决 | 依据 |
 |---|---|---|---|
-| AUTH-002 邮箱验证 | DATABASE 标 B?（"待 API/SEC 收敛"） vs SECURITY 标 A | **取 A（内部）/ C（真实渠道）** | 主责组 SECURITY 实证 `account-security.controller.ts:71/89` 端点+限流+token 齐；BACKEND 复核一致；真实邮件送达另属 C |
-| AUTH-004 MFA | SECURITY 标"A 内核 + enforce=BLOCKED_AUTH" vs ARCHITECTURE 标 A | **A 内核 + BLOCKED_AUTH(enforce)** | `mfa-enforcement-mode.ts:31` 默认 shadow，商业 enforce 未授权，不得冒认 |
+| AUTH-002 邮箱验证 | DATABASE 标 B? vs SECURITY 标 A | **B**（内部）+ 真实邮件 **C** | 按"缺前端验证入口/DB 落地不得判 A"重判；端点+token+限流齐但验证前端入口未接、token 表无 FORCE RLS、默认 memory |
+| AUTH-004 MFA | SECURITY 标 A 内核 vs ARCHITECTURE 标 A | **B**（内核）+ enforce **授权阻断** | `mfa-enforcement-mode.ts:31` 默认 shadow，商业 enforce 未授权；缺产品级 E2E 与 DB 落地 |
 | STORE-006 SEO | FRONTEND/ARCHITECTURE 标 B vs 初判 B? | **B** | sitemap/robots 0 命中，内部可补路由 |
-| STORE-007 品牌主题 | ARCHITECTURE 标 A vs FRONTEND 标 B | **A（后端/架构完整，待 E2E）** | theme registry/renderer/settings 齐；深度定制有限不影响主分类 |
-| ORD-009 真实退款 | BACKEND 标 B(入口)/C(真实) vs 初判 B? | **B(入口)/C(真实)** | `refund-buyer.controller.ts:49/62/92` 入口真实，真实资金属 C |
+| STORE-007 品牌主题 | ARCHITECTURE 标 A vs FRONTEND 标 B | **B**（原判 A 修正） | 架构完整但缺产品级浏览器证据与 DB 落地，不满足 A 判据 |
+| ORD-009 真实退款 | BACKEND 标 B(入口)/C(真实) vs 初判 B? | **B**(入口) + 真实资金 **C** | `refund-buyer.controller.ts:49/62/92` 入口真实，真实资金属 C |
+| ONB-004 商品类别准入 | 原判 A | **B**（原判 A 修正） | `product_category_policy` 无 FORCE RLS，缺产品级验证 |
+| 8 项验收（FEE-007 等） | 原各组标 A（内部） | **全部 B** | 缺 HTTP API / 前端入口 / DB 持久化落地，按判据不得判 A |
 
 > 说明：本轮六组证据 A+B 已成立、8 项已实测、B? 全部收敛；但产品级 E2E 因环境阻断为 SKIP，不谎称 PRD 完成。提交 ChatGPT 独立审查前不进入实施。
 
