@@ -104,10 +104,11 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 |---|---|
 | 基线 HEAD | `1ca62e7aebbdae7261c71a1fb2af68eb08621251`（执行前核实，等于本轮起点） |
 | 提交方式 | 仅向 `delivery/full-source-20261214` fast-forward 推送；不强推、不改 `main`、不建 PR |
-| 主提交 SHA | `〔COMMIT_SHA_PENDING〕` |
-| 主提交变更 | `〔COMMIT_STAT_PENDING〕` |
+| 主提交 SHA | `819d12402a3e87961b06b519bcace818e9f8cc47`（父 `1ca62e7aebbdae7261c71a1fb2af68eb08621251`） |
+| 主提交变更 | 100 files changed（21 M + 79 A），9945 insertions(+), 1184 deletions(-)（后端 ops 5、前端 21+新增页/测试、scripts 3、交付文档与 evidence 62+） |
+| 本地提交状态 | 已提交；首次推送遇本机 GitHub 代理 `CONNECT tunnel failed, response 502` / 直连 443 超时，正在重试；不得把未推送写成已交付 |
 | 回填提交 SHA | `〔BACKFILL_SHA_PENDING〕`（仅回填 §5/§6 与 `SHA256SUMS.txt`） |
-| 远端校验 | `〔REMOTE_VERIFY_PENDING〕`（新克隆 / `git cat-file` / `sha256sum -c` 复验） |
+| 远端校验 | `〔REMOTE_VERIFY_PENDING〕`（推送成功后新克隆 / `git cat-file` / `sha256sum -c` 复验） |
 
 ---
 
