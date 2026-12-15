@@ -52,8 +52,10 @@
 
 ### 4.1 回填段（推送后写入，2026-12-15 21:17 UTC+8）
 
-- **新 HEAD**：`bc8060a9fa157b26450c0eda890081e6e3a0fb05`（`refs/heads/delivery/full-source-20261214`）
-- 父链（远端 `fetch --deepen 5` 实测）：`bc8060a9` ← `2260c8e8` ← `84dd459f` ← `44cbb566` ← `c71b4b99` ← `21d7272b`；`44cbb566..bc8060a9` 共 **3** 个提交（另加本回填提交为第 4 个）
+- **主体 HEAD**（提交 1–3 之后）：`bc8060a9fa157b26450c0eda890081e6e3a0fb05`（`refs/heads/delivery/full-source-20261214`）
+- **回填提交 4**：`9fe8c8451edee29e0a6559cc011b18ada9ea26fd`（父 `bc8060a9`；已推送并远端校验）
+- **最终 HEAD**：以 `git ls-remote https://github.com/kelander091190-netizen/gcos.git refs/heads/delivery/full-source-20261214` 为准（提交 5 为文本勘误：仅把本段 `新 HEAD` 表述更新为提交 4 的 SHA 与最终 HEAD 说明；其自身 SHA 由 `git log` / 交付消息给出，SHA 无法写入自身）
+- 父链（远端 `fetch --deepen 5` 实测）：`9fe8c845` ← `bc8060a9` ← `2260c8e8` ← `84dd459f` ← `44cbb566` ← `c71b4b99` ← `21d7272b`；`44cbb566..9fe8c845` 共 **4** 个提交（提交 1 代码+脚本、2 文档+证据、3 日志字节精确、4 回填）
 - `main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（`git ls-remote` 实测）；未强推（fast-forward）、未建 PR
 - 推送输出（本机实际）：`44cbb56..2260c8e  HEAD -> delivery/full-source-20261214`（PUSH_RC=0）；`2260c8e..bc8060a  HEAD -> delivery/full-source-20261214`（PUSH_RC=0）
 - 远端独立校验：推送后另做全新 `--no-checkout --depth 1 --single-branch` 克隆 → HEAD `bc8060a9fa157b26450c0eda890081e6e3a0fb05`；树内文件 **3312**（基线 3265 − 删除 1 + 新增 48 = 3312 ✔）；对 73 个交付文件逐一计算 `sha1("blob <len>\0" + 工作区原始字节)` 与远端树 blob 比对 = **73/73 MATCH，0 mismatch**（28 个源码/脚本中 27 个非删除文件 + 45 个文档/证据文件）；`CartItems.tsx` 在远端树中不存在 ✔
@@ -63,7 +65,8 @@
 | 1 | 代码 + 脚本：共享 `isSupportedCurrency`、API 校验（validator/DTO/service/refund/fee-sim）、新增测试 2 个、前端 17 改 1 删、浏览器验证脚本 | `84dd459fc8c02ee16531fc6bb1973ab96bc84dbf` | 28（24 M + 1 D + 3 A；`+815 −289`） |
 | 2 | 文档 + 证据：`phase-e-audit-remediation/` 7 份文档 + `evidence/ev_INDEX.md` + 37 个证据文件（32 个 `ev_*.log` 因 `.gitignore` `*.log` 用 `git add -f`）+ 更新 `14_FINAL_DELIVERY_REPORT.md` | `2260c8e87c0771605a1d0b66ac1550a7ffc81e2a` | 46（45 A + 1 M；`+5847`） |
 | 3 | 证据日志字节精确化：24 个含 CRLF 的 `ev_*.log` 首次 `git add` 被 autocrlf 规范化为 LF 导致 blob 与工作区字节不一致，改用 `git hash-object -w --no-filters` + `git update-index --cacheinfo` 按原始字节重写（使仓库 blob 与工作区/`ev_INDEX.md` 的 SHA-256 一致） | `bc8060a9fa157b26450c0eda890081e6e3a0fb05` | 24（`+4098 −4098`，仅行尾字节） |
-| 4 | 回填提交：本段（`07` §4.1）、`14_FINAL_DELIVERY_REPORT.md` §8、备份结果回填（`01` §2.4、`05`/`06` 计数、`ev_INDEX.md` 重建、`ev_backup.log` + 2 个失败日志） | 见交付消息 / `git log`（SHA 无法写入自身；父提交为第 3 行 `bc8060a9`） | 见回填提交 |
+| 4 | 回填提交：本段（`07` §4.1）、`14_FINAL_DELIVERY_REPORT.md` §8、备份结果回填（`01` §2.4、`05`/`06` 计数、`ev_INDEX.md` 重建、`ev_backup.log` + 2 个失败日志） | `9fe8c8451edee29e0a6559cc011b18ada9ea26fd` | 9（6 M + 3 A；`+137 −18`） |
 
+- 提交 4 远端校验：API `git/ref` 与独立抓取 `FETCH_HEAD` 均为 `9fe8c8451edee29e0a6559cc011b18ada9ea26fd`；树内文件 **3315**（3312 + 3 个备份日志）；对 **76** 个交付文件（73 + `ev_backup*.log` 3）逐一比对 blob = **76/76 MATCH**；`CartItems.tsx` 不在树中；`main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。
 - 说明：`.gitignore` 未改（冻结边界）；提交 3 仅改变证据日志的行尾存储字节，不改任何日志内容/断言/数字。
 - 备份：`GCOS_BACKUP_20261215_212340`（106,174 文件 / 27,146,882,962 B / CRC PASS / 恢复样本 12/12 PASS / `--no-prune` 保留历史 3 份）；前两次尝试因复制阶段文件竞态失败、日志保留；详见 `01_PRE_EXECUTION_PROTECTION.md` §2.4 与 `evidence/ev_backup*.log`。

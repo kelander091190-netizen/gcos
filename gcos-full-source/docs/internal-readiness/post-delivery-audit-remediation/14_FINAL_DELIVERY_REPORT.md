@@ -117,7 +117,7 @@
 | 项 | 值 |
 |---|---|
 | 基线 | `delivery/full-source-20261214` 远端 HEAD `44cbb566f8ed6ceab5faa504637c022e5deb584e`（上一轮文档回填提交） |
-| 本轮新提交 | 新 HEAD `bc8060a9fa157b26450c0eda890081e6e3a0fb05`（代码 `84dd459f` → 文档证据 `2260c8e8` → 日志字节精确 `bc8060a9` → 回填提交见 `git log`；`git log --oneline 44cbb566..delivery/full-source-20261214`，详见 `07_FINAL_STATUS.md` §4.1） |
+| 本轮新提交 | 代码 `84dd459fc8c02ee16531fc6bb1973ab96bc84dbf` → 文档证据 `2260c8e87c0771605a1d0b66ac1550a7ffc81e2a` → 日志字节精确 `bc8060a9fa157b26450c0eda890081e6e3a0fb05` → 回填提交 `9fe8c8451edee29e0a6559cc011b18ada9ea26fd`（父 `bc8060a9`；随后仅文本勘误提交，最终 HEAD 以 `git ls-remote` 与交付消息为准；`git log --oneline 44cbb566..delivery/full-source-20261214`，详见 `07_FINAL_STATUS.md` §4.1） |
 | 分支边界 | 仅追加至 `delivery/full-source-20261214`；`main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`；未强推、未建 PR |
 | 建议状态 | **PASS_WITH_GAPS**（待 ChatGPT 独立复核确定）；`ENGINEERING_GATE`（本轮改动面）PASS；**`COMMERCIAL_RELEASE=NOT_READY`** |
 | PRD 矩阵 | **未因本次整改升级**；仍为 136 项六状态（DONE 52 / PARTIAL 8 / NOT_IMPLEMENTED 56 / VERIFIED 1 / BLOCKED_EXTERNAL 10 / BLOCKED_AUTH 9 口径以上一轮为准，本轮未重算） |
