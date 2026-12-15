@@ -106,9 +106,9 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 | 提交方式 | 仅向 `delivery/full-source-20261214` fast-forward 推送；不强推、不改 `main`、不建 PR |
 | 主提交 SHA | `819d12402a3e87961b06b519bcace818e9f8cc47`（父 `1ca62e7aebbdae7261c71a1fb2af68eb08621251`） |
 | 主提交变更 | 100 files changed（21 M + 79 A），9945 insertions(+), 1184 deletions(-)（后端 ops 5、前端 21+新增页/测试、scripts 3、交付文档与 evidence 62+） |
-| 本地提交状态 | 已提交；首次推送遇本机 GitHub 代理 `CONNECT tunnel failed, response 502` / 直连 443 超时，正在重试；不得把未推送写成已交付 |
-| 回填提交 SHA | `〔BACKFILL_SHA_PENDING〕`（仅回填 §5/§6 与 `SHA256SUMS.txt`） |
-| 远端校验 | `〔REMOTE_VERIFY_PENDING〕`（推送成功后新克隆 / `git cat-file` / `sha256sum -c` 复验） |
+| 推送 | `git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `1ca62e7a..6b8ad2b4`（fast-forward，`PUSH_EXIT=0`）。此前三次遇本机 GitHub 代理 `CONNECT tunnel failed, response 502` / 直连 443 超时，原始失败保留于本会话工具日志；最终推送成功。`origin/main` 仍 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。 |
+| 回填提交 SHA | `6b8ad2b4fd9d0bb8d3d57213421a8db101003c8f`（父 `819d1240…`；仅回填本报告 §5/§6 与 `SHA256SUMS.txt`，2 files changed） |
+| 远端校验 | 推送成功后全新 `--no-checkout --single-branch` 克隆 `gcos_verify_aftersales`：`HEAD=6b8ad2b4fd9d0bb8d3d57213421a8db101003c8f`，树内 **3462 文件**（基线 3383 + 本包 79 入库新增）；`git -c core.autocrlf=false checkout HEAD -- gcos-full-source/docs/internal-readiness/aftersales-operations-tenant-security` 得到 63 个文件（62 清单条目 + `SHA256SUMS.txt`），`sha256sum -c SHA256SUMS.txt` → **62/62 OK，EXIT=0**；14 个关键源码/配置 blob（`ops-task.service.ts`、`platform-ops.controller.ts`、`middleware.ts`、`ops/tasks/page.tsx`、`api-endpoints.ts`、`phaseH-middleware-login.test.ts`、`scripts/aftersales_ops_task_verify.mjs`、`package.json`、`pnpm-lock.yaml` 等）逐一 `git cat-file blob | sha256sum` 与 E 盘工作区 **MATCH**。远端 HEAD 与回填提交 SHA 一致；无强推、未改 `main`、未建 PR。 |
 
 ---
 
