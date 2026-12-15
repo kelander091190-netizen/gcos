@@ -1,0 +1,62 @@
+# GCOS CORE COMMERCE — BROWSER E2E ROUND 2 (team-lead independent verification; QA script copy with full file fixture + MinIO-unavailable truthfulness)
+EXEC_UTC: 2026-12-15T16:57:57.264Z
+END_UTC: 2026-12-15T16:58:19.520Z
+GIT_HEAD: cb31952c24cb1d11064865a30fb5cb539fafd9d5 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node E:/tmp/core_commerce_tl_verify/tl_round2_verify.cjs (team-lead copy of QA script + full file fixture final_* + corrected replay sampling + object-storage intercept; playwright-core + Edge headless; API :3103 / Web :3104 / isolated PG16 gcos_chain_verify_003; no installs)
+EXIT_CODE: 1
+SUMMARY: pass=32 fail=4 browser=159.0.4402.55 orderNo=GC-20261215-F649F7BB screenshots in E:/tmp/core_commerce_tl_verify/
+ARTIFACT: ev_browser_e2e.log + ev_*.png + ev_xhr_log.json + e2e_state.json
+===== OUTPUT =====
+# BROWSER=Edge(Chromium) 159.0.4402.55 headless=true WEB=http://127.0.0.1:3104 API=http://127.0.0.1:3103 DB=gcos_chain_verify_003
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01M9XA7CCHXGK028DP48ANMEWR","sessionId":"01M9XA7CCHMNW4B20DFW1AB13R","expiresAt":"2027-01-14T16:57:57.905Z","csrfToken":"mxSIM2WTYzISCh67wp_W
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01M9XA7CVEFEMBAKAQGN78DVYS code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01M9XA7CWMFM201Z69AKEDD900 slug=commerce-e2e-mxoy3bio
+# FIXTURE=TEST FIXTURE via admin (isolated gcos_chain_verify_003 only): file_object=01J47GSGH4AE04EMMYMKZBEG99 category=digital-goods approved_currency=USD
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01M9XA7D9NEWQKK9HP7RSCMQ32 display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01M9XA7D9NEWQKK9HP7RSCMQ32","tenant_id":"01M9XA7CVEFEMBAKAQGN78DVYS","store_id":"01M9XA7CWMFM20
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+# PREPARE_KEYS keys=ok,data,request_id cartType=undefined cartVersion=undefined terms=undefined region=undefined amounts=none hasToken=false
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[PASS] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=200
+[PASS] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=GC-20261215-F649F7BB
+[PASS] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/pay/GC-20261215-F649F7BB amount=true name=true
+[PASS] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/pay/GC-20261215-F649F7BB found=true
+[PASS] P03 MOCK_ONLY 支付成功回执（明确非真实收款） | mock_done=true
+[PASS] P04 同订单重复支付为幂等（重放不新增财务入账/重复 provider event） | tenant=01M9XA7CVEFEMBAKAQGN78DVYS replay_btn=1 replay_http=201 journal=0->0->0 provider_inbox=0->2->2 payment_captured=0->1->1
+[PASS] O01 订单页显示已支付状态与权威商品名/金额 | paid=true amount=true
+[PASS] O02 下载前 sessionStorage 仍持有订单 token | token_present=true
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[FAIL] O03a download-url 需要有效订单凭据且返回 2xx（@Post 默认 201）+ 统一信封 | status=429 envelope_ok=undefined
+[FAIL] O03b presigned URL 指向对象存储且含签名/有效期（不直接暴露对象） | url=
+[FAIL] O03c download-url 返回文件名/大小/摘要与夹具一致 | filename=null size=null
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-F649F7BB/download-url status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"7dcfccf3-9ac8-4672-a89f-14f01c08b6e4","retryable":false}}
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-F649F7BB/download-url status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"c73427f3-9949-465a-8616-bed14a61cefa","retryable":false}}
+[FAIL] O03d 下载授权成功后订单凭据从 sessionStorage 清除（仍停留在订单页） | token_after=present url=http://127.0.0.1:3104/order/GC-20261215-F649F7BB intercepted_storage_hits=0
+# BLOCKED_EXTERNAL MinIO_UNAVAILABLE: presigned URL GET 与字节完整性未验证（本环境无 MinIO 镜像/二进制，:9000 无监听），不计 PASS
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[PASS] O04a download-url 无凭据 fail-closed（4xx 且无下载 URL） | status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"9d7588f0-0c49-4ce4-8e38-c68c749fd5ff","retryable":false}}
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-F649F7BB/download-url status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"9d7588f0-0c49-4ce4-8e38-c68c749fd5ff","retryable":false}}
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[PASS] O04b download-url 错误凭据 fail-closed（4xx 且无下载 URL） | status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"af9e408b-4422-40fb-b10e-b1f6e0991997","retryable":false}}
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-F649F7BB/download-url status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"af9e408b-4422-40fb-b10e-b1f6e0991997","retryable":false}}
+[PASS] F01 无 token 支付页 fail-closed：不显示商品名/金额，给出凭据说明 | amount_shown=false name_shown=false
+[PASS] F02 无 token 订单页 fail-closed：要求输入访问凭据，不显示订单事实 | name=false amount=false
+# CONSOLE_ERROR merchant-b Failed to load resource: the server responded with a status of 404 (Not Found)
+[PASS] F03 跨租户商户 B 读取商户 A 订单被拒绝（404/403，无订单事实） | status=404 body={"error":{"code":"ORDER_NOT_FOUND","message":"Order not found","request_id":"22d1cb6b-58c1-4ef2-a1a7-c3ce9c865ec7","retryable":false}}
+# HTTP_ERROR merchant-b GET http://127.0.0.1:3104/api/v1/orders/GC-20261215-F649F7BB status=404 body={"error":{"code":"ORDER_NOT_FOUND","message":"Order not found","request_id":"22d1cb6b-58c1-4ef2-a1a7-c3ce9c865ec7","retryable":false}}
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 404 (Not Found)
+[PASS] X01 客户端 XHR /api/v1/public/... 由上游返回 200 JSON（非 Next 默认 404 页） | status=200 content-type=application/json; charset=utf-8 body={"ok":true,"data":[{"id":"01M9XA7D9NEWQKK9HP7RSCMQ32","name":"Commerce E2E digital mxoy3bio","description":"commerce E2E product","category":"digital-goods","amount_minor":29900,"pricing_currency":"US
+[PASS] X02 不存在端点返回上游 404 合同信封（code/request_id） | status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"16187012-2010-4831-a7bc-8e8131d4b361","retryable":false}}
+[PASS] X03 D-7 两步请求的浏览器 host 均为 Web(3104)，经 rewrite 到 API(3103) | count=14 hosts=127.0.0.1:3104
+[PASS] X04 构建产物 routes-manifest rewrite 指向 3103（非默认 3102） | contains3103=true contains3102=false
+# HTTP_ERROR buyer GET http://127.0.0.1:3104/api/v1/no-such-endpoint-commerce-qa status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"16187012-2010-4831-a7bc-8e8131d4b361","retryable":false}}
+[PASS] MB01 移动端买家会话 200 | status=200
+[PASS] MB02 移动端店铺页无横向溢出 | innerWidth=390 scrollWidth=390
+[PASS] MB03 移动端结算页无横向溢出 | innerWidth=390 scrollWidth=390
+[PASS] MB04 移动端支付页无横向溢出且金额来自服务端 | innerWidth=390 scrollWidth=390 amount=true mock=true

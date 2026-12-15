@@ -1,0 +1,38 @@
+# GCOS CORE COMMERCE — BROWSER E2E ROUND 2 (team-lead independent verification; QA script copy with full file fixture + MinIO-unavailable truthfulness)
+EXEC_UTC: 2026-12-15T16:58:36.799Z
+END_UTC: 2026-12-15T16:59:23.233Z
+GIT_HEAD: cb31952c24cb1d11064865a30fb5cb539fafd9d5 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node E:/tmp/core_commerce_tl_verify/tl_round2_verify.cjs (team-lead copy of QA script + full file fixture final_* + corrected replay sampling + object-storage intercept; playwright-core + Edge headless; API :3103 / Web :3104 / isolated PG16 gcos_chain_verify_003; no installs)
+EXIT_CODE: 1
+SUMMARY: pass=21 fail=2 browser=159.0.4402.55 orderNo=GC-20261215-B01F630E screenshots in E:/tmp/core_commerce_tl_verify/
+ARTIFACT: ev_browser_e2e.log + ev_*.png + ev_xhr_log.json + e2e_state.json
+===== OUTPUT =====
+# BROWSER=Edge(Chromium) 159.0.4402.55 headless=true WEB=http://127.0.0.1:3104 API=http://127.0.0.1:3103 DB=gcos_chain_verify_003
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01M9XA8K0M6KZWBS27SKJ03T2H","sessionId":"01M9XA8K0MNTM16A8B70KKT1RZ","expiresAt":"2027-01-14T16:58:37.460Z","csrfToken":"JKT4GMWcDl3Ub8mKosMk
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01M9XA8KFXY4AZJ3WN3KBJKV9T code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01M9XA8KH3B11PS0N636XJ71FG slug=commerce-e2e-mxoy460v
+# FIXTURE=TEST FIXTURE via admin (isolated gcos_chain_verify_003 only): file_object=01JE86WA56RN6RMP9411PW35PJ category=digital-goods approved_currency=USD
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01M9XA8KY6E6RASYRAJWM3PXRR display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01M9XA8KY6E6RASYRAJWM3PXRR","tenant_id":"01M9XA8KFXY4AZJ3WN3KBJKV9T","store_id":"01M9XA8KH3B11P
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+# PREPARE_KEYS keys=ok,data,request_id cartType=undefined cartVersion=undefined terms=undefined region=undefined amounts=none hasToken=false
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[PASS] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=200
+[PASS] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=GC-20261215-B01F630E
+[PASS] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/pay/GC-20261215-B01F630E amount=true name=true
+[PASS] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/pay/GC-20261215-B01F630E found=true
+[PASS] P03 MOCK_ONLY 支付成功回执（明确非真实收款） | mock_done=true
+[PASS] P04 同订单重复支付为幂等（重放不新增财务入账/重复 provider event） | tenant=01M9XA8KFXY4AZJ3WN3KBJKV9T replay_btn=1 replay_http=201 journal=0->0->0 provider_inbox=0->2->2 payment_captured=0->1->1
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-B01F630E/query status=429 body={"error":{"code":"AUTH_RATE_LIMITED","message":"Too many requests","request_id":"e311e864-aaae-4d20-b3fe-42b60a964fad","retryable":false}}
+[FAIL] O01 订单页显示已支付状态与权威商品名/金额 | paid=false amount=false
+[PASS] O02 下载前 sessionStorage 仍持有订单 token | token_present=true
+[PASS] O03a download-url 需要有效订单凭据且返回 2xx（@Post 默认 201）+ 统一信封 | status=201 envelope_ok=true
+[PASS] O03b presigned URL 指向对象存储且含签名/有效期（不直接暴露对象） | url=http://127.0.0.1:9000/gcos-private/commerce-e2e/mxoy460v?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=%2F20261215%2Fu
+[PASS] O03c download-url 返回文件名/大小/摘要与夹具一致 | filename=e2e.txt size=16
+[FATAL] locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for getByRole('button', { name: /下载/ }).first()[22m

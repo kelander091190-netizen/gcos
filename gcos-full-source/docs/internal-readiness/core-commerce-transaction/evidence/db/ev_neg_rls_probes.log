@@ -1,0 +1,57 @@
+# RLS / tenant-isolation negative probes (gcos_app, isolated PG16 gcos_chain_verify_003)
+# captured_utc: 2026-12-15T17:05:00Z  tenant_A=01M9XAAQ7R9531XM6G2DDZJZ2V  tenant_B=01M9XA1DW6C70VQJ6RP8BH9H2C
+# role: gcos_app super=false bypassrls=false
+
+## NEG-01 no tenant GUC -> fail-closed (expect 0 visible rows)
+SQL: SELECT count(*) FROM public.customer_order;
+visible_rows=0
+
+## NEG-02 GUC=tenant_A -> only tenant_A rows visible (expect total=1, tenant_b=0)
+SQL: SET app.tenant_id='01M9XAAQ7R9531XM6G2DDZJZ2V'; SELECT count(*), count(*) FILTER (WHERE tenant_id='01M9XA1DW6C70VQJ6RP8BH9H2C') FROM public.customer_order;
+total_visible=1 tenant_b_visible=0
+
+## NEG-03 per-table cross-tenant visibility under GUC=tenant_A (expect tenant_b_visible=0 for every RLS table)
+customer_order: total_visible=1 tenant_b_visible=0 
+order_item: total_visible=1 tenant_b_visible=0 
+delivery_entitlement: total_visible=1 tenant_b_visible=0 
+quote_order_binding: ERROR:  permission denied for table quote_order_binding 
+order_fulfillment_bridge: total_visible=1 tenant_b_visible=0 
+fee_snapshot: total_visible=0 tenant_b_visible=0 
+provider_event_inbox: total_visible=2 tenant_b_visible=0 
+financial_event: ERROR:  permission denied for table financial_event 
+payment_state: total_visible=1 tenant_b_visible=0 
+product: total_visible=1 tenant_b_visible=0 
+store: total_visible=1 tenant_b_visible=0 
+
+## NEG-04 UPDATE tenant_B order while GUC=tenant_A (expect 0 rows updated; row unchanged as admin)
+SQL: SET app.tenant_id='01M9XAAQ7R9531XM6G2DDZJZ2V'; UPDATE public.customer_order SET updated_at=now() WHERE order_no='GC-20261215-4359BA5B' RETURNING order_no;
+rows_updated=0
+admin verify: GC-20261215-4359BA5B status=paid updated_at=2026-12-15 16:54:54.784073+00
+
+## NEG-05 INSERT row for tenant_B while GUC=tenant_A (expect RLS WITH CHECK violation, row not created)
+SQL: SET app.tenant_id='01M9XAAQ7R9531XM6G2DDZJZ2V'; INSERT INTO public.order_fulfillment_bridge (id, tenant_id, order_id, order_no, anchor_id, status, created_at, updated_at) VALUES ('01JZZZZZZZZZZZZZZZZZZZZZ1', '01M9XA1DW6C70VQJ6RP8BH9H2C', '01JZZZZZZZZZZZZZZZZZZZZZ2', 'NEG05-PROBE', '01JZZZZZZZZZZZZZZZZZZZZZ3', 'probe', now(), now());
+ERROR:  new row violates row-level security policy for table "order_fulfillment_bridge"
+admin verify rows with probe order_no: 0
+control: same INSERT with tenant_A (own tenant) is accepted by RLS, then rolled back by admin cleanup:
+ERROR:  duplicate key value violates unique constraint "order_fulfillment_bridge_order_uq"
+
+## NEG-06 refund_request: gcos_app has no table privilege (grant-level barrier, in addition to RLS)
+SQL: SET app.tenant_id='01M9XAAQ7R9531XM6G2DDZJZ2V'; SELECT count(*) FROM public.refund_request;
+ERROR:  permission denied for table refund_request
+
+## NEG-07 tables WITHOUT row level security (pg_class.relrowsecurity=false) probed as gcos_app with GUC=tenant_A
+order_access (columns token_hash, order_no, order_id, tenant_id, created_at):
+total_visible=7 tenant_b_visible=1
+ops_dispute:
+total_visible=0 tenant_b_visible=0
+ops_dispute_evidence:
+total_visible=0
+pg_class check: ops_dispute=false,ops_dispute_evidence=false,order_access=false
+
+## NEG-08 GUC=unknown tenant -> 0 visible rows
+SQL: SET app.tenant_id='01ZZZZZZZZZZZZZZZZZZZZZZZZ'; SELECT count(*) FROM public.customer_order;
+visible_rows=0
+
+## NEG-09 admin (migadmin, superuser+bypassrls) baseline counts for reference
+customer_order=7
+order_access=7

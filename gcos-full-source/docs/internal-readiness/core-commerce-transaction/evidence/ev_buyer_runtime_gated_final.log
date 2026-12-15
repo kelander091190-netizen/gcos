@@ -1,0 +1,44 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+[90mstderr[2m | src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+[90mstderr[2m | src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mcreates one anchored order and replays it without reissuing credentials
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+[90mstderr[2m | src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mrejects a changed cartVersion under the same idempotency key
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+[90mstdout[2m | src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mrejects a changed cartVersion under the same idempotency key
+[22m[39mDIAGNOSTIC_RESPONSE_STATUS=409
+DIAGNOSTIC_RESPONSE_BODY={"error":{"code":"CART_VERSION_CONFLICT","message":"Cart version changed","request_id":"e886b9f9-288c-40cd-a407-1a747b24ddd9","retryable":false}}
+
+[90mstdout[2m | src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mfails closed for a pending attempt and keeps it UNKNOWN/pending
+[22m[39mDIAGNOSTIC_RESPONSE_STATUS=409
+DIAGNOSTIC_RESPONSE_BODY={"error":{"code":"CHECKOUT_PENDING_RECOVERY_REQUIRED","message":"Pending checkout requires explicit recovery; auto-resume is disabled","request_id":"ff23362b-fca2-4a6c-8ca9-ce9ee3777638","retryable":false}}
+
+ [32m✓[39m src/buyer/__tests__/DIAGNOSTIC_ONLY_def003_body.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 542[2mms[22m[39m
+[90mstderr[2m | src/buyer/buyer-checkout.runtime.integration.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+[90mstderr[2m | src/buyer/buyer-checkout.runtime.integration.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mcreates one anchored order and replays it without reissuing credentials
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+[90mstderr[2m | src/buyer/buyer-checkout.runtime.integration.test.ts[2m > [22m[2mD-7 Buyer Checkout runtime integration[2m > [22m[2mrejects a changed cartVersion under the same idempotency key
+[22m[39m[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+
+ [32m✓[39m src/buyer/buyer-checkout.runtime.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 484[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 00:46:42
+[2m   Duration [22m 7.18s[2m (transform 1.40s, setup 0ms, collect 5.64s, tests 1.03s, environment 0ms, prepare 157ms)[22m
+

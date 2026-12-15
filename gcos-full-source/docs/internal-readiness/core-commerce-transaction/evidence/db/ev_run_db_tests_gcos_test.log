@@ -1,0 +1,113 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST DB IDENTITY] {"db":"gcos_test","cur":"gcos_app","su":"gcos_app","role_setting":"none","super_setting":"off"}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST APP ROLE ATTRS] {"rolsuper":false,"rolbypassrls":false}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST gcos_dev] UNREACHABLE ECONNREFUSED => no dev DB exists to pollute
+[OWNER-TEST gcos_dev BASELINE] {"devReachable":false,"devFingerprint":{}}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)[2m > [22m[2mC1 concurrent bootstrap: exactly one winner per round, 20 rounds; no half-created rows
+[22m[39m[OWNER-TEST 20 ROUNDS] [{"round":1,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":2,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":3,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":4,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":5,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":6,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":7,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":8,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":9,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":10,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":11,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":12,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":13,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":14,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":15,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":16,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":17,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":18,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":19,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":20,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0}]
+
+ [32m✓[39m src/platform/platform-owner-bootstrap.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 4891[2mms[22m[39m
+   [33m[2m✓[22m[39m MVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)[2m > [22mC1 concurrent bootstrap: exactly one winner per round, 20 rounds; no half-created rows [33m3831[2mms[22m[39m
+   [33m[2m✓[22m[39m MVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)[2m > [22mE1 revoke current owner invalidates it; new owner can be created; old stays revoked [33m354[2mms[22m[39m
+ [32m✓[39m src/website/website.service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 8362[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mTenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found [33m560[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mone tenant cannot create a second primary website (D-01 DB unique) [33m492[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mclient-forged tenant_id cannot change the server tenant context [33m448[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mcross-tenant product ID is rejected as invalid reference on draft save [33m499[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed) [33m495[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP29-A1: two sessions with the same baseline — first wins, stale second gets 409 [33m519[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mdraft save persists blocks; publish creates immutable version + release with mapping and theme [33m502[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite [33m501[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mpublished version cannot be modified via DB normal update (immutability trigger) [33m524[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22minvalid product reference produces warning and does NOT block publish [33m514[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL) [33m510[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mP3-4: cross-tenant file reference is NOT validated as usable (warning) [33m505[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22msecond publish moves current->previous; rollback swaps pointers; public index syncs [33m537[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22munpublish disables public index but keeps history [33m580[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mfailed publish leaves previous release public (atomic rollback) [33m636[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W1-A integration (real PG, RLS FORCE)[2m > [22mconcurrent publishes do not corrupt pointers (serialized by FOR UPDATE) [33m540[2mms[22m[39m
+ [32m✓[39m src/website/public-website.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 7761[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA published website is readable anonymously; only public fields are returned [33m526[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mAn unpublished (never published) website is not readable (fail-closed 404) [33m453[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnpublish removes public access immediately [33m480[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA suspended tenant website is not publicly readable [33m490[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mEditing the draft after publish does NOT change public content [33m492[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mRe-publish reflects the new release; rollback reflects the rolled-back release [33m559[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA release belonging to another website is rejected even if the id is known [33m584[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mTenant B cannot read Tenant A website by slug guess [33m564[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mProduct blocks resolve to REAL active products with authoritative price [33m504[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA product that went inactive after publish is not shown [33m520[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mCross-tenant product never appears in the public catalog [33m506[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mOnly qualified (available+clean+final) referenced files appear in image_ids [33m501[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mA file that becomes unqualified after publish is dropped from image_ids immediately [33m509[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnauthorized / cross-tenant / non-referenced files are NOT resolvable by the image proxy [33m550[2mms[22m[39m
+   [33m[2m✓[22m[39m PublicWebsiteService W1-C integration (real PG, RLS FORCE)[2m > [22mUnknown / unsafe blocks in a tampered snapshot are skipped, not executed [33m521[2mms[22m[39m
+ [32m✓[39m src/cart/cart.postgres.integration.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 477[2mms[22m[39m
+ [32m✓[39m src/website/phase29-final-remediation.integration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 3100[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-001: omitting requireVersion can NOT bypass the mandatory baseline (400) [33m517[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-001: normal baseline succeeds; stale baseline 409; DB keeps winner [33m482[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-002: UTC token is timezone-independent and keeps 6 microsecond digits [33m496[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-002-POOL: real non-UTC service pool — SHOW TIME ZONE / 6-digit token / CAS / cross-pool token parity [33m513[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-003: explicit releaseId rollback to a non-current historical release [33m547[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 final remediation (real PG16, RLS FORCE)[2m > [22mFR-003-D9: release referencing a missing version fails closed (no partial/draft fallback) [33m539[2mms[22m[39m
+ [32m✓[39m src/merchant/merchant.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 4198[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mreads the real profile for the authenticated tenant [33m563[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mupdates display_name only and preserves contact_email (PATCH semantics) [33m493[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mupdates contact_email only and clears it with null [33m505[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mreturns a distinct updated_at and the latest DB row after update [33m527[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22menforces tenant isolation: tenant B cannot read or write tenant A profile [33m558[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mfails closed for a forged / non-member tenant context [33m504[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mrejects when there is no profile for the tenant [33m496[2mms[22m[39m
+   [33m[2m✓[22m[39m MerchantService profile integration (real PG, RLS enforced)[2m > [22mmodules() flags reflect actually delivered modules [33m538[2mms[22m[39m
+ [32m✓[39m src/website/website-w2.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2430[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mcross-tenant page/settings/template operations are rejected (RLS) [33m542[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mhome page and the last remaining page cannot be deleted [33m462[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mreorder is stable and setHome keeps exactly one home page [33m469[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mtemplate import validates structure and rejects cross-tenant product references [33m456[2mms[22m[39m
+   [33m[2m✓[22m[39m WebsiteService W2 (real PG, RLS FORCE)[2m > [22mpublic reads only the published release: later draft/settings edits stay invisible [33m497[2mms[22m[39m
+ [32m✓[39m src/payment-intake/mock-payment-bridge.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 180[2mms[22m[39m
+ [32m✓[39m src/product/product.service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 3750[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mcreates, reads, updates a product with integer minor money (invariant 12) [33m572[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mP1: product views expose currency_exponent / display_amount / amount_status [33m553[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mrejects float amount and lowercase currency [33m507[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mP1: rejects non-ISO currencies on create/update and keeps the stored money intact [33m503[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mrejects a storeId from another tenant (composite FK + RLS) [33m549[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22menforces tenant isolation on read/update and validates state machine [33m566[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductService integration (real PG, RLS enforced)[2m > [22mP25-FIX-01: create-as-active cannot bypass the publish gate [33m498[2mms[22m[39m
+ [32m✓[39m src/website/phase29-audit-closure.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2545[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content [33m510[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mA2-PRECISION: consecutive saves with returned updated_at baseline both succeed [33m469[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD2: release preview reads immutable version blocks, not current draft [33m516[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD5/D6: cross-website and cross-tenant release id are rejected [33m562[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase29 audit closure (real PG16, RLS FORCE)[2m > [22mD7/D8: unknown release fails safely; DB forbids any non-immutable release [33m487[2mms[22m[39m
+ [32m✓[39m src/auth/auth.service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 3693[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mregisters a user and creates tenant + OWNER membership atomically [33m537[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mrejects duplicate email registration without creating a second tenant [33m551[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mlogs in with correct password and rejects wrong password [33m601[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mstores only token hash, never the raw token [33m486[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mlogout revokes the session [33m491[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22menforces tenant isolation via RLS: cannot read another tenant profile [33m552[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthService integration (real PG, RLS enforced)[2m > [22mfails closed: no tenant context means gcos_tenant_id() is NULL and no rows visible [33m473[2mms[22m[39m
+ [32m✓[39m src/store/store.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2452[2mms[22m[39m
+   [33m[2m✓[22m[39m StoreService integration (real PG, RLS enforced)[2m > [22mcreates a store for the authenticated tenant and reads it back [33m514[2mms[22m[39m
+   [33m[2m✓[22m[39m StoreService integration (real PG, RLS enforced)[2m > [22mrejects a second active store for the same tenant (STORE_LIMIT_REACHED) [33m470[2mms[22m[39m
+   [33m[2m✓[22m[39m StoreService integration (real PG, RLS enforced)[2m > [22mrejects reserved and malformed slugs [33m451[2mms[22m[39m
+   [33m[2m✓[22m[39m StoreService integration (real PG, RLS enforced)[2m > [22menforces tenant isolation: tenant B cannot read or update tenant A store [33m535[2mms[22m[39m
+   [33m[2m✓[22m[39m StoreService integration (real PG, RLS enforced)[2m > [22mbinds the store to the session-resolved tenant, never a client value [33m479[2mms[22m[39m
+ [32m✓[39m src/platform/category-policy.service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 31[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m108 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (110)[39m
+[2m   Start at [22m 01:01:49
+[2m   Duration [22m 51.68s[2m (transform 405ms, setup 0ms, collect 4.81s, tests 43.87s, environment 2ms, prepare 1.06s)[22m
+
+RUN_DB_TESTS_EXIT=0
