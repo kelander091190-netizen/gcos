@@ -1,0 +1,56 @@
+ run_role |    db     
+----------+-----------
+ gcos_app | gcos_test
+(1 row)
+
+=== TENANTS ===
+         tenant_id          | count 
+----------------------------+-------
+ 5BE852B88F45B28106A2E4D0AE |     2
+ F56CB4B35DCD7CEC90252EDE7C |     2
+(2 rows)
+
+BEGIN
+SET
+SET
+=== NEG-01 order_access CROSS-TENANT READ (tenant A context reading tenant B rows) ===
+                     check                     | rows_visible_tenant_b 
+-----------------------------------------------+-----------------------
+ NEG-01 order_access cross-tenant rows visible |                     2
+(1 row)
+
+=== NEG-01b order_access cross-tenant UPDATE attempt (tenant A -> tenant B row) ===
+UPDATE 1
+                       check                       
+---------------------------------------------------
+ NEG-01b order_access cross-tenant UPDATE affected
+(1 row)
+
+=== NEG-02/ops synthetic fixtures for ops_dispute + evidence ===
+INSERT 0 2
+INSERT 0 2
+=== NEG-ops_dispute CROSS-TENANT READ (tenant A context) ===
+             check              | rows_visible 
+--------------------------------+--------------
+ NEG ops_dispute B rows visible |            1
+(1 row)
+
+=== NEG-ops_dispute_evidence CROSS-TENANT READ via dispute B (tenant A context) ===
+                 check                 | rows_visible 
+---------------------------------------+--------------
+ NEG ops_dispute_evidence of B visible |            1
+(1 row)
+
+=== ROLLBACK (remove synthetic fixtures; leave isolated DB unchanged) ===
+ROLLBACK
+=== POST-ROLLBACK verification (expect 0 fixtures) ===
+ leftover_probe_rows 
+---------------------
+                   0
+(1 row)
+
+ leftover_evidence 
+-------------------
+                 0
+(1 row)
+

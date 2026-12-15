@@ -9,9 +9,10 @@ import { DataTable, TableRow } from "@/components/ui/DataTable";
 import { CapabilityBadge } from "@/components/ui/Capability";
 import { ResourceState } from "@/components/ui/ResourceState";
 import { formatMoney } from "@/lib/utils";
-import { products, type ProductRow } from "@/lib/mock-data";
 import { DEMO_MODE } from "@/lib/api-client";
 import { useApiList } from "@/lib/use-api-list";
+
+type ProductRow = { id: string; name: string; type: string; price: string; currency: string; status: string; version: string };
 
 export default function ProductsPage() {
   const [q, setQ] = useState("");
@@ -33,7 +34,8 @@ export default function ProductsPage() {
       },
     },
   );
-  const list = (DEMO_MODE ? products : realProducts).filter((p) => p.name.includes(q));
+  // 演示模式不请求真实接口，也不展示示例商品。
+  const list = realProducts.filter((p) => p.name.includes(q));
   const productStatsRows = realProducts;
   return (
     <>
@@ -47,9 +49,9 @@ export default function ProductsPage() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {[
-          { label: "已发布商品", value: DEMO_MODE ? "3" : String(productStatsRows.filter((p) => p.status === "已发布").length), icon: Package, tone: "green" as const },
-          { label: "草稿", value: DEMO_MODE ? "1" : String(productStatsRows.filter((p) => p.status === "草稿").length), icon: PenTool, tone: "amber" as const },
-          { label: "已下架", value: DEMO_MODE ? "1" : String(productStatsRows.filter((p) => p.status === "已下架").length), icon: Package, tone: "slate" as const },
+          { label: "已发布商品", value: DEMO_MODE ? "—" : String(productStatsRows.filter((p) => p.status === "已发布").length), icon: Package, tone: "green" as const },
+          { label: "草稿", value: DEMO_MODE ? "—" : String(productStatsRows.filter((p) => p.status === "草稿").length), icon: PenTool, tone: "amber" as const },
+          { label: "已下架", value: DEMO_MODE ? "—" : String(productStatsRows.filter((p) => p.status === "已下架").length), icon: Package, tone: "slate" as const },
         ].map((s) => {
           const SIcon = s.icon;
           return (
@@ -80,11 +82,11 @@ export default function ProductsPage() {
           <span className="text-[11px] text-slate-400">共 {list.length} 个商品</span>
         </div>
         <ResourceState
-          status={DEMO_MODE ? "ready" : apiStatus === "ready" && list.length === 0 ? "empty" : apiStatus}
+          status={apiStatus === "ready" && list.length === 0 ? "empty" : apiStatus}
+          emptyLabel={DEMO_MODE ? "演示模式：不请求真实商品接口，不展示示例商品" : "服务端暂无商品"}
           error={productsError}
           requestId={requestId ?? undefined}
           onRetry={reload}
-          emptyLabel="服务端暂无商品"
         >
         <DataTable
           columns={[

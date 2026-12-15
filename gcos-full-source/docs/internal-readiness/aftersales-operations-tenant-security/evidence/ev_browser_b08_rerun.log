@@ -1,0 +1,16 @@
+# B08 TARGETED RERUN — middleware login-entry exemption (Task #80)
+EXEC_UTC: 2026-12-15T21:54:52.335Z
+END_UTC: 2026-12-15T21:54:58.217Z
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node scripts/aftersales_b08_rerun.cjs (Edge headless; Web .next-79-login-fix on :3104; API :3103 gcos_chain_verify_003)
+EXIT_CODE: 0
+SUMMARY: pass=5 fail=0; historical B08 FAIL preserved as ev_browser_task_center_b08_fail_historical.log
+ARTIFACT: ev_browser_b08_rerun.log + ev_b08_rerun_*.png
+===== OUTPUT =====
+# BROWSER Edge 159.0.4402.55 headless; WEB build=.next-79-login-fix BUILD_ID=9xzoYhYzrKRLDSsYX04LE
+[PASS] R01 未登录 /platform/login 不自我重定向（HTTP 200，URL 保持 /platform/login） | url=http://127.0.0.1:3104/platform/login err= len=87
+[PASS] R02 未登录 /platform/ops/tasks 跳 /platform/login?next=...（无死循环） | url=http://127.0.0.1:3104/platform/login?next=%2Fplatform%2Fops%2Ftasks err=
+[PASS] R03 平台候选人注册 201 | uid=01M9XV74MDVX994SBP6HVTG8X4
+[PASS] R04 平台登录成功（会话 cookie） | status=201 token_len=43
+[PASS] R05 已登录平台会话可进入任务中心并读取真实任务（无重定向） | url=http://127.0.0.1:3104/platform/ops/tasks err= has_rows=false

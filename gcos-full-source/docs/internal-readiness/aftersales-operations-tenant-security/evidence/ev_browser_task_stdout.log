@@ -1,0 +1,16 @@
+[PASS] B00 平台候选人注册 201 | status=201 uid=01M9XTWN362VCX4Q6B2F4SRTR1
+[PASS] B01 平台登录取得会话 cookie | status=201 token_len=43
+# BROWSER Edge 159.0.4402.55 headless
+[PASS] B02 任务中心列表页 HTTP 200 + 真实 API 数据（非静态示例） | url=http://127.0.0.1:3104/platform/ops/tasks rows=10
+[PASS] B03 服务端 slaOverdue 在页面显示“已超时”且不前端自算 | overdue_title=QA overdue task shown=true
+[PASS] B04 列表展示真实任务标题（服务端数据） | title=QA overdue task
+[PASS] B05 state 筛选可交互且页面不发前端伪造任务 | filter_applied=OPEN
+[PASS] B06 详情页显示同一任务标题与服务端状态 | id=01JMF3Z6GYDMBG866JGEDX8H27
+[PASS] B07 浏览器内动作请求 fail-closed：PLATFORM_DECIDE 位缺失 → 403 PLATFORM_FORBIDDEN | {"status":403,"code":"PLATFORM_FORBIDDEN"}
+# BLOCKED_AUTH task action success path not tested: no platform role holds platform:refund:resolve (migration 0050 regression)
+[FAIL] B08 无平台会话访问任务中心不应死循环重定向（实测 middleware 缺陷） | url=about:blank error=page.goto: net::ERR_TOO_MANY_REDIRECTS at http://127.0.0.1:3104/platform/ops/tasks
+Call log:
+[2m  - navigating to "http://127.0.0.1:3104/platform/ops/tasks", w
+# DEFECT apps/web/src/middleware.ts:14-26 unauthenticated /platform/* redirects to /platform/login which matches the same matcher -> ERR_TOO_MANY_REDIRECTS
+[PASS] B09 移动端 390×844 任务中心无横向溢出且可见真实任务 | w=390 sw=390
+FINAL pass=9 fail=1

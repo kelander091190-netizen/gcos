@@ -1,0 +1,34 @@
+ run_role | session_user |    db     
+----------+--------------+-----------
+ gcos_app | gcos_app     | gcos_test
+(1 row)
+
+         server_version         
+--------------------------------
+ 16.6 (Debian 16.6-1.pgdg120+1)
+(1 row)
+
+       relname        | rls | force_rls |  owner   | app_sel | app_ins | app_upd | app_del 
+----------------------+-----+-----------+----------+---------+---------+---------+---------
+ ops_dispute          | f   | f         | migadmin | t       | t       | t       | f
+ ops_dispute_evidence | f   | f         | migadmin | t       | t       | f       | f
+ order_access         | f   | f         | migadmin | t       | t       | t       | t
+(3 rows)
+
+ tbl | polname 
+-----+---------
+(0 rows)
+
+         tbl          |                 conname                 | contype 
+----------------------+-----------------------------------------+---------
+ order_access         | order_access_order_no_key               | u
+ order_access         | order_access_pkey                       | p
+ ops_dispute          | ops_dispute_pkey                        | p
+ ops_dispute          | ops_dispute_resolution_chk              | c
+ ops_dispute          | ops_dispute_status_check                | c
+ ops_dispute          | ops_dispute_tenant_buyer_chk            | c
+ ops_dispute_evidence | ops_dispute_evidence_author_scope_check | c
+ ops_dispute_evidence | ops_dispute_evidence_dispute_id_fkey    | f
+ ops_dispute_evidence | ops_dispute_evidence_pkey               | p
+(9 rows)
+

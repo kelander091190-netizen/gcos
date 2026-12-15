@@ -38,6 +38,8 @@ import { TicketService } from './ops.ticket.service';
 import { platformActor, type OpsActor } from './ops.types';
 import { platformInboxPrincipal, resolvePlatformRecipient } from './ops.platform-recipient';
 import { OpsAtomicService } from './persistence/ops-atomic.service';
+import { OpsTaskService, type OpsTaskState } from './ops-task.service';
+import { OpsTaskAssignDto, OpsTaskListQueryDto } from './dto/ops-task.dto';
 
 /**
  * Platform internal ops. Permissions are REUSED migration-0026 bits via the
@@ -54,6 +56,7 @@ export class PlatformOpsController {
     private readonly admin: PlatformAdminService,
     private readonly audit: OpsAuditService,
     @Optional() private readonly atomic?: OpsAtomicService,
+    @Optional() private readonly taskCenter?: OpsTaskService,
   ) {}
 
   private actor(req: Request): OpsActor {
@@ -717,4 +720,105 @@ export class PlatformOpsController {
       throw opsHttpException(error, opsRequestId(req));
     }
   }
+
+  /* ----------------------------- Task centre (real 0048 ops_task) ----------------------------- */
+
+  private requireTaskCenter(req: Request): OpsTaskService {
+    if (!this.taskCenter) throw opsHttpException(opsForbidden('任务中心未接线'), opsRequestId(req));
+    return this.taskCenter;
+  }
+
+  @Get('tasks')
+  @RequirePlatform(OPS_PERMISSIONS.DISPUTE_READ)
+  @ApiOperation({
+    operationId: 'platformOpsTasks',
+    summary: `${OPS_SUMMARY_PREFIX} 平台任务中心列表（真实 0048 ops_task，含 SLA 超时标识）`,
+  })
+  async tasks(@Req() req: Request, @Query() query: OpsTaskListQueryDto) {
+    try {
+      const service = this.requireTaskCenter(req);
+      return ok(
+        await service.list(this.actor(req), {
+          state: query.state,
+          priority: query.priority,
+          assigneeRef: query.assigneeRef,
+          limit: query.limit === undefined ? undefined : Number(query.limit),
+          offset: query.offset === undefined ? undefined : Number(query.offset),
+        }),
+        opsRequestId(req),
+      );
+    } catch (error) {
+      throw opsHttpException(error, opsRequestId(req));
+    }
+  }
+
+  @Get('tasks/:id')
+  @RequirePlatform(OPS_PERMISSIONS.DISPUTE_READ)
+  @ApiOperation({
+    operationId: 'platformOpsTaskDetail',
+    summary: `${OPS_SUMMARY_PREFIX} 平台任务详情`,
+  })
+  async taskDetail(@Param('id') id: string, @Req() req: Request) {
+    try {
+      const service = this.requireTaskCenter(req);
+      const view = await service.get(this.actor(req), id);
+      if (!view) throw opsForbidden('任务不存在或无权访问');
+      return ok(view, opsRequestId(req));
+    } catch (error) {
+      throw opsHttpException(error, opsRequestId(req));
+    }
+  }
+
+  private async mutateTask(
+    req: Request,
+    id: string,
+    target: OpsTaskState,
+    action: string,
+    assigneeRef: string | null,
+  ) {
+    try {
+      const service = this.requireTaskCenter(req);
+      const actor = this.actor(req);
+      return ok(
+        await service.transition(actor, id, target, assigneeRef, {
+          actor,
+          action,
+          taskId: id,
+          requestId: opsRequestId(req),
+        }),
+        opsRequestId(req),
+      );
+    } catch (error) {
+      throw opsHttpException(error, opsRequestId(req));
+    }
+  }
+
+  @Post('tasks/:id/assign')
+  @RequirePlatform(OPS_PERMISSIONS.PLATFORM_DECIDE)
+  @ApiOperation({ operationId: 'platformOpsTaskAssign', summary: `${OPS_SUMMARY_PREFIX} 任务领取/指派` })
+  async assignTask(@Param('id') id: string, @Body() dto: OpsTaskAssignDto, @Req() req: Request) {
+    return this.mutateTask(req, id, 'ASSIGNED', 'OPS_TASK_ASSIGN', dto.assigneeRef);
+  }
+
+  @Post('tasks/:id/start')
+  @RequirePlatform(OPS_PERMISSIONS.PLATFORM_DECIDE)
+  @ApiOperation({ operationId: 'platformOpsTaskStart', summary: `${OPS_SUMMARY_PREFIX} 任务开始处理` })
+  async startTask(@Param('id') id: string, @Req() req: Request) {
+    return this.mutateTask(req, id, 'IN_PROGRESS', 'OPS_TASK_START', null);
+  }
+
+  @Post('tasks/:id/complete')
+  @RequirePlatform(OPS_PERMISSIONS.PLATFORM_DECIDE)
+  @ApiOperation({ operationId: 'platformOpsTaskComplete', summary: `${OPS_SUMMARY_PREFIX} 任务完成` })
+  async completeTask(@Param('id') id: string, @Req() req: Request) {
+    return this.mutateTask(req, id, 'DONE', 'OPS_TASK_COMPLETE', null);
+  }
+
+  @Post('tasks/:id/cancel')
+  @RequirePlatform(OPS_PERMISSIONS.PLATFORM_DECIDE)
+  @ApiOperation({ operationId: 'platformOpsTaskCancel', summary: `${OPS_SUMMARY_PREFIX} 任务取消` })
+  async cancelTask(@Param('id') id: string, @Req() req: Request) {
+    return this.mutateTask(req, id, 'CANCELLED', 'OPS_TASK_CANCEL', null);
+  }
+
 }

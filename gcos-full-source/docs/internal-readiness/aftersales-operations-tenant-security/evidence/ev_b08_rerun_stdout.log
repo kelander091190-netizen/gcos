@@ -1,0 +1,7 @@
+# BROWSER Edge 159.0.4402.55 headless; WEB build=.next-79-login-fix BUILD_ID=9xzoYhYzrKRLDSsYX04LE
+[PASS] R01 未登录 /platform/login 不自我重定向（HTTP 200，URL 保持 /platform/login） | url=http://127.0.0.1:3104/platform/login err= len=87
+[PASS] R02 未登录 /platform/ops/tasks 跳 /platform/login?next=...（无死循环） | url=http://127.0.0.1:3104/platform/login?next=%2Fplatform%2Fops%2Ftasks err=
+[PASS] R03 平台候选人注册 201 | uid=01M9XV74MDVX994SBP6HVTG8X4
+[PASS] R04 平台登录成功（会话 cookie） | status=201 token_len=43
+[PASS] R05 已登录平台会话可进入任务中心并读取真实任务（无重定向） | url=http://127.0.0.1:3104/platform/ops/tasks err= has_rows=false
+FINAL pass=5 fail=0

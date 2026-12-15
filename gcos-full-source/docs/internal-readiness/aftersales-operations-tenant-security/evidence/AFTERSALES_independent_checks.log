@@ -1,0 +1,19 @@
+# INDEPENDENT CHECKS (XHR / NO-TOKEN / MOBILE)
+EXEC_UTC: 2026-12-15T16:34:44.198Z
+GIT_HEAD: cb31952c24cb1d11064865a30fb5cb539fafd9d5 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node /e/tmp/core_commerce_qa/independent_checks.cjs
+EXIT_CODE: 0
+SUMMARY: pass=9 fail=0
+ARTIFACT: ev_independent_checks.log + ev_independent_*.png + ev_xhr_probe.json
+===== OUTPUT =====
+# BROWSER Edge 159.0.4402.55 headless
+[PASS] X01 客户端同源 XHR /api/v1/public/... 返回上游 200 JSON | status=200 type=application/json; charset=utf-8 len=351
+[PASS] X02 不存在端点返回上游 404 信封（NOT_SUPPORTED + request_id） | status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"d4b74987-eb6d-4f38-a8df-e4b6af7618f0","retryable":false}}
+[PASS] X03 所有 /api/v1/* 请求 host=Web(3104)，由 rewrite 转发（非直连 3103） | hosts=127.0.0.1:3104 count=4
+[PASS] X04 routes-manifest rewrite 目标含 3103 且不含默认 3102 | 3103=true 3102=false
+[PASS] F01 无 token 支付页不显示商品/金额，展示凭据说明 | amount=false
+[PASS] F02 无 token 订单页要求输入凭据，不显示订单事实 | amount=false
+[PASS] MB00 移动端买家会话 200 | status=200
+[PASS] MB01 移动端店铺页无横向溢出 | w=390 sw=390
+[PASS] MB02 移动端结算页无横向溢出 | w=390 sw=390

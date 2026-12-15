@@ -13,6 +13,7 @@ export default function DisputeDetail({ params }: { params: Promise<{ id: string
   const { id } = use(params);
   const detail = useApiDetail<Record<string, unknown>>(endpoint(API_PATHS.ops.platform_ops_disputes_id_get, { id }));
   const [reason, setReason] = useState("");
+  const [tenantId, setTenantId] = useState("");
   const [decision, setDecision] = useState<"RESOLVED_BUYER" | "RESOLVED_MERCHANT">("RESOLVED_BUYER");
 
   return (
@@ -29,6 +30,31 @@ export default function DisputeDetail({ params }: { params: Promise<{ id: string
                 { k: "争议 ID", v: id },
                 ...Object.entries(detail.data ?? {}).filter(([, v]) => v === null || ["string", "number", "boolean"].includes(typeof v)).map(([k, v]) => ({ k, v: String(v) })),
               ]} /></CardBody></Card>
+            </DetailSection>
+            <DetailSection title="证据审核" desc="GET 详情 evidence[] + POST .../request-evidence（要求补充）">
+              <Card><CardBody className="space-y-3">
+                {Array.isArray(detail.data?.evidence) && detail.data.evidence.length > 0 ? (
+                  <ul className="space-y-2">
+                    {(detail.data.evidence as Array<Record<string, unknown>>).map((e, i) => (
+                      <li key={i} className="rounded-lg border border-surface-line p-3 text-[11.5px] leading-5 text-slate-600">
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <span className="font-medium text-ink">{String(e.authorScope ?? "—")}</span>
+                          <span className="font-mono text-[10px] text-slate-400">{String(e.createdAt ?? "—")} · {String(e.sha256 ?? "").slice(0, 16)}…</span>
+                        </div>
+                        <div className="mt-1 whitespace-pre-wrap">{String(e.content ?? "")}</div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="text-[12px] text-slate-400">服务端未返回证据记录。</p>}
+                <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="要求补充证据的理由（至少 3 字符）" className="h-10 w-full rounded-lg border border-surface-line px-3 text-sm" />
+                <AsyncButton variant="secondary" disabled={reason.trim().length < 3} action={() => apiPost(endpoint(API_PATHS.ops.platform_ops_disputes_id_request_evidence_post, { id }), { reason })} onSuccess={() => detail.reload()}>要求补充证据</AsyncButton>
+              </CardBody></Card>
+            </DetailSection>
+            <DetailSection title="关联租户" desc="POST /platform/ops/disputes/:id/link-tenant">
+              <Card><CardBody className="space-y-3">
+                <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder="tenantId" className="h-10 w-full rounded-lg border border-surface-line px-3 text-sm" />
+                <AsyncButton variant="secondary" disabled={tenantId.trim().length === 0 || reason.trim().length < 3} action={() => apiPost(endpoint(API_PATHS.ops.platform_ops_disputes_id_link_tenant_post, { id }), { tenantId: tenantId.trim(), reason })} onSuccess={() => detail.reload()}>关联租户</AsyncButton>
+              </CardBody></Card>
             </DetailSection>
             <DetailSection title="状态流转" desc="POST /platform/ops/disputes/:id/{under-review|resolve|close}">
               <Card><CardBody className="space-y-3">

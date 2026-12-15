@@ -13,6 +13,15 @@ export function middleware(req: NextRequest) {
   if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return NextResponse.next();
 
   const { pathname, search } = req.nextUrl;
+  /**
+   * 登录入口必须豁免：matcher `/platform/:path*` 会把 `/platform/login` 也纳入匹配，
+   * 若未豁免，未登录访问登录页会再次重定向到自己，造成 ERR_TOO_MANY_REDIRECTS。
+   * 商户登录页 `/login` 当前不在 matcher 内，仍显式豁免以防未来扩展 matcher 时回归。
+   */
+  const isPlatformLogin = pathname === "/platform/login" || pathname.startsWith("/platform/login/");
+  const isMerchantLogin = pathname === "/login" || pathname.startsWith("/login/");
+  if (isPlatformLogin || isMerchantLogin) return NextResponse.next();
+
   const isPlatform = pathname === "/platform" || pathname.startsWith("/platform/");
   const isMerchant = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   if (!isPlatform && !isMerchant) return NextResponse.next();

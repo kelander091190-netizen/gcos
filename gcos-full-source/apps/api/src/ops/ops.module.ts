@@ -30,6 +30,7 @@ import {
 import { PostgresOpsStore } from './persistence/postgres-ops-store';
 import { PlatformAdminService } from './ops.admin.service';
 import { OpsAuditService } from './ops.audit';
+import { OpsTaskService } from './ops-task.service';
 import { BuyerOpsController } from './buyer-ops.controller';
 import { DisputeService } from './ops.dispute.service';
 import { MerchantOpsController } from './merchant-ops.controller';
@@ -102,6 +103,7 @@ import {
         resolveOpsReadStore(readOpsPersistenceMode(), memory, postgres),
     },
     OpsAuditService,
+    OpsTaskService,
     PostgresOutboxWriter,
     PostgresOpsStore,
     OpsAtomicService,
@@ -174,6 +176,7 @@ import {
     FeatureFlagService,
     FeatureFlagGate,
     OpsAuditService,
+    OpsTaskService,
     OpsAtomicService,
     OPS_READ_STORE,
     OPS_REPOSITORY_BUNDLE,

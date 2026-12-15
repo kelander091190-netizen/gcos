@@ -1,0 +1,38 @@
+DB-ISO-01 隔离 PG16 探针实测汇总（原始输出见 probe_00_catalog.out / probe_01_tenant_isolation.out）
+- 环境：容器 gcos-phaseE-remediation-pg16（127.0.0.1:55435），库 gcos_test（57/57 UP，隔离 synthetic），PG 16.6
+- 运行角色：current_user=gcos_app / session_user=gcos_app（**非 superuser**，无 BYPASSRLS，见 02 文档 L1）
+- 执行方式：docker exec -i ... psql -h 127.0.0.1 -U gcos_app -d gcos_test < <script.sql>
+
+[CATALOG] probe_00_catalog.out
+- order_access        : rls=f force=f owner=migadmin; gcos_app sel=t ins=t upd=t del=t; policies=0
+- ops_dispute         : rls=f force=f owner=migadmin; gcos_app sel=t ins=t upd=t del=f; policies=0
+- ops_dispute_evidence: rls=f force=f owner=migadmin; gcos_app sel=t ins=t upd=f del=f; policies=0
+- VERDICT: 三表均未启用 RLS/FORCE RLS，gcos_app 具备广泛直接权限 => 当前租户隔离依赖应用层 WHERE，非数据库强制。
+
+[NEG-01] order_access 跨租户读（Tenant A=5BE852B88F45B28106A2E4D0AE 上下文读 Tenant B=F56CB4B35DCD7CEC90252EDE7C）
+- raw: "NEG-01 order_access cross-tenant rows visible | 2" （期望 0）
+- VERDICT: FAIL / LEAK CONFIRMED —— 租户 A 可见租户 B 的 2 行 order_access（含 token_hash/order_no/order_id）。
+
+[NEG-01b] order_access 跨租户 UPDATE（Tenant A 上下文 UPDATE Tenant B 的 order_no=自身）
+- raw: "UPDATE 1" （期望 0）
+- VERDICT: FAIL / LEAK CONFIRMED —— 租户 A 可 UPDATE 租户 B 的 order_access 行（gcos_app 有 UPDATE 且无 RLS）。
+
+[NEG-ops-dispute] 构造 2 条 synthetic 争议（Tenant A / Tenant B）后，Tenant A 上下文读 Tenant B
+- raw: "NEG ops_dispute B rows visible | 1" （期望 0）
+- VERDICT: FAIL / LEAK CONFIRMED —— 商户租户 A 可见租户 B 的争议 HEAD。
+
+[NEG-ops-evidence] Tenant A 上下文经 dispute_id 读 Tenant B 的争议证据
+- raw: "NEG ops_dispute_evidence of B visible | 1" （期望 0）
+- VERDICT: FAIL / LEAK CONFIRMED —— ops_dispute_evidence 无 tenant_id，经 dispute_id 关联绕过租户边界。
+
+[CLEANUP] 事务 ROLLBACK 后：leftover_probe_rows=0, leftover_evidence=0
+- VERDICT: 探针未污染隔离库；合成夹具全部回滚。
+
+[分类结论]
+- order_access：买家订单凭据表，token_hash 为 PK（哈希存储，无明文）；当前买家查询路径 order.service.ts:586 走 this.pool.query（无 tenant GUC），依赖"无 RLS + token_hash 精确匹配"。直接加 FORCE RLS 会使该路径在缺 GUC 时读到 0 行 => 买家订单访问失效。
+- ops_dispute：混合数据。COMMENT（0032:182）明确"buyer rows have NULL tenant_id, merchant rows carry tenant_id" => 商户行属租户数据，买家行/平台裁决属平台管理数据。
+- ops_dispute_evidence：无 tenant_id，含 author_scope(BUYER/MERCHANT/PLATFORM/SYSTEM)+author_id，经 dispute_id FK 关联；租户隔离需经父争议或新增 tenant_id 列，需迁移（BLOCKED_AUTH 未授权）。
+
+[授权状态]
+- 三表的 RLS 修复需要新 Migration；权威账本 V2 仅 0001-0022、Phase B NOT AUTHORIZED，0054/0055 文件存在但未注册。
+- 本轮**未执行任何 Migration、未修改任何表、未改 gcos_app 权限**；所有修复方案见 TENANT_ISOLATION_REMEDIATION.md 与 MIGRATION_DECISION_REQUESTS.md，状态 BLOCKED_AUTH / PENDING。

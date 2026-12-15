@@ -8,12 +8,20 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardBody, Badge, Stat } from "@/components/ui/primitives";
-import { CapabilityBanner } from "@/components/ui/Capability";
+import { CapabilityBanner, EmptyHint } from "@/components/ui/Capability";
 import { ResourceState } from "@/components/ui/ResourceState";
 import { formatMoney } from "@/lib/utils";
-import { merchantStats, orders, statusLabel, statusTone, type OrderRow, type OrderStatus } from "@/lib/mock-data";
 import { API_PATHS, DEMO_MODE } from "@/lib/api-client";
 import { useApiDetail, useApiList } from "@/lib/use-api-list";
+
+type OrderStatus = "PAID" | "PENDING_PAYMENT" | "IN_PROGRESS" | "WAITING_BUYER_REVIEW" | "REFUND_REQUESTED" | "DELIVERED_ACCEPTED";
+type OrderRow = { id: string; customer: string; product: string; amount: string; currency: string; created: string; status: OrderStatus };
+const statusTone: Record<string, "slate" | "brand" | "green" | "amber" | "red" | "blue"> = {
+  PAID: "green", PENDING_PAYMENT: "amber", IN_PROGRESS: "brand", WAITING_BUYER_REVIEW: "blue", REFUND_REQUESTED: "red", DELIVERED_ACCEPTED: "green",
+};
+const statusLabel: Record<string, string> = {
+  PAID: "已支付", PENDING_PAYMENT: "待付款", IN_PROGRESS: "进行中", WAITING_BUYER_REVIEW: "待验收", REFUND_REQUESTED: "退款中", DELIVERED_ACCEPTED: "已验收",
+};
 
 const statIcons: Record<string, React.ReactNode> = {
   wallet: <Wallet className="h-4 w-4" />,
@@ -35,9 +43,7 @@ export default function DashboardPage() {
     {
       map: (raw) => {
       const r = raw as Record<string, unknown>;
-      const base = orders[0];
       return {
-        ...base,
         id: String(r.order_no ?? r.id ?? "—"),
         customer: String(r.buyer_email ?? "—"),
         product: String(r.product_name ?? "—"),
@@ -69,16 +75,19 @@ export default function DashboardPage() {
     DEMO_MODE ? null : API_PATHS.auth.auth_me_get,
   );
   const welcomeName = DEMO_MODE
-    ? "示例商户"
+    ? "当前会话"
     : (me.data?.merchant_name ?? me.data?.tenant_name ?? me.data?.email ?? "当前商户");
-  const recentOrders = DEMO_MODE ? orders : realOrders;
+  // 演示模式不请求真实接口，也不展示任何示例订单。
+  const recentOrders = realOrders;
   const realStats = [
     { label: "有效订单", value: String(realOrders.length), delta: undefined, hint: "服务端订单数", icon: "bag" },
     { label: "已发布商品", value: String(realProducts.filter((p) => p.status === "active").length), delta: undefined, hint: "服务端商品状态", icon: "wallet" },
     { label: "草稿商品", value: String(realProducts.filter((p) => p.status === "draft").length), delta: undefined, hint: "服务端商品状态", icon: "percent" },
     { label: "平台服务费", value: "以服务端为准", delta: undefined, hint: "未对接收入聚合接口", icon: "bell" },
   ];
-  const stats = DEMO_MODE ? merchantStats : realStats;
+  const stats = DEMO_MODE
+    ? realStats.map((s) => ({ ...s, value: "—", hint: "演示模式不请求真实接口" }))
+    : realStats;
   return (
     <>
       <PageHeader
@@ -123,14 +132,15 @@ export default function DashboardPage() {
             action={<Badge tone="slate">服务端口径</Badge>}
           />
           <ResourceState
-            status={DEMO_MODE ? "ready" : overview.status}
+            status={DEMO_MODE ? "empty" : overview.status}
+            emptyLabel="演示模式：不请求真实报表接口，不展示示例趋势"
             error={overview.error}
             requestId={overview.requestId ?? undefined}
             onRetry={overview.reload}
           >
             <CardBody>
               {DEMO_MODE ? (
-                <TrendChart />
+                <EmptyHint text="演示模式：未连接报表端点，不展示示例趋势图。" />
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {Object.entries(overview.data ?? {})
@@ -144,7 +154,7 @@ export default function DashboardPage() {
                 </div>
               )}
               <div className="mt-4 border-t border-surface-line pt-4 text-[11px] text-slate-400">
-                {DEMO_MODE ? "示例趋势 · 非真实数据" : "GET /merchant/reports/overview · 仅显示服务端字段，前端不计算金额"}
+                {DEMO_MODE ? "演示模式：未请求真实报表" : "GET /merchant/reports/overview · 仅显示服务端字段，前端不计算金额"}
               </div>
             </CardBody>
           </ResourceState>
@@ -197,11 +207,11 @@ export default function DashboardPage() {
           action={<Link href="/dashboard/orders"><button className="text-xs font-medium text-brand-600 hover:underline">查看全部 →</button></Link>}
         />
         <ResourceState
-          status={DEMO_MODE ? "ready" : ordersStatus === "ready" && recentOrders.length === 0 ? "empty" : ordersStatus}
+          status={ordersStatus === "ready" && recentOrders.length === 0 ? "empty" : ordersStatus}
+          emptyLabel={DEMO_MODE ? "演示模式：不请求真实订单接口" : "服务端暂无订单"}
           error={ordersError}
           requestId={requestId ?? undefined}
           onRetry={reload}
-          emptyLabel="服务端暂无订单"
         >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
@@ -232,29 +242,5 @@ export default function DashboardPage() {
         </ResourceState>
       </Card>
     </>
-  );
-}
-
-function TrendChart() {
-  const bars = [42, 55, 38, 68, 52, 74, 61, 83, 70, 88, 76, 95];
-  const months = ["12月", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月"];
-  return (
-    <div className="flex h-52 items-end gap-2">
-      {bars.map((h, i) => (
-        <div key={i} className="group flex flex-1 flex-col items-center gap-2">
-          <div className="relative flex w-full flex-1 items-end">
-            <div
-              className="w-full rounded-t-md bg-gradient-to-t from-brand-100 to-brand-500 transition-all group-hover:from-brand-200 group-hover:to-brand-600"
-              style={{ height: `${h}%` }}
-            >
-              <div className="absolute -top-6 left-1/2 hidden -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-[10px] text-white group-hover:block">
-                ${(h * 12.8).toFixed(0)}
-              </div>
-            </div>
-          </div>
-          <span className="text-[9px] text-slate-400">{months[i]}</span>
-        </div>
-      ))}
-    </div>
   );
 }

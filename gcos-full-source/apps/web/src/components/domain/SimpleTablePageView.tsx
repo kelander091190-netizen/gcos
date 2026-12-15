@@ -26,7 +26,7 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   争议处理: {
     path: '/merchant/ops/disputes',
     labels: ['编号', '订单', '原因', '状态', '创建时间'],
-    fields: ['id', 'order_id', 'reason', 'status', 'created_at'],
+    fields: ['id', 'orderNo', 'reason', 'status', 'createdAt'],
   },
   数字文件: {
     path: '/files',
@@ -36,7 +36,7 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   售后工单: {
     path: '/merchant/ops/tickets',
     labels: ['主题', '状态', '创建时间'],
-    fields: ['subject', 'status', 'created_at'],
+    fields: ['subject', 'status', 'createdAt'],
   },
   // Phase33: 字段按 apps/api/src/merchant/merchant-operations.service.ts 的 MerchantTransactionView 校正；
   // 原 id / pricing_currency 并非服务端返回字段，会显示假「—」。
@@ -48,22 +48,22 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   身份认证: {
     path: '/merchant/kyb/status',
     labels: ['状态', '来源', '更新时间'],
-    fields: ['status', 'source', 'updated_at'],
+    fields: ['status', 'source', 'updatedAt'],
   },
   团队权限: {
     path: '/merchant/team/members',
     labels: ['用户', '角色', '状态', '创建时间'],
-    fields: ['user_id', 'role', 'status', 'created_at'],
+    fields: ['userId', 'role', 'status', 'createdAt'],
   },
   通知中心: {
     path: '/merchant/ops/notifications',
     labels: ['标题', '状态', '创建时间'],
-    fields: ['title', 'status', 'created_at'],
+    fields: ['title', 'status', 'createdAt'],
   },
   身份合规: {
     path: '/platform/identity/cases',
     labels: ['编号', '主体', '状态', '创建时间'],
-    fields: ['id', 'subject', 'status', 'created_at'],
+    fields: ['id', 'subject', 'status', 'createdAt'],
   },
   店铺监管: {
     path: '/platform/stores',
@@ -83,7 +83,7 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   工单争议: {
     path: '/platform/ops/tickets',
     labels: ['主题', '状态', '创建时间'],
-    fields: ['subject', 'status', 'created_at'],
+    fields: ['subject', 'status', 'createdAt'],
   },
   风险中心: {
     path: '/platform/risk',
@@ -103,12 +103,12 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   权限审计: {
     path: '/platform/audit',
     labels: ['动作', '对象', '结果', '时间'],
-    fields: ['action', 'target', 'result', 'created_at'],
+    fields: ['action', 'targetId', 'result', 'createdAt'],
   },
   通知管理: {
     path: '/platform/ops/notifications',
     labels: ['标题', '状态', '创建时间'],
-    fields: ['title', 'status', 'created_at'],
+    fields: ['title', 'status', 'createdAt'],
   },
   商户资料: {
     path: '/merchant/profile',
@@ -129,7 +129,7 @@ const REAL_ENDPOINTS: Record<string, { path: string; labels: string[]; fields: s
   工单处理: {
     path: '/platform/ops/tickets',
     labels: ['主题', '状态', '创建时间'],
-    fields: ['subject', 'status', 'created_at'],
+    fields: ['subject', 'status', 'createdAt'],
   },
   商户管理: {
     path: '/platform/merchants',

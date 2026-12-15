@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, FileText, ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -8,9 +9,11 @@ import { Card, Badge, Button } from "@/components/ui/primitives";
 import { CapabilityBanner } from "@/components/ui/Capability";
 import { Modal } from "@/components/ui/Modal";
 import { ApiTable } from "@/components/domain/ApiTable";
+import { API_PATHS } from "@/lib/api-client";
 
 /** GET /merchant/refunds —— 退款列表来自服务端；写操作仍受 REFUND 冻结语义约束。 */
 export default function RefundsPage() {
+  const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   return (
     <>
@@ -28,10 +31,14 @@ export default function RefundsPage() {
 
       <ApiTable
         title="退款申请"
-        desc="GET /merchant/refunds · 仅显示服务端返回字段"
-        path="/merchant/refunds"
-        labels={["退款单", "原订单", "金额(分)", "原因", "状态", "创建时间"]}
-        fields={["id", "order_id", "amount_minor", "reason", "status", "created_at"]}
+        desc="GET /merchant/refunds · 仅显示服务端返回字段，点击进入详情"
+        path={API_PATHS.merchant.merchant_refunds_get}
+        labels={["退款单", "原订单", "金额(minor)", "币种", "状态", "创建时间"]}
+        fields={["refundId", "orderNo", "amountMinor", "currency", "status", "createdAt"]}
+        onRowClick={(row) => {
+          const id = String(row.refundId ?? "");
+          if (id) router.push(`/dashboard/refunds/${encodeURIComponent(id)}`);
+        }}
       />
 
       <Modal open={showModal} onClose={() => setShowModal(false)} title="退款操作当前不可用"

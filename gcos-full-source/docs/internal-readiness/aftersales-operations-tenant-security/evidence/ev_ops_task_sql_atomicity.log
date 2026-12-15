@@ -1,0 +1,39 @@
+EXEC_UTC: 2026-12-15T21:46:11.838163+00:00
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: docker exec psql -U gcos_app -d gcos_chain_verify_003 with app.platform_ops_scope=1 + app.platform_actor_id (SQL 层直连，非 API 授权路径；口令 <redacted>)
+EXIT_CODE: 0
+SUMMARY: SQL-level transaction/rollback proof; NOT API authorization proof
+ARTIFACT: ev_ops_task_sql_atomicity.log
+===== OUTPUT =====
+# TASK=01JRGTV3APBC5QGM1T84P134XK ACTOR=01M9XTP2J59VCKBGBBSTE699C1
+-- fixture admin create task (rc=0)
+INSERT 0 1
+-- T1 commit UPDATE+event INSERT (rc=0)
+BEGIN
+SET
+SET
+UPDATE 1
+INSERT 0 1
+COMMIT
+-- state after T1 (rc=0)
+1|01M9XTP2J59VCKBGBBSTE699C1
+01JRGTV3APBC5QGM1T84P134XK|ASSIGNED|01M9XTP2J59VCKBGBBSTE699C1
+-- event count after T1 (rc=0)
+1
+-- T2 rollback invalid actor_ref (rc=1)
+BEGIN
+SET
+SET
+UPDATE 1
+ERROR:  23503: insert or update on table "ops_task_event" violates foreign key constraint "ops_task_event_actor_ref_fkey"
+DETAIL:  Key is not present in table "app_user".
+SCHEMA NAME:  public
+TABLE NAME:  ops_task_event
+CONSTRAINT NAME:  ops_task_event_actor_ref_fkey
+LOCATION:  ri_ReportViolation, ri_triggers.c:2608
+-- state after T2 (rc=0)
+1|01M9XTP2J59VCKBGBBSTE699C1
+01JRGTV3APBC5QGM1T84P134XK|ASSIGNED
+-- event count after T2 (rc=0)
+1

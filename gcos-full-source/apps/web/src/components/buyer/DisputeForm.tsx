@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Loader2, ShieldAlert, CheckCircle2 } from "lucide-react";
-import { apiPost, DEMO_MODE } from "@/lib/api-client";
+import { apiPost, buyerCsrfHeaders, DEMO_MODE } from "@/lib/api-client";
 import { API_PATHS } from "@/lib/api-endpoints";
 import { describeError } from "@/lib/errors";
 
@@ -28,11 +28,16 @@ export function DisputeForm({ orderNo }: { orderNo: string }) {
     setState("sending");
     setErr(null);
 
-    const res = await apiPost(API_PATHS.ops.buyer_ops_disputes_post, {
-      orderNo,
-      reason,
-      detail: detail.trim(),
-    });
+    const combinedReason = `${reason}：${detail.trim()}`.slice(0, 1000);
+    const res = await apiPost(
+      API_PATHS.ops.buyer_ops_disputes_post,
+      {
+        orderNo,
+        reason: combinedReason,
+        idempotencyKey: `ds-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
+      },
+      buyerCsrfHeaders(),
+    );
 
     if (res.ok) {
       setState("ok");
@@ -57,8 +62,8 @@ export function DisputeForm({ orderNo }: { orderNo: string }) {
           平台将按争议流程处理。你可以在工单中心追踪进展，也可继续补充证据。
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/support/tickets" className="rounded-lg bg-ink px-4 py-2 text-[12.5px] font-medium text-white">
-            查看工单
+          <Link href="/disputes" className="rounded-lg bg-ink px-4 py-2 text-[12.5px] font-medium text-white">
+            查看争议
           </Link>
           <Link href={`/order/${orderNo}`} className="rounded-lg border border-surface-line px-4 py-2 text-[12.5px] font-medium text-ink">
             返回订单

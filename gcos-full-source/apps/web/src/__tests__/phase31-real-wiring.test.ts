@@ -77,9 +77,11 @@ describe('Phase31 页面真实接线', () => {
     });
   }
 
-  it('ops/tasks 明确 BLOCKED 且不含静态假任务', () => {
+  it('ops/tasks 已接真实 0048 ops_task 端点且不含静态假任务', () => {
     const src = read('app/platform/(console)/ops/tasks/page.tsx');
-    expect(src).toContain('BLOCKED');
+    expect(src).toContain('API_PATHS.ops.platform_ops_tasks_get');
+    expect(src).toContain('useApiList');
+    expect(src).not.toContain('BLOCKED');
     expect(src).not.toContain('const TASKS');
   });
 });

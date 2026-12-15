@@ -223,7 +223,7 @@ export const platformReportsPage: SimpleTablePage = {
     ["新客数", "84", "77", "+9.1%", "首单完成"],
     ["退款率", "1.8%", "2.1%", "−0.3pt", "退款额/GMV"],
   ],
-  apiDeps: ["GET /platform/dashboard", "GET /merchant/reports/overview", "GET /merchant/reports/ops/governance"],
+  apiDeps: ["GET /platform/dashboard", "GET /merchant/reports/overview", "GET /platform/ops/governance"],
 };
 
 export const platformRolesPage: SimpleTablePage = {

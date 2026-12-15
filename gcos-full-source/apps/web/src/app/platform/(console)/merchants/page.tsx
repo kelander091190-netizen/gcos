@@ -10,7 +10,6 @@ import { CapabilityBadge } from "@/components/ui/Capability";
 import { ResourceState } from "@/components/ui/ResourceState";
 import { DEMO_MODE } from "@/lib/api-client";
 import { useApiList } from "@/lib/use-api-list";
-import { platformMerchants } from "@/lib/mock-data";
 
 type Merchant = { id: string; name: string; slug: string; status?: string; created_at?: string };
 
@@ -29,9 +28,8 @@ export default function MerchantsPage() {
       };
     } },
   );
-  const list: Merchant[] = DEMO_MODE
-    ? platformMerchants.map((m) => ({ id: m.id, name: m.name, slug: m.slug }))
-    : realMerchants;
+  // 演示模式不请求真实接口，也不展示示例商户。
+  const list: Merchant[] = realMerchants;
   const filtered = list.filter((m) => m.name.includes(q) || m.slug.includes(q));
 
   return (
@@ -43,9 +41,9 @@ export default function MerchantsPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索商户、slug…" className="h-9 w-full rounded-lg border border-surface-line bg-slate-50 pl-9 pr-3 text-sm focus:border-brand-400 focus:bg-white focus:outline-none" />
           </div>
-          <span className="text-[11px] text-slate-400">{DEMO_MODE ? "示例数据" : "真实后端数据"} · {filtered.length} 条</span>
+          <span className="text-[11px] text-slate-400">{DEMO_MODE ? "演示模式（无数据）" : "真实后端数据"} · {filtered.length} 条</span>
         </div>
-        <ResourceState status={DEMO_MODE ? "ready" : status === "ready" && list.length === 0 ? "empty" : status} error={error} requestId={requestId ?? undefined} onRetry={reload} emptyLabel="服务端暂无商户">
+        <ResourceState status={status === "ready" && list.length === 0 ? "empty" : status} error={error} requestId={requestId ?? undefined} onRetry={reload} emptyLabel={DEMO_MODE ? "演示模式：不请求真实商户接口，不展示示例商户" : "服务端暂无商户"}>
           <DataTable columns={[{ key: "name", label: "商户" }, { key: "status", label: "状态" }, { key: "created", label: "创建时间" }, { key: "action", label: "", className: "text-right" }]}>
             {filtered.map((m) => (
               <TableRow key={m.id}>

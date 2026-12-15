@@ -1,0 +1,44 @@
+FROZEN SQL HASH CHECK — DB-ISO-01 收尾（只读复核）
+====================================================
+时间：2026-12-16
+工作区：E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+性质：只读 sha256sum 复核，未修改任何文件。
+
+[命令]
+cd infrastructure/db
+sha256sum *.sql | sha256sum
+
+[实测]
+SQL 文件数（ls -1 *.sql | wc -l）：119
+聚合 SHA-256：e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16
+
+[结论]
+文件数 119 与 00_BASELINE_AND_BOUNDARIES.md:38 记录一致；
+聚合哈希 e288d18a…54f16 与基线期望值 **MATCH**（完全一致，非仅前缀）。
+0001–0053 冻结历史迁移、0054/0055 文件均未发生本轮改动。
+
+[冻结三文件复核（MATCH 期望）]
+apps/api/src/auth/session.guard.ts
+  ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de  (期望 ae4ce7cd…034d7de) MATCH
+apps/api/src/platform/platform.guard.ts
+  1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81  (期望 1f2cf6c2…bcaa2b81) MATCH
+packages/contracts/src/payment-state-machine.ts
+  b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9  (期望 b2eb4b06…b09b5d9) MATCH
+
+[纪律]
+本复核未执行任何 Migration，未改 infrastructure/db/*.sql，未改权威账本，未连生产。
+
+=============================================================================
+[追加复核 — 0050 权限回归根因调查（DR-MIG-06）]
+时间：2026-12-16；性质：只读静态复核，未改任何 SQL 文件。
+- 本次为 0050_phase32_feature_flag.sql 中 gcos_platform_role_permissions 回归的
+  根因确认，全程只读（grep / sed / 隔离库 SELECT），未修改 0050 或任何
+  infrastructure/db/*.sql，未执行 Migration，未改权威账本。
+- 复核后再次实测：
+    ls -1 *.sql | wc -l                = 119
+    sha256sum *.sql | sha256sum        = e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16
+- 结论：文件数仍 119，聚合哈希仍为 e288d18a…e754f16，与 00 基线期望
+  **完全一致 MATCH**（非仅前缀）。冻结边界未被本次调查触碰。
+- DR-MIG-06（追加至 MIGRATION_DECISION_REQUESTS.md）须修复 0050 覆盖
+  0026/0033 权限矩阵的问题，但明确禁止修改 0050 历史文件；只能通过新增
+  追加 Migration（编号由 DR-MIG-04 权威裁定）+ 账本授权后隔离验证实施。

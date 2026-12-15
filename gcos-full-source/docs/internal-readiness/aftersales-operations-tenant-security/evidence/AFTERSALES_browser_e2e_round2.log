@@ -1,0 +1,25 @@
+# BROWSER=Edge(Chromium) 159.0.4402.55 headless=true WEB=http://127.0.0.1:3104 API=http://127.0.0.1:3103 DB=gcos_chain_verify_003
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01M9X9G4553ZG5B8ESD7RH3MVG","sessionId":"01M9X9G455J3V2B3BH9NDJNKYM","expiresAt":"2027-01-14T16:45:15.813Z","csrfToken":"jDkeJLTsyXHmToMpniRg
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01M9X9G4N1EG2MKZK3B4MHD3E8 code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01M9X9G4P758W9CN74V53A4F30 slug=commerce-e2e-mxoxmzgk
+# FIXTURE=TEST FIXTURE via admin (isolated gcos_chain_verify_003 only): file_object=01JYPQ9AAYN27QT0ZYKP187KH7 category=digital-goods approved_currency=USD
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01M9X9G52AE69NWSMK6XWFD4GH display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01M9X9G52AE69NWSMK6XWFD4GH","tenant_id":"01M9X9G4N1EG2MKZK3B4MHD3E8","store_id":"01M9X9G4P758W9
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+# PREPARE_KEYS keys=ok,data,request_id cartType=undefined cartVersion=undefined terms=undefined region=undefined amounts=none hasToken=false
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 400 (Bad Request)
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/buyer/checkout status=400 body={"error":{"code":"ORDER_FILE_UNSAFE","message":"Deliverable file is not safe","request_id":"296d1593-d88e-4f86-9789-932b345bc438","retryable":false}}
+# CHECKOUT_DEBUG url=http://127.0.0.1:3104/checkout/commerce-e2e-mxoxmzgk/01M9X9G52AE69NWSMK6XWFD4GH
+# CHECKOUT_DEBUG visible=GCOS 店铺 全部商品 我的订单 数字商品库 帮助与工单 ← 返回店铺 结账  确认信息后进入支付。买家无需注册账户即可下单。  联系信息  订单凭证与下载授权将发送至此邮箱，请确保可正常接收。  邮箱 * 地区  用于税费与合规判定。跨境交易可能按当地法规处理。  JP SG HK TW KR US GB AU 支付方式 当前为演示构型：支付为模拟状态（MOCK_ONLY）， 不产生真实扣款。真实支付需 Provider 书面批准并完成逐市场审查后开放。 我已阅读并同意 服务条款 与 隐私政策， 并理解数字商品交付后不支持退款。 订单摘要 C Commerce E2E digital mxoxmzgk digital-goods  commerce E2E product  商品金额 $299.00 平台服务费 $0.00 应付 $299.00 确认并支付 订单关联文件未通过安全检查。 ORDER_FILE_UNSAFE · 296d1593-d88e-4f86-9789-932b345bc438 支付通道由服务端配置决定（当前环境为模拟通道，不接入真实资金） 不在此页面收集或保存任何卡信息 下单即生成可查询的订单号 GCOS 店铺  由 GCOS 提供商业基础设施  服务条款 隐私政策 联系商户 数字商品库 帮助中心  店铺、商品与价格以服务端返回为准；本外壳不展示任何示例商品或示例价格。
+# CHECKOUT_DEBUG xhr=[{"tag":"buyer","kind":"request","method":"POST","url":"http://127.0.0.1:3104/api/v1/buyer/carts/prepare","authorization":false,"idempotencyKey":false,"csrf":true},{"tag":"buyer","kind":"response","method":"POST","url":"http://127.0.0.1:3104/api/v1/buyer/carts/prepare","status":200,"contentType":"application/json; charset=utf-8"},{"tag":"buyer","kind":"request","method":"POST","url":"http://127.0.0.1:3104/api/v1/buyer/checkout","authorization":true,"idempotencyKey":true,"csrf":true},{"tag":"buyer","kind":"response","method":"POST","url":"http://127.0.0.1:3104/api/v1/buyer/checkout","status":400,"contentType":"application/json; charset=utf-8"}]
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[FAIL] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=400
+[FAIL] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=
+[FAIL] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/checkout/commerce-e2e-mxoxmzgk/01M9X9G52AE69NWSMK6XWFD4GH amount=true name=true
+[FAIL] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/checkout/commerce-e2e-mxoxmzgk/01M9X9G52AE69NWSMK6XWFD4GH found=true
+[FATAL] locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for getByRole('button', { name: '模拟支付' })[22m
+FINAL pass=11 fail=5

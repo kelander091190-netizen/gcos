@@ -1,0 +1,74 @@
+# GCOS AFTERSALES — OPS TASK CENTER INDEPENDENT VERIFICATION (Task #80, server-side)
+EXEC_UTC: 2026-12-15T21:45:35.761Z
+END_UTC: 2026-12-15T21:45:38.752Z
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node scripts/aftersales_ops_task_verify.mjs (API http://127.0.0.1:3103/api/v1 on :3103; PG16 gcos-phaseE-remediation-pg16/gcos_chain_verify_003; PGPASSWORD <redacted>; 口令均通过环境注入)
+EXIT_CODE: 0
+SUMMARY: pass=24 fail=0 blocked=7 (fixtures via admin disclosed; MinIO/浏览器/前端页面 not exercised)
+ARTIFACT: evidence/ev_ops_task_integration.log
+===== OUTPUT =====
+# SECTION 1 — PG16 catalog + RLS (gcos_app, non-superuser)
+# RELATIONS ops_task|t|t|migadmin
+ops_task_event|t|t|migadmin
+[PASS] C01 0048 public.ops_task / ops_task_event 两表存在且 ROW LEVEL SECURITY + FORCE 开启 | ops_task|t|t|migadmin
+ops_task_event|t|t|migadmin
+# POLICIES ops_task|ops_task_scope_isolation
+ops_task_event|ops_task_event_scope_isolation
+[PASS] C02 RLS 策略名与范围正确（ops_task_scope_isolation / ops_task_event_scope_isolation） | ops_task|ops_task_scope_isolation
+ops_task_event|ops_task_event_scope_isolation
+# GRANTS(gcos_app) ops_task|INSERT,SELECT,UPDATE
+ops_task_event|INSERT,SELECT
+[PASS] C03 gcos_app 有 SELECT/INSERT/UPDATE(ops_task) 且无 DELETE（append-only event） | ops_task|INSERT,SELECT,UPDATE
+ops_task_event|INSERT,SELECT
+# APP_IDENTITY gcos_app|gcos_chain_verify_003|f|f
+[PASS] C04 运行角色为 gcos_app 且 rolsuper=f rolbypassrls=f | gcos_app|gcos_chain_verify_003|f|f
+# FKs ops_task_event_actor_ref_fkey|FOREIGN KEY (actor_ref) REFERENCES app_user(id)
+ops_task_event_task_fk|FOREIGN KEY (task_id, scope) REFERENCES ops_task(id, scope)
+ops_task_event_tenant_id_fkey|FOREIGN KEY (tenant_id) REFERENCES tenant(id)
+[PASS] C05 ops_task_event.actor_ref → app_user(id) FK 存在 | ops_task_event_actor_ref_fkey|FOREIGN KEY (actor_ref) REFERENCES app_user(id)
+ops_task_event_task_fk|FOREIGN KEY (task_id, scope) REFERENCES ops_task(id, scope)
+ops_task_event_tenant_id_fkey|FOREIGN KEY (tenant_id) REFERENCES tenant(id)
+# SECTION 2 — fixtures (TEST FIXTURE via admin; isolated gcos_test only)
+[PASS] F01 两名平台候选人 app_user 注册成功（26 位 ID） | admin=01M9XTP2FQ7ERM0P2H55YP5TDR support=01M9XTP2J59VCKBGBBSTE699C1
+[PASS] F02 admin 夹具写入 platform_role（PLATFORM_ADMIN / PLATFORM_SUPPORT） | INSERT 0 2
+[PASS] F03 插入 3 条 PLATFORM ops_task 夹具（1 超时 / 1 未来 / 1 并发用） | INSERT 0 3
+# FIXTURE ids overdue=01JMF3Z6GYDMBG866JGEDX8H27 future=01J8FXSW3MXY3H898Q2NAXRVW1 concurrency=01J2TR3XRHN543PAY4DG5MH1CC
+# SECTION 3 — platform session + authorization
+[PASS] A01 PLATFORM_ADMIN 登录 200 + ok 信封 + platform session cookie | status=201 ok=true cookie=true
+# PLATFORM_ADMIN_PERMISSIONS {platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read}
+# MUTATION_AUTHORIZED=false (source: platform-ops.controller.ts:796+ @RequirePlatform(PLATFORM_DECIDE); ops.constants.ts PLATFORM_DECIDE=platform:refund:resolve)
+# MIGRATION_REGRESSION 0050_phase32_feature_flag.sql:49-66 overwrote 0026 permission list and dropped platform:refund:resolve; all platform roles lack mutate bit -> API 403 fail-closed
+[PASS] A02 PLATFORM_SUPPORT 登录 200 + ok 信封 | status=201 ok=true
+[PASS] A03 无平台会话 GET /platform/ops/tasks 被拒绝 | status=401 body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"ef0ccf65-5493-464
+[PASS] A04 商户会话不能访问平台任务中心 | status=401 body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"ac13d48e-0eb0-4a9
+# SECTION 4 — list/detail/pagination/slaOverdue
+[PASS] L01 GET tasks 200 + ok 信封 + 数组 | status=200 ok=true rows=9
+[PASS] L02 slaOverdue 派生正确（过期任务 true，未来任务 false） | overdue=true future=false
+[PASS] L03 分页 limit/offset 返回不同任务 | p1=01JMF3Z6GYDMBG866JGEDX8H27 p2=01JBXHGN38S8BC4F0WWWMGYKMW
+[PASS] L04 GET tasks/:id 200 且为同一任务 | status=200 id=01JMF3Z6GYDMBG866JGEDX8H27
+[PASS] L05 state/priority 过滤生效（仅 HIGH/OPEN） | rows=3
+[PASS] L06 列表 query 传 tenant_id 被 whitelist 拒绝（400 VALIDATION_ERROR，无数据泄漏） | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"96364273-2b61-4373-8aec-25ba067100df","retryable":false}}
+[PASS] L07 PLATFORM_SUPPORT 也有 DISPUTE_READ，可读任务中心（权限按源码实测） | status=200
+# SECTION 5 — mutate permissions + transaction + concurrency
+# PERMISSION_MATRIX source=platform-ops.controller.ts:732/756 DISPUTE_READ(platform:order:read); :797/:804/:811/:818 PLATFORM_DECIDE(platform:refund:resolve); ops.constants.ts:14,21
+[PASS] M00 仅 DISPUTE_READ 的 PLATFORM_SUPPORT：列表可读但 assign 动作 403（按源码矩阵） | list=200 assign=403 code=PLATFORM_FORBIDDEN
+[BLOCKED] M01 PLATFORM_ADMIN assign 200 + ok 信封 + state=ASSIGNED（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | status=403 state=undefined assignee=undefined
+[BLOCKED] M02 start 200 → IN_PROGRESS（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | status=403 state=undefined
+[BLOCKED] M03 重复 start 幂等/冲突（409 或 ok 但不新增事件）（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | status=403 body={"error":{"code":"PLATFORM_FORBIDDEN","message":"Insufficient platform permission","request_id":"3ef40f60-e742-4c1d-87b9-b7bddeb33bb1","retr
+[BLOCKED] M04 并发 assign 只有一个成功、另一个冲突（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | statuses=403,403
+[BLOCKED] M05 并发 assign 只追加 1 条 ASSIGN 事件且任务只进一次 ASSIGNED（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | assign_events=0 state=OPEN
+[BLOCKED] M06 ops_task_event.actor_ref 使用真实平台 app_user 26 位 ID（FK 满足）（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | actor_ref= expected=01M9XTP2FQ7ERM0P2H55YP5TDR
+# EVENT_COUNTS before=0 after=0
+# OPS_AUDIT_ENTRY_COUNT before=0 after=0 (ops.module.ts:95 OPS_AUDIT_REPOSITORY=InMemoryOpsAuditRepository)
+[BLOCKED] M07 UPDATE + event INSERT 后 DB 行数一致（期望 +3：assign/start/concurrent）（当前 DB 无角色持有 platform:refund:resolve，API 403 fail-closed） | delta=0
+# OBSERVATION OpsAudit 为内存实现（ops.module.ts:95），任务 transition 未在 public.ops_audit_entry 持久化；不可宣称 "OpsAudit 同事务落库"
+# SECTION 6 — negative FK + RLS negative
+[PASS] S01 伪造 26 位但不存在 actor_ref 被 FK 拒绝（23503） | ERROR:  23503: insert or update on table "ops_task_event" violates foreign key constraint "ops_task_event_actor_ref_fkey"
+DETAIL:  Key (actor_ref)=(XXXXXXXXXXXXXXXXXXXXXXXXXX) is not present in table 
+[PASS] S04 SQL 层：真实 app_user 26 位 ID 作为 actor_ref 插入 ops_task_event 成功（FK 正向） | 1|01M9XTP2FQ7ERM0P2H55YP5TDR
+INSERT 0 1
+[PASS] S02 gcos_app 无 PLATFORM GUC 时 0 行；设置 app.platform_ops_scope=1 后可见 | no_guc=0 with_guc=9
+[PASS] S03 gcos_app 对 append-only ops_task_event 无 UPDATE/DELETE（42501） | update=ERROR:  42501: permission denied for table ops_task_event
+LOCATION:  aclcheck_error, aclch delete=ERROR:  42501: permission denied for table ops_task_event
+LOCATION:  aclcheck_error, aclch

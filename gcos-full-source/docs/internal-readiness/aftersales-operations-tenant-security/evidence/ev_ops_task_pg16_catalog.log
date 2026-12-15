@@ -1,0 +1,26 @@
+EXEC_UTC: 2026-12-15T21:43:17Z
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: docker exec -e PGPASSWORD=<redacted> gcos-phaseE-remediation-pg16 psql -U gcos_app|migadmin -d gcos_test -Atc <catalog queries>
+EXIT_CODE: 0
+SUMMARY: 0048 ops_task/ops_task_event exist in gcos_test with relrowsecurity=t relforcerowsecurity=t; policies ops_task_scope_isolation + ops_task_event_scope_isolation; gcos_app grants SELECT/INSERT/UPDATE on ops_task, SELECT/INSERT on ops_task_event; actor_ref FK -> app_user(id); app identity gcos_app rolsuper=f rolbypassrls=f
+ARTIFACT: ev_ops_task_pg16_catalog.log
+===== OUTPUT =====
+-- relations
+ops_task|t|t|migadmin
+ops_task_event|t|t|migadmin
+-- policies
+ops_task|ops_task_scope_isolation|ALL
+ops_task_event|ops_task_event_scope_isolation|ALL
+-- grants
+ops_task|INSERT
+ops_task|SELECT
+ops_task|UPDATE
+ops_task_event|INSERT
+ops_task_event|SELECT
+-- app identity
+gcos_app|gcos_test|f|f
+-- FK
+ops_task_event_actor_ref_fkey|FOREIGN KEY (actor_ref) REFERENCES app_user(id)
+ops_task_event_task_fk|FOREIGN KEY (task_id, scope) REFERENCES ops_task(id, scope)
+ops_task_event_tenant_id_fkey|FOREIGN KEY (tenant_id) REFERENCES tenant(id)

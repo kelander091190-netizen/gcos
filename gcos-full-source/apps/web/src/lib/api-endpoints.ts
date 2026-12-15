@@ -236,6 +236,13 @@ export const API_PATHS = {
     platform_ops_outbox_get: '/platform/ops/outbox',
     platform_ops_outbox_id_retry_post: '/platform/ops/outbox/:id/retry',
     platform_ops_outbox_relay_post: '/platform/ops/outbox/relay',
+    // 0048 ops_task 平台任务中心（服务端派生 slaOverdue，前端不自行计算）
+    platform_ops_tasks_get: '/platform/ops/tasks',
+    platform_ops_tasks_id_get: '/platform/ops/tasks/:id',
+    platform_ops_tasks_id_assign_post: '/platform/ops/tasks/:id/assign',
+    platform_ops_tasks_id_start_post: '/platform/ops/tasks/:id/start',
+    platform_ops_tasks_id_complete_post: '/platform/ops/tasks/:id/complete',
+    platform_ops_tasks_id_cancel_post: '/platform/ops/tasks/:id/cancel',
     platform_ops_roles_get: '/platform/ops/roles',
     platform_ops_settings_get: '/platform/ops/settings',
     platform_ops_settings_key_put: '/platform/ops/settings/:key',
@@ -312,6 +319,7 @@ export const API_PATHS = {
   },
   refund: {
     buyer_orders_orderNo_refund_requests_post: '/buyer/orders/:orderNo/refund-requests',
+    buyer_refunds_get: '/buyer/refunds',
     buyer_refunds_refundId_get: '/buyer/refunds/:refundId',
     buyer_refunds_refundId_cancel_post: '/buyer/refunds/:refundId/cancel',
     orders_orderId_refund_requests_post: '/orders/:orderId/refund-requests',

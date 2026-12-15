@@ -1,0 +1,36 @@
+EXEC_UTC: 2026-12-15T21:50:11Z
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: taskkill API pid=30100 Web pid=25808; netstat -ano | grep ':3103|:3104'
+EXIT_CODE: 0
+SUMMARY: API/Web test processes stopped; ports 3103/3104 verified free
+ARTIFACT: ev_service_stop.log
+===== OUTPUT =====
+taskkill API=30100 WEB=25808
+-- listeners after stop
+NO_LISTENERS_3103_3104
+-- curl probes
+api_3103=000 rc=7
+web_3104=000 rc=7
+-- containers untouched
+gcos-phaseE-remediation-redis | Up 9 hours | 127.0.0.1:16381->6379/tcp
+gcos-phaseE-remediation-pg16 | Up 9 hours | 127.0.0.1:55435->5432/tcp
+gcos-rt-redis | Up 34 hours | 127.0.0.1:16379->6379/tcp
+gcos-mvp05-s2-pg16-test | Up 34 hours (healthy) | 127.0.0.1:55432->5432/tcp
+
+===== B08 RERUN STOP 2026-12-15T21:55:19Z =====
+EXEC_UTC: 2026-12-15T21:55:19Z
+GIT_HEAD: 1ca62e7aebbdae7261c71a1fb2af68eb08621251 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: taskkill API pid=7304 Web pid=24172 (after B08 targeted rerun)
+EXIT_CODE: 0
+SUMMARY: B08 rerun services stopped; ports 3103/3104 free
+ARTIFACT: ev_service_stop.log (appended)
+-- listeners after stop
+NO_LISTENERS_3103_3104
+-- curl
+api=000 rc=7
+web=000 rc=7
+-- containers unchanged
+gcos-phaseE-remediation-redis | Up 10 hours
+gcos-phaseE-remediation-pg16 | Up 10 hours
