@@ -74,6 +74,12 @@ export interface PublicProductView {
   amount_minor: number;
   pricing_currency: string;
   has_digital_file: boolean;
+  /** ISO-4217 minor-unit exponent (null when the currency is unusable). */
+  currency_exponent: number | null;
+  /** Unified display string ('$299.00'); null when it cannot be built. */
+  display_amount: string | null;
+  /** 'OK' or the MoneyIssue code; never a fabricated amount. */
+  amount_status: string;
 }
 
 export interface PublicStoreView {

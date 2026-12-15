@@ -83,6 +83,30 @@ describeDb('ProductService integration (real PG, RLS enforced)', () => {
     expect(Number(row.rows[0].amount_minor)).toBe(2500);
   });
 
+  it('P1: product views expose currency_exponent / display_amount / amount_status', async () => {
+    const t = await tenantWithStore('p1m');
+    const cases: [number, string, number, string][] = [
+      [29900, 'USD', 2, '$299.00'],
+      [299, 'JPY', 0, '\u00a5299'],
+      [1234, 'KWD', 3, 'KWD\u00a01.234'],
+    ];
+    for (const [amountMinor, pricingCurrency, exponent, display] of cases) {
+      const created = await products.create(t.user_id, t.tenant_id, {
+        name: `m-${pricingCurrency}`,
+        storeId: t.storeId,
+        amountMinor,
+        pricingCurrency,
+        type: 'digital',
+      } as never);
+      expect(created.currency_exponent).toBe(exponent);
+      expect(created.display_amount).toBe(display);
+      expect(created.amount_status).toBe('OK');
+      const read = await products.get(t.user_id, t.tenant_id, created.id);
+      expect(read.display_amount).toBe(display);
+      expect(read.amount_status).toBe('OK');
+    }
+  });
+
   it('rejects float amount and lowercase currency', async () => {
     const t = await tenantWithStore('p2');
     await expect(

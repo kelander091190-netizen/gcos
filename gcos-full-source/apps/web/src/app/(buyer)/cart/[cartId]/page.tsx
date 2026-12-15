@@ -241,7 +241,7 @@ export default function CartPage() {
                     {item.productId}
                   </div>
                   <div className="mt-1 text-[12px] tabular-nums text-slate-600">
-                    {formatMoney(Number(item.unitAmountMinor) / 100, item.pricingCurrency)}
+                    {formatMoney(item.unitAmountMinor, item.pricingCurrency)}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -289,7 +289,7 @@ export default function CartPage() {
                 <div className="mt-3 flex justify-between text-[12px]">
                   <span className="text-slate-500">商品小计</span>
                   <span className="tabular-nums text-ink">
-                    {formatMoney(Number(cart?.subtotalMinor ?? 0) / 100, currency)}
+                    {formatMoney(cart?.subtotalMinor, currency)}
                   </span>
                 </div>
                 <div className="mt-1 flex justify-between text-[11px] text-slate-400">

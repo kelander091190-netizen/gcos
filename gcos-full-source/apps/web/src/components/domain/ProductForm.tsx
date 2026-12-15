@@ -7,6 +7,7 @@ import { ArrowLeft, AlertTriangle, Check, Info } from "lucide-react";
 import { Card, CardHeader, CardBody, Button, Input, Field, Badge } from "@/components/ui/primitives";
 import { apiPost, apiPatch, API_PATHS, DEMO_MODE } from "@/lib/api-client";
 import { describeError } from "@/lib/errors";
+import { currencyExponent, decimalStringToMinor, type DecimalParseReason } from "@gcos/shared";
 
 export interface ProductFormValues {
   id?: string;
@@ -27,38 +28,89 @@ const EMPTY: ProductFormValues = {
   status: "draft",
 };
 
+/** 币种下拉只列 `@gcos/shared` 明确支持小数位的 ISO-4217 币种。 */
+const CURRENCIES = ["USD", "EUR", "JPY", "SGD", "HKD", "KWD"] as const;
+
+const PRICE_REASON_TEXT: Record<DecimalParseReason, string> = {
+  EMPTY: "请输入价格",
+  INVALID_FORMAT: "金额须为纯数字（可含小数点），例如 299.00",
+  INVALID_CURRENCY: "币种不受支持，请选择列表中的 ISO-4217 币种",
+  TOO_MANY_DECIMALS: "小数位数超出该币种支持的精度",
+  OVERFLOW: "金额超出安全整数范围，请调低价格",
+};
+
 /**
- * 商品表单。字段与 ProductDto 对齐：
- *  - 金额以字符串提交，不做前端换算；币种由服务端校验
- *  - 草稿与已发布版本分离，已发布版本不因编辑而改变
- * 契约：POST /products/ ，PATCH /products/:id
+ * 商品表单。字段与后端 CreateProductDto / UpdateProductDto 严格对齐：
+ *  - 金额以整数最小单位（amountMinor）提交，绝不提交十进制主单位或自行换算；
+ *  - 展示价 ↔ minor 的换算只经由 `@gcos/shared` 的 decimalStringToMinor /
+ *    minorToDecimalString，按币种小数位进行（USD=2 / JPY=0 / KWD=3）；
+ *  - 后端启用了 whitelist + forbidNonWhitelisted，任何多余字段都会 400，
+ *    因此这里只发送 DTO 中存在的字段。
+ * 契约：POST /products/ （新建），PATCH /products/:id （编辑）
  */
-export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mode: "new" | "edit" }) {
+export function ProductForm({
+  initial,
+  mode,
+  storeId,
+  onSaved,
+}: {
+  initial?: ProductFormValues;
+  mode: "new" | "edit";
+  /** 新建模式必需：来自 GET /store/ 的真实店铺 id；缺失时禁止提交，不伪造。 */
+  storeId?: string | null;
+  /** 保存成功后由调用方重新拉取服务端权威数据；未提供时回列表页。 */
+  onSaved?: () => void;
+}) {
   const router = useRouter();
   const [v, setV] = useState<ProductFormValues>(initial ?? EMPTY);
   const [state, setState] = useState<"idle" | "saving" | "ok" | "error">("idle");
   const [err, setErr] = useState<{ code: string; message: string; requestId: string } | null>(null);
 
+  const exponent = currencyExponent(v.currency);
+  const parsedPrice = decimalStringToMinor(v.price, v.currency);
+
   const errors: Record<string, string> = {};
   if (!v.name.trim()) errors.name = "请输入商品名称";
   if (v.name.length > 120) errors.name = "名称不得超过 120 字符";
-  if (!/^\d+(\.\d{1,2})?$/.test(v.price)) errors.price = "金额须为数字，最多两位小数";
+  if (!parsedPrice.ok) {
+    errors.price =
+      parsedPrice.reason === "TOO_MANY_DECIMALS" && exponent !== null
+        ? `该币种最多支持 ${exponent} 位小数`
+        : PRICE_REASON_TEXT[parsedPrice.reason];
+  }
   if (!v.summary.trim()) errors.summary = "请填写商品简介";
+  // 后端 CreateProductDto 的 type 只接受 'digital' | 'physical'，委托服务尚未开放。
+  if (v.type === "service") errors.type = "服务端当前未开放委托服务类型";
+  if (mode === "new" && !storeId) errors.store = "尚未取得当前租户店铺，无法创建商品";
+
   const valid = Object.keys(errors).length === 0;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid || !parsedPrice.ok) return;
     setState("saving");
     setErr(null);
 
-    const payload = {
-      name: v.name.trim(),
-      type: v.type,
-      priceAmount: v.price,
-      currency: v.currency,
-      summary: v.summary.trim(),
-    };
+    const amountMinor = parsedPrice.amountMinor;
+    const pricingCurrency = parsedPrice.currency;
+
+    const payload =
+      mode === "new"
+        ? {
+            name: v.name.trim(),
+            description: v.summary.trim(),
+            storeId: storeId as string,
+            amountMinor,
+            pricingCurrency,
+            type: "digital" as const,
+            status: "draft" as const,
+          }
+        : {
+            name: v.name.trim(),
+            description: v.summary.trim(),
+            amountMinor,
+            pricingCurrency,
+          };
 
     const res =
       mode === "new"
@@ -70,6 +122,11 @@ export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mo
 
     if (res.ok) {
       setState("ok");
+      if (onSaved) {
+        // 不静默成功：交由调用方重新拉取权威数据后再渲染。
+        onSaved();
+        return;
+      }
       router.push("/dashboard/products");
       return;
     }
@@ -129,27 +186,33 @@ export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mo
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   { k: "digital" as const, t: "数字商品", d: "文件、资源包、授权内容。支付后安全下载，扫描通过方可交付。" },
-                  { k: "service" as const, t: "委托服务", d: "按里程碑交付的服务。多态履约流程，支持修改额度与验收。" },
-                ].map((o) => (
-                  <button
-                    key={o.k}
-                    type="button"
-                    disabled={mode === "edit"}
-                    onClick={() => setV({ ...v, type: o.k })}
-                    className={`rounded-xl border p-4 text-left transition ${
-                      v.type === o.k
-                        ? "border-brand-400 bg-brand-50/50 ring-2 ring-brand-100"
-                        : "border-surface-line hover:bg-slate-50"
-                    } ${mode === "edit" ? "cursor-not-allowed opacity-70" : ""}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-semibold text-ink">{o.t}</span>
-                      {v.type === o.k && <Check className="h-4 w-4 text-brand-600" />}
-                    </div>
-                    <p className="mt-1.5 text-[11.5px] leading-5 text-slate-500">{o.d}</p>
-                  </button>
-                ))}
+                  { k: "service" as const, t: "委托服务", d: "服务端当前未开放该类型，创建请求会被拒绝。" },
+                ].map((o) => {
+                  const locked = mode === "edit" || o.k === "service";
+                  return (
+                    <button
+                      key={o.k}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setV({ ...v, type: o.k })}
+                      className={`rounded-xl border p-4 text-left transition ${
+                        v.type === o.k
+                          ? "border-brand-400 bg-brand-50/50 ring-2 ring-brand-100"
+                          : "border-surface-line hover:bg-slate-50"
+                      } ${locked ? "cursor-not-allowed opacity-70" : ""}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[13px] font-semibold text-ink">{o.t}</span>
+                        {v.type === o.k && <Check className="h-4 w-4 text-brand-600" />}
+                      </div>
+                      <p className="mt-1.5 text-[11.5px] leading-5 text-slate-500">{o.d}</p>
+                    </button>
+                  );
+                })}
               </div>
+              {errors.type && (
+                <p className="mt-3 text-[11px] leading-5 text-red-600">{errors.type}</p>
+              )}
               {mode === "edit" && (
                 <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-slate-50 p-2.5 text-[11px] leading-5 text-slate-500">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -160,14 +223,26 @@ export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mo
           </Card>
 
           <Card>
-            <CardHeader title="定价" desc="金额由服务端校验与存储；前端不参与任何换算" />
+            <CardHeader
+              title="定价"
+              desc="金额以整数最小单位提交，由服务端校验与存储；换算按币种小数位进行"
+            />
             <CardBody className="grid gap-4 sm:grid-cols-[1fr_140px]">
-              <Field label="价格" required error={errors.price} hint="含税展示价，结算金额以 Provider 回报为准">
+              <Field
+                label="价格"
+                required
+                error={errors.price}
+                hint={
+                  exponent === null
+                    ? "请先选择受支持的币种"
+                    : `以 ${v.currency} 主单位填写，最多 ${exponent} 位小数；提交时换算为整数最小单位`
+                }
+              >
                 <Input
                   value={v.price}
                   inputMode="decimal"
                   onChange={(e) => setV({ ...v, price: e.target.value })}
-                  placeholder="299.00"
+                  placeholder={exponent === 0 ? "299" : exponent === 3 ? "1.234" : "299.00"}
                 />
               </Field>
               <Field label="币种" required>
@@ -176,7 +251,7 @@ export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mo
                   onChange={(e) => setV({ ...v, currency: e.target.value })}
                   className="h-10 w-full rounded-lg border border-surface-line px-3 text-[13px] outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
                 >
-                  {["USD", "JPY", "SGD", "HKD", "EUR"].map((c) => (
+                  {CURRENCIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -197,12 +272,22 @@ export function ProductForm({ initial, mode }: { initial?: ProductFormValues; mo
                   {v.status === "published" ? "已发布" : v.status === "draft" ? "草稿" : "已下架"}
                 </Badge>
               </div>
+              {errors.store && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11.5px] leading-5 text-amber-800">
+                  {errors.store}
+                </div>
+              )}
               <Button type="submit" className="w-full" disabled={!valid || state === "saving"}>
                 {state === "saving" ? "保存中…" : mode === "new" ? "创建商品" : "保存修改"}
               </Button>
               <Button type="button" variant="secondary" className="w-full" onClick={() => router.push("/dashboard/products")}>
                 取消
               </Button>
+              {state === "ok" && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[11.5px] leading-5 text-emerald-800">
+                  已保存，正在重新拉取服务端权威数据…
+                </div>
+              )}
               {state === "error" && err && (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-3">
                   <div className="text-[11.5px] font-medium text-red-800">{err.message}</div>

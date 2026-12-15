@@ -12,12 +12,12 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
           <Link href="/" className="text-[14px] font-semibold tracking-tight text-ink">
-            Studio Koto
+            GCOS 店铺
           </Link>
           <nav className="hidden items-center gap-5 text-[12.5px] text-slate-600 sm:flex">
             <Link href="/s/koto" className="hover:text-ink">全部商品</Link>
             <Link href="/orders" className="hover:text-ink">我的订单</Link>
-            <Link href="/support/tickets" className="hover:text-ink">售后支持</Link>
+            <Link href="/support/tickets" className="hover:text-ink">帮助与工单</Link>
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <Link
@@ -51,9 +51,9 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-6xl px-5 py-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-[13px] font-semibold text-ink">Studio Koto</div>
+              <div className="text-[13px] font-semibold text-ink">GCOS 店铺</div>
               <p className="mt-1 text-[11.5px] text-slate-500">
-                由 GCOS 提供商业基础设施 · 数字商品与委托服务
+                由 GCOS 提供商业基础设施
               </p>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11.5px] text-slate-500">
@@ -64,7 +64,7 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <p className="mt-6 text-[10.5px] leading-5 text-slate-400">
-            演示店铺：本页展示的店铺、商品与价格为示例内容，不代表真实在售商品，也不构成要约。
+            店铺、商品与价格以服务端返回为准；本外壳不展示任何示例商品或示例价格。
           </p>
         </div>
       </footer>

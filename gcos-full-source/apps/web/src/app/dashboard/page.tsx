@@ -41,7 +41,8 @@ export default function DashboardPage() {
         id: String(r.order_no ?? r.id ?? "—"),
         customer: String(r.buyer_email ?? "—"),
         product: String(r.product_name ?? "—"),
-        amount: (Number(r.amount_minor ?? 0) / 100).toFixed(2),
+        // 金额展示统一走 @gcos/shared 货币合同（整数 minor + 币种），不做固定除以 100。
+        amount: formatMoney(r.amount_minor, String(r.pricing_currency ?? "")),
         currency: String(r.pricing_currency ?? "USD"),
         created: String(r.created_at ?? "—"),
         status: (r.status === "paid" ? "PAID" : "PENDING_PAYMENT") as OrderStatus,
@@ -220,7 +221,7 @@ export default function DashboardPage() {
                   <td className="px-5 py-3 font-mono text-[12px] text-brand-700">{o.id}</td>
                   <td className="px-5 py-3 text-ink">{o.customer}</td>
                   <td className="px-5 py-3 text-slate-600">{o.product}</td>
-                  <td className="px-5 py-3 font-medium tabular-nums text-ink">{formatMoney(o.amount, o.currency)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums text-ink">{o.amount}</td>
                   <td className="px-5 py-3"><Badge tone={statusTone[o.status] ?? "slate"}>{statusLabel[o.status] ?? o.status}</Badge></td>
                   <td className="px-5 py-3 text-[12px] text-slate-400">{o.created}</td>
                 </tr>

@@ -3,6 +3,7 @@ import { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { newUlid } from '@gcos/shared';
 import { apiError } from '../common/api-error';
+import { moneyViewFields } from '../common/money-view';
 import { FileService } from '../files/file.service';
 import { CategoryPolicyService } from './category-policy.service';
 import { CreateProductDto, ProductView, UpdateProductDto } from './product.dto';
@@ -29,6 +30,7 @@ function toView(row: Record<string, unknown>): ProductView {
     category: (row.category as string | null) ?? null,
     amount_minor: Number(row.amount_minor),
     pricing_currency: row.pricing_currency as string,
+    ...moneyViewFields(Number(row.amount_minor), row.pricing_currency),
     type: row.type as string,
     status: row.status as string,
     created_at: new Date(row.created_at as Date).toISOString(),

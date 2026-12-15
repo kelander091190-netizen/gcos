@@ -1,0 +1,27 @@
+# GCOS PHASE E CHAIN EVIDENCE LOG
+# LOG_NAME=ev_chain_A.log
+# START_UTC=2026-12-15T11:18:00.165Z
+# MODE=api
+# WORKDIR=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+# API_BASE=http://127.0.0.1:3103 WEB_BASE=http://127.0.0.1:3104
+# COMMAND=node scripts/phaseE_chain_verify.mjs api
+# RUN_ID=mxoly50m8879
+# ----------------------------------------------------------------
+# CHAIN=A merchant real product lifecycle over real HTTP (register -> store -> publish -> fixtures -> product create -> edit USD/JPY/KWD -> active -> public read)
+[PASS] A01 POST /auth/register (merchant A) 201 + session cookie + tenant_id | status=201 tenant_id=01M9WPRWT928HZB0G2QVQVJEQ9 user_id=01M9WPRWT9KPBDQEJGB0FPDBJ8 role=MERCHANT_OWNER response_keys=user_id,email,tenant_id,tenant_name,role,merchant_name
+[PASS] A02 GET /store/ before creation returns 200 with null/empty data (no fabricated store) | status=200 data=null
+[PASS] A03 POST /store (merchant A) 201 with owned store id | status=201 code=true body={"ok":true,"data":{"id":"01M9WPRWWRP2M7RYDN0DKJ80SG","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","name":"PhaseE 验收店铺 mxoly50m8879","slug":"phasee-store-mxoly50m8879","logo_ref":null,"description":"Phase E isolated verification store (scratch DB only)","is_public":false,"created_at":"2026-12-15T11:18:00
+[PASS] A04 admin fixtures injected into isolated scratch DB (file_object available/clean/digital_delivery + product_category_policy allowed) | file_object_id=01J464G22MNF3FPYYG9YBZWMF1 category=digital-goods psql_out="INSERT 0 1 | INSERT 0 0"
+[PASS] A05 POST /products (draft, USD 29900) 201 → currency_exponent=2 display_amount=$299.00 amount_status=OK | status=201 code=true body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","store_id":"01M9WPRWWRP2M7RYDN0DKJ80SG","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","cover_file_id":null,"digital_file_id":"01J464G22MNF3FPYYG9YBZWMF1","category":"d
+[PASS] A06 GET /products/:id → persisted USD view display_amount=$299.00 | status=200 display_amount="$299.00" exponent=2 amount_status=OK
+[PASS] A07 PATCH /products/:id {amountMinor:299, pricingCurrency:JPY} → display_amount=¥299 exponent=0 | status=200 body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","store_id":"01M9WPRWWRP2M7RYDN0DKJ80SG","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","cover_file_id":null,
+[PASS] A08 PATCH /products/:id {amountMinor:1234, pricingCurrency:KWD} → display_amount="KWD\u00a01.234" exponent=3 | status=200 body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","store_id":"01M9WPRWWRP2M7RYDN0DKJ80SG","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","cover_file_id":null,"digital_file_id":"0
+[PASS] A09 GET /products/:id re-read → persisted KWD view (not USD/JPY residue) | status=200 display_amount="KWD 1.234" amount_minor=1234 currency=KWD
+[PASS] A10 PATCH /products/:id/status {status:active} 200 → real publish gate passed, status=active | status=200 code=true body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","store_id":"01M9WPRWWRP2M7RYDN0DKJ80SG","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","cover_file_id":null,"digital_file_id":"01J464G22MNF3FPYYG9YBZWMF1","category":"d
+[PASS] A11 POST /store/:id/publish 201 → is_public=true, public_url=/s/{slug} | status=201 code=true body={"ok":true,"data":{"id":"01M9WPRWWRP2M7RYDN0DKJ80SG","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","name":"PhaseE 验收店铺 mxoly50m8879","slug":"phasee-store-mxoly50m8879","logo_ref":null,"description":"Phase E isolated verification store (scratch DB only)","is_public":true,"created_at":"2026-12-15T11:18:00.
+[PASS] A12 GET /public/stores/:slug/products (no session) → lists published product with display_amount KWD 1.234 | status=200 count=1 hit={"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","category":"digital-goods","amount_minor":1234,"pricing_currency":"KWD","has_digital_file":true,"currency_exponent":3,"display_amount":"KWD 1.234","amount_status":"OK"}
+[PASS] A13 GET /public/stores/:slug/products/:id (no session) → same authoritative amount fields | status=200 body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","category":"digital-goods","amount_minor":1234,"pricing_currency":"KWD","has_digital_file":true,"currency_exponent":3,"display_amount":"KWD 1.234","amount_status":"OK"},"request_id":
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:18:00.769Z
+# TOTAL_STEPS=13 PASS=13 FAIL=0
+CHAIN_EXIT=0

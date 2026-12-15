@@ -122,6 +122,12 @@ export interface ProductView {
   category: string | null;
   amount_minor: number;
   pricing_currency: string;
+  /** ISO-4217 minor-unit exponent (null when the currency is unusable). */
+  currency_exponent: number | null;
+  /** Unified display string ('$299.00'); null when it cannot be built. */
+  display_amount: string | null;
+  /** 'OK' or the MoneyIssue code; never a fabricated amount. */
+  amount_status: string;
   type: string;
   status: string;
   created_at: string;

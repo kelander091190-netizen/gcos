@@ -1,0 +1,351 @@
+{
+  "task": "GCOS-PHASE-E-INTEGRATION-REGRESSION-AND-DELIVERY-001",
+  "started_at": "2026-12-15T11:17:44.625Z",
+  "chains": {
+    "A": {
+      "log": "ev_chain_A.log",
+      "started_at": "2026-12-15T11:18:00.165Z",
+      "ended_at": "2026-12-15T11:18:00.769Z",
+      "total": 13,
+      "pass": 13,
+      "fail": 0,
+      "steps": [
+        {
+          "id": "A01",
+          "title": "POST /auth/register (merchant A) 201 + session cookie + tenant_id",
+          "ok": true,
+          "detail": "status=201 tenant_id=01M9WPRWT928HZB0G2QVQVJEQ9 user_id=01M9WPRWT9KPBDQEJGB0FPDBJ8 role=MERCHANT_OWNER response_keys=user_id,email,tenant_id,tenant_name,role,merchant_name"
+        },
+        {
+          "id": "A02",
+          "title": "GET /store/ before creation returns 200 with null/empty data (no fabricated store)",
+          "ok": true,
+          "detail": "status=200 data=null"
+        },
+        {
+          "id": "A03",
+          "title": "POST /store (merchant A) 201 with owned store id",
+          "ok": true,
+          "detail": "status=201 code=true body={\"ok\":true,\"data\":{\"id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"name\":\"PhaseE 验收店铺 mxoly50m8879\",\"slug\":\"phasee-store-mxoly50m8879\",\"logo_ref\":null,\"description\":\"Phase E isolated verification store (scratch DB only)\",\"is_public\":false,\"created_at\":\"2026-12-15T11:18:00"
+        },
+        {
+          "id": "A04",
+          "title": "admin fixtures injected into isolated scratch DB (file_object available/clean/digital_delivery + product_category_policy allowed)",
+          "ok": true,
+          "detail": "file_object_id=01J464G22MNF3FPYYG9YBZWMF1 category=digital-goods psql_out=\"INSERT 0 1 | INSERT 0 0\""
+        },
+        {
+          "id": "A05",
+          "title": "POST /products (draft, USD 29900) 201 → currency_exponent=2 display_amount=$299.00 amount_status=OK",
+          "ok": true,
+          "detail": "status=201 code=true body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"store_id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"cover_file_id\":null,\"digital_file_id\":\"01J464G22MNF3FPYYG9YBZWMF1\",\"category\":\"d"
+        },
+        {
+          "id": "A06",
+          "title": "GET /products/:id → persisted USD view display_amount=$299.00",
+          "ok": true,
+          "detail": "status=200 display_amount=\"$299.00\" exponent=2 amount_status=OK"
+        },
+        {
+          "id": "A07",
+          "title": "PATCH /products/:id {amountMinor:299, pricingCurrency:JPY} → display_amount=¥299 exponent=0",
+          "ok": true,
+          "detail": "status=200 body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"store_id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"cover_file_id\":null,"
+        },
+        {
+          "id": "A08",
+          "title": "PATCH /products/:id {amountMinor:1234, pricingCurrency:KWD} → display_amount=\"KWD\\u00a01.234\" exponent=3",
+          "ok": true,
+          "detail": "status=200 body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"store_id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"cover_file_id\":null,\"digital_file_id\":\"0"
+        },
+        {
+          "id": "A09",
+          "title": "GET /products/:id re-read → persisted KWD view (not USD/JPY residue)",
+          "ok": true,
+          "detail": "status=200 display_amount=\"KWD 1.234\" amount_minor=1234 currency=KWD"
+        },
+        {
+          "id": "A10",
+          "title": "PATCH /products/:id/status {status:active} 200 → real publish gate passed, status=active",
+          "ok": true,
+          "detail": "status=200 code=true body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"store_id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"cover_file_id\":null,\"digital_file_id\":\"01J464G22MNF3FPYYG9YBZWMF1\",\"category\":\"d"
+        },
+        {
+          "id": "A11",
+          "title": "POST /store/:id/publish 201 → is_public=true, public_url=/s/{slug}",
+          "ok": true,
+          "detail": "status=201 code=true body={\"ok\":true,\"data\":{\"id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"name\":\"PhaseE 验收店铺 mxoly50m8879\",\"slug\":\"phasee-store-mxoly50m8879\",\"logo_ref\":null,\"description\":\"Phase E isolated verification store (scratch DB only)\",\"is_public\":true,\"created_at\":\"2026-12-15T11:18:00."
+        },
+        {
+          "id": "A12",
+          "title": "GET /public/stores/:slug/products (no session) → lists published product with display_amount KWD 1.234",
+          "ok": true,
+          "detail": "status=200 count=1 hit={\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"category\":\"digital-goods\",\"amount_minor\":1234,\"pricing_currency\":\"KWD\",\"has_digital_file\":true,\"currency_exponent\":3,\"display_amount\":\"KWD 1.234\",\"amount_status\":\"OK\"}"
+        },
+        {
+          "id": "A13",
+          "title": "GET /public/stores/:slug/products/:id (no session) → same authoritative amount fields",
+          "ok": true,
+          "detail": "status=200 body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"category\":\"digital-goods\",\"amount_minor\":1234,\"pricing_currency\":\"KWD\",\"has_digital_file\":true,\"currency_exponent\":3,\"display_amount\":\"KWD 1.234\",\"amount_status\":\"OK\"},\"request_id\":"
+        }
+      ]
+    },
+    "B": {
+      "log": "ev_chain_B.log",
+      "started_at": "2026-12-15T11:18:00.165Z",
+      "ended_at": "2026-12-15T11:18:01.068Z",
+      "total": 15,
+      "pass": 15,
+      "fail": 0,
+      "steps": [
+        {
+          "id": "B01",
+          "title": "PATCH /products/:id with legacy fields {priceAmount,currency,summary} → 400 (forbidNonWhitelisted, DTO not loosened)",
+          "ok": true,
+          "detail": "status=400 code=VALIDATION_ERROR body={\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Bad Request Exception\",\"request_id\":\"9b436b97-5c19-4e7b-81e8-ee62ce858b50\",\"retryable\":false}}"
+        },
+        {
+          "id": "B02",
+          "title": "PATCH /products/:id {type,status} → 400 (type/status not accepted by UpdateProductDto)",
+          "ok": true,
+          "detail": "status=400 code=VALIDATION_ERROR body={\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Bad Request Exception\",\"request_id\":\"37fef9b9-523f-4568-a2db-caaf65a3130b\",\"retryable\":false}}"
+        },
+        {
+          "id": "B03",
+          "title": "GET /products/:id without session → 401",
+          "ok": true,
+          "detail": "status=401 code=AUTH_UNAUTHENTICATED body={\"error\":{\"code\":\"AUTH_UNAUTHENTICATED\",\"message\":\"Authentication required\",\"request_id\":\"16361e00-a825-4511-9d27-10e43768038c\",\"retryable\":false}}"
+        },
+        {
+          "id": "B04",
+          "title": "GET /products/:ghost → 404 PRODUCT_NOT_FOUND",
+          "ok": true,
+          "detail": "status=404 code=PRODUCT_NOT_FOUND body={\"error\":{\"code\":\"PRODUCT_NOT_FOUND\",\"message\":\"Product not found\",\"request_id\":\"f77ad8af-9bb5-4f18-9770-06cec855484d\",\"retryable\":false}}"
+        },
+        {
+          "id": "B05",
+          "title": "POST /auth/register (merchant B, distinct tenant) 201",
+          "ok": true,
+          "detail": "status=201 tenant_b=01M9WPRXDDMMZZW9JP2VVYDSJD tenant_a=01M9WPRWT928HZB0G2QVQVJEQ9"
+        },
+        {
+          "id": "B06",
+          "title": "cross-tenant: tenant B GET tenant A product → 404 PRODUCT_NOT_FOUND",
+          "ok": true,
+          "detail": "status=404 code=PRODUCT_NOT_FOUND body={\"error\":{\"code\":\"PRODUCT_NOT_FOUND\",\"message\":\"Product not found\",\"request_id\":\"a0d8fb17-6708-4571-8656-e44d5dd1734c\",\"retryable\":false}}"
+        },
+        {
+          "id": "B07",
+          "title": "cross-tenant: tenant B PATCH tenant A product → 404 and tenant A value unchanged",
+          "ok": true,
+          "detail": "patch_status=404 name_after=\"PhaseE 真实链路数字商品 mxoly50m8879\""
+        },
+        {
+          "id": "B08",
+          "title": "cross-tenant: tenant B PATCH tenant A product status → 404",
+          "ok": true,
+          "detail": "status=404 code=PRODUCT_NOT_FOUND body={\"error\":{\"code\":\"PRODUCT_NOT_FOUND\",\"message\":\"Product not found\",\"request_id\":\"b8ba7f79-7572-4f1d-b509-0a81c02ade70\",\"retryable\":false}}"
+        },
+        {
+          "id": "B09",
+          "title": "tenant B GET /products → 200 and does NOT contain tenant A product",
+          "ok": true,
+          "detail": "status=200 count=0"
+        },
+        {
+          "id": "B10",
+          "title": "PATCH status active→active → 400 PRODUCT_INVALID_STATE",
+          "ok": true,
+          "detail": "status=400 code=PRODUCT_INVALID_STATE body={\"error\":{\"code\":\"PRODUCT_INVALID_STATE\",\"message\":\"Cannot change active -> active\",\"request_id\":\"74492ffe-2e9f-4be0-b990-1a54d0cf2273\",\"retryable\":false}}"
+        },
+        {
+          "id": "B11",
+          "title": "unlist active→draft → public list excludes it and public detail → 404",
+          "ok": true,
+          "detail": "unlist_status=200 public_list_count=0 public_detail_status=404 code=ORDER_PRODUCT_NOT_FOUND"
+        },
+        {
+          "id": "B12",
+          "title": "GET /public/stores/:unknownSlug/products → 404",
+          "ok": true,
+          "detail": "status=404 code=ORDER_STORE_NOT_PUBLIC body={\"error\":{\"code\":\"ORDER_STORE_NOT_PUBLIC\",\"message\":\"Store is not public\",\"request_id\":\"b7c659ce-8604-4160-abb3-6adc8d6e0a0b\",\"retryable\":false}}"
+        },
+        {
+          "id": "B13",
+          "title": "GET /public/stores/:slug/products/:ghost → 404",
+          "ok": true,
+          "detail": "status=404 code=ORDER_PRODUCT_NOT_FOUND body={\"error\":{\"code\":\"ORDER_PRODUCT_NOT_FOUND\",\"message\":\"Product is not available\",\"request_id\":\"b8beb8fa-d3b3-4ba7-bcef-f2a1b55c8b82\",\"retryable\":false}}"
+        },
+        {
+          "id": "B14",
+          "title": "re-list draft→active (gate re-checked) → 200 active, ready for Web chain C",
+          "ok": true,
+          "detail": "status=200 code=true body={\"ok\":true,\"data\":{\"id\":\"01M9WPRX5DB9SF5VKCF1ENGAAP\",\"tenant_id\":\"01M9WPRWT928HZB0G2QVQVJEQ9\",\"store_id\":\"01M9WPRWWRP2M7RYDN0DKJ80SG\",\"name\":\"PhaseE 真实链路数字商品 mxoly50m8879\",\"description\":\"Phase E 真实链路验收商品（隔离 scratch 库）\",\"cover_file_id\":null,\"digital_file_id\":\"01J464G22MNF3FPYYG9YBZWMF1\",\"category\":\"d"
+        },
+        {
+          "id": "B15",
+          "title": "PATCH /products/:id {amountMinor:-1} → 400 (money validation intact)",
+          "ok": true,
+          "detail": "status=400 code=VALIDATION_ERROR body={\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Bad Request Exception\",\"request_id\":\"2c731601-0aaf-4292-b9b5-ce7edbc94880\",\"retryable\":false}}"
+        }
+      ]
+    },
+    "C": {
+      "log": "ev_chain_C.log",
+      "started_at": "2026-12-15T11:18:35.912Z",
+      "ended_at": "2026-12-15T11:18:36.030Z",
+      "total": 10,
+      "pass": 10,
+      "fail": 0,
+      "steps": [
+        {
+          "id": "C01",
+          "title": "GET /s/{slug} HTTP 200 · 展示服务端商品名与 display_amount \"KWD 1.234\"（真实渲染，非客户端占位）",
+          "ok": true,
+          "detail": "status=200 name_found=true amount_found=true"
+        },
+        {
+          "id": "C02",
+          "title": "GET /s/{slug} 去除否定式声明后不含示例商户/示例商品/未验证信任表述",
+          "ok": true,
+          "detail": "banned_found=[] negative_notices_present=false"
+        },
+        {
+          "id": "C03",
+          "title": "GET /s/{slug} 展示中性信任说明（不作时效/资质承诺）",
+          "ok": true,
+          "detail": "neutral_notice_found=true"
+        },
+        {
+          "id": "C04",
+          "title": "GET /s/{slug} 明示金额来源为服务端",
+          "ok": true,
+          "detail": "server_source_notice=true"
+        },
+        {
+          "id": "C05",
+          "title": "GET /s/{slug}/products/{id} HTTP 200 · 展示真实商品名与 display_amount \"KWD 1.234\"",
+          "ok": true,
+          "detail": "status=200 name_found=true amount_found=true"
+        },
+        {
+          "id": "C06",
+          "title": "GET /s/{slug}/products/{id} 去除否定式声明后不含旧 mock 商品表/虚假商户/未验证承诺",
+          "ok": true,
+          "detail": "banned_found=[]"
+        },
+        {
+          "id": "C07",
+          "title": "GET /s/{slug}/products/{id} 中性边界说明存在",
+          "ok": true,
+          "detail": "neutral_notice_found=true"
+        },
+        {
+          "id": "C08",
+          "title": "GET /s/{slug}/products/{id} 不显示示例封面图片（如实说明）",
+          "ok": true,
+          "detail": "no_sample_image_notice=true"
+        },
+        {
+          "id": "C09",
+          "title": "Web /s/:unknownSlug → 明确错误态（含 request_id 提示），不回落示例商品",
+          "ok": true,
+          "detail": "status=200 error_ui=true no_sample_notice=true"
+        },
+        {
+          "id": "C10",
+          "title": "Web 未知商品 id → 404 或真实错误态，不展示示例商品",
+          "ok": true,
+          "detail": "status=200 error_ui=true has_mock=false"
+        }
+      ]
+    },
+    "D": {
+      "log": "ev_chain_D.log",
+      "started_at": "2026-12-15T11:18:42.123Z",
+      "ended_at": "2026-12-15T11:18:42.190Z",
+      "total": 4,
+      "pass": 4,
+      "fail": 0,
+      "steps": [
+        {
+          "id": "D01",
+          "title": "API 停服后 /s/{slug} → 真实错误态（含 code/request_id），不显示真实商品，也不回退示例商品/示例金额",
+          "ok": true,
+          "detail": "status=200 error_ui=true real_product_shown=false sample_shown=false amount_shown=false"
+        },
+        {
+          "id": "D02",
+          "title": "API 停服后 /s/{slug} 明示不回落示例数据",
+          "ok": true,
+          "detail": "notice=true"
+        },
+        {
+          "id": "D03",
+          "title": "API 停服后 /s/{slug}/products/{id} → 真实错误态，不显示真实商品，也不回退示例商品/示例金额",
+          "ok": true,
+          "detail": "status=200 error_ui=true real_product_shown=false sample_shown=false amount_shown=false"
+        },
+        {
+          "id": "D04",
+          "title": "API 停服后 /s/{slug}/products/{id} 明示不回落示例数据",
+          "ok": true,
+          "detail": "notice=true"
+        }
+      ]
+    }
+  },
+  "steps": [],
+  "updated_at": "2026-12-15T11:18:42.195Z",
+  "fixtures": {
+    "note": "Injected by DB admin into the isolated PG16 scratch database ONLY (gcos_fee_snapshot_rls_verify_001). Production code and the publish gate were NOT bypassed or modified.",
+    "file_object_id": "01J464G22MNF3FPYYG9YBZWMF1",
+    "file_object": {
+      "status": "available",
+      "scan_status": "clean",
+      "purpose": "digital_delivery",
+      "tenant_id": "01M9WPRWT928HZB0G2QVQVJEQ9",
+      "owner_user_id": "01M9WPRWT9KPBDQEJGB0FPDBJ8"
+    },
+    "product_category_policy": {
+      "category_code": "digital-goods",
+      "status": "allowed",
+      "policy_version": "phasee-verify-v1"
+    },
+    "sql": [
+      "INSERT INTO public.file_object (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes, sha256, status, scan_status) VALUES ('01J464G22MNF3FPYYG9YBZWMF1', '01M9WPRWT928HZB0G2QVQVJEQ9', '01M9WPRWT9KPBDQEJGB0FPDBJ8', 'phasee-fixture/mxoly50m8879/digital.txt', 'digital_delivery', 'phasee-fixture.txt', 'text/plain', 16, '7246ad1746dae8a691382cb5bb22b321941f06c21014165bf3d21cb4b1065ea4', 'available', 'clean');",
+      "INSERT INTO public.product_category_policy (category_code, status, policy_version, reason, updated_by) VALUES ('digital-goods', 'allowed', 'phasee-verify-v1', 'Phase E chain fixture: allowed category in isolated scratch DB ONLY (no production policy change)', '01M9WPRWT9KPBDQEJGB0FPDBJ8') ON CONFLICT (category_code) DO NOTHING;"
+    ]
+  },
+  "environment": {
+    "api_base": "http://127.0.0.1:3103",
+    "web_base": "http://127.0.0.1:3104",
+    "api_process": "node apps/api/dist/main.js (GCOS_DB_PROFILE=development, APP_DB_USER=gcos_app, scratch DB gcos_fee_snapshot_rls_verify_001 on isolated PG16 127.0.0.1:55434, dedicated redis 127.0.0.1:16380)",
+    "web_process": "next start -p 3104 with API_UPSTREAM=http://127.0.0.1:3103",
+    "note": "All services were local isolated verification instances; scratch DB and dedicated containers were removed afterwards (see ev_cleanup.log).",
+    "state_run_id": "mxoly50m8879"
+  },
+  "summary": {
+    "A": {
+      "total": 13,
+      "pass": 13,
+      "fail": 0
+    },
+    "B": {
+      "total": 15,
+      "pass": 15,
+      "fail": 0
+    },
+    "C": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0
+    },
+    "D": {
+      "total": 4,
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "note": "chain_A/B ran in api mode (single runner invocation); chain_C in web mode; chain_D in down mode after API process was stopped, Web process still running."
+}

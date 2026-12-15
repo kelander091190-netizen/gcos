@@ -273,7 +273,7 @@ export default function BuyerOrderPage() {
           </div>
           <div className="text-right">
             <div className="text-lg font-semibold tabular-nums text-ink">
-              {formatMoney(Number(order.amount_minor) / 100, order.pricing_currency)}
+              {formatMoney(order.amount_minor, order.pricing_currency)}
             </div>
             <div className="text-[10px] text-slate-400">{order.pricing_currency}</div>
           </div>
@@ -317,7 +317,7 @@ export default function BuyerOrderPage() {
           <div className="flex justify-between">
             <span className="text-slate-500">商品金额</span>
             <span className="tabular-nums text-slate-700">
-              {formatMoney(Number(order.amount_minor) / 100, order.pricing_currency)}
+              {formatMoney(order.amount_minor, order.pricing_currency)}
             </span>
           </div>
           <div className="flex justify-between">
@@ -327,7 +327,7 @@ export default function BuyerOrderPage() {
           <div className="flex justify-between border-t border-surface-line pt-2 font-medium text-ink">
             <span>订单金额</span>
             <span className="tabular-nums">
-              {formatMoney(Number(order.amount_minor) / 100, order.pricing_currency)}
+              {formatMoney(order.amount_minor, order.pricing_currency)}
             </span>
           </div>
         </div>

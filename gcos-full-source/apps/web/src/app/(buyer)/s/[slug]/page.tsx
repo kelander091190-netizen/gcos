@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Download, Clock, Globe, AlertTriangle, PackageOpen } from "lucide-react";
+import { ArrowRight, AlertTriangle, PackageOpen, Info } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
+import { presentMoney } from "@gcos/shared";
 
-import { getPublicStoreProducts } from "@/lib/w3/api";
-import { formatMoney } from "@/lib/utils";
+import { getPublicStoreProducts, type PublicProductDetail } from "@/lib/w3/api";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,18 @@ export const dynamic = "force-dynamic";
  * 三态：live（服务端返回商品）/ empty（公开店铺暂无在售商品）/ error（店铺不公开或服务不可用）。
  * 失败时显示明确错误态与 request_id，绝不回落本地示例商品（参照 W3 render.tsx 的
  * live/demo/unavailable 不回落 demo 范式）。
+ *
+ * 金额：优先使用服务端统一货币合同给出的 display_amount（amount_status === 'OK'）；
+ * 服务端未返回时回落到 @gcos/shared 的 presentMoney（按币种小数位），绝不固定除以 100。
+ * 两者都不可用时显示「价格未提供」，不伪造 0。
  */
+function priceLabel(p: PublicProductDetail): string | null {
+  if (p.amountStatus === "OK" && p.displayAmount) return p.displayAmount;
+  if (p.amountStatus && p.amountStatus !== "OK") return null;
+  const presentation = presentMoney(p.amountMinor, p.pricingCurrency);
+  return presentation.valid ? presentation.displayAmount : null;
+}
+
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const res = await getPublicStoreProducts(slug);
@@ -56,9 +67,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                 </span>
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-white">{slug}</h1>
-                  <p className="mt-0.5 flex items-center gap-2 text-[11.5px] text-white/50">
-                    <Globe className="h-3 w-3" /> {slug}.gcos.shop
-                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-white/50">公开店铺 · /s/{slug}</p>
                 </div>
               </div>
               <p className="mt-4 max-w-lg text-[13px] leading-6 text-white/60">
@@ -78,7 +87,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         <div className="mb-6 flex items-end justify-between">
           <div>
             <h2 className="text-[16px] font-semibold text-ink">在售商品</h2>
-            <p className="mt-1 text-[12px] text-slate-500">数字商品即时交付；仅展示已上架的服务端商品。</p>
+            <p className="mt-1 text-[12px] text-slate-500">仅展示服务端返回的已上架商品。</p>
           </div>
         </div>
 
@@ -93,17 +102,14 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => {
-              const tone =
-                p.category === "服务"
-                  ? "from-brand-400 to-brand-600"
-                  : "from-brand-500 to-brand-700";
+              const price = priceLabel(p);
               return (
                 <div
                   key={p.id}
                   className="group overflow-hidden rounded-2xl border border-surface-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-pop"
                 >
                   <Link href={`/s/${slug}/products/${p.id}`}>
-                    <div className={`relative flex h-40 items-center justify-center bg-gradient-to-br ${tone}`}>
+                    <div className="relative flex h-40 items-center justify-center bg-gradient-to-br from-brand-500 to-brand-700">
                       <span className="text-[42px] font-bold text-white/25">{p.name.slice(0, 1)}</span>
                     </div>
                   </Link>
@@ -121,12 +127,8 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     )}
                     <div className="mt-3 flex items-center justify-between">
                       <div className="flex items-baseline gap-1">
-                        {p.amountMinor !== null ? (
-                          <>
-                            <span className="text-[15px] font-semibold tabular-nums text-ink">
-                              {formatMoney(p.amountMinor / 100, p.pricingCurrency)}
-                            </span>
-                          </>
+                        {price ? (
+                          <span className="text-[15px] font-semibold tabular-nums text-ink">{price}</span>
                         ) : (
                           <span className="text-[12px] text-slate-400">价格未提供</span>
                         )}
@@ -146,30 +148,17 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         )}
       </section>
 
-      {/* 信任信息 */}
+      {/* 中性说明：不承诺任何未经核验的交付/支付/售后时效 */}
       <section className="border-t border-black/5 bg-surface-canvas py-10">
-        <div className="mx-auto grid max-w-6xl gap-4 px-5 sm:grid-cols-3">
-          {[
-            { icon: Download, t: "即时交付", d: "支付确认后按服务端授权获取数字商品" },
-            { icon: ShieldCheck, t: "安全支付", d: "支付由持牌服务商处理，商户不接触卡信息" },
-            { icon: Clock, t: "售后支持", d: "通过店铺工单联系，工作日 24 小时内响应" },
-          ].map((x) => {
-            const Icon = x.icon;
-            return (
-              <div key={x.t} className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 shadow-card">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <div>
-                  <div className="text-[12.5px] font-medium text-ink">{x.t}</div>
-                  <div className="mt-0.5 text-[11px] leading-5 text-slate-500">{x.d}</div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="mx-auto flex max-w-6xl items-start gap-2.5 px-5">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+          <p className="text-[11px] leading-6 text-slate-500">
+            本页只展示服务端返回的商品与金额。交付方式、支付通道、售后与退款规则以订单页与商户公示的服务端条款为准，
+            本页不作任何时效或资质承诺。
+          </p>
         </div>
-        <p className="mx-auto mt-8 max-w-6xl px-5 text-[10.5px] text-slate-400">
-          公开店铺数据 · 商品与价格来自服务端，前端不计算金额、不展示示例商品，下单不会产生真实扣款。
+        <p className="mx-auto mt-4 max-w-6xl px-5 text-[10.5px] text-slate-400">
+          公开店铺数据 · 商品与价格来自服务端，前端不计算金额、不展示示例商品。
         </p>
       </section>
     </div>

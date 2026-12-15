@@ -24,7 +24,8 @@ export default function ProductsPage() {
         id: String(r.id ?? "—"),
         name: String(r.name ?? "—"),
         type: r.type === "digital" ? "数字商品" : "委托服务",
-        price: (Number(r.amount_minor ?? 0) / 100).toFixed(2),
+        // 金额展示统一走 @gcos/shared 货币合同（整数 minor + 币种），不做固定除以 100。
+        price: formatMoney(r.amount_minor, String(r.pricing_currency ?? "")),
         currency: String(r.pricing_currency ?? "USD"),
         status: r.status === "active" ? "已发布" : r.status === "draft" ? "草稿" : "已下架",
         version: "—",
@@ -102,7 +103,7 @@ export default function ProductsPage() {
                 <div className="font-mono text-[10px] text-slate-400">{p.id}</div>
               </td>
               <td className="px-5 py-3"><Badge tone={p.type === "委托服务" ? "blue" : "slate"}>{p.type}</Badge></td>
-              <td className="px-5 py-3 font-medium tabular-nums text-ink">{formatMoney(p.price, p.currency)}</td>
+              <td className="px-5 py-3 font-medium tabular-nums text-ink">{p.price}</td>
               <td className="px-5 py-3 font-mono text-[12px] text-slate-500">{p.version}</td>
               <td className="px-5 py-3">
                 <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-700">

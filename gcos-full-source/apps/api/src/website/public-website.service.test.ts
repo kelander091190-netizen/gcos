@@ -269,6 +269,10 @@ describeDb('PublicWebsiteService W1-C integration (real PG, RLS FORCE)', () => {
     expect(view.products[0].amount_minor).toBe(9900);
     expect(view.products[0].pricing_currency).toBe('USD');
     expect(view.products[0].status).toBe('active');
+    // P1 unified money contract: exponent + display string + status.
+    expect(view.products[0].currency_exponent).toBe(2);
+    expect(view.products[0].display_amount).toBe('$99.00');
+    expect(view.products[0].amount_status).toBe('OK');
   });
 
   it('A product that went inactive after publish is not shown', async () => {

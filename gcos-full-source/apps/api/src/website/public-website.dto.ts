@@ -21,6 +21,12 @@ export interface PublicProductView {
   status: 'active';
   /** Opaque file ID (not an object path), null when no cover. */
   cover_file_id: string | null;
+  /** ISO-4217 minor-unit exponent (null when the currency is unusable). */
+  currency_exponent: number | null;
+  /** Unified display string ('$299.00'); null when it cannot be built. */
+  display_amount: string | null;
+  /** 'OK' or the MoneyIssue code; never a fabricated amount. */
+  amount_status: string;
 }
 
 export interface PublicPageView {

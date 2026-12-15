@@ -126,7 +126,7 @@ export function ContactForm() {
               icon: Mail,
               title: "邮件支持",
               body: "support@gcos.example",
-              note: "工作日 24 小时内回复",
+              note: "回复时效以商户公示为准",
             },
             {
               icon: MessageSquare,

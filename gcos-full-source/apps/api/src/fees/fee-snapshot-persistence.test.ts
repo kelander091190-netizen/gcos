@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
-import { PoolClient } from 'pg';
+import { isUlid } from '@gcos/shared';
+import { withTenant } from '../db/database.module';
 import { PostgresFeeSnapshotAdapter } from './postgres-fee-snapshot.adapter';
 import { FeeSnapshot } from './fee-policy.types';
 
@@ -18,6 +19,10 @@ import { FeeSnapshot } from './fee-policy.types';
  * PASS. When the gate IS open but a required env/table is missing, setup fails
  * closed (throws) instead of silently skipping.
  *
+ * Every assertion below runs against the REAL `gcos_app` role (no bypassrls)
+ * and the REAL 0052 FORCE ROW LEVEL SECURITY policy. Nothing is mocked: the
+ * only non-real object is the scratch database itself, which is a throwaway.
+ *
  * Hard boundary: fee snapshots remain INTERNAL_SIMULATION / OBSERVATION_ONLY.
  * This suite proves persistence + idempotency + tenant isolation ONLY; it never
  * charges, never moves money and never touches production or a real Provider.
@@ -32,11 +37,23 @@ const SKIP_REASON = !MODE_ON
     : 'isolated PG16 fee_snapshot table not authorized/available in this run';
 
 const describePg = MODE_ON && RUNTIME_ON ? describe : describe.skip;
+const SUITE_TITLE =
+  MODE_ON && RUNTIME_ON
+    ? 'FeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)'
+    : `FeeSnapshot PG adapter against isolated PostgreSQL 16 — SKIPPED: ${SKIP_REASON}`;
 
 const TARGET_DB = process.env.FEE_SNAPSHOT_PG_DATABASE ?? 'gcos_phase8_e2e_pg16_rt_001';
 const HOST = process.env.FEE_SNAPSHOT_PG_HOST ?? '127.0.0.1';
 const PORT = Number(process.env.FEE_SNAPSHOT_PG_PORT ?? '55432');
 const FEE_TABLE = 'public.fee_snapshot';
+const RUN_TAG = `p1rls-${Date.now()}`;
+
+/** Fixed, legal 26-char Crockford ULIDs — asserted with isUlid() below. */
+const USER_A = '01J0000000000000000000C003';
+const USER_B = '01J0000000000000000000D004';
+const TENANT_A = '01J0000000000000000000A001';
+const TENANT_B = '01J0000000000000000000B002';
+const UNKNOWN_TENANT = '01J0000000000000000000Z009';
 
 function requireEnv(key: string): string {
   const value = process.env[key];
@@ -46,14 +63,14 @@ function requireEnv(key: string): string {
   return value;
 }
 
-function appPool(): Pool {
+function appPool(max = 4): Pool {
   return new Pool({
     host: HOST,
     port: PORT,
     database: TARGET_DB,
     user: 'gcos_app',
     password: requireEnv('APP_DB_PASSWORD'),
-    max: 4,
+    max,
   });
 }
 
@@ -93,15 +110,23 @@ function sampleSnapshot(key: string): FeeSnapshot {
   });
 }
 
-describePg(`FeeSnapshot PG adapter against isolated PostgreSQL 16 — SKIP: ${SKIP_REASON}`, () => {
+describePg(SUITE_TITLE, () => {
   let admin: Pool;
   let app: Pool;
-  let tenantA: string;
+  let single: Pool;
   const createdKeys: string[] = [];
+
+  function key(suffix: string): string {
+    const value = `${RUN_TAG}-${suffix}`;
+    createdKeys.push(value);
+    return value;
+  }
 
   beforeAll(async () => {
     admin = adminPool();
     app = appPool();
+    single = appPool(1);
+
     const identity = await admin.query<{ current_database: string }>(
       'SELECT current_database()',
     );
@@ -114,69 +139,278 @@ describePg(`FeeSnapshot PG adapter against isolated PostgreSQL 16 — SKIP: ${SK
     );
     expect(table.rows[0].to_regclass).not.toBeNull();
 
-    const tenants = await admin.query<{ id: string }>(
-      'SELECT id FROM public.tenant WHERE deleted_at IS NULL ORDER BY created_at ASC LIMIT 1',
+    // Fixture: two synthetic tenants owned by two synthetic users.
+    await admin.query(
+      `INSERT INTO public.app_user (id, email, password_hash)
+       VALUES ($1,$2,'x'), ($3,$4,'x')
+       ON CONFLICT (id) DO NOTHING`,
+      [USER_A, `${RUN_TAG}-a@example.invalid`, USER_B, `${RUN_TAG}-b@example.invalid`],
     );
-    expect(tenants.rowCount).toBeGreaterThanOrEqual(1);
-    tenantA = tenants.rows[0].id;
+    await admin.query(
+      `INSERT INTO public.tenant (id, owner_user_id, name)
+       VALUES ($1,$2,$3), ($4,$5,$6)
+       ON CONFLICT (id) DO NOTHING`,
+      [TENANT_A, USER_A, `${RUN_TAG}-tenant-a`, TENANT_B, USER_B, `${RUN_TAG}-tenant-b`],
+    );
   });
 
   afterAll(async () => {
-    if (admin && createdKeys.length > 0) {
-      await admin.query('DELETE FROM public.fee_snapshot WHERE snapshot_key = ANY($1::text[])', [
-        createdKeys,
+    if (admin) {
+      if (createdKeys.length > 0) {
+        await admin.query('DELETE FROM public.fee_snapshot WHERE snapshot_key = ANY($1::text[])', [
+          createdKeys,
+        ]);
+      }
+      await admin.query('DELETE FROM public.tenant WHERE id = ANY($1::text[])', [
+        [TENANT_A, TENANT_B],
+      ]);
+      await admin.query('DELETE FROM public.app_user WHERE id = ANY($1::text[])', [
+        [USER_A, USER_B],
       ]);
     }
+    await single?.end();
     await app?.end();
     await admin?.end();
   });
 
-  it('appends a snapshot and treats replay of the same key as duplicate (idempotent)', async () => {
-    const adapter = new PostgresFeeSnapshotAdapter(app);
-    const key = `pg-fee-${Date.now()}-idem`;
-    createdKeys.push(key);
-    const snapshot = sampleSnapshot(key);
-
-    const first = await adapter.save({ tenantId: tenantA, snapshot });
-    expect(first.duplicate).toBe(false);
-    const replay = await adapter.save({ tenantId: tenantA, snapshot });
-    expect(replay.duplicate).toBe(true);
-
-    const rows = await admin.query<{ snapshot_key: string }>(
-      'SELECT snapshot_key FROM public.fee_snapshot WHERE snapshot_key = $1',
-      [key],
+  it('01 connects as gcos_app without bypassrls against a FORCE RLS policy', async () => {
+    const who = await app.query<{ current_user: string; bypass: boolean }>(
+      `SELECT current_user,
+              (SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user) AS bypass`,
     );
-    expect(rows.rowCount).toBe(1);
+    expect(who.rows[0].current_user).toBe('gcos_app');
+    expect(who.rows[0].bypass).toBe(false);
+
+    const rls = await admin.query<{ relrowsecurity: boolean; relforcerowsecurity: boolean }>(
+      `SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname = 'fee_snapshot'`,
+    );
+    expect(rls.rows[0].relrowsecurity).toBe(true);
+    expect(rls.rows[0].relforcerowsecurity).toBe(true);
+
+    const policy = await admin.query<{ policyname: string }>(
+      `SELECT policyname FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'fee_snapshot'`,
+    );
+    expect(policy.rows.map((row) => row.policyname)).toContain('fee_snapshot_scope_isolation');
   });
 
-  it('reads back a snapshot with INTERNAL_SIMULATION fact label (no monetary effect)', async () => {
-    const adapter = new PostgresFeeSnapshotAdapter(app);
-    const key = `pg-fee-${Date.now()}-read`;
-    createdKeys.push(key);
-    await adapter.save({ tenantId: tenantA, snapshot: sampleSnapshot(key) });
+  it('02 fixture tenants are legal ULIDs and are owned by fixture users', async () => {
+    expect(isUlid(TENANT_A)).toBe(true);
+    expect(isUlid(TENANT_B)).toBe(true);
+    expect(isUlid(UNKNOWN_TENANT)).toBe(true);
 
-    const stored = await adapter.getBySnapshotKey(key, tenantA);
+    const rows = await admin.query<{ id: string; owner_user_id: string }>(
+      'SELECT id, owner_user_id FROM public.tenant WHERE id = ANY($1::text[]) ORDER BY id',
+      [[TENANT_A, TENANT_B]],
+    );
+    expect(rows.rowCount).toBe(2);
+    expect(rows.rows[0]).toEqual({ id: TENANT_A, owner_user_id: USER_A });
+    expect(rows.rows[1]).toEqual({ id: TENANT_B, owner_user_id: USER_B });
+  });
+
+  it('03 saves a snapshot and reads it back with the INTERNAL_SIMULATION fact label', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    const snapshotKey = key('read');
+    const saved = await adapter.save({ tenantId: TENANT_A, snapshot: sampleSnapshot(snapshotKey) });
+    expect(saved.duplicate).toBe(false);
+
+    const stored = await adapter.getBySnapshotKey(snapshotKey, TENANT_A);
     expect(stored).not.toBeNull();
     expect(stored?.mode).toBe('INTERNAL_SIMULATION');
     expect(stored?.factLabel).toBe('INTERNAL_SIMULATION_OBSERVATION_ONLY');
+    expect(stored?.originalAmountMinor).toBe('10000');
+    expect(stored?.platformFeeMinor).toBe('500');
+    expect(stored?.snapshotKey).toBe(snapshotKey);
   });
 
-  it('enforces tenant isolation: another tenant cannot see the snapshot', async () => {
+  it('04 replay of the same snapshotKey is idempotent (still exactly one row)', async () => {
     const adapter = new PostgresFeeSnapshotAdapter(app);
-    const key = `pg-fee-${Date.now()}-iso`;
-    createdKeys.push(key);
-    await adapter.save({ tenantId: tenantA, snapshot: sampleSnapshot(key) });
+    const snapshotKey = key('idem');
+    const snapshot = sampleSnapshot(snapshotKey);
 
-    // RLS under a different tenant must not expose tenant A's row.
-    const client: PoolClient = await admin.connect();
-    try {
-      await client.query('BEGIN');
-      await client.query("SELECT set_config('app.tenant_id', '01J00000000000000000000009', true)");
-      const leak = await client.query('SELECT snapshot_key FROM public.fee_snapshot WHERE snapshot_key = $1', [key]);
-      expect(leak.rowCount).toBe(0);
-      await client.query('ROLLBACK');
-    } finally {
-      client.release();
+    const first = await adapter.save({ tenantId: TENANT_A, snapshot });
+    expect(first.duplicate).toBe(false);
+    const replay = await adapter.save({ tenantId: TENANT_A, snapshot });
+    expect(replay.duplicate).toBe(true);
+
+    const rows = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshotKey],
+    );
+    expect(rows.rows[0].n).toBe('1');
+  });
+
+  it('05 read isolation: tenant A sees only its own rows, tenant B sees only its own', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    const keyA = key('iso-a');
+    const keyB = key('iso-b');
+    await adapter.save({ tenantId: TENANT_A, snapshot: sampleSnapshot(keyA) });
+    await adapter.save({ tenantId: TENANT_B, snapshot: sampleSnapshot(keyB) });
+
+    const listA = await adapter.list({ tenantId: TENANT_A, orderId: null, currency: null, limit: 50 });
+    const listB = await adapter.list({ tenantId: TENANT_B, orderId: null, currency: null, limit: 50 });
+
+    expect(listA.map((s) => s.snapshotKey)).toContain(keyA);
+    expect(listA.map((s) => s.snapshotKey)).not.toContain(keyB);
+    expect(listB.map((s) => s.snapshotKey)).toContain(keyB);
+    expect(listB.map((s) => s.snapshotKey)).not.toContain(keyA);
+  });
+
+  it('06 tenant B cannot fetch tenant A snapshot by key (RLS, not just a WHERE clause)', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    const snapshotKey = key('cross-key');
+    await adapter.save({ tenantId: TENANT_A, snapshot: sampleSnapshot(snapshotKey) });
+
+    const leak = await adapter.getBySnapshotKey(snapshotKey, TENANT_B);
+    expect(leak).toBeNull();
+
+    // The row really exists — the null above is RLS, not a missing row.
+    const real = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshotKey],
+    );
+    expect(real.rows[0].n).toBe('1');
+  });
+
+  it('07 forging another tenant_id on INSERT is rejected by RLS WITH CHECK (42501)', async () => {
+    const snapshotKey = key('forge');
+    await expect(
+      withTenant(app, { tenantId: TENANT_A }, async (client) => {
+        await client.query(
+          `INSERT INTO public.fee_snapshot
+             (snapshot_key, tenant_id, owner_scope, order_id, policy_id, rule_version, rule_type,
+              region, business_type, plan_id, approval_ref, original_amount_minor,
+              platform_fee_minor, currency, basis, fact_label, calculated_at)
+           VALUES ($1,$2,'TENANT',NULL,'pg','v1','PERCENT','CN','STOREFRONT','pg','PG',10000,500,'CNY','{}'::jsonb,
+                   'INTERNAL_SIMULATION_OBSERVATION_ONLY', now())`,
+          [snapshotKey, TENANT_B],
+        );
+      }),
+    ).rejects.toMatchObject({ code: '42501' });
+
+    // The rejected transaction left nothing behind and the pool is still usable.
+    const after = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshotKey],
+    );
+    expect(after.rows[0].n).toBe('0');
+    const alive = await app.query<{ ok: number }>('SELECT 1 AS ok');
+    expect(alive.rows[0].ok).toBe(1);
+  });
+
+  it('08 gcos_app has no UPDATE/DELETE on fee_snapshot (42501 permission denied)', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    const snapshotKey = key('noupdate');
+    await adapter.save({ tenantId: TENANT_A, snapshot: sampleSnapshot(snapshotKey) });
+
+    await expect(
+      withTenant(app, { tenantId: TENANT_A }, async (client) =>
+        client.query('UPDATE public.fee_snapshot SET region = $2 WHERE snapshot_key = $1', [
+          snapshotKey,
+          'US',
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+
+    await expect(
+      withTenant(app, { tenantId: TENANT_A }, async (client) =>
+        client.query('DELETE FROM public.fee_snapshot WHERE snapshot_key = $1', [snapshotKey]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+
+    const still = await admin.query<{ region: string }>(
+      'SELECT region FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshotKey],
+    );
+    expect(still.rows[0].region).toBe('CN');
+  });
+
+  it('09 fails closed without a tenant context (adapter rejects; raw read sees nothing)', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    await expect(
+      adapter.save({ tenantId: null, snapshot: sampleSnapshot(key('noctx')) }),
+    ).rejects.toThrow('FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED');
+    await expect(
+      adapter.list({ tenantId: null, orderId: null, currency: null, limit: 10 }),
+    ).rejects.toThrow('FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED');
+
+    // Outside any tenant transaction the policy hides every row.
+    const outside = await app.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot',
+    );
+    expect(outside.rows[0].n).toBe('0');
+  });
+
+  it('10 rejects malformed tenant ids before touching the database', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(app);
+    const snapshot = sampleSnapshot(key('badtenant'));
+    for (const bad of ['', 'not-a-ulid', TENANT_A.slice(0, 25), `${TENANT_A}0`, 'T-1']) {
+      await expect(adapter.save({ tenantId: bad, snapshot })).rejects.toThrow(
+        'FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED',
+      );
+      await expect(adapter.getBySnapshotKey('any', bad)).rejects.toThrow(
+        'FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED',
+      );
+      await expect(
+        adapter.list({ tenantId: bad, orderId: null, currency: null, limit: 10 }),
+      ).rejects.toThrow('FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED');
     }
+    const rows = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshot.snapshotKey],
+    );
+    expect(rows.rows[0].n).toBe('0');
+  });
+
+  it('11 rolls back the whole transaction when the callback throws (0 rows remain)', async () => {
+    const snapshotKey = key('rollback');
+    await expect(
+      withTenant(app, { tenantId: TENANT_A }, async (client) => {
+        await client.query(
+          `INSERT INTO public.fee_snapshot
+             (snapshot_key, tenant_id, owner_scope, order_id, policy_id, rule_version, rule_type,
+              region, business_type, plan_id, approval_ref, original_amount_minor,
+              platform_fee_minor, currency, basis, fact_label, calculated_at)
+           VALUES ($1,$2,'TENANT',NULL,'pg','v1','PERCENT','CN','STOREFRONT','pg','PG',10000,500,'CNY','{}'::jsonb,
+                   'INTERNAL_SIMULATION_OBSERVATION_ONLY', now())`,
+          [snapshotKey, TENANT_A],
+        );
+        throw new Error('DELIBERATE_FAILURE_AFTER_INSERT');
+      }),
+    ).rejects.toThrow('DELIBERATE_FAILURE_AFTER_INSERT');
+
+    const rows = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = $1',
+      [snapshotKey],
+    );
+    expect(rows.rows[0].n).toBe('0');
+  });
+
+  it('12 a max:1 pool reuses one connection without leaking tenant context', async () => {
+    const adapter = new PostgresFeeSnapshotAdapter(single);
+    const keyA = key('pool-a');
+    const keyB = key('pool-b');
+
+    const [savedA, savedB] = await Promise.all([
+      adapter.save({ tenantId: TENANT_A, snapshot: sampleSnapshot(keyA) }),
+      adapter.save({ tenantId: TENANT_B, snapshot: sampleSnapshot(keyB) }),
+    ]);
+    expect(savedA.duplicate).toBe(false);
+    expect(savedB.duplicate).toBe(false);
+
+    const [listA, listB] = await Promise.all([
+      adapter.list({ tenantId: TENANT_A, orderId: null, currency: null, limit: 50 }),
+      adapter.list({ tenantId: TENANT_B, orderId: null, currency: null, limit: 50 }),
+    ]);
+    expect(listA.map((s) => s.snapshotKey)).toContain(keyA);
+    expect(listA.map((s) => s.snapshotKey)).not.toContain(keyB);
+    expect(listB.map((s) => s.snapshotKey)).toContain(keyB);
+    expect(listB.map((s) => s.snapshotKey)).not.toContain(keyA);
+
+    const stats = await admin.query<{ n: string }>(
+      'SELECT count(*)::text AS n FROM public.fee_snapshot WHERE snapshot_key = ANY($1::text[])',
+      [[keyA, keyB]],
+    );
+    expect(stats.rows[0].n).toBe('2');
   });
 });

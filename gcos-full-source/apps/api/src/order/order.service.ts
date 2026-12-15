@@ -13,6 +13,7 @@ import { S3_CLIENT, S3_BUCKET } from '../files/minio.module';
 import { presignDownload } from '../files/presign';
 import { newUlid } from '@gcos/shared';
 import { apiError } from '../common/api-error';
+import { moneyViewFields } from '../common/money-view';
 import { mockPaymentAllowed } from '../common/deployment-environment';
 import { generateSessionToken, hashToken, normalizeEmail } from '../auth/crypto';
 import {
@@ -38,6 +39,26 @@ const CURRENCY_RE = /^[A-Z]{3}$/;
 const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9._:-]{8,128}$/;
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
+
+/**
+ * Single projection for BOTH public product read paths so the money contract
+ * can never drift between the list and the detail endpoint.
+ * Amount / currency are passed through the shared presentMoney() contract; an
+ * unusable value yields display_amount=null plus a reason, never a fake 0.
+ */
+function toPublicProductView(row: Record<string, unknown>): PublicProductView {
+  const amountMinor = Number(row.amount_minor);
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    description: (row.description as string | null) ?? null,
+    category: (row.category as string | null) ?? null,
+    amount_minor: amountMinor,
+    pricing_currency: row.pricing_currency as string,
+    has_digital_file: Boolean(row.digital_file_id),
+    ...moneyViewFields(amountMinor, row.pricing_currency),
+  };
+}
 /** Authoritative customer_order.status CHECK set (0006_orders_delivery.sql). */
 const ORDER_STATUS_SET = new Set(['pending_payment', 'paid', 'payment_failed', 'cancelled']);
 
@@ -205,15 +226,7 @@ export class OrderService {
           ORDER BY product.created_at DESC`,
         [tenantId, storeId, search, category],
       );
-      return r.rows.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        description: (row.description as string | null) ?? null,
-        category: (row.category as string | null) ?? null,
-        amount_minor: Number(row.amount_minor),
-        pricing_currency: row.pricing_currency as string,
-        has_digital_file: Boolean(row.digital_file_id),
-      }));
+      return r.rows.map((row) => toPublicProductView(row));
     });
   }
 
@@ -258,15 +271,7 @@ export class OrderService {
         );
       }
       const row = r.rows[0];
-      return {
-        id: row.id as string,
-        name: row.name as string,
-        description: (row.description as string | null) ?? null,
-        category: (row.category as string | null) ?? null,
-        amount_minor: Number(row.amount_minor),
-        pricing_currency: row.pricing_currency as string,
-        has_digital_file: Boolean(row.digital_file_id),
-      };
+      return toPublicProductView(row);
     });
   }
 

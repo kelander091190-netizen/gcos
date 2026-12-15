@@ -1,31 +1,21 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { presentMoney } from "@gcos/shared";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 /**
- * 金额格式化：只接收服务端返回的字符串/数值，仅做展示格式化，不参与任何计算。
- * README §5 规则 4：前端不计算金额/手续费/佣金/结算金额。
+ * 金额展示：参数是服务端返回的「最小货币单位整数 + ISO 币种」。
+ * 换算与排版完全委托给 `@gcos/shared` 的统一货币合同 presentMoney：
+ *   - 小数位取自显式 ISO-4217 表（USD=2 / JPY=0 / KWD=3），不做固定除以 100；
+ *   - 只做展示，不参与任何计算（README §5 规则 4：前端不计算金额/手续费/佣金/结算金额）；
+ *   - 金额或币种不合法时返回「金额未提供」，绝不输出 0 / NaN / 假价格。
  */
-export function formatMoney(
-  amount: string | number,
-  currency = "USD",
-  locale = "en-US"
-): string {
-  const n = typeof amount === "string" ? Number(amount) : amount;
-  if (!isFinite(n)) return `— ${currency}`;
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(n);
-  } catch {
-    return `${n.toFixed(2)} ${currency}`;
-  }
+export function formatMoney(amountMinor: unknown, currency: unknown): string {
+  const presentation = presentMoney(amountMinor, currency);
+  return presentation.valid && presentation.displayAmount ? presentation.displayAmount : "金额未提供";
 }
 
 export function formatDate(iso: string, locale = "zh-CN"): string {

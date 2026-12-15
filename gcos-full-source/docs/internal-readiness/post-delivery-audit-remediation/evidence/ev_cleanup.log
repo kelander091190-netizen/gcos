@@ -1,0 +1,45 @@
+# GCOS EVIDENCE LOG
+# LOG_NAME=ev_cleanup.log
+# START_UTC=2026-12-15T11:18:50Z
+# WORKDIR=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+# REMOTE_BRANCH_HEAD=see 01_PRE_EXECUTION_BASELINE.md / git ls-remote unavailable in sandbox
+# COMMAND=bash /e/tmp/phaseE_cleanup.sh
+# ----------------------------------------------------------------
+==== 1. pre-drop row counts in scratch DB (admin, isolated) ====
+            t            | count 
+-------------------------+-------
+ tenant                  |     4
+ app_user                |     4
+ store                   |     2
+ product                 |     2
+ file_object             |     2
+ product_category_policy |     6
+ fee_snapshot            |     0
+(7 rows)
+
+==== 2. terminate sessions & DROP DATABASE gcos_fee_snapshot_rls_verify_001 ====
+ pg_terminate_backend 
+----------------------
+(0 rows)
+
+DROP DATABASE
+DROP_RC=0
+==== 3. verify database is gone ====
+0
+postgres
+template0
+template1
+==== 4. remove dedicated containers (only the two created for this verification) ====
+gcos-fee-rls-verify-pg16
+gcos-phaseE-redis
+RM_RC=0
+==== 5. containers remaining on host (other containers must be untouched) ====
+gcos-phase33-migverify-pg16 | postgres:16.6 | Exited (255) 24 hours ago | 5432/tcp
+gcos-migverify-pg16 | postgres:16.6 | Exited (255) 24 hours ago | 0.0.0.0:55433->5432/tcp
+gcos-rt-redis | redis:7-alpine | Up 23 hours | 127.0.0.1:16379->6379/tcp
+gcos-mvp05-s2-pg16-test | postgres:16.6 | Up 23 hours (healthy) | 127.0.0.1:55432->5432/tcp
+==== 6. ports check (expect no listeners on 3103/3104/55434/16380) ====
+NO_PHASE_E_LISTENERS
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:18:53Z
+EVIDENCE_EXIT=0

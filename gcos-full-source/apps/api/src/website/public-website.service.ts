@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { S3_CLIENT, S3_BUCKET } from '../files/minio.module';
 import { apiError } from '../common/api-error';
+import { moneyViewFields } from '../common/money-view';
 import { BlockNode, validateBlocks } from './block-registry';
 import { parseReleaseSnapshot, SiteSettings } from './site-settings';
 import { PublicPageView, PublicProductView, PublicWebsiteView } from './public-website.dto';
@@ -248,6 +249,7 @@ export class PublicWebsiteService {
             name: p.name as string,
             amount_minor: Number(p.amount_minor),
             pricing_currency: p.pricing_currency as string,
+            ...moneyViewFields(Number(p.amount_minor), p.pricing_currency),
             status: 'active',
             cover_file_id: (p.cover_file_id as string | null) ?? null,
           });

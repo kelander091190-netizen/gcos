@@ -1,0 +1,139 @@
+# GCOS EVIDENCE LOG
+# LOG_NAME=ev_web_build.log
+# START_UTC=2026-12-15T11:12:01Z
+# WORKDIR=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+# REMOTE_BRANCH_HEAD=see 01_PRE_EXECUTION_BASELINE.md / git ls-remote unavailable in sandbox
+# COMMAND=pnpm --filter @gcos/web build
+# ----------------------------------------------------------------
+
+> @gcos/web@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 30.2s
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/75) ...
+   Generating static pages (18/75) 
+   Generating static pages (37/75) 
+   Generating static pages (56/75) 
+ ✓ Generating static pages (75/75)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                          Size  First Load JS
+┌ ○ /                                               194 B         106 kB
+├ ○ /_not-found                                     141 B         103 kB
+├ ƒ /cart/[cartId]                                7.63 kB         130 kB
+├ ○ /cart/recover                                 6.59 kB         118 kB
+├ ƒ /checkout/[slug]/[productId]                  7.38 kB         136 kB
+├ ○ /contact                                      3.25 kB         110 kB
+├ ○ /dashboard                                    5.53 kB         140 kB
+├ ○ /dashboard/customers                            228 B         135 kB
+├ ○ /dashboard/disputes                             228 B         135 kB
+├ ○ /dashboard/files                                228 B         135 kB
+├ ○ /dashboard/fulfillment                        5.86 kB         140 kB
+├ ƒ /dashboard/fulfillment/[orderNo]               3.9 kB         127 kB
+├ ○ /dashboard/notifications                        228 B         135 kB
+├ ○ /dashboard/orders                             4.56 kB         139 kB
+├ ƒ /dashboard/orders/[orderNo]                   2.89 kB         137 kB
+├ ○ /dashboard/products                           4.01 kB         138 kB
+├ ƒ /dashboard/products/[id]                      3.41 kB         138 kB
+├ ƒ /dashboard/products/[id]/edit                 1.91 kB         140 kB
+├ ○ /dashboard/products/new                         727 B         139 kB
+├ ○ /dashboard/refunds                            2.85 kB         137 kB
+├ ○ /dashboard/reports                            2.18 kB         133 kB
+├ ○ /dashboard/settings                             194 B         106 kB
+├ ○ /dashboard/settings/account                   2.69 kB         134 kB
+├ ○ /dashboard/settings/fee-simulation            2.73 kB         128 kB
+├ ○ /dashboard/settings/identity                  2.17 kB         133 kB
+├ ○ /dashboard/settings/notification-preferences  2.95 kB         134 kB
+├ ○ /dashboard/settings/profile                   1.75 kB         133 kB
+├ ○ /dashboard/settings/provider                  2.87 kB         134 kB
+├ ○ /dashboard/settings/subscription              9.38 kB         140 kB
+├ ○ /dashboard/settings/team                      3.69 kB         135 kB
+├ ○ /dashboard/settings/tenant-lifecycle          3.29 kB         134 kB
+├ ○ /dashboard/settlement                         3.02 kB         134 kB
+├ ○ /dashboard/store                              2.59 kB         133 kB
+├ ○ /dashboard/tickets                              228 B         135 kB
+├ ○ /dashboard/transactions                       4.38 kB         135 kB
+├ ○ /dashboard/website                              194 B         106 kB
+├ ○ /dashboard/website/editor                     3.92 kB         143 kB
+├ ƒ /dashboard/website/editor/[pageId]            54.6 kB         201 kB
+├ ƒ /dashboard/website/editor/[pageId]/pages        141 B         103 kB
+├ ƒ /dashboard/website/editor/[pageId]/publish    4.24 kB         143 kB
+├ ƒ /dashboard/website/editor/[pageId]/versions   4.35 kB         151 kB
+├ ○ /dashboard/website/quick                      2.65 kB         141 kB
+├ ○ /dashboard/website/template                   2.57 kB         141 kB
+├ ○ /dashboard/website/templates                  5.66 kB         144 kB
+├ ○ /help                                         4.81 kB         111 kB
+├ ○ /help/faq                                     3.73 kB         110 kB
+├ ○ /icon.svg                                         0 B            0 B
+├ ● /legal/[doc]                                    194 B         106 kB
+├   ├ /legal/privacy
+├   ├ /legal/terms
+├   └ /legal/dpa
+├ ○ /login                                          132 B         117 kB
+├ ○ /notifications                                4.41 kB         129 kB
+├ ƒ /order/[orderNo]                              8.71 kB         131 kB
+├ ○ /orders                                       7.14 kB         130 kB
+├ ƒ /pay/[orderNo]                                6.37 kB         118 kB
+├ ƒ /pay/[orderNo]/dispute                        6.14 kB         117 kB
+├ ○ /platform                                     2.98 kB         137 kB
+├ ○ /platform/audit                                 228 B         135 kB
+├ ○ /platform/disputes                            1.77 kB         136 kB
+├ ƒ /platform/disputes/[id]                       2.37 kB         137 kB
+├ ○ /platform/identity/cases                        228 B         135 kB
+├ ○ /platform/incidents                           2.51 kB         137 kB
+├ ƒ /platform/incidents/[id]                      2.29 kB         137 kB
+├ ○ /platform/ledger                                228 B         135 kB
+├ ○ /platform/login                               6.52 kB         134 kB
+├ ○ /platform/merchants                           3.29 kB         138 kB
+├ ƒ /platform/merchants/[id]                      2.13 kB         136 kB
+├ ○ /platform/notifications                         228 B         135 kB
+├ ○ /platform/ops/tasks                           1.95 kB         136 kB
+├ ○ /platform/orders                                228 B         135 kB
+├ ƒ /platform/orders/[orderNo]                    1.56 kB         136 kB
+├ ○ /platform/products                              228 B         135 kB
+├ ○ /platform/reconciliation                      2.28 kB         138 kB
+├ ○ /platform/refunds                             2.75 kB         134 kB
+├ ○ /platform/reports                               228 B         135 kB
+├ ○ /platform/risk                                  228 B         135 kB
+├ ○ /platform/roles                                 228 B         135 kB
+├ ○ /platform/settings                            3.82 kB         135 kB
+├ ○ /platform/settings/feature-flags              2.42 kB         133 kB
+├ ○ /platform/stores                                228 B         135 kB
+├ ○ /platform/system                                141 B         103 kB
+├ ○ /platform/tickets                               228 B         135 kB
+├ ƒ /platform/tickets/[id]                        2.35 kB         137 kB
+├ ○ /platform/users                                 228 B         135 kB
+├ ○ /portal                                         176 B         112 kB
+├ ○ /refunds                                      7.53 kB         130 kB
+├ ○ /register                                       131 B         117 kB
+├ ○ /robots.txt                                     141 B         103 kB
+├ ƒ /s/[slug]                                       194 B         106 kB
+├ ƒ /s/[slug]/products/[id]                         194 B         106 kB
+├ ○ /sitemap.xml                                    141 B         103 kB
+├ ○ /support/new                                   6.2 kB         117 kB
+├ ○ /support/tickets                                194 B         106 kB
+├ ƒ /w/[slug]                                     2.49 kB         136 kB
+└ ƒ /w/[slug]/[pageSlug]                          2.49 kB         136 kB
++ First Load JS shared by all                      103 kB
+  ├ chunks/70-ad1663d66282861a.js                 46.6 kB
+  ├ chunks/a9ea9537-e3744eec0681cc22.js           54.2 kB
+  └ other shared chunks (total)                   2.01 kB
+
+
+ƒ Middleware                                      34.4 kB
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:15:29Z
+EVIDENCE_EXIT=0

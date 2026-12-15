@@ -4,7 +4,7 @@
  * 买家订单中心（Phase32 / GAP-FE-01 闭合）。
  * 唯一数据来源：GET /buyer/orders（BuyerSessionGuard 派生身份，服务端按 buyerRef+emailDigest 查询）。
  * 禁止静态示例订单；401/会话失效显示登录引导，错误展示 request_id 并可重试。
- * 金额只展示服务端返回的最小货币单位（/100），不做跨币种运算、不前端计算应付金额。
+ * 金额只展示服务端返回的最小货币单位整数，换算统一走 @gcos/shared 货币合同，不做跨币种运算、不前端计算应付金额。
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -200,7 +200,7 @@ export default function BuyerOrdersPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-[13px] font-semibold tabular-nums text-ink">
-                    {formatMoney(Number(o.amount_minor) / 100, o.pricing_currency)}
+                    {formatMoney(o.amount_minor, o.pricing_currency)}
                   </div>
                   {o.is_mock_payment && <div className="text-[10px] text-amber-600">模拟支付</div>}
                 </div>

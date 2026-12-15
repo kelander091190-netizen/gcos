@@ -1,0 +1,68 @@
+# GCOS EVIDENCE LOG
+# LOG_NAME=ev_pg16_catalog.log
+# START_UTC=2026-12-15T11:07:19Z
+# WORKDIR=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+# REMOTE_BRANCH_HEAD=see 01_PRE_EXECUTION_BASELINE.md / git ls-remote unavailable in sandbox
+# COMMAND=bash /e/tmp/pg16_catalog_check.sh
+# ----------------------------------------------------------------
+# effective command: docker exec -e PGPASSWORD=<redacted> gcos-fee-rls-verify-pg16 psql -U migadmin -d gcos_fee_snapshot_rls_verify_001 -X -c "<catalog SQL below>"
+ admin_probe_role |                db                
+------------------+----------------------------------
+ migadmin         | gcos_fee_snapshot_rls_verify_001
+(1 row)
+
+    rolname    | rolsuper | rolbypassrls | rolcanlogin 
+---------------+----------+--------------+-------------
+ gcos_app      | f        | f            | t
+ gcos_test_app | f        | f            | f
+ migadmin      | t        | t            | t
+(3 rows)
+
+   relname    | relrowsecurity | relforcerowsecurity |  owner   
+--------------+----------------+---------------------+----------
+ fee_snapshot | t              | t                   | migadmin
+(1 row)
+
+          policyname          | permissive | cmd |                                                                                                                                     qual                                                                                                                                     |                                                                                                                                  with_check                                                                                                                                  
+------------------------------+------------+-----+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ fee_snapshot_scope_isolation | PERMISSIVE | ALL | (((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND (current_setting('app.platform_ops_scope'::text, true) = '1'::text) AND (NULLIF(current_setting('app.platform_actor_id'::text, true), ''::text) IS NOT NULL))) | (((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND (current_setting('app.platform_ops_scope'::text, true) = '1'::text) AND (NULLIF(current_setting('app.platform_actor_id'::text, true), ''::text) IS NOT NULL)))
+(1 row)
+
+ grantee  | privilege_type 
+----------+----------------
+ gcos_app | INSERT
+ gcos_app | SELECT
+ migadmin | DELETE
+ migadmin | INSERT
+ migadmin | REFERENCES
+ migadmin | SELECT
+ migadmin | TRIGGER
+ migadmin | TRUNCATE
+ migadmin | UPDATE
+(9 rows)
+
+ fee_snapshot_rows_after_test 
+------------------------------
+                            0
+(1 row)
+
+                                                   server_version                                                    
+---------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+(1 row)
+
+---- probe as gcos_app (no tenant GUC set) ----
+ probe_role | tenant_guc | rows_visible_without_tenant_context 
+------------+------------+-------------------------------------
+ gcos_app   |            |                                   0
+(1 row)
+
+---- gcos_app UPDATE probe (expect 42501) ----
+ERROR:  permission denied for table fee_snapshot
+UPDATE_PROBE_RC=1
+---- gcos_app DELETE probe (expect 42501) ----
+ERROR:  permission denied for table fee_snapshot
+DELETE_PROBE_RC=1
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:07:20Z
+EVIDENCE_EXIT=0

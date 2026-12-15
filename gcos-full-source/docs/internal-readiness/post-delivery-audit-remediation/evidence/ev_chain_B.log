@@ -1,0 +1,29 @@
+# GCOS PHASE E CHAIN EVIDENCE LOG
+# LOG_NAME=ev_chain_B.log
+# START_UTC=2026-12-15T11:18:00.165Z
+# MODE=api
+# WORKDIR=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+# API_BASE=http://127.0.0.1:3103 WEB_BASE=http://127.0.0.1:3104
+# COMMAND=node scripts/phaseE_chain_verify.mjs api
+# RUN_ID=mxoly50m8879
+# ----------------------------------------------------------------
+# CHAIN=B negative & isolation checks (legacy DTO 400, unauth 401, unknown 404, cross-tenant 404, invalid transition, unlist visibility, unknown slug/product)
+[PASS] B01 PATCH /products/:id with legacy fields {priceAmount,currency,summary} → 400 (forbidNonWhitelisted, DTO not loosened) | status=400 code=VALIDATION_ERROR body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"9b436b97-5c19-4e7b-81e8-ee62ce858b50","retryable":false}}
+[PASS] B02 PATCH /products/:id {type,status} → 400 (type/status not accepted by UpdateProductDto) | status=400 code=VALIDATION_ERROR body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"37fef9b9-523f-4568-a2db-caaf65a3130b","retryable":false}}
+[PASS] B03 GET /products/:id without session → 401 | status=401 code=AUTH_UNAUTHENTICATED body={"error":{"code":"AUTH_UNAUTHENTICATED","message":"Authentication required","request_id":"16361e00-a825-4511-9d27-10e43768038c","retryable":false}}
+[PASS] B04 GET /products/:ghost → 404 PRODUCT_NOT_FOUND | status=404 code=PRODUCT_NOT_FOUND body={"error":{"code":"PRODUCT_NOT_FOUND","message":"Product not found","request_id":"f77ad8af-9bb5-4f18-9770-06cec855484d","retryable":false}}
+[PASS] B05 POST /auth/register (merchant B, distinct tenant) 201 | status=201 tenant_b=01M9WPRXDDMMZZW9JP2VVYDSJD tenant_a=01M9WPRWT928HZB0G2QVQVJEQ9
+[PASS] B06 cross-tenant: tenant B GET tenant A product → 404 PRODUCT_NOT_FOUND | status=404 code=PRODUCT_NOT_FOUND body={"error":{"code":"PRODUCT_NOT_FOUND","message":"Product not found","request_id":"a0d8fb17-6708-4571-8656-e44d5dd1734c","retryable":false}}
+[PASS] B07 cross-tenant: tenant B PATCH tenant A product → 404 and tenant A value unchanged | patch_status=404 name_after="PhaseE 真实链路数字商品 mxoly50m8879"
+[PASS] B08 cross-tenant: tenant B PATCH tenant A product status → 404 | status=404 code=PRODUCT_NOT_FOUND body={"error":{"code":"PRODUCT_NOT_FOUND","message":"Product not found","request_id":"b8ba7f79-7572-4f1d-b509-0a81c02ade70","retryable":false}}
+[PASS] B09 tenant B GET /products → 200 and does NOT contain tenant A product | status=200 count=0
+[PASS] B10 PATCH status active→active → 400 PRODUCT_INVALID_STATE | status=400 code=PRODUCT_INVALID_STATE body={"error":{"code":"PRODUCT_INVALID_STATE","message":"Cannot change active -> active","request_id":"74492ffe-2e9f-4be0-b990-1a54d0cf2273","retryable":false}}
+[PASS] B11 unlist active→draft → public list excludes it and public detail → 404 | unlist_status=200 public_list_count=0 public_detail_status=404 code=ORDER_PRODUCT_NOT_FOUND
+[PASS] B12 GET /public/stores/:unknownSlug/products → 404 | status=404 code=ORDER_STORE_NOT_PUBLIC body={"error":{"code":"ORDER_STORE_NOT_PUBLIC","message":"Store is not public","request_id":"b7c659ce-8604-4160-abb3-6adc8d6e0a0b","retryable":false}}
+[PASS] B13 GET /public/stores/:slug/products/:ghost → 404 | status=404 code=ORDER_PRODUCT_NOT_FOUND body={"error":{"code":"ORDER_PRODUCT_NOT_FOUND","message":"Product is not available","request_id":"b8beb8fa-d3b3-4ba7-bcef-f2a1b55c8b82","retryable":false}}
+[PASS] B14 re-list draft→active (gate re-checked) → 200 active, ready for Web chain C | status=200 code=true body={"ok":true,"data":{"id":"01M9WPRX5DB9SF5VKCF1ENGAAP","tenant_id":"01M9WPRWT928HZB0G2QVQVJEQ9","store_id":"01M9WPRWWRP2M7RYDN0DKJ80SG","name":"PhaseE 真实链路数字商品 mxoly50m8879","description":"Phase E 真实链路验收商品（隔离 scratch 库）","cover_file_id":null,"digital_file_id":"01J464G22MNF3FPYYG9YBZWMF1","category":"d
+[PASS] B15 PATCH /products/:id {amountMinor:-1} → 400 (money validation intact) | status=400 code=VALIDATION_ERROR body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"2c731601-0aaf-4292-b9b5-ce7edbc94880","retryable":false}}
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:18:01.068Z
+# TOTAL_STEPS=15 PASS=15 FAIL=0
+CHAIN_EXIT=0

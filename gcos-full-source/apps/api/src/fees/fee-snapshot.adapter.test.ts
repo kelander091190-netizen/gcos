@@ -31,21 +31,70 @@ const INPUT = {
   calculatedAt: '2026-12-13T10:00:00.000Z',
 };
 
+/** Legal 26-char Crockford ULIDs (tenant ids must pass isUlid()). */
+const TENANT_A = '01J00000000000000000000A01';
+const TENANT_B = '01J00000000000000000000B02';
+
 function makeSnapshot(overrides: Record<string, unknown> = {}) {
   const result = computeFee(POLICY, { ...INPUT, ...overrides });
   if (!result.ok) throw new Error('test fixture must compute');
   return result.snapshot;
 }
 
-class FakePool {
+const TXN_CONTROL_RE = /^\s*(BEGIN|COMMIT|ROLLBACK)\b/i;
+const SET_CONFIG_RE = /set_config/i;
+
+class FakeClient {
   calls: { sql: string; params?: unknown[] }[] = [];
   rows: Record<string, unknown>[] = [];
   rowCount = 1;
   fail = false;
+  released = 0;
+
   async query(sql: string, params?: unknown[]) {
     this.calls.push({ sql, params });
+    // Transaction control and GUC binding must keep working even when the
+    // business statement fails, otherwise ROLLBACK could not be observed.
+    if (TXN_CONTROL_RE.test(sql) || SET_CONFIG_RE.test(sql)) {
+      return { rows: [], rowCount: 0 };
+    }
     if (this.fail) throw new Error('DB_UNAVAILABLE');
     return { rows: this.rows, rowCount: this.rowCount };
+  }
+
+  release(): void {
+    this.released += 1;
+  }
+}
+
+class FakePool {
+  clients: FakeClient[] = [];
+  rows: Record<string, unknown>[] = [];
+  rowCount = 1;
+  fail = false;
+  connectCount = 0;
+
+  async connect(): Promise<FakeClient> {
+    this.connectCount += 1;
+    const client = new FakeClient();
+    client.rows = this.rows;
+    client.rowCount = this.rowCount;
+    client.fail = this.fail;
+    this.clients.push(client);
+    return client;
+  }
+
+  /** The adapter must never use a pool-level query. */
+  async query(): Promise<never> {
+    throw new Error('POOL_LEVEL_QUERY_FORBIDDEN');
+  }
+
+  get calls(): { sql: string; params?: unknown[] }[] {
+    return this.clients.flatMap((client) => client.calls);
+  }
+
+  get lastClient(): FakeClient {
+    return this.clients[this.clients.length - 1];
   }
 }
 
@@ -77,19 +126,33 @@ describe('Phase33 C fee snapshot adapters (observation only)', () => {
     ).toHaveLength(0);
   });
 
-  it('Postgres adapter appends with ON CONFLICT DO NOTHING and no UPDATE/DELETE', async () => {
+  it('Postgres adapter appends inside withTenant: BEGIN + set_config + INSERT + COMMIT + release', async () => {
     const pool = new FakePool();
     pool.rowCount = 1;
     const adapter = new PostgresFeeSnapshotAdapter(pool as never);
-    const result = await adapter.save({ tenantId: 'T-1', snapshot: makeSnapshot() });
+    const result = await adapter.save({ tenantId: TENANT_A, snapshot: makeSnapshot() });
     expect(result.duplicate).toBe(false);
-    expect(pool.calls[0].sql).toMatch(/INSERT INTO public\.fee_snapshot/);
-    expect(pool.calls[0].sql).toContain('ON CONFLICT (snapshot_key) DO NOTHING');
-    expect(pool.calls[0].sql).not.toMatch(/UPDATE|DELETE/);
-    expect(pool.calls[0].params?.[2]).toBe('TENANT');
-    expect(pool.calls[0].params?.[12]).toBe('2000');
+
+    const client = pool.lastClient;
+    expect(pool.connectCount).toBe(1);
+    expect(client.calls.map((call) => call.sql.trim())).toEqual([
+      'BEGIN',
+      'SELECT set_config($1, $2, true)',
+      expect.stringMatching(/^INSERT INTO public\.fee_snapshot/),
+      'COMMIT',
+    ]);
+    // GUC is bound parameterised, never interpolated into SQL.
+    expect(client.calls[1].params).toEqual(['app.tenant_id', TENANT_A]);
+    expect(client.calls[1].sql).not.toContain(TENANT_A);
+    expect(client.calls[2].sql).toContain('ON CONFLICT (snapshot_key) DO NOTHING');
+    expect(client.calls[2].sql).not.toMatch(/UPDATE|DELETE/);
+    expect(client.calls[2].sql).not.toMatch(/set_config/i);
+    expect(client.calls[2].params?.[2]).toBe('TENANT');
+    expect(client.calls[2].params?.[12]).toBe('2000');
+    expect(client.released).toBe(1);
+
     pool.rowCount = 0;
-    const replay = await adapter.save({ tenantId: 'T-1', snapshot: makeSnapshot() });
+    const replay = await adapter.save({ tenantId: TENANT_A, snapshot: makeSnapshot() });
     expect(replay.duplicate).toBe(true);
   });
 
@@ -98,7 +161,7 @@ describe('Phase33 C fee snapshot adapters (observation only)', () => {
     pool.rows = [
       {
         snapshot_key: 'key-1',
-        tenant_id: 'T-1',
+        tenant_id: TENANT_A,
         order_id: null,
         policy_id: 'POLICY-1',
         rule_version: 'v1',
@@ -122,15 +185,72 @@ describe('Phase33 C fee snapshot adapters (observation only)', () => {
       },
     ];
     const adapter = new PostgresFeeSnapshotAdapter(pool as never);
-    const found = await adapter.getBySnapshotKey('key-1', 'T-1');
+    const found = await adapter.getBySnapshotKey('key-1', TENANT_A);
     expect(found?.originalAmountMinor).toBe('10000000000000000000');
     expect(found?.platformFeeMinor).toBe('200000000000000000');
     expect(found?.factLabel).toBe('INTERNAL_SIMULATION_OBSERVATION_ONLY');
-    expect(pool.calls[0].sql).toContain('tenant_id IS NOT DISTINCT FROM $2');
+
+    const client = pool.lastClient;
+    expect(client.calls[0].sql.trim()).toBe('BEGIN');
+    expect(client.calls[1].params).toEqual(['app.tenant_id', TENANT_A]);
+    expect(client.calls[2].sql).toContain('tenant_id IS NOT DISTINCT FROM $2');
+    expect(client.calls[3].sql.trim()).toBe('COMMIT');
+    expect(client.released).toBe(1);
+
     pool.fail = true;
     await expect(
-      adapter.list({ tenantId: 'T-1', orderId: null, currency: null, limit: 10 }),
+      adapter.list({ tenantId: TENANT_A, orderId: null, currency: null, limit: 10 }),
     ).rejects.toThrow();
+  });
+
+  it('Postgres adapter rolls back and releases the connection when a statement fails', async () => {
+    const pool = new FakePool();
+    pool.fail = true;
+    const adapter = new PostgresFeeSnapshotAdapter(pool as never);
+    await expect(adapter.save({ tenantId: TENANT_A, snapshot: makeSnapshot() })).rejects.toThrow(
+      'DB_UNAVAILABLE',
+    );
+    const client = pool.lastClient;
+    expect(client.calls.map((call) => call.sql.trim())).toEqual([
+      'BEGIN',
+      'SELECT set_config($1, $2, true)',
+      expect.stringMatching(/^INSERT INTO public\.fee_snapshot/),
+      'ROLLBACK',
+    ]);
+    expect(client.released).toBe(1);
+  });
+
+  it('Postgres adapter rejects a missing or malformed tenant id without connecting', async () => {
+    const pool = new FakePool();
+    const adapter = new PostgresFeeSnapshotAdapter(pool as never);
+    const snapshot = makeSnapshot();
+    const query = { orderId: null, currency: null, limit: 10 };
+
+    for (const bad of [null, '', 'not-a-ulid', 'T-1', '01J00000000000000000000A0']) {
+      await expect(adapter.save({ tenantId: bad as never, snapshot })).rejects.toThrow(
+        'FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED',
+      );
+      await expect(adapter.getBySnapshotKey('key-1', bad as never)).rejects.toThrow(
+        'FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED',
+      );
+      await expect(adapter.list({ tenantId: bad as never, ...query })).rejects.toThrow(
+        'FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED',
+      );
+    }
+    expect(pool.connectCount).toBe(0);
+  });
+
+  it('Postgres adapter binds a distinct tenant context per call (no pool-level query)', async () => {
+    const pool = new FakePool();
+    const adapter = new PostgresFeeSnapshotAdapter(pool as never);
+    await adapter.list({ tenantId: TENANT_A, orderId: null, currency: null, limit: 10 });
+    await adapter.list({ tenantId: TENANT_B, orderId: null, currency: null, limit: 10 });
+
+    expect(pool.connectCount).toBe(2);
+    expect(pool.clients[0].calls[1].params).toEqual(['app.tenant_id', TENANT_A]);
+    expect(pool.clients[1].calls[1].params).toEqual(['app.tenant_id', TENANT_B]);
+    expect(pool.clients[0].released).toBe(1);
+    expect(pool.clients[1].released).toBe(1);
   });
 
   it('service skips persistence when the simulation fails', async () => {

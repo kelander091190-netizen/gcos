@@ -1,0 +1,119 @@
+# GCOS EVIDENCE LOG
+# LOG_NAME=ev_regression_previous_delivery.log
+# START_UTC=2026-12-15T11:19:31Z
+# WORKDIR=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+# REMOTE_BRANCH_HEAD=see 01_PRE_EXECUTION_BASELINE.md / git ls-remote unavailable in sandbox
+# COMMAND=bash /e/tmp/phaseE_regression_check.sh
+# ----------------------------------------------------------------
+================ R1: 上一轮 7 项 API 契约路径修复（前端 API_PATHS → 后端真实 platform 路由） ================
+[PASS] R1a legal-hold 走 /platform/account-lifecycle
+       97:      '/platform/account-lifecycle/:tenantId/:userId/legal-hold',
+       99:      '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
+       803:    path: '/platform/account-lifecycle/:tenantId/:userId/legal-hold',
+       810:    path: '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
+[PASS] R1b legal-hold release 走 /platform
+       99:      '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
+       810:    path: '/platform/account-lifecycle/:tenantId/:userId/legal-hold/release',
+[PASS] R1c identity lifecycle review-policy 走 /platform
+       122:    merchant_identity_lifecycle_review_policy_get: '/platform/identity/lifecycle/review-policy',
+       936:    path: '/platform/identity/lifecycle/review-policy',
+[PASS] R1d onboarding provider-status POST 走 /platform/:tenantId
+       145:      '/platform/onboarding/provider-status/:tenantId',
+       1076:    path: '/platform/onboarding/provider-status/:tenantId',
+[PASS] R1e onboarding review POST 走 /platform/:tenantId
+       146:    merchant_onboarding_review_tenantId_post: '/platform/onboarding/review/:tenantId',
+       1083:    path: '/platform/onboarding/review/:tenantId',
+[PASS] R1f reports ops/governance 走 /platform
+       326:    merchant_reports_ops_governance_get: '/platform/ops/governance',
+       2010:    path: '/platform/ops/governance',
+[PASS] R1g reports reports/overview 走 /platform
+       328:    merchant_reports_reports_overview_get: '/platform/reports/overview',
+       2024:    path: '/platform/reports/overview',
+[PASS] R1h 后端 platform/account-lifecycle 控制器存在
+       161:@Controller('platform/account-lifecycle')
+[PASS] R1i 后端 platform/onboarding 控制器存在
+       131:@Controller('platform/onboarding')
+[PASS] R1j 后端 GET merchant/onboarding/provider-status 仍存在(API_PATHS 保留键有效)
+       87:  @Get('provider-status')
+================ R2: 买家店铺页真实数据源（上一轮修复） ================
+[PASS] R2a 买家店铺页调用真实 getPublicStoreProducts
+       6:import { getPublicStoreProducts, type PublicProductDetail } from "@/lib/w3/api";
+       30:  const res = await getPublicStoreProducts(slug);
+[PASS] R2b 买家店铺页无本地商品 mock 表(ITEMS/Koto/持牌) (0 matches)
+[PASS] R2c 店铺页 force-dynamic 且使用服务端 API_UPSTREAM
+       47:export function resolveApiBase(): string {
+       72:    res = await fetch(`${resolveApiBase()}${path.startsWith('/') ? path : `/${path}`}`, {
+================ R3: 商品编辑页真实 API（上一轮修复 + 本轮 useApiDetail/真实合同） ================
+[PASS] R3a 编辑页使用 useApiDetail 真实接口
+       8:import { useApiDetail } from "@/lib/use-api-list";
+       52:  const detail = useApiDetail<ProductView>(endpoint(API_PATHS.product.products_id_get, { id }));
+[PASS] R3b 编辑页金额回填使用共享合同 minorToDecimalString
+       10:import { minorToDecimalString } from "@gcos/shared";
+       47: * 展示价由 `@gcos/shared` 的 minorToDecimalString 按币种小数位换算，
+       56:  const price = minorToDecimalString(p?.amount_minor, p?.pricing_currency) ?? "";
+[PASS] R3c 编辑页无 amount_minor / 100 与 toFixed (0 matches)
+[PASS] R3d 新建页通过 store_get 取真实 storeId
+       20:  const store = useApiDetail<StoreView>(endpoint(API_PATHS.store.store_get));
+[PASS] R3e ProductForm 提交真实 DTO 字段 amountMinor/pricingCurrency
+       44: *  - 金额以整数最小单位（amountMinor）提交，绝不提交十进制主单位或自行换算；
+       94:    const amountMinor = parsedPrice.amountMinor;
+       103:            amountMinor,
+       111:            amountMinor,
+================ R4: FeeSnapshot 持久化模式（上一轮修复） ================
+[PASS] R4a 持久化模式默认 memory（未切 postgres）
+       4: * - memory   : InMemoryFeeSnapshotAdapter is the sole authority (default).
+       9: * or any other existing mode, and it never performs a dual write. `memory` is
+       15:export const FEE_SNAPSHOT_PERSISTENCE_MODES = ['memory', 'postgres'] as const;
+       23:  const raw = (env[FEE_SNAPSHOT_PERSISTENCE_MODE_ENV] ?? 'memory').trim().toLowerCase();
+[PASS] R4b FeeSnapshot adapter 走 withTenant 统一事务
+       5:import { DATABASE_POOL, withTenant } from '../db/database.module';
+       61: * Every statement runs inside `withTenant()` — a transaction that binds
+       88:    const result = await withTenant(this.pool, { tenantId }, async (client) =>
+       124:    const result = await withTenant(this.pool, { tenantId: tenant }, async (client) =>
+       138:    const result = await withTenant(this.pool, { tenantId }, async (client) =>
+[PASS] R4c PostgresFeeSnapshotAdapter 无 pool.query 直连 (0 matches)
+================ R5: W3 SEO（上一轮新增 + 本轮生产构建缺陷修复） ================
+[PASS] R5a robots.txt Route Handler 存在（app/robots.txt/route.ts）
+[PASS] R5b sitemap.xml Route Handler 存在（app/sitemap.xml/route.ts）
+[PASS] R5c 已移除冲突的 metadata 约定文件 app/robots.ts 与 app/sitemap.ts（Next 15 自动注入 GET 导致 Duplicate export 'GET'）
+[PASS] R5d .next/routes-manifest.json 注册 /robots.txt 与 /sitemap.xml
+       BUILD_ID=uRei24Kjx_G7z8dIaXSVH
+[PASS] R5e robots/sitemap 测试导入真实 Route Handler
+       69:    const { GET: robotsGet } = await import('@/app/robots.txt/route');
+       70:    const { GET: sitemapGet } = await import('@/app/sitemap.xml/route');
+================ R6: 残留审计（/100、toFixed、信任词） ================
+--- /100 | / 100 in apps/web/src (excluding tests) ---
+apps/web/src/components/buyer/DisputeForm.tsx:114:          <div className="mt-1 text-right text-[10.5px] text-slate-400">{detail.length} / 1000</div>
+apps/web/src/components/w3/Canvas.tsx:165:    const target = Math.min(1, Math.max(0.5, Math.round(raw * 100) / 100));
+apps/web/src/components/w3/Canvas.tsx:754:                marginLeft: `${((pose.x - position.x) / 100) * DEVICE_WIDTH[state.device]}px`,
+--- toFixed( in apps/web/src (excluding tests) ---
+apps/web/src/app/dashboard/page.tsx:251:                ${(h * 12.8).toFixed(0)}
+apps/web/src/components/buyer/CartItems.tsx:39:  const subtotal = lines.reduce((s, i) => s + Number(i.price) * i.qty, 0).toFixed(2);
+apps/web/src/components/buyer/CartItems.tsx:89:                ${(Number(i.price) * i.qty).toFixed(2)}
+apps/web/src/lib/w3/session.ts:750:      return { ...state, zoom: Math.min(1.5, Math.max(0.5, Number(action.zoom.toFixed(2)))) };
+--- 主信任关键词 买家可见范围 ---
+(0 matches)
+[PASS] R6a 买家可见范围主信任关键词 0 匹配
+--- CartItems 引用检查（遗留死代码应为 0 引用） ---
+(0 references)
+================ R7: 冻结边界 SHA-256 ================
+ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de *apps/api/src/auth/session.guard.ts
+1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81 *apps/api/src/platform/platform.guard.ts
+b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9 *packages/contracts/src/payment-state-machine.ts
+a4b52bbe361982bbd7342229e8a4b0b719aa5b12ac23fe9eab26a09a469ef07a *package.json
+4fd6f6d5b36b43eacc6d980520aaf3b7a5007f71343c88e649c4961c575740fd *pnpm-workspace.yaml
+b105781eafe5a534e4296d947278f3e0139c1cd6e8ddc3eb4473be0653546fad *pnpm-lock.yaml
+3cab4e45c8d1f30788052c9c4418b91a582f6407029f91646442ae47beb9b502 *tsconfig.base.json
+e833b63f61884d060a995fcb6a2cb6867333a650a30b4ca2c806a41857226f04 *.gitignore
+--- migrations ---
+file_count=119
+e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16 *-
+[PASS] R7a session.guard.ts MATCH
+[PASS] R7b platform.guard.ts MATCH
+[PASS] R7c payment-state-machine.ts MATCH
+[PASS] R7d migrations(119 files) digest MATCH
+================ SUMMARY ================
+REGRESSION_STATIC_PASS=31 REGRESSION_STATIC_FAIL=0
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T11:19:34Z
+EVIDENCE_EXIT=0

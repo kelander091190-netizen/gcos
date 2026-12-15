@@ -179,13 +179,13 @@ export default function BuyerRefundsPage() {
               <div className="rounded-lg bg-slate-50 p-3">
                 <div className="text-[10.5px] text-slate-400">申请金额</div>
                 <div className="mt-0.5 font-semibold tabular-nums text-ink">
-                  {formatMoney(Number(refund.amountMinor) / 100, refund.currency)}
+                  {formatMoney(refund.amountMinor, refund.currency)}
                 </div>
               </div>
               <div className="rounded-lg bg-slate-50 p-3">
                 <div className="text-[10.5px] text-slate-400">累计退款</div>
                 <div className="mt-0.5 font-semibold tabular-nums text-ink">
-                  {formatMoney(Number(refund.cumulativeRefundMinor) / 100, refund.currency)}
+                  {formatMoney(refund.cumulativeRefundMinor, refund.currency)}
                 </div>
               </div>
               <div className="rounded-lg bg-slate-50 p-3">

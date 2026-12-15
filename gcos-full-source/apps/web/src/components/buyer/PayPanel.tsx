@@ -19,9 +19,14 @@ export function PayPanel({
   productName,
 }: {
   orderNo: string;
-  amount: string;
-  currency: string;
-  productName: string;
+  /**
+   * 以下三项只接受「服务端权威查询」得到的值（POST /public/orders/:orderNo/query，
+   * 需要订单 accessToken 凭据）。拿不到时必须为 null/undefined —— 页面显示中性状态，
+   * 绝不硬编码示例金额或示例商品名。
+   */
+  amount?: string | null;
+  currency?: string | null;
+  productName?: string | null;
 }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "paying" | "error" | "mock_done">("idle");
@@ -67,14 +72,29 @@ export function PayPanel({
       <div className="mt-5 rounded-2xl border border-surface-line p-5">
         <div className="flex items-start justify-between border-b border-surface-line pb-4">
           <div>
-            <div className="text-[12.5px] font-medium text-ink">{productName}</div>
+            <div className="text-[12.5px] font-medium text-ink">
+              {productName ?? "商品名称需凭订单访问凭据查询"}
+            </div>
             <div className="mt-0.5 text-[11px] text-slate-400">订单 {orderNo}</div>
           </div>
           <div className="text-right">
-            <div className="text-xl font-semibold tabular-nums text-ink">${amount}</div>
-            <div className="text-[10px] text-slate-400">{currency}</div>
+            {amount ? (
+              <>
+                <div className="text-xl font-semibold tabular-nums text-ink">{amount}</div>
+                <div className="text-[10px] text-slate-400">{currency ?? ""}</div>
+              </>
+            ) : (
+              <div className="text-[12px] font-medium text-slate-500">金额未展示</div>
+            )}
           </div>
         </div>
+        {!amount && (
+          <div className="mt-4 rounded-xl border border-surface-line bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
+            权威金额与商品名需通过订单查询接口（<code className="font-mono">POST /public/orders/&#123;orderNo&#125;/query</code>）
+            凭订单访问凭据（accessToken）取得；本页当前不持有该凭据，因此不展示任何金额或商品名，
+            也不会用示例价格代替。
+          </div>
+        )}
 
         <div className="mt-4 space-y-2 text-[12px]">
           <div className="flex justify-between">
@@ -131,7 +151,7 @@ export function PayPanel({
         )}
 
         <div className="mt-4 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-400">
-          <ShieldCheck className="h-3 w-3" /> 支付信息不经过商户服务器
+          <ShieldCheck className="h-3 w-3" /> 当前为模拟支付通道，不接入真实资金，不收集卡信息
         </div>
       </div>
 

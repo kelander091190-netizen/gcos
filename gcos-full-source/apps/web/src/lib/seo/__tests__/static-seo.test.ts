@@ -66,8 +66,8 @@ describe('static SEO (robots.txt / sitemap.xml)', () => {
   });
 
   it('GET handlers return 200 with correct content types', async () => {
-    const { GET: robotsGet } = await import('@/app/robots');
-    const { GET: sitemapGet } = await import('@/app/sitemap');
+    const { GET: robotsGet } = await import('@/app/robots.txt/route');
+    const { GET: sitemapGet } = await import('@/app/sitemap.xml/route');
     const rb = robotsGet();
     const sm = sitemapGet();
     expect(rb.status).toBe(200);

@@ -687,6 +687,36 @@ export interface PublicProductDetail {
   /** 最小货币单位整数；无法解析为非负安全整数时为 null，界面不得显示金额。 */
   amountMinor: number | null;
   pricingCurrency: string;
+  /**
+   * 服务端统一货币合同给出的权威展示金额（`display_amount`）。
+   * 仅当 `amountStatus === 'OK'` 时可展示；服务端未返回该字段时为 null，
+   * 调用方必须回落到 `@gcos/shared` 的 `presentMoney(amountMinor, pricingCurrency)`，
+   * 绝不允许自行做「固定除以 100」之类的换算。
+   */
+  displayAmount: string | null;
+  /** 服务端给出的 ISO-4217 小数位（`currency_exponent`）；不可用时为 null。 */
+  currencyExponent: number | null;
+  /** `'OK'` 或 MoneyIssue 码（`amount_status`）；服务端未返回时为 null。 */
+  amountStatus: string | null;
+}
+
+/** 解析服务端权威金额三元组（display_amount / currency_exponent / amount_status）。 */
+function pickAmountContract(record: Record<string, unknown>): {
+  displayAmount: string | null;
+  currencyExponent: number | null;
+  amountStatus: string | null;
+} {
+  const displayRaw = record.display_amount ?? record.displayAmount;
+  const exponentRaw = record.currency_exponent ?? record.currencyExponent;
+  const statusRaw = record.amount_status ?? record.amountStatus;
+  return {
+    displayAmount: typeof displayRaw === 'string' && displayRaw.length > 0 ? displayRaw : null,
+    currencyExponent:
+      typeof exponentRaw === 'number' && Number.isInteger(exponentRaw) && exponentRaw >= 0
+        ? exponentRaw
+        : null,
+    amountStatus: typeof statusRaw === 'string' && statusRaw.length > 0 ? statusRaw : null,
+  };
 }
 
 /**
@@ -725,6 +755,7 @@ export async function getPublicStoreProducts(
       category: typeof category === 'string' && category ? category : null,
       amountMinor: amount,
       pricingCurrency: pickString(record, ['pricing_currency', 'pricingCurrency']),
+      ...pickAmountContract(record),
     });
   }
   return { ...res, data: items };
@@ -763,6 +794,7 @@ export async function getPublicProduct(
       category: typeof category === 'string' && category ? category : null,
       amountMinor: amount,
       pricingCurrency: pickString(record, ['pricing_currency', 'pricingCurrency']),
+      ...pickAmountContract(record),
     },
   };
 }

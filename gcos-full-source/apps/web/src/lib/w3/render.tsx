@@ -14,6 +14,7 @@
  *      绝不生成假商品、假价格、假购买链接。
  */
 import * as React from 'react';
+import { presentMoney } from '@gcos/shared';
 
 import {
   CONTAINER_TYPES,
@@ -186,32 +187,18 @@ export function commerceEntryHref(storeSlug: string | undefined | null) {
  * 把服务端给出的「最小货币单位整数 + ISO 币种」格式化成可读文案。
  *
  * 严格边界：
- *   - 只做单位换算与本地化排版，不计算任何费率、税费、折扣或汇率；
- *   - 小数位数取自 Intl 对该币种的标准定义（JPY=0、USD=2、KWD=3），
- *     不沿用「一律 /100」这种会印错日元的假设；
- *   - 任何输入不合法（缺金额、缺币种、非整数、负数、非法币种码、Intl 抛错）
+ *   - 只做单位换算与排版，不计算任何费率、税费、折扣或汇率；
+ *   - 实现完全委托给 `@gcos/shared` 的统一货币合同 `presentMoney`：
+ *     小数位取自显式 ISO-4217 表（USD=2、JPY=0、KWD=3），
+ *     不沿用「一律除以 100」这种会印错日元的假设，也不做浮点除法；
+ *   - 任何输入不合法（缺金额、缺币种、非整数、负数、非法或不支持的币种码）
  *     一律返回 undefined，由调用方回落到「价格待商品系统返回」，
  *     绝不生成 0.00 / NaN / 假价格。
  */
 export function formatMoney(amountMinor: unknown, currency: unknown): string | undefined {
-  if (typeof amountMinor !== 'number' || !Number.isSafeInteger(amountMinor) || amountMinor < 0) {
-    return undefined;
-  }
-  if (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) {
-    return undefined;
-  }
-  try {
-    const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
-    const digits = fmt.resolvedOptions().maximumFractionDigits;
-    if (typeof digits !== 'number' || !Number.isInteger(digits) || digits < 0 || digits > 6) {
-      return undefined;
-    }
-    const major = amountMinor / 10 ** digits;
-    if (!Number.isFinite(major)) return undefined;
-    return fmt.format(major);
-  } catch {
-    return undefined;
-  }
+  const presentation = presentMoney(amountMinor, currency);
+  if (!presentation.valid || !presentation.displayAmount) return undefined;
+  return presentation.displayAmount;
 }
 
 /* ------------------------------- 取值工具 ------------------------------- */

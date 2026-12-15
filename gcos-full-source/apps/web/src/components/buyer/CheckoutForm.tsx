@@ -297,10 +297,10 @@ export function CheckoutForm({
 
             <div className="mt-4 space-y-1.5 text-[10.5px] text-slate-400">
               <div className="flex items-center gap-1.5">
-                <Lock className="h-3 w-3" /> 支付信息由持牌服务商处理
+                <Lock className="h-3 w-3" /> 支付通道由服务端配置决定（当前环境为模拟通道，不接入真实资金）
               </div>
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3 w-3" /> 商户不接触你的卡信息
+                <ShieldCheck className="h-3 w-3" /> 不在此页面收集或保存任何卡信息
               </div>
               <div className="flex items-center gap-1.5">
                 <Check className="h-3 w-3" /> 下单即生成可查询的订单号
