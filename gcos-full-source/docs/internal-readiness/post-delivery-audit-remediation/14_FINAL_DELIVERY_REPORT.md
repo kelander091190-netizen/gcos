@@ -117,12 +117,12 @@
 | 项 | 值 |
 |---|---|
 | 基线 | `delivery/full-source-20261214` 远端 HEAD `44cbb566f8ed6ceab5faa504637c022e5deb584e`（上一轮文档回填提交） |
-| 本轮新提交 | 见 `docs/internal-readiness/phase-e-audit-remediation/07_FINAL_STATUS.md` §4 回填段（`git log --oneline 44cbb566..delivery/full-source-20261214`） |
+| 本轮新提交 | 新 HEAD `bc8060a9fa157b26450c0eda890081e6e3a0fb05`（代码 `84dd459f` → 文档证据 `2260c8e8` → 日志字节精确 `bc8060a9` → 回填提交见 `git log`；`git log --oneline 44cbb566..delivery/full-source-20261214`，详见 `07_FINAL_STATUS.md` §4.1） |
 | 分支边界 | 仅追加至 `delivery/full-source-20261214`；`main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`；未强推、未建 PR |
 | 建议状态 | **PASS_WITH_GAPS**（待 ChatGPT 独立复核确定）；`ENGINEERING_GATE`（本轮改动面）PASS；**`COMMERCIAL_RELEASE=NOT_READY`** |
 | PRD 矩阵 | **未因本次整改升级**；仍为 136 项六状态（DONE 52 / PARTIAL 8 / NOT_IMPLEMENTED 56 / VERIFIED 1 / BLOCKED_EXTERNAL 10 / BLOCKED_AUTH 9 口径以上一轮为准，本轮未重算） |
 
-## 9. 实际源码修改（28 个路径 = 修改 24 + 删除 1 + 新增 3；另有 `phase-e-audit-remediation/` 7 份文档 + `evidence/` 38 个文件与本节）
+## 9. 实际源码修改（28 个路径 = 修改 24 + 删除 1 + 新增 3；另有 `phase-e-audit-remediation/` 7 份文档 + `evidence/` 41 个文件（37 QA 证据 + 3 备份日志 + `ev_INDEX.md`）与本节）
 
 | 面 | 文件 | 改动 |
 |---|---|---|
@@ -164,7 +164,7 @@
 
 ## 13. 本轮缺口（仍为 PASS_WITH_GAPS 的原因）
 
-G1 C2 80 条多服务测试未执行（无 MinIO/clamd，SKIP 不计 PASS，上传/扫描仍未验收）；G2 C0 2 条永久不适用；G3 依赖漏洞未修 + 无渗透测试；G4 HTTP 400 响应 `message` 为通用 `"Bad Request Exception"`（`code=VALIDATION_ERROR` 正确，字段级未暴露）；G5 旧后台其余示例行（`console-pages.ts` `ORD-88213/$158.00` 等、`mock-data.ts`）与 `lib/w3/demo.ts` 机器 id/slug 保留仅披露；G6 Web 构建 rewrite 固化 3102（运行时 SSR 走 3103 已实测；客户端 XHR rewrite 未验证）且浏览器 E2E 仅 Edge 桌面；G7 shared 无 ESLint 配置、prettier 既有格式 warn；G8 全量备份复制跨编辑时刻（以整改前定向快照与基线 commit 为准）；G9 授权/冻结边界未动，默认仍 `memory`、MFA enforce 未授权；G10 链路脚本 `chain_state.json` fixture.note 旧库名文案未改（实际运行库 `gcos_chain_verify_003`）。
+G1 C2 80 条多服务测试未执行（无 MinIO/clamd，SKIP 不计 PASS，上传/扫描仍未验收）；G2 C0 2 条永久不适用；G3 依赖漏洞未修 + 无渗透测试；G4 HTTP 400 响应 `message` 为通用 `"Bad Request Exception"`（`code=VALIDATION_ERROR` 正确，字段级未暴露）；G5 旧后台其余示例行（`console-pages.ts` `ORD-88213/$158.00` 等、`mock-data.ts`）与 `lib/w3/demo.ts` 机器 id/slug 保留仅披露；G6 Web 构建 rewrite 固化 3102（运行时 SSR 走 3103 已实测；客户端 XHR rewrite 未验证）且浏览器 E2E 仅 Edge 桌面；G7 shared 无 ESLint 配置、prettier 既有格式 warn；G8 已闭合：全量备份 `GCOS_BACKUP_20261215_212340`（106,174 文件 / 27,146,882,962 B / CRC PASS / 恢复样本 12/12 PASS / `--no-prune` 保留 3 份历史备份；前两次尝试因复制竞态失败已如实留存日志；备份晚于全部源码改动与提交 1–3，整改前状态以定向快照与基线 commit 为准）；G9 授权/冻结边界未动，默认仍 `memory`、MFA enforce 未授权；G10 链路脚本 `chain_state.json` fixture.note 旧库名文案未改（实际运行库 `gcos_chain_verify_003`）。
 
 ## 14. 复核入口（本轮）
 

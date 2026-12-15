@@ -1,8 +1,8 @@
 # evidence 索引（SHA-256）
 
-- 任务：`GCOS-PHASE-E-AUDIT-REMEDIATION-AND-CLOSURE`；生成：2026-12-15（UTC+8）
-- 目录：`docs/internal-readiness/phase-e-audit-remediation/evidence/`；本表与 QA 清单 `/e/tmp/remediation_qa/evidence_sha256.txt` 一致（37/37 逐字节相同）
-- 日志格式：包装日志头部 `EXEC_UTC / END_UTC / GIT_HEAD / WORKDIR / COMMAND / EXIT_CODE / SUMMARY / ARTIFACT`（`GIT_HEAD` 标注基线 `44cbb566…` + 工作区改动未提交，工作区无 `.git`）；`ev_chain_A/B/C/D.log` 为脚本自带格式 `# START_UTC / # MODE / # WORKDIR / # COMMAND / # END_UTC / # TOTAL_STEPS / CHAIN_EXIT`
+- 任务：`GCOS-PHASE-E-AUDIT-REMEDIATION-AND-CLOSURE`；生成：2026-12-15（UTC+8），备份完成后更新（23:23）
+- 目录：`docs/internal-readiness/phase-e-audit-remediation/evidence/`；共 **41 个文件** = QA 验证证据 37（与 `/e/tmp/remediation_qa/evidence_sha256.txt` 37/37 一致）+ 全量备份日志 3（成功 1 + 失败尝试 2）+ 本索引 `ev_INDEX.md`（不计自身）
+- 日志格式：QA 包装日志头部 `EXEC_UTC / END_UTC / GIT_HEAD / WORKDIR / COMMAND / EXIT_CODE / SUMMARY / ARTIFACT`（`GIT_HEAD` 标注基线 `44cbb566…` + 工作区改动未提交，工作区无 `.git`）；`ev_chain_A/B/C/D.log` 为脚本自带格式；`ev_backup*.log` 为 `gcos_backup.py` 原始 stdout/stderr 或 Python traceback
 - 口令/secret 在各日志 `COMMAND` 行一律 `<redacted>`
 
 | 文件 | 字节 | SHA-256 | 内容 |
@@ -44,6 +44,9 @@
 | ev_web_lint.log | 446 | `03adbd18e4435cf99cb84fb5eaa0f36762c71052ea6aee9e91959ad32823cc4c` | A6 Web lint |
 | ev_web_test.log | 2,835 | `e03bdff04bdc193a14aaa0a9e9753b3ac27688a24a391ca7378a75347f77f245` | A6 Web test 181 passed |
 | ev_web_typecheck.log | 442 | `48248520dbb38bbfa222be1ff825780922b318cfa591f26826274c1dec12294c` | A6 Web typecheck |
+| ev_backup.log | 1,237 | `7f93f898b8a22571f941b28c5b480c52e11eefed697149965c53d7966e57f23d` | 全量备份成功日志（GCOS_BACKUP_20261215_212340：106,174 文件 / 27,146,882,962 B / 21 zip / CRC PASS / restore sample 12/12 PASS） |
+| ev_backup_attempt1_failed.log | 1,349 | `10a662e0032db800a99ff515f9885b029daeb03e1fde859be81a6d0140eb7d3d` | 全量备份第 1 次尝试失败日志（2026-12-15 20:17:47 启动，21:04 复制阶段 FileNotFoundError；保留） |
+| ev_backup_attempt2_failed.log | 1,349 | `10a662e0032db800a99ff515f9885b029daeb03e1fde859be81a6d0140eb7d3d` | 全量备份第 2 次尝试失败日志（2026-12-15 21:10:41 启动，21:16 同因失败；保留） |
 
-- 另：`此目录` 还有 `ev_INDEX.md`（本文件）与 `ev_backup.log`（全量备份日志，备份完成后写入；其 SHA 见文末回填或 `07_FINAL_STATUS.md` §4）
+- 说明：`ev_backup*.log` 为 CRLF 行尾原始字节；其余 37 个 QA 文件中 24 个 `ev_*.log` 亦为 CRLF 原始字节（仓库内按字节精确存储，见 `07_FINAL_STATUS.md` §4.1 提交 3）。
 - 性质：仅为实测事实；SKIP 不计 PASS；未做渗透测试；最终结论由 ChatGPT 独立复核确定。

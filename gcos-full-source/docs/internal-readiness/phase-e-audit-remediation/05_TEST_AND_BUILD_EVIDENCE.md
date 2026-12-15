@@ -1,7 +1,7 @@
 # 05 测试、构建与回归证据
 
 - 任务：`GCOS-PHASE-E-AUDIT-REMEDIATION-AND-CLOSURE`
-- 全部原始日志在 `docs/internal-readiness/phase-e-audit-remediation/evidence/`（37 个文件，SHA-256 清单见 `evidence/ev_INDEX.md`）
+- 全部原始日志在 `docs/internal-readiness/phase-e-audit-remediation/evidence/`（共 41 个文件 = 37 个 QA 证据文件 + 3 个备份日志 `ev_backup*.log` + `ev_INDEX.md`；SHA-256 清单见 `evidence/ev_INDEX.md`）
 - 执行人：qa-lead（独立验证）+ backend-lead / frontend-lead / db-lead（自测）；team-lead 复核关键日志原文
 - 环境：Windows 11 / Node（工作区 pnpm workspace）/ 隔离容器 `gcos-phaseE-remediation-pg16`（postgres:16.6，127.0.0.1:55435）、`gcos-phaseE-remediation-redis`（16381）/ Edge 159.0.4402.55 headless
 - 口径：默认门控全关的 API 全量与门控开启的 DB 组分开记；**SKIP 不计 PASS**；所有日志头部 `GIT_HEAD` 标注基线 `44cbb566f8ed6ceab5faa504637c022e5deb584e` + 工作区改动未提交（工作区无 `.git`）

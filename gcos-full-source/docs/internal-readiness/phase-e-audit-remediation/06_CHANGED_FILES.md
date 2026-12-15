@@ -4,7 +4,7 @@
 - 基线：远端 `delivery/full-source-20261214` HEAD `44cbb566f8ed6ceab5faa504637c022e5deb584e`
 - 对比源：整改前定向快照 `E:\GCOS_PRE_REMEDIATION_SNAPSHOT_20261215\SNAPSHOT_MANIFEST.json`（882 文件，`createdAt 2026-12-15T20:20:28+0800`）
 - Python 逐个 SHA-256 对比结果（2026-12-15 20:59）：**SAME 857 / MODIFIED 24 / DELETED 1 / NEW 3**（不含 `docs/internal-readiness/phase-e-audit-remediation/` 新建文档与证据目录）
-- 合计：**源码/脚本改动 28 个路径 = 修改 24 + 删除 1 + 新增 3**；另有本任务文档目录 `docs/internal-readiness/phase-e-audit-remediation/`（本目录：7 份文档 + `evidence/` 38 个文件含 `ev_INDEX.md` 与备份日志）以及对 `docs/internal-readiness/post-delivery-audit-remediation/14_FINAL_DELIVERY_REPORT.md` 的追加章节
+- 合计：**源码/脚本改动 28 个路径 = 修改 24 + 删除 1 + 新增 3**；另有本任务文档目录 `docs/internal-readiness/phase-e-audit-remediation/`（本目录：7 份文档 + `evidence/` 41 个文件 = 37 个 QA 证据 + 3 个备份日志 + `ev_INDEX.md`；另加回填提交对 `07`、`14`、`01`、`ev_INDEX.md` 的更新）以及对 `docs/internal-readiness/post-delivery-audit-remediation/14_FINAL_DELIVERY_REPORT.md` 的追加章节
 - **未改**：`infrastructure/db/**`（0 文件，57 UP 迁移 + digest `e288d18a…54f16` 不变）、`apps/api/src/auth/session.guard.ts`、`apps/api/src/platform/platform.guard.ts`、`packages/contracts/src/payment-state-machine.ts`、`ISO_4217_EXPONENTS` 164 条数据、`presentMoney`/`minorToDecimalString`/`decimalStringToMinor`、`amountMinor` 合同、`MFA_ENFORCEMENT_MODE`
 
 ## 1. 后端（P1 币种校验）— 修改 5 + 新增 2
@@ -63,7 +63,7 @@
 | `…/05_TEST_AND_BUILD_EVIDENCE.md` | 交付⑥⑦ 测试/构建证据总表、门控对账、交付④ 新增/修改用例 |
 | `…/06_CHANGED_FILES.md` | 本文（交付①） |
 | `…/07_FINAL_STATUS.md` | 交付⑨⑩ 最终状态、缺口、新 commit SHA、复核入口 |
-| `…/evidence/` | 37 个 QA 证据文件（含 `ev_pnpm_audit.log` 340 KB、4 张 PNG）+ `ev_INDEX.md` + `ev_backup.log`（全量备份日志） |
+| `…/evidence/` | 37 个 QA 证据文件（含 `ev_pnpm_audit.log` 340 KB、4 张 PNG）+ `ev_backup.log`（第 3 次全量备份成功日志）+ `ev_backup_attempt1_failed.log` / `ev_backup_attempt2_failed.log`（前两次失败日志，保留）+ `ev_INDEX.md`（41 个文件） |
 | `docs/internal-readiness/post-delivery-audit-remediation/14_FINAL_DELIVERY_REPORT.md` | 末尾追加「阶段 E 审计遗留整改」章节（交付⑩ 更新后的阶段 E 最终报告） |
 
 ## 5. 明确未改动的文件类别（边界声明）

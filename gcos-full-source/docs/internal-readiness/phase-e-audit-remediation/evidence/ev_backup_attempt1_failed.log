@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_backup.py", line 1349, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_backup.py", line 1313, in main
+    print(json.dumps(backup(Path(args.config), no_prune=args.no_prune,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            code_change=True,
+                            ^^^^^^^^^^^^^^^^^
+                            code_change_summary=args.code_change_summary),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_backup.py", line 951, in backup
+    rows, source_index, missing = copy_and_manifest(staging, cfg)
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_backup.py", line 285, in copy_and_manifest
+    shutil.copy2(long_path(src), lp_dst)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\Lib\shutil.py", line 453, in copy2
+    _winapi.CopyFile2(src_, dst_, flags)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] 系统找不到指定的文件。
