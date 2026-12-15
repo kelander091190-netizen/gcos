@@ -105,8 +105,14 @@
 ## 5. 备份（POLICY-004）
 
 - 备份系统：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\`（`gcos_backup.py`，`config.json` backup_root `I:/GCOS`，retention=1；按本任务书"保留全部历史备份，不删除不覆盖"以 `--no-prune` 执行）。
-- 本轮因存在真实代码变更，执行完整备份：**〔BACKUP_ID_PENDING〕**（文件数 / 字节数 / CRC / 恢复样本 / CURRENT 处理，见 `GCOS_BACKUP_SYSTEM/logs` 与备份输出；结果回填于本节与 `SHA256SUMS.txt` 更新提交）。
-- 历史备份未清理（`I:\GCOS` 下既有 `GCOS_BACKUP_20261215_021217 / 164701 / 212340` 等）；E 盘权威源始终为唯一开发源。
+- 触发：本轮存在真实代码变更（30 修改 + 9 新增源码/测试/脚本），已执行完整备份：**`GCOS_BACKUP_20261216_012516`**（`I:\GCOS\GCOS_BACKUP_20261216_012516`；元数据 `manifests/BACKUP_META.json`）。
+  - 状态：**`BACKUP PASS`**；`trigger=CODE_CHANGE`；`retention_mode=PRUNE_SKIPPED`（`--no-prune`，不删除、不覆盖历史备份）。
+  - 数量：文件 **111,584**；总字节 **28,940,721,183**（约 27,600.02 MiB）；ZIP 21 个，整文件 CRC32 + `zipfile.testzip()` 条目校验 **PASS**（`GCOS_BACKUP_REPORT.md`）。
+  - 逐文件 SHA-256：清单 `manifests/FILE_MANIFEST.csv`（哈希取自落盘暂存快照）；恢复抽样 **12/12 PASS**（`manifests/RESTORE_SAMPLE.json`，确定性等距抽样 + 全部关键文件，逐文件 SHA-256 复核后清理）。
+  - 独立复核：`gcos_backup.py verify --id GCOS_BACKUP_20261216_012516` → `checked=111584, mismatches=[], generated_checked=7, generated_mismatches=[], critical_files=8/8 true, result=PASS`（`GCOS_BACKUP_SYSTEM/CORE_COMMERCE_BACKUP_VERIFY.log`，`VERIFY_EXIT=0`）；`finalize --id GCOS_BACKUP_20261216_012516` → `sidecar rows=7, missing=[], sha256=9b0f87b82a0381cac055d7f95ecb9592587789c40e7fea13b7132feb9458dc2c, result=PASS`，内部 `verify.result=PASS`（`CORE_COMMERCE_BACKUP_FINALIZE.log`，`FINALIZE_EXIT=0`）。
+  - 登记与指针：`I:\GCOS\_backup_system\index.json` 已含该备份（`status=PASS, restore_sample=PASS, crc=PASS, generated_sha256_digest=9b0f87b82a0381cac055d7f95ecb9592587789c40e7fea13b7132feb9458dc2c`）；`_backup_system\backup_log.ndjson` 记录 `BACKUP_PASS`（2026-12-15T19:09:45Z）、`CURRENT_SET`（2026-12-15T19:24:07Z，由 `backup` 发布流程写入）及 `CURRENT_SET`（2026-12-15T19:34:55Z，finalize 复核通过后再次确认）；`_backup_system\CURRENT.json` → `backup_id=GCOS_BACKUP_20261216_012516, mode=FULL_BACKUP_NO_PRUNE`。
+  - 说明：`I:\GCOS\CURRENT` 是旧版遗留目录、并非本系统指针（真指针为 `I:\GCOS\_backup_system\CURRENT.json`），未改动；`CORE_COMMERCE_BACKUP_EXEC.log` 因 Python 块缓冲重定向为空文件，备份结果以 `_backup_system\backup_log.ndjson`、`index.json`、`manifests/BACKUP_META.json`、`GCOS_BACKUP_REPORT.md` 及 verify/finalize 日志为准。
+- 历史备份未清理：`I:\GCOS` 下现有 4 份（`GCOS_BACKUP_20261215_021217 / 164701 / 212340 / 20261216_012516`，均 PASS，约 102.5 GiB）；E 盘权威源始终为唯一开发源，I 盘仅备份。
 
 ---
 
@@ -117,10 +123,12 @@
 | 仓库 / 分支 | `kelander091190-netizen/gcos` / `delivery/full-source-20261214` |
 | 基线 HEAD | `cb31952c24cb1d11064865a30fb5cb539fafd9d5` |
 | 提交方式 | fast-forward 直推（不强推、不改 `main`、不建 PR、不删历史提交） |
-| 主提交 SHA | **〔COMMIT_SHA_PENDING〕** |
-| 主提交变更 | M 30 + A 55（源码/测试/脚本 9 + 文档/证据 46；`git show --stat` 为准） |
-| 回填提交 SHA | 〔BACKFILL_SHA_PENDING〕（仅回填本报告 §5/§6 与 `SHA256SUMS.txt`） |
-| 远端校验 | 〔REMOTE_VERIFY_PENDING〕（新克隆/`git cat-file` 比对关键 blob SHA-256） |
+| 主提交 SHA | **`064c17b132a9a0c9e505d1f4659080da1af482ce`**（父 `cb31952c24cb1d11064865a30fb5cb539fafd9d5`） |
+| 主提交变更 | M 30 + A 55 = 85 files changed, 8953 insertions(+), 130 deletions(-)（源码/测试/脚本 9 + 文档/证据 46；`git show --stat` 为准） |
+| 首次推送 | `git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `cb31952c..064c17b1  delivery/full-source-20261214 -> delivery/full-source-20261214`（fast-forward，非强推，`PUSH_EXIT=0`）；`git ls-remote origin delivery/full-source-20261214` = `064c17b132a9a0c9e505d1f4659080da1af482ce`；`main` 未动（`origin/main` = `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`） |
+| 远端校验（主提交） | 全新 `--no-checkout --single-branch --branch delivery/full-source-20261214` 克隆（`C:\Users\Administrator\gcos_git_work\gcos_verify_clone_cc`）`HEAD=064c17b132a9a0c9e505d1f4659080da1af482ce`，树内 3370 文件（3315 基线 + 55 新增）；用 `git cat-file blob HEAD:gcos-full-source/<path> \| sha256sum` 与 E 盘工作区逐文件比对 **25/25 MATCH**（`mock-payment-bridge.service.ts`、`all-exceptions.filter.ts`、`order.service.ts`、`quote-error.ts`、`buyer.controller.ts`、`buyer-cart.controller.ts`、`payment-intake.module.ts`、`order.module.ts`、`api-client.ts`、`buyer-order-credential.ts`、`PayPanel.tsx`、`CheckoutForm.tsx`、`admin-pages.ts`、`console-pages.ts`、`library/page.tsx`、`order/[orderNo]/page.tsx`、`(buyer)/checkout/[slug]/[productId]/page.tsx`、`s/[slug]/page.tsx`、`s/[slug]/products/[id]/page.tsx`、`package.json`、`pnpm-lock.yaml`、`core-commerce-xhr-verify.mjs`、`FINAL_DELIVERY_REPORT.md`、`END_TO_END_TEST_REPORT.md`、`SHA256SUMS.txt`；另核 `docs/internal-readiness/core-commerce-transaction` 目录对象 46 个） |
+| 回填提交 SHA | 〔BACKFILL_SHA_PENDING〕（仅回填本报告 §5/§6 与 `SHA256SUMS.txt`；同分支 fast-forward 推送） |
+| 远端校验（含回填） | 〔REMOTE_VERIFY_PENDING〕（推送后新克隆核对远端 HEAD、回填提交 blob 与工作区一致） |
 
 ---
 
