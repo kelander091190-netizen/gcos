@@ -1,0 +1,33 @@
+# GCOS PHASE E BROWSER VERIFICATION LOG
+EXEC_UTC: 2026-12-15T12:57:15.995Z
+END_UTC: 2026-12-15T12:57:21.368Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+COMMAND: node scripts/remediation_browser_verify.mjs (playwright-core from root package.json + local Edge msedge.exe headless; no install)
+EXIT_CODE: 0
+SUMMARY: pass=18 fail=0 browser=Edge 159.0.4402.55 fatal=none screenshots=ev_browser_store.png,ev_browser_product.png,ev_browser_tickets.png,ev_browser_home.png
+ARTIFACT: E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\internal-readiness\phase-e-audit-remediation\evidence (this log + 4 PNG screenshots)
+===== OUTPUT =====
+# BROWSER=Edge(Chromium) 159.0.4402.55 executable=C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe headless=true engine=playwright-core
+# URL1=http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2 HTTP=200 text_len=455 screenshot=ev_browser_store.png
+[PASS] B01 店铺页 /s/{slug} HTTP 200 | status=200
+[PASS] B02 店铺页展示真实商品名（来自 chain 状态） | name="PhaseE 真实链路数字商品 mxopg16vdcd2" found=true
+[PASS] B03 店铺页金额为服务端 display_amount 格式 "KWD 1.234"（amountMinor=1234, exponent=3） | found=true
+[PASS] B04 店铺页去除否定式边界声明后不含示例商户/示例商品/未验证信任词 | banned_hits=[] negative_notice_clauses_stripped=3
+[PASS] B05 店铺页不含 /100 错位金额（KWD 12.34 / KWD 1234.00 / $299.00 / ¥299 等） | wrong_amount_hits=[]
+# URL2=http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2/products/01M9WWC5GWMXGEZJDB2M8PG5CB HTTP=200 text_len=340 screenshot=ev_browser_product.png
+[PASS] B06 商品详情页 HTTP 200 | status=200
+[PASS] B07 商品详情页展示同一真实商品名 | found=true
+[PASS] B08 商品详情页展示同一服务端金额格式 "KWD 1.234" | found=true
+[PASS] B09 商品详情页无 /100 或 /1000 错位金额、无 USD 旧夹具残留 | wrong_amount_hits=[]
+[PASS] B10 商品详情页去除否定式边界声明后无 "示例商品" 占位（原文命中仅为「不展示任何示例商品」边界声明） | sample_placeholder_found=false raw_negated_notice_clauses=2
+[PASS] B11 商品详情页不含未验证信任词/示例商户 | banned_hits=[]
+# URL3=http://127.0.0.1:3104/support/tickets HTTP=200 text_len=300 screenshot=ev_browser_tickets.png
+[PASS] B12 工单页 /support/tickets HTTP 200 | status=200
+[PASS] B13 工单页出现 NOT_IMPLEMENTED 文案 | found=true
+[PASS] B14 工单页出现 "未接入真实数据源" 说明 | found=true
+[PASS] B15 工单页无 TK-55xx 假工单号 | TK_hits=[]
+[PASS] B16 工单页无 ORD-88xxx 假订单号 | ORD_hits=[]
+# URL4=http://127.0.0.1:3104/ HTTP=200 text_len=2200 screenshot=ev_browser_home.png
+[PASS] B17 首页 / HTTP 200 | status=200
+[PASS] B18 首面无 studio-koto.gcos.shop / Studio Koto / /s/koto 残留 | hits=[]

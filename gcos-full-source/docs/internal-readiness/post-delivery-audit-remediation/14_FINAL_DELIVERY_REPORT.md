@@ -106,3 +106,69 @@
 3. 对照 `evidence/ev_INDEX.md` 抽查任意 `ev_*.log`：必须含 `START_UTC/COMMAND/EVIDENCE_EXIT`，测试日志含 pass/fail/skip 统计；`ev_chains_result.json` 的 `fixtures` 与 `ev_cleanup.log` 可交叉验证夹具披露与清理。
 4. 可独立复跑：`scripts/phaseE_chain_verify.mjs`（需按 `08` §1 启动隔离 API/Web 与 PG16 scratch 库；脚本不含任何口令）；静态回归可直接重跑 `/e/tmp/phaseE_regression_check.sh` 中的等价命令（`ev_regression_previous_delivery.log` 保留了完整命令与输出）。
 5. 重点质疑点已主动列于 §5（11 项），欢迎逐项核验是否与仓库事实一致。
+---
+
+# 阶段 E 审计遗留整改（GCOS-PHASE-E-AUDIT-REMEDIATION-AND-CLOSURE）
+
+> 本章节为上一轮独立审计后追加的集中整改记录，不新增 Phase；上文 §1–§7 描述的是上一轮交付（HEAD `44cbb566f8ed6ceab5faa504637c022e5deb584e` 之前的状态），未被删除或改写。本任务详情文档在 `docs/internal-readiness/phase-e-audit-remediation/`（`01`–`07` + `evidence/`）。
+
+## 8. 本轮整改基线、提交与状态
+
+| 项 | 值 |
+|---|---|
+| 基线 | `delivery/full-source-20261214` 远端 HEAD `44cbb566f8ed6ceab5faa504637c022e5deb584e`（上一轮文档回填提交） |
+| 本轮新提交 | 见 `docs/internal-readiness/phase-e-audit-remediation/07_FINAL_STATUS.md` §4 回填段（`git log --oneline 44cbb566..delivery/full-source-20261214`） |
+| 分支边界 | 仅追加至 `delivery/full-source-20261214`；`main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`；未强推、未建 PR |
+| 建议状态 | **PASS_WITH_GAPS**（待 ChatGPT 独立复核确定）；`ENGINEERING_GATE`（本轮改动面）PASS；**`COMMERCIAL_RELEASE=NOT_READY`** |
+| PRD 矩阵 | **未因本次整改升级**；仍为 136 项六状态（DONE 52 / PARTIAL 8 / NOT_IMPLEMENTED 56 / VERIFIED 1 / BLOCKED_EXTERNAL 10 / BLOCKED_AUTH 9 口径以上一轮为准，本轮未重算） |
+
+## 9. 实际源码修改（28 个路径 = 修改 24 + 删除 1 + 新增 3；另有 `phase-e-audit-remediation/` 7 份文档 + `evidence/` 38 个文件与本节）
+
+| 面 | 文件 | 改动 |
+|---|---|---|
+| 共享合同 | `packages/shared/src/money.ts`、`money.test.ts` | 新增 `isSupportedCurrency()`（`^[A-Z]{3}$` + `hasOwnProperty(ISO_4217_EXPONENTS)`）；`currencyExponent` 复用；`assertMoney` 追加受支持币种校验；测试 26→31。`ISO_4217_EXPONENTS` 164 条、`presentMoney`/进制换算/`amountMinor` 合同未动 |
+| API 校验 | `apps/api/src/common/validators/is-supported-currency.validator.ts`（新） | class-validator `@IsSupportedCurrency()` 装饰器，唯一校验入口 |
+| API DTO | `apps/api/src/product/product.dto.ts` | 创建 `pricingCurrency` 改 `@IsString() @IsSupportedCurrency()`；更新改 `@ValidateIf(v!==undefined)` + `@IsString() @IsSupportedCurrency()`（显式 `null` 亦拒），删除裸正则 `CURRENCY_RE` |
+| API 服务 | `apps/api/src/product/product.service.ts` | `assertMoney` 币种分支改用 `isSupportedCurrency()` → `PRODUCT_INVALID_MONEY` 400（create/update/assertPublishable 三调用点） |
+| API 旁路 | `apps/api/src/refund/refund.dto.ts`、`apps/api/src/unified/fee-simulation.controller.ts` | 退款 `MoneyDto.currency`、费用模拟 `SimulateFeeDto.currency` 改 `@IsSupportedCurrency()`；全仓复核无商品复制/导入/批量写入端点，`INSERT INTO product` 仅 `product.service.ts:145`，`UPDATE … pricing_currency` 仅 `:196` |
+| API 测试 | `product-currency.dto.test.ts`（新，11 用例）、`product.service.test.ts`（新增 1 门控集成用例） | 合法 USD/EUR/JPY(0)/KWD(3)；ABC/XXX/BTC/XTS/小写/空/null/缺失/数字拒绝；创建/更新/退款/模拟路径；写侧 400 且未 UPDATE、已 ROLLBACK+release |
+| 前端 | 17 改 + 删 `components/buyer/CartItems.tsx` | 买家 `support/tickets` 去静态示例工单改 `NOT_IMPLEMENTED` 明示；`Studio Koto`/`studio-koto.gcos.shop`/`T-1042`/`/s/koto` 展示身份清除（仅保留 `lib/w3/demo.ts:17,19` 机器 id/slug）；`ConsoleShell`/`dashboard/settings`/`dashboard/website` 接真实 API；CartItems 0 引用死代码删除（含 2 处前端 `toFixed(2)` 金额换算） |
+| 脚本 | `scripts/remediation_browser_verify.mjs`（新） | Edge headless 真实浏览器 E2E，18 断言 + 4 张全页 PNG |
+
+未改：`infrastructure/db/**`（57 UP 迁移，digest `e288d18a…54f16` MATCH）、`session.guard.ts`（`ae4ce7cd…`）、`platform.guard.ts`（`1f2cf6c2…`）、`payment-state-machine.ts`（`b2eb4b06…`）、`apps/api/src/fees/**`、MFA 配置、RLS 策略。
+
+## 10. P1-1 币种整改前后（摘要，详见 `phase-e-audit-remediation/02`）
+
+| 入口 | 整改前 | 整改后 |
+|---|---|---|
+| 共享合同 | 仅 `ISO_4217_EXPONENTS` + `^[A-Z]{3}$` 格式判断，`ABC`/`BTC` 可通过格式检查；`assertMoney` 只校验三位字母 | `isSupportedCurrency()` 唯一判断（格式 + 现行表成员）；`assertMoney`/`addMinor` 对非受支持代码抛错 |
+| `CreateProductDto.pricingCurrency` | `@Matches(/^[A-Z]{3}$/)` → `ABC`/`XXX`/`BTC` 放行到服务层 | `@IsSupportedCurrency()` → 400 `VALIDATION_ERROR`（HTTP 实测 ABC/XXX/usd/BTC/XTS/null/"" 全 400） |
+| `UpdateProductDto.pricingCurrency` | `@IsOptional() @Matches(...)` → `ABC` 放行、显式 `null` 放行 | `@ValidateIf(v!==undefined) @IsSupportedCurrency()` → ABC/XXX/usd/null 全 400 |
+| `ProductService.assertMoney` | 裸正则 `^[A-Z]{3}$` | `isSupportedCurrency()` → `PRODUCT_INVALID_MONEY` 400；update 路径读旧行后拒绝、不执行 UPDATE |
+| 退款 `MoneyDto.currency` / 费用模拟 `SimulateFeeDto.currency` | 裸正则 | `@IsSupportedCurrency()`（嵌套 `amount.currency:'ABC'` 亦拒） |
+| 精度/展示 | `JPY 299 → ¥299`（exp0）、`KWD 1234 → KWD 1.234`（exp3）、`USD 29900 → $299.00`（exp2） | **不变**；`/100`、`toFixed` 金额换算未重新引入（较删除快照 −2 行、新增 0） |
+
+## 11. P1-2 FeeSnapshot 租户身份来源（摘要，详见 `phase-e-audit-remediation/03`）
+
+- **追踪结论：无缺陷、未改源码。** Controller 0 引用（全仓 `*.controller.ts` 命中 0 文件；运行中 API 的 fee 路由仅 `POST /api/v1/merchant/fees/simulate`；5 个未认证 HTTP 探针全部 404 `NOT_SUPPORTED`）→ `FeesModule` providers（`fee-snapshot.service.ts:37`）→ `FeeSnapshotService.computeAndRecord(policy, input, tenantId: string|null)` / `getBySnapshotKey(snapshotKey, tenantId)` / `list`（租户均为显式入参）→ `PostgresFeeSnapshotAdapter`：`requireTenantId()` 校验 ULID 并抛 `FEE_SNAPSHOT_TENANT_CONTEXT_REQUIRED`，**在取连接之前**失败；`save` 走 `withTenant(pool,{tenantId}, … INSERT … 'TENANT' … ON CONFLICT DO NOTHING)`；`getBySnapshotKey` 带 `tenant_id IS NOT DISTINCT FROM $2`；从不 `pool.query()`、不写 GUC、不 UPDATE/DELETE。
+- `withTenant`（`database.module.ts:56-85`）：`isUlid` 校验 → `pool.connect` → `BEGIN` → `set_config('app.tenant_id',$2,true)` / `app.user_id`（事务级 `SET LOCAL`）→ `fn` → `COMMIT` / `catch ROLLBACK` / `finally release()`。
+- 攻击面：tenantId 不是 DTO 字段、不读请求体/Query/Header；即使将来新加 HTTP 入口，只要 tenantId 取自 `SessionGuard`（冻结 `ae4ce7cd…`）写入的 `req.auth.tenantId`（其注释明确「tenant_id DERIVED from session's membership, never read from client header/query/body (PRD TEN-002)」）即无法跨租户。无任何可影响租户身份的输入需要修复。
+- 真实 PG16 证据：`gcos-phaseE-remediation-pg16`（PG 16.6，127.0.0.1:55435，库 `gcos_fee_snapshot_rls_verify_002`，app 角色 `gcos_app`：`rolsuper=f`、`rolbypassrls=f`；表 owner `migadmin`、`relrowsecurity=t`、`relforcerowsecurity=t`；策略 `fee_snapshot_scope_isolation`；`gcos_app` 仅 SELECT/INSERT；无 GUC 读 0 行；UPDATE/DELETE 探针 `42501`；测试后 0 行）。
+- **保留的原有 12 项 PG16 RLS 测试原样 12/12 PASS**（未用 Mock 替代）：含租户 A/B 读隔离、伪造 tenant_id INSERT 被 WITH CHECK 拒、无租户上下文 fail-closed、回调抛错整事务回滚、`max:1` 连接池不复用泄漏租户上下文。
+
+## 12. 遗留处理与回归结果（摘要，详见 `04`/`05`）
+
+- tickets 示例工单 → `NOT_IMPLEMENTED` 明示并保留真实 `POST /buyer/ops/tickets` 入口；Studio Koto 示例身份清零；CartItems 死代码删除；API 214 skip 分类：**132 条门控恢复全部实际执行并通过**（C1 97 + MFA 7 + 买家 8 含 4 条 DIAGNOSTIC_ONLY + FeeSnapshot 12 + Unified 8），**82 条保持 SKIP 不计 PASS**（C0 永久不适用 2 + C2 需 MinIO/ClamAV 80）。
+- 关键数字：shared **81 passed**；API 全量 **195 files / 1483 = 1269 passed + 0 failed + 214 skipped**；DB 门控 **122 passed + 2 skipped + 0 failed**；FeeSnapshot PG16 **12/12**；Unified PG16 **8/8**（隔离容器补建硬编码库 `gcos_phase8_e2e_pg16_rt_001` 后）；Web **14 files / 181 passed**；typecheck/lint/build 全 exit 0（Web BUILD_ID `YjtybxmTOFcJH_anbx-R7`）；静态回归 **31 PASS / 0 FAIL**；真实链路 A/B/C/D **42/42 PASS**（生产构建 API :3103 + `next start` :3104 + PG16 `gcos_chain_verify_003`）；HTTP 币种负向 **18/18 PASS**；浏览器 E2E **18/18 PASS**；冻结三哈希与迁移 digest MATCH；密钥扫描 0 新增。
+- 依赖漏洞扫描：`pnpm audit` 已执行但**未修复**（low 7 / moderate 30 / high 20 / critical 4，60 advisories，20 模块）；**未做渗透/DAST**。
+
+## 13. 本轮缺口（仍为 PASS_WITH_GAPS 的原因）
+
+G1 C2 80 条多服务测试未执行（无 MinIO/clamd，SKIP 不计 PASS，上传/扫描仍未验收）；G2 C0 2 条永久不适用；G3 依赖漏洞未修 + 无渗透测试；G4 HTTP 400 响应 `message` 为通用 `"Bad Request Exception"`（`code=VALIDATION_ERROR` 正确，字段级未暴露）；G5 旧后台其余示例行（`console-pages.ts` `ORD-88213/$158.00` 等、`mock-data.ts`）与 `lib/w3/demo.ts` 机器 id/slug 保留仅披露；G6 Web 构建 rewrite 固化 3102（运行时 SSR 走 3103 已实测；客户端 XHR rewrite 未验证）且浏览器 E2E 仅 Edge 桌面；G7 shared 无 ESLint 配置、prettier 既有格式 warn；G8 全量备份复制跨编辑时刻（以整改前定向快照与基线 commit 为准）；G9 授权/冻结边界未动，默认仍 `memory`、MFA enforce 未授权；G10 链路脚本 `chain_state.json` fixture.note 旧库名文案未改（实际运行库 `gcos_chain_verify_003`）。
+
+## 14. 复核入口（本轮）
+
+1. `delivery/full-source-20261214` 最新提交的父链应包含 `44cbb566f8ed6ceab5faa504637c022e5deb584e` → `c71b4b99…` → …；`main` 未动。
+2. 读 `docs/internal-readiness/phase-e-audit-remediation/`：`07_FINAL_STATUS.md`（状态/缺口/交付①–⑩/commit）→ `06_CHANGED_FILES.md`（28 路径）→ `02`（币种前后对比）→ `03`（FeeSnapshot 调用链）→ `04`（遗留）→ `05`（证据总表）→ `01`（基线/备份/冻结）。
+3. 抽查 `evidence/ev_INDEX.md` 中任意日志的 SHA-256 与头部字段；`ev_pg16_rls.log` + `ev_pg16_catalog.log` 交叉验证 RLS 角色/策略；`ev_chains_result.json` 与 `ev_chain_A/B/C/D.log`、`ev_runtime_*.log` 交叉验证链路；4 张 PNG 可目检。
+4. 可独立复跑：`05_TEST_AND_BUILD_EVIDENCE.md` §6 等价命令；隔离容器 `gcos-phaseE-remediation-pg16`/`gcos-phaseE-remediation-redis` 保留未删（API/Web 进程已停，3103/3104 无监听）。

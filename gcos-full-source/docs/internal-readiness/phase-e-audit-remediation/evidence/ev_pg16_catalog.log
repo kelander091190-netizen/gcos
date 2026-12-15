@@ -1,0 +1,76 @@
+EXEC_UTC: 2026-12-15T12:54:50Z
+END_UTC: 2026-12-15T12:54:52Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: bash /e/tmp/remediation_qa/pg16_catalog_adapted.sh (adapted from /e/tmp/pg16_catalog_check.sh: C=gcos-phaseE-remediation-pg16 DB=gcos_fee_snapshot_rls_verify_002; PGPASSWORD env <redacted>)
+EXIT_CODE: 0
+SUMMARY: exit=0; policy name=fee_snapshot_scope_isolation (PERMISSIVE ALL: TENANT→tenant_id=gcos_tenant_id() OR PLATFORM→app.platform_ops_scope=1…); fee_snapshot relrowsecurity=t relforcerowsecurity=t owner=migadmin; gcos_app grants SELECT,INSERT only; rows_after_test=0; gcos_app no-GUC SELECT rows=0; UPDATE/DELETE probes denied (SQLSTATE 42501); server PostgreSQL 16.6; gcos_app rolsuper=f rolbypassrls=f
+ARTIFACT: evidence/ev_pg16_catalog.log (stdout below)
+===== OUTPUT =====
+# effective command: docker exec -e PGPASSWORD=<redacted> gcos-phaseE-remediation-pg16 psql -U migadmin -d gcos_fee_snapshot_rls_verify_002 -X -c "<catalog SQL below>"
+ admin_probe_role |                db                
+------------------+----------------------------------
+ migadmin         | gcos_fee_snapshot_rls_verify_002
+(1 row)
+
+    rolname    | rolsuper | rolbypassrls | rolcanlogin 
+---------------+----------+--------------+-------------
+ gcos_app      | f        | f            | t
+ gcos_test_app | f        | f            | f
+ migadmin      | t        | t            | t
+(3 rows)
+
+   relname    | relrowsecurity | relforcerowsecurity |  owner   
+--------------+----------------+---------------------+----------
+ fee_snapshot | t              | t                   | migadmin
+(1 row)
+
+          policyname          | permissive | cmd |                                                                                                                                     qual                                                                                                                                     |                                                                                                                                  with_check                                                                                                                                  
+------------------------------+------------+-----+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ fee_snapshot_scope_isolation | PERMISSIVE | ALL | (((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND (current_setting('app.platform_ops_scope'::text, true) = '1'::text) AND (NULLIF(current_setting('app.platform_actor_id'::text, true), ''::text) IS NOT NULL))) | (((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND (current_setting('app.platform_ops_scope'::text, true) = '1'::text) AND (NULLIF(current_setting('app.platform_actor_id'::text, true), ''::text) IS NOT NULL)))
+(1 row)
+
+ grantee  | privilege_type 
+----------+----------------
+ gcos_app | INSERT
+ gcos_app | SELECT
+ migadmin | DELETE
+ migadmin | INSERT
+ migadmin | REFERENCES
+ migadmin | SELECT
+ migadmin | TRIGGER
+ migadmin | TRUNCATE
+ migadmin | UPDATE
+(9 rows)
+
+ fee_snapshot_rows_after_test 
+------------------------------
+                            0
+(1 row)
+
+                                                   server_version                                                    
+---------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+(1 row)
+
+---- probe as gcos_app (no tenant GUC set) ----
+ probe_role | tenant_guc | rows_visible_without_tenant_context 
+------------+------------+-------------------------------------
+ gcos_app   |            |                                   0
+(1 row)
+
+---- gcos_app UPDATE probe (expect 42501) ----
+ERROR:  permission denied for table fee_snapshot
+UPDATE_PROBE_RC=1
+---- gcos_app DELETE probe (expect 42501) ----
+ERROR:  permission denied for table fee_snapshot
+DELETE_PROBE_RC=1
+
+---- SQLSTATE-explicit probes (VERBOSITY verbose) 2026-12-15T12:54:56Z ----
+ERROR:  42501: permission denied for table fee_snapshot
+LOCATION:  aclcheck_error, aclchk.c:2812
+UPDATE_SQLSTATE_PROBE_DONE
+ERROR:  42501: permission denied for table fee_snapshot
+LOCATION:  aclcheck_error, aclchk.c:2812
+DELETE_SQLSTATE_PROBE_DONE
+0

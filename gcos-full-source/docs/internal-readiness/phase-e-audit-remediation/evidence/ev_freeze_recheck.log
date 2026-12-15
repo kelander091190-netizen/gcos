@@ -1,0 +1,58 @@
+EXEC_UTC: 2026-12-15T12:52:56Z
+END_UTC: 2026-12-15T12:52:56Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: sha256sum frozen 3 files; infrastructure/db migration count+digest; env/pem/key scan workspace vs snapshot /e/GCOS_PRE_REMEDIATION_SNAPSHOT_20261215
+EXIT_CODE: 0
+SUMMARY: frozen 3/3 MATCH (ae4ce7cd…/1f2cf6c2…/b2eb4b06…); migrations digest e288d18a… MATCH, 57 numbered UP (119 sql = 57 UP + 5 non-numbered control + 57 down); env/pem/key scan: 4 hits, 0 new secrets (.env.example x3 pre-existing templates + .venvs certifi cacert.pem)
+ARTIFACT: evidence/ev_freeze_recheck.log (output below)
+===== OUTPUT =====
+== 1) frozen files sha256 ==
+ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de *apps/api/src/auth/session.guard.ts
+1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81 *apps/api/src/platform/platform.guard.ts
+b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9 *packages/contracts/src/payment-state-machine.ts
+CHECK session.guard.ts prefix ae4ce7cd4bcafe66 EXPECTED ae4ce7cd4bcafe66 MATCH
+CHECK platform.guard.ts prefix 1f2cf6c27ef6fe05 EXPECTED 1f2cf6c27ef6fe05 MATCH
+CHECK payment-state-machine.ts prefix b2eb4b063146dd3f EXPECTED b2eb4b063146dd3f MATCH
+== 2) infrastructure/db migrations ==
+sql_total=119  down=57  up_excl_down=62  non_down_non_patch=61
+migrations_digest(all *.sql sorted, sha256sum|sha256sum)=e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16
+EXPECTED_DIGEST=e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16
+MIGRATIONS_DIGEST MATCH (byte-identical to pre-remediation frozen digest)
+newest mtime among *.sql: 0054_phase36_webhook_audit.sql 2026-12-13 23:36:33.249522200 +0800
+note: snapshot /e/GCOS_PRE_REMEDIATION_SNAPSHOT_20261215 only packs roots [packages/shared/src, apps/api/src, apps/web/src, docs/internal-readiness/post-delivery-audit-remediation, scripts, packages/shared/package.json]; infrastructure/db is NOT in snapshot -> direct diff vs snapshot N/A, identity asserted by frozen digest above.
+== 3) workspace scan: .env* / *.pem / *.key (excluding node_modules,.next,dist,dist_*,.turbo) ==
+4
+  WS: .env.example
+  WS: .venvs/credgen-pg312/Lib/site-packages/pip/_vendor/certifi/cacert.pem
+  WS: _website_export_staging/official-website/.env.example
+  WS: docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_SECURITY_HARDENING_AND_DB_RECOVERY_PREP_001/evidence/before/.env.example
+== 3b) snapshot scan (same predicates) ==
+0
+== 3c) diff (snapshot vs workspace) ; '<' = only in snapshot, '>' = only in workspace (NEW) ==
+0a1,4
+> .env.example
+> .venvs/credgen-pg312/Lib/site-packages/pip/_vendor/certifi/cacert.pem
+> _website_export_staging/official-website/.env.example
+> docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_SECURITY_HARDENING_AND_DB_RECOVERY_PREP_001/evidence/before/.env.example
+== 3d) workspace files matching secret patterns excluding *.example* ==
+  NON_EXAMPLE: .venvs/credgen-pg312/Lib/site-packages/pip/_vendor/certifi/cacert.pem
+NON_EXAMPLE_COUNT=1
+== 3e) gitignore for .env? ==
+14:.env
+15:.env.local
+16:.env.*.local
+17:!.env.example
+18:*.pem
+19:*.key
+
+== 4) clarifications appended 2026-12-15T12:53:06Z ==
+numbered UP migrations (basename starts with digit, not *.down.sql, incl 0014a + 0013 patch) = 57 (total *.sql=119, *.down.sql=57, non-down=62, non-numbered=5)
+  -> 57 numbered UP + 5 non-numbered control/acceptance SQL (postgres_migration_ledger_control.sql, _v2, _v2_baseline_extension, postgres_security_acceptance.sql, _def30) + 57 *.down.sql = 119 total *.sql
+  -> matches lead expectation 'UP 迁移数仍 57' under numbered-UP definition; digest e288d18a…54f16 MATCH
+env/key scan mtimes:
+2026-12-08 16:07:55.522210200 +0800  .env.example
+2026-12-14 11:44:03.400985200 +0800  _website_export_staging/official-website/.env.example
+2026-12-01 16:06:47.050960100 +0800  docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_SECURITY_HARDENING_AND_DB_RECOVERY_PREP_001/evidence/before/.env.example
+2026-12-01 02:25:12.456914100 +0800  .venvs/credgen-pg312/Lib/site-packages/pip/_vendor/certifi/cacert.pem
+note: snapshot only packs apps/web/src, apps/api/src, packages/shared/src, docs/internal-readiness/post-delivery-audit-remediation, scripts, packages/shared/package.json -> the 4 hits lie outside snapshot roots, so snapshot diff cannot prove their pre-existence; none of the 4 is new secret material (3 are *.example templates, 1 is certifi cacert.pem CA bundle inside .venvs). No .env / *.key / private *.pem created in workspace roots during remediation.

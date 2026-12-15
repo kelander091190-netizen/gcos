@@ -1,0 +1,28 @@
+EXEC_UTC: 2026-12-15T12:56:29Z
+END_UTC: 2026-12-15T12:56:29Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node /e/tmp/remediation_qa/currency_negative.mjs (real HTTP → http://127.0.0.1:3103/api/v1, API on isolated gcos_chain_verify_003; script copy at /e/tmp/remediation_qa/currency_negative.mjs)
+EXIT_CODE: 0
+SUMMARY: exit=0; 18/18 PASS: unauth POST /products 401 AUTH_UNAUTHENTICATED; authed POST pricingCurrency ABC/XXX/usd/BTC/XTS/null/'' all 400 code=VALIDATION_ERROR (message generic 'Bad Request Exception', field-level detail not in message); PATCH ABC/XXX/usd/null 400; valid USD 1000→$10.00 exp2, JPY 500→¥500 exp0, KWD 250→KWD 0.250 exp3; stored value intact
+ARTIFACT: evidence/ev_http_currency_negative.log (stdout below)
+===== OUTPUT =====
+[PASS] N01 未认证 POST /products → 401 | status=401 body={"error":{"code":"AUTH_UNAUTHENTICATED","message":"Authentication required","request_id":"01c78af8-1455-4634-95a2-b82b3ab03136","retryable":false}}
+[PASS] N02 POST /auth/register 新商户 201 且获得会话 cookie | status=201 tenant=01M9WWD7CWB581T00FAYJJ37MN code=ok
+[PASS] N03 POST /store 201 获得 storeId | status=201 storeId=01M9WWD7E1WSKP6RYCMX80B9XK code=ok
+[PASS] N04 已认证 POST /products pricingCurrency="ABC" → 400 VALIDATION_ERROR (DTO 校验拒绝) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"118333fc-57e0-4b80-bce0-c92eec2b9cce","retryable":false}}
+[PASS] N05 已认证 POST /products pricingCurrency="XXX" → 400 VALIDATION_ERROR (DTO 校验拒绝) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"acb6141b-3c0e-43b1-bac5-158f93a612ab","retryable":false}}
+[PASS] N06 已认证 POST /products pricingCurrency="usd" → 400 VALIDATION_ERROR (DTO 校验拒绝) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"d650ca0e-84b6-48a3-93c3-817c94e505ef","retryable":false}}
+[PASS] N07 已认证 POST /products pricingCurrency="BTC" → 400 VALIDATION_ERROR (DTO 校验拒绝) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"38c3d0fe-b802-4e32-8827-0137a2148eb1","retryable":false}}
+[PASS] N08 已认证 POST /products pricingCurrency="XTS" → 400 VALIDATION_ERROR (DTO 校验拒绝) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"d18a68b4-e918-4c31-9202-102a8e53cfd4","retryable":false}}
+[PASS] N09 已认证 POST /products pricingCurrency=null → 400 VALIDATION_ERROR | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"23cf9f4b-dffe-47b8-8b2d-a5f8e92f503a","retryable":false}}
+[PASS] N10 已认证 POST /products pricingCurrency="" → 400 VALIDATION_ERROR | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"65c6483f-9dba-459d-9a74-eb9002d3365b","retryable":false}}
+[PASS] N11 合法 USD 创建 201 → display_amount=$10.00 exponent=2 | status=201 id=01M9WWD7JDE1ZZN284G76WYFQQ amount_minor=1000 currency=USD display="$10.00" exponent=2
+[PASS] N12 已认证 PATCH /products/:id pricingCurrency="ABC" → 400 VALIDATION_ERROR | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"ec34553c-1769-4417-98ab-09696c0d3ddc","retryable":false}}
+[PASS] N13 已认证 PATCH /products/:id pricingCurrency="XXX" → 400 VALIDATION_ERROR | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"fe053d86-9c81-49fd-9444-a98919672a10","retryable":false}}
+[PASS] N14 已认证 PATCH /products/:id pricingCurrency="usd" → 400 VALIDATION_ERROR | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"fe0306b4-ac20-46f1-9172-5a1379e7807a","retryable":false}}
+[PASS] N15 已认证 PATCH pricingCurrency=null → 400 VALIDATION_ERROR (显式 null fail-closed) | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"1c685fe3-00f4-45de-951b-a699cf0386b7","retryable":false}}
+[PASS] N16 合法 PATCH JPY 500 → 200 display_amount=¥500 exponent=0 | status=200 display="¥500" exponent=0 minor=500
+[PASS] N17 合法 PATCH KWD 250 → 200 display_amount=KWD 0.250 exponent=3 | status=200 display="KWD 0.250" exponent=3 minor=250
+[PASS] N18 负向请求后存储值保持 KWD 250 未被污染 | status=200 currency=KWD minor=250 display="KWD 0.250"
+SUMMARY pass=18 fail=0 total=18 product_id=01M9WWD7JDE1ZZN284G76WYFQQ store_id=01M9WWD7E1WSKP6RYCMX80B9XK

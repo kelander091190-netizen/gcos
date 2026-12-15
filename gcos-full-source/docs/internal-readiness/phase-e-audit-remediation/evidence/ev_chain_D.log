@@ -1,0 +1,20 @@
+# GCOS PHASE E CHAIN EVIDENCE LOG
+# LOG_NAME=ev_chain_D.log
+# START_UTC=2026-12-15T12:57:36.838Z
+# MODE=down
+# WORKDIR=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+# API_BASE=http://127.0.0.1:3103 WEB_BASE=http://127.0.0.1:3104
+# COMMAND=node scripts/phaseE_chain_verify.mjs down
+# RUN_ID=mxopi8nc3033
+# ----------------------------------------------------------------
+# CHAIN=D Web rendered while API is DOWN: must surface real failure, never fall back to sample data or fabricated amounts
+[INFO] GET http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2 (API down) -> HTTP 200 bytes=17215
+[PASS] D01 API 停服后 /s/{slug} → 真实错误态（含 code/request_id），不显示真实商品，也不回退示例商品/示例金额 | status=200 error_ui=true real_product_shown=false sample_shown=false amount_shown=false
+[PASS] D02 API 停服后 /s/{slug} 明示不回落示例数据 | notice=true
+[INFO] GET http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2/products/01M9WWC5GWMXGEZJDB2M8PG5CB (API down) -> HTTP 200 bytes=19432
+[PASS] D03 API 停服后 /s/{slug}/products/{id} → 真实错误态，不显示真实商品，也不回退示例商品/示例金额 | status=200 error_ui=true real_product_shown=false sample_shown=false amount_shown=false
+[PASS] D04 API 停服后 /s/{slug}/products/{id} 明示不回落示例数据 | notice=true
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T12:57:36.902Z
+# TOTAL_STEPS=4 PASS=4 FAIL=0
+CHAIN_EXIT=0

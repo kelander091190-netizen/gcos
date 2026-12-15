@@ -1,0 +1,28 @@
+# GCOS PHASE E CHAIN EVIDENCE LOG
+# LOG_NAME=ev_chain_C.log
+# START_UTC=2026-12-15T12:56:02.738Z
+# MODE=web
+# WORKDIR=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+# API_BASE=http://127.0.0.1:3103 WEB_BASE=http://127.0.0.1:3104
+# COMMAND=node scripts/phaseE_chain_verify.mjs web
+# RUN_ID=mxopg81g9bb8
+# ----------------------------------------------------------------
+# CHAIN=C real Next.js production server rendering (next start) against live API: /s/{slug} and /s/{slug}/products/{id}
+[INFO] GET http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2 -> HTTP 200 bytes=24773
+[PASS] C01 GET /s/{slug} HTTP 200 · 展示服务端商品名与 display_amount "KWD 1.234"（真实渲染，非客户端占位） | status=200 name_found=true amount_found=true
+[PASS] C02 GET /s/{slug} 去除否定式声明后不含示例商户/示例商品/未验证信任表述 | banned_found=[] negative_notices_present=false
+[PASS] C03 GET /s/{slug} 展示中性信任说明（不作时效/资质承诺） | neutral_notice_found=true
+[PASS] C04 GET /s/{slug} 明示金额来源为服务端 | server_source_notice=true
+[INFO] GET http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2/products/01M9WWC5GWMXGEZJDB2M8PG5CB -> HTTP 200 bytes=22252
+[PASS] C05 GET /s/{slug}/products/{id} HTTP 200 · 展示真实商品名与 display_amount "KWD 1.234" | status=200 name_found=true amount_found=true
+[PASS] C06 GET /s/{slug}/products/{id} 去除否定式声明后不含旧 mock 商品表/虚假商户/未验证承诺 | banned_found=[]
+[PASS] C07 GET /s/{slug}/products/{id} 中性边界说明存在 | neutral_notice_found=true
+[PASS] C08 GET /s/{slug}/products/{id} 不显示示例封面图片（如实说明） | no_sample_image_notice=true
+[INFO] GET http://127.0.0.1:3104/s/no-such-store-mxopg16vdcd2 -> HTTP 200 bytes=17208
+[PASS] C09 Web /s/:unknownSlug → 明确错误态（含 request_id 提示），不回落示例商品 | status=200 error_ui=true no_sample_notice=true
+[INFO] GET http://127.0.0.1:3104/s/phasee-store-mxopg16vdcd2/products/<ghost> -> HTTP 200 bytes=19422
+[PASS] C10 Web 未知商品 id → 404 或真实错误态，不展示示例商品 | status=200 error_ui=true has_mock=false
+# ----------------------------------------------------------------
+# END_UTC=2026-12-15T12:56:02.950Z
+# TOTAL_STEPS=10 PASS=10 FAIL=0
+CHAIN_EXIT=0

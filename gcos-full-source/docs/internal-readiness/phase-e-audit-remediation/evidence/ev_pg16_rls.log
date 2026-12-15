@@ -1,0 +1,42 @@
+EXEC_UTC: 2026-12-15T12:54:42Z
+END_UTC: 2026-12-15T12:54:44Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: FEE_SNAPSHOT_PERSISTENCE_MODE=postgres FEE_SNAPSHOT_PG_RUNTIME=1 FEE_SNAPSHOT_PG_DATABASE=gcos_fee_snapshot_rls_verify_002 FEE_SNAPSHOT_PG_HOST=127.0.0.1 FEE_SNAPSHOT_PG_PORT=55435 FEE_SNAPSHOT_PG_ADMIN_USER=migadmin FEE_SNAPSHOT_PG_ADMIN_PASSWORD=<redacted> APP_DB_PASSWORD=<redacted> ./node_modules/.bin/vitest run src/fees/fee-snapshot-persistence.test.ts --reporter=default --reporter=json --reporter=verbose
+EXIT_CODE: 0
+SUMMARY: exit=0; gate OPEN suite; 12/12 PASS 0 failed 0 skipped; target DB=gcos_fee_snapshot_rls_verify_002 @127.0.0.1:55435, app user gcos_app (test 01 asserts non-bypassrls+FORCE RLS; test 08 asserts 42501; test 09 fail-closed no tenant ctx)
+ARTIFACT: evidence/ev_pg16_rls.log + /e/tmp/remediation_qa/b2_fee.json
+===== OUTPUT =====
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m01 connects as gcos_app without bypassrls against a FORCE RLS policy
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m02 fixture tenants are legal ULIDs and are owned by fixture users
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m03 saves a snapshot and reads it back with the INTERNAL_SIMULATION fact label
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m04 replay of the same snapshotKey is idempotent (still exactly one row)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m05 read isolation: tenant A sees only its own rows, tenant B sees only its own
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m06 tenant B cannot fetch tenant A snapshot by key (RLS, not just a WHERE clause)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m07 forging another tenant_id on INSERT is rejected by RLS WITH CHECK (42501)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m08 gcos_app has no UPDATE/DELETE on fee_snapshot (42501 permission denied)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m09 fails closed without a tenant context (adapter rejects; raw read sees nothing)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m10 rejects malformed tenant ids before touching the database
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m11 rolls back the whole transaction when the callback throws (0 rows remain)
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts[2m > [22mFeeSnapshot PG adapter against isolated PostgreSQL 16 (gate OPEN)[2m > [22m12 a max:1 pool reuses one connection without leaking tenant context
+ [32m✓[39m src/fees/fee-snapshot-persistence.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 243[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 20:54:43
+[2m   Duration [22m 947ms[2m (transform 92ms, setup 0ms, collect 392ms, tests 243ms, environment 0ms, prepare 96ms)[22m
+
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 20:54:43
+[2m   Duration [22m 949ms[2m (transform 92ms, setup 0ms, collect 392ms, tests 243ms, environment 0ms, prepare 96ms)[22m
+
+JSON report written to E:/tmp/remediation_qa/b2_fee.json

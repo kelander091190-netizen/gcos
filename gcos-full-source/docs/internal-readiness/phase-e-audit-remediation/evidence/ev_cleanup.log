@@ -1,0 +1,30 @@
+EXEC_UTC: 2026-12-15T12:57:51Z
+END_UTC: 2026-12-15T12:57:51Z
+GIT_HEAD: 44cbb566f8ed6ceab5faa504637c022e5deb584e (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: taskkill API(3103)/WEB(3104) + netstat/curl/tasklist/docker ps verification
+EXIT_CODE: 0
+SUMMARY: API(3103) and Web(3104) production processes stopped; no listeners on 3103/3104; PG16(55435) and Redis(16381) containers left running (not removed, per lead decision)
+ARTIFACT: evidence/ev_cleanup.log + ev_runtime_api_3103.log + ev_runtime_web_3104.log
+===== OUTPUT =====
+== cleanup 2026-12-15T12:57:46Z ==
+taskkill API PID 9848 (pid from netstat 0.0.0.0:3103 listener) rc=success; taskkill WEB PID 22736 rc=see above
+--- listeners on 3103/3104 after cleanup (expect none):
+NO_LISTENERS_3103_3104
+--- probes:
+api_3103_http=000 curl_rc=7
+web_3104_http=000 curl_rc=7
+--- node processes still running (host-wide, informational):
+node.exe                      7952 Console                    1     58,580 K
+node.exe                     24172 Console                    1     35,824 K
+node.exe                      6968 Console                    1     53,664 K
+--- containers untouched (PG/Redis kept for lead decision):
+gcos-phaseE-remediation-redis | Up 34 minutes | 127.0.0.1:16381->6379/tcp
+gcos-phaseE-remediation-pg16 | Up 34 minutes | 127.0.0.1:55435->5432/tcp
+gcos-phase33-migverify-pg16 | Exited (255) 26 hours ago | 5432/tcp
+gcos-migverify-pg16 | Exited (255) 26 hours ago | 0.0.0.0:55433->5432/tcp
+gcos-rt-redis | Up 25 hours | 127.0.0.1:16379->6379/tcp
+gcos-mvp05-s2-pg16-test | Up 25 hours (healthy) | 127.0.0.1:55432->5432/tcp
+--- ports 55435/16381 still listening:
+  TCP    127.0.0.1:16381        0.0.0.0:0              LISTENING       11532
+  TCP    127.0.0.1:55435        0.0.0.0:0              LISTENING       11532
