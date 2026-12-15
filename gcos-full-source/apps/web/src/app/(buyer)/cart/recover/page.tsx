@@ -182,7 +182,7 @@ export default function CartRecoverPage() {
       </div>
 
       <div className="mt-6 text-center">
-        <Link href="/s/koto" className="text-[12px] text-brand-600 hover:underline">继续浏览商品</Link>
+        <Link href="/" className="text-[12px] text-brand-600 hover:underline">继续浏览商品</Link>
       </div>
 
       {DEMO_MODE && (

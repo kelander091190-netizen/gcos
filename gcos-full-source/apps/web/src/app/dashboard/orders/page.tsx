@@ -69,7 +69,7 @@ export default function OrdersPage() {
             <Button variant="secondary" size="md" disabled title="导出依赖后端报表端点，当前未接入">
               <Download className="h-4 w-4" /> 导出
             </Button>
-            <Link href="/s/koto">
+            <Link href="/dashboard/website">
               <Button size="md">查看店铺</Button>
             </Link>
           </>

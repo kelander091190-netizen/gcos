@@ -75,10 +75,10 @@ export const merchantTicketsPage: SimpleTablePage = {
   ],
   columns: ["工单号", "主题", "买家", "优先级", "状态", "更新时间"],
   rows: [
-    ["TK-5521", "下载链接失效", "S. Kim", "高", "待处理", "12 分钟前"],
-    ["TK-5518", "服务交付延期咨询", "Lin Wei", "中", "处理中", "1 小时前"],
-    ["TK-5509", "发票信息修改", "A. Tanaka", "低", "待处理", "3 小时前"],
-    ["TK-5490", "请求重新发送授权文件", "Chen Yu", "中", "已解决", "昨天"],
+    ["示例工单-4", "下载链接失效", "S. Kim", "高", "待处理", "12 分钟前"],
+    ["示例工单-3", "服务交付延期咨询", "Lin Wei", "中", "处理中", "1 小时前"],
+    ["示例工单-2", "发票信息修改", "A. Tanaka", "低", "待处理", "3 小时前"],
+    ["示例工单-1", "请求重新发送授权文件", "Chen Yu", "中", "已解决", "昨天"],
   ],
   apiDeps: [
     "GET /merchant/ops/tickets",
@@ -141,15 +141,15 @@ export const merchantProfilePage: SimpleTablePage = {
   desc: "商户主体信息与对外展示资料。修改主体信息可能触发重新审核。",
   breadcrumb: ["商户后台", "设置", "商户资料"],
   stats: [
-    { label: "商户名称", value: "Studio Koto" },
+    { label: "商户名称", value: "示例商户" },
     { label: "主体类型", value: "个体事业主" },
     { label: "所属市场", value: "日本" },
     { label: "资料完整度", value: "92%" },
   ],
   columns: ["字段", "当前值", "可见性", "更新时间"],
   rows: [
-    ["商户名称", "Studio Koto", "公开", "3 天前"],
-    ["联系邮箱", "owner@studio.com", "仅平台", "3 天前"],
+    ["商户名称", "示例商户", "公开", "3 天前"],
+    ["联系邮箱", "owner@example.invalid", "仅平台", "3 天前"],
     ["经营类目", "数字商品 / 设计服务", "公开", "上月"],
     ["注册地址", "Tokyo, JP", "仅平台", "上月"],
   ],
@@ -265,10 +265,10 @@ export const platformTicketsPage: SimpleTablePage = {
   ],
   columns: ["工单号", "来源", "主题", "优先级", "负责人", "状态"],
   rows: [
-    ["TK-8812", "商户 / Studio Koto", "结算周期疑问", "中", "未分配", "待处理"],
-    ["TK-8808", "买家 / S. Kim", "下载授权失败", "高", "ops.chen", "处理中"],
-    ["TK-8801", "商户 / Pixel Forge", "KYB 补件指导", "中", "ops.lin", "处理中"],
-    ["TK-8790", "买家 / A. Tanaka", "发票信息更正", "低", "ops.chen", "已关闭"],
+    ["示例工单-8", "商户 / 示例商户", "结算周期疑问", "中", "未分配", "待处理"],
+    ["示例工单-7", "买家 / S. Kim", "下载授权失败", "高", "ops.chen", "处理中"],
+    ["示例工单-6", "商户 / Pixel Forge", "KYB 补件指导", "中", "ops.lin", "处理中"],
+    ["示例工单-5", "买家 / A. Tanaka", "发票信息更正", "低", "ops.chen", "已关闭"],
   ],
   apiDeps: [
     "GET /platform/ops/tickets",

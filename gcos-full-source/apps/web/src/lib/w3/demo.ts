@@ -15,7 +15,7 @@ import type { ThemeTokens } from "./registry";
 
 export const DEMO_SITE = {
   id: "demo-site-studio-koto",
-  name: "Studio Koto",
+  name: "示例站点",
   slug: "studio-koto",
   status: "draft",
 };
@@ -35,7 +35,7 @@ const fid = (n: number) => `01JQZ9F7H2K4M6P8R0T3V5W7X${n}`;
 
 /** 演示商品（价格文案仅用于展示排版，来源标记为 demo） */
 export const DEMO_PRODUCTS: SiteProduct[] = [
-  { id: pid(0), title: "Koto 品牌视觉模板包", summary: "12 套版式 + 字体搭配 + 色彩规范，Figma 与 AI 双格式。", priceLabel: "¥ 1,280", status: "active", imageUrl: "/w3-demo/asset-1.svg", isDemo: true },
+  { id: pid(0), title: "示例品牌视觉模板包", summary: "12 套版式 + 字体搭配 + 色彩规范，Figma 与 AI 双格式。", priceLabel: "¥ 1,280", status: "active", imageUrl: "/w3-demo/asset-1.svg", isDemo: true },
   { id: pid(1), title: "字体排印指南 · PDF", summary: "86 页中英混排规则，附 24 个可复用排版样例。", priceLabel: "¥ 268", status: "active", imageUrl: "/w3-demo/asset-2.svg", isDemo: true },
   { id: pid(2), title: "一对一品牌咨询 · 60 分钟", summary: "线上会议，梳理定位、视觉与上线节奏，含会后纪要。", priceLabel: "¥ 1,800", status: "active", imageUrl: "/w3-demo/asset-3.svg", isDemo: true },
   { id: pid(3), title: "Logo 设计 · 标准包", summary: "3 版初稿、2 轮修改、全套源文件与使用规范。", priceLabel: "¥ 4,600", status: "active", imageUrl: "/w3-demo/asset-4.svg", isDemo: true },
@@ -77,12 +77,12 @@ const navLinks = [
 ];
 
 function navbar() {
-  return block("navbar", { title: "Studio Koto", brandFileId: fid(6), links: navLinks, layout: "simple" });
+  return block("navbar", { title: "示例站点", brandFileId: fid(6), links: navLinks, layout: "simple" });
 }
 
 function footer() {
   return block("footer", {
-    text: "© 2026 Studio Koto · 保留所有权利",
+    text: "© 2026 示例站点 · 保留所有权利",
     align: "center",
     links: [
       { label: "隐私政策", url: "/legal/privacy" },
@@ -192,7 +192,7 @@ export const DEMO_PAGES: PageDoc[] = [
     blocks: [
       navbar(),
       block("hero", {
-        title: "关于 Studio Koto",
+        title: "关于 示例站点",
         subtitle: "一个两人工作室，专注独立创作者品牌与数字商品体验。",
         label: "",
         href: "/",
@@ -200,14 +200,14 @@ export const DEMO_PAGES: PageDoc[] = [
         imageFileId: fid(1),
       }),
       block("creator_profile", {
-        title: "Koto · 主理人",
+        title: "示例主理人",
         text: "前互联网产品设计师，2019 年开始为独立创作者做品牌。相信好设计不是装饰，而是让人更快理解你在做什么。",
         fileId: fid(1),
       }),
       block("rich_text", {
         text: "我们只接能做出差异的项目。如果你正在做数字商品、课程或服务型业务，欢迎先看看我们的模板与案例，再决定是否合作。\n\n工作室目前固定在杭州，远程协作覆盖亚洲时区。",
       }),
-      block("contact", { email: "hello@studiokoto.design", phone: "+86 571 8888 0000", links: [{ label: "小红书", url: "https://example.com/xiaohongshu" }] }),
+      block("contact", { email: "hello@example.invalid", phone: "—", links: [{ label: "小红书", url: "https://example.com/xiaohongshu" }] }),
       footer(),
     ],
   },

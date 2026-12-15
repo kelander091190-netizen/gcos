@@ -11,13 +11,15 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsSupportedCurrency } from '../common/validators/is-supported-currency.validator';
 
 export class MoneyDto {
   @IsInt()
   @Min(1)
   amount_minor!: number;
 
-  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter uppercase code' })
+  @IsString()
+  @IsSupportedCurrency({ message: 'currency must be a supported ISO-4217 currency code' })
   currency!: string;
 }
 

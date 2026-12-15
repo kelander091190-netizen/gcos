@@ -29,10 +29,10 @@ export const teamPage: SimpleTablePage = {
   ],
   columns: ["成员", "邮箱", "角色", "状态", "最后活跃"],
   rows: [
-    ["Studio Koto", "owner@studio.com", "Owner", "活跃", "刚刚"],
-    ["Finance Team", "finance@studio.com", "Finance", "活跃", "2 小时前"],
-    ["Design Lead", "design@studio.com", "Admin", "活跃", "昨天"],
-    ["Support", "support@studio.com", "Staff", "活跃", "3 天前"],
+    ["示例商户", "owner@example.invalid", "Owner", "活跃", "刚刚"],
+    ["Finance Team", "finance@example.invalid", "Finance", "活跃", "2 小时前"],
+    ["Design Lead", "design@example.invalid", "Admin", "活跃", "昨天"],
+    ["Support", "support@example.invalid", "Staff", "活跃", "3 天前"],
   ],
 };
 

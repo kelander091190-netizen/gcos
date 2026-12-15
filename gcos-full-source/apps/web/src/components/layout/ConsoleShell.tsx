@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ChevronDown, Search, Bell, Plus, Menu, X, ExternalLink,
-  Check, Store, ShieldCheck, Globe,
+  Check, Store, ShieldCheck, Globe, UserRound,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DemoRibbon } from "@/components/layout/DemoRibbon";
@@ -14,6 +14,8 @@ import {
   merchantNav, platformNav, siteNav, type NavGroup, type NavItem,
 } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { useApiDetail } from "@/lib/use-api-list";
+import { API_PATHS, DEMO_MODE } from "@/lib/api-client";
 
 type Workspace = "merchant" | "platform" | "site";
 
@@ -21,7 +23,8 @@ const workspaceMeta: Record<
   Workspace,
   { label: string; sub: string; icon: typeof Store; home: string; nav: NavGroup[] | NavItem[] }
 > = {
-  merchant: { label: "商户后台", sub: "Studio Koto", icon: Store, home: "/dashboard", nav: merchantNav },
+  // 不冒充具体商户：副标题只写中性工作区名，真实商户名由 GET /auth/me 填充（失败则保持中性）。
+  merchant: { label: "商户后台", sub: "商户工作台", icon: Store, home: "/dashboard", nav: merchantNav },
   platform: { label: "平台后台", sub: "GCOS Operations", icon: ShieldCheck, home: "/platform", nav: platformNav },
   site: { label: "建站中心", sub: "站点工作台", icon: Globe, home: "/dashboard/website", nav: [{ title: "建站", items: siteNav }] },
 };
@@ -46,6 +49,17 @@ export function ConsoleShell({
   const [wsOpen, setWsOpen] = useState(false);
   const meta = workspaceMeta[workspace];
   const MetaIcon = meta.icon;
+  /**
+   * 顶栏/侧栏的会话标识：商户工作区尝试读取 GET /auth/me 的真实 merchant_name；
+   * 加载中、失败或非商户工作区一律回退中性文案「当前会话」，绝不虚构姓名/租户。
+   */
+  const me = useApiDetail<{ merchant_name?: string; tenant_name?: string; email?: string }>(
+    !DEMO_MODE && workspace === "merchant" ? API_PATHS.auth.auth_me_get : null,
+  );
+  const sessionName = workspace === "merchant" ? (me.data?.merchant_name?.trim() || "当前会话") : "当前会话";
+  // 副标题只说明会话来源为服务端认证，不编造角色名（如 "Owner"）。
+  const sessionSub = "服务端认证";
+  const workspaceSub = workspace === "merchant" && me.data?.merchant_name ? sessionName : meta.sub;
 
   const groups = meta.nav as NavGroup[];
 
@@ -77,7 +91,7 @@ export function ConsoleShell({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12px] font-semibold text-white">{meta.label}</span>
-                  <span className="block truncate text-[10px] text-white/50">{meta.sub}</span>
+                  <span className="block truncate text-[10px] text-white/50">{workspaceSub}</span>
                 </span>
                 <ChevronDown className={cn("h-3.5 w-3.5 text-white/50 transition", wsOpen && "rotate-180")} />
               </button>
@@ -234,12 +248,12 @@ export function ConsoleShell({
                 <Plus className="h-3.5 w-3.5" /> {workspace === "platform" ? "审核" : "新建"}
               </Link>
               <div className="ml-1 flex items-center gap-2 border-l border-surface-line pl-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-[11px] font-semibold text-white">
-                  SK
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                  <UserRound className="h-4 w-4" />
                 </span>
                 <div className="hidden leading-tight lg:block">
-                  <div className="text-xs font-medium text-ink">Studio Koto</div>
-                  <div className="text-[10px] text-slate-400">Tenant Owner</div>
+                  <div className="text-xs font-medium text-ink">{sessionName}</div>
+                  <div className="text-[10px] text-slate-400">{sessionSub}</div>
                 </div>
               </div>
             </div>

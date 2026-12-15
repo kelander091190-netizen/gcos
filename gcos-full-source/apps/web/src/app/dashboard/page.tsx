@@ -64,12 +64,12 @@ export default function DashboardPage() {
     setOverviewPath(`/merchant/reports/overview?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
   }, []);
   const overview = useApiDetail<Record<string, unknown>>(DEMO_MODE ? null : overviewPath);
-  // D-06：欢迎语不再硬编码 "Koto Studio"，改为 GET /auth/me 服务端返回的 merchant_name。
+  // D-06：欢迎语不再硬编码示例商户名，改为 GET /auth/me 服务端返回的 merchant_name。
   const me = useApiDetail<{ merchant_name?: string; tenant_name?: string; email?: string }>(
     DEMO_MODE ? null : API_PATHS.auth.auth_me_get,
   );
   const welcomeName = DEMO_MODE
-    ? "Koto Studio"
+    ? "示例商户"
     : (me.data?.merchant_name ?? me.data?.tenant_name ?? me.data?.email ?? "当前商户");
   const recentOrders = DEMO_MODE ? orders : realOrders;
   const realStats = [

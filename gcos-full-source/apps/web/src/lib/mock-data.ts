@@ -86,11 +86,11 @@ export interface MerchantRow {
 }
 
 export const platformMerchants: MerchantRow[] = [
-  { id: "T-1042", name: "Studio Koto", slug: "koto.gcos.shop", country: "JP", onboarding: "enabled", gcosReview: "通过", store: "已发布" },
-  { id: "T-1039", name: "Pixel Forge", slug: "pixelforge.gcos.shop", country: "SG", onboarding: "action_required", gcosReview: "通过", store: "已发布" },
-  { id: "T-1036", name: "北纬设计", slug: "beiwei.gcos.shop", country: "CN-HK", onboarding: "draft", gcosReview: "待审", store: "未发布" },
-  { id: "T-1031", name: "Craft & Co.", slug: "craftco.gcos.shop", country: "AU", onboarding: "enabled", gcosReview: "通过", store: "已发布" },
-  { id: "T-1028", name: "Meridian Art", slug: "meridian.gcos.shop", country: "US", onboarding: "enabled", gcosReview: "拒绝", store: "未发布" },
+  { id: "示例租户", name: "示例商户", slug: "example.invalid", country: "JP", onboarding: "enabled", gcosReview: "通过", store: "已发布" },
+  { id: "T-1039", name: "Pixel Forge", slug: "shop-b.example.invalid", country: "SG", onboarding: "action_required", gcosReview: "通过", store: "已发布" },
+  { id: "T-1036", name: "北纬设计", slug: "shop-e.example.invalid", country: "CN-HK", onboarding: "draft", gcosReview: "待审", store: "未发布" },
+  { id: "T-1031", name: "Craft & Co.", slug: "shop-c.example.invalid", country: "AU", onboarding: "enabled", gcosReview: "通过", store: "已发布" },
+  { id: "T-1028", name: "Meridian Art", slug: "shop-d.example.invalid", country: "US", onboarding: "enabled", gcosReview: "拒绝", store: "未发布" },
 ];
 
 export interface TrustCaseRow {

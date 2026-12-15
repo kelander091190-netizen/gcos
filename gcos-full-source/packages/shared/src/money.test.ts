@@ -6,6 +6,7 @@ import {
   currencyExponent,
   decimalStringToMinor,
   isSafeMinor,
+  isSupportedCurrency,
   minorToDecimalString,
   presentMoney,
 } from './money';
@@ -136,6 +137,81 @@ describe('presentMoney — extended active currencies render instead of UNSUPPOR
         issue: 'CURRENCY_UNSUPPORTED',
       });
     }
+  });
+});
+
+describe('isSupportedCurrency — single source of truth for supported ISO-4217 codes', () => {
+  it('accepts explicitly listed ISO-4217 codes', () => {
+    for (const code of ['USD', 'EUR', 'JPY', 'KWD', 'CNY', 'TWD', 'THB', 'NZD', 'INR', 'AED', 'SEK', 'BRL', 'ZAR']) {
+      expect(isSupportedCurrency(code)).toBe(true);
+    }
+  });
+
+  it('rejects non-ISO, malformed and non-string values', () => {
+    for (const value of [
+      'ABC', 'XXX', 'XTS', 'BTC', 'ETH', 'usd', 'US', '', null, undefined, 123, 'USDD',
+      'toString', '__proto__', 'constructor',
+    ]) {
+      expect(isSupportedCurrency(value)).toBe(false);
+    }
+  });
+
+  it('assertMoney and addMinor reject non-ISO currencies', () => {
+    expect(() => assertMoney({ amount_minor: 100, currency: 'ABC' })).toThrow(
+      'currency must be a supported ISO-4217 currency code',
+    );
+    expect(() => assertMoney({ amount_minor: 100, currency: 'BTC' })).toThrow(
+      'currency must be a supported ISO-4217 currency code',
+    );
+    expect(() =>
+      addMinor({ amount_minor: 100, currency: 'ABC' }, { amount_minor: 100, currency: 'ABC' }),
+    ).toThrow('currency must be a supported ISO-4217 currency code');
+    expect(() => assertMoney({ amount_minor: 100, currency: 'TWD' })).not.toThrow();
+  });
+});
+
+describe('presentMoney round-trip — extended active currencies', () => {
+  it('renders TWD / NZD / THB / INR / AED / SEK / BRL / ZAR with exponent 2', () => {
+    const expected: [string, string][] = [
+      ['TWD', 'NT$299.00'],
+      ['NZD', 'NZ$299.00'],
+      ['THB', 'THB\u00a0299.00'],
+      ['INR', '\u20b9299.00'],
+      ['AED', 'AED\u00a0299.00'],
+      ['SEK', 'SEK\u00a0299.00'],
+      ['BRL', 'R$299.00'],
+      ['ZAR', 'ZAR\u00a0299.00'],
+    ];
+    for (const [currency, display] of expected) {
+      const p = presentMoney(29900, currency);
+      expect(p).toMatchObject({
+        amountMinor: 29900,
+        currency,
+        currencyExponent: 2,
+        displayAmount: display,
+        valid: true,
+        issue: null,
+      });
+      const decimal = minorToDecimalString(29900, currency);
+      expect(decimal).toBe('299.00');
+      expect(decimalStringToMinor(decimal, currency)).toEqual({
+        ok: true,
+        amountMinor: 29900,
+        currency,
+        currencyExponent: 2,
+      });
+    }
+  });
+
+  it('keeps BTC as CURRENCY_UNSUPPORTED (never a fake display amount)', () => {
+    expect(presentMoney(100, 'BTC')).toMatchObject({
+      amountMinor: 100,
+      currency: 'BTC',
+      currencyExponent: null,
+      displayAmount: null,
+      valid: false,
+      issue: 'CURRENCY_UNSUPPORTED',
+    });
   });
 });
 

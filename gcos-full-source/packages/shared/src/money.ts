@@ -26,8 +26,8 @@ export function assertMoney(m: Money): void {
   if (!isSafeMinor(m.amount_minor)) {
     throw new Error('amount_minor must be a safe integer (minor units, no float)');
   }
-  if (!CURRENCY_RE.test(m.currency)) {
-    throw new Error('currency must be a 3-letter uppercase ISO code');
+  if (!isSupportedCurrency(m.currency)) {
+    throw new Error('currency must be a supported ISO-4217 currency code');
   }
 }
 
@@ -231,17 +231,26 @@ export const ISO_4217_EXPONENTS: Readonly<Record<string, number>> = Object.freez
 });
 
 /**
+ * True only for a `^[A-Z]{3}$` string that is EXPLICITLY listed in the
+ * ISO-4217 table. Own-property lookup only — the prototype chain is never
+ * consulted (e.g. 'toString', '__proto__' or 'constructor' are not currencies).
+ */
+export function isSupportedCurrency(currency: unknown): currency is string {
+  return (
+    typeof currency === 'string' &&
+    CURRENCY_RE.test(currency) &&
+    Object.prototype.hasOwnProperty.call(ISO_4217_EXPONENTS, currency)
+  );
+}
+
+/**
  * Minor-unit exponent for a currency code.
  * Returns null when the value is not a `^[A-Z]{3}$` string OR when the code is
  * not in the explicit table (unsupported — fail closed).
  */
 export function currencyExponent(currency: unknown): number | null {
-  if (typeof currency !== 'string') return null;
-  if (!CURRENCY_RE.test(currency)) return null;
-  const exponent = Object.prototype.hasOwnProperty.call(ISO_4217_EXPONENTS, currency)
-    ? ISO_4217_EXPONENTS[currency]
-    : undefined;
-  return typeof exponent === 'number' ? exponent : null;
+  if (!isSupportedCurrency(currency)) return null;
+  return ISO_4217_EXPONENTS[currency] ?? null;
 }
 
 /* ------------------------------------------------------------------ *

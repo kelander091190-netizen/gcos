@@ -1,24 +1,44 @@
+"use client";
+
 import Link from "next/link";
 import {
   Building2, Fingerprint, Plug, UserCog, ShieldCheck, Bell,
-  ArrowRight, CheckCircle2, AlertTriangle, Clock, Archive, Calculator, MailCheck,
+  ArrowRight, AlertTriangle, Clock, Archive, Calculator, MailCheck,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardBody, Badge } from "@/components/ui/primitives";
 import { CapabilityBadge } from "@/components/ui/Capability";
+import { useApiDetail } from "@/lib/use-api-list";
+import { API_PATHS } from "@/lib/api-client";
 
-/** 设置总览：所有设置子域的入口与合规状态摘要，不重复各子页内容。 */
+type MerchantProfile = {
+  tenant_id?: string;
+  display_name?: string | null;
+  contact_email?: string | null;
+  updated_at?: string;
+};
+
+/**
+ * 设置总览：所有设置子域的入口与合规状态摘要，不重复各子页内容。
+ * 身份与状态只来自真实接口：当前商户卡片读取 GET /merchant/profile；
+ * 加载中 / 失败 / 空数据时显示中性占位，绝不虚构商户名、租户号、域名或上线状态。
+ * 各子域的实时状态（完整度、成员数、MFA、未读数等）不在本页编造数字，统一标注「以子页为准」。
+ */
 export default function SettingsPage() {
+  const profile = useApiDetail<MerchantProfile>(API_PATHS.merchant.merchant_profile_get);
+  const p = profile.data;
+  const loaded = profile.status === "ready" && Boolean(p);
+
   const items = [
-    { href: "/dashboard/settings/profile", icon: Building2, title: "商户资料", desc: "主体信息、经营类目与对外展示", status: "完整度 92%", tone: "green" },
-    { href: "/dashboard/settings/identity", icon: Fingerprint, title: "身份认证", desc: "KYC / KYB 材料与审核进度", status: "KYB 审核中", tone: "amber", cap: "KYC_KYB" },
-    { href: "/dashboard/settings/provider", icon: Plug, title: "Provider 账户", desc: "支付服务商绑定与能力", status: "未激活", tone: "red", cap: "PROVIDER" },
-    { href: "/dashboard/settings/team", icon: UserCog, title: "团队权限", desc: "成员、角色与邀请", status: "5 名成员", tone: "slate", cap: "TEAM" },
-    { href: "/dashboard/settings/account", icon: ShieldCheck, title: "账户安全", desc: "密码、MFA 与会话", status: "MFA 已启用", tone: "green", cap: "MFA" },
+    { href: "/dashboard/settings/profile", icon: Building2, title: "商户资料", desc: "主体信息、经营类目与对外展示", status: loaded ? "已加载" : "以子页为准", tone: "slate" },
+    { href: "/dashboard/settings/identity", icon: Fingerprint, title: "身份认证", desc: "KYC / KYB 材料与审核进度", status: "以子页为准", tone: "slate", cap: "KYC_KYB" },
+    { href: "/dashboard/settings/provider", icon: Plug, title: "Provider 账户", desc: "支付服务商绑定与能力", status: "以子页为准", tone: "slate", cap: "PROVIDER" },
+    { href: "/dashboard/settings/team", icon: UserCog, title: "团队权限", desc: "成员、角色与邀请", status: "以子页为准", tone: "slate", cap: "TEAM" },
+    { href: "/dashboard/settings/account", icon: ShieldCheck, title: "账户安全", desc: "密码、MFA 与会话", status: "以子页为准", tone: "slate", cap: "MFA" },
     { href: "/dashboard/settings/fee-simulation", icon: Calculator, title: "费率模拟", desc: "版本化费率内部试算（不产生真实计费）", status: "INTERNAL_SIM", tone: "amber" },
     { href: "/dashboard/settings/notification-preferences", icon: MailCheck, title: "通知偏好", desc: "按类目/渠道管理通知开关与退订", status: "SECURITY 必选", tone: "amber" },
     { href: "/dashboard/settings/tenant-lifecycle", icon: Archive, title: "租户导出与关闭", desc: "租户级数据导出与关闭申请（非个人生命周期）", status: "NOT_LIVE", tone: "amber" },
-    { href: "/dashboard/notifications", icon: Bell, title: "通知中心", desc: "订单、退款、结算与合规通知", status: "7 条未读", tone: "amber" },
+    { href: "/dashboard/notifications", icon: Bell, title: "通知中心", desc: "订单、退款、结算与合规通知", status: "以子页为准", tone: "slate" },
   ] as const;
 
   return (
@@ -36,16 +56,24 @@ export default function SettingsPage() {
           <div className="flex items-start justify-between">
             <div>
               <div className="text-[11px] text-slate-500">当前商户</div>
-              <div className="mt-1 text-lg font-semibold text-ink">Studio Koto</div>
-              <div className="mt-1 text-[11.5px] text-slate-500">日本 · 个体事业主 · 已运营 14 个月</div>
+              <div className="mt-1 text-lg font-semibold text-ink">
+                {loaded ? (p?.display_name?.trim() || "未命名商户") : profile.status === "loading" ? "正在加载商户资料…" : "未加载商户资料"}
+              </div>
+              <div className="mt-1 text-[11.5px] text-slate-500">
+                {loaded && p?.contact_email
+                  ? `联系邮箱：${p.contact_email}`
+                  : profile.status === "error"
+                    ? `读取失败（${profile.error ?? "服务不可用"}），以 GET /merchant/profile 返回为准`
+                    : "商户身份与主体信息以 GET /merchant/profile 返回为准"}
+              </div>
             </div>
-            <Badge tone="brand">已启用</Badge>
+            <Badge tone={loaded ? "slate" : "amber"}>{loaded ? "服务端数据" : "未加载"}</Badge>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {[
-              { k: "租户 ID", v: "T-1042", icon: Building2 },
-              { k: "店铺", v: "koto.gcos.shop", icon: Plug },
-              { k: "上线状态", v: "已发布", icon: CheckCircle2 },
+              { k: "租户 ID", v: loaded ? (p?.tenant_id ?? "—") : "—", icon: Building2 },
+              { k: "店铺", v: "以店铺设置为准", icon: Plug },
+              { k: "上线状态", v: "以建站/店铺子页为准", icon: ShieldCheck },
             ].map((x) => {
               const Icon = x.icon;
               return (
@@ -53,7 +81,7 @@ export default function SettingsPage() {
                   <div className="flex items-center gap-1.5 text-[10.5px] text-slate-400">
                     <Icon className="h-3 w-3" /> {x.k}
                   </div>
-                  <div className="mt-1 font-mono text-[12px] text-ink">{x.v}</div>
+                  <div className="mt-1 break-all font-mono text-[12px] text-ink">{x.v}</div>
                 </div>
               );
             })}
@@ -65,11 +93,12 @@ export default function SettingsPage() {
             <AlertTriangle className="h-4 w-4 text-amber-600" />
             <div className="text-[12.5px] font-semibold text-ink">合规待办</div>
           </div>
+          {/* 不在总览页编造待办数量或截止天数；只陈述机制，具体状态以对应子页的服务端返回为准。 */}
           <ul className="mt-3 space-y-2.5">
             {[
-              { t: "KYB 受益所有人声明待补件", tone: "text-amber-700", icon: Clock },
-              { t: "Provider 账户未激活，暂不可收款", tone: "text-red-700", icon: AlertTriangle },
-              { t: "距离 KYB 复审还有 28 天", tone: "text-slate-500", icon: Clock },
+              { t: "KYC / KYB 材料与审核进度以「身份认证」子页的服务端返回为准", tone: "text-slate-600", icon: Clock },
+              { t: "Provider 绑定与激活状态以「Provider 账户」子页为准", tone: "text-slate-600", icon: AlertTriangle },
+              { t: "高风险变更需 maker-checker 与二次验证，并记录审计日志", tone: "text-slate-600", icon: ShieldCheck },
             ].map((x) => {
               const Icon = x.icon;
               return (
@@ -103,13 +132,7 @@ export default function SettingsPage() {
               <div className="mt-3 flex items-center justify-between">
                 <span
                   className={`text-[11px] font-medium ${
-                    it.tone === "green"
-                      ? "text-down"
-                      : it.tone === "amber"
-                        ? "text-amber-600"
-                        : it.tone === "red"
-                          ? "text-up"
-                          : "text-slate-500"
+                    it.tone === "amber" ? "text-amber-600" : "text-slate-500"
                   }`}
                 >
                   {it.status}

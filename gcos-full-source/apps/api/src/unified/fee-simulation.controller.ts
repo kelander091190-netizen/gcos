@@ -1,12 +1,13 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsEnum, IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Request } from 'express';
 import { ok } from '@gcos/shared';
 import { SessionGuard } from '../auth/session.guard';
 import { MerchantRoleGuard, RequireMerchantPermission } from '../auth/merchant-role.guard';
 import { MerchantPermission } from '../auth/merchant-permissions';
 import { CsrfGuard } from '../common/csrf/csrf.guard';
+import { IsSupportedCurrency } from '../common/validators/is-supported-currency.validator';
 import { UnifiedDomainError, unifiedHttpException } from './unified.errors';
 import { simulateFee } from './fee-simulation';
 
@@ -21,7 +22,7 @@ class SimulateFeeDto {
   orderAmountMinor!: number;
 
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @IsSupportedCurrency()
   currency!: string;
 
   @IsInt()

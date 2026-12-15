@@ -1,10 +1,45 @@
+"use client";
+
 import Link from "next/link";
-import { Zap, Layers, PenTool, ArrowRight, Globe } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Zap, Layers, PenTool, ArrowRight, Globe, AlertTriangle, PackageOpen, Loader2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardBody, Badge } from "@/components/ui/primitives";
 import { CapabilityBanner } from "@/components/ui/Capability";
+import { listSites, type SiteSummary } from "@/lib/w3/api";
+
+type SiteState =
+  | { status: "loading" }
+  | { status: "ready"; site: SiteSummary }
+  | { status: "empty" }
+  | { status: "error"; code: string; message: string; requestId: string };
 
 export default function SiteHome() {
+  // 当前站点只来自真实接口 GET /website/（契约见 lib/w3/api.ts listSites）。
+  // 加载中 / 失败 / 空数据时显示中性状态，不再展示虚构站点名、假域名或假「已发布」状态。
+  const [site, setSite] = useState<SiteState>({ status: "loading" });
+
+  useEffect(() => {
+    let active = true;
+    listSites()
+      .then((res) => {
+        if (!active) return;
+        if (!res.ok) {
+          setSite({ status: "error", code: res.error.code, message: res.error.message, requestId: res.error.request_id });
+          return;
+        }
+        const first = res.data[0];
+        setSite(first ? { status: "ready", site: first } : { status: "empty" });
+      })
+      .catch((e: unknown) => {
+        if (!active) return;
+        setSite({ status: "error", code: "CLIENT_ERROR", message: e instanceof Error ? e.message : String(e), requestId: "client" });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <>
       <PageHeader
@@ -49,10 +84,9 @@ export default function SiteHome() {
           <div className="flex flex-wrap items-center gap-4 rounded-xl border border-surface-line p-4">
             <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Globe className="h-6 w-6" /></span>
             <div className="min-w-[200px] flex-1">
-              <div className="text-[14px] font-medium text-ink">Studio Koto 官方站</div>
-              <div className="text-[11px] text-slate-400">studio-koto.gcos.shop · 已发布</div>
+              <SiteSummaryBlock state={site} />
             </div>
-            <Badge tone="green">已发布</Badge>
+            {site.status === "ready" && <Badge tone="slate">{site.site.status}</Badge>}
             <Link href="/dashboard/website/editor">
               <button className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-brand-700">
                 <PenTool className="h-4 w-4" /> 进入编辑器
@@ -61,6 +95,44 @@ export default function SiteHome() {
           </div>
         </CardBody>
       </Card>
+    </>
+  );
+}
+
+function SiteSummaryBlock({ state }: { state: SiteState }) {
+  if (state.status === "loading") {
+    return (
+      <div className="flex items-center gap-2 text-[12.5px] text-slate-500">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> 正在读取站点（GET /website/）…
+      </div>
+    );
+  }
+  if (state.status === "error") {
+    return (
+      <>
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-amber-700">
+          <AlertTriangle className="h-4 w-4" /> 站点信息读取失败
+        </div>
+        <div className="mt-0.5 font-mono text-[10.5px] text-slate-400">{state.code} · {state.requestId}</div>
+      </>
+    );
+  }
+  if (state.status === "empty") {
+    return (
+      <>
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
+          <PackageOpen className="h-4 w-4" /> 尚未创建站点
+        </div>
+        <div className="mt-0.5 text-[11px] text-slate-400">GET /website/ 返回空；可从上方的建站方式开始创建。</div>
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="text-[14px] font-medium text-ink">{state.site.name}</div>
+      <div className="mt-0.5 text-[11px] text-slate-400">
+        /w/{state.site.slug} · 状态以服务端返回为准
+      </div>
     </>
   );
 }

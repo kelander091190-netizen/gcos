@@ -56,13 +56,14 @@ export default function NewTicketPage() {
         </span>
         <h1 className="mt-4 text-lg font-semibold text-ink">工单已创建</h1>
         <p className="mt-2 text-[12.5px] leading-6 text-slate-500">
-          商户将尽快回复。你可以在工单列表查看进展。
+          工单已提交到服务端（POST /buyer/ops/tickets）。当前工单列表页尚未接入服务端查询接口（NOT_IMPLEMENTED），
+          因此暂时无法在此查看处理进展；这里不会用示例工单伪装记录。
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link href="/support/tickets" className="rounded-lg bg-ink px-4 py-2 text-[12.5px] font-medium text-white">
-            查看工单
+            前往工单页
           </Link>
-          <Link href="/s/koto" className="rounded-lg border border-surface-line px-4 py-2 text-[12.5px] font-medium text-ink">
+          <Link href="/" className="rounded-lg border border-surface-line px-4 py-2 text-[12.5px] font-medium text-ink">
             返回店铺
           </Link>
         </div>
@@ -124,7 +125,7 @@ export default function NewTicketPage() {
               id="s-order"
               value={orderNo}
               onChange={(e) => setOrderNo(e.target.value)}
-              placeholder="ORD-88213"
+              placeholder="你订单页上的订单号（可选）"
               className="h-10 w-full rounded-lg border border-surface-line px-3 font-mono text-[12.5px] outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
             />
           </div>

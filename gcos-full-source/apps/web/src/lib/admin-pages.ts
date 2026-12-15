@@ -22,7 +22,7 @@ export const compliancePage: SimpleTablePage = {
   ],
   columns: ["商户", "国家", "KYC/KYB", "requirements_due", "review status", "来源"],
   rows: [
-    ["Studio Koto", "JP", "verified", "无", "enabled", "Provider webhook"],
+    ["示例商户", "JP", "verified", "无", "enabled", "Provider webhook"],
     ["Pixel Forge", "SG", "action_required", "银行证明", "review", "Provider retrieve"],
     ["北纬设计", "CN-HK", "pending", "受益所有人", "draft", "Provider-hosted form"],
     ["Craft & Co.", "AU", "verified", "无", "enabled", "Provider webhook"],
@@ -39,10 +39,10 @@ export const storesPage: SimpleTablePage = {
   ],
   columns: ["店铺", "slug", "域名", "状态", "风险标记"],
   rows: [
-    ["Studio Koto", "koto.gcos.shop", "自定义域名", "已发布", "无"],
-    ["Pixel Forge", "pixelforge.gcos.shop", "平台子域名", "已发布", "无"],
-    ["Craft & Co.", "craftco.gcos.shop", "自定义域名", "DEGRADED", "DNS 未验证"],
-    ["Meridian Art", "meridian.gcos.shop", "平台子域名", "已封禁", "商标投诉"],
+    ["示例商户", "example.invalid", "自定义域名", "已发布", "无"],
+    ["Pixel Forge", "shop-b.example.invalid", "平台子域名", "已发布", "无"],
+    ["Craft & Co.", "shop-c.example.invalid", "自定义域名", "DEGRADED", "DNS 未验证"],
+    ["Meridian Art", "shop-d.example.invalid", "平台子域名", "已封禁", "商标投诉"],
   ],
 };
 
@@ -56,8 +56,8 @@ export const modProductsPage: SimpleTablePage = {
   ],
   columns: ["商品", "商户", "类目", "状态", "版本"],
   rows: [
-    ["品牌视觉设计套件", "Studio Koto", "设计服务", "已发布", "v4"],
-    ["数字插画资源包", "Studio Koto", "数字商品", "受限", "v2"],
+    ["品牌视觉设计套件", "示例商户", "设计服务", "已发布", "v4"],
+    ["数字插画资源包", "示例商户", "数字商品", "受限", "v2"],
     ["UI/UX 委托服务", "Pixel Forge", "设计服务", "已发布", "v7"],
     ["字体授权包", "Craft & Co.", "数字商品", "待审核", "v1"],
   ],
@@ -74,9 +74,9 @@ export const transactionsPage: SimpleTablePage = {
   ],
   columns: ["交易参考", "商户", "金额", "币种", "支付状态", "provider"],
   rows: [
-    ["txn_8Xk2...a1", "Studio Koto", "299.00", "USD", "succeeded", "Mock"],
+    ["txn_8Xk2...a1", "示例商户", "299.00", "USD", "succeeded", "Mock"],
     ["txn_7Jm9...c4", "Pixel Forge", "1,200.00", "USD", "processing", "Mock"],
-    ["txn_6Hd1...f8", "Studio Koto", "79.00", "USD", "succeeded", "Mock"],
+    ["txn_6Hd1...f8", "示例商户", "79.00", "USD", "succeeded", "Mock"],
     ["txn_5Gc0...e2", "Craft & Co.", "450.00", "USD", "failed", "Mock"],
   ],
   banner: "当前所有交易为 Mock Provider 模拟，非真实资金流。真实交易需 Provider 书面批准与逐市场审查。",
@@ -200,7 +200,7 @@ export const auditPage: SimpleTablePage = {
   columns: ["时间", "操作者", "动作", "资源", "风险"],
   rows: [
     ["2026-11-22 09:14", "admin_03", "merchant.review.approve", "T-1036", "中"],
-    ["2026-11-22 08:52", "admin_01", "owner.transfer.initiate", "T-1042", "高"],
+    ["2026-11-22 08:52", "admin_01", "owner.transfer.initiate", "示例租户", "高"],
     ["2026-11-21 17:30", "system", "rls.denied", "order:01J8X...K3", "高"],
     ["2026-11-21 16:08", "finance_02", "refund.approve", "RF-0029", "高"],
   ],

@@ -1,7 +1,7 @@
 import { Inject, Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
-import { newUlid } from '@gcos/shared';
+import { isSupportedCurrency, newUlid } from '@gcos/shared';
 import { apiError } from '../common/api-error';
 import { moneyViewFields } from '../common/money-view';
 import { FileService } from '../files/file.service';
@@ -9,7 +9,6 @@ import { CategoryPolicyService } from './category-policy.service';
 import { CreateProductDto, ProductView, UpdateProductDto } from './product.dto';
 
 const MAX_MINOR = 9007199254740991;
-const CURRENCY_RE = /^[A-Z]{3}$/;
 
 /** Allowed state transitions. Archived is soft; restore goes to draft. */
 const TRANSITIONS: Record<string, string[]> = {
@@ -48,10 +47,14 @@ function assertMoney(amountMinor: number, currency: string): void {
       ),
     );
   }
-  if (!CURRENCY_RE.test(currency)) {
+  if (!isSupportedCurrency(currency)) {
     throw new BadRequestException(
       JSON.stringify(
-        apiError('PRODUCT_INVALID_MONEY', 'pricingCurrency must be 3 uppercase letters', 'money'),
+        apiError(
+          'PRODUCT_INVALID_MONEY',
+          'pricingCurrency must be a supported ISO-4217 currency code',
+          'money',
+        ),
       ),
     );
   }

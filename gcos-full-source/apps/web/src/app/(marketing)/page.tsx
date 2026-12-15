@@ -69,7 +69,7 @@ export default function HomePage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
                   <span className="ml-3 rounded-md bg-white px-2 py-1 text-[10px] text-slate-400 shadow-sm">
-                    studio-koto.gcos.shop
+                    your-brand.example
                   </span>
                 </div>
                 <div className="grid gap-4 p-6 sm:grid-cols-3">

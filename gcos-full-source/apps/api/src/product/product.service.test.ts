@@ -129,6 +129,79 @@ describeDb('ProductService integration (real PG, RLS enforced)', () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
+  it('P1: rejects non-ISO currencies on create/update and keeps the stored money intact', async () => {
+    const t = await tenantWithStore('p1cur');
+    for (const bad of ['ABC', 'XXX']) {
+      await expect(
+        products.create(t.user_id, t.tenant_id, {
+          name: 'x',
+          storeId: t.storeId,
+          amountMinor: 100,
+          pricingCurrency: bad,
+          type: 'digital',
+        } as never),
+      ).rejects.toMatchObject({
+        status: 400,
+        message: expect.stringContaining('PRODUCT_INVALID_MONEY'),
+      });
+    }
+
+    const usd = await products.create(t.user_id, t.tenant_id, {
+      name: 'usd-item',
+      storeId: t.storeId,
+      amountMinor: 1999,
+      pricingCurrency: 'USD',
+      type: 'digital',
+    } as never);
+    expect(usd.currency_exponent).toBe(2);
+    expect(usd.display_amount).toBe('$19.99');
+    expect(usd.amount_status).toBe('OK');
+
+    // update to a non-ISO currency is rejected and the stored row is untouched.
+    await expect(
+      products.update(t.user_id, t.tenant_id, usd.id, { pricingCurrency: 'ABC' }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining('PRODUCT_INVALID_MONEY'),
+    });
+    const still = await products.get(t.user_id, t.tenant_id, usd.id);
+    expect(still.pricing_currency).toBe('USD');
+    expect(still.amount_minor).toBe(1999);
+    expect(still.display_amount).toBe('$19.99');
+
+    const jpy = await products.create(t.user_id, t.tenant_id, {
+      name: 'jpy-item',
+      storeId: t.storeId,
+      amountMinor: 500,
+      pricingCurrency: 'JPY',
+      type: 'digital',
+    } as never);
+    expect(jpy.currency_exponent).toBe(0);
+    expect(jpy.display_amount).toBe('\u00a5500');
+    expect(jpy.amount_status).toBe('OK');
+
+    const kwd = await products.create(t.user_id, t.tenant_id, {
+      name: 'kwd-item',
+      storeId: t.storeId,
+      amountMinor: 1234,
+      pricingCurrency: 'KWD',
+      type: 'digital',
+    } as never);
+    expect(kwd.currency_exponent).toBe(3);
+    expect(kwd.display_amount).toBe('KWD\u00a01.234');
+    expect(kwd.amount_status).toBe('OK');
+
+    // re-pricing an existing USD product to JPY (exponent 2 -> 0) succeeds.
+    const repriced = await products.update(t.user_id, t.tenant_id, usd.id, {
+      pricingCurrency: 'JPY',
+      amountMinor: 500,
+    });
+    expect(repriced.pricing_currency).toBe('JPY');
+    expect(repriced.amount_minor).toBe(500);
+    expect(repriced.currency_exponent).toBe(0);
+    expect(repriced.display_amount).toBe('\u00a5500');
+  });
+
   it('rejects a storeId from another tenant (composite FK + RLS)', async () => {
     const a = await tenantWithStore('p3a');
     const b = await tenantWithStore('p3b');

@@ -359,7 +359,7 @@ function EditorEmpty({ session }: { session: EditorSession }) {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="例如 Studio Koto"
+              placeholder="例如 你的品牌名"
               className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-[12px] outline-none focus:border-brand-400"
             />
           </div>
@@ -370,7 +370,7 @@ function EditorEmpty({ session }: { session: EditorSession }) {
               <input
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-                placeholder="studio-koto"
+                placeholder="your-brand"
                 className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 font-mono text-[12px] outline-none focus:border-brand-400"
               />
             </div>

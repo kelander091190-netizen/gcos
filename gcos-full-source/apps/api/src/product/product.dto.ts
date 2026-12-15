@@ -8,16 +8,17 @@ import {
   Max,
   MinLength,
   MaxLength,
-  Matches,
+  ValidateIf,
 } from 'class-validator';
+import { IsSupportedCurrency } from '../common/validators/is-supported-currency.validator';
 
 /**
  * Product DTOs. tenant_id / store_id ownership is NEVER accepted from the
  * client for authorization — store_id is a target selector validated against
  * the authenticated tenant. Money uses integer minor units only (invariant 12).
+ * pricingCurrency must be an explicitly supported ISO-4217 code (shared table).
  */
 
-const CURRENCY_RE = /^[A-Z]{3}$/;
 const MAX_MINOR = 9007199254740991; // Number.MAX_SAFE_INTEGER, matches DB CHECK
 
 export class CreateProductDto {
@@ -58,7 +59,7 @@ export class CreateProductDto {
   amountMinor!: number;
 
   @IsString()
-  @Matches(CURRENCY_RE, { message: 'pricingCurrency must be 3 uppercase letters' })
+  @IsSupportedCurrency()
   pricingCurrency!: string;
 
   @IsIn(['digital', 'physical'])
@@ -93,9 +94,11 @@ export class UpdateProductDto {
   @Max(MAX_MINOR)
   amountMinor?: number;
 
-  @IsOptional()
+  // ValidateIf(!== undefined) instead of @IsOptional(): an explicit `null`
+  // must be REJECTED (fail-closed), not silently treated as "keep old value".
+  @ValidateIf((_object, value) => value !== undefined)
   @IsString()
-  @Matches(CURRENCY_RE, { message: 'pricingCurrency must be 3 uppercase letters' })
+  @IsSupportedCurrency()
   pricingCurrency?: string;
 
   @IsOptional()

@@ -89,7 +89,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 maxLength={120}
                 value={merchantName}
                 onChange={(e) => setMerchantName(e.target.value)}
-                placeholder="Studio Koto"
+                placeholder="你的品牌名"
                 className="h-10 w-full rounded-lg border border-surface-line px-3 text-sm text-ink outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
               />
             </div>

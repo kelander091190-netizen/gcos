@@ -15,13 +15,13 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
             GCOS 店铺
           </Link>
           <nav className="hidden items-center gap-5 text-[12.5px] text-slate-600 sm:flex">
-            <Link href="/s/koto" className="hover:text-ink">全部商品</Link>
+            <Link href="/" className="hover:text-ink">全部商品</Link>
             <Link href="/orders" className="hover:text-ink">我的订单</Link>
             <Link href="/support/tickets" className="hover:text-ink">帮助与工单</Link>
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <Link
-              href="/s/koto"
+              href="/"
               aria-label="搜索商品"
               className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
             >
