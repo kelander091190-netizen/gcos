@@ -87,14 +87,17 @@
 - 父提交（基线）：`b3de84451e2d5c69f6b665894684191bfc887bcf`
 - 提交方式：本机 `git` 命令行（`git clone --branch delivery/full-source-20261214 --single-branch --depth 1` → 写入工作区文件/删除冲突文件 → `git commit` → `git push origin delivery/full-source-20261214`，HTTPS 凭据由本机 Git Credential Manager 提供，不在任何文件中记录），仅作用于 `delivery/full-source-20261214`，未建 PR、未合并 `main`、未强推。
 - 提交序列：先删除 2 个冲突的 metadata 文件（各 1 个删除提交），随后 1 个交付主体提交包含全部新增/修改文件；最后以 1 个文档回填提交把上述提交 SHA 写入本节。
-- 说明：此前曾尝试经 GitHub MCP 集成写入，被 GitHub 以 `403 Resource not accessible by integration` 拒绝（集成 token 无写权限，远端未产生任何部分写入）；改用本机 git HTTPS 凭据后完成全部提交。回填提交因 SHA 无法写入自身内容，其 SHA 通过推送后 `git log` 读取（交付消息中一并给出），其父提交即第 2 行主体提交；`git log --oneline b3de8445..delivery/full-source-20261214` 可完整复核 4 个提交。
+- 说明：此前曾尝试经 GitHub MCP 集成写入，被 GitHub 以 `403 Resource not accessible by integration` 拒绝（集成 token 无写权限，远端未产生任何部分写入）；改用本机 git HTTPS 凭据后完成全部提交。回填提交因 SHA 无法写入自身内容，其 SHA 通过推送后 `git log` 读取（交付消息中一并给出），其父提交即下表第 3 行主体提交；`git log --oneline b3de8445..delivery/full-source-20261214` 可完整复核 4 个提交。
+- 推送结果（本机实际输出）：`To https://github.com/kelander091190-netizen/gcos.git` / `b3de844..c71b4b9  delivery/full-source-20261214 -> delivery/full-source-20261214`（fast-forward，非强推；`PUSH_RC=0`）。
+- 远端独立校验（推送后另做全新 `--depth 1 --single-branch` 克隆并 `--deepen 5` 取回父链）：HEAD = `c71b4b9985fefb29edcc48c21c6387170c0360e9`；树内文件 3265（基线 3222 − 删除 2 + 新增 45）；81 个交付文件逐一比对 blob（远端树 `ls-tree` 对象哈希 = 工作区文件 sha1(`blob <len>\0`+内容)）= **81/81 MATCH，0 mismatch**；`apps/web/src/app/robots.ts`、`apps/web/src/app/sitemap.ts` 在远端树中不存在；父链实测 `c71b4b9 ← 21d7272 ← c96dc0c ← b3de8445 ← 1d5b58c ← 7592098`。
+- 证据日志强制纳入说明：`.gitignore` 第 24 行 `*.log` 使 22 个 `ev_*.log` 处于忽略状态；为让审计方可直接读取原始日志，使用 `git add -f` 强制加入，`.gitignore` 本身未修改（冻结边界 MATCH 不变）。
 
 | 序 | 目的 | Commit SHA | 文件数 |
 |---|---|---|---:|
-| 1 | 删除 `apps/web/src/app/robots.ts`（构建冲突） | 待回填 | 1 |
-| 2 | 删除 `apps/web/src/app/sitemap.ts`（构建冲突） | 待回填 | 1 |
-| 3 | **交付主体提交**：共享货币合同、API 整改、Web 整改、SEO 修复、链路脚本、14 份交付文档 + 24 份证据 | 待回填 | 待回填 |
-| 4 | 回填提交：在本报告 §6 记录上述 SHA 与远端 blob 校验结果（自身 SHA 由 `git log` 读取） | 见上说明 | 1 |
+| 1 | 删除 `apps/web/src/app/robots.ts`（构建冲突） | `c96dc0c7b3e71afe84e1a6fec364e96486594ccb` | 1 |
+| 2 | 删除 `apps/web/src/app/sitemap.ts`（构建冲突） | `21d7272b91009e6c88f04e40b821f1903fc6ee9c` | 1 |
+| 3 | **交付主体提交**：共享货币合同、API 整改、Web 整改、SEO 修复、链路脚本、14 份交付文档 + 24 份证据（含 2 项基线对齐补遗） | `c71b4b9985fefb29edcc48c21c6387170c0360e9` | 81（新增 45、修改 36；`+5548 −469`） |
+| 4 | 回填提交：在本报告 §6 记录上述 SHA 与远端 blob 校验结果（自身 SHA 由 `git log` 读取；父提交为第 3 行） | 见上说明 | 1 |
 
 ## 7. 给独立审计方（ChatGPT）的复核入口
 
