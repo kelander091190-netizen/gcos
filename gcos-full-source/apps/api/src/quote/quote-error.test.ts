@@ -100,6 +100,19 @@ describe('Quote error mapping (OPEN-3 + D3, founder-approved)', () => {
       expect(e.message).toContain('QUOTE_AMOUNT_MISMATCH');
     });
 
+    it('maps the approved_currency fail-closed gate to 422 POLICY_NOT_ALLOWED (never opaque 500)', () => {
+      const e = mapQuoteError(
+        new Error('pricing_currency USD: not approved (fail-closed)'),
+        'r-currency',
+      );
+      expect(e.getStatus()).toBe(422);
+      expect(e.message).toContain('POLICY_NOT_ALLOWED');
+      expect(e.message).toContain('r-currency');
+      // The refusal never echoes the currency whitelist or the raw error text.
+      expect(e.message).not.toContain('not approved (fail-closed)');
+      expect(e.message).not.toContain('USD');
+    });
+
     it('does NOT confuse the two codes', () => {
       const c = mapQuoteError({ code: '22023', message: 'QUOTE_IDEMPOTENCY_CONFLICT' }, 'r3');
       const a = mapQuoteError({ code: '22023', message: 'QUOTE_AMOUNT_MISMATCH' }, 'r3');

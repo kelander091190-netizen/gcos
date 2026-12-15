@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { ok } from '@gcos/shared';
 import { Request } from 'express';
 import { RateLimit, type RateLimitRule } from '../common/rate-limit/rate-limit-rule';
 import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
@@ -43,7 +44,10 @@ export class BuyerCartController {
         { buyer: req.buyer, dto },
         requestId,
       );
-      return result as unknown as Record<string, unknown>;
+      // Unified success envelope {ok:true,data,request_id} (handoff contract
+      // OkResponse; same shape as every other controller). The web transport
+      // reads `data` and the request_id is the server trace id.
+      return ok(result, requestId) as unknown as Record<string, unknown>;
     } catch (error) {
       // buyerHttpException never serializes tokens, SQL or stack traces.
       throw buyerHttpException(error, requestId);

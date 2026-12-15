@@ -91,10 +91,20 @@ export default async function BuyerProductPage({
             {price ? (
               <span className="text-3xl font-bold tabular-nums text-ink">{price}</span>
             ) : (
-              <span className="text-[13px] text-slate-400">价格未提供</span>
+              <span className="text-[13px] text-amber-600">
+                {p.amountStatus && p.amountStatus !== "OK"
+                  ? `金额不可用（${p.amountStatus}）`
+                  : "价格未提供"}
+              </span>
             )}
             <span className="text-[12px] text-slate-400">{p.pricingCurrency}</span>
           </div>
+
+          {p.amountStatus && p.amountStatus !== "OK" && (
+            <p className="mt-2 text-[11px] leading-5 text-amber-700">
+              服务端金额状态为 {p.amountStatus}，金额不可用。已隐藏金额数字，不以示例或固定换算代替。
+            </p>
+          )}
 
           <Link
             href={`/checkout/${slug}/${p.id}`}

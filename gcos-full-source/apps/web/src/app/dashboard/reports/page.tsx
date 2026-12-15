@@ -7,6 +7,7 @@ import { CapabilityBanner } from "@/components/ui/Capability";
 import { ResourceState } from "@/components/ui/ResourceState";
 import { ApiTable } from "@/components/domain/ApiTable";
 import { useApiDetail } from "@/lib/use-api-list";
+import { API_PATHS } from "@/lib/api-client";
 
 /** GET /merchant/reports/overview —— 报表数值全部来自服务端，不再展示示例 GMV。 */
 export default function AnalyticsPage() {
@@ -18,7 +19,9 @@ export default function AnalyticsPage() {
     const to = now.toISOString();
     let from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
     if (from >= to) from = new Date(Date.parse(to) - 86400000).toISOString();
-    setOverviewPath(`/merchant/reports/overview?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+    setOverviewPath(
+      `${API_PATHS.reporting.merchant_reports_overview_get}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    );
   }, []);
   const overview = useApiDetail<Record<string, unknown>>(overviewPath);
   const entries = Object.entries(overview.data ?? {}).filter(

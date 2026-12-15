@@ -69,6 +69,21 @@ export function isQuoteNotFound(e: unknown): boolean {
   return !!d && d.code === 'P0002';
 }
 
+/**
+ * Task #72: the approved_currency whitelist gate in packages/shared
+ * (`assertCurrencyApproved`) throws a plain Error with an exact stable message.
+ * Detecting it here (business context, never by SQLSTATE) lets the Quote path
+ * return an explicit POLICY_NOT_ALLOWED refusal instead of an opaque 500.
+ * Only the exact fail-closed text is admitted; no pg error carries it.
+ */
+const CURRENCY_NOT_APPROVED_RE = /^pricing_currency [A-Z]{3}: not approved \(fail-closed\)$/;
+
+export function isCurrencyNotApproved(e: unknown): boolean {
+  const d = asPgError(e);
+  if (!d || d.code !== undefined) return false;
+  return typeof d.message === 'string' && CURRENCY_NOT_APPROVED_RE.test(d.message);
+}
+
 /** 42501 tenant-context mismatch -> safe access denial, never 409. */
 export function isTenantMismatch(e: unknown): boolean {
   const d = asPgError(e);
@@ -105,6 +120,13 @@ export function mapQuoteError(e: unknown, requestId: string): HttpException {
   if (isQuoteAmountMismatch(e)) {
     return new UnprocessableEntityException(
       envelope('QUOTE_AMOUNT_MISMATCH', '订单金额与报价不一致，请重新获取报价后再试', requestId),
+    );
+  }
+  if (isCurrencyNotApproved(e)) {
+    // Explicit business refusal (fail-closed): the product currency is not in
+    // approved_currency. Never fabricates approval, never leaks the whitelist.
+    return new UnprocessableEntityException(
+      envelope('POLICY_NOT_ALLOWED', '该币种未获批准，暂时无法创建报价', requestId),
     );
   }
   if (isTenantMismatch(e)) {

@@ -101,10 +101,35 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<A
     );
   }
 
-  if (res.ok) return body as ApiResult<T>;
+  if (res.ok) {
+    // 成功响应统一归一化为 ApiOk<T>：
+    //  - 新控制器返回统一信封 {ok:true,data,request_id}（OkResponse），原样返回；
+    //  - 历史买家端点（如 /buyer/session 等）只返回裸对象：在此包装成
+    //    {ok:true,data:body,request_id}，避免调用方读取 .data 时得到 undefined。
+    const raw = body as Record<string, unknown> | null;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      if (raw.ok === true) return body as ApiResult<T>;
+      const rid =
+        typeof raw.request_id === 'string'
+          ? raw.request_id
+          : typeof raw.requestId === 'string'
+            ? raw.requestId
+            : 'server';
+      return { ok: true, data: raw as T, request_id: rid };
+    }
+    return { ok: true, data: body as T, request_id: 'server' };
+  }
 
-  const envelope = body as Partial<ApiFail> | null;
-  if (envelope?.ok === false && envelope.error?.code) {
+  // 失败信封：服务端 @gcos/shared `err()` 形状是 {error:{code,message,request_id,retryable}}
+  // （不含 ok:false），而前端 ApiFail 约定 ok:false + error。两种形状都接受，
+  // 只要 error.code 存在就保留服务端语义码，绝不退化成 HTTP_<status>。
+  const envelope = body as
+    | {
+        ok?: boolean;
+        error?: { code?: string; message?: string; request_id?: string; retryable?: boolean };
+      }
+    | null;
+  if (envelope && typeof envelope === 'object' && envelope.ok !== true && envelope.error?.code) {
     return {
       ok: false,
       error: {

@@ -195,4 +195,30 @@ describe('POST /buyer/carts/prepare security', () => {
       code: 'CHECKOUT_IDEMPOTENCY_CONFLICT',
     });
   });
+
+  it('controller wraps a successful prepare in the unified OkResponse envelope', async () => {
+    // Task #72 contract fix: the web transport reads ApiResult {ok,data,request_id};
+    // a bare object made CheckoutForm read prepared.error of undefined and never
+    // issued POST /buyer/checkout. The envelope must carry data + server request_id.
+    const view = {
+      cartId: '01J00000000000000000000007',
+      quoteId: '01J00000000000000000000006',
+      cartVersion: 1,
+      accessToken: TOKEN,
+      credentialDelivered: true,
+      termsVersion: 'gcos-buyer-terms-v1',
+      regionCode: 'CN',
+      checkoutInput: { cartId: '01J00000000000000000000007' },
+      amounts: { productAmountMinor: '1000' },
+      pricingCurrency: 'USD',
+      expiresAt: '2026-12-31T00:00:00.000Z',
+      requestId: 'req-envelope',
+    };
+    const controller = new BuyerCartController({
+      prepare: vi.fn().mockResolvedValue(view),
+    } as never);
+    const req = { requestId: 'req-envelope', buyer } as never;
+    const out = await controller.prepare(req, dto());
+    expect(out).toEqual({ ok: true, data: view, request_id: 'req-envelope' });
+  });
 });

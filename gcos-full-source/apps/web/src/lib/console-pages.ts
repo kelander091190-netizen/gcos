@@ -88,24 +88,21 @@ export const merchantTicketsPage: SimpleTablePage = {
   ],
 };
 
+/**
+ * UNUSED_STATIC_EXAMPLE · 当前无页面消费本配置。
+ * 交易流水的真实实现是 components/domain/TransactionLedgerView（GET /merchant/transactions）。
+ * 历史硬编码交易金额与订单号已全部移除，
+ * 此处不再保留任何会被误读为真实财务事实的示例数字。
+ */
 export const merchantTransactionsPage: SimpleTablePage = {
   title: "交易与财务",
-  desc: "交易流水与财务观察。金额一律展示服务端返回值，前端不参与任何计算。",
+  desc: "UNUSED_STATIC_EXAMPLE · 无页面消费。真实交易请以 GET /merchant/transactions 与 TransactionLedgerView 为准；本配置不展示任何金额。",
   breadcrumb: ["商户后台", "资金与数据", "交易与财务"],
   cap: "LEDGER",
-  stats: [
-    { label: "本月交易", value: "186" },
-    { label: "成交额", value: "$28,410.00" },
-    { label: "退款额", value: "$1,940.00" },
-    { label: "待结算", value: "$6,220.00" },
-  ],
-  columns: ["交易号", "订单", "类型", "金额", "币种", "状态"],
-  rows: [
-    ["TXN-99012", "ORD-88213", "支付", "$158.00", "USD", "已捕获"],
-    ["TXN-99010", "ORD-88190", "支付", "$316.00", "USD", "已捕获"],
-    ["TXN-99004", "ORD-88102", "退款", "−$1,200.00", "USD", "处理中"],
-    ["TXN-98991", "ORD-88044", "支付", "$266.00", "USD", "已捕获"],
-  ],
+  stats: [],
+  columns: [],
+  rows: [],
+  banner: "历史示例金额已移除；该配置仅作契约占位，不代表任何真实交易或资金事实。",
   apiDeps: ["GET /merchant/transactions"],
 };
 

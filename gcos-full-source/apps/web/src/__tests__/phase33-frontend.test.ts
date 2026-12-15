@@ -172,10 +172,10 @@ describe('Phase33 页面真实接线与事实标注', () => {
 
   it('资金页标注 OBSERVATION_ONLY / NOT_LIVE 且费用能力横幅存在', () => {
     const src = read('app/dashboard/settlement/page.tsx');
-    // 只核对真实端点路径，允许 prettier 将双引号改为单引号。
-    expect(src).toMatch(
-      /useApiDetail[\s\S]{0,120}?\(\s*['"]\/merchant\/settlement\/center['"]\s*\)/,
-    );
+    // 端点必须走 API_PATHS 契约键，不再允许裸路径字符串（P0 契约治理）。
+    expect(src).toContain('API_PATHS.settlement.merchant_settlement_center_get');
+    expect(src).toContain('API_PATHS.settlement.merchant_settlement_applications_get');
+    expect(src).not.toContain("'/merchant/settlement/center'");
     expect(src).toContain('OBSERVATION_ONLY');
     expect(src).toContain('NOT_LIVE');
     expect(src).toMatch(/cap\s*=\s*['"]FEE_RULES['"]/);

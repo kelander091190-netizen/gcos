@@ -47,15 +47,25 @@ export default async function CheckoutPage({
     );
   }
 
+  const amountStatus = res.data.amountStatus;
+  const amountUnavailable = Boolean(amountStatus && amountStatus !== "OK");
+
   return (
-    <CheckoutForm
-      slug={slug}
-      productId={res.data.id}
-      productName={res.data.name}
-      amountMinor={res.data.amountMinor}
-      currency={res.data.pricingCurrency}
-      category={res.data.category}
-      description={res.data.description}
-    />
+    <>
+      {amountUnavailable && (
+        <div className="mx-auto mb-4 max-w-5xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11.5px] leading-6 text-amber-800">
+          服务端金额状态为 {amountStatus}，金额不可用。结算页不会显示金额数字；提交后以服务端 Quote 返回为准。
+        </div>
+      )}
+      <CheckoutForm
+        slug={slug}
+        productId={res.data.id}
+        productName={res.data.name}
+        amountMinor={amountUnavailable ? null : res.data.amountMinor}
+        currency={res.data.pricingCurrency}
+        category={res.data.category}
+        description={res.data.description}
+      />
+    </>
   );
 }

@@ -17,6 +17,7 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
           <nav className="hidden items-center gap-5 text-[12.5px] text-slate-600 sm:flex">
             <Link href="/" className="hover:text-ink">全部商品</Link>
             <Link href="/orders" className="hover:text-ink">我的订单</Link>
+            <Link href="/library" className="hover:text-ink">数字商品库</Link>
             <Link href="/support/tickets" className="hover:text-ink">帮助与工单</Link>
           </nav>
           <div className="ml-auto flex items-center gap-1">
@@ -60,6 +61,7 @@ export default function BuyerLayout({ children }: { children: ReactNode }) {
               <Link href="/legal/terms" className="hover:text-ink">服务条款</Link>
               <Link href="/legal/privacy" className="hover:text-ink">隐私政策</Link>
               <Link href="/support/new" className="hover:text-ink">联系商户</Link>
+              <Link href="/library" className="hover:text-ink">数字商品库</Link>
               <Link href="/help" className="hover:text-ink">帮助中心</Link>
             </div>
           </div>

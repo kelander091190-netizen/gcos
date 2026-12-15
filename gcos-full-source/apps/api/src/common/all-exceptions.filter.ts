@@ -10,6 +10,36 @@ import { Request, Response } from 'express';
 import { err, ErrorCode } from '@gcos/shared';
 
 /** Unified error envelope aligned with docs/07 Error schema. */
+
+// Field-level validation detail extraction. Stage E / task #72 (E4).
+// Only structural class-validator messages are admitted: "<field> <predicate>...".
+// The predicate whitelist excludes user-supplied values, DB text, stack traces
+// and headers. Each accepted message yields { field, message }; never the raw value.
+// Full-match grammar: "<field> <structural predicate>[ <lowercase constraint>]".
+// Requiring the trailing constraint to be lowercase alphanumeric words means a
+// user-supplied value (mixed-case secret), SQL text, stack fragment or header
+// token can never be admitted — it simply fails the match and is dropped.
+const VALIDATION_DETAIL_RE =
+  /^([A-Za-z][A-Za-z0-9_]*) ((?:must be|should be|is required|must not|is not|should not)(?: [a-z][a-z0-9 ,.'-]{0,100})?)$/;
+const MAX_VALIDATION_DETAILS = 20;
+
+type ValidationDetail = { field: string; message: string };
+
+function extractValidationDetails(response: unknown): ValidationDetail[] | undefined {
+  if (!response || typeof response !== 'object') return undefined;
+  const messages = (response as { message?: unknown }).message;
+  if (!Array.isArray(messages)) return undefined;
+  const details: ValidationDetail[] = [];
+  for (const raw of messages) {
+    if (typeof raw !== 'string') continue;
+    const match = VALIDATION_DETAIL_RE.exec(raw);
+    if (!match) continue;
+    details.push({ field: match[1], message: raw });
+    if (details.length >= MAX_VALIDATION_DETAILS) break;
+  }
+  return details.length ? details : undefined;
+}
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('AllExceptionsFilter');
@@ -24,6 +54,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let code: ErrorCode = 'INTERNAL_ERROR';
     let message = 'Internal server error';
     let retryable = false;
+    let details: ValidationDetail[] | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -44,10 +75,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
       } catch {
         // not a JSON message -> keep default mapping
       }
+
+      // 400 + class-validator message array -> whitelisted field-level details.
+      // Only applied to VALIDATION_ERROR so semantic codes (auth/tenant) and all
+      // non-400 behaviour remain byte-compatible with the existing contract.
+      if (code === 'VALIDATION_ERROR' && status === HttpStatus.BAD_REQUEST) {
+        details = extractValidationDetails(exception.getResponse());
+      }
     } else {
       this.logger.error(`Unhandled error [${requestId}]: ${String(exception)}`);
     }
 
-    res.status(status).json(err(code, message, requestId, retryable));
+    res.status(status).json(err(code, message, requestId, retryable, details));
   }
 }

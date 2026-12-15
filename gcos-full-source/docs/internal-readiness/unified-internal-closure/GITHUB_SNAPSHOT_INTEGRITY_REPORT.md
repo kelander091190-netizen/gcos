@@ -22,10 +22,12 @@
 ## 2. 提交与远端一致性
 
 - 补正前 HEAD：`8a16a20`（初版完整快照）
-- 补正后 HEAD：`389b378dac5a25b66040314f84a2b28420e28529`
-- `git ls-remote` 远端 HEAD：`389b378dac5a25b66040314f84a2b28420e28529` —— **一致**
-- 本地已跟踪文件总数：3140（含 gcos-full-source/ 全树）
+- 补正 commit 1：`389b378`（根级 11 文件补齐 + 7 个 pyc 删除）
+- 补正 commit 2（当前 HEAD）：`b272dc5f489bf62da536daed7f95f477ccdf23fd`（同步 4 份修订报告：136-ID 基线、56 项分类、证据索引、本核验报告）
+- `git ls-remote` 远端 HEAD：`b272dc5f489bf62da536daed7f95f477ccdf23fd` —— **一致**
+- 本地已跟踪文件总数：3141（含 gcos-full-source/ 全树）
 - 推送命令：`git push origin delivery/full-source-20261214`，退出码 0
+- 网络说明：本地代理 `127.0.0.1:51159` 出现 schannel/502 波动，绕过代理直连后推送成功；凭据走 Windows Credential Manager，无 token 落盘。
 
 ## 3. Manifest 引用文档核验
 

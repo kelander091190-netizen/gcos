@@ -3,7 +3,7 @@
 /**
  * 买家订单详情（Phase32 / GAP-FE-02 闭合）。
  * 安全模型：guest 必须凭 accessToken 查询（POST /public/orders/:orderNo/query）；
- * 仅凭订单号不得查看他人订单。令牌来自 URL/localStorage 或用户显式输入，绝不硬编码。
+ * 仅凭订单号不得查看他人订单。令牌只来自 sessionStorage 或用户显式输入，绝不入 URL/长期存储/硬编码。
  * 下载走真实 POST /public/orders/:orderNo/download-url（15 分钟短时私有 URL），
  * 未支付/授权失效/文件不安全时由服务端拒绝，前端如实呈现，不伪造"安全/已完成"。
  */
@@ -25,6 +25,11 @@ import { Badge, Button, Card, CardBody } from '@/components/ui/primitives';
 import { apiPost } from '@/lib/api-client';
 import { API_PATHS, fillPath } from '@/lib/api-endpoints';
 import { describeError } from '@/lib/errors';
+import {
+  clearOrderAccessToken,
+  readOrderAccessToken,
+  writeOrderAccessToken,
+} from '@/lib/buyer-order-credential';
 import { formatMoney } from '@/lib/utils';
 
 interface BuyerOrder {
@@ -84,15 +89,20 @@ export default function BuyerOrderPage() {
   );
   const [downloading, setDownloading] = useState(false);
 
-  // 令牌优先来自 URL ?access_token=，其次 localStorage（下单时保存），否则要求用户输入
+  // 订单访问凭据只从 sessionStorage 读取（下单时写入，键含 orderNo）。
+  // 不再接受 URL ?access_token=，也不从 localStorage 恢复，避免凭据进入 URL/长期存储。
   useEffect(() => {
     if (typeof window === 'undefined' || !orderNo) return;
-    const fromUrl = new URLSearchParams(window.location.search).get('access_token');
-    const stored = window.localStorage.getItem(`gcos_order_token_${orderNo}`);
-    const initial = fromUrl || stored || '';
-    if (initial) {
-      setToken(initial);
-      setInputToken(initial);
+    const stored = readOrderAccessToken(orderNo);
+    if (stored) {
+      setToken(stored);
+      setInputToken(stored);
+    }
+    // 清理由旧实现写入 localStorage 的凭据（不迁移、不使用）。
+    try {
+      window.localStorage.removeItem(`gcos_order_token_${orderNo}`);
+    } catch {
+      // 存储不可用即无残留可清。
     }
   }, [orderNo]);
 
@@ -107,7 +117,8 @@ export default function BuyerOrderPage() {
       );
       if (res.ok) {
         setOrder(res.data);
-        window.localStorage.setItem(`gcos_order_token_${orderNo}`, accessToken);
+        // 手工输入的凭据同样只写 sessionStorage（键含 orderNo），不进 localStorage/URL/日志。
+        writeOrderAccessToken(orderNo, accessToken);
         setState('ready');
         return;
       }
@@ -134,6 +145,9 @@ export default function BuyerOrderPage() {
         { accessToken: token },
       );
       if (res.ok) {
+        // 下载授权已真实生效：此时才清除 sessionStorage 中的订单访问凭据，
+        // 避免刚支付完成就切断「查看订单 → 下载数字商品」闭环。
+        clearOrderAccessToken(orderNo);
         const a = document.createElement('a');
         a.href = res.data.download_url;
         a.download = res.data.filename || 'download';

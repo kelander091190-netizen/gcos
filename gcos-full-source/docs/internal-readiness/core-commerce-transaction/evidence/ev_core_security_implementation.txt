@@ -1,0 +1,32 @@
+GCOS-CORE-COMMERCE-TRANSACTION-SYSTEM-COMPLETION / Task #72 / security-lead / Stage E items
+Generated: 2026-12-16
+
+E1 report: 14_FINAL_DELIVERY_REPORT.md:66 changed 52/12/52/1/10/9 -> 52/8/56/1/10/9 (authoritative), with historical note. PRD matrix NOT touched.
+E3 overrides: package.json pnpm.overrides cross-spawn@7.0.6->7.1.2, minimatch@11.0.9->11.0.13. pnpm-lock.yaml regenerated; 3.1.5/9.0.9 untouched.
+E3 audit BEFORE: critical=4 high=20 moderate=30 low=7 (705 deps, 60 advisories)
+E3 audit AFTER:  critical=3 high=18 moderate=30 low=6 (cross-spawn advisories=0; remains tinypool/vitest critical, need major upgrade - NOT authorized)
+E4 filter: all-exceptions.filter.ts adds whitelisted field-level details (400 + ValidationPipe message array, full-match safe grammar, max 20, no value/DB/stack/header echo); err() 5th arg details. New test all-exceptions.filter.test.ts 3/3 PASS.
+E5 script: scripts/core-commerce-xhr-verify.mjs (playwright-core + local Edge headless, no real creds). Result /e/tmp/gcos_task72_xhr_verify.json : 8 PASS/0 FAIL/exit0; XHR-4 SKIPPED (needs 2nd web origin) explicitly NOT a PASS.
+
+Verification (all after patches, node_modules synced via full pnpm install RC=0):
+- typecheck EXIT=0 (all 6 projects)
+- test EXIT=0: API 1283 passed/214 skipped/0 failed (197 files: 178 pass/19 skip); Web 181/181; shared 81; contracts 76; worker 22
+- API nest build RC=0 (dist/main.js fresh)
+- Web next build EXIT=0 with fresh NEXT_DIST_DIR=.next_task72_verify (temp dir removed after)
+- Full 'pnpm build' EXIT=1 ONLY due to environment safe-delete bulk guard on stale apps/web/.next (50-file threshold), a known tooling issue documented in nest-build-config.test.ts; NOT a code regression. Web builds cleanly once .next is fresh.
+
+Rollback: NOT performed (no regression). Backups at /e/tmp/gcos_task72_backup/{package.json.bak,pnpm-lock.yaml.bak}.
+Boundary: no commit/push; no apps/api business files, apps/web source, frozen files, Migration, PRD matrix changes; no production/real provider/funds.
+
+Final hashes (SHA-256):
+package.json                                              ad129517e9a61844a1be17ebd31420d62e82cd5fe589c0ed761aab4c769e736d
+pnpm-lock.yaml                                            0c771d5fa4b8b337d8042d5d4cacddb91797d705daebc6b25a8b17b8259b8ef1
+apps/api/src/common/all-exceptions.filter.ts               bb71b0166ea0171594f72bfa6b90cd7d6ee70fc355bfb5729e17b7654c591bf1
+apps/api/src/common/all-exceptions.filter.test.ts          ad2519773c1fcee89a67df61610005025f4c99147cfc98b368a1235a01f8452b
+scripts/core-commerce-xhr-verify.mjs                       c88dc90577c9e2227e7ae609d4578b30b7fe81d2db4ae7db738b903f2a808caa
+docs/.../14_FINAL_DELIVERY_REPORT.md                       bb8947ec33f18c2a7d565d6a0d495e1163595a3acdd16d9f201d7e44ad67a592
+
+=== 测试数字口径差异说明（team-lead 2026-12-16 指示）===
+本摘要记录的 API 1283 passed/214 skipped、Web 181/181 是我方在补丁落地后某一时间点的快照。
+backend-lead 报 API 1284/215、frontend-lead 最终报 Web 198/198 —— 这些是不同时间点/不同入口的真实快照，彼此不矛盾。
+最终以 qa-lead 在全部代码落地后的统一全量回归为准。本组不改写他人证据、不自行统一他组数字。

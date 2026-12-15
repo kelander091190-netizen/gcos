@@ -66,6 +66,7 @@ export type ApiErrorCode =
   | 'ORDER_ENTITLEMENT_MISSING'
   | 'ORDER_STATE_CONFLICT'
   | 'ORDER_PAYMENT_DISABLED'
+  | 'ORDER_PAYMENT_PATH_CONFLICT'
   | 'PLATFORM_UNAUTHENTICATED'
   | 'PLATFORM_FORBIDDEN'
   | 'PLATFORM_INVALID_STATUS'
@@ -87,6 +88,10 @@ export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'NOT_SUPPORTED'
   | 'INTERNAL_ERROR'
+  // Task #72 (core commerce): frozen @gcos/shared ERROR_CODES member reused as-is.
+  // Emitted when the Quote path fails the approved_currency fail-closed gate, so
+  // the client receives an explicit business refusal instead of an opaque 500.
+  | 'POLICY_NOT_ALLOWED'
   // OPEN-3 (2026-11-24): uniform anti-enumeration + same-key/different-content.
   | 'NOT_FOUND'
   | 'QUOTE_IDEMPOTENCY_CONFLICT'

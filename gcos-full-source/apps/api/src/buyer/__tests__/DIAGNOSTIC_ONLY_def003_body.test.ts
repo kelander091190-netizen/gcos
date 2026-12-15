@@ -256,7 +256,9 @@ describe.skipIf(!run)('D-7 Buyer Checkout runtime integration', () => {
       console.log('DIAGNOSTIC_RESPONSE_STATUS=' + response.status);
       console.log('DIAGNOSTIC_RESPONSE_BODY=' + _diagText);
     }
-    return { status: response.status, body: JSON.parse(_diagText) as CheckoutResponse };
+    const _diagRaw = JSON.parse(_diagText) as { data?: CheckoutResponse } & CheckoutResponse;
+    // POST /buyer/checkout returns the unified {ok:true,data,request_id} envelope.
+    return { status: response.status, body: _diagRaw.data ?? _diagRaw };
   }
 
   async function expectedFingerprint(f: Fixture): Promise<string> {

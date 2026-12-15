@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { ok } from '@gcos/shared';
 import { SessionGuard } from '../auth/session.guard';
 import { RateLimit, resolveClientIp } from '../common/rate-limit/rate-limit-rule';
 import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
@@ -136,7 +137,9 @@ export class BuyerController {
         regionCode: dto.regionCode,
         requestId,
       });
-      return result as unknown as Record<string, unknown>;
+      // Unified success envelope (handoff contract OkResponse for
+      // POST /buyer/checkout). BuyerCheckoutService stays untouched.
+      return ok(result, requestId) as unknown as Record<string, unknown>;
     } catch (error) {
       if (error instanceof BuyerDomainError) throw buyerHttpException(error, requestId);
       throw buyerHttpException(error, requestId);

@@ -119,21 +119,22 @@ export const riskPage: SimpleTablePage = {
   banner: "无可用风险评分（不代表无风险）。需 Risk/SLA 持久化接入公开 API 后解除（BLOCKED）。",
 };
 
+/**
+ * UNUSED_STATIC_EXAMPLE · 当前无页面消费本配置。
+ * 真实对账实现在 app/platform/(console)/reconciliation/page.tsx：
+ *   - 账本 GET /platform/ledger；
+ *   - 差异 GET /platform/reconciliation/differences（须显式 tenantId，OBSERVATION_ONLY / NOT_LIVE）。
+ * 原硬编码 GMV / GCOS 收入 / Provider fee / 对账差异行已全部移除；
+ * 原 banner 声称金额来自服务端却与硬编码示例自相矛盾，已删除。
+ */
 export const financePage: SimpleTablePage = {
   title: "财务与对账",
-  desc: "不可变账本、交易—Provider—settlement 三方对账与差异工单。账本只作审计性子账，不创建可支配商户余额。",
+  desc: "UNUSED_STATIC_EXAMPLE · 无页面消费；真实账本与差异请以 /platform/reconciliation 的服务端数据为准。本配置不展示任何金额。",
   breadcrumb: ["平台后台", "资金与生态", "财务对账"],
-  stats: [
-    { label: "本月 GMV", value: "$1,284,930.00" }, { label: "GCOS 收入", value: "$64,246.00" },
-    { label: "Provider fee", value: "$18,320.00" }, { label: "差异待处理", value: "2" },
-  ],
-  columns: ["批次", "交易数", "GMV", "Provider 报告", "差异", "状态"],
-  rows: [
-    ["REC-2026-11-W4", "312", "$284,930.00", "$284,930.00", "$0.00", "已对账"],
-    ["REC-2026-11-W3", "298", "$271,540.00", "$271,320.00", "$220.00", "差异工单"],
-    ["REC-2026-11-W2", "286", "$259,880.00", "$259,880.00", "$0.00", "已对账"],
-  ],
-  banner: "GMV 不得误称 GCOS 营收。金额全部为服务端返回值，前端不参与计算。",
+  stats: [],
+  columns: [],
+  rows: [],
+  banner: "GMV 不得误称 GCOS 营收。历史示例金额已移除；对账差异为 OBSERVATION_ONLY，不构成资金结论。",
 };
 
 export const usersPage: SimpleTablePage = {

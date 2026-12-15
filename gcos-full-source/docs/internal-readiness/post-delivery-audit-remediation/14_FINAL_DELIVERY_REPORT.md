@@ -63,7 +63,7 @@
 | 生产构建 | API `nest build` EXIT 0；Web `next build` EXIT 0（修复 SEO 路由缺陷后），BUILD_ID `uRei24Kjx_G7z8dIaXSVH` |
 | 冻结边界 | 3 冻结源码 + 119 Migration 摘要 + 5 关键配置：全部 MATCH |
 | 新发现并修复的缺陷 | ① Web 生产构建 `Duplicate export 'GET'`（robots.ts/sitemap.ts）；② 链路脚本 2 处自身问题（不计产品缺陷）；产品代码缺陷 1 项已修 |
-| PRD 136 项 | 52 / 12 / 52 / 1 / 10 / 9，**未变**（`13`） |
+| PRD 136 项 | **52 / 8 / 56 / 1 / 10 / 9**（权威口径，`UNIFIED_136_BASELINE.md`；合计 136）。旧口径 52 / 12 / 52 / 1 / 10 / 9 为历史版本，差异仅第 2/3 位互补（8+56=12+52=64），根因是 SUB-001~004/FIN-005/OPS-006 六项经源码实证由 NOT_IMPLEMENTED 提升为 PARTIAL 导致分类边界变化，ID 总数不变；本表按权威口径统一，不提升完成度、不改 PRD 矩阵。 |
 | 商业发布 | `NOT_READY` |
 
 ## 5. 未解决 / 边界（必须让审计方看到）

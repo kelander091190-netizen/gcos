@@ -130,7 +130,11 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                         {price ? (
                           <span className="text-[15px] font-semibold tabular-nums text-ink">{price}</span>
                         ) : (
-                          <span className="text-[12px] text-slate-400">价格未提供</span>
+                          <span className="text-[12px] text-amber-600">
+                            {p.amountStatus && p.amountStatus !== "OK"
+                              ? `金额不可用（${p.amountStatus}）`
+                              : "价格未提供"}
+                          </span>
                         )}
                       </div>
                       <Link

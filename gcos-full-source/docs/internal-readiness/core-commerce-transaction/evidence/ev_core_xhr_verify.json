@@ -1,0 +1,64 @@
+{
+  "verifiedAt": "2026-12-15T16:26:50.779Z",
+  "webBase": "http://127.0.0.1:3104",
+  "apiBase": "http://127.0.0.1:3103",
+  "secondWebBase": null,
+  "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "results": [
+    {
+      "id": "XHR-1a",
+      "title": "login /api/* observed same-origin (server-side rewrite)",
+      "pass": true,
+      "detail": "resp host=127.0.0.1:3104 origin=127.0.0.1:3104 (upstream 127.0.0.1:3103 hidden as designed)"
+    },
+    {
+      "id": "XHR-1b",
+      "title": "login response is JSON content-type",
+      "pass": true,
+      "detail": "application/json; charset=utf-8"
+    },
+    {
+      "id": "XHR-1c",
+      "title": "no CORS console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "XHR-2a",
+      "title": "health /api/* observed same-origin (server-side rewrite)",
+      "pass": true,
+      "detail": "resp host=127.0.0.1:3104 origin=127.0.0.1:3104"
+    },
+    {
+      "id": "XHR-2b",
+      "title": "health JSON content-type",
+      "pass": true,
+      "detail": "application/json; charset=utf-8"
+    },
+    {
+      "id": "XHR-3a",
+      "title": "unknown path observed same-origin (server-side rewrite)",
+      "pass": true,
+      "detail": "resp host=127.0.0.1:3104 origin=127.0.0.1:3104"
+    },
+    {
+      "id": "XHR-3b",
+      "title": "unknown path JSON 404 contract",
+      "pass": true,
+      "detail": "status=404 ct=application/json; charset=utf-8"
+    },
+    {
+      "id": "XHR-5a",
+      "title": "no request leaked to default 127.0.0.1:3102",
+      "pass": true,
+      "detail": "clean"
+    }
+  ],
+  "notes": [
+    "XHR-4 SKIPPED: GCOS_XHR_WEB_BASE_2 not set (needs second web with different runtime API_UPSTREAM). NOT a PASS."
+  ],
+  "passed": 8,
+  "failed": 0,
+  "exitCode": 0,
+  "disclaimer": "No real credentials; login case is a throwaway probe asserting rewrite/JSON only. Results pending team-lead confirmation before evidence archival."
+}

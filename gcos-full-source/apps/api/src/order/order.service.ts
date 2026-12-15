@@ -2,8 +2,10 @@ import {
   Inject,
   Injectable,
   BadRequestException,
+  ConflictException,
   NotFoundException,
   ForbiddenException,
+  Optional,
 } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
@@ -15,6 +17,7 @@ import { newUlid } from '@gcos/shared';
 import { apiError } from '../common/api-error';
 import { moneyViewFields } from '../common/money-view';
 import { mockPaymentAllowed } from '../common/deployment-environment';
+import { MockPaymentBridgeService } from '../payment-intake/mock-payment-bridge.service';
 import { generateSessionToken, hashToken, normalizeEmail } from '../auth/crypto';
 import {
   CreateOrderDto,
@@ -126,6 +129,11 @@ export class OrderService {
     @Inject(DATABASE_POOL) private readonly pool: Pool,
     @Inject(S3_CLIENT) private readonly s3: S3Client,
     @Inject(S3_BUCKET) private readonly bucket: string,
+    // Optional only to keep legacy unit constructions valid; production DI
+    // resolves it through OrderModule -> PaymentIntakeModule.
+    @Optional()
+    @Inject(MockPaymentBridgeService)
+    private readonly paymentBridge?: MockPaymentBridgeService,
   ) {}
 
   /* ===================== PUBLIC STOREFRONT ===================== */
@@ -604,8 +612,39 @@ export class OrderService {
     }
     const { tenantId, orderId } = await this.resolveAccess(orderNo, dto.accessToken);
 
+    // D-7 Checkout orders carry a succeeded checkout_attempt. They MUST be paid
+    // through the authoritative MOCK_ONLY event chain; the legacy CAS below is
+    // reserved for dev orders that have no checkout_attempt at all. This makes
+    // the two payment paths mutually exclusive for one and the same order.
+    if (this.paymentBridge) {
+      const bridged = await this.paymentBridge.pay({
+        tenantId,
+        orderNo,
+        accessToken: dto.accessToken,
+      });
+      if (bridged.kind === 'PATH_CONFLICT') {
+        throw new ConflictException(
+          JSON.stringify(
+            apiError(
+              'ORDER_PAYMENT_PATH_CONFLICT',
+              `Checkout payment path conflict: ${bridged.reason}`,
+              'payment',
+            ),
+          ),
+        );
+      }
+      if (bridged.kind === 'BRIDGED') {
+        // Never fabricate a paid state: the frozen intake must have applied the
+        // event (or be a safe duplicate) and settlement must not be REJECTED.
+        return withTenant(this.pool, { tenantId }, async (client) =>
+          this.buyerView(client, tenantId, orderId),
+        );
+      }
+      // LEGACY (no checkout_attempt): fall through to the dev-only path below.
+    }
+
     return withTenant(this.pool, { tenantId }, async (client) => {
-      // Serialize concurrent payments on the order row.
+      // Serialize concurrent payments on the order row (legacy dev path only).
       const lock = await client.query(
         `SELECT status FROM customer_order WHERE id=$1 AND tenant_id=$2 FOR UPDATE`,
         [orderId, tenantId],

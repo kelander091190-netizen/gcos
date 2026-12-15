@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lock, AlertCircle, Loader2, ArrowRight, ShieldCheck, Check } from 'lucide-react';
-import { apiPost, API_PATHS, DEMO_MODE } from '@/lib/api-client';
+import { apiPost, API_PATHS, buyerCsrfHeaders, DEMO_MODE } from '@/lib/api-client';
+import { writeOrderAccessToken } from '@/lib/buyer-order-credential';
 import { describeError } from '@/lib/errors';
 import { formatMoney } from '@/lib/w3/render';
 
@@ -18,10 +19,37 @@ interface ServerAmounts {
 }
 
 /**
+ * prepare 一次性返回的 Quote 凭据与版本，全部用于下一次 checkout 请求。
+ * accessToken 只保存在组件内存中，绝不进 URL、日志或持久化存储。
+ */
+interface QuoteCredential {
+  cartId: string;
+  quoteId: string;
+  cartVersion: number;
+  termsVersion: string;
+  regionCode: string;
+  accessToken: string;
+}
+
+interface PrepareResult extends QuoteCredential {
+  amounts?: ServerAmounts;
+  pricingCurrency?: string;
+}
+
+interface CheckoutResult {
+  orderNo?: string;
+  /** 服务端只在首次成功时返回一次；幂等重放时没有该字段。 */
+  accessToken?: string;
+  accessTokenReturned?: boolean;
+}
+
+/**
  * 公开 Checkout。契约流程：
  *   1) POST /buyer/carts/prepare  （storeSlug, productId, buyerEmail, idempotencyKey, regionCode）
- *   2) POST /buyer/checkout       （以购物车生成订单）
- * 幂等键在此生成，避免重复下单。
+ *      + 买家会话 CSRF（x-csrf-token）
+ *   2) POST /buyer/checkout，body 只含 cartId / quoteId / cartVersion / termsVersion / regionCode，
+ *      headers 带 `Authorization: Bearer <prepare.accessToken>`、新的 `Idempotency-Key` 与买家 CSRF。
+ * 两步各用独立幂等键；Quote accessToken 只存内存，订单 accessToken 只存 sessionStorage（键含 orderNo）。
  *
  * 金额纪律：提交前只展示商品系统给出的商品金额；平台费与应付总额必须等
  * prepare 返回服务端 Quote 后才显示，绝不在前端自行相加。
@@ -84,57 +112,94 @@ export function CheckoutForm({
     setState('submitting');
     setErr(null);
 
-    const prepared = await apiPost<{
-      cartId?: string;
-      amounts?: ServerAmounts;
-      pricingCurrency?: string;
-    }>(API_PATHS.buyer.buyer_carts_prepare_post, {
-      storeSlug: slug,
-      productId,
-      buyerEmail: email,
-      idempotencyKey: newIdempotencyKey(),
-      regionCode: region,
-    });
+    const fail = (code: string, message: string, requestId: string) => {
+      setErr({ code, message, requestId });
+      setState('error');
+    };
+
+    // 步骤 1：准备 Quote（需要买家会话 CSRF）。
+    const prepared = await apiPost<PrepareResult>(
+      API_PATHS.buyer.buyer_carts_prepare_post,
+      {
+        storeSlug: slug,
+        productId,
+        buyerEmail: email,
+        idempotencyKey: newIdempotencyKey(),
+        regionCode: region,
+      },
+      buyerCsrfHeaders(),
+    );
 
     if (!prepared.ok) {
       const meta = describeError(prepared.error.code, prepared.error.message);
-      setErr({
-        code: prepared.error.code,
-        message: meta.message,
-        requestId: prepared.error.request_id,
-      });
-      setState('error');
+      fail(prepared.error.code, meta.message, prepared.error.request_id);
       return;
     }
 
-    // 只有服务端真的给出金额结构时才展示；缺字段就保持「以服务端结算为准」。
-    if (prepared.data?.amounts && typeof prepared.data.pricingCurrency === 'string') {
-      setServerAmounts({
-        amounts: prepared.data.amounts,
-        currency: prepared.data.pricingCurrency,
-      });
+    const q = prepared.data;
+    /** 只有服务端真的给出完整 Quote 凭据与金额结构时才继续。 */
+    if (
+      !q ||
+      !q.cartId ||
+      !q.quoteId ||
+      typeof q.cartVersion !== 'number' ||
+      !q.termsVersion ||
+      !q.accessToken ||
+      !q.regionCode
+    ) {
+      fail(
+        'CHECKOUT_QUOTE_INCOMPLETE',
+        '服务端未返回完整的 Quote 凭据（quoteId/cartVersion/termsVersion/accessToken），已停止下单，不伪造字段。',
+        prepared.request_id,
+      );
+      return;
     }
 
-    const cartId = prepared.data?.cartId;
-    const checkout = await apiPost<{ orderNo?: string }>(API_PATHS.buyer.buyer_checkout_post, {
-      cartId,
-      buyerEmail: email,
-    });
+    if (q.amounts && typeof q.pricingCurrency === 'string') {
+      setServerAmounts({ amounts: q.amounts, currency: q.pricingCurrency });
+    }
+
+    // 步骤 2：用与 prepare 不同的新幂等键提交 checkout；凭据只走 header，不进 body/URL。
+    const checkoutKey = newIdempotencyKey();
+    const checkout = await apiPost<CheckoutResult>(
+      API_PATHS.buyer.buyer_checkout_post,
+      {
+        cartId: q.cartId,
+        quoteId: q.quoteId,
+        cartVersion: q.cartVersion,
+        termsVersion: q.termsVersion,
+        regionCode: q.regionCode,
+      },
+      {
+        ...buyerCsrfHeaders(),
+        authorization: `Bearer ${q.accessToken}`,
+        'idempotency-key': checkoutKey,
+      },
+    );
+
+    // Quote 凭据使用完毕即丢弃（组件内不保留引用）。
+    q.accessToken = '';
 
     if (!checkout.ok) {
       const meta = describeError(checkout.error.code, checkout.error.message);
-      setErr({
-        code: checkout.error.code,
-        message: meta.message,
-        requestId: checkout.error.request_id,
-      });
-      setState('error');
+      fail(checkout.error.code, meta.message, checkout.error.request_id);
       return;
     }
 
     const orderNo = checkout.data?.orderNo;
-    if (orderNo) router.push(`/pay/${orderNo}`);
-    else router.push('/orders');
+    if (!orderNo) {
+      fail(
+        'CHECKOUT_ORDER_MISSING',
+        '服务端未返回订单号，无法进入支付页；这里不会伪造订单。',
+        checkout.request_id,
+      );
+      return;
+    }
+
+    // 订单 accessToken 只在首次成功时返回；写入 sessionStorage（键含 orderNo），
+    // 供支付页凭订单号查询权威金额。幂等重放没有 token 时不写空值，支付页保持中性态。
+    writeOrderAccessToken(orderNo, checkout.data?.accessToken);
+    router.push(`/pay/${orderNo}`);
   }
 
   return (

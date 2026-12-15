@@ -1,0 +1,393 @@
+[
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/session",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/session",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/auth/register",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/auth/register",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/store",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/store",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/products",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/products",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:3104/api/v1/products/01M9XAAQPABJTBW6SGNN5RDBYQ/status",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "PATCH",
+    "url": "http://127.0.0.1:3104/api/v1/products/01M9XAAQPABJTBW6SGNN5RDBYQ/status",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/store/01M9XAAQ8XY3H7KT4M4XCDP0ZQ/publish",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/store/01M9XAAQ8XY3H7KT4M4XCDP0ZQ/publish",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/products",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "request",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/auth/me",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/auth/me",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant",
+    "kind": "response",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/products",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/carts/prepare",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": true
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/carts/prepare",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/checkout",
+    "authorization": true,
+    "idempotencyKey": true,
+    "csrf": true
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/buyer/checkout",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/pay",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/pay",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/pay",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/pay",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/query",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/public/orders/GC-20261215-C22D7498/download-url",
+    "status": 403,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant-b",
+    "kind": "request",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/auth/register",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant-b",
+    "kind": "response",
+    "method": "POST",
+    "url": "http://127.0.0.1:3104/api/v1/auth/register",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "merchant-b",
+    "kind": "request",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/orders/GC-20261215-C22D7498",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "merchant-b",
+    "kind": "response",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/orders/GC-20261215-C22D7498",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/public/stores/commerce-e2e-mxoy5nox/products",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/public/stores/commerce-e2e-mxoy5nox/products",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "tag": "buyer",
+    "kind": "request",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/no-such-endpoint-commerce-qa",
+    "authorization": false,
+    "idempotencyKey": false,
+    "csrf": false
+  },
+  {
+    "tag": "buyer",
+    "kind": "response",
+    "method": "GET",
+    "url": "http://127.0.0.1:3104/api/v1/no-such-endpoint-commerce-qa",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8"
+  }
+]

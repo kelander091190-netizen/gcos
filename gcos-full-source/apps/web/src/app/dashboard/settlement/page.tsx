@@ -6,6 +6,7 @@ import { CapabilityBanner, CapabilityBadge } from '@/components/ui/Capability';
 import { ResourceState } from '@/components/ui/ResourceState';
 import { ApiTable } from '@/components/domain/ApiTable';
 import { useApiDetail } from '@/lib/use-api-list';
+import { API_PATHS } from '@/lib/api-client';
 
 /** 结算中心 GET /merchant/settlement/center + 申请列表 GET /merchant/settlement/applications。 */
 function Facts({ data }: { data: Record<string, unknown> }) {
@@ -30,7 +31,7 @@ function Facts({ data }: { data: Record<string, unknown> }) {
 }
 
 export default function PayoutsPage() {
-  const center = useApiDetail<Record<string, unknown>>('/merchant/settlement/center');
+  const center = useApiDetail<Record<string, unknown>>(API_PATHS.settlement.merchant_settlement_center_get);
   return (
     <>
       <PageHeader
@@ -103,7 +104,7 @@ export default function PayoutsPage() {
         <ApiTable
           title="结算申请"
           desc="GET /merchant/settlement/applications · 只读历史，不编辑"
-          path="/merchant/settlement/applications"
+          path={API_PATHS.settlement.merchant_settlement_applications_get}
           labels={['申请', '期间', '金额(分)', '币种', '状态', '创建时间']}
           fields={['id', 'period', 'amount_minor', 'currency', 'status', 'created_at']}
         />

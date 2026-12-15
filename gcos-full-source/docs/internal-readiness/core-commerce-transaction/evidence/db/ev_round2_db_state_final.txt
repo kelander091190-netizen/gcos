@@ -1,0 +1,67 @@
+# DB state snapshot for TL round-2 FINAL browser E2E run (EXEC_UTC 2026-12-15T16:59:46Z, orderNo GC-20261215-C22D7498)
+# isolated PG16 gcos_chain_verify_003, container gcos-phaseE-remediation-pg16; captured 2026-12-15T17:00:45Z
+
+## customer_order
+order_no | status | amount_minor | pricing_currency | product_name_snapshot | is_mock_payment | paid_at | buyer_email
+GC-20261215-C22D7498 | paid | 29900 | USD | Commerce E2E digital mxoy5nox | t | 2026-12-15 16:59:57.980671+00 | order.mxoy5nox@example.test
+(1 row)
+
+## order_item
+product_id | product_name | amount_minor | pricing_currency | digital_file_id
+01M9XAAQPABJTBW6SGNN5RDBYQ | Commerce E2E digital mxoy5nox | 29900 | USD | 01JY55SX9BKVDN9GCP2SX9CHZT
+(1 row)
+
+## quote_order_binding
+quote_id | tenant_id | order_id
+01M9XAARDZD76KPM6B3WDX9SH9 | 01M9XAAQ7R9531XM6G2DDZJZ2V | 01M9XAARFHJ85T6RNMJQXF3CPF
+(1 row)
+
+## order_fulfillment_bridge
+order_no | status | quote_id | checkout_attempt_id
+GC-20261215-C22D7498 | fulfilled | 01M9XAARDZD76KPM6B3WDX9SH9 | 01M9XAARFB2RF5EE7JRJDDBN26
+(1 row)
+
+## delivery_entitlement
+id | order_id | file_id | buyer_email | status | created_at
+01M9XAB1N0TTN4RPNP2P1C6599 | 01M9XAARFHJ85T6RNMJQXF3CPF | 01JY55SX9BKVDN9GCP2SX9CHZT | order.mxoy5nox@example.test | active | 2026-12-15 16:59:57.980671+00
+(1 row)
+
+## provider_event_inbox (tenant-scoped; 2 rows for first MOCK pay; replay added 0)
+event_type | provider | payment_intent_id | digest16 | created_at
+INTENT_CREATED | MOCK_ONLY | 01M9XAARFB2RF5EE7JRJDDBN26 | 36453930d51a28a2 | 2026-12-15 16:59:57.94+00
+PROVIDER_SUCCEEDED | MOCK_ONLY | 01M9XAARFB2RF5EE7JRJDDBN26 | 6541475c5f3262a2 | 2026-12-15 16:59:57.967+00
+(2 rows)
+
+## payment_state (tenant-scoped)
+payment_intent_id | state | seen_event_ids | updated_at_ms
+01M9XAARFB2RF5EE7JRJDDBN26 | succeeded | ["124fe8554f11cd4b74add861f1618560d89ad62f0da3ba8a7c58b79c4618bc7a", "c3ad635968123b71ecaab952d4b5b25c138b8a2026fa485fc23840a0031e96d9"] | 1797353997967
+(1 row)
+
+## payment_state_transition_audit (tenant-scoped)
+audit_rows
+2
+(1 row)
+
+## payment_operation (tenant-scoped) — OBSERVATION: 4 rows = 2 event keys x 2 attempts (first pay + replay).
+##   Replay appended op-...-000023/000024 with side_effect_status=NONE; authoritative inbox/financial_event/payment_state unchanged.
+operation_id | status | side_effect_status | updated_at_ms
+124fe8554f11cd4b74add861f1618560d89ad62f0da3ba8a7c58b79c4618bc7a-op-000021 | CONFIRMED_COMMITTED | NONE | 1797353997957
+124fe8554f11cd4b74add861f1618560d89ad62f0da3ba8a7c58b79c4618bc7a-op-000023 | CONFIRMED_COMMITTED | NONE | 1797353999127
+c3ad635968123b71ecaab952d4b5b25c138b8a2026fa485fc23840a0031e96d9-op-000022 | CONFIRMED_COMMITTED | FULFILLED | 1797353997999
+c3ad635968123b71ecaab952d4b5b25c138b8a2026fa485fc23840a0031e96d9-op-000024 | CONFIRMED_COMMITTED | NONE | 1797353999146
+(4 rows)
+
+## financial_event (tenant-scoped)
+event_type | source_domain | external_reference | amount_minor | currency | recorded_state | payload16
+PAYMENT_CAPTURED | PAYMENT | c3ad635968123b71ecaab952d4b5b25c138b8a2026fa485fc23840a0031e96d9 | 29900 | USD | OBSERVED | 3ea44ade1e212b94
+(1 row)
+
+## journal (global table row count; 0 = no double-entry journal rows written in this mode)
+journal_rows
+0
+(1 row)
+
+## refund_request / ops_dispute rows for this order (expected 0: refund write path frozen 422; dispute not exercised by script)
+refund_rows | dispute_rows
+0 | 0
+(1 row)

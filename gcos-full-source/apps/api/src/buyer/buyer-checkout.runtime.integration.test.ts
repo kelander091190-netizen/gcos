@@ -57,6 +57,13 @@ interface CheckoutResponse {
   readonly error?: { readonly code?: string };
 }
 
+/** Unified success envelope returned by POST /buyer/checkout (OkResponse). */
+interface CheckoutEnvelope {
+  readonly ok?: boolean;
+  readonly data?: CheckoutResponse;
+  readonly error?: { readonly code?: string };
+}
+
 function uid(): string {
   return randomBytes(16).toString('hex').toUpperCase().slice(0, 26);
 }
@@ -228,7 +235,7 @@ describe.skipIf(!run)('D-7 Buyer Checkout runtime integration', () => {
     f: Fixture,
     idempotencyKey: string,
     overrides: Record<string, unknown> = {},
-  ): Promise<{ status: number; body: CheckoutResponse }> {
+  ): Promise<{ status: number; body: CheckoutResponse; envelopeOk?: boolean }> {
     const body = {
       cartId: f.cartId,
       quoteId: f.quoteId,
@@ -250,7 +257,10 @@ describe.skipIf(!run)('D-7 Buyer Checkout runtime integration', () => {
       },
       body: JSON.stringify(body),
     });
-    return { status: response.status, body: (await response.json()) as CheckoutResponse };
+    const raw = (await response.json()) as CheckoutEnvelope;
+    // Success: {ok:true,data,request_id}; error: {error:{code,...}} (no data).
+    const unwrapped: CheckoutResponse = raw.data ?? (raw as unknown as CheckoutResponse);
+    return { status: response.status, body: unwrapped, envelopeOk: raw.ok };
   }
 
   async function expectedFingerprint(f: Fixture): Promise<string> {
@@ -321,6 +331,7 @@ describe.skipIf(!run)('D-7 Buyer Checkout runtime integration', () => {
     const f = await seed('first');
     const first = await postCheckout(f, 'rt:first:key');
     expect(first.status).toBe(200);
+    expect(first.envelopeOk).toBe(true);
     expect(first.body.accessTokenReturned).toBe(true);
     expect(first.body.idempotent).toBe(false);
     expect(first.body.orderNo).toMatch(/^GC-\d{8}-[A-Z0-9]{8}$/);

@@ -7,6 +7,7 @@ import { PaymentRecoveryWorker } from './payment-worker';
 import { PaymentInternalController } from './payment-internal.controller';
 import { PaymentQueryController } from './payment-query.controller';
 import { PaymentQueryService } from './payment-query.service';
+import { MockPaymentBridgeService } from './mock-payment-bridge.service';
 import { OrderExpectedEvidenceProvider } from './integration/order-expected-evidence.provider';
 import { FinancialLedgerModule } from '../financial-ledger/financial-ledger.module';
 import { FINANCIAL_ORDER_SETTLEMENT } from '../financial-ledger/financial-ledger.tokens';
@@ -58,6 +59,7 @@ import {
         clock: SystemClock,
       ) => new PaymentIntakeService({ store, tenantGate, expectedEvidence, settlement, clock }),
     },
+    MockPaymentBridgeService,
     {
       provide: PaymentQueryService,
       inject: [PAYMENT_INTAKE_STORE, PAYMENT_TENANT_GATE],
@@ -97,6 +99,7 @@ import {
   ],
   exports: [
     PaymentIntakeService,
+    MockPaymentBridgeService,
     PaymentQueryService,
     PAYMENT_INTAKE_STORE,
     PAYMENT_EXPECTED_EVIDENCE,
