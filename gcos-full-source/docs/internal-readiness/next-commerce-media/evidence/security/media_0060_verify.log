@@ -1,0 +1,71 @@
+###############################################################################
+# MEDIA 0060 ISOLATED PG16 VERIFY START_UTC=2026-12-16T02:10:24Z
+###############################################################################
+
+===== [0] PREFLIGHT / SCRATCH DB =====
+  [PASS] scratch DB created
+
+===== [1] APPLY 0001..0059 + SNAPSHOT S59 =====
+  [PASS] applied 61 migrations (0001..0059)
+
+===== [2] APPLY 0060 + CATALOG / RLS / GRANTS =====
+  [PASS] 0060 Up rc=0
+  [PASS] 15 media tables exist (= 15)
+  [PASS] 3 mock providers seeded (= 3|3)
+  [PASS] media_channel_account RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_asset RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_asset_version RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_campaign RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_tracking_link RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_distribution RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_distribution_attempt RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_traffic_event RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_analytics_daily RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_growth_insight RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_lead RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_lead_activity RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_attribution_touch RLS enabled+forced + policy (= true|true|1)
+  [PASS] media_order_attribution RLS enabled+forced + policy (= true|true|1)
+  [PASS] provider RLS enabled+forced (= true|true)
+  [PASS] provider grants: SELECT only (= true|false|false|false)
+  [PASS] media_channel_account grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_asset grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_asset_version grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_campaign grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_tracking_link grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_distribution grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_distribution_attempt grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_analytics_daily grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_growth_insight grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_lead grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_order_attribution grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] media_traffic_event append-only grants SELECT/INSERT only (= true|true|false|false)
+  [PASS] media_lead_activity append-only grants SELECT/INSERT only (= true|true|false|false)
+  [PASS] media_attribution_touch append-only grants SELECT/INSERT only (= true|true|false|false)
+
+===== [3] TWO-TENANT RLS / PLATFORM GUC / FAIL-CLOSED (gcos_app) =====
+  [PASS] seed tenants
+  [PASS] tenant A inserts campaign/lead/traffic event
+  [PASS] tenant A sees own campaign/lead/event (= 1|1|1)
+  [PASS] tenant B sees 0 rows across media tables (= 0|0|0)
+  [PASS] no GUC sees 0 (fail-closed) (= 0|0)
+  [PASS] single GUC (scope only) sees 0 (= 0)
+  [PASS] platform dual GUC sees tenant rows (worker path) (= 1)
+  [PASS] tenant B cannot UPDATE tenant A campaign (= 1)
+  [PASS] tenant B INSERT with tenant A rejected by WITH CHECK (= 0)
+  [PASS] gcos_app DELETE on campaign denied by privilege (row intact) (= 1)
+  [PASS] gcos_app UPDATE on append-only traffic_event denied (= f)
+  [PASS] tenant B cannot read tenant A lead/event (= 0|0)
+
+===== [4] DOWN 0060 -> SNAPSHOT EQUALS S59 -> REUP =====
+  [PASS] 0060 Down rc=0
+  [PASS] 0060 Down restores exact ACL snapshot vs pre-0060 (diff=0) (= 0)
+  [PASS] 0060 Down: 0 media tables remain (= 0)
+  [PASS] 0060 ReUp rc=0
+  [PASS] 0060 ReUp: 15 tables + 3 providers + policies restored (= 15|3|14)
+  [PASS] ReUp: tenant A rows still isolated (B sees 0) (= 0)
+
+===== [5] CLEANUP =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=54 FAIL=0 END_UTC=2026-12-16T02:11:19Z

@@ -35,6 +35,7 @@ import { SettlementModule } from './settlement/settlement.module';
 import { ReportingModule } from './reporting/reporting.module';
 import { UnifiedModule } from './unified/unified.module';
 import { FeesModule } from './fees/fees.module';
+import { MediaModule } from './media/media.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { FeesModule } from './fees/fees.module';
     ReportingModule,
     UnifiedModule,
     FeesModule,
+    MediaModule,
   ],
   providers: [
     {
