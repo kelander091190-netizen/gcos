@@ -21,7 +21,7 @@
 17. **SKIP 列表**：API 基线中 215 个需真实外部依赖的测试 skipped；HTTP/浏览器/交易 E2E 本轮 SKIP。
 18. **BLOCKED_EXTERNAL 列表**：真实 ClamAV、真实 MinIO 字节闭环、真实社交 OAuth/发布（冻结）、生产部署/真实资金（冻结）。
 19. **BLOCKED_AUTH 列表**：无（本轮未依赖需授权的外部账号）。
-20. **Git 最终 HEAD？** 功能与文档提交 `40bac04b639511f3f64b439f953a9a63bb43b52e`，本报告回填提交后最终 HEAD 见 `GIT_DELIVERY_REPORT.md` 与远端分支。
+20. **Git 最终 HEAD？** 最终 HEAD = `134edf265d410ecfb3c078b2a9cdefe9f7ced5d4`（本次回填提交；已推送 `delivery/full-source-20261214`）。
 21. **main 是否不变？** 是，`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。
 22. **增量备份字节？** 本次 sync 复制 124 文件 / 1,323,988 字节（new 117 / modified 7）；CURRENT 总量 59,608 文件 / 1,171,110,523 字节。
 23. **CURRENT 校验？** verify PASS，manifestHash `0c70e7e64585f69be46e27d88003ed2b227f53992f4a75980f3d87e77a4971f4`，keyHash 44/44，restore 35/35，单备份审计通过。

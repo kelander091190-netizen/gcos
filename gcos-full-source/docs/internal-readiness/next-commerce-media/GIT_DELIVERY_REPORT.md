@@ -15,5 +15,6 @@
 | 5 | `40bac04b` | 阶段七/文档：Media 后端 7 份文档、API/HTTP/浏览器/交易 E2E 报告、RLS/PG16/依赖/开放问题报告、最终类型检查与测试日志 |
 
 - 远端同步：`git push origin delivery/full-source-20261214` 实际输出 `80c2d7d2..40bac04b  delivery/full-source-20261214 -> delivery/full-source-20261214`；推送后代理出现 502，`ls-remote` 复核失败（网络原因），以 push 成功回执为准；最终报告回填提交后再次推送并记录最终 HEAD（见 `FINAL_DELIVERY_REPORT.md`）。
+- 6 | `134edf26` | 最终报告回填：FINAL_DELIVERY_REPORT（25 问 + 13 状态）、EXECUTION_SUMMARY、GIT_DELIVERY_REPORT、ROLLING_BACKUP_REPORT、备份 verify 证据。推送回执 `40bac04b..134edf26  delivery/full-source-20261214 -> delivery/full-source-20261214`。**最终 HEAD = `134edf265d410ecfb3c078b2a9cdefe9f7ced5d4`**（本地=已推送）。
 - 未把未执行项写成 PASS：HTTP E2E / 浏览器 E2E / 交易 A–M 均标注 NOT_RUN；依赖修复标注 NOT_IMPLEMENTED。
 - 历史 Migration 0001–0057 未改动；`docs/MIGRATION_LEDGER_*` 与既有 Ledger 未被篡改。
