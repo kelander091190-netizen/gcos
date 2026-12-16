@@ -2,7 +2,7 @@
 
 ## 一、25 问
 
-1. **改多少文件？** 审计可见：提交 65878ac0/54ac768a/90e618b2/3c446c41/40bac04b 合计变更/新增约 140+ 文件（Media 后端 35 + 测试 11、Web 页面/组件/helpers 约 35、Migration 6 个文件、Worker/文件安全/自动化源码与测试约 20、脚本 4、文档 32、证据 9）；精确数见 `git show --stat`。
+1. **改多少文件？** 审计可见：提交 65878ac0/54ac768a/90e618b2/3c446c41/40bac04b 合计变更/新增约 140+ 文件（Media 后端 35 + 测试 11、Web 页面/组件/helpers 约 35、Migration 6 个文件、Worker/文件安全/自动化源码与测试约 20、脚本 4、文档 31 + `SHA256SUMS.txt`、证据 12）；精确数见 `git show --stat`。
 2. **新增 Migration 数？** 3 个（0058、0059、0060，各带 Down；编号已核实唯一，未预设 0058）。
 3. **新增 API 数？** 平台自动化 API 约 19 个路由（Outbox 4 + SLA 15）；Media API 约 45 个路由（覆盖 M1–M8 + usage）；均由 `MEDIA_API_CONTRACT.md` 逐条列出。
 4. **新增前端页面/组件数？** 商户 Media 页面 13 个 `page.tsx`（8 板块 + 5 详情）+ 平台 Outbox/SLA/automation 3 页 + 共享组件 `MediaKit.tsx`、`SlaAutomation.tsx`、helpers 2；共约 18 个页面/组件文件。
@@ -21,10 +21,10 @@
 17. **SKIP 列表**：API 基线中 215 个需真实外部依赖的测试 skipped；HTTP/浏览器/交易 E2E 本轮 SKIP。
 18. **BLOCKED_EXTERNAL 列表**：真实 ClamAV、真实 MinIO 字节闭环、真实社交 OAuth/发布（冻结）、生产部署/真实资金（冻结）。
 19. **BLOCKED_AUTH 列表**：无（本轮未依赖需授权的外部账号）。
-20. **Git 最终 HEAD？** 最终 HEAD = `134edf265d410ecfb3c078b2a9cdefe9f7ced5d4`（本次回填提交；已推送 `delivery/full-source-20261214`）。
+20. **Git 最终 HEAD？** 回填提交后 HEAD 为 `76e5d0533cb88fe6f27147732b9bce6911cc8df3`（将“最终 HEAD=134edf26 与推送回执”回填进交付报告，推送回执 `134edf26..76e5d053`）；其后仅有一笔收尾校正提交（更新备份收尾数据、补 `BASELINE_LOCK_REPORT.md` 入工作区、生成 `SHA256SUMS.txt`，其哈希见 `git log` 最近一笔；因提交哈希不可写入自身文件）。均已推送 `delivery/full-source-20261214`。
 21. **main 是否不变？** 是，`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。
-22. **增量备份字节？** 本次 sync 复制 124 文件 / 1,323,988 字节（new 117 / modified 7）；CURRENT 总量 59,608 文件 / 1,171,110,523 字节。
-23. **CURRENT 校验？** verify PASS，manifestHash `0c70e7e64585f69be46e27d88003ed2b227f53992f4a75980f3d87e77a4971f4`，keyHash 44/44，restore 35/35，单备份审计通过。
+22. **增量备份字节？** 本轮两次增量 sync：首轮复制 124 文件 / 1,323,988 字节（new 117 / modified 7，10:30:39 PASS）；收尾轮复制 5 文件 / 16,861 字节（new 5 / modified 0，10:40:25 PASS，把回填后的 FINAL_DELIVERY_REPORT、EXECUTION_SUMMARY、GIT_DELIVERY_REPORT、ROLLING_BACKUP_REPORT 与 verify 证据纳入 CURRENT）。CURRENT 总量 59,613 文件 / 1,171,127,384 字节。
+23. **CURRENT 校验？** verify PASS（2026-12-16T10:41:46+08:00），manifestHash `2221411c36d3b8e9ccfb3ab7a99bc4761b9eaab12bd6ab0bdf20dd0e8f4b1898`，manifest 59,613 行全部 SHA 通过、计数/字节一致、keyHash 44/44、restore 35/35、单备份审计通过（backupDirs=[CURRENT]，fullBackupDirs=[]）。
 24. **内部代码还剩工作？** 有：HTTP/浏览器 E2E 与交易 A–M 复跑、真实 ClamAV/MinIO 联调、公开追踪链接/限流、Lead 保留任务、平台 Media 监控 API、任务中心 PG 并发压测脚本。
 25. **阻止商业发布事项？** Critical 3/High 18 未修；双 GUC 信任边界未加固（D-001）；真实支付/Provider/扫描未接入（冻结或外部）；完整 E2E 未执行；Ledger Phase B 未完成；SLA/保留期业务时限未定。
 
@@ -42,6 +42,6 @@
 | MIGRATION_STATUS | PASS_WITH_GAPS | 0058/0059/0060 Up/Down/ReUp + ACL diff=0 验证通过；Ledger 登记 BLOCKED_DECISION |
 | TEST_STATUS | PASS_WITH_GAPS | 单测 1682+248 通过、PG16 197 项断言通过；HTTP/浏览器 E2E NOT_RUN、依赖审计未修 |
 | GIT_DELIVERY_STATUS | PASS | 分阶段提交并推送 delivery 分支；main 未动 |
-| ROLLING_BACKUP_STATUS | PASS | 唯一滚动增量 sync + verify PASS |
+| ROLLING_BACKUP_STATUS | PASS | 唯一滚动增量 sync（首轮 124 文件 + 收尾轮 5 文件）+ verify PASS（59,613 文件 / 1,171,127,384 B） |
 | INTERNAL_COMPLETION_STATUS | PASS_WITH_GAPS | 见上；核心内部能力可用，缺口已列 |
 | COMMERCIAL_RELEASE_STATUS | NOT_IMPLEMENTED | 依赖高危未修、E2E 未跑、真实外部服务/决策未完成 |

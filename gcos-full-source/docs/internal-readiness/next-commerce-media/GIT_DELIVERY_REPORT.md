@@ -16,5 +16,8 @@
 
 - 远端同步：`git push origin delivery/full-source-20261214` 实际输出 `80c2d7d2..40bac04b  delivery/full-source-20261214 -> delivery/full-source-20261214`；推送后代理出现 502，`ls-remote` 复核失败（网络原因），以 push 成功回执为准；最终报告回填提交后再次推送并记录最终 HEAD（见 `FINAL_DELIVERY_REPORT.md`）。
 - 6 | `134edf26` | 最终报告回填：FINAL_DELIVERY_REPORT（25 问 + 13 状态）、EXECUTION_SUMMARY、GIT_DELIVERY_REPORT、ROLLING_BACKUP_REPORT、备份 verify 证据。推送回执 `40bac04b..134edf26  delivery/full-source-20261214 -> delivery/full-source-20261214`。**最终 HEAD = `134edf265d410ecfb3c078b2a9cdefe9f7ced5d4`**（本地=已推送）。
+- 7 | `76e5d053` | 回填：FINAL_DELIVERY_REPORT / GIT_DELIVERY_REPORT / ROLLING_BACKUP_REPORT / EXECUTION_SUMMARY 记录最终 HEAD `134edf26` 与推送回执；推送回执 `134edf26..76e5d053  delivery/full-source-20261214 -> delivery/full-source-20261214`。
+- 8 | （收尾校正提交，哈希见 `git log` 最近一笔） | 备份收尾数据校正（收尾增量 sync 5 文件 / 16,861 B；CURRENT 59,613 文件 / 1,171,127,384 B；verify manifestHash `2221411c…98`）、补 `BASELINE_LOCK_REPORT.md` 入工作区（与克隆一致）、备份证据（`last_sync_result.json`、verify、sync 运行日志）、生成 `docs/internal-readiness/next-commerce-media/SHA256SUMS.txt`。
+- **实际最新 HEAD**：以 `git log -1 --format=%H` 为准（本文件无法写入包含自身的提交哈希）；已知本地最新为 `76e5d0533cb88fe6f27147732b9bce6911cc8df3` 加上述收尾提交，均已推送 `delivery/full-source-20261214`。
 - 未把未执行项写成 PASS：HTTP E2E / 浏览器 E2E / 交易 A–M 均标注 NOT_RUN；依赖修复标注 NOT_IMPLEMENTED。
 - 历史 Migration 0001–0057 未改动；`docs/MIGRATION_LEDGER_*` 与既有 Ledger 未被篡改。
