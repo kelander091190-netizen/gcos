@@ -17,8 +17,9 @@ describe('Phase 9 API pre-commit fault hook', () => {
     expect(store).toContain("await client.query('BEGIN')");
     // Phase 14: three atomic write paths (createDispute, createTicket, and the
     // shared atomicMutation for non-create ops) each have exactly one COMMIT
-    // guarded by the same pre-commit fault hook.
-    expect((store.match(/await client\.query\('COMMIT'\)/g) ?? []).length).toBe(3);
+    // guarded by the same pre-commit fault hook. The 4th COMMIT belongs to the
+    // read-only readDispute(actor) context transaction (no writes, no hook).
+    expect((store.match(/await client\.query\('COMMIT'\)/g) ?? []).length).toBe(4);
     expect((store.match(/await this\.preCommitFaultHook\(\)/g) ?? []).length).toBe(3);
     expect((store.match(/await this\.postCommitFaultHook\(\)/g) ?? []).length).toBe(3);
     expect(store.indexOf('await this.preCommitFaultHook();')).toBeLessThan(

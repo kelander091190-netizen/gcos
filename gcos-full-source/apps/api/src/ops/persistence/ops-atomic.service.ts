@@ -77,7 +77,7 @@ export class OpsAtomicService {
     }
     const result = await this.store.createDispute(input);
     if (!result.replayed) this.metrics.committedWrites += 1;
-    return this.disputeView(await this.store.readDispute(result.value));
+    return this.disputeView(await this.store.readDispute(result.value, input.actor));
   }
 
   /** Authoritative ticket creation in postgres mode. */

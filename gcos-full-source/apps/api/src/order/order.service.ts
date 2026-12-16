@@ -119,9 +119,12 @@ function iso(v: unknown): string | null {
  *  - Merchants: SessionGuard derives tenant from the server session; every read
  *    runs under withTenant (RLS FORCE).
  *  - Buyers: UNauthenticated. They present (order_no, access_token). The token
- *    is hashed and resolved via the non-RLS `order_access` index to obtain the
- *    tenant_id + order_id; ALL subsequent business reads run under withTenant
- *    (RLS FORCE). The plaintext token is never persisted or logged.
+ *    is hashed and resolved through the SECURITY DEFINER function
+ *    public.gcos_order_access_resolve(text, char(64)) (migration 0056;
+ *    owner gcos_platform_definer_rls, fixed search_path) which returns ONLY
+ *    (tenant_id, order_id). order_access itself is ENABLE+FORCE RLS and no
+ *    longer readable cross-tenant; ALL subsequent business reads run under
+ *    withTenant (RLS FORCE). The plaintext token is never persisted or logged.
  */
 @Injectable()
 export class OrderService {
@@ -496,8 +499,9 @@ export class OrderService {
           product.cover_file_id ?? null,
         ],
       );
-      // order_access has no RLS; inserted with the same connection (tenant set),
-      // permitted because the table is granted to gcos_app and holds no secrets.
+      // order_access is ENABLE+FORCE RLS since 0056; this INSERT runs on the
+      // same connection with app.tenant_id already set (withTenant), so the
+      // WITH CHECK tenant branch admits exactly tenant_id = gcos_tenant_id().
       await client.query(
         `INSERT INTO order_access (token_hash, order_no, order_id, tenant_id)
          VALUES ($1,$2,$3,$4)`,
@@ -582,8 +586,13 @@ export class OrderService {
       );
     }
     const tokenHash = hashToken(token);
+    // 0056: order_access is FORCE RLS with no unauthenticated policy. The
+    // definer resolver validates inputs, runs as gcos_platform_definer_rls
+    // (BYPASSRLS) and returns only the tenant/order pair for this exact
+    // (order_no, token_hash) credential. Fail-closed: no row => FORBIDDEN.
     const r = await this.pool.query(
-      `SELECT tenant_id, order_id FROM order_access WHERE order_no=$1 AND token_hash=$2`,
+      `SELECT tenant_id_out AS tenant_id, order_id_out AS order_id
+         FROM public.gcos_order_access_resolve($1::text, $2::char(64))`,
       [orderNo, tokenHash],
     );
     if ((r.rowCount ?? 0) === 0) {

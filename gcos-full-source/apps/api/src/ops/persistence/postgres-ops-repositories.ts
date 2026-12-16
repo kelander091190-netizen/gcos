@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL } from '../../db/database.module';
 import { PostgresOutboxWriter } from '../adapters/postgres-outbox-writer';
 import type {
@@ -13,7 +13,9 @@ import type {
   TicketReply,
   UserNotification,
 } from '../ops.types';
+import type { OpsActor } from '../ops.types';
 import type { OpsRepositoryBundle } from './ops-repository-resolver';
+import { applyOpsActorContext, applyOpsPlatformReadContext } from './ops-context';
 
 /**
  * Durable PostgreSQL adapters for the six internal-ops ports.
@@ -154,11 +156,48 @@ const AUDIT_COLS = `id, actor_scope, actor_id, actor_role, action, target, reaso
 export class PostgresDisputeRepository {
   constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
-  private async hydrate(rows: readonly Row[]): Promise<Dispute[]> {
+  /**
+   * Run fn inside ONE transaction carrying the server-derived 0056 RLS
+   * context. Every read/write of ops_dispute / ops_dispute_evidence goes
+   * through this helper so FORCE RLS never sees an unset context.
+   */
+  private async withCtx<T>(
+    ctx: {
+      actor?: OpsActor;
+      tenantId?: string | null;
+      buyerRef?: string | null;
+      platform?: boolean;
+    },
+    fn: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      if (ctx.actor) {
+        await applyOpsActorContext(client, ctx.actor, ctx.tenantId ?? null);
+      } else if (ctx.platform) {
+        await applyOpsPlatformReadContext(client);
+      } else if (ctx.tenantId) {
+        await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [ctx.tenantId]);
+      } else if (ctx.buyerRef) {
+        await client.query(`SELECT set_config('app.user_id', $1, true)`, [ctx.buyerRef]);
+      }
+      const out = await fn(client);
+      await client.query('COMMIT');
+      return out;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  private async hydrate(client: PoolClient, rows: readonly Row[]): Promise<Dispute[]> {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => String(r.id));
     const placeholders = ids.map((_, i) => `$${i + 1}`).join(',');
-    const result = await this.pool.query(
+    const result = await client.query(
       `SELECT id, dispute_id, author_scope, author_id, content, sha256, created_at
          FROM public.ops_dispute_evidence WHERE dispute_id IN (${placeholders})
         ORDER BY created_at ASC`,
@@ -174,60 +213,87 @@ export class PostgresDisputeRepository {
     return rows.map((r) => toDispute(r, byDispute.get(String(r.id)) ?? []));
   }
 
-  async save(dispute: Dispute): Promise<Dispute> {
-    await this.pool.query(
-      `INSERT INTO public.ops_dispute
-         (id, order_no, tenant_id, buyer_ref, reason, status,
-          resolution_reason, resolved_by, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-       ON CONFLICT (id) DO UPDATE SET
-          status=EXCLUDED.status, tenant_id=EXCLUDED.tenant_id,
-          resolution_reason=EXCLUDED.resolution_reason, resolved_by=EXCLUDED.resolved_by,
-          updated_at=EXCLUDED.updated_at`,
-      [
-        dispute.id, dispute.orderNo, dispute.tenantId, dispute.buyerRef, dispute.reason,
-        dispute.status, dispute.resolutionReason, dispute.resolvedBy,
-        dispute.createdAt, dispute.updatedAt,
-      ],
+  async save(dispute: Dispute, actor?: OpsActor): Promise<Dispute> {
+    return this.withCtx(
+      { actor, tenantId: dispute.tenantId, buyerRef: dispute.buyerRef },
+      async (client) => {
+        await client.query(
+          `INSERT INTO public.ops_dispute
+             (id, order_no, tenant_id, buyer_ref, reason, status,
+              resolution_reason, resolved_by, created_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+           ON CONFLICT (id) DO UPDATE SET
+              status=EXCLUDED.status, tenant_id=EXCLUDED.tenant_id,
+              resolution_reason=EXCLUDED.resolution_reason, resolved_by=EXCLUDED.resolved_by,
+              updated_at=EXCLUDED.updated_at`,
+          [
+            dispute.id, dispute.orderNo, dispute.tenantId, dispute.buyerRef, dispute.reason,
+            dispute.status, dispute.resolutionReason, dispute.resolvedBy,
+            dispute.createdAt, dispute.updatedAt,
+          ],
+        );
+        const result = await client.query(
+          `SELECT ${DISPUTE_COLS} FROM public.ops_dispute WHERE id = $1`, [dispute.id],
+        );
+        const hydrated = await this.hydrate(client, result.rows as Row[]);
+        return hydrated[0] ?? dispute;
+      },
     );
-    return (await this.findById(dispute.id)) ?? dispute;
   }
 
-  async findById(id: string): Promise<Dispute | null> {
-    const result = await this.pool.query(
-      `SELECT ${DISPUTE_COLS} FROM public.ops_dispute WHERE id = $1`, [id],
-    );
-    const hydrated = await this.hydrate(result.rows as Row[]);
-    return hydrated[0] ?? null;
+  /** Platform-only detail read when no actor is supplied; actor-scoped otherwise. */
+  async findById(id: string, actor?: OpsActor): Promise<Dispute | null> {
+    return this.withCtx({ actor, platform: !actor }, async (client) => {
+      const result = await client.query(
+        `SELECT ${DISPUTE_COLS} FROM public.ops_dispute WHERE id = $1`, [id],
+      );
+      const hydrated = await this.hydrate(client, result.rows as Row[]);
+      return hydrated[0] ?? null;
+    });
   }
 
   async list(): Promise<Dispute[]> {
-    const result = await this.pool.query(
-      `SELECT ${DISPUTE_COLS} FROM public.ops_dispute ORDER BY created_at DESC LIMIT 500`,
-    );
-    return this.hydrate(result.rows as Row[]);
+    return this.withCtx({ platform: true }, async (client) => {
+      const result = await client.query(
+        `SELECT ${DISPUTE_COLS} FROM public.ops_dispute ORDER BY created_at DESC LIMIT 500`,
+      );
+      return this.hydrate(client, result.rows as Row[]);
+    });
   }
 
   async listByBuyer(buyerRef: string): Promise<Dispute[]> {
-    const result = await this.pool.query(
-      `SELECT ${DISPUTE_COLS} FROM public.ops_dispute
-        WHERE buyer_ref = $1 ORDER BY created_at DESC LIMIT 500`, [buyerRef],
-    );
-    return this.hydrate(result.rows as Row[]);
+    return this.withCtx({ buyerRef }, async (client) => {
+      const result = await client.query(
+        `SELECT ${DISPUTE_COLS} FROM public.ops_dispute
+          WHERE buyer_ref = $1 ORDER BY created_at DESC LIMIT 500`, [buyerRef],
+      );
+      return this.hydrate(client, result.rows as Row[]);
+    });
   }
 
   async listByTenant(tenantId: string): Promise<Dispute[]> {
-    const result = await this.pool.query(
-      `SELECT ${DISPUTE_COLS} FROM public.ops_dispute
-        WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 500`, [tenantId],
-    );
-    return this.hydrate(result.rows as Row[]);
+    return this.withCtx({ tenantId }, async (client) => {
+      const result = await client.query(
+        `SELECT ${DISPUTE_COLS} FROM public.ops_dispute
+          WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 500`, [tenantId],
+      );
+      return this.hydrate(client, result.rows as Row[]);
+    });
   }
 
-  async appendEvidence(disputeId: string, evidence: DisputeEvidence): Promise<Dispute> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
+  async appendEvidence(
+    disputeId: string,
+    evidence: DisputeEvidence,
+    actor?: OpsActor,
+  ): Promise<Dispute> {
+    const ctxActor: OpsActor =
+      actor ??
+      (evidence.authorScope === 'PLATFORM' || evidence.authorScope === 'SYSTEM'
+        ? { scope: 'PLATFORM', id: evidence.authorId }
+        : evidence.authorScope === 'MERCHANT'
+          ? { scope: 'MERCHANT', id: evidence.authorId }
+          : { scope: 'BUYER', id: evidence.authorId });
+    return this.withCtx({ actor: ctxActor }, async (client) => {
       await client.query(
         `INSERT INTO public.ops_dispute_evidence
            (id, dispute_id, author_scope, author_id, content, sha256, created_at)
@@ -238,14 +304,12 @@ export class PostgresDisputeRepository {
       await client.query(
         `UPDATE public.ops_dispute SET updated_at = now() WHERE id = $1`, [disputeId],
       );
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
-    return (await this.findById(disputeId)) as Dispute;
+      const result = await client.query(
+        `SELECT ${DISPUTE_COLS} FROM public.ops_dispute WHERE id = $1`, [disputeId],
+      );
+      const hydrated = await this.hydrate(client, result.rows as Row[]);
+      return hydrated[0] as Dispute;
+    });
   }
 }
 

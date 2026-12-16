@@ -1,5 +1,6 @@
 import type {
   DeliveryResult,
+  OpsActor,
   Dispute,
   DisputeEvidence,
   OutboxEntry,
@@ -17,12 +18,13 @@ import type {
  * aggregate HEAD state use bounded update methods only; no generic delete.
  */
 export interface DisputeRepositoryPort {
-  save(dispute: Dispute): Dispute;
-  findById(id: string): Dispute | null;
+  /** actor is the server-resolved caller; adapters use it for the 0056 RLS context. */
+  save(dispute: Dispute, actor?: OpsActor): Dispute;
+  findById(id: string, actor?: OpsActor): Dispute | null;
   list(): Dispute[];
   listByBuyer(buyerRef: string): Dispute[];
   listByTenant(tenantId: string): Dispute[];
-  appendEvidence(disputeId: string, evidence: DisputeEvidence): Dispute;
+  appendEvidence(disputeId: string, evidence: DisputeEvidence, actor?: OpsActor): Dispute;
 }
 
 /**

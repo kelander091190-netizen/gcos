@@ -30,7 +30,7 @@ function makeOrder(status: string) {
   let updates = 0;
   const pool = {
     query: vi.fn(async (sql: string, params: unknown[]) => {
-      if (sql.includes('FROM order_access')) {
+      if (sql.includes('public.gcos_order_access_resolve(')) {
         return params[1] === hashToken(TOKEN)
           ? { rows: [{ tenant_id: TENANT, order_id: ORDER_ID }], rowCount: 1 }
           : { rows: [], rowCount: 0 };

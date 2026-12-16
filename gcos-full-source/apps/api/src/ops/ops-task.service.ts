@@ -2,8 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { isUlid, newUlid } from '@gcos/shared';
 import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL } from '../db/database.module';
-import { OpsAuditService } from './ops.audit';
-import { opsForbidden, opsNotFound, opsStateConflict } from './ops.errors';
+import { opsForbidden, opsInvalidInput, opsNotFound, opsStateConflict } from './ops.errors';
 import type { OpsActor } from './ops.types';
 
 /**
@@ -58,6 +57,11 @@ export interface OpsTaskAuditInput {
   readonly requestId?: string;
 }
 
+/** Strict pagination bounds (shared with OpsTaskListQueryDto). */
+export const OPS_TASK_DEFAULT_LIMIT = 50;
+export const OPS_TASK_MAX_LIMIT = 200;
+export const OPS_TASK_MAX_OFFSET = 100_000;
+
 const OPEN_STATES: readonly OpsTaskState[] = ['OPEN', 'ASSIGNED', 'IN_PROGRESS'];
 
 const TRANSITIONS: Readonly<Record<OpsTaskState, readonly OpsTaskState[]>> = Object.freeze({
@@ -108,10 +112,7 @@ function toView(row: Record<string, unknown>): OpsTaskView {
 
 @Injectable()
 export class OpsTaskService {
-  constructor(
-    @Inject(DATABASE_POOL) private readonly pool: Pool,
-    private readonly audit: OpsAuditService,
-  ) {}
+  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
   /** Fail-closed PLATFORM-scope transaction; tenant rows are never visible. */
   private async withPlatform<T>(actor: OpsActor, fn: (client: PoolClient) => Promise<T>): Promise<T> {
@@ -133,9 +134,29 @@ export class OpsTaskService {
   }
 
   async list(actor: OpsActor, query: OpsTaskListQuery): Promise<readonly OpsTaskView[]> {
+    // Strict validation: never coerce, never silently clamp. Non-integers,
+    // negatives, decimals, NaN, Infinity and out-of-range values are rejected.
+    const limit = query.limit === undefined ? OPS_TASK_DEFAULT_LIMIT : query.limit;
+    const offset = query.offset === undefined ? 0 : query.offset;
+    if (!Number.isInteger(limit) || limit < 1 || limit > OPS_TASK_MAX_LIMIT) {
+      throw opsInvalidInput(`limit 必须是 1..${OPS_TASK_MAX_LIMIT} 的整数`);
+    }
+    if (!Number.isInteger(offset) || offset < 0 || offset > OPS_TASK_MAX_OFFSET) {
+      throw opsInvalidInput(`offset 必须是 0..${OPS_TASK_MAX_OFFSET} 的整数`);
+    }
+    if (query.state !== undefined && !OPS_TASK_STATES.includes(query.state as OpsTaskState)) {
+      throw opsInvalidInput('state 不合法');
+    }
+    if (
+      query.priority !== undefined &&
+      !OPS_TASK_PRIORITIES.includes(query.priority as OpsTaskPriority)
+    ) {
+      throw opsInvalidInput('priority 不合法');
+    }
+    if (query.assigneeRef !== undefined && !isUlid(query.assigneeRef)) {
+      throw opsInvalidInput('assigneeRef 必须是有效的用户 ID');
+    }
     return this.withPlatform(actor, async (client) => {
-      const limit = Math.min(200, Math.max(1, Math.trunc(query.limit ?? 50)));
-      const offset = Math.max(0, Math.trunc(query.offset ?? 0));
       const r = await client.query(
         `SELECT * FROM public.ops_task
           WHERE scope='PLATFORM'
@@ -186,13 +207,17 @@ export class OpsTaskService {
       const event = EVENTS[`${from}->${target}`];
       if (!event) throw opsStateConflict(from, target);
 
-      await client.query(
+      const updatedRow = await client.query(
         `UPDATE public.ops_task
             SET state=$3, assignee_ref=CASE WHEN $4::text IS NULL THEN assignee_ref ELSE $4 END,
                 updated_at=now()
           WHERE id=$1 AND scope='PLATFORM' AND state=$2`,
         [id, from, target, assigneeRef],
       );
+      if ((updatedRow.rowCount ?? 0) !== 1) {
+        // Concurrent state change between FOR UPDATE read and UPDATE guard.
+        throw opsStateConflict(from, target);
+      }
       await client.query(
         `INSERT INTO public.ops_task_event
            (id, tenant_id, scope, task_id, event, from_state, to_state, actor_ref, note, occurred_at)
@@ -207,12 +232,26 @@ export class OpsTaskService {
           `${audit.action}:${audit.requestId ?? 'no-request-id'}`,
         ],
       );
-      this.audit.record({
-        actor,
-        action: audit.action,
-        target: `ops_task:${id}`,
-        requestId: audit.requestId,
-      });
+      // Audit row is written in the SAME transaction (and through the SAME
+      // client) as the business mutation: a rollback or failed COMMIT can never
+      // leave a "success" audit behind, and a committed transition always has
+      // exactly one audit row with full actor/action/target/request context.
+      await client.query(
+        `INSERT INTO public.ops_audit_entry
+           (id, actor_scope, actor_id, actor_role, action, target, reason,
+            result, request_id, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'success',$8,now())`,
+        [
+          newUlid(),
+          actor.scope,
+          actor.id,
+          actor.role ?? null,
+          audit.action,
+          `ops_task:${id}`,
+          `${from}->${target}`,
+          audit.requestId ?? null,
+        ],
+      );
       const updated = await client.query(
         `SELECT * FROM public.ops_task WHERE scope='PLATFORM' AND id=$1`,
         [id],

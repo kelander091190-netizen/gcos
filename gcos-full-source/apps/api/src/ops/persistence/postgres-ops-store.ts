@@ -10,6 +10,7 @@ import { OpsDomainError } from '../ops.errors';
 import type { NotificationEnqueueInput, OutboxEntry } from '../ops.types';
 import type { OpsActor } from '../ops.types';
 import { readPlatformSupportPrincipal } from '../ops.platform-recipient';
+import { applyOpsActorContext } from './ops-context';
 
 export interface AtomicDisputeInput {
   readonly orderNo: string;
@@ -110,13 +111,17 @@ export class PostgresOpsStore {
     this.writer = new PostgresOutboxWriter(pool);
   }
 
-  private async begin(client: PoolClient, platformContext: boolean): Promise<void> {
+  /**
+   * 0056 RLS context: open the transaction and apply the server-derived actor
+   * context (platform dual GUC / buyer-own user GUC / merchant tenant GUC).
+   */
+  private async beginAs(
+    client: PoolClient,
+    actor: OpsActor | undefined,
+    tenantId?: string | null,
+  ): Promise<void> {
     await client.query('BEGIN');
-    if (platformContext) {
-      // Server-side-only signal; never derived from request input. Required for
-      // any cross-tenant access under 0032 FORCE RLS.
-      await client.query("SELECT set_config('app.platform_context', '1', true)");
-    }
+    await applyOpsActorContext(client, actor, tenantId);
   }
 
   /**
@@ -209,7 +214,7 @@ export class PostgresOpsStore {
   async createDispute(input: AtomicDisputeInput): Promise<AtomicWriteResult<string>> {
     const client = await this.pool.connect();
     try {
-      await this.begin(client, false);
+      await this.beginAs(client, input.actor, null);
       const id = opsId('opsdisp');
       const claim = await this.claimIdempotency({
         client,
@@ -274,7 +279,7 @@ export class PostgresOpsStore {
   async createTicket(input: AtomicTicketInput): Promise<AtomicWriteResult<string>> {
     const client = await this.pool.connect();
     try {
-      await this.begin(client, false);
+      await this.beginAs(client, input.actor, input.tenantId);
       const id = opsId('opstkt');
       const claim = await this.claimIdempotency({
         client,
@@ -354,7 +359,7 @@ export class PostgresOpsStore {
   ): Promise<AtomicMutationResult> {
     const client = await this.pool.connect();
     try {
-      await this.begin(client, false);
+      await this.beginAs(client, input.actor, input.tenantId);
       if (input.tenantId) {
         await client.query("SELECT set_config('app.tenant_id', $1, true)", [input.tenantId]);
       }
@@ -575,14 +580,27 @@ export class PostgresOpsStore {
   }
 
   /** Read one dispute by id (buyer rows: no tenant context needed). */
-  async readDispute(id: string): Promise<Record<string, unknown> | null> {
-    const r = await this.pool.query(
-      `SELECT id, order_no, tenant_id, buyer_ref, reason, status,
+  async readDispute(id: string, actor?: OpsActor): Promise<Record<string, unknown> | null> {
+    const sql = `SELECT id, order_no, tenant_id, buyer_ref, reason, status,
               resolution_reason, resolved_by, created_at, updated_at
-         FROM public.ops_dispute WHERE id = $1`,
-      [id],
-    );
-    return (r.rowCount ?? 0) > 0 ? (r.rows[0] as Record<string, unknown>) : null;
+         FROM public.ops_dispute WHERE id = $1`;
+    if (!actor) {
+      // No server-resolved actor: caller must already hold a scoped context.
+      const r = await this.pool.query(sql, [id]);
+      return (r.rowCount ?? 0) > 0 ? (r.rows[0] as Record<string, unknown>) : null;
+    }
+    const client = await this.pool.connect();
+    try {
+      await this.beginAs(client, actor, null);
+      const r = await client.query(sql, [id]);
+      await client.query('COMMIT');
+      return (r.rowCount ?? 0) > 0 ? (r.rows[0] as Record<string, unknown>) : null;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   /** Read one ticket by id. */
@@ -604,7 +622,7 @@ export class PostgresOpsStore {
   async projectDispute(input: AtomicDisputeInput): Promise<{ wouldSucceed: boolean }> {
     const client = await this.pool.connect();
     try {
-      await this.begin(client, false);
+      await this.beginAs(client, input.actor, null);
       const id = opsId('opsdisp');
       const now = opsNow();
       await client.query(

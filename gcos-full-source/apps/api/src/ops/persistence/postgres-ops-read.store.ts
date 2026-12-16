@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL } from '../../db/database.module';
 import type {
   DisputeRepositoryPort,
@@ -9,6 +9,7 @@ import type {
 } from '../ops.ports';
 import type { TicketView, TicketViewReply } from '../ops.types';
 import type { OpsPersistenceMode } from './ops-persistence-mode';
+import { applyOpsPlatformReadContext } from './ops-context';
 import {
   OPS_DISPUTE_REPOSITORY,
   OPS_NOTIFICATION_REPOSITORY,
@@ -83,7 +84,7 @@ export interface OpsReadSnapshot {
 export interface OpsReadStorePort {
   readonly mode: 'memory' | 'postgres';
   listDisputes(filter: OpsReadFilter): Promise<readonly OpsDisputeReadRow[]>;
-  findDispute(id: string): Promise<OpsDisputeReadRow | null>;
+  findDispute(id: string, filter?: OpsReadFilter): Promise<OpsDisputeReadRow | null>;
   listTickets(filter: OpsReadFilter): Promise<readonly OpsTicketReadRow[]>;
   findTicket(id: string, filter?: OpsReadFilter): Promise<OpsTicketReadRow | null>;
   /** Full domain views for authenticated read paths; scope filters are mandatory. */
@@ -124,6 +125,35 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
   readonly mode = 'postgres' as const;
 
   constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+
+  /**
+   * 0056 RLS context for read paths: every ops_dispute query runs inside one
+   * transaction with a server-derived context (tenant / buyer-own / platform).
+   */
+  private async withReadCtx<T>(
+    ctx: { tenantId?: string; buyerRef?: string; platform?: boolean },
+    fn: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      if (ctx.platform) {
+        await applyOpsPlatformReadContext(client);
+      } else if (ctx.tenantId) {
+        await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [ctx.tenantId]);
+      } else if (ctx.buyerRef) {
+        await client.query(`SELECT set_config('app.user_id', $1, true)`, [ctx.buyerRef]);
+      }
+      const out = await fn(client);
+      await client.query('COMMIT');
+      return out;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
 
   private stampView(value: unknown): string {
     return value instanceof Date ? value.toISOString() : stamp(value);
@@ -194,26 +224,39 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
       where.push(`buyer_ref = $${params.length}`);
     }
     params.push(safeLimit(filter.limit));
-    const r = await this.pool.query(
-      `SELECT id, order_no AS "orderNo", tenant_id AS "tenantId", buyer_ref AS "buyerRef",
-              status, reason, created_at AS "createdAt", updated_at AS "updatedAt"
-         FROM public.ops_dispute
-        WHERE ${where.join(' AND ')}
-        ORDER BY created_at DESC LIMIT $${params.length}`,
-      params,
+    return this.withReadCtx(
+      { platform: filter.platform === true, tenantId: filter.tenantId, buyerRef: filter.buyerRef },
+      async (client) => {
+        const r = await client.query(
+          `SELECT id, order_no AS "orderNo", tenant_id AS "tenantId", buyer_ref AS "buyerRef",
+                  status, reason, created_at AS "createdAt", updated_at AS "updatedAt"
+             FROM public.ops_dispute
+            WHERE ${where.join(' AND ')}
+            ORDER BY created_at DESC LIMIT $${params.length}`,
+          params,
+        );
+        return r.rows as OpsDisputeReadRow[];
+      },
     );
-    return r.rows as OpsDisputeReadRow[];
   }
 
-  async findDispute(id: string): Promise<OpsDisputeReadRow | null> {
+  async findDispute(id: string, filter: OpsReadFilter = {}): Promise<OpsDisputeReadRow | null> {
     if (!id) return null;
-    const r = await this.pool.query(
-      `SELECT id, order_no AS "orderNo", tenant_id AS "tenantId", buyer_ref AS "buyerRef",
-              status, reason, created_at AS "createdAt", updated_at AS "updatedAt"
-         FROM public.ops_dispute WHERE id = $1`,
-      [id],
+    // Platform governance detail read by default; a tenant/buyer filter narrows
+    // the RLS context to that single server-derived scope.
+    const platform = !filter.tenantId && !filter.buyerRef;
+    return this.withReadCtx(
+      { platform, tenantId: filter.tenantId, buyerRef: filter.buyerRef },
+      async (client) => {
+        const r = await client.query(
+          `SELECT id, order_no AS "orderNo", tenant_id AS "tenantId", buyer_ref AS "buyerRef",
+                  status, reason, created_at AS "createdAt", updated_at AS "updatedAt"
+             FROM public.ops_dispute WHERE id = $1`,
+          [id],
+        );
+        return (r.rowCount ?? 0) > 0 ? (r.rows[0] as OpsDisputeReadRow) : null;
+      },
     );
-    return (r.rowCount ?? 0) > 0 ? (r.rows[0] as OpsDisputeReadRow) : null;
   }
 
   async listTickets(filter: OpsReadFilter): Promise<readonly OpsTicketReadRow[]> {
@@ -310,18 +353,22 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
   }
 
   async snapshot(): Promise<OpsReadSnapshot> {
-    const [disputes, tickets, notifications, outbox, errors] = await Promise.all([
-      this.pool.query(`SELECT status FROM public.ops_dispute`),
-      this.pool.query(`SELECT status FROM public.ops_ticket`),
-      this.pool.query(`SELECT (read_at IS NULL) AS unread FROM public.ops_notification`),
-      this.pool.query(`SELECT status, last_error AS reason FROM public.ops_outbox_entry`),
-      this.pool.query(
-        `SELECT last_error AS reason, COUNT(*)::int AS count
-           FROM public.ops_outbox_entry
-          WHERE status = 'DEAD_LETTER' AND last_error IS NOT NULL
-          GROUP BY last_error ORDER BY count DESC, last_error LIMIT 20`,
-      ),
-    ]);
+    const [disputes, tickets, notifications, outbox, errors] = await this.withReadCtx(
+      { platform: true },
+      (client) =>
+        Promise.all([
+          client.query(`SELECT status FROM public.ops_dispute`),
+          client.query(`SELECT status FROM public.ops_ticket`),
+          client.query(`SELECT (read_at IS NULL) AS unread FROM public.ops_notification`),
+          client.query(`SELECT status, last_error AS reason FROM public.ops_outbox_entry`),
+          client.query(
+            `SELECT last_error AS reason, COUNT(*)::int AS count
+               FROM public.ops_outbox_entry
+              WHERE status = 'DEAD_LETTER' AND last_error IS NOT NULL
+              GROUP BY last_error ORDER BY count DESC, last_error LIMIT 20`,
+          ),
+        ]),
+    );
     const outboxRows = outbox.rows as Array<{ status: string; reason: string | null }>;
     return {
       disputes: countBy(disputes.rows as Array<{ status: string }>),

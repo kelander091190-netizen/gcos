@@ -21,7 +21,8 @@ function fakePool(rowsByMarker: Record<string, unknown[]> = {}) {
       rows: rowsByMarker[marker ?? ''] ?? [],
     };
   });
-  return { calls, query, pool: { query } as never };
+  const client = { query, release: vi.fn() };
+  return { calls, query, pool: { query, connect: vi.fn(async () => client) } as never };
 }
 
 const DISPUTE_ROW = {
@@ -65,14 +66,22 @@ describe('PostgresOpsReadStore (read-only)', () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ id: 'opsdisp-1', orderNo: DISPUTE_ROW.orderNo });
-    expect(calls[0].sql).toContain('tenant_id = $1');
-    expect(calls[0].sql).toContain('buyer_ref = $2');
-    expect(calls[0].params?.slice(0, 2)).toEqual([TENANT, BUYER]);
-    expect(calls[0].sql).not.toContain(TENANT);
+    const listCall = calls.find((c) => c.sql.includes('FROM public.ops_dispute') && c.sql.includes('tenant_id = $1'));
+    expect(listCall).toBeDefined();
+    expect(listCall?.sql).toContain('buyer_ref = $2');
+    expect(listCall?.params?.slice(0, 2)).toEqual([TENANT, BUYER]);
+    expect(listCall?.sql).not.toContain(TENANT);
+    // 0056: list runs inside a transaction with server-derived RLS GUCs.
+    expect(calls.some((c) => c.sql.includes("set_config('app.tenant_id'"))).toBe(true);
+    expect(calls.some((c) => c.sql === 'BEGIN')).toBe(true);
+    expect(calls.some((c) => c.sql === 'COMMIT')).toBe(true);
 
+    calls.length = 0;
     await store.findDispute('opsdisp-1');
-    expect(calls[1].sql).toContain('WHERE id = $1');
-    expect(calls[1].params).toEqual(['opsdisp-1']);
+    const findCall = calls.find((c) => c.sql.includes('WHERE id = $1'));
+    expect(findCall).toBeDefined();
+    expect(findCall?.params).toEqual(['opsdisp-1']);
+    expect(calls.some((c) => c.sql.includes("set_config('app.platform_ops_scope'"))).toBe(true);
   });
 
   it('fails closed when no scope filter is supplied', async () => {
@@ -133,10 +142,11 @@ describe('PostgresOpsReadStore (read-only)', () => {
     expect(view?.replies).toEqual([
       { id: 'opsreply-1', authorScope: 'MERCHANT', body: 'P15 回复', createdAt: stamp },
     ]);
-    expect(calls[0].sql).toContain('owner_scope = $2');
-    expect(calls[0].sql).toContain('owner_id = $3');
-    expect(calls[0].sql).toContain('tenant_id = $4');
-    expect(calls[0].params?.slice(0, 4)).toEqual([ticketId, 'MERCHANT', TENANT, TENANT]);
+    const viewCall = calls.find((c) => c.sql.includes('owner_scope = $2'));
+    expect(viewCall).toBeDefined();
+    expect(viewCall?.sql).toContain('owner_id = $3');
+    expect(viewCall?.sql).toContain('tenant_id = $4');
+    expect(viewCall?.params?.slice(0, 4)).toEqual([ticketId, 'MERCHANT', TENANT, TENANT]);
     expect(calls.every((c) => !/\b(INSERT|UPDATE|DELETE)\b/.test(c.sql.toUpperCase()))).toBe(true);
   });
 
@@ -166,7 +176,8 @@ describe('PostgresOpsReadStore (read-only)', () => {
       principalId: 'PLATFORM_SUPPORT',
     });
     expect(notifications).toHaveLength(1);
-    expect(calls[0].params).toEqual(['PLATFORM', 'PLATFORM_SUPPORT', 100]);
+    const notifCall = calls.find((c) => c.sql.includes('FROM public.ops_notification') && c.sql.includes('WHERE scope = $1 AND principal_id = $2'));
+    expect(notifCall?.params).toEqual(['PLATFORM', 'PLATFORM_SUPPORT', 100]);
 
     const snapshot = await store.snapshot();
     expect(snapshot.outbox).toEqual({ PENDING: 1 });

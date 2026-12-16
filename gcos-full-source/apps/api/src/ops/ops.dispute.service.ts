@@ -60,7 +60,7 @@ export class DisputeService {
   }
 
   private owned(id: string, actor: OpsActor, scope: 'BUYER' | 'MERCHANT'): Dispute {
-    const found = this.repo.findById(id);
+    const found = this.repo.findById(id, actor);
     if (!found) throw opsNotFound('争议');
     this.assertOwner(found, actor, scope);
     return found;
@@ -78,7 +78,10 @@ export class DisputeService {
     if (!DISPUTE_TRANSITIONS[current.status].includes(next)) {
       throw opsStateConflict(current.status, next);
     }
-    const updated = this.repo.save({ ...current, status: next, updatedAt: opsNow() });
+    const updated = this.repo.save(
+      { ...current, status: next, updatedAt: opsNow() },
+      actor,
+    );
     this.audit.record({ actor, action, target: `dispute:${current.id}`, reason, requestId });
     return updated;
   }
@@ -137,7 +140,7 @@ export class DisputeService {
       resolvedBy: null,
       createdAt: now,
       updatedAt: now,
-    });
+    }, input.actor);
     this.audit.record({
       actor: input.actor,
       action: 'DISPUTE_CREATED',
@@ -177,7 +180,7 @@ export class DisputeService {
       throw opsStateConflict(current.status, 'EVIDENCE_APPENDED');
     }
     const entry = this.evidence(current, input.actor, input.content);
-    const updated = this.repo.appendEvidence(current.id, entry);
+    const updated = this.repo.appendEvidence(current.id, entry, input.actor);
     this.audit.record({
       actor: input.actor,
       action: 'DISPUTE_EVIDENCE_APPENDED',
@@ -234,7 +237,7 @@ export class DisputeService {
     // Status is validated before any evidence append so an illegal response
     // cannot write an append-only record.
     const entry = this.evidence(current, input.actor, input.content);
-    const withEvidence = this.repo.appendEvidence(current.id, entry);
+    const withEvidence = this.repo.appendEvidence(current.id, entry, input.actor);
     const updated = this.transition(
       withEvidence,
       'RESPONDED',
@@ -254,7 +257,8 @@ export class DisputeService {
   }
 
   get(id: string): DisputeView {
-    const found = this.repo.findById(id);
+    // Platform review view: 0056 platform branch requires a non-empty actor ref.
+    const found = this.repo.findById(id, { scope: 'PLATFORM', id: 'system:platform-dispute-read' });
     if (!found) throw opsNotFound('争议');
     return this.view(found);
   }
@@ -271,9 +275,9 @@ export class DisputeService {
     requestId?: string;
   }): DisputeView {
     this.assertPlatform(input.actor);
-    const current = this.getRaw(input.id);
+    const current = this.getRaw(input.id, input.actor);
     this.assertMutable(current);
-    const updated = this.repo.save({ ...current, tenantId: input.tenantId, updatedAt: opsNow() });
+    const updated = this.repo.save({ ...current, tenantId: input.tenantId, updatedAt: opsNow() }, input.actor);
     this.audit.record({
       actor: input.actor,
       action: 'DISPUTE_TENANT_LINKED',
@@ -292,7 +296,7 @@ export class DisputeService {
     requestId?: string;
   }): DisputeView {
     this.assertPlatform(input.actor);
-    const current = this.getRaw(input.id);
+    const current = this.getRaw(input.id, input.actor);
     const updated = this.transition(
       current,
       'EVIDENCE_REQUESTED',
@@ -312,7 +316,7 @@ export class DisputeService {
     requestId?: string;
   }): DisputeView {
     this.assertPlatform(input.actor);
-    const current = this.getRaw(input.id);
+    const current = this.getRaw(input.id, input.actor);
     const updated = this.transition(
       current,
       'UNDER_REVIEW',
@@ -333,7 +337,7 @@ export class DisputeService {
     requestId?: string;
   }): DisputeView {
     this.assertPlatform(input.actor);
-    const current = this.getRaw(input.id);
+    const current = this.getRaw(input.id, input.actor);
     const updated = this.repo.save({
       ...this.transition(
         current,
@@ -345,14 +349,14 @@ export class DisputeService {
       ),
       resolutionReason: input.reason,
       resolvedBy: input.actor.id,
-    });
+    }, input.actor);
     this.notify(updated, input.actor, `resolved:${input.decision}`, `平台裁决：${input.decision}`);
     return this.view(updated);
   }
 
   close(input: { id: string; actor: OpsActor; reason: string; requestId?: string }): DisputeView {
     this.assertPlatform(input.actor);
-    const current = this.getRaw(input.id);
+    const current = this.getRaw(input.id, input.actor);
     const updated = this.transition(
       current,
       'CLOSED',
@@ -365,8 +369,8 @@ export class DisputeService {
     return this.view(updated);
   }
 
-  private getRaw(id: string): Dispute {
-    const found = this.repo.findById(id);
+  private getRaw(id: string, actor?: OpsActor): Dispute {
+    const found = this.repo.findById(id, actor);
     if (!found) throw opsNotFound('争议');
     return found;
   }

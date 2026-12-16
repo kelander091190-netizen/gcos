@@ -742,8 +742,10 @@ export class PlatformOpsController {
           state: query.state,
           priority: query.priority,
           assigneeRef: query.assigneeRef,
-          limit: query.limit === undefined ? undefined : Number(query.limit),
-          offset: query.offset === undefined ? undefined : Number(query.offset),
+          // Strictly validated integers (400 on any non-canonical input); no
+          // Number() coercion happens here.
+          limit: query.limit,
+          offset: query.offset,
         }),
         opsRequestId(req),
       );
