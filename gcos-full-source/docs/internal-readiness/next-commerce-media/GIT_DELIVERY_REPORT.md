@@ -1,0 +1,19 @@
+# GIT_DELIVERY_REPORT — Git 交付（任务书第十六章）
+
+- 仓库：`kelander091190-netizen/gcos`；唯一推送分支：`delivery/full-source-20261214`；`main` 未改动（保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`）。
+- 起点 HEAD（本阶段开始）：`80c2d7d2b88893b9ce258b54af4fc8653dfdd21a`（远端一致）。
+- 方式：Git 克隆内分阶段提交，`git -c core.autocrlf=false add -f` 显式暂存；未强推、未合并 PR、未删分支。`git status` 除本阶段新增/修改外无未提交业务文件（构建缓存/本地未跟踪配置未纳入提交，已在克隆内清理）。
+
+## 提交清单（按阶段，可逐笔审计）
+
+| 顺序 | SHA | 内容 |
+| --- | --- | --- |
+| 1 | `65878ac0` | 阶段一：BASELINE_LOCK_REPORT、0056 ACL 回滚审计脚本与日志、0057 RBAC 矩阵报告、平台双 GUC 信任边界与决策材料、Migration Ledger 状态、安全整改报告 |
+| 2 | `54ac768a` | 阶段三：0058（Outbox Worker v2 + SLA 引擎）、0059（文件安全）Migration Up/Down；Outbox/SLA 自动 Worker、文件魔数/MIME/大小/扫描适配器与扫描 Worker、平台自动化 API；47 个新单测；隔离 PG16 113/0 日志 |
+| 3 | `90e618b2` | 阶段四：Media 原生后端（8 子域、15 表 0060 FORCE RLS/最小授权、Mock Channel Adapter、Distribution/Analytics Worker、归因三模型、增长规则引擎、Leads）；284 个单测；隔离 PG16 54/0 日志 |
+| 4 | `3c446c41` | 阶段五：Media 商户后台 8 板块 + 详情页、平台 Outbox/SLA 自动化页、共享 helpers、导航；22 个 web 单测（19 files/248 tests） |
+| 5 | `40bac04b` | 阶段七/文档：Media 后端 7 份文档、API/HTTP/浏览器/交易 E2E 报告、RLS/PG16/依赖/开放问题报告、最终类型检查与测试日志 |
+
+- 远端同步：`git push origin delivery/full-source-20261214` 实际输出 `80c2d7d2..40bac04b  delivery/full-source-20261214 -> delivery/full-source-20261214`；推送后代理出现 502，`ls-remote` 复核失败（网络原因），以 push 成功回执为准；最终报告回填提交后再次推送并记录最终 HEAD（见 `FINAL_DELIVERY_REPORT.md`）。
+- 未把未执行项写成 PASS：HTTP E2E / 浏览器 E2E / 交易 A–M 均标注 NOT_RUN；依赖修复标注 NOT_IMPLEMENTED。
+- 历史 Migration 0001–0057 未改动；`docs/MIGRATION_LEDGER_*` 与既有 Ledger 未被篡改。
