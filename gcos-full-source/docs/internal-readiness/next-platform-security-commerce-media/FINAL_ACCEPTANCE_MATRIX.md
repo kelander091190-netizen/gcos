@@ -54,7 +54,7 @@
 | 项 | 状态 | 依据 / 证据 | 缺口解释 |
 |---|---|---|---|
 | D-1 交易闭环 A–M 真实验证 | **NOT_RUN** | `COMMERCE_E2E_REPORT.md` | 本地 API/Web 未启动；上一阶段已跑过的结果不能充作本轮 |
-| D-2 依赖 Critical 3 / High 18 修复 | **FAIL（截至撰写：high 1 残留）** / 待终态 | pre：`evidence/qa/ev_pnpm_audit.json` = 3/18/31/6；post：`evidence/security/pnpm_audit_post_upgrade.json` 与 `evidence/qa/…independent.json` 均为 **0/1/8/1**；残留 high = `vite` 1242658 路径 `apps__api>vitest>vite` 5.4.21 | **Critical 已清零**；High 仍 1。security-lead 正在用可命中该路径的 override 修复并重跑；**未清零即不判 PASS**。未删依赖/未关扫描 |
+| D-2 依赖 Critical 3 / High 18 修复 | **PASS_WITH_GAPS** | pre：`evidence/qa/ev_pnpm_audit.json` = **critical 3 / high 18 / moderate 31 / low 6**；post：`evidence/security/pnpm_audit_post_upgrade.json` 与 qa 独立复验 `evidence/qa/ev_pnpm_audit_final_independent.json` 均为 **critical 0 / high 0 / moderate 4 / low 0**；lock `e40e58a5…` → 终态 `21fe3d13…` | **Critical 3 与 High 18 全部清零**；残留 4 条 moderate 逐条说明：`file-type`×2（`FileTypeValidator` 全仓 grep=0，不触达运行路径）、`@nestjs/core` 10.4.22（唯一完整修复需 NestJS 11；试装 NestJS 11 导致 `security-wiring.test.ts` 1 failed，按"回归即回退"回退 10.x，阻塞点为一行 `design:paramtypes` 元数据，归 backend/qa 后续排期）、`glob` 7.2.3（dev-only lint 路径）。手段为 17 条 overrides + vitest 2.1.9→4.1.12 + vite 5.4.21→6.4.6（6 workspace 显式声明）+ `@gcos/contracts` 补 `@types/node`。**未删依赖、未关扫描、未改 audit 配置** |
 | D-3 单元/集成测试 | **PASS** | API：`tsc` 0；vitest **200 files passed / 20 skipped，1804 tests passed / 215 skipped**；Web：tsc 0、vitest **20 files / 299 passed**、`next build` exit 0 | 单测数增加未放宽既有断言（`distribution.worker.test.ts` 23→41、media-helpers 34→50、新增 18/13/12/24 等） |
 | D-4 隔离 PG16 | **PASS_WITH_GAPS** | 0061–0064 **192/0**、0065 **24/0**、0056–0060 审计 **65/0**、`PLATFORM_TRUST_BOUNDARY_RAW.log`；B/C/D 实测通过；`ev_qa_database_catalog_audit.log` | 逐对象 ACL 明细表 NOT_RUN（qa 已完成 RLS/FORCE/DEFINER 目录查询与 2 个 PUBLIC definer 列名） |
 | D-5 HTTP E2E / 浏览器 E2E | **NOT_RUN** | `HTTP_E2E_REPORT.md`、`BROWSER_E2E_REPORT.md` | qa 本轮未启动 API/Web（未重建 dist、未起服务，无启动报错原文）；已标注"单测不等于 HTTP E2E" |
@@ -76,7 +76,7 @@
 
 ## 缺口汇总（PASS_WITH_GAPS 逐项解释的索引）
 1. **P0-1 D-001 平台信任边界未闭合**（`gcos_app` 可伪造平台 GUC）→ 需 D-001 决策 + 0066 迁移；证据 `D001_BYPASS_CONFIRMED`。
-2. **D-2 依赖残留 high 1**（`vite` 1242658 via `apps__api>vitest>vite` 5.4.21）→ 修复中，未清零即 FAIL。
+2. **D-2 依赖已清零 critical/high**，残留 4 条 moderate（逐条见上表 D-2）；NestJS 11 升级因 1 个测试元数据问题暂缓，后续需给 `RateLimitGuard` 补 `@Inject(Reflector)` 或测试补 `design:paramtypes`。
 3. **D-5 HTTP/浏览器/交易 A–M NOT_RUN**（API 未启动）。
 4. **B-1/B-2/B-3/B-8 与 D-4 的"独立 8 场景/逐对象 ACL 明细" NOT_RUN**（单测与 db 脚本覆盖不替代）。
 5. **A-3 平台池是壳**（默认回落共享池、角色仍 `gcos_app`）。

@@ -47,7 +47,8 @@
 | `apps/web` `next build` | **exit 0**（84s）；`/platform/outbox`、`/platform/media`、`/t/[slug]` 均在路由表 | frontend-lead |
 | W3 内核完整性 | 52/52 文件 SHA-256 与克隆一致，0 diff；`public/official/**` 7/7 与历史基线一致 | w3-lead |
 | 冻结三文件 | `session.guard` `ae4ce7cd…`、`platform.guard` `1f2cf6c2…`、`payment-state-machine` `b2eb4b06…` 未变 | lead 复核 |
-| 依赖漏洞 | pre：critical 3 / high 18 / moderate 31 / low 6 → post：critical 0 / **high 1** / moderate 8 / low 1（残留 high 为 `vite` 1242658，路径 `apps__api>vitest>vite` 5.4.21）；修复中 | security-lead + qa-lead 独立复验 |
+| 依赖漏洞 | pre：critical 3 / high 18 / moderate 31 / low 6 → post：**critical 0 / high 0 / moderate 4 / low 0**（`pnpm_audit_post_upgrade.json` 与 qa 独立复验一致；lock `21fe3d13…`） | security-lead + qa-lead 独立复验 |
+| 构建 | `pnpm build:packages` EXIT=0、`pnpm --filter @gcos/api build` EXIT=0、`pnpm --filter @gcos/worker build` EXIT=0 | security-lead |
 | 真实 DB 安全实测 | D-001 越权 `D001_BYPASS_CONFIRMED`；file_id 守卫正向/负向/跨租户/视图隔离通过；0060 坏正则复现且 0063 修复；retention 无清理函数 | qa-lead |
 | HTTP E2E / 浏览器 / 交易 A–M | **NOT_RUN**（本地 API 未启动） | qa-lead |
 | Git 提交 / 推送 | 见 `GIT_DELIVERY_REPORT.md` | lead |
