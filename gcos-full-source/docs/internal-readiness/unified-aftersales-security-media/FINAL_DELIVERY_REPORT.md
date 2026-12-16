@@ -64,9 +64,9 @@
 
 ## 5. Git 与备份回填
 
-- 本包代码/迁移/测试/证据/文档提交：见本节回填提交（首个提交记录于 `git log --oneline`，其后的文档回填提交仅更新本报告与 `SHA256SUMS.txt`）。
-- 推送：fast-forward 至 `origin/delivery/full-source-20261214`，未修改 `main`、未强推、未合并 PR。
-- 备份：未运行旧 `gcos_backup.py`；未新建任何 `GCOS_BACKUP_*` 完整备份；仅执行 `GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py sync` 将 E 盘新增/修改文件增量同步至 `I:\GCOS\CURRENT` 并执行 `verify`；结果日志保存于 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`。
+- 本包代码/迁移/测试/证据/文档主提交：`5070641f0431c49731aa14d5c6e296fcfec35d08`（parent `6c6c8d3e23f4c7099ced9cf78a5ae48a60e7d2c7`）；其后的文档回填提交仅更新本报告与 `SHA256SUMS.txt`。
+- 推送：`git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `6c6c8d3e..5070641f` fast-forward，`PUSH_EXIT=0`；`git ls-remote` 复核：`delivery/full-source-20261214 = 5070641f0431c49731aa14d5c6e296fcfec35d08`，`main = aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未修改 main、未强推、未合并 PR）。
+- 备份：未运行旧 `gcos_backup.py`；未新建任何 `GCOS_BACKUP_*` 完整备份；仅执行 `GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py sync` 将 E 盘新增/修改文件增量同步至 `I://GCOS//CURRENT`：`status=PASS, type=INCREMENTAL, newFiles=37, modifiedFiles=14, copiedFiles=51, copiedBytes=705114, includedFiles=59491, includedBytes=1169830579`；`verify` exit 0（status=PASS，9/9 检查通过）；`I://GCOS` 顶层仅 `CURRENT` 单份备份 + 元数据（无 `.staging` 残留、无 `GCOS_BACKUP_*`）；日志见 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`。
 
 ## 6. 遗留问题与下一步（明确可执行）
 
