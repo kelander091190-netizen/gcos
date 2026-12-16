@@ -18,6 +18,7 @@ import type {
   ListCampaignsQueryDto,
   ListTrackingLinksQueryDto,
   UpdateCampaignDto,
+  UpdateTrackingLinkDto,
 } from './media.dto';
 import { safeRatio } from './media-analytics.logic';
 
@@ -35,7 +36,7 @@ import { safeRatio } from './media-analytics.logic';
 const CAMPAIGN_COLUMNS = 'id, name, objective, status, starts_at, ends_at, created_by, created_at, updated_at';
 
 const LINK_COLUMNS =
-  'id, campaign_id, slug, destination_path, utm_source, utm_medium, utm_campaign, utm_content, channel_account_id, asset_id, created_at, updated_at';
+  'id, campaign_id, slug, destination_path, utm_source, utm_medium, utm_campaign, utm_content, channel_account_id, asset_id, created_at, updated_at, expires_at, is_active, click_count, last_click_at';
 
 export function mapCampaign(row: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -67,6 +68,10 @@ export function mapTrackingLink(row: Record<string, unknown>): Record<string, un
     asset_id: row.asset_id ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at,
+    expires_at: row.expires_at ?? null,
+    is_active: row.is_active !== false,
+    click_count: toSafeNumber(row.click_count),
+    last_click_at: row.last_click_at ?? null,
   };
 }
 
@@ -368,13 +373,21 @@ export class MediaCampaignsService {
         );
         if (asset.rowCount === 0) throw mediaError.notFound('Asset');
       }
+      const expiresAt = parseIsoOrNull(dto.expires_at);
+      if (dto.expires_at !== undefined && dto.expires_at !== null && expiresAt === null) {
+        throw mediaError.invalidInput('expires_at must be an ISO 8601 timestamp');
+      }
+      if (expiresAt !== null && expiresAt.getTime() <= Date.now()) {
+        throw mediaError.invalidInput('expires_at must be in the future');
+      }
       for (let attempt = 0; attempt < 6; attempt += 1) {
         const slug = generateTrackingSlug();
         const inserted = await client.query(
           `INSERT INTO media_tracking_link
              (id, tenant_id, merchant_id, campaign_id, slug, destination_path, utm_source, utm_medium,
-              utm_campaign, utm_content, channel_account_id, asset_id, created_at, updated_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,now(),now())
+              utm_campaign, utm_content, channel_account_id, asset_id, created_at, updated_at,
+              expires_at, is_active, click_count)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,now(),now(),$13,true,0)
            ON CONFLICT (slug) DO NOTHING
            RETURNING ${LINK_COLUMNS}`,
           [
@@ -390,6 +403,7 @@ export class MediaCampaignsService {
             dto.utm_content ?? null,
             dto.channel_account_id ?? null,
             dto.asset_id ?? null,
+            expiresAt ? expiresAt.toISOString() : null,
           ],
         );
         if (inserted.rowCount && inserted.rowCount > 0) {
@@ -397,6 +411,25 @@ export class MediaCampaignsService {
         }
       }
       throw mediaError.conflict('Could not allocate a unique tracking slug; retry the request');
+    });
+  }
+
+  /** PATCH /tracking-links/:id — single toggle route for is_active. */
+  async updateTrackingLink(
+    actor: MediaActor,
+    id: string,
+    dto: UpdateTrackingLinkDto,
+  ): Promise<Record<string, unknown>> {
+    return this.repo.writeTenant(actor, async (client, ctx) => {
+      const updated = await client.query(
+        `UPDATE media_tracking_link
+            SET is_active = $3, updated_at = now()
+          WHERE tenant_id = $1 AND id = $2
+          RETURNING ${LINK_COLUMNS}`,
+        [ctx.tenantId, id, dto.is_active],
+      );
+      if (updated.rowCount === 0) throw mediaError.notFound('Tracking link');
+      return mapTrackingLink(updated.rows[0]);
     });
   }
 }

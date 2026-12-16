@@ -81,13 +81,29 @@ export const DISTRIBUTION_STATUSES = [
   'DRAFT',
   'QUEUED',
   'PROCESSING',
+  'PUBLISHING',
   'RETRY_WAIT',
   'SUCCEEDED',
   'FAILED',
   'CANCELLED',
   'DEAD_LETTER',
+  'UNKNOWN_RESULT',
 ] as const;
 export type DistributionStatus = (typeof DISTRIBUTION_STATUSES)[number];
+
+/**
+ * States in which an EXTERNAL publish call may have been issued and whose
+ * outcome is not yet known. They are NEVER resolved by guessing: the worker
+ * (or a merchant-triggered reconciliation) must ask the adapter for the
+ * external result by provider idempotency key before any transition.
+ */
+export const UNCERTAIN_DISTRIBUTION_STATUSES: readonly DistributionStatus[] = ['UNKNOWN_RESULT'];
+
+/** States that require an external reconciliation (adapter queryResult or manual review). */
+export const RECONCILABLE_DISTRIBUTION_STATUSES: readonly DistributionStatus[] = [
+  'UNKNOWN_RESULT',
+  'PUBLISHING',
+];
 
 /** Terminal distribution states that a merchant may re-queue via /retry. */
 export const RETRYABLE_DISTRIBUTION_STATUSES: readonly DistributionStatus[] = [
@@ -108,6 +124,7 @@ export const ACTIVE_DISTRIBUTION_STATUSES: readonly DistributionStatus[] = [
   'DRAFT',
   'QUEUED',
   'PROCESSING',
+  'PUBLISHING',
   'RETRY_WAIT',
 ];
 
@@ -117,7 +134,14 @@ export const FAILED_DISTRIBUTION_STATUSES: readonly DistributionStatus[] = [
   'DEAD_LETTER',
 ];
 
-export const DISTRIBUTION_ATTEMPT_STATUSES = ['PROCESSING', 'SUCCEEDED', 'FAILED', 'TIMEOUT'] as const;
+export const DISTRIBUTION_ATTEMPT_STATUSES = [
+  'PROCESSING',
+  'SUCCEEDED',
+  'FAILED',
+  'TIMEOUT',
+  'UNKNOWN',
+  'FENCED',
+] as const;
 export type DistributionAttemptStatus = (typeof DISTRIBUTION_ATTEMPT_STATUSES)[number];
 
 export const TRAFFIC_EVENT_TYPES = ['IMPRESSION', 'CLICK', 'VISIT'] as const;
@@ -234,15 +258,20 @@ export const MOCK_MARKERS = {
   failCaption: '[mock:fail]',
   timeoutCaption: '[mock:timeout]',
   rateLimitCaption: '[mock:ratelimit]',
+  lostResponseCaption: '[mock:lost-response]',
+  unknownCaption: '[mock:unknown]',
   failRefPrefix: 'mock-fail-',
   timeoutRefPrefix: 'mock-timeout-',
   rateLimitRefPrefix: 'mock-rate-',
+  lostResponseRefPrefix: 'mock-lost-',
+  unknownRefPrefix: 'mock-unknown-',
   expiredRefPrefix: 'mock-expired',
   noScopeRefPrefix: 'mock-noscope',
   pausedRefPrefix: 'mock-paused',
   disconnectedRefPrefix: 'mock-disconnected',
   errorRefPrefix: 'mock-error',
   postRefPrefix: 'mockpost_',
+  requestRefPrefix: 'mockreq_',
 } as const;
 
 /** Tables owned by migration 0060 (used by static tests / docs / diagnostics). */
@@ -270,3 +299,71 @@ export const APPEND_ONLY_MEDIA_TABLES = [
   'media_lead_activity',
   'media_attribution_touch',
 ] as const;
+
+/* -------------------------------------------------------------------------- */
+/* Reliable external publish protocol (Phase: distribution reliability)        */
+/* -------------------------------------------------------------------------- */
+
+/** Prefix of the stable provider-side idempotency key (never changes across retries). */
+export const PROVIDER_IDEMPOTENCY_PREFIX = 'media-pub';
+
+/** Lease heartbeat interval while an external publish call is in flight (env-overridable). */
+export const WORKER_LEASE_HEARTBEAT_MS = 15_000;
+export const WORKER_LEASE_HEARTBEAT_MIN_MS = 1_000;
+export const WORKER_LEASE_HEARTBEAT_MAX_MS = 30_000;
+
+/** Delay before an UNKNOWN_RESULT row is eligible for automatic reconciliation. */
+export const RECONCILE_BACKOFF_SECONDS = 30;
+
+/** Attempt statuses that mean "an external call may have happened, outcome unknown". */
+export const UNCERTAIN_ATTEMPT_STATUSES: readonly DistributionAttemptStatus[] = ['UNKNOWN'];
+
+/** External result vocabulary persisted in media_distribution.external_status / attempt.external_status. */
+export const EXTERNAL_STATUS = {
+  published: 'PUBLISHED',
+  failed: 'FAILED',
+  notFound: 'NOT_FOUND',
+  unknown: 'UNKNOWN',
+  pending: 'PENDING',
+} as const;
+
+/** Manual resolution outcomes accepted by POST /distributions/:id/resolve. */
+export const MANUAL_RESOLUTION_OUTCOMES = ['PUBLISHED', 'FAILED', 'RETRY'] as const;
+export type ManualResolutionOutcome = (typeof MANUAL_RESOLUTION_OUTCOMES)[number];
+
+/* -------------------------------------------------------------------------- */
+/* Public tracking redirect (GET /t/:slug)                                     */
+/* -------------------------------------------------------------------------- */
+
+export const TRACKING_SLUG_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+export const PUBLIC_TRACKING_ACTOR = 'system:media-public-redirect';
+/** Sliding-window in-process limiter defaults (multi-instance deployments MUST front this with a gateway/Redis). */
+export const PUBLIC_RATE_LIMIT_WINDOW_MS = 60_000;
+export const PUBLIC_RATE_LIMIT_MAX = 60;
+export const PUBLIC_DEDUPE_WINDOW_SECONDS = 60;
+export const PUBLIC_TRACKING_EVENT_TYPE = 'CLICK' as const;
+
+/* -------------------------------------------------------------------------- */
+/* Traffic event de-duplication / attribution rule version                     */
+/* -------------------------------------------------------------------------- */
+
+/** Version of the attribution rule set persisted alongside every attribution response. */
+export const ATTRIBUTION_RULE_VERSION = 'v1';
+/** Metadata key used to de-duplicate ingested traffic events without a schema change. */
+export const TRAFFIC_EVENT_IDEMPOTENCY_METADATA_KEY = 'event_idempotency_key';
+export const TRAFFIC_EVENT_DEDUPE_WINDOW_SECONDS = 86_400;
+
+/* -------------------------------------------------------------------------- */
+/* Lead retention policy (D-005: pending business decision, disabled by default) */
+/* -------------------------------------------------------------------------- */
+
+export const LEAD_RETENTION_PURGE_MODES = ['MARK_EXPIRED', 'ANONYMIZE'] as const;
+export type LeadRetentionPurgeMode = (typeof LEAD_RETENTION_PURGE_MODES)[number];
+export const LEAD_RETENTION_DECISION_STATUS = 'PENDING_BUSINESS_DECISION' as const;
+/** Proposed default (NOT applied until a business decision is recorded): 365 days. */
+export const PROPOSED_LEAD_RETENTION_DAYS = 365;
+export const LEAD_RETENTION_MIN_DAYS = 1;
+export const LEAD_RETENTION_MAX_DAYS = 3650;
+export const LEAD_RETENTION_BATCH_LIMIT = 200;
+export const LEAD_RETENTION_ACTOR = 'system:media-lead-retention';
+export const LEAD_RETENTION_DUPLICATE_WINDOW_DAYS = 30;

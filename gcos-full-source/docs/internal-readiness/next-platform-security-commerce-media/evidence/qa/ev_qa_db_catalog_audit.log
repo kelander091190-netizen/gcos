@@ -1,0 +1,54 @@
+CREATE_DB_RC=0
+UP_FAIL 0013_quote_access_write.patch.sql
+UP_FAIL 0014a_cart_guard_fix.sql
+UP_FAIL 0015_security_definer_owner_hardening.sql
+UP_TOTAL=67 UP_FAIL=3
+== RLS/FORCE/POLICIES (0056-0060 objects) ==
+file_security_event|t|t|file_security_event_insert_isolation,file_security_event_tenant_platform_isolation
+media_asset|t|t|media_asset_tenant_platform_isolation
+media_asset_version|t|t|media_asset_version_tenant_platform_isolation
+media_campaign|t|t|media_campaign_tenant_platform_isolation
+media_channel_account|t|t|media_channel_account_tenant_platform_isolation
+media_channel_provider|t|t|media_channel_provider_read_all
+media_distribution|t|t|media_distribution_tenant_platform_isolation
+media_distribution_attempt|t|t|media_distribution_attempt_tenant_platform_isolation
+media_lead|t|t|media_lead_tenant_platform_isolation
+media_lead_retention_policy|t|t|media_lead_retention_policy_tenant_platform_isolation
+media_tracking_link|t|t|media_tracking_link_tenant_platform_isolation
+ops_dispute|t|t|ops_dispute_tenant_platform_isolation
+ops_dispute_evidence|t|t|ops_dispute_evidence_parent_isolation
+ops_sla_event|t|t|ops_sla_event_insert_isolation,ops_sla_event_tenant_platform_isolation
+ops_sla_instance|t|t|ops_sla_instance_tenant_platform_isolation
+ops_sla_rule|t|t|ops_sla_rule_platform_write,ops_sla_rule_read
+order_access|t|t|order_access_tenant_isolation
+== SECURITY DEFINER functions (0056-0060 related) ==
+gcos_file_scan_claim|p_owner text, p_limit integer|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_claim|p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_claim_v2|p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_claim_v3|p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_complete_v2|p_id character, p_owner text|t|migadmin|search_path=pg_catalog, public|f|f
+gcos_ops_outbox_complete_v3|p_id character, p_owner text, p_generation bigint, p_now_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_dead_letter_v3|p_id character, p_owner text, p_generation bigint, p_error text, p_now_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_fail_v2|p_id character, p_owner text, p_error text, p_backoff_ms bigint, p_max_attempts integer|t|migadmin|search_path=pg_catalog, public|f|f
+gcos_ops_outbox_fail_v3|p_id character, p_owner text, p_generation bigint, p_error text, p_backoff_ms bigint, p_max_attempts integer, p_now_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_mark|p_id character, p_status text, p_error text, p_max_attempts integer, p_owner text|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_renew_v3|p_id character, p_owner text, p_generation bigint, p_now_ms bigint, p_lease_ms bigint|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_ops_outbox_replay|p_id character|t|migadmin|search_path=pg_catalog, public|f|f
+gcos_ops_outbox_replay_v3|p_id character, p_reason text|t|migadmin|search_path=pg_catalog, public|f|t
+gcos_order_access_resolve|p_order_no text, p_token_hash character|t|gcos_platform_definer_rls|search_path=pg_catalog, public, pg_temp|f|t
+== PUBLIC EXECUTE check all gcos_* SECURITY DEFINER ==
+115|2
+== retention policy defaults/rows ==
+decision_status|'PENDING_BUSINESS_DECISION'::text
+enabled|false
+purge_mode|'MARK_EXPIRED'::text
+0
+== file_security_event triggers ==
+file_security_event_append_only_trg|CREATE TRIGGER file_security_event_append_only_trg BEFORE DELETE OR UPDATE ON public.file_security_event FOR EACH ROW EXECUTE FUNCTION gcos_file_security_event_append_only()
+status|
+== GUC transaction-local lifetime test (as gcos_app) ==
+1
+1
+
+1
+

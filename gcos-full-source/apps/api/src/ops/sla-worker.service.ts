@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Pool } from 'pg';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL, isPlatformPoolFallback } from '../db/platform-database.module';
 
 export function readSlaWorkerConfig(env: NodeJS.ProcessEnv = process.env) {
   const int = (key: string, dflt: number, min: number, max: number): number => {
@@ -22,12 +22,24 @@ export interface SlaRunSummary {
   warned: number;
   breached: number;
   escalated: number;
+  audit_failures: number;
 }
 
 /**
+ * Deterministic 26-char event id. Deterministic ids make a re-run idempotent at
+ * the primary-key level as well as through the status predicates.
+ */
+const EVENT_ID = (kind: string): string => `'${kind}' || upper(substr(md5(u.id || '${kind}'), 1, 24))`;
+
+/**
  * SLA scanner worker. Every transition is a guarded UPDATE inside one
- * platform-context transaction + append-only ops_sla_event row. Re-running is
- * idempotent because status predicates exclude already-transitioned rows.
+ * platform-context transaction + append-only ops_sla_event row + an
+ * ops_audit_entry row. Re-running is idempotent because:
+ *  - the candidate sets are FOR UPDATE SKIP LOCKED (multi-worker safe), and
+ *  - the status predicates exclude already-transitioned rows.
+ *
+ * NOTE: all seven seeded rules are disabled with duration_seconds NULL, so this
+ * worker has nothing to transition until a business decision is approved.
  */
 @Injectable()
 export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
@@ -36,9 +48,9 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
   private inFlight = false;
   private lastRunAt: string | null = null;
   private lastError: string | null = null;
-  private readonly metrics = { runs: 0, warned: 0, breached: 0, escalated: 0 };
+  private readonly metrics = { runs: 0, warned: 0, breached: 0, escalated: 0, audit_failures: 0 };
 
-  constructor(@Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool) {}
+  constructor(@Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool) {}
 
   onModuleInit(): void {
     if (!this.config.enabled || !this.pool) return;
@@ -59,7 +71,13 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runOnce(now: Date = new Date()): Promise<SlaRunSummary> {
-    const summary: SlaRunSummary = { run_at: now.toISOString(), warned: 0, breached: 0, escalated: 0 };
+    const summary: SlaRunSummary = {
+      run_at: now.toISOString(),
+      warned: 0,
+      breached: 0,
+      escalated: 0,
+      audit_failures: 0,
+    };
     if (!this.pool || this.inFlight) return summary;
     this.inFlight = true;
     const client = await this.pool.connect();
@@ -84,13 +102,20 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
               SET status='BREACHED', breached_at=$1, updated_at=now()
              FROM due WHERE i.id = due.id
              RETURNING i.id, i.tenant_id, due.escalation_role, due.priority
+         ), ev AS (
+           INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
+           SELECT ${EVENT_ID('BREACHED')}, u.id, u.tenant_id, 'BREACHED',
+                  jsonb_build_object('breached_at', $1)
+             FROM upd u
+           RETURNING instance_id
          )
-         INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
-         SELECT $3 || upper(substr(md5(u.id || 'BREACHED'), 1, 22)), u.id, u.tenant_id, 'BREACHED',
-                jsonb_build_object('breached_at', $1)
+         INSERT INTO public.ops_audit_entry
+           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+         SELECT upper(substr(md5(u.id || 'AUDIT_BREACHED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
+                'SLA_BREACHED', 'sla:' || u.id, 'due_at passed', 'SUCCESS', NULL, now()
            FROM upd u
-         RETURNING instance_id`,
-        [now.toISOString(), this.config.batch, 'BR' + Date.now().toString(36).toUpperCase()],
+         RETURNING target`,
+        [now.toISOString(), this.config.batch],
       );
       summary.breached = breached.rowCount ?? 0;
 
@@ -110,13 +135,21 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
               SET escalated_at = now(), updated_at = now()
              FROM esc WHERE i.id = esc.id
              RETURNING i.id, i.tenant_id, esc.escalation_role
+         ), ev AS (
+           INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
+           SELECT ${EVENT_ID('ESCALATED')}, u.id, u.tenant_id, 'ESCALATED',
+                  jsonb_build_object('escalation_role', u.escalation_role)
+             FROM upd u
+           RETURNING instance_id
          )
-         INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
-         SELECT $2 || upper(substr(md5(u.id || 'ESCALATED'), 1, 22)), u.id, u.tenant_id, 'ESCALATED',
-                jsonb_build_object('escalation_role', u.escalation_role)
+         INSERT INTO public.ops_audit_entry
+           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+         SELECT upper(substr(md5(u.id || 'AUDIT_ESCALATED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
+                'SLA_ESCALATED', 'sla:' || u.id, 'escalation_role=' || coalesce(u.escalation_role, 'NONE'),
+                'SUCCESS', NULL, now()
            FROM upd u
-         RETURNING instance_id`,
-        [this.config.batch, 'ES' + Date.now().toString(36).toUpperCase()],
+         RETURNING target`,
+        [this.config.batch],
       );
       summary.escalated = escalated.rowCount ?? 0;
 
@@ -138,13 +171,20 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
               SET status='WARNED', warned_at=$1, updated_at=now()
              FROM due WHERE i.id = due.id
              RETURNING i.id, i.tenant_id
+         ), ev AS (
+           INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
+           SELECT ${EVENT_ID('WARNED')}, u.id, u.tenant_id, 'WARNED',
+                  jsonb_build_object('warned_at', $1)
+             FROM upd u
+           RETURNING instance_id
          )
-         INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
-         SELECT $3 || upper(substr(md5(u.id || 'WARNED'), 1, 22)), u.id, u.tenant_id, 'WARNED',
-                jsonb_build_object('warned_at', $1)
+         INSERT INTO public.ops_audit_entry
+           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+         SELECT upper(substr(md5(u.id || 'AUDIT_WARNED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
+                'SLA_WARNED', 'sla:' || u.id, 'warn threshold reached', 'SUCCESS', NULL, now()
            FROM upd u
-         RETURNING instance_id`,
-        [now.toISOString(), this.config.batch, 'WA' + Date.now().toString(36).toUpperCase()],
+         RETURNING target`,
+        [now.toISOString(), this.config.batch],
       );
       summary.warned = warned.rowCount ?? 0;
 
@@ -160,6 +200,9 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       await client.query('ROLLBACK').catch(() => undefined);
       this.lastRunAt = new Date().toISOString();
       this.lastError = err instanceof Error ? err.message : String(err);
+      // An audit gap is never silently accepted: the run fails and health()
+      // exposes the counter.
+      if (this.lastError.includes('ops_audit_entry')) this.metrics.audit_failures += 1;
       throw err;
     } finally {
       client.release();
@@ -175,6 +218,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       last_run_at: this.lastRunAt,
       last_error: this.lastError,
       metrics: { ...this.metrics },
+      pool: { fallback_to_shared_pool: isPlatformPoolFallback() },
     };
     if (!this.pool) return { ...base, counts: null };
     try {
@@ -183,7 +227,14 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       );
       const counts: Record<string, number> = {};
       for (const row of r.rows as Array<{ status: string; n: number }>) counts[row.status] = Number(row.n);
-      return { ...base, counts };
+      const rules = await this.pool.query(
+        `SELECT enabled, decision_status, count(*)::int AS n
+           FROM public.ops_sla_rule GROUP BY enabled, decision_status`,
+      );
+      const rulesSummary = (rules.rows as Array<{ enabled: boolean; decision_status: string; n: number }>).map(
+        (row) => ({ enabled: row.enabled, decision_status: row.decision_status, n: Number(row.n) }),
+      );
+      return { ...base, counts, rules: rulesSummary };
     } catch (err) {
       return { ...base, counts: null, db_error: err instanceof Error ? err.message : String(err) };
     }

@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsIn,
   IsInt,
@@ -44,6 +44,11 @@ export class AppendEvidenceDto {
 }
 
 export class OpsReasonDto {
+  /**
+   * Trimmed BEFORE validation, so a blank or whitespace-only reason is a 400
+   * instead of being silently stored as an empty audit reason.
+   */
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(3)
   @MaxLength(500)

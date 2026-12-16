@@ -1,0 +1,291 @@
+###############################################################################
+# D-001 PLATFORM DB TRUST BOUNDARY EVIDENCE  START_UTC=2026-12-16T05:29:10Z
+# container=gcos-phaseE-remediation-pg16 scratch_db=gcos_next_trust_18195 role_for_probes=gcos_app
+###############################################################################
+MIGRATIONS_APPLIED=67 MIGRATION_FAILURES=0
+
+===== [S1] ROLES (non pg_* roles) =====
+gcos_app|super=false|bypassrls=false|login=true|inherit=true|createdb=false|createrole=false
+gcos_commercial_v1_definer|super=false|bypassrls=true|login=false|inherit=false|createdb=false|createrole=false
+gcos_financial_owner|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_financial_platform_app|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_financial_platform_reader|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_ops_definer|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_order_binding_owner|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_platform_definer|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_platform_definer_rls|super=false|bypassrls=true|login=false|inherit=false|createdb=false|createrole=false
+gcos_public_index_definer|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_refund_owner|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_refund_platform_app|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_refund_platform_reader|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_s1_owner|super=false|bypassrls=false|login=false|inherit=false|createdb=false|createrole=false
+gcos_test_app|super=false|bypassrls=false|login=false|inherit=true|createdb=false|createrole=false
+migadmin|super=true|bypassrls=true|login=true|inherit=true|createdb=true|createrole=true
+
+===== [S2] ROLE MEMBERSHIPS (pg_auth_members) =====
+gcos_financial_platform_reader -> member gcos_financial_platform_app | admin_option=false
+gcos_refund_platform_reader -> member gcos_refund_platform_app | admin_option=false
+pg_read_all_settings -> member pg_monitor | admin_option=false
+pg_read_all_stats -> member pg_monitor | admin_option=false
+pg_stat_scan_tables -> member pg_monitor | admin_option=false
+-- membership rows for gcos_* roles:
+2
+
+===== [S3] gcos_app ROLE ATTRIBUTES + SCHEMA PRIVILEGES =====
+gcos_app|super=false|bypassrls=false|login=true|createdb=false|createrole=false
+usage_public=true|create_public=false
+
+===== [S4] gcos_app TABLE PRIVILEGES (summary) =====
+tables_total=159|with_SELECT=130|with_INSERT=125|with_UPDATE=73|with_DELETE=31|with_TRUNCATE=0|no_privilege_at_all=29
+has_DELETE: app_session,app_user,cart,cart_item,customer_order,delivery_entitlement,fee_line,file_object,identity_case,identity_entity,identity_kyb_submission,identity_person,identity_person_relationship,membership,merchant_entity_binding,merchant_profile,merchant_role_permission,mfa_enrollment,mfa_recovery_code,order_item,product,public_store_index,scan_result,store,tenant,website,website_page,website_publish,website_release,website_theme,website_version
+
+===== [S5] GRANTS TO PUBLIC (tables / routines / schema) =====
+PUBLIC_table_privs=(none)
+PUBLIC_routine_execute_count=40
+PUBLIC_routine_names=armor,armor,crypt,dearmor,decrypt,decrypt_iv,digest,digest,encrypt,encrypt_iv,gcos_tenant_id,gcos_user_id,gcos_website_immutable_guard,gcos_website_template_immutable_guard,gen_random_bytes,gen_random_uuid,gen_salt,gen_salt,hmac,hmac,pgp_armor_headers,pgp_key_id,pgp_pub_decrypt,pgp_pub_decrypt,pgp_pub_decrypt,pgp_pub_decrypt_bytea,pgp_pub_decrypt_bytea,pgp_pub_decrypt_bytea,pgp_pub_encrypt,pgp_pub_encrypt,pgp_pub_encrypt_bytea,pgp_pub_encrypt_bytea,pgp_sym_decrypt,pgp_sym_decrypt,pgp_sym_decrypt_bytea,pgp_sym_decrypt_bytea,pgp_sym_encrypt,pgp_sym_encrypt,pgp_sym_encrypt_bytea,pgp_sym_encrypt_bytea
+
+===== [S6] gcos_app ROUTINE PRIVILEGES (summary) =====
+routines_total=173|gcos_app_can_execute=148|security_definer=117|secdef_exec_by_gcos_app=103
+secdef_without_fixed_search_path=0
+
+===== [S7] SECURITY DEFINER FUNCTION INVENTORY (name|owner|secdef|search_path|public_exec|gcos_app_exec) =====
+gcos_buyer_fulfillment_view(p_buyer_ref text, p_email_digest text, p_order_no text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_buyer_order_list(p_buyer_ref text, p_email_digest text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_buyer_order_resolve_internal(p_buyer_ref text, p_email_digest text, p_order_no text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_commercial_v1_write_audit(p_payload jsonb)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_fee_line_build(p_quote_id character, p_tenant_id character, p_pricing_at timestamp with time zone, p_region_code character, p_pricing_currency character varying, p_fee_line_ids character[])|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_fee_policy_require(p_token_hash text, p_permission text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_file_scan_claim(p_owner text, p_limit integer)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_financial_assert_owner_scope(p_owner_scope text, p_tenant_id text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_assert_tenant(p_tenant_id text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_get_event(p_tenant_id text, p_scope text, p_key text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_get_journal(p_tenant_id text, p_scope text, p_key text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_get_reversal_state(p_original_journal_id text, p_currency text, p_fee_type text, p_for_update boolean)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_idempotency_finalize(p_scope text, p_tenant_id text, p_key text, p_journal_id text, p_outcome text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_idempotency_get(p_scope text, p_tenant_id text, p_key text)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_idempotency_insert(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_observation_list_by_tenant(p_tenant_id text)|gcos_financial_owner|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_financial_open_reconciliation(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_platform_list_events(p_token_hash text, p_tenant_id character, p_limit integer, p_after text)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_platform_list_journals(p_token_hash text, p_tenant_id character, p_limit integer, p_after text)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_platform_visible()|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_post_journal(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_record_event(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_record_observation(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_resolve_reversal_accounts(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_transition_event(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_upsert_reversal_state(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_financial_write_audit(p_payload jsonb)|gcos_financial_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_guest_order_trust_anchor_create(p_order_id character, p_order_no text, p_tenant_id character, p_buyer_ref text, p_created_app_user_id character, p_email_digest character, p_email_verified boolean, p_source_channel text, p_quote_id character, p_checkout_attempt_id character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_guest_order_trust_anchor_lookup(p_buyer_ref text, p_order_no text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_guest_order_trust_anchor_revoke(p_buyer_ref text, p_order_no text, p_revocation_reason text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_ops_outbox_claim(p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_claim_v2(p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_claim_v3(p_owner text, p_limit integer, p_now_ms bigint, p_lease_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_complete_v2(p_id character, p_owner text)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=false
+gcos_ops_outbox_complete_v3(p_id character, p_owner text, p_generation bigint, p_now_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_dead_letter_v3(p_id character, p_owner text, p_generation bigint, p_error text, p_now_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_fail_v2(p_id character, p_owner text, p_error text, p_backoff_ms bigint, p_max_attempts integer)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=false
+gcos_ops_outbox_fail_v3(p_id character, p_owner text, p_generation bigint, p_error text, p_backoff_ms bigint, p_max_attempts integer, p_now_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_mark(p_id character, p_status text, p_error text, p_max_attempts integer, p_owner text)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_renew_v3(p_id character, p_owner text, p_generation bigint, p_now_ms bigint, p_lease_ms bigint)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_ops_outbox_replay(p_id character)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=false
+gcos_ops_outbox_replay_v3(p_id character, p_reason text)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_order_access_resolve(p_order_no text, p_token_hash character)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_order_binding_get_v1(p_tenant_id text, p_order_id text)|gcos_order_binding_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_order_binding_insert_v1(p_payload jsonb)|gcos_order_binding_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_order_binding_verify_v1(p_token_hash text, p_tenant_id text, p_order_id text, p_evidence_sha256 text)|gcos_order_binding_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_pay_ei_claim_alert(p_alert_id text, p_worker_id text, p_now_ms bigint, p_lease_ms bigint)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_claim_task(p_task_id text, p_worker_id text, p_now_ms bigint, p_lease_ms bigint)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_complete_task(p_task_id text, p_worker_id text, p_generation integer)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_fail_task(p_task_id text, p_worker_id text, p_generation integer, p_error text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_get_operation(p_operation_id text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_list_due_alerts(p_now_ms bigint, p_limit integer)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_list_due_tasks(p_now_ms bigint, p_limit integer)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_list_unknown_operations()|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_mark_alert_failed(p_alert_id text, p_worker_id text, p_generation integer, p_error text, p_max_attempts integer, p_retry_delay_ms bigint, p_now_ms bigint)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_mark_alert_sent(p_alert_id text, p_worker_id text, p_generation integer)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_pay_ei_reap_expired_tasks(p_now_ms bigint)|gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_platform_audit_list(p_token_hash text, p_limit integer)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_create_session(p_session_id character, p_user_id character, p_token_hash character, p_expires_at timestamp with time zone)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_dashboard(p_token_hash text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_merchant_detail(p_token_hash text, p_tenant_id character)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_merchant_review_decide(p_token_hash text, p_tenant_id character, p_decision text, p_reason_code text, p_reviewer_user_id character)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_platform_merchant_review_list(p_token_hash text, p_limit integer)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_platform_merchants(p_token_hash text, p_search text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_orders(p_token_hash text, p_status text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_owner_bootstrap(p_user_id character, p_email text, p_password_hash text, p_name text, p_operation_ref text)|gcos_ops_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=false
+gcos_platform_owner_revoke(p_user_id character, p_reason text, p_operation_ref text)|gcos_ops_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=false
+gcos_platform_products(p_token_hash text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_report_aggregates(p_token_hash text, p_from timestamp with time zone, p_to timestamp with time zone, p_currency text)|migadmin|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_require(p_token_hash text, p_permission text)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_resolve_session(p_token_hash text)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_revoke_session(p_token_hash character)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_role_for_user(p_user_id character)|gcos_platform_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_set_tenant_status(p_token_hash text, p_tenant_id character, p_new_status text, p_reason text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_platform_stores(p_token_hash text)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_provider_account_tenant(p_provider_id text, p_provider_account_id text)|migadmin|secdef=true|cfg=search_path=pg_catalog, public|public=false|gcos_app=true
+gcos_quote_access_create(p_token_hash character, p_quote_id character, p_tenant_id character, p_credential_expires_at timestamp with time zone)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_quote_access_lookup(p_token_hash character, p_quote_id character, p_intent text)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_quote_access_revoke(p_token_hash character, p_quote_id character, p_tenant_id character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_quote_cancel(p_quote_id character, p_tenant_id character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_quote_consume(p_quote_id character, p_tenant_id character, p_order_id character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_quote_order_bind(p_quote_id character, p_tenant_id character, p_order_id character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_quote_order_finalize(p_quote_id character, p_tenant_id character, p_order_id character, p_order_no text, p_buyer_email text, p_amount_minor bigint, p_product_name_snapshot text, p_product_desc_snapshot text, p_token_hash character, p_request_hash character)|gcos_s1_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_reconciliation_case_list_v2()|gcos_financial_owner|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_refund_append_audit(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_assert_tenant(p_tenant_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_refund_claim_revoke_task(p_tenant_id text, p_lease_owner text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_ensure_revoke_task(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_find_evidence(p_key text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_finish_revoke_task(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_get(p_tenant_id text, p_refund_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_get_audits(p_tenant_id text, p_refund_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_get_by_request_idem(p_key text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_get_first_evidence(p_refund_id text, p_provider_ref text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_get_revoke_task(p_tenant_id text, p_refund_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_insert_request(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_insert_request_v2(p_payload jsonb)|gcos_order_binding_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_list_by_buyer(p_tenant_id text, p_buyer_ref text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_list_by_tenant(p_tenant_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_list_refunds_by_buyer(p_buyer_ref text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_load_order_context(p_tenant_id text, p_order_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_load_order_context_v2(p_tenant_id text, p_order_id text)|gcos_order_binding_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_occupancy(p_tenant_id text, p_order_item_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_platform_get(p_refund_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_refund_platform_get_v2(p_token_hash text, p_refund_id character)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_platform_list(p_tenant_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=false
+gcos_refund_platform_list_v2(p_token_hash text, p_tenant_id character, p_limit integer, p_after text)|gcos_commercial_v1_definer|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_platform_visible()|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_record_evidence(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_resolve_order_tenant(p_order_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_resolve_refund_tenant(p_refund_id text)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_transition(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_refund_update_metadata(p_payload jsonb)|gcos_refund_owner|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public=false|gcos_app=true
+gcos_sync_public_store_index()|gcos_public_index_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=false
+gcos_sync_public_website_index()|gcos_public_index_definer|secdef=true|cfg=search_path=public|public=false|gcos_app=false
+gcos_tenant_is_active(p_tenant_id character)|gcos_platform_definer_rls|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+gcos_user_primary_tenant_id(p_user_id character)|migadmin|secdef=true|cfg=search_path=public|public=false|gcos_app=true
+
+===== [S8] SECURITY DEFINER OWNER SUMMARY =====
+owner=gcos_commercial_v1_definer|count=7|owner_bypassrls=true|owner_super=false
+owner=gcos_financial_owner|count=19|owner_bypassrls=false|owner_super=false
+owner=gcos_ops_definer|count=2|owner_bypassrls=false|owner_super=false
+owner=gcos_order_binding_owner|count=5|owner_bypassrls=false|owner_super=false
+owner=gcos_platform_definer_rls|count=20|owner_bypassrls=true|owner_super=false
+owner=gcos_platform_definer|count=6|owner_bypassrls=false|owner_super=false
+owner=gcos_public_index_definer|count=2|owner_bypassrls=false|owner_super=false
+owner=gcos_refund_owner|count=25|owner_bypassrls=false|owner_super=false
+owner=gcos_s1_owner|count=15|owner_bypassrls=false|owner_super=false
+owner=migadmin|count=16|owner_bypassrls=true|owner_super=true
+
+===== [S9] RLS COVERAGE (public tables/views/partitioned) =====
+rel_total=158|rls_enabled=122|force_rls=122|rls_without_force=0|neither=36
+NO_RLS_NO_FORCE: account_mapping_policy,app_session,app_user,approved_currency,auth_security_event,buyer_audit_log,buyer_cart_access,buyer_claim_rate,buyer_identity_link,buyer_session,claim_token,email_verification_token,fee_policy_global,fee_policy_region,financial_account,guest_order_trust_anchor,mfa_enrollment,mfa_recovery_code,ops_audit_entry,ops_idempotency_request,ops_incident,ops_incident_event,ops_notification,ops_outbox_delivery_attempt,ops_outbox_entry,ops_ticket,ops_ticket_reply,password_reset_token,platform_audit_log,platform_role,platform_session,product_category_policy,public_store_index,public_website_index,quote_access,settlement_report_batch
+
+
+===== [S10] TENANT-SCOPED vs PLATFORM-BRANCH POLICIES =====
+policies_total=126|with_platform_ops_scope_branch=35|with_legacy_platform_context=2|with_financial_platform=0|with_identity_review_guc=0
+-- tables whose policy has the platform dual-GUC branch (tablename|policy|using_has_actor_and_scope):
+account_lifecycle_audit|account_lifecycle_audit_tenant_isolation|true|actor_check=true
+account_lifecycle|account_lifecycle_tenant_isolation|true|actor_check=true
+fee_snapshot|fee_snapshot_scope_isolation|true|actor_check=true
+file_security_event|file_security_event_insert_isolation|true|actor_check=true
+file_security_event|file_security_event_tenant_platform_isolation|true|actor_check=true
+media_analytics_daily|media_analytics_daily_tenant_platform_isolation|true|actor_check=true
+media_asset_version|media_asset_version_tenant_platform_isolation|true|actor_check=true
+media_asset|media_asset_tenant_platform_isolation|true|actor_check=true
+media_attribution_touch|media_attribution_touch_tenant_platform_isolation|true|actor_check=true
+media_campaign|media_campaign_tenant_platform_isolation|true|actor_check=true
+media_channel_account|media_channel_account_tenant_platform_isolation|true|actor_check=true
+media_distribution_attempt|media_distribution_attempt_tenant_platform_isolation|true|actor_check=true
+media_distribution|media_distribution_tenant_platform_isolation|true|actor_check=true
+media_growth_insight|media_growth_insight_tenant_platform_isolation|true|actor_check=true
+media_lead_activity|media_lead_activity_tenant_platform_isolation|true|actor_check=true
+media_lead_retention_policy|media_lead_retention_policy_tenant_platform_isolation|true|actor_check=true
+media_lead|media_lead_tenant_platform_isolation|true|actor_check=true
+media_order_attribution|media_order_attribution_tenant_platform_isolation|true|actor_check=true
+media_tracking_link|media_tracking_link_tenant_platform_isolation|true|actor_check=true
+media_traffic_event|media_traffic_event_tenant_platform_isolation|true|actor_check=true
+ops_dispute_evidence|ops_dispute_evidence_parent_isolation|true|actor_check=true
+ops_dispute|ops_dispute_tenant_platform_isolation|true|actor_check=true
+ops_platform_setting|ops_platform_setting_scope_isolation|true|actor_check=true
+ops_platform_user|ops_platform_user_scope_isolation|true|actor_check=true
+ops_sla_event|ops_sla_event_insert_isolation|true|actor_check=true
+ops_sla_event|ops_sla_event_tenant_platform_isolation|true|actor_check=true
+ops_sla_instance|ops_sla_instance_tenant_platform_isolation|true|actor_check=true
+ops_sla_rule|ops_sla_rule_platform_write|true|actor_check=true
+ops_task_event|ops_task_event_scope_isolation|true|actor_check=true
+ops_task|ops_task_scope_isolation|true|actor_check=true
+order_access|order_access_tenant_isolation|true|actor_check=true
+platform_feature_flag_event|platform_feature_flag_event_scope_isolation|true|actor_check=true
+platform_feature_flag_scope|platform_feature_flag_scope_scope_isolation|true|actor_check=true
+platform_feature_flag|platform_feature_flag_scope_isolation|true|actor_check=true
+provider_webhook_audit|provider_webhook_audit_scope_isolation|true|actor_check=true
+-- legacy single-value platform GUC policies:
+financial_audit_log|financial_audit_log_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+financial_event_state_transition|financial_event_state_transition_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+financial_event|financial_event_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+financial_idempotency|financial_idempotency_tenant_isolation|((tenant_id = gcos_tenant_id()) OR ((tenant_id IS NULL) AND gcos_financial_platform_visible()))
+financial_observation|financial_observation_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+financial_operation|financial_operation_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+financial_reversal_state|financial_reversal_state_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+journal_line|journal_line_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+journal|journal_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+ledger_recovery_task|ledger_recovery_task_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+mfa_recovery_request|mfa_recovery_request_tenant_isolation|((tenant_id = gcos_tenant_id()) OR (current_setting('app.platform_context'::text, true) = '1'::text))
+reconciliation_case|reconciliation_case_tenant_isolation|(((owner_scope = 'TENANT'::text) AND (tenant_id = gcos_tenant_id())) OR ((owner_scope = 'PLATFORM'::text) AND gcos_financial_platform_visible()))
+reporting_metric_snapshot|reporting_metric_snapshot_isolation|(((scope = 'MERCHANT'::text) AND (tenant_key = (gcos_tenant_id())::text)) OR ((scope = 'PLATFORM'::text) AND (tenant_key = 'PLATFORM'::text) AND (current_settin
+
+===== [T0] SEED two tenants + one FORCE-RLS row each (ops_sla_instance) =====
+seeded_rows=2
+
+===== [T1] CAN gcos_app FORGE THE PLATFORM DOUBLE GUC ITSELF? (role gcos_app) =====
+-- 1a baseline: no GUC at all -> rows visible (expect 0):
+rows_visible_no_guc=0
+-- 1b tenant GUC only (app.tenant_id = tenant A) -> rows visible (expect 1):
+rows_visible_tenant_A=1
+-- 1c gcos_app sets BOTH platform GUCs itself (no privilege check exists in PostgreSQL for custom GUCs):
+rows_visible_after_forged_dual_guc=2|tenants_seen=01J0000000000000000000000A,01J0000000000000000000000B|VERDICT=FORGEABLE_BY_gcos_app
+current_setting_scope=1|actor=forged-by-gcos_app-session
+-- 1d gcos_app sets ONLY scope (no actor) -> rows visible (expect 0: AND is fail-closed):
+rows_visible_scope_only=0
+-- 1e gcos_app also reaches the platform-only replay function with forged GUCs (0061): is gcos_app EXECUTE granted?
+gcos_app_exec_replay_v3=true
+
+===== [T2] TRANSACTION-LOCALITY OF SET LOCAL (same connection, after COMMIT) =====
+-- one psql session: BEGIN; SET LOCAL ...; COMMIT; then read current_setting outside any transaction:
+inside_tx_tenant=01J0000000000000000000000A|scope=1
+after_commit_tenant=<empty>|scope=<empty>|actor=<empty>
+
+===== [T3] ROLLBACK REVERT + SESSION-LEVEL SET (is_local=false) SURVIVES =====
+after_rollback_scope=<empty>|actor=<empty>
+after_session_level_set_rows_visible=2|VERDICT=SESSION_LEVEL_GUC_SURVIVES_AND_OPENS_PLATFORM_BRANCH
+
+===== [T4] WITH-CHECK: can a tenant-GUC session INSERT into another tenant's row / platform branch? =====
+psql:<stdin>:4: ERROR:  new row violates row-level security policy for table "ops_sla_instance"
+
+===== [S11] 0061: who can execute outbox v3 functions / v2 functions =====
+gcos_ops_outbox_claim_v2|gcos_app=true|public=false
+gcos_ops_outbox_claim_v3|gcos_app=true|public=false
+gcos_ops_outbox_claim|gcos_app=true|public=false
+gcos_ops_outbox_complete_v2|gcos_app=false|public=false
+gcos_ops_outbox_complete_v3|gcos_app=true|public=false
+gcos_ops_outbox_dead_letter_v3|gcos_app=true|public=false
+gcos_ops_outbox_fail_v2|gcos_app=false|public=false
+gcos_ops_outbox_fail_v3|gcos_app=true|public=false
+gcos_ops_outbox_mark|gcos_app=true|public=false
+gcos_ops_outbox_renew_v3|gcos_app=true|public=false
+gcos_ops_outbox_replay_v3|gcos_app=true|public=false
+gcos_ops_outbox_replay|gcos_app=false|public=false
+
+===== [S12] 0065 permission matrix (measured) =====
+PLATFORM_OWNER|21|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+PLATFORM_ADMIN|20|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+PLATFORM_SUPPORT|13|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read,platform:ops:outbox:read,platform:ops:sla:read,platform:ops:media:read
+PLATFORM_VIEWER|8|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read,platform:ops:media:read
+PLATFORM_SRE|7|platform:dashboard:read,platform:role:manage,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+
+===== CLEANUP =====
+scratch DB dropped: gcos_next_trust_18195
+END_UTC=2026-12-16T05:29:58Z

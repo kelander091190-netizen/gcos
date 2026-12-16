@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { MEDIA_IDEMPOTENCY_KEY_RE, MEDIA_ID_RE } from './media.constants';
 
 /**
@@ -89,19 +90,57 @@ export function utcMonthStart(date: Date): Date {
 const SLUG_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 export const TRACKING_SLUG_LENGTH = 10;
 
-/** Random 10-char base36 slug (lowercase). `random` is injectable for tests. */
-export function generateTrackingSlug(random: () => number = Math.random): string {
+/**
+ * Random 10-char base36 slug (lowercase), UNPREDICTABLE by default.
+ *
+ * The default implementation uses a CSPRNG (`crypto.randomInt`, rejection
+ * sampling — no modulo bias). `random` stays injectable ONLY so the pure unit
+ * tests can assert the mapping deterministically; production code must call it
+ * without arguments.
+ */
+export function generateTrackingSlug(random?: () => number): string {
   let slug = '';
+  if (typeof random === 'function') {
+    for (let i = 0; i < TRACKING_SLUG_LENGTH; i += 1) {
+      const index = Math.floor(random() * SLUG_ALPHABET.length) % SLUG_ALPHABET.length;
+      slug += SLUG_ALPHABET[Math.max(0, index)];
+    }
+    return slug;
+  }
   for (let i = 0; i < TRACKING_SLUG_LENGTH; i += 1) {
-    const index = Math.floor(random() * SLUG_ALPHABET.length) % SLUG_ALPHABET.length;
-    slug += SLUG_ALPHABET[Math.max(0, index)];
+    slug += SLUG_ALPHABET[randomInt(0, SLUG_ALPHABET.length)];
   }
   return slug;
 }
 
-/** Public relative tracking URL. The public redirect endpoint is out of scope in this phase. */
+/** Public relative tracking URL served by the anonymous GET /t/:slug endpoint. */
 export function buildTrackingUrl(slug: string): string {
   return `/t/${slug}`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Destination path safety — ONE implementation shared by the tracking-link    */
+/* DTO and the anonymous public redirect.                                       */
+/* -------------------------------------------------------------------------- */
+
+export const SAFE_DESTINATION_MAX_LENGTH = 300;
+
+/**
+ * THE single destination-path rule of the Media module.
+ *
+ * Only a SITE-RELATIVE path is allowed: it must start with a single `/`
+ * (never `//`), must not contain `..`, and may only use the unreserved URL
+ * characters [A-Za-z0-9-._~/%]. Any scheme (`javascript:`, `data:`, `http:`),
+ * protocol-relative host, control character or whitespace is rejected by
+ * construction — no open redirect is possible.
+ *
+ * The SAME regex is used by CreateTrackingLinkDto (write time, 400) and by
+ * the anonymous GET /t/:slug reader (read time, fail-closed 404).
+ */
+export const SAFE_DESTINATION_PATH_RE = /^\/(?!\/)(?!.*\.\.)[A-Za-z0-9\-._~/%]*$/;
+
+export function isSafeDestinationPath(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= SAFE_DESTINATION_MAX_LENGTH && SAFE_DESTINATION_PATH_RE.test(value);
 }
 
 /* -------------------------------------------------------------------------- */

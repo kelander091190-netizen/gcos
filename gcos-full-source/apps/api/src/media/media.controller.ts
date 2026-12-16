@@ -58,8 +58,13 @@ import {
   ListDistributionsQueryDto,
   ListInsightsQueryDto,
   ListLeadsQueryDto,
+  LeadRetentionPolicyDto,
   ListTrackingLinksQueryDto,
+  MediaWindowQueryDto,
+  QueueDistributionDto,
+  ReconcileDistributionDto,
   RefreshAnalyticsDto,
+  UpdateTrackingLinkDto,
   ReviewAssetDto,
   UpdateAssetDto,
   UpdateCampaignDto,
@@ -290,7 +295,11 @@ export class MediaController {
     @Req() req: Request,
   ): Promise<unknown> {
     return this.respond(req, async () => {
-      const summary = await this.worker.runOnce(new Date(), { limit: dto?.limit ?? undefined });
+      // R-4: the merchant-triggered dispatch is scoped to the caller's own tenant.
+      const summary = await this.worker.runOnce(new Date(), {
+        limit: dto?.limit ?? undefined,
+        tenantId: this.actor(req).tenantId,
+      });
       // Aggregate counters only: never expose other tenants' ids from this trigger.
       return {
         dispatch: {
@@ -299,6 +308,9 @@ export class MediaController {
           failed: summary.failed,
           retry_wait: summary.retry_wait,
           dead_letter: summary.dead_letter,
+          unknown_result: summary.unknown_result,
+          reconciled: summary.reconciled,
+          fenced: summary.fenced,
           skipped: summary.skipped,
           errored: summary.errored,
         },
@@ -322,7 +334,7 @@ export class MediaController {
       });
       if (!result.created) res.status(200);
       return ok(
-        { distribution: result.distribution, idempotent_replay: !result.created },
+        { distribution: result.distribution, created: result.created, idempotent_replay: !result.created },
         requestId,
       );
     } catch (error) {
@@ -349,6 +361,32 @@ export class MediaController {
   async retryDistribution(@Param('id') id: string, @Req() req: Request): Promise<unknown> {
     return this.respond(req, () =>
       this.distributions.retry(this.actor(req), this.id(id), this.requestId(req)),
+    );
+  }
+
+  @Post('distributions/:id/queue')
+  @RequireMerchantPermission(MerchantPermission.PUBLISH)
+  @UseGuards(MerchantRoleGuard)
+  async queueDistribution(
+    @Param('id') id: string,
+    @Body() dto: QueueDistributionDto,
+    @Req() req: Request,
+  ): Promise<unknown> {
+    return this.respond(req, () =>
+      this.distributions.queue(this.actor(req), this.id(id), dto ?? {}, this.requestId(req)),
+    );
+  }
+
+  @Post('distributions/:id/reconcile')
+  @RequireMerchantPermission(MerchantPermission.UPDATE)
+  @UseGuards(MerchantRoleGuard)
+  async reconcileDistribution(
+    @Param('id') id: string,
+    @Body() dto: ReconcileDistributionDto,
+    @Req() req: Request,
+  ): Promise<unknown> {
+    return this.respond(req, () =>
+      this.distributions.reconcile(this.actor(req), this.id(id), dto, this.requestId(req)),
     );
   }
 
@@ -410,6 +448,16 @@ export class MediaController {
 
   /* ------------------------------- growth ------------------------------- */
 
+  @Get('growth/funnel')
+  async growthFunnel(@Query() query: MediaWindowQueryDto, @Req() req: Request): Promise<unknown> {
+    return this.respond(req, () => this.growth.funnel(this.actor(req), query));
+  }
+
+  @Get('growth/lead-sources')
+  async growthLeadSources(@Query() query: MediaWindowQueryDto, @Req() req: Request): Promise<unknown> {
+    return this.respond(req, () => this.growth.leadSources(this.actor(req), query));
+  }
+
   @Get('growth/insights')
   async listInsights(@Query() query: ListInsightsQueryDto, @Req() req: Request): Promise<unknown> {
     return this.respond(req, () => this.growth.listInsights(this.actor(req), query));
@@ -467,6 +515,21 @@ export class MediaController {
   @UseGuards(MerchantRoleGuard)
   async createLead(@Body() dto: CreateLeadDto, @Req() req: Request): Promise<unknown> {
     return this.respond(req, () => this.leads.createLead(this.actor(req), dto));
+  }
+
+  @Get('leads/retention-policy')
+  async getLeadRetentionPolicy(@Req() req: Request): Promise<unknown> {
+    return this.respond(req, () => this.leads.getRetentionPolicy(this.actor(req)));
+  }
+
+  @Patch('leads/retention-policy')
+  @RequireMerchantPermission(MerchantPermission.UPDATE)
+  @UseGuards(MerchantRoleGuard)
+  async updateLeadRetentionPolicy(
+    @Body() dto: LeadRetentionPolicyDto,
+    @Req() req: Request,
+  ): Promise<unknown> {
+    return this.respond(req, () => this.leads.updateRetentionPolicy(this.actor(req), dto));
   }
 
   @Get('leads/:id')
@@ -565,6 +628,17 @@ export class MediaController {
     @Req() req: Request,
   ): Promise<unknown> {
     return this.respond(req, () => this.campaigns.listTrackingLinks(this.actor(req), query));
+  }
+
+  @Patch('tracking-links/:id')
+  @RequireMerchantPermission(MerchantPermission.UPDATE)
+  @UseGuards(MerchantRoleGuard)
+  async updateTrackingLink(
+    @Param('id') id: string,
+    @Body() dto: UpdateTrackingLinkDto,
+    @Req() req: Request,
+  ): Promise<unknown> {
+    return this.respond(req, () => this.campaigns.updateTrackingLink(this.actor(req), this.id(id), dto));
   }
 
   @Post('tracking-links')

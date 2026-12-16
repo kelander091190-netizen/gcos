@@ -1,0 +1,48 @@
+###############################################################################
+# NEXT 0065 ISOLATED PG16 VERIFY START_UTC=2026-12-16T05:23:21Z
+# container=gcos-phaseE-remediation-pg16 db=gcos_qa_independent_0065
+###############################################################################
+
+===== [0] PREFLIGHT =====
+  [PASS] container ready
+  [PASS] scratch DB created
+
+===== [1] APPLY 0001..0064 =====
+  [PASS] 0001..0064 applied without failure (= 0)
+  migration files applied: 66
+  [PASS] pre-0065 matrix 20/19/12/7/6 (= 20|19|12|7|6)
+
+===== [2] 0065 UP =====
+  [PASS] 0065 Up rc=0
+  PLATFORM_OWNER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+  PLATFORM_ADMIN|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+  PLATFORM_SUPPORT|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read,platform:ops:outbox:read,platform:ops:sla:read,platform:ops:media:read
+  PLATFORM_VIEWER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read,platform:ops:media:read
+  PLATFORM_SRE|platform:dashboard:read,platform:role:manage,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+  [PASS] matrix 21/20/13/8/7 (= 21|20|13|8|7)
+  [PASS] PLATFORM_OWNER has platform:ops:media:read
+  [PASS] PLATFORM_ADMIN has platform:ops:media:read
+  [PASS] PLATFORM_SUPPORT has platform:ops:media:read
+  [PASS] PLATFORM_VIEWER has platform:ops:media:read
+  [PASS] PLATFORM_SRE has platform:ops:media:read
+  [PASS] no media write bit introduced (= 0)
+  [PASS] OWNER platform:ops:* bits = 4 (0062) + 1 (0065 media:read) = 5 (= 5)
+  [PASS] NULL role -> empty array (= 0)
+  [PASS] function attrs unchanged (IMMUTABLE sql, search_path=public) (= i|sql|search_path=public)
+  [PASS] 0065 changes no ACL (diff=0) (= 0)
+
+===== [3] 0065 DOWN =====
+  [PASS] 0065 Down rc=0
+  [PASS] matrix back to 20/19/12/7/6 (= 20|19|12|7|6)
+  [PASS] ACL after Down equals pre-0065 (diff=0) (= 0)
+
+===== [4] 0065 RE-UP (twice, idempotent) =====
+  [PASS] ReUp pass1 rc=0
+  [PASS] ReUp pass2 rc=0
+  [PASS] matrix 21/20/13/8/7 after ReUp (= 21|20|13|8|7)
+  [PASS] ACL after ReUp equals first Up (diff=0) (= 0)
+
+===== [5] CLEANUP =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=24 FAIL=0 END_UTC=2026-12-16T05:24:34Z

@@ -13,6 +13,7 @@ import {
   listUtcDayKeys,
   parseUtcDayKey,
   toSafeNumber,
+  utcDayKey,
   utcDayStart,
   utcMonthStart,
 } from './media.logic';
@@ -500,17 +501,78 @@ export class MediaAnalyticsService {
   /* Analytics endpoints (read-only; always computed from raw tables)        */
   /* ====================================================================== */
 
+  /**
+   * Analytics time window:
+   *   - from + to (ISO 8601) MUST be supplied together; one alone -> 400
+   *   - days and from/to together -> 400 (ambiguous request)
+   *   - otherwise days (7/14/30, default 14) resolves the UTC day window as before
+   */
+  private resolveWindow(query: { days?: number; from?: string; to?: string }, now: Date): AnalyticsWindow {
+    const hasFrom = typeof query.from === 'string' && query.from.length > 0;
+    const hasTo = typeof query.to === 'string' && query.to.length > 0;
+    if (hasFrom !== hasTo) {
+      throw mediaError.invalidInput('from and to must be provided together');
+    }
+    if (hasFrom && hasTo) {
+      if (query.days !== undefined && query.days !== null) {
+        throw mediaError.invalidInput('Use either days or from/to, not both');
+      }
+      const from = new Date(query.from as string);
+      const to = new Date(query.to as string);
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+        throw mediaError.invalidInput('from/to must be ISO 8601 timestamps');
+      }
+      if (to.getTime() <= from.getTime()) throw mediaError.invalidInput('to must be after from');
+      const days = Math.max(1, Math.min(366, Math.ceil((to.getTime() - from.getTime()) / DAY_MS)));
+      const dayKeys: string[] = [];
+      for (let cursor = utcDayStart(from); cursor.getTime() < to.getTime() && dayKeys.length < 400; cursor = addUtcDays(cursor, 1)) {
+        dayKeys.push(utcDayKey(cursor));
+      }
+      return { days, from, to, dayKeys };
+    }
+    const days = query.days ?? 14;
+    return resolveAnalyticsWindow(days, now);
+  }
+
+  /**
+   * Event de-duplication summary. The de-duplication key is the stable
+   * idempotency key stored in media_traffic_event.metadata->>'event_idempotency_key'
+   * (falling back to the row id for rows written before the key existed).
+   */
+  private async loadDedupSummary(
+    client: PoolClient,
+    tenantId: string,
+    from: Date,
+    to: Date,
+  ): Promise<{ raw_events: number; deduplicated_events: number; dedup_key: string }> {
+    const result = await client.query(
+      `SELECT COUNT(*)::int AS raw_events,
+              COUNT(DISTINCT COALESCE(metadata->>'event_idempotency_key', id))::int AS distinct_events
+         FROM media_traffic_event
+        WHERE tenant_id = $1 AND occurred_at >= $2::timestamptz AND occurred_at < $3::timestamptz`,
+      [tenantId, from.toISOString(), to.toISOString()],
+    );
+    const raw = toSafeNumber(result.rows[0]?.raw_events);
+    const distinct = toSafeNumber(result.rows[0]?.distinct_events);
+    return {
+      raw_events: raw,
+      deduplicated_events: Math.max(0, raw - distinct),
+      dedup_key: 'metadata.event_idempotency_key',
+    };
+  }
+
   async analyticsOverview(
     actor: MediaActor,
     query: AnalyticsOverviewQueryDto,
     now: Date = new Date(),
   ): Promise<Record<string, unknown>> {
-    const days = query.days ?? 14;
     const filters: AnalyticsFilters = {
       channelAccountId: query.channel_account_id ?? null,
       assetId: query.asset_id ?? null,
     };
-    const win = resolveAnalyticsWindow(days, now);
+    // from/to (paired) or days — the SAME resolver as the other analytics endpoints.
+    const win = this.resolveWindow(query, now);
+    const days = win.days;
     return this.repo.readTenant(actor, async (client) => {
       const tenantId = actor.tenantId;
       const bySource = await this.loadTrafficBySource(client, tenantId, win.from, win.to, filters);
@@ -521,6 +583,7 @@ export class MediaAnalyticsService {
       const daily = await this.loadDailyTrend(client, tenantId, win.dayKeys, filters);
       return {
         window: { days, from: iso(win.from), to: iso(win.to), timezone: 'UTC' },
+        ...(await this.loadDedupSummary(client, actor.tenantId, win.from, win.to)),
         totals: {
           impressions: traffic.impressions,
           clicks: traffic.clicks,
@@ -557,8 +620,8 @@ export class MediaAnalyticsService {
     query: AnalyticsRangeQueryDto,
     now: Date = new Date(),
   ): Promise<Record<string, unknown>> {
-    const days = query.days ?? 14;
-    const win = resolveAnalyticsWindow(days, now);
+    const win = this.resolveWindow(query, now);
+    const days = win.days;
     return this.repo.readTenant(actor, async (client) => {
       const result = await client.query(
         `WITH ev AS (
@@ -607,6 +670,7 @@ export class MediaAnalyticsService {
       );
       return {
         window: { days, from: iso(win.from), to: iso(win.to), timezone: 'UTC' },
+        ...(await this.loadDedupSummary(client, actor.tenantId, win.from, win.to)),
         attribution_model: PRIMARY_ATTRIBUTION_MODEL,
         items: result.rows.map((row) => {
           const impressions = toSafeNumber(row.impressions);
@@ -640,8 +704,8 @@ export class MediaAnalyticsService {
     query: AnalyticsRangeQueryDto,
     now: Date = new Date(),
   ): Promise<Record<string, unknown>> {
-    const days = query.days ?? 14;
-    const win = resolveAnalyticsWindow(days, now);
+    const win = this.resolveWindow(query, now);
+    const days = win.days;
     return this.repo.readTenant(actor, async (client) => {
       const result = await client.query(
         `WITH ev AS (
@@ -697,6 +761,7 @@ export class MediaAnalyticsService {
       );
       return {
         window: { days, from: iso(win.from), to: iso(win.to), timezone: 'UTC' },
+        ...(await this.loadDedupSummary(client, actor.tenantId, win.from, win.to)),
         attribution_model: PRIMARY_ATTRIBUTION_MODEL,
         items: result.rows.map((row) => {
           const impressions = toSafeNumber(row.impressions);
@@ -731,8 +796,8 @@ export class MediaAnalyticsService {
     query: AnalyticsRangeQueryDto,
     now: Date = new Date(),
   ): Promise<Record<string, unknown>> {
-    const days = query.days ?? 14;
-    const win = resolveAnalyticsWindow(days, now);
+    const win = this.resolveWindow(query, now);
+    const days = win.days;
     return this.repo.readTenant(actor, async (client) => {
       const tenantId = actor.tenantId;
       const distributions = await this.loadDistributionSummary(client, tenantId, win.from, win.to);
@@ -769,6 +834,7 @@ export class MediaAnalyticsService {
       );
       return {
         window: { days, from: iso(win.from), to: iso(win.to), timezone: 'UTC' },
+        ...(await this.loadDedupSummary(client, actor.tenantId, win.from, win.to)),
         distributions: {
           total: distributions.total,
           succeeded: distributions.succeeded,
@@ -808,8 +874,8 @@ export class MediaAnalyticsService {
     query: AnalyticsRangeQueryDto,
     now: Date = new Date(),
   ): Promise<Record<string, unknown>> {
-    const days = query.days ?? 14;
-    const win = resolveAnalyticsWindow(days, now);
+    const win = this.resolveWindow(query, now);
+    const days = win.days;
     const baselineDays = 3;
     const keys = listUtcDayKeys(addUtcDays(win.from, -baselineDays), days + baselineDays);
     const queryFrom = addUtcDays(win.from, -baselineDays);
@@ -829,6 +895,7 @@ export class MediaAnalyticsService {
       const items: AnomalyItem[] = detectVisitAnomalies(points, { window: baselineDays, threshold: 0.5 });
       return {
         window: { days, from: iso(win.from), to: iso(win.to), timezone: 'UTC' },
+        ...(await this.loadDedupSummary(client, actor.tenantId, win.from, win.to)),
         method: {
           metric: 'visits (traffic events with event_type=VISIT, all sources)',
           baseline: `mean visits of the preceding ${baselineDays} UTC days`,

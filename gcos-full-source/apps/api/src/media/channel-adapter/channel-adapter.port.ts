@@ -92,6 +92,62 @@ export interface QueryPublishResult {
   readonly platformPostRef: string | null;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Reliable publish contract (external side effects must be idempotent and     */
+/* queryable; a timeout is NEVER a failure — it is an UNKNOWN result).          */
+/* -------------------------------------------------------------------------- */
+
+export interface ReliablePublishRequest extends PublishRequest {
+  /**
+   * Stable provider-side idempotency key. It is derived from the distribution id
+   * (and an optional logical publish key) and NEVER changes across retries, so a
+   * duplicate external request is recognised by the provider as the same intent.
+   */
+  readonly providerIdempotencyKey: string;
+  /** Fencing token (media_distribution.generation) of the claiming worker. */
+  readonly generation: number;
+}
+
+export interface ReliablePublishResult extends PublishResult {
+  /**
+   * True when the external outcome is UNKNOWN (timeout, lost response, transport
+   * error after the request may have been accepted). Callers MUST NOT treat it
+   * as a failure: they persist UNKNOWN_RESULT + reconciliation_required and
+   * query the provider later with the same idempotency key.
+   */
+  readonly uncertain: boolean;
+  /** Provider-side request identifier (when the provider returned one). */
+  readonly externalRequestId: string | null;
+  /** Provider-side status vocabulary (PUBLISHED / FAILED / PENDING / UNKNOWN / NOT_FOUND). */
+  readonly externalStatus: string | null;
+  /** Raw provider payload to persist in media_distribution_attempt.result_payload. */
+  readonly resultPayload: Record<string, unknown> | null;
+  /** True when the provider recognised the request as a duplicate of an earlier one. */
+  readonly duplicate: boolean;
+}
+
+export interface QueryResultInput {
+  readonly providerIdempotencyKey: string;
+  readonly distributionId: string;
+  readonly attemptNo: number;
+  readonly providerCode: string;
+  readonly now?: string;
+}
+
+/** Authoritative external state for a provider idempotency key. */
+export interface ExternalPublishState {
+  /** true when the provider knows this key at all. */
+  readonly found: boolean;
+  /** PUBLISHED / FAILED / PENDING / UNKNOWN / NOT_FOUND. */
+  readonly state: string;
+  readonly externalRequestId: string | null;
+  readonly platformPostRef: string | null;
+  readonly publishedAt: string | null;
+  readonly payload: Record<string, unknown> | null;
+  /** true when even the query could not determine the state (transport error). */
+  readonly uncertain: boolean;
+}
+
 export interface NormalizedChannelError {
   readonly code: string;
   readonly message: string;
@@ -111,6 +167,14 @@ export interface ChannelAdapter {
   connect(input: ConnectInput): ConnectResult | Promise<ConnectResult>;
   healthCheck(account: ChannelAccountRef): HealthCheckResult | Promise<HealthCheckResult>;
   publish(request: PublishRequest): Promise<PublishResult> | PublishResult;
+  /**
+   * Idempotent external publish. MUST be safe to call more than once with the
+   * same `providerIdempotencyKey` and MUST report an unknown outcome as
+   * `uncertain: true` instead of inventing a failure.
+   */
+  publishReliable(request: ReliablePublishRequest): Promise<ReliablePublishResult> | ReliablePublishResult;
+  /** Authoritative lookup of a previous external publish by idempotency key. */
+  queryResult(input: QueryResultInput): Promise<ExternalPublishState> | ExternalPublishState;
   queryPublish(input: QueryPublishInput): QueryPublishResult | Promise<QueryPublishResult>;
   /** Explicit merchant-triggered re-publish of a failed attempt. */
   retry(request: PublishRequest): Promise<PublishResult> | PublishResult;
@@ -129,4 +193,12 @@ export const CHANNEL_ERROR_CODES = {
   rateLimited: 'RATE_LIMITED',
   timeout: 'TIMEOUT',
   adapterError: 'ADAPTER_ERROR',
+  /** The provider accepted the request but the response never reached us. */
+  responseLost: 'RESPONSE_LOST',
+  /** The outcome cannot be determined even by querying the provider. */
+  resultUnknown: 'RESULT_UNKNOWN',
+  /** A stale worker tried to write after its fencing token was superseded. */
+  fenced: 'FENCED',
+  /** The row needs an external reconciliation before any transition. */
+  reconcileRequired: 'RECONCILIATION_REQUIRED',
 } as const;

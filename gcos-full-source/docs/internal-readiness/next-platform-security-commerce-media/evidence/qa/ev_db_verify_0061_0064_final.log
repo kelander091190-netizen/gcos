@@ -1,0 +1,226 @@
+###############################################################################
+# NEXT 0061-0064 ISOLATED PG16 VERIFY START_UTC=2026-12-16T05:36:05Z
+# container=gcos-phaseE-remediation-pg16 db=gcos_qa_f2_133604
+###############################################################################
+
+===== [0] PREFLIGHT =====
+  [PASS] container ready
+  [PASS] server version (= 16.6)
+  [PASS] scratch DB created
+  [PASS] gcos_app NOSUPERUSER NOBYPASSRLS (= false|false)
+
+===== [1] APPLY 0001..0060 + SNAPSHOT S60 =====
+  [PASS] 0001..0060 applied without failure (= 0)
+  migration files applied: 62
+
+===== [2] APPLY 0061..0064 (Up) + CATALOG =====
+  [PASS] 0061_phase_outbox_fencing_v3 Up rc=0
+  [PASS] 0062_phase_platform_ops_permissions Up rc=0
+  [PASS] 0063_phase_media_distribution_reliability Up rc=0
+  [PASS] 0064_phase_file_download_authorization Up rc=0
+  [PASS] ops_outbox_delivery_attempt table (= 1)
+  [PASS] delivery_attempt 14 spec columns (= 14)
+  [PASS] delivery_attempt UNIQUE(entry_id,attempt_no) (= 1)
+  [PASS] delivery_attempt FK -> ops_outbox_entry (= 1)
+  [PASS] delivery_attempt gcos_app S/I/U no DELETE (= true|true|true|false)
+  [PASS] delivery_attempt guard trigger present (= 1)
+  [PASS] delivery_attempt guard is SECURITY INVOKER (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_claim_v3(text,integer,bigint,bigint) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_claim_v3(text,integer,bigint,bigint) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_claim_v3(text,integer,bigint,bigint) (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_renew_v3(character,text,bigint,bigint,bigint) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_renew_v3(character,text,bigint,bigint,bigint) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_renew_v3(character,text,bigint,bigint,bigint) (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_complete_v3(character,text,bigint,bigint) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_complete_v3(character,text,bigint,bigint) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_complete_v3(character,text,bigint,bigint) (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_fail_v3(character,text,bigint,text,bigint,integer,bigint) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_fail_v3(character,text,bigint,text,bigint,integer,bigint) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_fail_v3(character,text,bigint,text,bigint,integer,bigint) (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_dead_letter_v3(character,text,bigint,text,bigint) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_dead_letter_v3(character,text,bigint,text,bigint) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_dead_letter_v3(character,text,bigint,text,bigint) (= f)
+  [PASS] v3 exists + SECURITY DEFINER: public.gcos_ops_outbox_replay_v3(character,text) (= 1|true)
+  [PASS] gcos_app EXECUTE: public.gcos_ops_outbox_replay_v3(character,text) (= t)
+  [PASS] PUBLIC no EXECUTE: public.gcos_ops_outbox_replay_v3(character,text) (= f)
+  [PASS] v3 functions fixed search_path (= 6)
+  [PASS] gcos_app lost EXECUTE on complete_v2 (= f)
+  [PASS] gcos_app lost EXECUTE on fail_v2 (= f)
+  [PASS] gcos_app lost EXECUTE on replay(v1) (= f)
+  [PASS] gcos_app keeps EXECUTE on claim_v2 (unchanged) (= t)
+  [PASS] fencing/due indexes created (= 2)
+
+===== [3] OUTBOX v3 BEHAVIOR (role gcos_app) =====
+  [PASS] seed outbox entries
+  [PASS] claim_v3 returns 3 (= 3)
+  [PASS] generation incremented by claim (>=2) (= true)
+  [PASS] second claim while leased = 0 (= 0)
+  [PASS] renew_v3 correct owner+generation = true (= t)
+  [PASS] renew_v3 wrong generation = false (= f)
+  [PASS] renew_v3 wrong owner = false (= f)
+  [PASS] renew_v3 invalid lease raises 22023 (matched 'OPS_OUTBOX_RENEW_INVALID')
+  [PASS] complete_v3 stale generation -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] complete_v3 wrong owner -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] fail_v3 stale generation -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] complete_v3 expired lease -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] complete_v3 valid -> SENT (= SENT)
+  [PASS] entry SENT + attempts=1 + lease cleared (= SENT|1|)
+  [PASS] re-claim after lease expiry (w2, limit 1) (= 1)
+  [PASS] old worker (w1, old generation) complete -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] old worker (w1, old generation) fail -> 40001 (matched 'OPS_OUTBOX_FENCED')
+  [PASS] new owner (w2, new generation) fail -> PENDING (= PENDING)
+  [PASS] fail_v3 backoff written (= true)
+  [PASS] dead_letter_v3 (forced) -> DEAD_LETTER (= DEAD_LETTER)
+  [PASS] dead_letter_v3 keeps attempts at 0 (= 0)
+  [PASS] replay_v3 without GUC -> 42501 (matched 'OPS_OUTBOX_REPLAY_FORBIDDEN')
+  [PASS] replay_v3 scope-only GUC -> 42501 (matched 'OPS_OUTBOX_REPLAY_FORBIDDEN')
+  [PASS] replay_v3 empty reason -> 22023 (matched 'OPS_OUTBOX_REPLAY_INVALID')
+  [PASS] replay_v3 with dual GUC -> PENDING|0 (= PENDING|0)
+  [PASS] replay_v3 wrote exactly 1 platform audit row (= 1|PLATFORM|OUTBOX_REPLAY|REPLAY|ops-1)
+  [PASS] replay_v3 on non-dead-letter -> 22023 (matched 'OPS_OUTBOX_REPLAY_NOT_DEAD_LETTER')
+  [PASS] gcos_app inserts IN_PROGRESS attempt
+  [PASS] attempt IN_PROGRESS -> SUCCEEDED allowed (= SUCCEEDED)
+  [PASS] second update on final row forbidden (matched 'OPS_OUTBOX_ATTEMPT_UPDATE_FORBIDDEN')
+  [PASS] insert second attempt (IN_PROGRESS)
+  [PASS] changing worker_owner forbidden (matched 'OPS_OUTBOX_ATTEMPT_UPDATE_FORBIDDEN')
+  [PASS] terminal transition without finished_at forbidden (matched 'OPS_OUTBOX_ATTEMPT_UPDATE_FORBIDDEN')
+  [PASS] IN_PROGRESS -> FENCED allowed (= FENCED)
+  [PASS] gcos_app DELETE denied (no privilege) (matched 'permission denied')
+  [PASS] superuser DELETE denied by trigger (matched 'OPS_OUTBOX_ATTEMPT_DELETE_FORBIDDEN')
+  [PASS] two attempt rows for OB1 (= 2)
+  [PASS] duplicate (entry_id,attempt_no) rejected (matched 'ops_outbox_delivery_attempt_entry_attempt_uq')
+
+===== [4] 0062 PLATFORM PERMISSION MATRIX =====
+  PLATFORM_OWNER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage
+  PLATFORM_ADMIN|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage
+  PLATFORM_SUPPORT|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read,platform:ops:outbox:read,platform:ops:sla:read
+  PLATFORM_VIEWER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read
+  PLATFORM_SRE|platform:dashboard:read,platform:role:manage,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage
+  [PASS] OWNER 20 (= 20)
+  [PASS] ADMIN 19 (= 19)
+  [PASS] SUPPORT 12 (= 12)
+  [PASS] VIEWER 7 (= 7)
+  [PASS] SRE 6 (= 6)
+  [PASS] PLATFORM_OWNER has platform:ops:outbox:read
+  [PASS] PLATFORM_OWNER has platform:ops:outbox:manage
+  [PASS] PLATFORM_OWNER has platform:ops:sla:read
+  [PASS] PLATFORM_OWNER has platform:ops:sla:manage
+  [PASS] PLATFORM_ADMIN has platform:ops:outbox:read
+  [PASS] PLATFORM_ADMIN has platform:ops:outbox:manage
+  [PASS] PLATFORM_ADMIN has platform:ops:sla:read
+  [PASS] PLATFORM_ADMIN has platform:ops:sla:manage
+  [PASS] PLATFORM_SRE has platform:ops:outbox:read
+  [PASS] PLATFORM_SRE has platform:ops:outbox:manage
+  [PASS] PLATFORM_SRE has platform:ops:sla:read
+  [PASS] PLATFORM_SRE has platform:ops:sla:manage
+  [PASS] SUPPORT has platform:ops:outbox:read
+  [PASS] SUPPORT has platform:ops:sla:read
+  [PASS] SUPPORT lacks platform:ops:outbox:manage
+  [PASS] SUPPORT lacks platform:ops:sla:manage
+  [PASS] VIEWER lacks platform:ops:outbox:read
+  [PASS] VIEWER lacks platform:ops:outbox:manage
+  [PASS] VIEWER lacks platform:ops:sla:read
+  [PASS] VIEWER lacks platform:ops:sla:manage
+  [PASS] OWNER keeps 0057 bit platform:refund:resolve
+  [PASS] OWNER keeps 0057 bit platform:ledger:read
+  [PASS] OWNER keeps 0057 bit platform:account:legal-hold
+  [PASS] OWNER keeps 0057 bit platform:account:recovery-approve
+  [PASS] OWNER keeps 0057 bit platform:role:manage
+  [PASS] NULL role -> empty array (= 0)
+  [PASS] function stays IMMUTABLE sql + search_path=public (= i|sql|search_path=public)
+
+===== [5] 0063 MEDIA DISTRIBUTION RELIABILITY =====
+  [PASS] media_distribution new columns (9) (= 9)
+  [PASS] media_distribution_attempt new columns (6) (= 6)
+  [PASS] media_tracking_link new columns (4) (= 4)
+  [PASS] media_lead new columns (3) (= 3)
+  [PASS] media_distribution status CHECK allows 10 values (= 10)
+  [PASS] media_distribution_attempt status CHECK allows 6 values (= 6)
+  [PASS] reconcile partial index exists (= 1)
+  [PASS] media_lead_retention_policy table + FORCE RLS (= true|true)
+  [PASS] retention policy gcos_app S/I/U no DELETE (= true|true|true|false)
+  [PASS] missing-file view exists + security_invoker (= 1|true)
+  [PASS] asset version guard trigger present (= 1)
+  [PASS] guard function SECURITY INVOKER (= f)
+  [PASS] seed tenants/users/files/media fixtures
+  [PASS] new status PUBLISHING accepted (= PUBLISHING)
+  [PASS] new status UNKNOWN_RESULT accepted (= UNKNOWN_RESULT)
+  [PASS] unknown status still rejected (matched 'media_distribution_status_check')
+  [PASS] reconciliation_required row visible to the partial index (= 1)
+  [PASS] attempt status UNKNOWN accepted (= UNKNOWN)
+  [PASS] attempt status BOGUS rejected (matched 'media_distribution_attempt_status_check')
+  [PASS] attempt status PUBLISHING rejected (6-value vocabulary) (matched 'media_distribution_attempt_status_check')
+  [PASS] attempt status TIMEOUT accepted (matched 'TIMEOUT')
+  [PASS] attempt status FENCED accepted (matched 'FENCED')
+  [PASS] 0060 broken destination_path CHECK repaired (no {0,298} left) (= 0)
+  [PASS] destination_path CHECK is the valid replacement (= 1)
+  [PASS] destination_path '//evil' rejected (matched 'media_tracking_link_destination_path_check')
+  [PASS] destination_path with '..' rejected (matched 'media_tracking_link_destination_path_check')
+  [PASS] destination_path with scheme rejected (matched 'media_tracking_link_destination_path_check')
+  [PASS] tracking link defaults is_active/click_count (= true|0)
+  [PASS] tracking link expiry/deactivation/counter writable (= 1)
+  [PASS] tenant A sees only own retention policy (= 1)
+  [PASS] tenant B sees only own retention policy (= 1)
+  [PASS] no GUC -> 0 retention policies (fail-closed) (= 0)
+  [PASS] single platform GUC -> 0 (fail-closed) (= 0)
+  [PASS] platform dual GUC sees both policies (= 2)
+  [PASS] tenant B UPDATE on tenant A policy changes nothing (row still disabled) (= 1)
+  [PASS] retention_days CHECK present (= 1)
+  [PASS] purge_mode CHECK present (= 1)
+  [PASS] asset version with unknown file_id rejected (matched 'MEDIA_ASSET_VERSION_FILE_MISSING')
+  [PASS] asset version with cross-tenant file_id rejected (matched 'MEDIA_ASSET_VERSION_FILE_MISSING')
+  [PASS] asset version with own file_object accepted (= 1)
+  [PASS] update file_id to unknown rejected (matched 'MEDIA_ASSET_VERSION_FILE_MISSING')
+  [PASS] seed historical missing-file row (trigger disabled)
+  [PASS] historical missing row still updatable (non-reference column) (= 1)
+  [PASS] missing view lists the historical row for tenant A (= 1)
+  [PASS] missing view leaks nothing to tenant B (= 0)
+  [PASS] missing view fail-closed without GUC (= 0)
+
+===== [6] 0064 FILE DOWNLOAD AUTHORIZATION AUDIT =====
+  [PASS] file_security_event denial columns (5) (= 5)
+  [PASS] file_security_event gcos_app S/I only (= true|true|false|false)
+  [PASS] append-only trigger present (= 1)
+  [PASS] DOWNLOAD_DENIED indexes (2) (= 2)
+  [PASS] tenant A writes DOWNLOAD_DENIED audit row (= 1)
+  [PASS] tenant B cannot see tenant A denial row (= 0)
+  [PASS] gcos_app UPDATE denied (no privilege) (matched 'permission denied')
+  [PASS] superuser UPDATE denied by trigger (matched 'FILE_SECURITY_EVENT_UPDATE_FORBIDDEN')
+  [PASS] superuser DELETE denied by trigger (matched 'FILE_SECURITY_EVENT_DELETE_FORBIDDEN')
+  [PASS] denial row intact after refused mutations (= NOT_OWNER)
+
+===== [6.5] RESTORE PRE-0063 STATUS VOCABULARY (required before Down) =====
+  [PASS] fixture rows moved back to the 0060 vocabulary
+
+===== [7] DOWN 0064 -> 0061 + ACL DIFF VS 0060 =====
+  [PASS] 0064_phase_file_download_authorization Down rc=0
+  [PASS] 0063_phase_media_distribution_reliability Down rc=0
+  [PASS] 0062_phase_platform_ops_permissions Down rc=0
+  [PASS] 0061_phase_outbox_fencing_v3 Down rc=0
+  [PASS] ACL snapshot after Down equals 0060 state (diff=0) (= 0)
+  [PASS] delivery_attempt table gone (= 0)
+  [PASS] v3 functions gone (= 0)
+  [PASS] 0058 grants restored for gcos_app (= true|true|true)
+  [PASS] 0063 objects gone (table/view/trigger/cols) (= 0|0|0|0)
+  [PASS] media_distribution status CHECK back to 8 values (= 8)
+  [PASS] media_distribution_attempt status CHECK back to 4 values (= 4)
+  [PASS] 0062 matrix back to 16/15/10/7/2 (= 16|15|10|7|2)
+  [PASS] 0064 columns/trigger gone (= 0|0)
+
+===== [8] RE-UP 0061..0064 (idempotency: applied twice) =====
+  [PASS] ReUp pass1 0061_phase_outbox_fencing_v3 rc=0
+  [PASS] ReUp pass1 0062_phase_platform_ops_permissions rc=0
+  [PASS] ReUp pass1 0063_phase_media_distribution_reliability rc=0
+  [PASS] ReUp pass1 0064_phase_file_download_authorization rc=0
+  [PASS] ReUp pass2 0061_phase_outbox_fencing_v3 rc=0
+  [PASS] ReUp pass2 0062_phase_platform_ops_permissions rc=0
+  [PASS] ReUp pass2 0063_phase_media_distribution_reliability rc=0
+  [PASS] ReUp pass2 0064_phase_file_download_authorization rc=0
+  [PASS] ACL snapshot after ReUp equals first Up (diff=0) (= 0)
+  [PASS] v3 functions present again (= 6)
+  [PASS] matrix 20/19/12/7/6 again (= 20|19|12|7|6)
+
+===== [9] CLEANUP =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=192 FAIL=0 END_UTC=2026-12-16T05:38:31Z

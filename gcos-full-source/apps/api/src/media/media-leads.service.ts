@@ -10,10 +10,12 @@ import {
   projectLeadContact,
   resolveRetentionUntil,
 } from './media-leads.logic';
+import { leadDuplicateKey, normalizeRetentionPolicy } from './media-reliability.logic';
 import type {
   AddLeadActivityDto,
   AddLeadNoteDto,
   CreateLeadDto,
+  LeadRetentionPolicyDto,
   ListLeadsQueryDto,
   UpdateLeadDto,
 } from './media.dto';
@@ -33,7 +35,8 @@ import type {
 const LEAD_COLUMNS = `
   id, display_name, contact_email, contact_phone, consent_status, consent_source, consent_at,
   status, source_channel_account_id, source_asset_id, source_campaign_id, source_tracking_link_id,
-  first_seen_at, last_seen_at, converted_order_no, assigned_to, retention_until, created_at, updated_at`;
+  first_seen_at, last_seen_at, converted_order_no, assigned_to, retention_until, created_at, updated_at,
+  expired_at, anonymized_at, retention_policy_id`;
 
 const ACTIVITY_COLUMNS = 'id, lead_id, activity_type, note, actor_id, created_at';
 
@@ -56,6 +59,9 @@ export function mapLeadRow(row: Record<string, unknown>): Record<string, unknown
     converted_order_no: row.converted_order_no ?? null,
     assigned_to: row.assigned_to ?? null,
     retention_until: row.retention_until ?? null,
+    expired_at: row.expired_at ?? null,
+    anonymized_at: row.anonymized_at ?? null,
+    retention_policy_id: row.retention_policy_id ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -234,17 +240,23 @@ export class MediaLeadsService {
           LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, pageSize, offset],
       );
+      const mapped = rows.rows.map((row) =>
+        projectLeadContact(mapLeadRow(row), { detail: false }),
+      );
+      const decorated = await this.attachDuplicateSignals(client, actor.tenantId, mapped);
       return {
-        items: rows.rows.map((row) =>
-          projectLeadContact(mapLeadRow(row), { detail: false }),
-        ),
+        items: decorated,
         pagination: paginationMeta(page, pageSize, toSafeNumber(totalResult.rows[0]?.total)),
       };
     });
   }
 
   async getLead(actor: MediaActor, id: string): Promise<Record<string, unknown>> {
-    return this.repo.readTenant(actor, (client) => this.loadDetail(client, actor.tenantId, id));
+    return this.repo.readTenant(actor, async (client) => {
+      const detail = await this.loadDetail(client, actor.tenantId, id);
+      const [decorated] = await this.attachDuplicateSignals(client, actor.tenantId, [detail]);
+      return decorated;
+    });
   }
 
   async updateLead(actor: MediaActor, id: string, dto: UpdateLeadDto): Promise<Record<string, unknown>> {
@@ -358,6 +370,138 @@ export class MediaLeadsService {
       ]);
       const lead = await this.loadDetail(client, ctx.tenantId, id);
       return { activity, lead };
+    });
+  }
+
+  /* ------------------ duplicate detection (mark-only) ------------------ */
+
+  /**
+   * Duplicate detection: normalizes (email -> phone -> display name) into a
+   * comparison key and reports, for each lead, how many OTHER active leads in
+   * the same tenant share it. Leads are NEVER merged or mutated here.
+   */
+  private async attachDuplicateSignals(
+    client: PoolClient,
+    tenantId: string,
+    rows: Array<Record<string, unknown>>,
+  ): Promise<Array<Record<string, unknown>>> {
+    if (rows.length === 0) return rows;
+    const universe = await client.query(
+      `SELECT id, display_name, contact_email, contact_phone, created_at
+          FROM media_lead
+         WHERE tenant_id = $1 AND deleted_at IS NULL
+         ORDER BY created_at ASC, id ASC
+         LIMIT 5000`,
+      [tenantId],
+    );
+    const byKey = new Map<string, string[]>();
+    for (const candidate of universe.rows) {
+      const key = leadDuplicateKey({
+        contactEmail: candidate.contact_email as string | null,
+        contactPhone: candidate.contact_phone as string | null,
+        displayName: candidate.display_name as string | null,
+      });
+      if (!key) continue;
+      const list = byKey.get(key) ?? [];
+      list.push(String(candidate.id));
+      byKey.set(key, list);
+    }
+    return rows.map((row) => {
+      const key = leadDuplicateKey({
+        contactEmail: row.contact_email as string | null,
+        contactPhone: row.contact_phone as string | null,
+        displayName: row.display_name as string | null,
+      });
+      const others = key ? (byKey.get(key) ?? []).filter((otherId) => otherId !== String(row.id)) : [];
+      return { ...row, duplicate_of_lead_id: others.length > 0 ? others[0] : null, duplicate_count: others.length };
+    });
+  }
+
+  /* ---------------------- lead retention policy ------------------------ */
+
+  private mapRetentionPolicy(row: Record<string, unknown> | null): Record<string, unknown> {
+    const view = normalizeRetentionPolicy(row);
+    const autoExpire = view.enabled === true;
+    return {
+      policy_id: row?.id ?? null,
+      retention_days: view.retention_days,
+      auto_expire_enabled: autoExpire,
+      auto_anonymize_enabled: autoExpire && view.purge_mode === 'ANONYMIZE',
+      purge_mode: view.purge_mode,
+      decision_status: view.decision_status,
+      pending_business_decision: view.pending_business_decision,
+      updated_at: row?.updated_at ?? null,
+    };
+  }
+
+  /** GET /leads/retention-policy. No stored row yet -> safe disabled default. */
+  async getRetentionPolicy(actor: MediaActor): Promise<Record<string, unknown>> {
+    return this.repo.readTenant(actor, async (client) => {
+      const result = await client.query(
+        `SELECT id, retention_days, purge_mode, enabled, decision_status, updated_at
+            FROM media_lead_retention_policy
+           WHERE tenant_id = $1
+           ORDER BY updated_at DESC
+           LIMIT 1`,
+        [actor.tenantId],
+      );
+      return this.mapRetentionPolicy(result.rowCount && result.rowCount > 0 ? result.rows[0] : null);
+    });
+  }
+
+  /**
+   * PATCH /leads/retention-policy. Both switches default to false and a
+   * policy is never enabled without an explicit retention_days value.
+   */
+  async updateRetentionPolicy(actor: MediaActor, dto: LeadRetentionPolicyDto): Promise<Record<string, unknown>> {
+    return this.repo.writeTenant(actor, async (client, ctx) => {
+      const existing = await client.query(
+        `SELECT id, retention_days, purge_mode, enabled, decision_status, updated_at
+            FROM media_lead_retention_policy
+           WHERE tenant_id = $1 AND merchant_id = $2
+           FOR UPDATE`,
+        [ctx.tenantId, ctx.merchantId],
+      );
+      const current = existing.rowCount && existing.rowCount > 0 ? existing.rows[0] : null;
+      const currentView = normalizeRetentionPolicy(current);
+
+      const nextExpire = dto.auto_expire_enabled ?? currentView.enabled;
+      const nextAnonymize =
+        dto.auto_anonymize_enabled ?? (currentView.enabled && currentView.purge_mode === 'ANONYMIZE');
+      const nextDays =
+        dto.retention_days !== undefined
+          ? dto.retention_days
+          : currentView.retention_days;
+
+      if (nextExpire && (nextDays === null || nextDays === undefined)) {
+        throw mediaError.invalidInput('retention_days is required when auto_expire_enabled=true');
+      }
+      if (nextAnonymize && (!nextExpire || nextDays === null || nextDays === undefined)) {
+        throw mediaError.invalidInput('auto_anonymize_enabled requires auto_expire_enabled=true and retention_days');
+      }
+      if (!nextExpire && nextDays === null && dto.retention_days === null) {
+        // allowed: clearing the period while the policy is disabled
+      }
+
+      const purgeMode = nextAnonymize ? 'ANONYMIZE' : 'MARK_EXPIRED';
+      const decisionStatus = nextExpire ? 'BUSINESS_DECISION_RECORDED' : 'PENDING_BUSINESS_DECISION';
+      const now = new Date().toISOString();
+      const id = current ? String(current.id) : newUlid();
+
+      const saved = await client.query(
+        `INSERT INTO media_lead_retention_policy
+           (id, tenant_id, merchant_id, retention_days, purge_mode, enabled, decision_status, created_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)
+         ON CONFLICT (tenant_id, merchant_id) DO UPDATE
+           SET retention_days = EXCLUDED.retention_days,
+               purge_mode = EXCLUDED.purge_mode,
+               enabled = EXCLUDED.enabled,
+               decision_status = EXCLUDED.decision_status,
+               updated_at = EXCLUDED.updated_at
+         RETURNING id, retention_days, purge_mode, enabled, decision_status, updated_at`,
+        [id, ctx.tenantId, ctx.merchantId, nextDays ?? null, purgeMode, nextExpire, decisionStatus, now],
+      );
+      return this.mapRetentionPolicy(saved.rows[0]);
     });
   }
 }

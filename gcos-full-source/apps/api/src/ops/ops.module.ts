@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { BuyerModule } from '../buyer/buyer.module';
+import { PlatformDatabaseModule } from '../db/platform-database.module';
 import { PlatformGuard } from '../platform/platform.guard';
 import {
   InMemoryDisputeRepository,
@@ -75,7 +76,7 @@ import {
  * add `OpsModule` to `imports`. Guards are reused, never modified.
  */
 @Module({
-  imports: [AuthModule, BuyerModule],
+  imports: [AuthModule, BuyerModule, PlatformDatabaseModule],
   controllers: [
     BuyerOpsController,
     MerchantOpsController,

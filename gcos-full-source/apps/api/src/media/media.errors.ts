@@ -22,7 +22,11 @@ export type MediaErrorCode =
   | 'MEDIA_MERCHANT_BINDING_REQUIRED'
   | 'MEDIA_FILE_NOT_READY'
   | 'MEDIA_ORDER_NOT_ATTRIBUTABLE'
-  | 'MEDIA_RATE_LIMITED';
+  | 'MEDIA_RATE_LIMITED'
+  | 'MEDIA_FENCING_REJECTED'
+  | 'SLUG_NOT_FOUND'
+  | 'LINK_GONE'
+  | 'RATE_LIMITED';
 
 export class MediaDomainError extends Error {
   constructor(
@@ -136,6 +140,33 @@ export const mediaError = {
   },
   orderNotAttributable(message: string): MediaDomainError {
     return new MediaDomainError('MEDIA_ORDER_NOT_ATTRIBUTABLE', message, 422);
+  },
+  /** Fencing token / lease owner changed under us (PG serialization class 40001). */
+  fencingRejected(details?: Record<string, unknown>): MediaDomainError {
+    return new MediaDomainError(
+      'MEDIA_FENCING_REJECTED',
+      'The resource changed while this operation was in flight; re-read it and retry',
+      409,
+      true,
+      { pg_code: '40001', ...(details ?? {}) },
+    );
+  },
+  /** Public redirect: unknown slug OR unsafe target (indistinguishable by design). */
+  publicNotFound(): MediaDomainError {
+    return new MediaDomainError('SLUG_NOT_FOUND', 'Link not found', 404);
+  },
+  /** Public redirect: inactive or expired link (the two reasons are never distinguished). */
+  publicGone(): MediaDomainError {
+    return new MediaDomainError('LINK_GONE', 'Link is no longer available', 410);
+  },
+  publicRateLimited(retryAfterSeconds: number): MediaDomainError {
+    return new MediaDomainError(
+      'RATE_LIMITED',
+      'Too many requests',
+      429,
+      true,
+      { retry_after_seconds: Math.max(1, Math.ceil(retryAfterSeconds)) },
+    );
   },
 };
 

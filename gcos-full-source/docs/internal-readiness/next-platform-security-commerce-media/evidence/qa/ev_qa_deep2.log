@@ -1,0 +1,13 @@
+=== B cross-tenant file_id ===
+psql:<stdin>:2: ERROR:  MEDIA_ASSET_VERSION_FILE_MISSING
+CONTEXT:  PL/pgSQL function gcos_media_asset_version_file_guard() line 16 at RAISE
+=== B missing-file view ===
+1
+0
+=== C valid paths post-0063 ===
+PATH '/' => OK
+PATH '/a/b' => OK
+=== C 0060-only broken regex ===
+ERROR:  invalid regular expression: invalid repetition count(s)
+--- 0060-only '/a/b':
+ERROR:  invalid regular expression: invalid repetition count(s)

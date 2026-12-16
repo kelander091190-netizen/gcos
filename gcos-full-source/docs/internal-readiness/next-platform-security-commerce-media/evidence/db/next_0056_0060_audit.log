@@ -1,0 +1,130 @@
+###############################################################################
+# AUDIT 0056-0060 START_UTC=2026-12-16T05:29:59Z db=gcos_next_audit_001_19152
+###############################################################################
+
+===== [0] PREFLIGHT + APPLY 0001..0055 =====
+  [PASS] scratch DB created
+  [PASS] base 0001..0055 applied (fail count) (= 0)
+  base files: 57
+
+===== [0056_phase_unified_tenant_isolation] UP =====
+  [PASS] 0056_phase_unified_tenant_isolation Up rc=0
+  [PASS] 0056_phase_unified_tenant_isolation Up (2nd, idempotency) rc=0
+  [PASS] 0056_phase_unified_tenant_isolation second Up changes no ACL (diff=0) (= 0)
+
+===== [0056_phase_unified_tenant_isolation] DOWN =====
+  [PASS] 0056_phase_unified_tenant_isolation Down rc=0
+  [PASS] 0056_phase_unified_tenant_isolation Down restores the ACL snapshot of the pre-Up state (diff=0) (= 0)
+
+===== [0056_phase_unified_tenant_isolation] RE-UP =====
+  [PASS] 0056_phase_unified_tenant_isolation ReUp rc=0
+  [PASS] 0056_phase_unified_tenant_isolation ReUp reproduces the same ACL snapshot (diff=0) (= 0)
+
+===== [0056] CATALOG =====
+  ops_dispute_evidence|rls=true|force=true|policies=1
+  ops_dispute|rls=true|force=true|policies=1
+  order_access|rls=true|force=true|policies=1
+  gcos_order_access_resolve|owner=gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public_exec=false|app_exec=true
+  [PASS] order_access FORCE RLS + 1 policy (= order_access|rls=true|force=true|policies=1)
+  [PASS] ops_dispute FORCE RLS + 1 policy (= ops_dispute|rls=true|force=true|policies=1)
+  [PASS] ops_dispute_evidence FORCE RLS + 1 policy (= ops_dispute_evidence|rls=true|force=true|policies=1)
+  [PASS] gcos_order_access_resolve is SECURITY DEFINER by gcos_platform_definer_rls, PUBLIC revoked, gcos_app granted (= gcos_order_access_resolve|owner=gcos_platform_definer_rls|secdef=true|cfg=search_path=pg_catalog, public, pg_temp|public_exec=false|app_exec=true)
+  [PASS] order_access gcos_app S/I only (no UPDATE/DELETE) (= order_access|true|true|false|false)
+  [PASS] ops_dispute gcos_app keeps S/I/U, no DELETE (= ops_dispute|true|true|true|false)
+  [PASS] ops_dispute_evidence gcos_app S/I only (= ops_dispute_evidence|true|true|false|false)
+
+===== [0057_phase_unified_platform_permission_restore] UP =====
+  [PASS] 0057_phase_unified_platform_permission_restore Up rc=0
+  [PASS] 0057_phase_unified_platform_permission_restore Up (2nd, idempotency) rc=0
+  [PASS] 0057_phase_unified_platform_permission_restore second Up changes no ACL (diff=0) (= 0)
+
+===== [0057_phase_unified_platform_permission_restore] DOWN =====
+  [PASS] 0057_phase_unified_platform_permission_restore Down rc=0
+  [PASS] 0057_phase_unified_platform_permission_restore Down restores the ACL snapshot of the pre-Up state (diff=0) (= 0)
+
+===== [0057_phase_unified_platform_permission_restore] RE-UP =====
+  [PASS] 0057_phase_unified_platform_permission_restore ReUp rc=0
+  [PASS] 0057_phase_unified_platform_permission_restore ReUp reproduces the same ACL snapshot (diff=0) (= 0)
+
+===== [0057] CATALOG =====
+  gcos_platform_role_permissions|owner=migadmin|secdef=false|cfg=search_path=public|public_exec=false|app_exec=true
+  [PASS] 0057 matrix 16/15/10/7/2 (= 16|15|10|7|2)
+
+===== [0058_phase_automation_outbox_sla] UP =====
+  [PASS] 0058_phase_automation_outbox_sla Up rc=0
+  [PASS] 0058_phase_automation_outbox_sla Up (2nd, idempotency) rc=0
+  [PASS] 0058_phase_automation_outbox_sla second Up changes no ACL (diff=0) (= 0)
+
+===== [0058_phase_automation_outbox_sla] DOWN =====
+  [PASS] 0058_phase_automation_outbox_sla Down rc=0
+  [PASS] 0058_phase_automation_outbox_sla Down restores the ACL snapshot of the pre-Up state (diff=0) (= 0)
+
+===== [0058_phase_automation_outbox_sla] RE-UP =====
+  [PASS] 0058_phase_automation_outbox_sla ReUp rc=0
+  [PASS] 0058_phase_automation_outbox_sla ReUp reproduces the same ACL snapshot (diff=0) (= 0)
+
+===== [0058] CATALOG =====
+  ops_sla_event|rls=true|force=true|policies=2
+  ops_sla_instance|rls=true|force=true|policies=1
+  ops_sla_rule|rls=true|force=true|policies=2
+  gcos_ops_outbox_claim_v2|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true
+  gcos_ops_outbox_complete_v2|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true
+  gcos_ops_outbox_fail_v2|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true
+  gcos_ops_outbox_replay|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true
+  [PASS] ops_sla_rule FORCE RLS (= ops_sla_rule|rls=true|force=true|policies=2)
+  [PASS] ops_sla_instance FORCE RLS (= ops_sla_instance|rls=true|force=true|policies=1)
+  [PASS] ops_sla_event FORCE RLS (= ops_sla_event|rls=true|force=true|policies=2)
+  [PASS] gcos_app sla_rule S/I/U no DELETE (= ops_sla_rule|true|true|true|false)
+  [PASS] gcos_app sla_event S/I only (= ops_sla_event|true|true|false|false)
+  [PASS] v2 outbox functions: SECURITY DEFINER + fixed search_path + gcos_app EXECUTE (= 4)
+  [PASS] 0058 seed: 7 SLA rules disabled + PENDING_BUSINESS_DECISION + no invented durations (= 7|7)
+  [PASS] 0058 known defect (unchanged, reported not fixed): complete_v2 and fail_v2 both fence only on lease_owner (2 functions); replay has no platform GUC check (= 2)
+
+===== [0059_phase_file_security] UP =====
+  [PASS] 0059_phase_file_security Up rc=0
+  [PASS] 0059_phase_file_security Up (2nd, idempotency) rc=0
+  [PASS] 0059_phase_file_security second Up changes no ACL (diff=0) (= 0)
+
+===== [0059_phase_file_security] DOWN =====
+  [PASS] 0059_phase_file_security Down rc=0
+  [PASS] 0059_phase_file_security Down restores the ACL snapshot of the pre-Up state (diff=0) (= 0)
+
+===== [0059_phase_file_security] RE-UP =====
+  [PASS] 0059_phase_file_security ReUp rc=0
+  [PASS] 0059_phase_file_security ReUp reproduces the same ACL snapshot (diff=0) (= 0)
+
+===== [0059] CATALOG =====
+  file_security_event|rls=true|force=true|policies=2
+  gcos_file_scan_claim|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true
+  [PASS] file_security_event FORCE RLS + 2 policies (= file_security_event|rls=true|force=true|policies=2)
+  [PASS] gcos_app file_security_event S/I only (= file_security_event|true|true|false|false)
+  [PASS] gcos_file_scan_claim definer + fixed search_path + gcos_app EXECUTE (= gcos_file_scan_claim|owner=migadmin|secdef=true|cfg=search_path=pg_catalog, public|public_exec=false|app_exec=true)
+
+===== [0060_phase_media_native_core] UP =====
+  [PASS] 0060_phase_media_native_core Up rc=0
+  [PASS] 0060_phase_media_native_core Up (2nd, idempotency) rc=0
+  [PASS] 0060_phase_media_native_core second Up changes no ACL (diff=0) (= 0)
+
+===== [0060_phase_media_native_core] DOWN =====
+  [PASS] 0060_phase_media_native_core Down rc=0
+  [PASS] 0060_phase_media_native_core Down restores the ACL snapshot of the pre-Up state (diff=0) (= 0)
+
+===== [0060_phase_media_native_core] RE-UP =====
+  [PASS] 0060_phase_media_native_core ReUp rc=0
+  [PASS] 0060_phase_media_native_core ReUp reproduces the same ACL snapshot (diff=0) (= 0)
+
+===== [0060] CATALOG =====
+  [PASS] 0060 created 15 tables (providers + 14 tenant tables) (= 15)
+  [PASS] 0060: all 15 media tables ENABLE + FORCE RLS (= 15)
+  [PASS] 0060 creates no SECURITY DEFINER function (= 0)
+  [PASS] 0060 media_channel_provider gcos_app SELECT only (= true|false|false|false)
+  [PASS] 0060 gcos_app holds NO DELETE on any media_% table (= 0)
+  [PASS] 0060 gcos_app holds NO DELETE on media_asset_version.file_id guard tables etc (append-only: traffic_event/lead_activity/attribution_touch have no UPDATE) (= 0)
+  [PASS] 0060 DEFECT CONFIRMED: media_tracking_link.destination_path CHECK uses {0,298} > ARE limit 255 -> every INSERT raises invalid regular expression (= t)
+  note: 0060 is NOT repaired in place (frozen). 0063 replaces the constraint under the same name; see MIGRATION_0061_0065_DESIGN_NOTES.md.
+
+===== [SUMMARY] =====
+  [PASS] final state equals post-0060 snapshot (all ReUp idempotent) (= 0)
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=65 FAIL=0 END_UTC=2026-12-16T05:31:02Z

@@ -147,6 +147,7 @@ export const platformNav: NavGroup[] = [
       { label: "任务中心", href: "/platform/ops/tasks", icon: Activity, cap: "OPS" },
       { label: "Outbox 自动化", href: "/platform/outbox", icon: Inbox, cap: "OPS" },
       { label: "SLA 自动化", href: "/platform/sla/automation", icon: Activity, cap: "OPS" },
+      { label: "Media 监控", href: "/platform/media", icon: Activity, cap: "OPS" },
       { label: "平台设置", href: "/platform/settings", icon: SlidersHorizontal },
       { label: "功能开关", href: "/platform/settings/feature-flags", icon: SlidersHorizontal, cap: "OPS" },
     ],

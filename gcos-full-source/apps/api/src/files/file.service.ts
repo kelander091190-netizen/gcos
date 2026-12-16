@@ -1,4 +1,4 @@
-import { Inject, Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import {
   S3Client,
@@ -8,6 +8,13 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { presignDownload } from './presign';
+import {
+  authorizeDownload,
+  clampDownloadTtl,
+  isLinkExpired,
+  writeFileSecurityEvent,
+  type DownloadCandidate,
+} from './file-authorization';
 import { classifyUpload, looksLikeText, sniffMagic } from './magic';
 import { createHash } from 'node:crypto';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
@@ -237,15 +244,22 @@ export class FileService {
             JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
           );
         }
-        await client.query(
-          `INSERT INTO public.file_security_event (id, tenant_id, file_id, event_type, detail, actor_id)
-           VALUES ($1,$2,$3,$4,$5::jsonb,$6)`,
-          [
-            newUlid(), tenantId, fileId, verdict.code,
-            JSON.stringify({ message: verdict.message, declared: file.content_type, detected, filename: file.filename }),
-            userId,
-          ],
-        );
+        await writeFileSecurityEvent(client, {
+          tenantId,
+          fileId,
+          eventType: verdict.code,
+          detail: {
+            message: verdict.message,
+            declared: file.content_type,
+            detected,
+            filename: file.filename,
+          },
+          actorId: userId,
+          actorRole: null,
+          resourceType: 'file_object',
+          resourceId: fileId,
+          requestId: null,
+        });
         return toView(r.rows[0]);
       });
     }
@@ -373,44 +387,138 @@ export class FileService {
   }
 
   /**
-   * Generate a presigned GET only after ALL authorization checks pass:
-   * session/membership/tenant (SessionGuard) + product association + available + clean
-   * + a verified final object key/version. Browser never gets a write URL for final.
+   * Generate a presigned GET only after ALL authorization checks pass.
+   *
+   * fileId is NOT an authorization. Every call re-evaluates identity, tenant,
+   * merchant binding, business resource authorization, file security state
+   * (ONLY `available` + `clean`), access purpose and link lifetime. Any denial
+   * is a 403 plus an append-only file_security_event(DOWNLOAD_DENIED) row with
+   * a reason_code from DOWNLOAD_DENY_REASONS.
    */
   async getDownloadUrl(
     userId: string,
     tenantId: string,
     fileId: string,
-  ): Promise<{ file: FileView; download_url: string; expires_in: number }> {
-    const result = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+    meta?: { role?: string; requestId?: string },
+  ): Promise<{ file: FileView; download_url: string; expires_in: number; expires_at: string }> {
+    const role = meta?.role ?? 'member';
+    const requestId = meta?.requestId ?? null;
+    const ttl = clampDownloadTtl(PRESIGN_TTL);
+    const nowMs = Date.now();
+
+    const evaluated = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
       const r = await client.query(
-        `SELECT f.* FROM file_object f
-          WHERE f.id=$1 AND f.tenant_id=$2
-            AND f.status='available' AND f.scan_status='clean'
-            AND f.final_object_key IS NOT NULL AND f.final_version_id IS NOT NULL
-            AND EXISTS (
-              SELECT 1 FROM product p
-               WHERE p.tenant_id=f.tenant_id AND p.status <> 'archived'
-                 AND (p.cover_file_id=f.id OR p.digital_file_id=f.id)
-            )`,
+        `SELECT f.*,
+                EXISTS (
+                  SELECT 1 FROM product p
+                   WHERE p.tenant_id = f.tenant_id AND p.status <> 'archived'
+                     AND (p.cover_file_id = f.id OR p.digital_file_id = f.id)
+                ) AS resource_bound
+           FROM file_object f
+          WHERE f.id = $1 AND f.tenant_id = $2`,
         [fileId, tenantId],
       );
-      if ((r.rowCount ?? 0) === 0) {
-        throw new BadRequestException(
-          JSON.stringify(
-            apiError('FILE_NOT_DOWNLOADABLE', 'File is not authorized for download', 'download'),
-          ),
-        );
+      const row = r.rows[0] as Record<string, unknown> | undefined;
+      const candidate = row ? (row as unknown as DownloadCandidate) : null;
+      const decision = authorizeDownload(candidate, {
+        tenantId,
+        userId,
+        role,
+        resourceBound: Boolean(row?.resource_bound),
+        canDownload: role !== 'buyer',
+      });
+      if (!decision.allowed) {
+        await writeFileSecurityEvent(client, {
+          tenantId,
+          fileId,
+          eventType: 'DOWNLOAD_DENIED',
+          reasonCode: decision.reason,
+          detail: {
+            message: 'download denied',
+            file_present: Boolean(row),
+            file_status: row?.status ?? null,
+            scan_status: row?.scan_status ?? null,
+            purpose: row?.purpose ?? null,
+            resource_bound: Boolean(row?.resource_bound),
+          },
+          actorId: userId,
+          actorRole: role,
+          resourceType: 'file_object',
+          resourceId: fileId,
+          requestId,
+        });
+        return { allowed: false as const, reason: decision.reason };
       }
-      return toView(r.rows[0]);
+      return { allowed: true as const, file: toView(row as Record<string, unknown>) };
     });
+
+    if (!evaluated.allowed) {
+      // Uniform 403: the caller learns nothing about which check failed; the
+      // precise reason lives only in the append-only security event.
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+        ),
+      );
+    }
+
+    const expiresAtMs = nowMs + ttl * 1000;
+    if (isLinkExpired(expiresAtMs, Date.now())) {
+      await this.recordLinkExpired(tenantId, userId, role, fileId, requestId);
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+        ),
+      );
+    }
+
+    const result = evaluated.file;
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: result.final_object_key!,
       VersionId: result.final_version_id!,
     });
-    const downloadUrl = await presignDownload(this.s3, command, PRESIGN_TTL);
-    return { file: result, download_url: downloadUrl, expires_in: PRESIGN_TTL };
+    let downloadUrl: string;
+    try {
+      downloadUrl = await presignDownload(this.s3, command, ttl);
+    } catch {
+      // A link that cannot be issued within its lifetime is treated as expired.
+      await this.recordLinkExpired(tenantId, userId, role, fileId, requestId);
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+        ),
+      );
+    }
+    return {
+      file: result,
+      download_url: downloadUrl,
+      expires_in: ttl,
+      expires_at: new Date(expiresAtMs).toISOString(),
+    };
+  }
+
+  private async recordLinkExpired(
+    tenantId: string,
+    userId: string,
+    role: string,
+    fileId: string,
+    requestId: string | null,
+  ): Promise<void> {
+    await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+      await writeFileSecurityEvent(client, {
+        tenantId,
+        fileId,
+        eventType: 'DOWNLOAD_DENIED',
+        reasonCode: 'LINK_EXPIRED',
+        detail: { message: 'download link lifetime exceeded' },
+        actorId: userId,
+        actorRole: role,
+        resourceType: 'file_object',
+        resourceId: fileId,
+        requestId,
+      });
+    }).catch(() => undefined);
   }
 
   async list(userId: string, tenantId: string): Promise<FileView[]> {

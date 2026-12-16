@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Pool } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL, withTenant } from '../db/database.module';
+import { withTenant } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { S3_BUCKET, S3_CLIENT } from './minio.module';
 import { ClamAvFileScanner, MockFileScanner } from './scanner';
 import type { FileScannerPort } from './scanner/scanner.port';
@@ -44,7 +45,7 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
   private lastError: string | null = null;
 
   constructor(
-    @Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool,
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool,
     @Optional() @Inject(S3_CLIENT) private readonly s3?: S3Client,
     @Optional() @Inject(S3_BUCKET) private readonly bucket?: string,
   ) {}

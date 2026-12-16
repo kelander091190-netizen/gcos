@@ -73,3 +73,29 @@ describe('0057 permission matrix matches task-centre route requirements', () => 
     expect(block).toContain("'platform:role:manage'");
   });
 });
+
+describe('platform automation no longer borrows refund-decision rights', () => {
+  it('outbox and SLA use their own bits', () => {
+    expect(OPS_PERMISSIONS.OUTBOX_READ).toBe('platform:ops:outbox:read');
+    expect(OPS_PERMISSIONS.OUTBOX_MUTATE).toBe('platform:ops:outbox:manage');
+    expect(OPS_PERMISSIONS.SLA_READ).toBe('platform:ops:sla:read');
+    expect(OPS_PERMISSIONS.SLA_MUTATE).toBe('platform:ops:sla:manage');
+  });
+
+  it('the refund-decision bit is kept only as a deprecated historical alias', () => {
+    expect(OPS_PERMISSIONS.LEGACY_OUTBOX_MUTATE).toBe('platform:refund:decide');
+    expect(OPS_PERMISSIONS.LEGACY_OUTBOX_READ).toBe('platform:dashboard:read');
+    expect(OPS_PERMISSIONS.OUTBOX_MUTATE).not.toBe('platform:refund:decide');
+  });
+
+  it('no live permission constant in this file equals the deprecated aliases', () => {
+    const live = [
+      OPS_PERMISSIONS.OUTBOX_READ,
+      OPS_PERMISSIONS.OUTBOX_MUTATE,
+      OPS_PERMISSIONS.SLA_READ,
+      OPS_PERMISSIONS.SLA_MUTATE,
+    ];
+    expect(live).not.toContain('platform:refund:decide');
+    expect(live).not.toContain('platform:dashboard:read');
+  });
+});

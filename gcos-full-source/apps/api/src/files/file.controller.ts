@@ -54,7 +54,10 @@ export class FileController {
     summary: 'Get a presigned download URL after authorization',
   })
   async downloadUrl(@Param('id') id: string, @Req() req: Request) {
-    const data = await this.files.getDownloadUrl(req.auth!.userId, req.auth!.tenantId, id);
+    const data = await this.files.getDownloadUrl(req.auth!.userId, req.auth!.tenantId, id, {
+      role: req.auth!.role,
+      requestId: req.requestId,
+    });
     return ok(data, req.requestId);
   }
 

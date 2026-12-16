@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -24,9 +25,12 @@ import {
   ATTRIBUTION_MODELS,
   CAMPAIGN_STATUSES,
   CHANNEL_STATUSES,
+  DISTRIBUTION_STATUSES,
   INSIGHT_SEVERITIES,
   INSIGHT_STATUSES,
   LEAD_CONSENT_STATUSES,
+  LEAD_RETENTION_MAX_DAYS,
+  LEAD_RETENTION_MIN_DAYS,
   LEAD_STATUSES,
   MANUAL_LEAD_ACTIVITY_TYPES,
   MAX_ATTEMPTS_LIMIT,
@@ -42,6 +46,7 @@ import {
   type LeadConsentStatus,
   type ManualLeadActivityType,
 } from './media.constants';
+import { SAFE_DESTINATION_PATH_RE } from './media.logic';
 
 /**
  * Media request DTOs. Validated by the global ValidationPipe
@@ -77,7 +82,8 @@ const CONTENT_TYPE_RE = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,62}\/[A-Za-z0-9][A-Za-z0-9
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const ORDER_NO_RE = /^GC-[0-9]{8}-[A-Z0-9]{8}$/;
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const DESTINATION_PATH_RE = /^\/(?!\/)(?!.*\.\.)[A-Za-z0-9\-._~/%]*$/;
+/** Re-exported single source of truth (see media.logic.ts isSafeDestinationPath). */
+const DESTINATION_PATH_RE = SAFE_DESTINATION_PATH_RE;
 const VISITOR_REF_RE = /^[A-Za-z0-9._:-]{1,80}$/;
 const TRACKING_SLUG_RE = /^[0-9a-z]{10}$/;
 const PHONE_RE = /^\+?[0-9][0-9 ()\-]{4,24}$/;
@@ -303,6 +309,11 @@ export class CreateDistributionDto {
   @IsISO8601({ strict: true, strictSeparator: true })
   schedule_at?: string | null;
 
+  /** Alias of schedule_at (taskbook wording). Mutually exclusive with schedule_at. */
+  @OptionalNullable()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  scheduled_at?: string | null;
+
   @OptionalNonNull()
   @IsString()
   @Matches(IDEM_RE, { message: IDEM_MSG })
@@ -330,18 +341,40 @@ export class BatchDistributionsDto {
   items!: CreateDistributionDto[];
 }
 
+/** DRAFT -> QUEUED (full publish preconditions are evaluated at queue time). */
+export class QueueDistributionDto {
+  @OptionalNonNull()
+  @IsString()
+  @Length(1, 200)
+  @Matches(PRINTABLE_1_200, { message: 'reason contains unsupported characters' })
+  reason?: string;
+}
+
+/**
+ * Manual reconciliation of an UNKNOWN_RESULT distribution.
+ * `resolution` mirrors the distribution status vocabulary: SUCCEEDED | FAILED.
+ */
+export class ReconcileDistributionDto {
+  @IsIn(['SUCCEEDED', 'FAILED'])
+  resolution!: 'SUCCEEDED' | 'FAILED';
+
+  @OptionalNullable()
+  @IsString()
+  @Length(1, 120)
+  @Matches(/^[A-Za-z0-9._:\-]{1,120}$/, {
+    message: 'external_id must be 1-120 characters of [A-Za-z0-9._:-]',
+  })
+  external_id?: string | null;
+
+  @IsString()
+  @Length(3, 500)
+  @Matches(/^[^\u0000-\u001f\u007f]{3,500}$/u, { message: 'note contains unsupported characters' })
+  note!: string;
+}
+
 export class ListDistributionsQueryDto extends PagedQueryDto {
   @OptionalNonNull()
-  @IsIn([
-    'DRAFT',
-    'QUEUED',
-    'PROCESSING',
-    'RETRY_WAIT',
-    'SUCCEEDED',
-    'FAILED',
-    'CANCELLED',
-    'DEAD_LETTER',
-  ])
+  @IsIn(DISTRIBUTION_STATUSES)
   status?: string;
 
   @OptionalNonNull()
@@ -380,6 +413,14 @@ export class AnalyticsOverviewQueryDto {
   days?: 7 | 14 | 30;
 
   @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  from?: string;
+
+  @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  to?: string;
+
+  @OptionalNonNull()
   @IsString()
   @Matches(new RegExp(`^${ULID_SRC}$`), { message: `channel_account_id: ${ULID_MSG}` })
   channel_account_id?: string;
@@ -391,6 +432,32 @@ export class AnalyticsOverviewQueryDto {
 }
 
 export class AnalyticsRangeQueryDto {
+  @OptionalNonNull()
+  @Type(() => Number)
+  @IsIn([7, 14, 30])
+  days?: 7 | 14 | 30;
+
+  /** Explicit window start (ISO 8601). Mutually exclusive with `to` + `days`. */
+  @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  from?: string;
+
+  /** Explicit window end (ISO 8601). Must be given together with `from`. */
+  @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  to?: string;
+}
+
+/** from/to window shared by the Growth funnel + lead-source endpoints. */
+export class MediaWindowQueryDto {
+  @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  from?: string;
+
+  @OptionalNonNull()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  to?: string;
+
   @OptionalNonNull()
   @Type(() => Number)
   @IsIn([7, 14, 30])
@@ -670,6 +737,17 @@ export class CreateTrackingLinkDto {
   @IsString()
   @Matches(new RegExp(`^${ULID_SRC}$`), { message: `asset_id: ${ULID_MSG}` })
   asset_id?: string;
+
+  /** Optional expiry (ISO 8601). NULL / omitted = never expires. */
+  @OptionalNullable()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  expires_at?: string | null;
+}
+
+/** PATCH /media/tracking-links/:id — single toggle route (no verb routes). */
+export class UpdateTrackingLinkDto {
+  @IsBoolean()
+  is_active!: boolean;
 }
 
 export class ListTrackingLinksQueryDto extends PagedQueryDto {
@@ -696,6 +774,36 @@ export class IngestAttributionDto {
 
   @IsIn(['VISIT', 'CLICK'])
   event_type!: 'VISIT' | 'CLICK';
+
+  /**
+   * Optional client-supplied idempotency key. When omitted the server derives a
+   * stable key from (slug, event_type, visitor_ref, occurred_at).
+   */
+  @OptionalNonNull()
+  @IsString()
+  @Matches(IDEM_RE, { message: IDEM_MSG })
+  event_idempotency_key?: string;
+}
+
+/* ========================================================================== */
+/* Lead retention policy                                                      */
+/* ========================================================================== */
+
+export class LeadRetentionPolicyDto {
+  @OptionalNullable()
+  @Type(() => Number)
+  @IsInt()
+  @Min(LEAD_RETENTION_MIN_DAYS)
+  @Max(LEAD_RETENTION_MAX_DAYS)
+  retention_days?: number | null;
+
+  @OptionalNonNull()
+  @IsBoolean()
+  auto_expire_enabled?: boolean;
+
+  @OptionalNonNull()
+  @IsBoolean()
+  auto_anonymize_enabled?: boolean;
 }
 
 export class ListAttributionOrdersQueryDto extends PagedQueryDto {

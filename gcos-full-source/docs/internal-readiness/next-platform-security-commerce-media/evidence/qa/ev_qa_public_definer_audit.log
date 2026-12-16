@@ -1,0 +1,17 @@
+UP_FAIL 0013_quote_access_write.patch.sql
+UP_FAIL 0014a_cart_guard_fix.sql
+UP_FAIL 0015_security_definer_owner_hardening.sql
+== definer functions executable by PUBLIC ==
+public.gcos_sync_public_store_index|migadmin|search_path=public|CREATE OR REPLACE FUNCTION public.gcos_sync_public_store_index()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+public.gcos_sync_public_website_index|migadmin|search_path=public|CREATE OR REPLACE FUNCTION public.gcos_sync_public_website_index()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $functio
+== check exists functions for retention job ==

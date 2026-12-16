@@ -2,8 +2,9 @@
  * GCOS internal-ops bounded context constants.
  *
  * INTERNAL_SIMULATION / LOCAL_ONLY: all state is in memory, no SQL, no
- * external provider. Permission bits are REUSED from migration 0026; no new
- * permission bit, migration, or frozen guard is introduced here.
+ * external provider. Dispute/ticket/admin bits are REUSED from migration 0026.
+ * Platform automation (Outbox / SLA) uses its own bits introduced by migration
+ * 0062; see OPS_PERMISSIONS below.
  */
 
 export const OPS_TAG = 'Internal Ops (INTERNAL_SIMULATION / LOCAL_ONLY)';
@@ -14,9 +15,28 @@ export const OPS_PERMISSIONS = Object.freeze({
   DISPUTE_READ: 'platform:order:read',
   TICKET_READ: 'platform:order:read',
   NOTIFICATION_READ: 'platform:dashboard:read',
-  /** Outbox diagnostics/writes reuse frozen 0026 bits; no new bit is introduced. */
-  OUTBOX_READ: 'platform:dashboard:read',
-  OUTBOX_MUTATE: 'platform:refund:decide',
+  /**
+   * Dedicated platform-automation bits (migration 0062). Outbox and SLA are
+   * infrastructure operations and MUST NOT be gated by refund-decision rights.
+   */
+  OUTBOX_READ: 'platform:ops:outbox:read',
+  OUTBOX_MUTATE: 'platform:ops:outbox:manage',
+  SLA_READ: 'platform:ops:sla:read',
+  SLA_MUTATE: 'platform:ops:sla:manage',
+  /**
+   * Media read bit (migration 0062). The constant lives here so every platform
+   * automation bit has one source of truth; the media routes themselves are
+   * owned by media-backend.
+   */
+  MEDIA_READ: 'platform:ops:media:read',
+  /**
+   * @deprecated Historical reuse of frozen 0026 bits. Kept only so archived
+   * reports/tests can still resolve the old names. No route may require them:
+   * `platform:refund:decide` is a refund-decision right, not an ops right.
+   */
+  LEGACY_OUTBOX_READ: 'platform:dashboard:read',
+  /** @deprecated See LEGACY_OUTBOX_READ. */
+  LEGACY_OUTBOX_MUTATE: 'platform:refund:decide',
   PLATFORM_REVIEW: 'platform:refund:decide',
   PLATFORM_DECIDE: 'platform:refund:resolve',
   ADMIN_READ: 'platform:order:read',
@@ -104,7 +124,13 @@ export const PLATFORM_ROLES = [
 
 export type PlatformRole = (typeof PLATFORM_ROLES)[number]['name'];
 
-/** Read-only mirror of the 0026 permission matrix; no bit is invented here. */
+/**
+ * Read-only projection of the DB-authoritative permission matrix
+ * (gcos_platform_role_permissions(), end state 0062 + 0065: OWNER 21 /
+ * ADMIN 20 / SUPPORT 13 / VIEWER 8 / SRE 7). Display only: authorization
+ * always resolves through PlatformGuard -> gcos_platform_resolve_session().
+ * A test parses 0065 migration SQL and fails if this list drifts from the DB.
+ */
 export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly string[]>> =
   Object.freeze({
     PLATFORM_OWNER: [
@@ -122,6 +148,13 @@ export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly s
       'platform:refund:resolve',
       'platform:ledger:read',
       'platform:risk:read',
+      'platform:account:legal-hold',
+      'platform:account:recovery-approve',
+      'platform:ops:outbox:read',
+      'platform:ops:outbox:manage',
+      'platform:ops:sla:read',
+      'platform:ops:sla:manage',
+      'platform:ops:media:read',
     ],
     PLATFORM_ADMIN: [
       'platform:dashboard:read',
@@ -137,6 +170,13 @@ export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly s
       'platform:refund:resolve',
       'platform:ledger:read',
       'platform:risk:read',
+      'platform:account:legal-hold',
+      'platform:account:recovery-approve',
+      'platform:ops:outbox:read',
+      'platform:ops:outbox:manage',
+      'platform:ops:sla:read',
+      'platform:ops:sla:manage',
+      'platform:ops:media:read',
     ],
     PLATFORM_SUPPORT: [
       'platform:dashboard:read',
@@ -149,6 +189,9 @@ export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly s
       'platform:refund:decide',
       'platform:refund:submit',
       'platform:risk:read',
+      'platform:ops:outbox:read',
+      'platform:ops:sla:read',
+      'platform:ops:media:read',
     ],
     PLATFORM_VIEWER: [
       'platform:dashboard:read',
@@ -158,9 +201,20 @@ export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly s
       'platform:order:read',
       'platform:refund:read',
       'platform:risk:read',
+      'platform:ops:media:read',
     ],
   });
 
+/** SRE is not part of PLATFORM_ROLES (no admin UI entry) but exists in the DB matrix. */
+export const PLATFORM_SRE_PERMISSIONS: readonly string[] = Object.freeze([
+  'platform:dashboard:read',
+  'platform:role:manage',
+  'platform:ops:outbox:read',
+  'platform:ops:outbox:manage',
+  'platform:ops:sla:read',
+  'platform:ops:sla:manage',
+  'platform:ops:media:read',
+]);
 /** Configuration keys that must never be writable through the UI/API. */
 export const FORBIDDEN_SETTING_KEY = /password|secret|token|credential|api[_-]?key/i;
 

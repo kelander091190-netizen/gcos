@@ -26,7 +26,16 @@ export async function platformRequest<T>(path: string, method: "POST" | "PATCH" 
 }
 
 export function errorMessage(result: Extract<MediaResult<unknown>, { ok: false }>): string {
-  return `${result.error.code}: ${result.error.message}（request_id: ${result.error.request_id}）`;
+  const guidance = result.error.code === "MEDIA_IDEMPOTENCY_CONFLICT"
+    ? "幂等键已被另一份分发请求使用；请保留当前内容重新生成幂等键后再提交。"
+    : result.error.code === "MEDIA_FORBIDDEN" || result.error.code === "HTTP_401" || result.error.code === "HTTP_403"
+      ? "当前会话无权执行该操作。"
+      : result.error.code === "MEDIA_FENCING_REJECTED"
+        ? "并发状态已被其他代次推进（fencing 拒绝），本次对账未生效；请刷新后按最新状态重新核对。"
+        : result.error.code === "MEDIA_STATE_CONFLICT"
+          ? "当前状态不允许该操作；请刷新详情确认最新状态后再执行。"
+          : "";
+  return `${result.error.code}: ${result.error.message}${guidance ? ` ${guidance}` : ""}（request_id: ${result.error.request_id}）`;
 }
 
 /** Generated on demand, stable for the lifetime of a create form. */

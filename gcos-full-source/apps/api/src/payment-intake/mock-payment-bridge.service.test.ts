@@ -299,7 +299,10 @@ describe('OrderService.mockPay path routing', () => {
     };
     const service = new OrderService(pool as never, {} as never, 'test-bucket', bridge as never);
     const view = { order_no: ORDER_NO, status: 'paid', is_mock_payment: true };
-    vi.spyOn(service as never, 'buyerView' as never).mockResolvedValue(view as never);
+    vi.spyOn(
+      service as unknown as { buyerView: (...args: unknown[]) => Promise<unknown> },
+      'buyerView',
+    ).mockResolvedValue(view);
 
     const result = await service.mockPay(ORDER_NO, { accessToken: TOKEN });
     expect(result).toEqual(view);
@@ -326,7 +329,11 @@ describe('OrderService.mockPay path routing', () => {
     };
     const service = new OrderService(pool as never, {} as never, 'test-bucket', bridge as never);
     const view = { order_no: ORDER_NO, status: 'paid', is_mock_payment: true };
-    const buyerView = vi.spyOn(service as never, 'buyerView' as never).mockResolvedValue(view as never);
+    const buyerView = vi.spyOn(
+      service as unknown as { buyerView: (...args: unknown[]) => Promise<unknown> },
+      'buyerView',
+    );
+    buyerView.mockResolvedValue(view);
 
     const result = await service.mockPay(ORDER_NO, { accessToken: TOKEN });
     expect(result).toEqual(view);

@@ -76,10 +76,35 @@ export interface OpsAuditRepositoryPort {
   list(): OpsAuditEntry[];
 }
 
+/** Context handed to a sink for one delivery attempt. */
+export interface DeliveryContext {
+  /** Stable per entry; a retry / takeover / replay reuses the same key. */
+  readonly idempotencyKey: string;
+  readonly attemptNo: number;
+  readonly generation: number;
+}
+
+/** Result of reconciling an ambiguous attempt against the sink. */
+export interface SinkQueryResult {
+  readonly delivered: boolean;
+  readonly externalRef: string | null;
+}
+
 /**
  * A notification sink that NEVER sends email, SMS, HTTP or webhooks.
  * LOCAL_DELIVERED is an explicit in-process delivery marker.
+ *
+ * v3 contract:
+ *  - `deliver` is called OUTSIDE any database transaction and may be async.
+ *  - A sink that cannot guarantee idempotency MUST implement `queryResult` so
+ *    an UNKNOWN attempt can be reconciled instead of blindly retried.
  */
 export interface NotificationSinkPort {
-  deliver(entry: OutboxEntry): DeliveryResult;
+  deliver(
+    entry: OutboxEntry,
+    context?: DeliveryContext,
+  ): DeliveryResult | Promise<DeliveryResult>;
+  /** Optional reconciliation read. `null` means "the sink cannot tell". */
+  queryResult?(idempotencyKey: string): Promise<SinkQueryResult | null> | SinkQueryResult | null;
 }
+

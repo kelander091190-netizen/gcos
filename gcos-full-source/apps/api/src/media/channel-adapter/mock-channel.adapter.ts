@@ -1,6 +1,7 @@
 import {
   CHANNEL_STATUSES,
   DEFAULT_CAPABILITIES,
+  EXTERNAL_STATUS,
   MOCK_MARKERS,
   type ChannelStatus,
 } from '../media.constants';
@@ -12,12 +13,16 @@ import {
   type ConnectInput,
   type ConnectResult,
   type DisconnectResult,
+  type ExternalPublishState,
   type HealthCheckResult,
   type NormalizedChannelError,
   type PublishRequest,
   type PublishResult,
   type QueryPublishInput,
   type QueryPublishResult,
+  type QueryResultInput,
+  type ReliablePublishRequest,
+  type ReliablePublishResult,
 } from './channel-adapter.port';
 
 /**
@@ -235,6 +240,244 @@ export class MockChannelAdapter implements ChannelAdapter {
       code: CHANNEL_ERROR_CODES.adapterError,
       message: 'Unexpected mock adapter error',
       retryable: true,
+    };
+  }
+
+  /* ====================================================================== */
+  /* Reliable publish (idempotent, queryable, unknown != failed)             */
+  /* ====================================================================== */
+
+  /** Provider-side memory of accepted publishes, keyed by provider idempotency key. */
+  private readonly published = new Map<
+    string,
+    { externalRequestId: string; platformPostRef: string; publishedAt: string; payload: Record<string, unknown> }
+  >();
+
+  /** Keys whose outcome is unknown even to the provider (transport error simulation). */
+  private readonly indeterminate = new Set<string>();
+
+  /** Diagnostics / tests only: keys the mock provider has accepted. */
+  publishedKeys(): string[] {
+    return [...this.published.keys()];
+  }
+
+  /** Diagnostics / tests only: forget every accepted publish. */
+  resetPublished(): void {
+    this.published.clear();
+    this.indeterminate.clear();
+  }
+
+  private reliableFailure(
+    code: string,
+    message: string,
+    options: {
+      retryable: boolean;
+      status?: 'FAILED' | 'TIMEOUT';
+      uncertain?: boolean;
+      externalStatus?: string | null;
+      externalRequestId?: string | null;
+      resultPayload?: Record<string, unknown> | null;
+    } = { retryable: false },
+  ): ReliablePublishResult {
+    return {
+      status: options.status ?? 'FAILED',
+      retryable: options.retryable,
+      errorCode: code,
+      errorMessage: message,
+      platformPostRef: null,
+      result: null,
+      uncertain: options.uncertain === true,
+      externalRequestId: options.externalRequestId ?? null,
+      externalStatus: options.externalStatus ?? EXTERNAL_STATUS.unknown,
+      resultPayload: options.resultPayload ?? null,
+      duplicate: false,
+    };
+  }
+
+  private register(
+    key: string,
+    request: ReliablePublishRequest,
+  ): { externalRequestId: string; platformPostRef: string; publishedAt: string; payload: Record<string, unknown> } {
+    const account = request.channelAccountRef;
+    const platformPostRef = `${MOCK_MARKERS.postRefPrefix}${request.distributionId}_${request.attemptNo}`;
+    const externalRequestId = `${MOCK_MARKERS.requestRefPrefix}${request.distributionId}_${request.attemptNo}`;
+    const payload: Record<string, unknown> = {
+      mock: true,
+      simulated: true,
+      adapter: MOCK_ADAPTER_CODE,
+      provider_code: account.providerCode,
+      distribution_id: request.distributionId,
+      attempt_no: request.attemptNo,
+      generation: request.generation,
+      channel_account_id: account.id,
+      asset_id: request.asset?.id ?? null,
+      asset_version: request.asset?.versionNo ?? null,
+      platform_post_ref: platformPostRef,
+      external_request_id: externalRequestId,
+      provider_idempotency_key: key,
+      published_at: request.now ?? null,
+    };
+    const record = {
+      externalRequestId,
+      platformPostRef,
+      publishedAt: request.now ?? new Date(0).toISOString(),
+      payload,
+    };
+    this.published.set(key, record);
+    this.indeterminate.delete(key);
+    return record;
+  }
+
+  /**
+   * Idempotent external publish.
+   *
+   * Precedence:
+   *   1. account.status !== 'CONNECTED'   -> definite, non-retryable failure
+   *   2. provider already accepted the key -> SUCCEEDED + duplicate=true (no second publish)
+   *   3. [mock:lost-response] / mock-lost- -> provider DID publish, our response was lost:
+   *                                          uncertain=true, registered as PUBLISHED
+   *   4. [mock:unknown]      / mock-unknown-> uncertain=true, and queryResult stays uncertain
+   *   5. [mock:timeout]      / mock-timeout-> uncertain=true, NOT registered (queryResult = NOT_FOUND)
+   *   6. [mock:ratelimit] / [mock:fail]     -> definite retryable failures
+   *   7. otherwise                          -> SUCCEEDED, registered by idempotency key
+   */
+  publishReliable(request: ReliablePublishRequest): ReliablePublishResult {
+    const account = request.channelAccountRef;
+    const key = request.providerIdempotencyKey;
+
+    if (account.status !== 'CONNECTED') {
+      const failure =
+        STATUS_FAILURE[account.status as Exclude<ChannelStatus, 'CONNECTED'>] ?? STATUS_FAILURE.ERROR;
+      return this.reliableFailure(failure.code, failure.message, {
+        retryable: false,
+        externalStatus: EXTERNAL_STATUS.failed,
+      });
+    }
+
+    const known = this.published.get(key);
+    if (known) {
+      const payload = { ...known.payload, duplicate: true };
+      return {
+        status: 'SUCCEEDED',
+        retryable: false,
+        errorCode: null,
+        errorMessage: null,
+        platformPostRef: known.platformPostRef,
+        result: payload,
+        uncertain: false,
+        externalRequestId: known.externalRequestId,
+        externalStatus: EXTERNAL_STATUS.published,
+        resultPayload: payload,
+        duplicate: true,
+      };
+    }
+
+    const caption = request.caption ?? '';
+    const ref = account.externalAccountRef ?? '';
+
+    if (
+      caption.includes(MOCK_MARKERS.lostResponseCaption) ||
+      startsWithMarker(ref, MOCK_MARKERS.lostResponseRefPrefix)
+    ) {
+      const record = this.register(key, request);
+      return this.reliableFailure(CHANNEL_ERROR_CODES.responseLost, 'Mock publish response was lost after the provider accepted the request', {
+        retryable: true,
+        status: 'TIMEOUT',
+        uncertain: true,
+        externalStatus: EXTERNAL_STATUS.published,
+        externalRequestId: record.externalRequestId,
+        resultPayload: { ...record.payload, response_lost: true },
+      });
+    }
+
+    if (caption.includes(MOCK_MARKERS.unknownCaption) || startsWithMarker(ref, MOCK_MARKERS.unknownRefPrefix)) {
+      this.indeterminate.add(key);
+      return this.reliableFailure(CHANNEL_ERROR_CODES.resultUnknown, 'Mock publish outcome cannot be determined (transport error)', {
+        retryable: true,
+        status: 'TIMEOUT',
+        uncertain: true,
+        externalStatus: EXTERNAL_STATUS.unknown,
+      });
+    }
+
+    if (caption.includes(MOCK_MARKERS.timeoutCaption) || startsWithMarker(ref, MOCK_MARKERS.timeoutRefPrefix)) {
+      return this.reliableFailure(CHANNEL_ERROR_CODES.timeout, 'Mock publish timed out before the provider accepted the request', {
+        retryable: true,
+        status: 'TIMEOUT',
+        uncertain: true,
+        externalStatus: EXTERNAL_STATUS.pending,
+      });
+    }
+
+    if (
+      caption.includes(MOCK_MARKERS.rateLimitCaption) ||
+      startsWithMarker(ref, MOCK_MARKERS.rateLimitRefPrefix)
+    ) {
+      return this.reliableFailure(CHANNEL_ERROR_CODES.rateLimited, 'Mock publish rate limited', {
+        retryable: true,
+        externalStatus: EXTERNAL_STATUS.failed,
+      });
+    }
+
+    if (caption.includes(MOCK_MARKERS.failCaption) || startsWithMarker(ref, MOCK_MARKERS.failRefPrefix)) {
+      return this.reliableFailure(CHANNEL_ERROR_CODES.publishFailed, 'Mock publish failed', {
+        retryable: true,
+        externalStatus: EXTERNAL_STATUS.failed,
+      });
+    }
+
+    const record = this.register(key, request);
+    return {
+      status: 'SUCCEEDED',
+      retryable: false,
+      errorCode: null,
+      errorMessage: null,
+      platformPostRef: record.platformPostRef,
+      result: record.payload,
+      uncertain: false,
+      externalRequestId: record.externalRequestId,
+      externalStatus: EXTERNAL_STATUS.published,
+      resultPayload: record.payload,
+      duplicate: false,
+    };
+  }
+
+  /**
+   * Authoritative external lookup by provider idempotency key. This is the ONLY
+   * way an UNKNOWN_RESULT row may be resolved automatically.
+   */
+  queryResult(input: QueryResultInput): ExternalPublishState {
+    const known = this.published.get(input.providerIdempotencyKey);
+    if (known) {
+      return {
+        found: true,
+        state: EXTERNAL_STATUS.published,
+        externalRequestId: known.externalRequestId,
+        platformPostRef: known.platformPostRef,
+        publishedAt: known.publishedAt,
+        payload: known.payload,
+        uncertain: false,
+      };
+    }
+    if (this.indeterminate.has(input.providerIdempotencyKey)) {
+      return {
+        found: false,
+        state: EXTERNAL_STATUS.unknown,
+        externalRequestId: null,
+        platformPostRef: null,
+        publishedAt: null,
+        payload: null,
+        uncertain: true,
+      };
+    }
+    return {
+      found: false,
+      state: EXTERNAL_STATUS.notFound,
+      externalRequestId: null,
+      platformPostRef: null,
+      publishedAt: null,
+      payload: null,
+      uncertain: false,
     };
   }
 }

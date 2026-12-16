@@ -3,7 +3,7 @@ import { newUlid } from '@gcos/shared';
 import type { PoolClient } from 'pg';
 import { DEFAULT_MAX_ATTEMPTS, type DistributionStatus } from './media.constants';
 import type { ChannelCapabilities } from './channel-adapter/channel-adapter.port';
-import { MediaDomainError, mediaError } from './media.errors';
+import { mediaError } from './media.errors';
 import { normalizePagination, resolveIdempotencyKey, toSafeNumber } from './media.logic';
 import {
   MediaRepository,
@@ -15,17 +15,26 @@ import {
   canRetryDistribution,
 } from './distribution.logic';
 import { normalizeCapabilities } from './media-channels.service';
+import { deriveProviderIdempotencyKey } from './media-reliability.logic';
 import type {
   BatchDistributionsDto,
   CreateDistributionDto,
   ListDistributionsQueryDto,
+  QueueDistributionDto,
+  ReconcileDistributionDto,
 } from './media.dto';
 
 /**
- * Distribution lifecycle (merchant side). The worker (distribution.worker.ts)
- * owns QUEUED/RETRY_WAIT -> PROCESSING -> terminal transitions; this service
- * only creates QUEUED rows and performs the guarded merchant actions
- * (retry / cancel).
+ * Distribution lifecycle (merchant side).
+ *
+ *   POST /distributions               -> DRAFT   (no publish precondition evaluated yet)
+ *   POST /distributions/:id/queue     -> QUEUED  (full publish preconditions evaluated here)
+ *   POST /distributions/:id/retry     -> QUEUED  (FAILED / DEAD_LETTER / CANCELLED only)
+ *   POST /distributions/:id/cancel    -> CANCELLED (never from UNKNOWN_RESULT / in flight)
+ *   POST /distributions/:id/reconcile -> SUCCEEDED | FAILED (UNKNOWN_RESULT only)
+ *
+ * The worker (distribution.worker.ts) owns QUEUED/RETRY_WAIT -> PROCESSING ->
+ * PUBLISHING -> terminal transitions with generation fencing.
  */
 
 const DISTRIBUTION_SELECT = `
@@ -33,6 +42,8 @@ const DISTRIBUTION_SELECT = `
          d.status, d.caption, d.schedule_at, d.attempt_count, d.max_attempts, d.next_attempt_at,
          d.lease_owner, d.lease_until, d.result, d.error_code, d.error_message, d.request_id,
          d.platform_post_ref, d.created_by, d.created_at, d.updated_at, d.cancelled_at,
+         d.generation, d.publish_intent_at, d.provider_idempotency_key, d.external_request_id,
+         d.external_status, d.reconciliation_required, d.reconciled_at, d.published_at, d.last_attempt_id,
          a.title AS asset_title, c.display_name AS channel_display_name, c.provider_code AS provider_code
     FROM media_distribution d
     LEFT JOIN media_asset a ON a.id = d.asset_id
@@ -63,6 +74,16 @@ export function mapDistribution(row: Record<string, unknown>): Record<string, un
     created_at: row.created_at,
     updated_at: row.updated_at,
     cancelled_at: row.cancelled_at ?? null,
+    // --- reliable publish protocol (0063) ---
+    generation: toSafeNumber(row.generation),
+    publish_intent_at: row.publish_intent_at ?? null,
+    provider_idempotency_key: row.provider_idempotency_key ?? null,
+    external_request_id: row.external_request_id ?? null,
+    external_status: row.external_status ?? null,
+    reconciliation_required: row.reconciliation_required === true,
+    reconciled_at: row.reconciled_at ?? null,
+    published_at: row.published_at ?? null,
+    last_attempt_id: row.last_attempt_id ?? null,
   };
 }
 
@@ -91,6 +112,20 @@ export class MediaDistributionsService {
 
   /* ---------------------------- creation ------------------------------- */
 
+  /** Normalize schedule_at / scheduled_at (alias); both at once -> 400. */
+  private resolveSchedule(dto: CreateDistributionDto): Date | null {
+    const a = dto.schedule_at ?? null;
+    const b = dto.scheduled_at ?? null;
+    if (a !== null && b !== null && new Date(a).getTime() !== new Date(b).getTime()) {
+      throw mediaError.invalidInput('schedule_at and scheduled_at must not disagree; send only one of them');
+    }
+    const raw = a ?? b;
+    if (raw === null) return null;
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) throw mediaError.invalidInput('schedule_at must be an ISO 8601 timestamp');
+    return parsed;
+  }
+
   async create(
     actor: MediaActor,
     dto: CreateDistributionDto,
@@ -100,69 +135,27 @@ export class MediaDistributionsService {
       const now = options.now ?? new Date();
       const nowIso = now.toISOString();
 
-      // 1. Asset + current version (scan gate).
+      // 1. Asset must exist for this tenant (soft existence check only — the
+      //    CLEAN / ACTIVE / capability gates run when the draft is QUEUED).
       const assetResult = await client.query(
-        `SELECT a.id, a.status AS asset_status, a.current_version,
-                v.version_no, v.scan_status, v.content_type
+        `SELECT a.id, a.status AS asset_status
            FROM media_asset a
-           LEFT JOIN media_asset_version v
-             ON v.asset_id = a.id AND v.version_no = a.current_version
           WHERE a.tenant_id = $1 AND a.id = $2`,
         [ctx.tenantId, dto.asset_id],
       );
       if (assetResult.rowCount === 0 || assetResult.rows[0].asset_status === 'DELETED') {
         throw mediaError.notFound('Asset');
       }
-      const asset = assetResult.rows[0];
-      if (asset.asset_status === 'ARCHIVED') {
-        throw mediaError.stateConflict('Archived assets cannot be distributed');
-      }
-      if (asset.version_no === null || asset.version_no === undefined) {
-        throw mediaError.scanNotClean('MISSING');
-      }
-      if (String(asset.scan_status) !== 'CLEAN') {
-        throw mediaError.scanNotClean(String(asset.scan_status));
-      }
 
-      // 2. Channel account + provider catalog (enabled, capabilities).
+      // 2. Channel account must exist for this tenant (CONNECTED gate is at queue time).
       const channelResult = await client.query(
-        `SELECT c.id, c.status, c.deleted_at, c.provider_code, c.display_name,
-                p.capabilities, p.enabled AS provider_enabled
+        `SELECT c.id, c.deleted_at
            FROM media_channel_account c
-           LEFT JOIN media_channel_provider p ON p.code = c.provider_code
           WHERE c.tenant_id = $1 AND c.id = $2`,
         [ctx.tenantId, dto.channel_account_id],
       );
       if (channelResult.rowCount === 0 || channelResult.rows[0].deleted_at) {
         throw mediaError.notFound('Channel account');
-      }
-      const channel = channelResult.rows[0];
-      if (channel.provider_enabled !== true) {
-        throw mediaError.channelUnavailable(`Channel provider is not available: ${String(channel.provider_code)}`);
-      }
-      if (String(channel.status) !== 'CONNECTED') {
-        throw mediaError.channelUnavailable(
-          `Channel account is not connected (status=${String(channel.status)})`,
-        );
-      }
-      const capabilities: ChannelCapabilities = normalizeCapabilities(channel.capabilities);
-      const kind = mediaKindOf(asset.content_type);
-      if (capabilities[kind] !== true) {
-        throw mediaError.channelUnavailable(`Channel provider does not support ${kind} content`);
-      }
-      const caption = dto.caption ?? null;
-      if (caption !== null && caption.length > capabilities.max_caption) {
-        throw mediaError.invalidInput(
-          `caption exceeds provider max_caption (${capabilities.max_caption})`,
-        );
-      }
-      const scheduleAt = dto.schedule_at ? new Date(dto.schedule_at) : null;
-      if (scheduleAt && Number.isNaN(scheduleAt.getTime())) {
-        throw mediaError.invalidInput('schedule_at must be an ISO 8601 timestamp');
-      }
-      const scheduledInFuture = scheduleAt !== null && scheduleAt.getTime() > now.getTime();
-      if (scheduledInFuture && capabilities.schedulable !== true) {
-        throw mediaError.channelUnavailable('Channel provider does not support scheduled publishing');
       }
 
       // 3. Optional campaign.
@@ -191,7 +184,9 @@ export class MediaDistributionsService {
         throw mediaError.invalidInput('idempotency_key must be 8-128 characters of [A-Za-z0-9._:-]');
       }
 
+      const scheduleAt = this.resolveSchedule(dto);
       const maxAttempts = dto.max_attempts ?? DEFAULT_MAX_ATTEMPTS;
+      const caption = dto.caption ?? null;
       const fingerprint = {
         asset_id: dto.asset_id,
         channel_account_id: dto.channel_account_id,
@@ -211,19 +206,21 @@ export class MediaDistributionsService {
         return { distribution: mapDistribution(existing), created: false };
       }
 
-      const nextAttemptAt = scheduledInFuture && scheduleAt ? scheduleAt : now;
+      const id = newUlid();
       let insertedRows: Record<string, unknown>[] = [];
       try {
         const inserted = await client.query(
           `INSERT INTO media_distribution
              (id, tenant_id, merchant_id, asset_id, channel_account_id, campaign_id, idempotency_key,
               status, caption, schedule_at, attempt_count, max_attempts, next_attempt_at,
-              result, error_code, error_message, request_id, platform_post_ref, created_by, created_at, updated_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,'QUEUED',$8,$9,0,$10,$11,NULL,NULL,NULL,$12,NULL,$13,$14,$14)
+              result, error_code, error_message, request_id, platform_post_ref, created_by, created_at, updated_at,
+              generation, provider_idempotency_key, reconciliation_required)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,'DRAFT',$8,$9,0,$10,NULL,NULL,NULL,NULL,$11,NULL,$12,$13,$13,
+                   0,$14,false)
            ON CONFLICT (tenant_id, idempotency_key) DO NOTHING
            RETURNING id`,
           [
-            newUlid(),
+            id,
             ctx.tenantId,
             ctx.merchantId,
             dto.asset_id,
@@ -233,10 +230,10 @@ export class MediaDistributionsService {
             caption,
             scheduleAt ? scheduleAt.toISOString() : null,
             maxAttempts,
-            nextAttemptAt.toISOString(),
             options.requestId,
             ctx.userId,
             nowIso,
+            deriveProviderIdempotencyKey(id),
           ],
         );
         insertedRows = inserted.rows;
@@ -256,8 +253,111 @@ export class MediaDistributionsService {
         return { distribution: mapDistribution(raced.rows[0]), created: false };
       }
 
-      const created = await this.loadView(client, ctx.tenantId, String(insertedRows[0].id));
+      const created = await this.loadView(client, ctx.tenantId, id);
       return { distribution: created, created: true };
+    });
+  }
+
+  /**
+   * DRAFT -> QUEUED. Every publish precondition is evaluated HERE, inside the
+   * same transaction that flips the status, so a draft can sit in the table
+   * while the asset is still being scanned / the channel is still being bound.
+   */
+  async queue(
+    actor: MediaActor,
+    id: string,
+    dto: QueueDistributionDto,
+    requestId: string,
+  ): Promise<Record<string, unknown>> {
+    return this.repo.writeTenant(actor, async (client, ctx) => {
+      const now = new Date();
+      const current = await client.query(
+        `SELECT id, status, asset_id, channel_account_id, caption, schedule_at
+           FROM media_distribution
+          WHERE tenant_id = $1 AND id = $2
+          FOR UPDATE`,
+        [ctx.tenantId, id],
+      );
+      if (current.rowCount === 0) throw mediaError.notFound('Distribution');
+      const row = current.rows[0];
+      const status = String(row.status);
+      if (status !== 'DRAFT') {
+        throw mediaError.stateConflict(`Only DRAFT distributions can be queued (current status=${status})`);
+      }
+
+      // --- full publish preconditions -------------------------------------
+      const assetResult = await client.query(
+        `SELECT a.id, a.status AS asset_status, a.current_version,
+                v.version_no, v.scan_status, v.content_type
+           FROM media_asset a
+           LEFT JOIN media_asset_version v
+             ON v.asset_id = a.id AND v.version_no = a.current_version
+          WHERE a.tenant_id = $1 AND a.id = $2`,
+        [ctx.tenantId, row.asset_id],
+      );
+      if (assetResult.rowCount === 0 || assetResult.rows[0].asset_status === 'DELETED') {
+        throw mediaError.notFound('Asset');
+      }
+      const asset = assetResult.rows[0];
+      if (asset.asset_status === 'ARCHIVED') {
+        throw mediaError.stateConflict('Archived assets cannot be distributed');
+      }
+      if (asset.version_no === null || asset.version_no === undefined) {
+        throw mediaError.scanNotClean('MISSING');
+      }
+      if (String(asset.scan_status) !== 'CLEAN') {
+        throw mediaError.scanNotClean(String(asset.scan_status));
+      }
+
+      const channelResult = await client.query(
+        `SELECT c.id, c.status, c.deleted_at, c.provider_code, c.display_name,
+                p.capabilities, p.enabled AS provider_enabled
+           FROM media_channel_account c
+           LEFT JOIN media_channel_provider p ON p.code = c.provider_code
+          WHERE c.tenant_id = $1 AND c.id = $2`,
+        [ctx.tenantId, row.channel_account_id],
+      );
+      if (channelResult.rowCount === 0 || channelResult.rows[0].deleted_at) {
+        throw mediaError.notFound('Channel account');
+      }
+      const channel = channelResult.rows[0];
+      if (channel.provider_enabled !== true) {
+        throw mediaError.channelUnavailable(`Channel provider is not available: ${String(channel.provider_code)}`);
+      }
+      if (String(channel.status) !== 'CONNECTED') {
+        throw mediaError.channelUnavailable(
+          `Channel account is not connected (status=${String(channel.status)})`,
+        );
+      }
+      const capabilities: ChannelCapabilities = normalizeCapabilities(channel.capabilities);
+      const kind = mediaKindOf(asset.content_type);
+      if (capabilities[kind] !== true) {
+        throw mediaError.channelUnavailable(`Channel provider does not support ${kind} content`);
+      }
+      const caption = (row.caption as string | null) ?? null;
+      if (caption !== null && caption.length > capabilities.max_caption) {
+        throw mediaError.invalidInput(
+          `caption exceeds provider max_caption (${capabilities.max_caption})`,
+        );
+      }
+      const scheduleAt = row.schedule_at ? new Date(String(row.schedule_at)) : null;
+      const scheduledInFuture = scheduleAt !== null && scheduleAt.getTime() > now.getTime();
+      if (scheduledInFuture && capabilities.schedulable !== true) {
+        throw mediaError.channelUnavailable('Channel provider does not support scheduled publishing');
+      }
+
+      const nextAttemptAt = scheduledInFuture && scheduleAt ? scheduleAt : now;
+      const updated = await client.query(
+        `UPDATE media_distribution
+            SET status = 'QUEUED', next_attempt_at = $3, request_id = $4, updated_at = $5
+          WHERE tenant_id = $1 AND id = $2 AND status = 'DRAFT'`,
+        [ctx.tenantId, id, nextAttemptAt.toISOString(), requestId, now.toISOString()],
+      );
+      if ((updated.rowCount ?? 0) === 0) {
+        throw mediaError.fencingRejected({ reason: 'DRAFT status changed concurrently' });
+      }
+      const distribution = await this.loadView(client, ctx.tenantId, id);
+      return { distribution, queued: true, reason: dto?.reason ?? null };
     });
   }
 
@@ -310,12 +410,13 @@ export class MediaDistributionsService {
           distribution: result.distribution,
         });
       } catch (error) {
-        if (!(error instanceof MediaDomainError)) throw error;
+        const domain = error as { code?: unknown; message?: unknown; status?: unknown };
+        if (typeof domain?.code !== 'string' || typeof domain?.status !== 'number') throw error;
         failed += 1;
         results.push({
           index,
           outcome: 'error',
-          error: { code: error.code, message: error.message, status: error.status },
+          error: { code: domain.code, message: String(domain.message ?? ''), status: domain.status },
         });
       }
     }
@@ -387,7 +488,8 @@ export class MediaDistributionsService {
     return this.repo.readTenant(actor, async (client) => {
       const view = await this.loadView(client, actor.tenantId, id);
       const attempts = await client.query(
-        `SELECT id, attempt_no, status, worker_id, error_code, error_message, request_id, started_at, finished_at, created_at
+        `SELECT id, attempt_no, status, worker_id, error_code, error_message, request_id, started_at, finished_at, created_at,
+                generation, idempotency_key, external_request_id, external_status, result_payload, adapter_name
            FROM media_distribution_attempt
           WHERE tenant_id = $1 AND distribution_id = $2
           ORDER BY attempt_no DESC`,
@@ -406,6 +508,12 @@ export class MediaDistributionsService {
           started_at: row.started_at,
           finished_at: row.finished_at ?? null,
           created_at: row.created_at,
+          generation: toSafeNumber(row.generation),
+          idempotency_key: row.idempotency_key ?? null,
+          external_request_id: row.external_request_id ?? null,
+          external_status: row.external_status ?? null,
+          result_payload: row.result_payload ?? null,
+          adapter_name: row.adapter_name ?? null,
         })),
       };
     });
@@ -415,10 +523,8 @@ export class MediaDistributionsService {
 
   /**
    * Re-queue a FAILED / DEAD_LETTER / CANCELLED distribution.
-   * attempt_count is MONOTONIC and history is never reset (media_distribution_attempt
-   * keeps every attempt; attempt_no = the incremented attempt_count). Therefore a
-   * manual retry grants exactly one additional publish attempt; if it fails with a
-   * retryable error the distribution goes DEAD_LETTER again (attempt_count >= max_attempts).
+   * attempt_count is MONOTONIC and history is never reset. UNKNOWN_RESULT can
+   * NEVER be retried (it must be reconciled first).
    */
   async retry(actor: MediaActor, id: string, requestId: string): Promise<Record<string, unknown>> {
     return this.repo.writeTenant(actor, async (client, ctx) => {
@@ -428,6 +534,9 @@ export class MediaDistributionsService {
       );
       if (current.rowCount === 0) throw mediaError.notFound('Distribution');
       const status = String(current.rows[0].status);
+      if (status === 'UNKNOWN_RESULT') {
+        throw mediaError.stateConflict('Distribution outcome is unknown; reconcile it before retrying');
+      }
       if (!canRetryDistribution(status as DistributionStatus)) {
         throw mediaError.stateConflict(`Distribution in status ${status} cannot be retried`);
       }
@@ -453,6 +562,12 @@ export class MediaDistributionsService {
       if (current.rowCount === 0) throw mediaError.notFound('Distribution');
       const status = String(current.rows[0].status);
       if (status === 'CANCELLED') return this.loadView(client, ctx.tenantId, id);
+      if (status === 'UNKNOWN_RESULT') {
+        throw mediaError.stateConflict('Distribution outcome is unknown; reconcile it before cancelling');
+      }
+      if (status === 'PUBLISHING') {
+        throw mediaError.stateConflict('Distribution is being published and cannot be cancelled');
+      }
       if (!canCancelDistribution(status as DistributionStatus)) {
         if (status === 'PROCESSING') {
           throw mediaError.stateConflict('Distribution is being processed and cannot be cancelled');
@@ -467,6 +582,89 @@ export class MediaDistributionsService {
         [ctx.tenantId, id],
       );
       return this.loadView(client, ctx.tenantId, id);
+    });
+  }
+
+  /**
+   * Manual reconciliation of an UNKNOWN_RESULT distribution — the ONLY exit
+   * from that state. Guarded by the generation fencing token (a stale or
+   * out-of-order reconciliation is rejected with MEDIA_FENCING_REJECTED) and
+   * always recorded in ops_audit_entry in the SAME transaction.
+   */
+  async reconcile(
+    actor: MediaActor,
+    id: string,
+    dto: ReconcileDistributionDto,
+    requestId: string,
+  ): Promise<Record<string, unknown>> {
+    return this.repo.writeTenant(actor, async (client, ctx) => {
+      const current = await client.query(
+        `SELECT id, status, generation, reconciliation_required, platform_post_ref
+           FROM media_distribution
+          WHERE tenant_id = $1 AND id = $2
+          FOR UPDATE`,
+        [ctx.tenantId, id],
+      );
+      if (current.rowCount === 0) throw mediaError.notFound('Distribution');
+      const row = current.rows[0];
+      const status = String(row.status);
+      if (status !== 'UNKNOWN_RESULT' && row.reconciliation_required !== true) {
+        throw mediaError.stateConflict(
+          `Distribution in status ${status} does not require reconciliation`,
+        );
+      }
+      const generation = toSafeNumber(row.generation);
+      const now = new Date().toISOString();
+      const externalId = dto.external_id ?? null;
+
+      const updated = await client.query(
+        `UPDATE media_distribution
+            SET status = $4,
+                reconciliation_required = false,
+                reconciled_at = $5,
+                published_at = CASE WHEN $4 = 'SUCCEEDED' THEN $5::timestamptz ELSE published_at END,
+                platform_post_ref = CASE WHEN $4 = 'SUCCEEDED' THEN COALESCE($6, platform_post_ref) ELSE platform_post_ref END,
+                error_code = CASE WHEN $4 = 'SUCCEEDED' THEN NULL ELSE 'MANUAL_RECONCILE_FAILED' END,
+                error_message = CASE WHEN $4 = 'SUCCEEDED' THEN NULL ELSE $7 END,
+                next_attempt_at = NULL,
+                lease_owner = NULL,
+                lease_until = NULL,
+                updated_at = $5
+          WHERE tenant_id = $1 AND id = $2 AND generation = $3
+            AND (status = 'UNKNOWN_RESULT' OR reconciliation_required = true)`,
+        [
+          ctx.tenantId,
+          id,
+          generation,
+          dto.resolution,
+          now,
+          externalId,
+          `Manually reconciled as ${dto.resolution}: ${dto.note}`.slice(0, 500),
+        ],
+      );
+      if ((updated.rowCount ?? 0) === 0) {
+        throw mediaError.fencingRejected({ reason: 'generation or reconciliation state changed' });
+      }
+
+      // Same-transaction audit trail (note + request_id are mandatory columns).
+      await client.query(
+        `INSERT INTO ops_audit_entry
+           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+         VALUES ($1, 'MERCHANT', $2, $3, 'MEDIA_DISTRIBUTION_RECONCILE', $4, $5, $6, $7, $8)`,
+        [
+          newUlid(),
+          ctx.userId,
+          actor.role ?? null,
+          id,
+          dto.note,
+          dto.resolution === 'SUCCEEDED' ? 'RECONCILED_SUCCEEDED' : 'RECONCILED_FAILED',
+          requestId,
+          now,
+        ],
+      );
+
+      const distribution = await this.loadView(client, ctx.tenantId, id);
+      return { distribution, resolution: dto.resolution, reconciled: true, external_id: externalId };
     });
   }
 }

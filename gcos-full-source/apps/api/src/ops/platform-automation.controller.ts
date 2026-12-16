@@ -5,8 +5,7 @@ import { Request } from 'express';
 import { PlatformGuard, RequirePlatform } from '../platform/platform.guard';
 import { OPS_PERMISSIONS, OPS_SUMMARY_PREFIX, OPS_TAG } from './ops.constants';
 import { opsHttpException, opsRequestId } from './ops.http';
-import { opsInvalidInput, opsNotFound, opsStateConflict } from './ops.errors';
-import { NotificationCenterService } from './ops.notification';
+import { opsForbidden, opsInvalidInput, opsNotFound, opsStateConflict } from './ops.errors';
 import { OutboxWorkerService } from './outbox-worker.service';
 import { SlaService, type SlaInstanceStatus } from './sla.service';
 import { SlaWorkerService } from './sla-worker.service';
@@ -17,10 +16,16 @@ import {
   SlaInstanceListQueryDto,
   StartSlaInstanceDto,
 } from './dto/automation.dto';
+import { OpsReasonDto } from './dto/ops.dto';
 
 /**
  * Platform automation APIs: automatic Outbox worker health/replay and
- * persistent SLA rules/instances/worker. RBAC reuses frozen 0026 bits.
+ * persistent SLA rules/instances/worker.
+ *
+ * RBAC uses the dedicated automation bits (migration 0062):
+ *   platform:ops:outbox:read / platform:ops:outbox:manage
+ *   platform:ops:sla:read    / platform:ops:sla:manage
+ * Refund-decision bits are never used to gate infrastructure operations.
  */
 @ApiTags(OPS_TAG)
 @Controller('platform/ops')
@@ -30,7 +35,6 @@ export class PlatformAutomationController {
     private readonly outboxWorker: OutboxWorkerService,
     private readonly sla: SlaService,
     private readonly slaWorker: SlaWorkerService,
-    private readonly notifications: NotificationCenterService,
   ) {}
 
   @Get('outbox/health')
@@ -61,35 +65,54 @@ export class PlatformAutomationController {
   @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
   @ApiOperation({
     operationId: 'platformOpsOutboxDetail',
-    summary: `${OPS_SUMMARY_PREFIX} Outbox 条目详情`,
+    summary: `${OPS_SUMMARY_PREFIX} Outbox 条目详情（含投递尝试列表）`,
   })
-  outboxDetail(@Param('id') id: string, @Req() req: Request) {
-    const found = this.notifications.listOutbox(undefined).find((e) => e.id === id);
-    if (!found) throw opsHttpException(opsNotFound('Outbox 条目'), opsRequestId(req));
-    return ok(found, opsRequestId(req));
+  async outboxDetail(@Param('id') id: string, @Req() req: Request) {
+    try {
+      const entry = await this.outboxWorker.getEntry(id);
+      const deliveryAttempts = await this.outboxWorker.listDeliveryAttempts(id);
+      return ok({ ...entry, delivery_attempts: deliveryAttempts }, opsRequestId(req));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('OPS_OUTBOX_NOT_FOUND')) {
+        throw opsHttpException(opsNotFound('Outbox 条目'), opsRequestId(req));
+      }
+      throw opsHttpException(err, opsRequestId(req));
+    }
   }
 
   @Post('outbox/:id/replay')
   @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
   @ApiOperation({
     operationId: 'platformOpsOutboxReplay',
-    summary: `${OPS_SUMMARY_PREFIX} 死信重放：DEAD_LETTER -> PENDING`,
+    summary: `${OPS_SUMMARY_PREFIX} 死信重放：DEAD_LETTER -> PENDING（v3，数据库侧二次授权）`,
   })
-  async outboxReplay(@Param('id') id: string, @Req() req: Request) {
+  async outboxReplay(@Param('id') id: string, @Body() dto: OpsReasonDto, @Req() req: Request) {
+    // Actor identity comes from the platform session only — never from the body.
+    const actorId = req.platform?.userId ?? 'unknown';
+    const actorRole = req.platform?.role ?? 'PLATFORM';
+    const requestId = opsRequestId(req);
     try {
-      return ok(await this.outboxWorker.replay(id), opsRequestId(req));
+      const result = await this.outboxWorker.replay(id, dto.reason, actorId, requestId, actorRole);
+      return ok({ ...result.entry, audit: result.audit }, requestId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('OPS_OUTBOX_NOT_FOUND')) throw opsHttpException(opsNotFound('Outbox 条目'), opsRequestId(req));
-      if (msg.includes('OPS_OUTBOX_REPLAY_NOT_DEAD_LETTER')) {
-        throw opsHttpException(opsStateConflict('NOT_DEAD_LETTER', 'REPLAY'), opsRequestId(req));
+      if (msg.includes('OPS_OUTBOX_NOT_FOUND')) throw opsHttpException(opsNotFound('Outbox 条目'), requestId);
+      if (msg.includes('OPS_OUTBOX_REPLAY_FORBIDDEN')) {
+        throw opsHttpException(opsForbidden('平台身份未通过数据库侧授权校验'), requestId);
       }
-      throw opsHttpException(err, opsRequestId(req));
+      if (msg.includes('OPS_OUTBOX_REPLAY_INVALID')) {
+        throw opsHttpException(opsInvalidInput('重放理由非法'), requestId);
+      }
+      if (msg.includes('OPS_OUTBOX_REPLAY_NOT_DEAD_LETTER')) {
+        throw opsHttpException(opsStateConflict('NOT_DEAD_LETTER', 'REPLAY'), requestId);
+      }
+      throw opsHttpException(err, requestId);
     }
   }
 
   @Get('sla/rules')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_READ)
   @ApiOperation({ operationId: 'platformOpsSlaRules', summary: `${OPS_SUMMARY_PREFIX} SLA 规则（版本化）` })
   async slaRules(@Req() req: Request) {
     try {
@@ -100,7 +123,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/rules')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaRuleCreate', summary: `${OPS_SUMMARY_PREFIX} 新建 SLA 规则版本` })
   async slaRuleCreate(@Body() dto: CreateSlaRuleDto, @Req() req: Request) {
     try {
@@ -125,7 +148,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/rules/:code/:version/enabled')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaRuleEnable', summary: `${OPS_SUMMARY_PREFIX} 启用/停用 SLA 规则版本` })
   async slaRuleEnable(
     @Param('code') code: string,
@@ -141,7 +164,7 @@ export class PlatformAutomationController {
   }
 
   @Get('sla/summary')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_READ)
   @ApiOperation({ operationId: 'platformOpsSlaSummary', summary: `${OPS_SUMMARY_PREFIX} SLA 概览` })
   async slaSummary(@Req() req: Request) {
     try {
@@ -152,14 +175,14 @@ export class PlatformAutomationController {
   }
 
   @Get('sla/worker/health')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_READ)
   @ApiOperation({ operationId: 'platformOpsSlaWorkerHealth', summary: `${OPS_SUMMARY_PREFIX} SLA Worker 健康状态` })
   async slaHealth(@Req() req: Request) {
     return ok(await this.slaWorker.health(), opsRequestId(req));
   }
 
   @Post('sla/worker/run-once')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaWorkerRunOnce', summary: `${OPS_SUMMARY_PREFIX} 手动触发一次 SLA 扫描` })
   async slaRunOnce(@Req() req: Request) {
     try {
@@ -170,7 +193,7 @@ export class PlatformAutomationController {
   }
 
   @Get('sla/instances')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_READ)
   @ApiOperation({ operationId: 'platformOpsSlaInstances', summary: `${OPS_SUMMARY_PREFIX} SLA 实例列表` })
   async slaInstances(@Query() query: SlaInstanceListQueryDto, @Req() req: Request) {
     try {
@@ -187,7 +210,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/instances')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaInstanceStart', summary: `${OPS_SUMMARY_PREFIX} 启动/获取 SLA 计时（幂等）` })
   async slaStart(@Body() dto: StartSlaInstanceDto, @Req() req: Request) {
     try {
@@ -206,7 +229,7 @@ export class PlatformAutomationController {
   }
 
   @Get('sla/instances/:id')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_READ)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_READ)
   @ApiOperation({ operationId: 'platformOpsSlaInstanceDetail', summary: `${OPS_SUMMARY_PREFIX} SLA 实例详情（含事件）` })
   async slaInstance(@Param('id') id: string, @Req() req: Request) {
     try {
@@ -217,7 +240,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/instances/:id/pause')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaPause', summary: `${OPS_SUMMARY_PREFIX} 暂停 SLA 计时` })
   async slaPause(@Param('id') id: string, @Req() req: Request) {
     try {
@@ -228,7 +251,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/instances/:id/resume')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaResume', summary: `${OPS_SUMMARY_PREFIX} 恢复 SLA 计时并顺延截止` })
   async slaResume(@Param('id') id: string, @Req() req: Request) {
     try {
@@ -239,7 +262,7 @@ export class PlatformAutomationController {
   }
 
   @Post('sla/instances/:id/complete')
-  @RequirePlatform(OPS_PERMISSIONS.OUTBOX_MUTATE)
+  @RequirePlatform(OPS_PERMISSIONS.SLA_MUTATE)
   @ApiOperation({ operationId: 'platformOpsSlaComplete', summary: `${OPS_SUMMARY_PREFIX} 关闭 SLA 实例（MET/CANCELLED）` })
   async slaComplete(@Param('id') id: string, @Body() dto: SlaCompleteDto, @Req() req: Request) {
     try {

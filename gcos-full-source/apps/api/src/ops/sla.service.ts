@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { opsInvalidInput, opsNotFound, opsStateConflict } from './ops.errors';
 
 export const SLA_INSTANCE_STATUSES = [
@@ -120,7 +120,7 @@ export interface StartSlaInput {
  */
 @Injectable()
 export class SlaService {
-  constructor(@Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool) {}
+  constructor(@Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool) {}
 
   private requirePool(): Pool {
     if (!this.pool) throw new Error('SLA_DB_UNAVAILABLE');

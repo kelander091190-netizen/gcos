@@ -11,7 +11,8 @@ import {
   type GrowthFinding,
   type GrowthRuleInput,
 } from './media-growth.rules';
-import type { ListInsightsQueryDto } from './media.dto';
+import type { ListInsightsQueryDto, MediaWindowQueryDto } from './media.dto';
+import { buildGrowthFunnel } from './media-reliability.logic';
 
 /**
  * Growth insights: runs the deterministic rule engine (media-growth.rules.ts)
@@ -340,6 +341,117 @@ export class MediaGrowthService {
         [ctx.tenantId, id, note ?? null],
       );
       return mapInsight(updated.rows[0]);
+    });
+  }
+
+  /* -------------------- external funnel + lead sources ------------------ */
+
+  /** from/to MUST be given together; otherwise the last N days (default 14) UTC days are used. */
+  private resolveGrowthWindow(query: MediaWindowQueryDto, now: Date): { days: number; from: Date; to: Date } {
+    const hasFrom = typeof query.from === 'string' && query.from.length > 0;
+    const hasTo = typeof query.to === 'string' && query.to.length > 0;
+    if (hasFrom !== hasTo) throw mediaError.invalidInput('from and to must be provided together');
+    if (hasFrom && hasTo) {
+      const from = new Date(query.from as string);
+      const to = new Date(query.to as string);
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) throw mediaError.invalidInput('from/to must be ISO 8601 timestamps');
+      if (to.getTime() <= from.getTime()) throw mediaError.invalidInput('to must be after from');
+      return { days: Math.max(1, Math.ceil((to.getTime() - from.getTime()) / 86_400_000)), from, to };
+    }
+    const days = query.days ?? 14;
+    const todayStart = utcDayStart(now);
+    const from = addUtcDays(todayStart, -(days - 1));
+    const to = addUtcDays(todayStart, 1);
+    return { days, from, to };
+  }
+
+  /**
+   * GET /growth/funnel — 4 external stages IMPRESSION -> CLICK -> LEAD -> CONVERSION.
+   * Simulated (MOCK_ADAPTER) traffic is counted SEPARATELY in mock_events and is
+   * NEVER mixed into the stages.
+   */
+  async funnel(
+    actor: MediaActor,
+    query: MediaWindowQueryDto,
+    now: Date = new Date(),
+  ): Promise<Record<string, unknown>> {
+    const win = this.resolveGrowthWindow(query, now);
+    const fromIso = win.from.toISOString();
+    const toIso = win.to.toISOString();
+    return this.repo.readTenant(actor, async (client) => {
+      const traffic = await client.query(
+        `SELECT COUNT(*) FILTER (WHERE event_type = 'IMPRESSION' AND COALESCE(metadata->>'adapter', '') <> 'mock')::int AS impressions,
+                COUNT(*) FILTER (WHERE event_type = 'CLICK' AND COALESCE(metadata->>'adapter', '') <> 'mock')::int AS clicks,
+                COUNT(*) FILTER (WHERE event_type = 'VISIT' AND COALESCE(metadata->>'adapter', '') <> 'mock')::int AS visits,
+                COUNT(*) FILTER (WHERE COALESCE(metadata->>'adapter', '') = 'mock')::int AS mock_events
+           FROM media_traffic_event
+          WHERE tenant_id = $1 AND occurred_at >= $2::timestamptz AND occurred_at < $3::timestamptz`,
+        [actor.tenantId, fromIso, toIso],
+      );
+      const leads = await client.query(
+        `SELECT COUNT(*)::int AS total FROM media_lead
+          WHERE tenant_id = $1 AND deleted_at IS NULL
+            AND created_at >= $2::timestamptz AND created_at < $3::timestamptz`,
+        [actor.tenantId, fromIso, toIso],
+      );
+      const orders = await client.query(
+        `SELECT COUNT(*)::int AS total FROM media_order_attribution
+          WHERE tenant_id = $1 AND model = $4
+            AND created_at >= $2::timestamptz AND created_at < $3::timestamptz`,
+        [actor.tenantId, fromIso, toIso, PRIMARY_ATTRIBUTION_MODEL],
+      );
+      const t = traffic.rows[0] ?? {};
+      const impressions = toSafeNumber(t.impressions);
+      const clicks = toSafeNumber(t.clicks);
+      const leadCount = toSafeNumber(leads.rows[0]?.total);
+      const conversions = toSafeNumber(orders.rows[0]?.total);
+      return {
+        window: { days: win.days, from: fromIso, to: toIso, timezone: 'UTC' },
+        stages: buildGrowthFunnel({ impressions, clicks, leads: leadCount, conversions }),
+        visits: toSafeNumber(t.visits),
+        mock_events: toSafeNumber(t.mock_events),
+        simulated_traffic_excluded: true,
+        attribution_model: PRIMARY_ATTRIBUTION_MODEL,
+      };
+    });
+  }
+
+  /** GET /growth/lead-sources — leads grouped by their source channel provider. */
+  async leadSources(
+    actor: MediaActor,
+    query: MediaWindowQueryDto,
+    now: Date = new Date(),
+  ): Promise<Record<string, unknown>> {
+    const win = this.resolveGrowthWindow(query, now);
+    const fromIso = win.from.toISOString();
+    const toIso = win.to.toISOString();
+    return this.repo.readTenant(actor, async (client) => {
+      const result = await client.query(
+        `SELECT COALESCE(p.code, 'UNKNOWN') AS source, COUNT(*)::int AS count
+           FROM media_lead l
+           LEFT JOIN media_channel_account c
+             ON c.id = l.source_channel_account_id AND c.tenant_id = l.tenant_id
+           LEFT JOIN media_channel_provider p ON p.code = c.provider_code
+          WHERE l.tenant_id = $1 AND l.deleted_at IS NULL
+            AND l.created_at >= $2::timestamptz AND l.created_at < $3::timestamptz
+          GROUP BY 1
+          ORDER BY 2 DESC, 1 ASC
+          LIMIT 50`,
+        [actor.tenantId, fromIso, toIso],
+      );
+      const total = result.rows.reduce((sum, row) => sum + toSafeNumber(row.count), 0);
+      return {
+        window: { days: win.days, from: fromIso, to: toIso, timezone: 'UTC' },
+        total,
+        sources: result.rows.map((row) => {
+          const count = toSafeNumber(row.count);
+          return {
+            source: String(row.source),
+            count,
+            share: total > 0 ? Math.round((count / total) * 10000) / 10000 : 0,
+          };
+        }),
+      };
     });
   }
 }

@@ -1,0 +1,42 @@
+UP_FAIL 0013_quote_access_write.patch.sql
+UP_FAIL 0014a_cart_guard_fix.sql
+UP_FAIL 0015_security_definer_owner_hardening.sql
+=== SETUP fixtures ===
+=== B: file_id guard ===
+-- negative unknown file_id (as gcos_app tenant A):
+psql:<stdin>:2: ERROR:  MEDIA_ASSET_VERSION_FILE_MISSING
+CONTEXT:  PL/pgSQL function gcos_media_asset_version_file_guard() line 16 at RAISE
+-- positive own file_id:
+POS_COUNT=1
+=== C: destination_path (post-0063) ===
+PATH '/' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_slug_check"
+DETAIL:  Failing row contains (01JQALINK97399611194189200, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399611194189200, /, null, null, null, null, null, null, 2026-12-16 05:40:11.58302+00, 2026-12-16 05:40:11.58302+00, null, t, 0, null).
+PATH '/a/b' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_slug_check"
+DETAIL:  Failing row contains (01JQALINK97399612217428800, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399612217428800, /a/b, null, null, null, null, null, null, 2026-12-16 05:40:12.601031+00, 2026-12-16 05:40:12.601031+00, null, t, 0, null).
+PATH '//evil.com' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_destination_path_check"
+DETAIL:  Failing row contains (01JQALINK97399612686271200, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399612686271200, //evil.com, null, null, null, null, null, null, 2026-12-16 05:40:13.101788+00, 2026-12-16 05:40:13.101788+00, null, t, 0, null).
+PATH '/a/../b' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_destination_path_check"
+DETAIL:  Failing row contains (01JQALINK97399613186953500, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399613186953500, /a/../b, null, null, null, null, null, null, 2026-12-16 05:40:13.5746+00, 2026-12-16 05:40:13.5746+00, null, t, 0, null).
+PATH 'javascript:alert(1)' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_destination_path_check"
+DETAIL:  Failing row contains (01JQALINK97399613656756700, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399613656756700, javascript:alert(1), null, null, null, null, null, null, 2026-12-16 05:40:14.35693+00, 2026-12-16 05:40:14.35693+00, null, t, 0, null).
+PATH 'https://x.com' => ERROR:  new row for relation "media_tracking_link" violates check constraint "media_tracking_link_destination_path_check"
+DETAIL:  Failing row contains (01JQALINK97399614436366100, 01JQATENANT000000000000A01, 01JQAMERCH00000000000000A1, null, qa-01JQALINK97399614436366100, https://x.com, null, null, null, null, null, null, 2026-12-16 05:40:14.789742+00, 2026-12-16 05:40:14.789742+00, null, t, 0, null).
+=== D: retention fixture + no delete ===
+LEADS_BEFORE=0
+POLICY_ENABLED=f
+CLEANUP_FUNCS=0
+=== A: D-001 platform GUC forgery as gcos_app ===
+-- 1) scope only (no actor), platform table ops_sla_rule:
+7
+-- 2) scope + fake actor:
+7
+0
+-- 3) after COMMIT:
+-- 4) SESSION-level SET survives new txn?:
+7
+-- 5) replay_v3 call as gcos_app with forged GUC (fake id):
+psql:<stdin>:2: ERROR:  OPS_OUTBOX_NOT_FOUND
+CONTEXT:  PL/pgSQL function gcos_ops_outbox_replay_v3(character,text) line 23 at RAISE
+-- 6) replay_v3 call as gcos_app WITHOUT GUC:
+psql:<stdin>:1: ERROR:  OPS_OUTBOX_REPLAY_FORBIDDEN
+CONTEXT:  PL/pgSQL function gcos_ops_outbox_replay_v3(character,text) line 10 at RAISE
