@@ -1,0 +1,96 @@
+###############################################################################
+# 0056 ACL ROLLBACK AUDIT  START_UTC=2026-12-16T01:47:19Z
+# container=gcos-phaseE-remediation-pg16 db=gcos_acl_audit_001
+###############################################################################
+
+===== [0] PREFLIGHT =====
+  [PASS] container ready
+
+===== [1] FRESH SCRATCH DB =====
+  [PASS] scratch DB gcos_acl_audit_001 created
+
+===== [2] APPLY MIGRATIONS 0001..0055 =====
+  [PASS] applied 57 migrations (0001..0055), 0 failures
+
+===== [3] SNAPSHOT S0 (AFTER 0055) =====
+  S0 lines: 4550
+  S0: ACL|REL|ops_dispute_evidence|migadmin|gcos_app|INSERT|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|gcos_app|SELECT|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|DELETE|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|INSERT|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|REFERENCES|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|SELECT|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|TRIGGER|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|TRUNCATE|false
+  S0: ACL|REL|ops_dispute_evidence|migadmin|migadmin|UPDATE|false
+  S0: ACL|REL|ops_dispute|migadmin|gcos_app|INSERT|false
+  S0: ACL|REL|ops_dispute|migadmin|gcos_app|SELECT|false
+  S0: ACL|REL|ops_dispute|migadmin|gcos_app|UPDATE|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|DELETE|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|INSERT|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|REFERENCES|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|SELECT|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|TRIGGER|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|TRUNCATE|false
+  S0: ACL|REL|ops_dispute|migadmin|migadmin|UPDATE|false
+  S0: ACL|REL|order_access|migadmin|gcos_app|DELETE|false
+  S0: ACL|REL|order_access|migadmin|gcos_app|INSERT|false
+  S0: ACL|REL|order_access|migadmin|gcos_app|SELECT|false
+  S0: ACL|REL|order_access|migadmin|gcos_app|UPDATE|false
+  S0: ACL|REL|order_access|migadmin|migadmin|DELETE|false
+  S0: ACL|REL|order_access|migadmin|migadmin|INSERT|false
+  S0: ACL|REL|order_access|migadmin|migadmin|REFERENCES|false
+  S0: ACL|REL|order_access|migadmin|migadmin|SELECT|false
+  S0: ACL|REL|order_access|migadmin|migadmin|TRIGGER|false
+  S0: ACL|REL|order_access|migadmin|migadmin|TRUNCATE|false
+  S0: ACL|REL|order_access|migadmin|migadmin|UPDATE|false
+
+===== [4] APPLY 0056 UP + SNAPSHOT S1 =====
+  [PASS] 0056 Up rc=0
+  --- diff S0 -> S1 ---
+  152a153,154
+  > ACL|FN|gcos_order_access_resolve(p_order_no text, p_token_hash character)|gcos_platform_definer_rls|gcos_app|EXECUTE|false
+  > ACL|FN|gcos_order_access_resolve(p_order_no text, p_token_hash character)|gcos_platform_definer_rls|gcos_platform_definer_rls|EXECUTE|false
+  2844d2845
+  < ACL|REL|order_access|migadmin|gcos_app|DELETE|false
+  2847c2848
+  < ACL|REL|order_access|migadmin|gcos_app|UPDATE|false
+  ---
+  > ACL|REL|order_access|migadmin|gcos_platform_definer_rls|SELECT|false
+  [PASS] order_access RLS enabled+forced (= true|true)
+  [PASS] ops_dispute RLS enabled+forced (= true|true)
+  [PASS] ops_dispute_evidence RLS enabled+forced (= true|true)
+  [PASS] resolver owner (= gcos_platform_definer_rls)
+  [PASS] gcos_app order_access SELECT (= t)
+  [PASS] gcos_app order_access INSERT (= t)
+  [PASS] gcos_app order_access UPDATE (= f)
+  [PASS] gcos_app order_access DELETE (= f)
+  [PASS] gcos_app resolver EXECUTE (= t)
+
+===== [5] APPLY 0056 DOWN + SNAPSHOT S2 + COMPARE S0 vs S2 =====
+  [PASS] 0056 Down rc=0
+  --- diff S0 -> S2 (lines=0) ---
+  [PASS] ACL snapshot restored EXACTLY by 0056 Down (S0 == S2)
+  [PASS] order_access RLS disabled (= false|false)
+  [PASS] order_access policy count after Down (= 0)
+  [PASS] resolver dropped (= 0)
+  [PASS] gcos_app order_access SELECT after Down (= t)
+  [PASS] gcos_app order_access INSERT after Down (= t)
+
+===== [6] REUP 0056 + SNAPSHOT S3 + COMPARE S1 vs S3 =====
+  [PASS] 0056 ReUp rc=0
+  [PASS] ReUp yields identical ACL snapshot (S1 == S3)
+  [PASS] order_access RLS enabled+forced after ReUp (= true|true)
+
+===== [7] BUSINESS PATH RE-VERIFY AS gcos_app (RLS + resolver) =====
+  [PASS] app tenant A sees own order_access (= 1)
+  [PASS] app tenant B sees 0 order_access (= 0)
+  [PASS] app no GUC sees 0 order_access (fail-closed) (= 0)
+  [PASS] app resolver returns tenant (= 01J0000000000000000000000A)
+  [PASS] app direct UPDATE denied (= f)
+  [PASS] app direct DELETE denied (= f)
+
+===== [8] CLEANUP =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=30 FAIL=0 END_UTC=2026-12-16T01:48:03Z
