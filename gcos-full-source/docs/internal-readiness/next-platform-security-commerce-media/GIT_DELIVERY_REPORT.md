@@ -30,3 +30,8 @@
 ## 说明
 - 首次推送尝试遇到本地 egress 代理 `CONNECT tunnel failed, response 502`（环境问题，非仓库问题），持续重试后第 N 次成功；期间远端 HEAD 保持 `fc01d96a` 未变。
 - 随后按 §14 只做**唯一滚动备份**的增量同步与 verify（见 `ROLLING_BACKUP_REPORT.md`）；交付目录的 `GIT_DELIVERY_REPORT.md`、`ROLLING_BACKUP_REPORT.md`、`SHA256SUMS.txt` 属交付台账补充文件，以追加提交方式推送（见文末"追加提交"）。
+
+## 追加提交
+- `f00e2450`（父 `e4c86632`）：交付台账补充（`FINAL_ACCEPTANCE_MATRIX.md` 依赖终态更新、`FINAL_IMPLEMENTATION_REPORT.md` 依赖/构建行更新、`GIT_DELIVERY_REPORT.md`、`ROLLING_BACKUP_REPORT.md`、`SHA256SUMS.txt`（96 条记录）、`evidence/backup/rolling_verify_final.json`）。
+- 推送：`e4c86632..f00e2450  delivery/full-source-20261214 -> delivery/full-source-20261214`（仅 delivery 分支；`main` 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 未变）。
+- 最终远端 `delivery/full-source-20261214` HEAD = `f00e2450`（以推送回执为准；`git ls-remote` 在本地 egress 代理 502 时段不可用）。
