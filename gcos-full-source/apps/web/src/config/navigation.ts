@@ -6,6 +6,7 @@ import {
   LifeBuoy, AlertTriangle, Coins, Plug, Activity,
   ScrollText, SlidersHorizontal, Zap, PenTool, Layers, FileText, Gavel,
   Fingerprint, UserCog, ReceiptText, Scale, Archive, Calculator, MailCheck,
+  Radio, Images, Send, TrendingUp, Target, UserPlus, Inbox,
 } from "lucide-react";
 
 /**
@@ -51,6 +52,19 @@ export const merchantNav: NavGroup[] = [
       { label: "售后退款", href: "/dashboard/refunds", icon: RotateCcw, badge: "1", cap: "REFUND" },
       { label: "售后工单", href: "/dashboard/tickets", icon: LifeBuoy, cap: "OPS_TICKET" },
       { label: "争议处理", href: "/dashboard/disputes", icon: Gavel, cap: "DISPUTE" },
+    ],
+  },
+  {
+    title: "内容与流量 Media",
+    items: [
+      { label: "Media 总览", href: "/dashboard/media", icon: Radio },
+      { label: "渠道中心", href: "/dashboard/media/channels", icon: Target },
+      { label: "内容资产", href: "/dashboard/media/assets", icon: Images },
+      { label: "分发中心", href: "/dashboard/media/distributions", icon: Send },
+      { label: "流量分析", href: "/dashboard/media/analytics", icon: TrendingUp },
+      { label: "增长洞察", href: "/dashboard/media/growth", icon: TrendingUp },
+      { label: "线索管理", href: "/dashboard/media/leads", icon: UserPlus },
+      { label: "归因与活动", href: "/dashboard/media/attribution", icon: Target },
     ],
   },
   {
@@ -131,6 +145,8 @@ export const platformNav: NavGroup[] = [
       { label: "事故中心", href: "/platform/incidents", icon: AlertTriangle, cap: "OPS" },
       { label: "系统运维", href: "/platform/system", icon: Activity, cap: "RUNTIME" },
       { label: "任务中心", href: "/platform/ops/tasks", icon: Activity, cap: "OPS" },
+      { label: "Outbox 自动化", href: "/platform/outbox", icon: Inbox, cap: "OPS" },
+      { label: "SLA 自动化", href: "/platform/sla/automation", icon: Activity, cap: "OPS" },
       { label: "平台设置", href: "/platform/settings", icon: SlidersHorizontal },
       { label: "功能开关", href: "/platform/settings/feature-flags", icon: SlidersHorizontal, cap: "OPS" },
     ],

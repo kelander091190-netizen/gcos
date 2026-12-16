@@ -91,8 +91,12 @@ describe('Phase G — 平台任务/SLA/审计与退款决策', () => {
     expect(dispute).toContain('evidence');
   });
 
-  it('SLA 无端点时如实 NOT_IMPLEMENTED，操作审计走真实端点', () => {
-    expect(sla).toContain('NOT_IMPLEMENTED');
+  it('SLA 已有权威端点后接入真实自动化 API，操作审计走真实端点', () => {
+    expect(sla).toContain('SlaAutomation');
+    const automation = read('components/platform/SlaAutomation.tsx');
+    expect(automation).toContain('/sla/rules');
+    expect(automation).toContain('PENDING_BUSINESS_DECISION');
+    expect(automation).not.toContain('NOT_IMPLEMENTED');
     expect(sla).not.toContain('TK-');
     expect(audit).toContain('API_PATHS.ops.platform_ops_audit_get');
     expect(nav).toContain('href: "/platform/sla"');
