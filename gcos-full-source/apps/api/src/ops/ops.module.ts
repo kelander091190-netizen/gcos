@@ -36,6 +36,10 @@ import { DisputeService } from './ops.dispute.service';
 import { MerchantOpsController } from './merchant-ops.controller';
 import { NotificationCenterService } from './ops.notification';
 import { PlatformOpsController } from './platform-ops.controller';
+import { PlatformAutomationController } from './platform-automation.controller';
+import { OutboxWorkerService } from './outbox-worker.service';
+import { SlaService } from './sla.service';
+import { SlaWorkerService } from './sla-worker.service';
 import { TicketService } from './ops.ticket.service';
 import { FeatureFlagController } from './feature-flag.controller';
 import { FeatureFlagService } from './feature-flag/feature-flag.service';
@@ -76,6 +80,7 @@ import {
     BuyerOpsController,
     MerchantOpsController,
     PlatformOpsController,
+    PlatformAutomationController,
     FeatureFlagController,
   ],
   providers: [
@@ -103,6 +108,9 @@ import {
         resolveOpsReadStore(readOpsPersistenceMode(), memory, postgres),
     },
     OpsAuditService,
+    OutboxWorkerService,
+    SlaService,
+    SlaWorkerService,
     OpsTaskService,
     PostgresOutboxWriter,
     PostgresOpsStore,
@@ -176,6 +184,9 @@ import {
     FeatureFlagService,
     FeatureFlagGate,
     OpsAuditService,
+    OutboxWorkerService,
+    SlaService,
+    SlaWorkerService,
     OpsTaskService,
     OpsAtomicService,
     OPS_READ_STORE,

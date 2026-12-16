@@ -1,0 +1,145 @@
+###############################################################################
+# NEXT 0057/0058/0059 ISOLATED PG16 VERIFY START_UTC=2026-12-16T02:03:50Z
+# container=gcos-phaseE-remediation-pg16 db=gcos_next_verify_001
+###############################################################################
+
+===== [0] PREFLIGHT =====
+  [PASS] container ready
+  [PASS] scratch DB created
+
+===== [1] APPLY 0001..0057 + SNAPSHOT S57 =====
+  [PASS] applied 59 migrations (0001..0057)
+
+===== [2] 0057 PLATFORM PERMISSION MATRIX (direct DB function output) =====
+  PLATFORM_OWNER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve
+  PLATFORM_ADMIN|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve
+  PLATFORM_SUPPORT|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read
+  PLATFORM_VIEWER|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read
+  PLATFORM_SRE|platform:dashboard:read,platform:role:manage
+  [PASS] OWNER count 16 (= 16)
+  [PASS] ADMIN count 15 (= 15)
+  [PASS] SUPPORT count 10 (= 10)
+  [PASS] VIEWER count 7 (= 7)
+  [PASS] SRE count 2 (= 2)
+  [PASS] OWNER has platform:refund:read
+  [PASS] OWNER has platform:refund:decide
+  [PASS] OWNER has platform:refund:submit
+  [PASS] OWNER has platform:refund:resolve
+  [PASS] OWNER has platform:ledger:read
+  [PASS] OWNER has platform:risk:read
+  [PASS] OWNER has platform:account:legal-hold
+  [PASS] OWNER has platform:account:recovery-approve
+  [PASS] OWNER has platform:role:manage
+  [PASS] ADMIN has platform:refund:read
+  [PASS] ADMIN has platform:refund:decide
+  [PASS] ADMIN has platform:refund:submit
+  [PASS] ADMIN has platform:refund:resolve
+  [PASS] ADMIN has platform:ledger:read
+  [PASS] ADMIN has platform:risk:read
+  [PASS] ADMIN has platform:account:legal-hold
+  [PASS] ADMIN has platform:account:recovery-approve
+  [PASS] ADMIN lacks role:manage
+  [PASS] SUPPORT has platform:refund:read
+  [PASS] SUPPORT has platform:refund:decide
+  [PASS] SUPPORT has platform:refund:submit
+  [PASS] SUPPORT has platform:risk:read
+  [PASS] SUPPORT has platform:order:read
+  [PASS] SUPPORT lacks platform:refund:resolve
+  [PASS] SUPPORT lacks platform:ledger:read
+  [PASS] SUPPORT lacks platform:role:manage
+  [PASS] VIEWER has platform:refund:read
+  [PASS] VIEWER has platform:risk:read
+  [PASS] VIEWER has platform:order:read
+  [PASS] VIEWER lacks refund:decide
+  [PASS] SRE has dashboard:read + role:manage
+  [PASS] NULL role -> empty (= 0)
+  [PASS] PUBLIC cannot execute 0057 function (= f)
+
+===== [3] APPLY 0058 + CATALOG CHECKS =====
+  [PASS] 0058 Up rc=0
+  [PASS] outbox next_attempt_at_ms column (= 1)
+  [PASS] claim_v2 exists (= 1)
+  [PASS] complete_v2 exists (= 1)
+  [PASS] fail_v2 exists (= 1)
+  [PASS] replay exists (= 1)
+  [PASS] gcos_app execute claim_v2 (= t)
+  [PASS] PUBLIC no execute fail_v2 (= f)
+  [PASS] gcos_app no direct UPDATE outbox (= f)
+  [PASS] ops_sla_rule RLS enabled+forced (= true|true)
+  [PASS] ops_sla_instance RLS enabled+forced (= true|true)
+  [PASS] ops_sla_event RLS enabled+forced (= true|true)
+  [PASS] gcos_app sla_rule grants SELECT/INSERT/UPDATE no DELETE (= true|true|true|false)
+  [PASS] gcos_app sla_event SELECT/INSERT no UPDATE/DELETE (= true|true|false|false)
+  [PASS] 7 seeded SLA rules disabled + pending decision (= 7|7)
+
+===== [4] 0058 OUTBOX WORKER BEHAVIOR (gcos_app, definer functions) =====
+  [PASS] seed user/tenant/outbox
+  [PASS] claim 1 (= 1)
+  [PASS] second claim while leased = 0 (= 0)
+  [PASS] fail by wrong owner fenced (matched 'OPS_OUTBOX_FENCED')
+  [PASS] fail by owner returns PENDING (backoff) (= PENDING)
+  [PASS] attempts=1 (= 1)
+  DBG now_ms=1797386676818 next=1797386738818 dbt=1797386679940
+  [PASS] not claimable before backoff (= 0)
+  [PASS] claimable after backoff (= 1)
+  [PASS] complete by wrong owner fenced (matched 'OPS_OUTBOX_FENCED')
+  [PASS] completed status SENT (= SENT)
+  [PASS] replay SENT rejected (matched 'OPS_OUTBOX_REPLAY_NOT_DEAD_LETTER')
+  [PASS] claim OB2 (= 1)
+  [PASS] max_attempts=1 -> DEAD_LETTER (= DEAD_LETTER)
+  [PASS] dead letter not auto-claimed (= 0)
+  [PASS] replay DEAD_LETTER -> PENDING attempts=0 (= PENDING|0)
+
+===== [5] 0058 SLA RULES / INSTANCE RLS + WORKER TRANSITIONS =====
+  [PASS] seed approved rule
+  [PASS] app tenant cannot INSERT rule (RLS write policy) (= 0)
+  [PASS] rule visible to gcos_app read (= 8)
+  [PASS] tenant A inserts own SLA instance
+  [PASS] tenant A sees own instance (= 1)
+  [PASS] tenant B sees 0 (= 0)
+  [PASS] no GUC sees 0 (fail-closed) (= 0)
+  [PASS] tenant B cannot read tenant A event (= 0)
+  [PASS] platform dual GUC sees instance (= 1)
+  [PASS] single GUC (scope only) sees 0 (= 0)
+  [PASS] worker platform context updates instance + event
+  [PASS] instance BREACHED + event count 1 (= BREACHED|1)
+  [PASS] tenant B cannot update tenant A instance (still BREACHED) (= 1)
+  [PASS] gcos_app no DELETE on sla_instance (= f)
+
+===== [6] APPLY 0059 + CATALOG + CLAIM BEHAVIOR =====
+  [PASS] 0059 Up rc=0
+  [PASS] file_object new columns (= 4)
+  [PASS] file_security_event RLS enabled+forced (= true|true)
+  [PASS] gcos_app file_security_event SELECT/INSERT no UPDATE/DELETE (= true|true|false|false)
+  [PASS] claim function exists + gcos_app execute (= t)
+  [PASS] seed files
+  [PASS] claim returns 2 pending files (= 2)
+  [PASS] claim marks 2 files scanning + attempts=1 (= 2)
+  [PASS] second claim = 0 (already scanning) (= 0)
+  [PASS] tenant A sees own security event (= 1)
+  [PASS] tenant B sees 0 security events (= 0)
+  [PASS] no GUC sees 0 security events (= 0)
+  [PASS] tenant B cannot UPDATE file_object of A (still quarantined) (= 1)
+
+===== [7] DOWN 0059 -> SNAPSHOT COMPARE WITH POST-0058; REUP 0059 =====
+  [PASS] 0059 Down rc=0
+  [PASS] 0059 Down restores exact ACL snapshot (diff=0) (= 0)
+  [PASS] 0059 Down: table/function/columns removed (= 1|0|0)
+  [PASS] 0059 ReUp rc=0
+  [PASS] 0059 ReUp: table + function + column restored (= true|1|true)
+
+===== [8] DOWN 0059 + DOWN 0058 -> SNAPSHOT COMPARE WITH S57; REUP 0058 + 0059 =====
+  [PASS] 0059 Down (pre-0058-down) rc=0
+  [PASS] state = 0058 only (ACL equals post-0058 snapshot) (= 0)
+  [PASS] 0058 Down rc=0
+  [PASS] ACL snapshot after 0059-Down + 0058-Down equals pre-0058 (diff=0)
+  [PASS] 0058 Down: SLA tables + v2 funcs + column gone (= 1|1|0|0)
+  [PASS] 0031 original outbox functions untouched (= 2)
+  [PASS] 0058 ReUp rc=0
+  [PASS] 0058 ReUp: SLA tables + seeded rules restored (= 3|7)
+  [PASS] 0059 ReUp (after 0058 ReUp) rc=0
+
+===== [9] CLEANUP =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=113 FAIL=0 END_UTC=2026-12-16T02:05:01Z

@@ -8,6 +8,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { presignDownload } from './presign';
+import { classifyUpload, looksLikeText, sniffMagic } from './magic';
 import { createHash } from 'node:crypto';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { newUlid, type FileScanJobData } from '@gcos/shared';
@@ -204,6 +205,51 @@ export class FileService {
       );
     }
 
+    // Server-side file security: declared MIME vs magic bytes vs extension vs
+    // per-purpose size limit. Failure is persisted as a quarantined, blocked
+    // file with an append-only security event; it is never enqueued for scan
+    // and never becomes downloadable.
+    const allowedTypes =
+      file.purpose === 'product_cover' ? ALLOWED_COVER_TYPES : ALLOWED_DELIVERY_TYPES;
+    const verdict = classifyUpload({
+      purpose: file.purpose,
+      filename: file.filename,
+      contentType: file.content_type,
+      sizeBytes: actualSize,
+      bytes,
+      allowedTypes,
+    });
+    if (!verdict.ok) {
+      const detected = sniffMagic(bytes) ?? (looksLikeText(bytes) ? 'text/plain' : 'application/octet-stream');
+      const ext = file.filename.includes('.') ? file.filename.split('.').pop()!.toLowerCase() : '';
+      return withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+        const reason = `BLOCKED:${verdict.code}: ${verdict.message}`;
+        const r = await client.query(
+          `UPDATE file_object SET
+             status='quarantined', scan_status='error', sha256=$3, incoming_version_id=$4,
+             detected_mime=$5, extension=$6, quarantine_reason=$7, scan_result_detail=$7,
+             updated_at=now()
+           WHERE id=$1 AND tenant_id=$2 AND status='pending' RETURNING *`,
+          [fileId, tenantId, sha256, versionId, detected, ext, reason.slice(0, 500)],
+        );
+        if ((r.rowCount ?? 0) === 0) {
+          throw new NotFoundException(
+            JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
+          );
+        }
+        await client.query(
+          `INSERT INTO public.file_security_event (id, tenant_id, file_id, event_type, detail, actor_id)
+           VALUES ($1,$2,$3,$4,$5::jsonb,$6)`,
+          [
+            newUlid(), tenantId, fileId, verdict.code,
+            JSON.stringify({ message: verdict.message, declared: file.content_type, detected, filename: file.filename }),
+            userId,
+          ],
+        );
+        return toView(r.rows[0]);
+      });
+    }
+
     // Quarantine with exact version binding; do NOT mark available.
     const quarantined = await withTenant(
       this.pool,
@@ -212,9 +258,9 @@ export class FileService {
         const r = await client.query(
           `UPDATE file_object SET
            status='quarantined', scan_status='pending', sha256=$3, incoming_version_id=$4,
-           updated_at=now()
+           detected_mime=$5, extension=$6, quarantine_reason=NULL, updated_at=now()
          WHERE id=$1 AND tenant_id=$2 AND status='pending' RETURNING *`,
-          [fileId, tenantId, sha256, versionId],
+          [fileId, tenantId, sha256, versionId, verdict.detectedMime, verdict.extension],
         );
         if ((r.rowCount ?? 0) === 0) {
           throw new NotFoundException(
