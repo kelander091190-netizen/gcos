@@ -115,6 +115,17 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 | 回填提交 SHA | `6b8ad2b4fd9d0bb8d3d57213421a8db101003c8f`（父 `819d1240…`；仅回填本报告 §5/§6 与 `SHA256SUMS.txt`，2 files changed） |
 | 远端校验 | 推送成功后全新 `--no-checkout --single-branch` 克隆 `gcos_verify_aftersales`：`HEAD=6b8ad2b4fd9d0bb8d3d57213421a8db101003c8f`，树内 **3462 文件**（基线 3383 + 本包 79 入库新增）；`git -c core.autocrlf=false checkout HEAD -- gcos-full-source/docs/internal-readiness/aftersales-operations-tenant-security` 得到 63 个文件（62 清单条目 + `SHA256SUMS.txt`），`sha256sum -c SHA256SUMS.txt` → **62/62 OK，EXIT=0**；14 个关键源码/配置 blob（`ops-task.service.ts`、`platform-ops.controller.ts`、`middleware.ts`、`ops/tasks/page.tsx`、`api-endpoints.ts`、`phaseH-middleware-login.test.ts`、`scripts/aftersales_ops_task_verify.mjs`、`package.json`、`pnpm-lock.yaml` 等）逐一 `git cat-file blob | sha256sum` 与 E 盘工作区 **MATCH**。远端 HEAD 与回填提交 SHA 一致；无强推、未改 `main`、未建 PR。 |
 
+### 6.1 备份回填（2026-12-16 08 时；单份滚动备份重建后的文档更新）
+
+| 项 | 值 |
+|---|---|
+| 备份回填提交 SHA | `dd47b2ee01e38120dcbd65690dd0f6f0625ba1a1`（父 `e66b531e13974f7ac88c7fb7e36dc86f598f5e2b`） |
+| 变更 | 2 files changed：`FINAL_DELIVERY_REPORT.md`（§5 备份改为 `PASS` 并重写、§8 签收口径、本节 6.1 记录）、`SHA256SUMS.txt`（重算，62 条目）。之前 §5 的 `BLOCKED_EXTERNAL / NOT BACKED UP` 已被取代并保留于 git 历史。 |
+| 对应备份事实 | I 盘 2026-12-16 06:47 被创始人格式化清空后，按永久规则用 `gcos_rolling_sync.py bootstrap` 重建唯一滚动备份 `I:\GCOS\CURRENT`：59,454 文件 / 1,169,303,584 bytes（excluded 26,852 / 9,236,759,428），逐文件 SHA-256 PASS、KEY_HASH 44/44、恢复抽样 35/35、单份审计 PASS；本报告与 `SHA256SUMS.txt` 的修改经一次增量 `sync`（2 modified、0 new、27,336 bytes、unchanged 59,452、deletedInSource 0）同步进 CURRENT 后再次全量 `verify` PASS（最终 `includedFiles=59,454`、`includedBytes=1,169,306,602`，`I:\GCOS\BACKUP_METADATA.json` 与 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\last_sync_result.json`）。未创建任何 `GCOS_BACKUP_*` 目录。 |
+| 推送 | `git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `e66b531e..dd47b2ee`（fast-forward，`PUSH_EXIT=0`）。 |
+| 远端校验 | 推送后全新 `--no-checkout --single-branch` 克隆 `gcos_verify_rolling`：`HEAD=dd47b2ee01e38120dcbd65690dd0f6f0625ba1a1`，树内 3,462 文件；`git -c core.autocrlf=false checkout HEAD -- gcos-full-source/docs/internal-readiness/aftersales-operations-tenant-security` 共 63 文件（18 顶层 + 45 evidence），`sha256sum -c SHA256SUMS.txt` → **62/62 OK，EXIT=0**；`git ls-remote origin refs/heads/delivery/full-source-20261214` = `dd47b2ee…` 一致；`origin/main` 仍 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`；无强推、未改 `main`、未建 PR。 |
+| 记录提交 | 本节所在的后续提交（仅追加本节 6.1 并重算 `SHA256SUMS.txt`，2 files changed）；其 SHA 不再回填成新提交，以 `git ls-remote` 与 `.workbuddy/memory/2026-12-16.md` 记录为准。备份运行证据在仓库外：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\` 与 `I:\GCOS\ROLLING_SYNC_LOG.ndjson`。 |
+
 ---
 
 ## 7. §14 逐项回答
