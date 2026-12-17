@@ -275,8 +275,9 @@ function watch(page, tag) {
     assert('X02', '不存在端点返回上游 404 合同信封（code/request_id）', xhrProbe.badStatus === 404 && xhrProbe.badText.includes('NOT_SUPPORTED') && xhrProbe.badText.includes('request_id'), `status=${xhrProbe.badStatus} body=${xhrProbe.badText}`);
     const apiXhr = xhrLog.filter(x => x.kind === 'request' && x.tag === 'buyer');
     assert('X03', 'D-7 两步请求的浏览器 host 均为 Web(3104)，经 rewrite 到 API(3103)', apiXhr.length > 0 && apiXhr.every(x => x.url.startsWith(WEB)), `count=${apiXhr.length} hosts=${[...new Set(apiXhr.map(x => new URL(x.url).host))].join(',')}`);
-    const manifest = fs.readFileSync(path.join(WS, 'apps/web/.next/routes-manifest.json'), 'utf8');
-    assert('X04', '构建产物 routes-manifest rewrite 指向 3103（非默认 3102）', manifest.includes('127.0.0.1:3103') && !manifest.includes('127.0.0.1:3102'), `contains3103=${manifest.includes('127.0.0.1:3103')} contains3102=${manifest.includes('127.0.0.1:3102')}`);
+    const distDir = process.env.NEXT_DIST_DIR || '.next_commerce_e2e';
+    const manifest = fs.readFileSync(path.join(WS, 'apps/web', distDir, 'routes-manifest.json'), 'utf8');
+    assert('X04', '构建产物 routes-manifest rewrite 指向本轮 API(3105) 且不含默认 3102', manifest.includes('127.0.0.1:3105') && !manifest.includes('127.0.0.1:3102'), `distDir=${distDir} contains3105=${manifest.includes('127.0.0.1:3105')} contains3102=${manifest.includes('127.0.0.1:3102')}`);
     fs.writeFileSync(path.join(OUT, 'ev_xhr_log.json'), JSON.stringify(xhrLog, null, 2));
 
     // ---------- 9) 移动端 viewport ----------

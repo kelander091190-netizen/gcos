@@ -27,8 +27,8 @@
 ## G-05（P1）两条历史 `USING(true)` SELECT 策略
 - `ops_sla_rule`(7 行) / `media_channel_provider`(3 行) 任意角色可读；非 0066 GUC 漏洞，属 0058/0060 既有设计。是否列为"平台敏感"并收紧需决策（NEW_GAP-003）。
 
-## G-06（P0）Step-up 三处缺失 + MFA 模式口径不一致
-- `GCOS_IDENTITY_COMPLIANCE_AUDIT.md`：结算申请（`settlement-center:60-62`）、支付账户 upsert（`:17-21`）、商户审核决策（`platform-operations:117`）未接 Step-up；`.env.example:55`=shadow，但 `mfa-enforcement-mode.ts:31` 生产/preproduction 默认 enforce。
+## G-06（已修复，保留历史）Step-up 三处缺失 + MFA 模式口径不一致
+- 本轮已补：`settlement-center:61` / `merchant-provider-account:18` / `platform-operations:105` 三处 `@RequireHighRiskStepUp`；HTTP 票据流程未单独实测。历史：`GCOS_IDENTITY_COMPLIANCE_AUDIT.md`：结算申请（`settlement-center:60-62`）、支付账户 upsert（`:17-21`）、商户审核决策（`platform-operations:117`）未接 Step-up；`.env.example:55`=shadow，但 `mfa-enforcement-mode.ts:31` 生产/preproduction 默认 enforce。
 - 未完成原因：需要安全策略决策（shadow→enforce 是否按计划推进）；0030 未执行、real-flow 7 skipped。
 
 ## G-07（P0）文件安全 F5/F6 BLOCKED_AUTH
@@ -40,7 +40,7 @@
 
 ## G-09（P0）Commerce A–M 尚未全链完成
 - 已真实跑通 E01/E02、M01–M06、B01–B05、P01/P02（15 PASS）；P03 因 API 启动缺 `NODE_ENV=development` 导致 403 `ORDER_PAYMENT_DISABLED`，已定位并按完整 env 重跑。
-- Entitlement / 履约(fact.to) / 下载授权 / 退款 / Dispute / Ledger / 对账的端到端断言以最终 `GCOS_COMMERCE_END_TO_END_REPORT.md` 为准；未跑项 NOT_RUN。
+- 最终：购买/支付/下载链 **35 PASS/0 FAIL**（X04 PASS）；M Ledger 只读 **PASS**；L Dispute 负向 fail-closed **PASS**（正向 BLOCKED_AUTH）；I Entitlement/`fact.to` 与 K 退款 **NOT_RUN**。见 `LM_HTTP_DIRECT_REPORT.md`。
 
 ## G-10（P0）浏览器 E2E 覆盖不足
 - 已有真实 Edge headless 截图（店铺/商品/支付页），但 20 场景完整浏览器验收、W1/W2/W3 13 步交互、a11y/响应式扫描尚未全部执行；以 `GCOS_BROWSER_E2E_REPORT.md` 为准。

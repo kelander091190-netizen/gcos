@@ -29,6 +29,7 @@
 - `/platform/settings/feature-flags`：接 5 类真实端点（list/create/mutations/events/evaluation）+ Step-up token；旧 settings 布尔保留为折叠区；
 - `/dashboard/tickets`：去掉只读表，补 create/reply/reopen（≥3 字符 reason，仅 RESOLVED/CLOSED），带 CSRF/错误态/request_id；
 - 新增 `phaseJ-admin-completion.test.ts` 11 条断言。
+- **Step-up 三处已补后端校验**（backend-lead）：`settlement-center.controller.ts:61` `settlement_request`、`merchant-provider-account.controller.ts:18` `provider_account_upsert`、`platform-operations.controller.ts:105` `privilege_elevation`；配套 mfa-policy/registry 与计数断言 13→15，全量 vitest 1827/218 exit 0。HTTP 票据流程未单独实测。
 
 ### 数据库 / Migration
 - 0066 最终版（上一阶段）已在隔离 PG16 完整验证（108/0）；本阶段未改 0001–0066，未写 0067（待 ChatGPT 决策）。
@@ -52,11 +53,11 @@
 
 ## E. 商业闭环
 - 前半段 A–H + 失败闭环 F01–F06 真实通过（30 PASS）；
-- 权益/履约独立 `fact.to` 断言、退款/争议/账务后半段 **NOT_RUN**；
+- 权益/履约独立 `fact.to` 断言、退款 K **NOT_RUN**；争议 L 仅负向 fail-closed 实证（跨买家创建 400、DB 0 行，正向 BLOCKED_AUTH）；账务 M **PASS**（平台 owner 会话读 `/platform/reconciliation` 与 `/differences` 200，空结果与 DB 一致，账本无写端点属正确设计）。
 - 结论：**PARTIAL**，不得把 Mock 支付写成真实资金成功。
 
 ## F. PRD 真实完成度
-- 136 项：DONE 55 / PARTIAL 62 / NOT_IMPLEMENTED 2 / BLOCKED_EXTERNAL 8 / BLOCKED_AUTH 9；5 NEW_GAP；
+- 136 项（最终 HEAD 重核）：**DONE 57 / PARTIAL 60** / NOT_IMPLEMENTED 2 / BLOCKED_EXTERNAL 8 / BLOCKED_AUTH 9；7 NEW_GAP（005/006/007 已修复升 DONE）；
 - 详细逐项证据：`PRD_136_REAL_COMPLETION_MATRIX.csv`、`GCOS_PRD_REAL_COMPLETION_REPORT.md`。
 
 ## G. 剩余问题

@@ -1,0 +1,30 @@
+BASE=http://127.0.0.1:3110/api/v1 DB=gcos_b_outbox_2892 2026-12-17T12:25:11Z
+--- [B1] unauthenticated platform routes ---
+[unauth_outbox] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"708092f6-f74f-4678-9305-54335dae5d20","retryable":false}}
+[unauth_media] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"f3439ca0-74d9-4af9-93cb-306d3c5dfdc0","retryable":false}}
+[health] HTTP 200 | {"ok":true,"status":"live","version":"0.1.0-m1a1","request_id":"c4957fca-c270-45df-85eb-c7f796ac75ab"}
+--- [B2] merchant owner session ---
+[register] HTTP 409 | {"error":{"code":"AUTH_EMAIL_CONFLICT","message":"Registration could not be completed","request_id":"a4b5b3ad-875e-4be9-bffd-544f24f9711a","retryable":false}}
+[merchant_login] HTTP 201 | {"ok":true,"data":{"user_id":"01MA1TWNG808V65N577JSN9498","email":"backend-merchant@example.test","tenant_id":"01MA1TWNG8PF64CDR177S9WJPC","tenant_name":"Backend Matrix Shop","role":"MERCHANT_OWNER","merchant_name":"Backend Matrix Shop"},"request_id":"7f7c62e2-b69c-4b8e-89bd-5aec27340b51"}
+[merchant_outbox] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"f9c4ff00-f714-4b0c-9cd5-bccf912dcc91","retryable":false}}
+[merchant_media] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"07121952-1200-4489-a5c8-6f106c183ac6","retryable":false}}
+[merchant_replay] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"006d6a78-bbf5-4aef-8a92-610bdd085537","retryable":false}}
+[merchant_forged_guc] HTTP 401 | {"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"c2752a05-ccea-402d-ad6f-91df4250e509","retryable":false}}
+--- [B3] platform owner session + authorized replay ---
+000000000000000000000000H1|DEAD_LETTER
+[platform_login] HTTP 201 | {"ok":true,"data":{"user_id":"00MXRG94XFD396683F8B729572","email":"backend-owner@example.test","role":"PLATFORM_OWNER","display_name":"Backend Platform Owner","permissions":["platform:dashboard:read","platform:merchant:read","platform:store:read","platform:product:read","platform:order:read","platfo
+[platform_outbox] HTTP 200 | {"ok":true,"data":[],"request_id":"329660bc-91c3-4892-abf6-d1d4145bd162"}
+[platform_replay] HTTP 201 | {"ok":true,"data":{"id":"000000000000000000000000H1","dedupeKey":"pytest-http-replay","scope":"PLATFORM","principalId":"system:verify","type":"TEST","title":"t","body":"b","sourceId":null,"status":"PENDING","attempts":0,"lastError":null,"createdAt":"2026-12-17T11:06:25.463Z","updatedAt":"2026-12-17T
+--- [B3b] audit row after replay (real DB) ---
+PLATFORM|00MXRG94XFD396683F8B729572|b0a9db50-6568-4e9d-b321-6ba142fc1d95|REPLAY|000000000000000000000000H1|verified via HTTP permission matrix|2026-12-17 12:25:16.727178+00
+PENDING|0
+--- SUMMARY ---
+unauth_outbox            401
+unauth_media             401
+merchant_outbox          401
+merchant_media           401
+merchant_replay          401
+merchant_forged_guc      401
+platform_login           201
+platform_outbox          200
+platform_replay          201

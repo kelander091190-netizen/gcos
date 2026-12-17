@@ -206,3 +206,55 @@ RUN 2026-12-17T11:00:13Z DB=gcos_b_outbox_8199 CONTAINER=gcos-phaseE-remediation
 
 SUMMARY PASS=28 FAIL=0
 EVIDENCE /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/db/OUTBOX_CONCURRENCY_RAW.log
+RUN 2026-12-17T12:19:13Z DB=gcos_b_outbox_416 CONTAINER=gcos-phaseE-remediation-pg16
+
+===== [0] scratch DB + migrations 0001..0066 =====
+  [PASS] scratch DB created
+  [PASS] all migrations applied (= 0)
+  [PASS] platform role (= gcos_platform_app)
+  [PASS] app role (= gcos_app)
+
+===== [1] two workers claim the same entry (only one wins) =====
+  [PASS] workerA claimed one row (= 1)
+  [PASS] workerB claimed zero (SKIP LOCKED + live lease) (= 0)
+  [PASS] owner/gen after first claim (= workerA|2)
+
+===== [2] lease expiry allows workerB to reclaim (generation bumped) =====
+  [PASS] workerB reclaimed expired lease (= 1)
+  [PASS] owner/gen after reclaim (= workerB|3)
+
+===== [3] stale generation complete_v3 is FENCED =====
+  [PASS] workerA gen=2 complete (SQLSTATE 40001)
+  [PASS] entry still PENDING after stale complete (= PENDING)
+
+===== [4] stale generation fail_v3 is FENCED =====
+  [PASS] workerA gen=2 fail (SQLSTATE 40001)
+
+===== [5] workerB completes, then workerA late write is rejected =====
+  [PASS] workerB gen=3 complete -> SENT (= SENT)
+  [PASS] workerA late write after B completed (SQLSTATE 40001)
+  [PASS] entry remains SENT (no overwrite) (= SENT)
+
+===== [6] external success but DB commit before finalize: dangling attempt + lease recovery =====
+  [PASS] workerD reclaimed after lease expiry (= 1)
+  [PASS] same idempotency key reused across takeover (distinct=1) (= 1)
+  [PASS] two attempt rows recorded (= 2)
+  [PASS] first attempt still IN_PROGRESS (never falsely marked failed) (= IN_PROGRESS)
+
+===== [7] dead letter -> authorized replay with audit (platform role) =====
+  [PASS] entry dead-lettered (= DEAD_LETTER)
+  [PASS] replay -> PENDING (= PENDING)
+  [PASS] replay resets attempts (= 0)
+  [PASS] audit actor/scope/request/result (= PLATFORM|platform-owner@example.test|req-outbox-concurrency-001|REPLAY)
+  [PASS] audit reason persisted (= verified manual replay)
+
+===== [8] unauthorized gcos_app replay -> 42501 (0066) =====
+  [PASS] gcos_app replay_v3 denied (SQLSTATE 42501)
+  [PASS] entry untouched by unauthorized replay (= PENDING)
+
+===== [9] repeated replay is rejected (no double replay) =====
+  [PASS] second replay on PENDING entry (SQLSTATE 22023)
+  [PASS] audit row count remains 1 (= 1)
+
+SUMMARY PASS=28 FAIL=0
+EVIDENCE /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/db/OUTBOX_CONCURRENCY_RAW.log

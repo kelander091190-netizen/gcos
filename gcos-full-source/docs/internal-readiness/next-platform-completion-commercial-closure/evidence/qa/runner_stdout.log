@@ -1,0 +1,38 @@
+API_PID=391 WEB_PID=392 HEALTH={"ok":true,"status":"live","version":"0.1.0-m1a1","request_id":"39e9a36e-afd2-4374-b472-6198fc48b36f"} WEB=200
+E2E_RC=0
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01MA1Z29AK0P6T47MB8WCFRHG6","sessionId":"01MA1Z29AKE6DAD4KBD27CQX99","expiresAt":"2027-01-16T12:19:08.756Z","csrfToken":"0pYZpqI4pPmhhaUnHEPW
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01MA1Z29TC00577QN1FTE2278D code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01MA1Z29WH213SSNAE9CMG531A slug=commerce-e2e-mxrj0gfs
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01MA1Z2AVA5XG3MWTRFFVQHY0E display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01MA1Z2AVA5XG3MWTRFFVQHY0E","tenant_id":"01MA1Z29TC00577QN1FTE2278D","store_id":"01MA1Z29WH213S
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[PASS] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=200
+[PASS] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=GC-20261217-5645B410
+[PASS] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/pay/GC-20261217-5645B410 amount=true name=true
+[PASS] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/pay/GC-20261217-5645B410 found=true
+[PASS] P03 MOCK_ONLY 支付成功回执（明确非真实收款） | mock_done=true
+[PASS] P04 同订单重复支付为幂等（首次支付已产生的事实之外不再新增 provider event/财务入账） | first_pay_inbox=2->4 replay_http=201 journal=0->0 provider_inbox_replay=4->4
+[PASS] O01 订单页显示已支付状态与权威商品名/金额 | paid=true amount=true
+[PASS] O02 下载前 sessionStorage 仍持有订单 token | token_present=true
+[PASS] O03 download-url 返回 200/201 且为本地 MinIO presigned URL（含签名/有效期/版本），文件名与 sha256 匹配夹具 | {"status":201,"envelope":true,"host9000":true,"hasSignature":true,"hasExpires":true,"hasVersionId":true,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","filename":"e2e.txt","expires_in":900}
+[PASS] O04 点击下载按钮后 sessionStorage 订单 token 清除 | token_after=cleared
+[PASS] F01 无 token 支付页 fail-closed：不显示商品名/金额，给出凭据说明 | amount_shown=false name_shown=false
+[PASS] F02 无 token 订单页 fail-closed：要求输入访问凭据，不显示订单事实 | name=false amount=false
+[PASS] F03 跨租户商户 B 读取商户 A 订单被拒绝（404/403，无订单事实） | status=404 body={"error":{"code":"ORDER_NOT_FOUND","message":"Order not found","request_id":"7bfca1c1-0d1d-48e5-b104-6b892ef0aea7","retryable":false}}
+[PASS] F04 无 token download-url 被拒绝且不返回 URL（实测 400 DTO 校验） | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"43fde158-8ef1-4d9c-9d43-7944619e781a","retryable":false,"details":[{"field":
+[PASS] F05 错误 token download-url 被拒绝且不返回 URL | status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"ab5a8e36-cf2e-43da-b4c1-c42cfb31d11d","retryable":false}}
+[PASS] F06 跨租户商户 B 调用 download-url 被拒绝 | status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"c47a840c-f106-4284-ba9e-b0576fae4b2a","retryable":false}}
+[PASS] X01 客户端 XHR /api/v1/public/... 由上游返回 200 JSON（非 Next 默认 404 页） | status=200 content-type=application/json; charset=utf-8 body={"ok":true,"data":[{"id":"01MA1Z2AVA5XG3MWTRFFVQHY0E","name":"Commerce E2E digital mxrj0gfs","description":"commerce E2E product","category":"digital-goods","amount_minor":29900,"pricing_currency":"US
+[PASS] X02 不存在端点返回上游 404 合同信封（code/request_id） | status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"9bcda326-4160-4e54-afe1-297451e3b159","retryable":false}}
+[PASS] X03 D-7 两步请求的浏览器 host 均为 Web(3104)，经 rewrite 到 API(3103) | count=11 hosts=127.0.0.1:3104
+[PASS] X04 构建产物 routes-manifest rewrite 指向本轮 API(3105) 且不含默认 3102 | distDir=.next_commerce_e2e contains3105=true contains3102=false
+[PASS] MB01 移动端买家会话 200 | status=200
+[PASS] MB02 移动端店铺页无横向溢出 | innerWidth=390 scrollWidth=390
+[PASS] MB03 移动端结算页无横向溢出 | innerWidth=390 scrollWidth=390
+[PASS] MB04 移动端支付页无横向溢出且金额来自服务端 | innerWidth=390 scrollWidth=390
+FINAL pass=35 fail=0

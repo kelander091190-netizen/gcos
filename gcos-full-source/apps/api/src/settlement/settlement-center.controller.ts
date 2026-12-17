@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { RequireHighRiskStepUp } from '../auth/mfa-enforcement.interceptor';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { ok } from '@gcos/shared';
@@ -57,6 +58,7 @@ export class SettlementCenterController {
   }
 
   @Post('applications')
+  @RequireHighRiskStepUp('settlement_request')
   @RequireMerchantPermission(MerchantPermission.SETTLEMENT_REQUEST)
   @MerchantOwnerOnly()
   @UseGuards(CsrfGuard, MerchantRoleGuard)

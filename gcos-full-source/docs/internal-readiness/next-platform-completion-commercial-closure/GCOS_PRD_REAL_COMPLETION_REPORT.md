@@ -7,14 +7,14 @@
 ## 1. 136 项状态（真实核验后）
 | 状态 | 旧矩阵 | 本轮独立核验 | 变化 |
 |---|---:|---:|---|
-| DONE | 51 | **55** | +4（5 项 PARTIAL→DONE：TEN-005、STORE-002、ORD-004、PAY-007、ADM-007；1 项 DONE→PARTIAL 经人工复核恢复） |
-| PARTIAL | 66 | **62** | −4 |
+| DONE | 51 | **57** | +6（上一轮 5 项人工复核升级：TEN-005、STORE-002、ORD-004、PAY-007、ADM-007；**本轮最终代码再升 ONB-002、SUP-001**） |
+| PARTIAL | 66 | **60** | −6 |
 | NOT_IMPLEMENTED | 2 | **2** | 不变 |
 | BLOCKED_EXTERNAL | 8 | **8** | 不变 |
 | BLOCKED_AUTH | 9 | **9** | 不变 |
 | 合计 | 136 | **136** | — |
 
-CSV 共 141 行 = 136 base + **5 个 NEW_GAP**（统计仅取 136 base）；未决登记 86 行。
+CSV 共 **143 行** = 136 base + **7 个 NEW_GAP**（统计仅取 136 base）；未决登记 **83 行**。本轮最终 HEAD `b162f789c9c59a6c0962287c8935187f163ddcca` 上完成版本对应与安全脚本重跑，详见 `VERSION_CORRESPONDENCE_REPORT.md`。
 
 ## 2. 新发现的缺口（NEW_GAP，不计入 136 统计）
 | 编号 | 内容 | 现状 |
@@ -23,7 +23,21 @@ CSV 共 141 行 = 136 base + **5 个 NEW_GAP**（统计仅取 136 base）；未�
 | NEW_GAP-002 | 16 个 `migadmin` 属主 SECURITY DEFINER 函数 | 未迁 owner；db-lead 建议并入 0068 单独授权，待 ChatGPT 决策 |
 | NEW_GAP-003 | `ops_sla_rule`(7) / `media_channel_provider`(3) 两条早于 0066 的 `USING(true)` SELECT 策略 | 非 GUC 漏洞但可任意角色读目录表；是否收紧需决策 |
 | NEW_GAP-004 | `gcos_reconciliation_case_list_v2` 仍可由 `gcos_app` 执行且函数体读 GUC | 0067 候选之一 |
-| NEW_GAP-005 | Media 仪表盘 `formatMinorMoney()` 固定 `/100` + 写死 `zh-CN` | 影响 JPY/KWD 等币种展示；已派 media-frontend 修复（见最终报告状态） |
+| NEW_GAP-005 | Media 仪表盘 `formatMinorMoney()` 固定 `/100` + 写死 `zh-CN` | **本轮修复 → DONE**：`apps/web/src/lib/media-format.ts:1-19` 委托 `formatMoney → presentMoney`（ISO-4217 指数 USD=2/JPY=0/KWD=3），USD/JPY/KWD 展示测试通过 |
+| NEW_GAP-006 | Media 分发 retry 分类 bug + UNKNOWN_RESULT/fencing/DRAFT HTTP | **本轮修复+验证 → DONE**：retry `!isDefinite`；真 PG16 3/3 PASS；DRAFT HTTP D1–D5 PASS；历史 NOT_RUN 记录保留在 `MEDIA_FAULT_INJECTION_AND_RETRY_REPORT.md` |
+| NEW_GAP-007 | Outbox v3 并发 / HTTP 权限矩阵 / replay 审计链路 | **本轮验证 → DONE**：真 PG16 28 PASS/0 FAIL；HTTP 401/201/200/201 + 审计 `PLATFORM|真实 actor_id|request_id|REPLAY`；历史口径更正保留在 `REPLAY_V3_PRIVILEGE_SEMANTICS.md` |
+
+### 2.1 最终 HEAD `b162f789` 上的状态重核（逐项，保留历史失败记录）
+
+| ID | 上轮状态 | 本轮状态 | 依据 / 不变原因 |
+| --- | --- | --- | --- |
+| ONB-002 平台审核工作流 | PARTIAL | **DONE** | 本轮修复：新增 `/platform/(console)/merchant-reviews` 真页面 + `POST /platform/merchant-reviews/:tenantId/decide`（reasonCode + step-up + CSRF）+ 0026 状态机 + append-only 审计；web vitest 21 files/320 passed（`GCOS_MERCHANT_PLATFORM_ADMIN_REPORT.md §8`） |
+| SUP-001 支持工单 | PARTIAL | **DONE** | 本轮修复：商户工单由只读补为建单/详情/回复/重开真实写操作（本店 RLS + CSRF + 审计），同批验证通过 |
+| ADM-006 功能开关与紧急关闭 | DONE | **DONE（不变）** | 本轮修复 Feature Flags 接错端点（真实 CRUD/事件/评估 + step-up），本就 DONE，保持；历史 PARTIAL 记录不删 |
+| ORD-007 验收与自动完成 | PARTIAL | **PARTIAL（不变）** | 本轮修复订单列表 fail-open（缺失状态不再显示绿色“已支付”，改为“状态未知（服务端未返回）”），但**自动验收完成定时器/规则仍未在源码发现**，故不升 DONE |
+| AN-001/002/003 业务与经营报表 | PARTIAL | **PARTIAL（不变）** | 本轮修复 `reporting.service.ts` dashboard 回归（保留共享池；仅 `gcos_platform_report_aggregates` 走平台池），但 14 个 token 自认证平台函数仍 gcos_app-only、待 0067 授权决策，无新分析能力，故不升 DONE |
+| NEW_GAP-005 | PARTIAL | **DONE** | 见 §2 表；历史 `/100` 命中记录保留在本报告 §4 与本目录 `FULL_PLATFORM_BASELINE_AUDIT.md` |
+| NEW_GAP-001~004 | PARTIAL | **PARTIAL（不变）** | 租户 GUC、16 个 migadmin-owned 函数、2 条 read-all 策略、`gcos_reconciliation_case_list_v2` 残余：最终 HEAD 审计脚本重跑仍存在（见 `VERSION_CORRESPONDENCE_REPORT.md §4`），无源码修复 |
 
 ## 3. 基线与口径差异（如实记录，不假称一致）
 1. **Git HEAD**：任务书给出已知基线 `cc74e17ba7e124c0246b70b03af86b04ba038a4f`；本执行阶段在核验开始前已推送 `409d1570`（retry bug 修复 + worker 平台池）与 `c03f803a`（reporting 回归修复 + 测试/脚本）。security-lead 核验时实测远端 `delivery/full-source-20261214` = **`c03f803ad8457ad3014c4438e1c6a086a95a3371`**，`main` = `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未变）。按任务书 §2.1 规则，**以最新 HEAD 为实施与核验基线**。
@@ -37,4 +51,4 @@ CSV 共 141 行 = 136 base + **5 个 NEW_GAP**（统计仅取 136 base）；未�
 - 支付/服务订单明确 MOCK_ONLY / NOT_IMPLEMENTED；所有静态结论未标运行时 PASS。
 
 ## 5. 结论
-PRD 136 项的真实完成度为 **DONE 55（40.4%）/ PARTIAL 62（45.6%）/ NOT_IMPLEMENTED 2 / BLOCKED_EXTERNAL 8 / BLOCKED_AUTH 9**。这比旧矩阵更保守（仅 5 项经人工复核升至 DONE），且新增 5 个缺口进入未决登记。**内部工程部分完成 ≠ 商业闭环完成 ≠ 商业发布 READY**。
+PRD 136 项在最终 HEAD `b162f789` 上的真实完成度为 **DONE 57（42.0%）/ PARTIAL 60（44.1%）/ NOT_IMPLEMENTED 2 / BLOCKED_EXTERNAL 8 / BLOCKED_AUTH 9**；较上一轮（55/62）因本轮已验证的后台 Top-3 修复中 ONB-002、SUP-001 两项升 DONE，**历史失败/旧状态记录全部保留在 CSV `reason` 列并标注「本轮修复」**。另有 7 个 NEW_GAP（其中 NEW_GAP-005/006/007 本轮闭合为 DONE，001~004 仍 PARTIAL）。**内部工程部分完成 ≠ 商业闭环完成 ≠ 商业发布 READY**；最终版本对应关系见 `VERSION_CORRESPONDENCE_REPORT.md`。

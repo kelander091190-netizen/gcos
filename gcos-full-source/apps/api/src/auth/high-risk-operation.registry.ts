@@ -103,6 +103,12 @@ export const HIGH_RISK_OPERATION_POLICIES: readonly HighRiskOperationPolicy[] = 
         status: 'ENFORCED',
         note: 'OWNER-only platform role change; last-owner guard remains in the service.',
       },
+      {
+        file: 'platform/platform-operations.controller.ts',
+        method: 'decideMerchantReview',
+        status: 'ENFORCED',
+        note: 'KYB merchant review decision: password re-verification in handler + MFA step-up ticket gate.',
+      },
     ],
   },
   {
@@ -236,6 +242,37 @@ export const HIGH_RISK_OPERATION_POLICIES: readonly HighRiskOperationPolicy[] = 
         method: 'mutate',
         status: 'ENFORCED',
         note: 'Unified feature-flag write (submit/approve/reject/enable/disable/rollback/archive) with maker-checker and step-up.',
+      },
+    ],
+  },
+
+  {
+    // Commercial closure: settlement application requests money movement.
+    operation: 'settlement_request',
+    scope: 'MERCHANT',
+    requiredPermission: 'MERCHANT_OWNER',
+    tenantScope: 'TENANT',
+    bindings: [
+      {
+        file: 'settlement/settlement-center.controller.ts',
+        method: 'createApplication',
+        status: 'ENFORCED',
+        note: 'Merchant OWNER settlement application requires an operation-bound step-up ticket.',
+      },
+    ],
+  },
+  {
+    // Commercial closure: provider account upsert can alter payout/binding state.
+    operation: 'provider_account_upsert',
+    scope: 'MERCHANT',
+    requiredPermission: 'MERCHANT_OWNER',
+    tenantScope: 'TENANT',
+    bindings: [
+      {
+        file: 'providers/merchant-provider-account.controller.ts',
+        method: 'upsert',
+        status: 'ENFORCED',
+        note: 'Provider-neutral account upsert requires an operation-bound step-up ticket.',
       },
     ],
   },

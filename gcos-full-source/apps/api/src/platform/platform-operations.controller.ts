@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RequireHighRiskStepUp } from '../auth/mfa-enforcement.interceptor';
 import { Request } from 'express';
 import { ok } from '@gcos/shared';
 import { hashToken } from '../auth/crypto';
@@ -101,6 +102,7 @@ export class PlatformOperationsController {
    * the merchant (operational status stays authoritative).
    */
   @Post('merchant-reviews/:tenantId/decide')
+  @RequireHighRiskStepUp('privilege_elevation')
   @RequirePlatform('platform:merchant:suspend')
   @ApiOperation({
     operationId: 'platformMerchantReviewDecide',

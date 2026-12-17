@@ -15,6 +15,7 @@ export class MerchantProviderAccountController {
   constructor(private readonly service: MerchantProviderAccountService) {}
 
   @Post()
+  @RequireHighRiskStepUp('provider_account_upsert')
   // Phase 17 P1 / RISK-05: provider account writes are OWNER-only. Authoritative
   // status is server-controlled in the service (client values are ignored).
   @MerchantOwnerOnly()

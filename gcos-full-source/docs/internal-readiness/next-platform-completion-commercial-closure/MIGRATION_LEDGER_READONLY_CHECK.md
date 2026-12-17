@@ -111,3 +111,12 @@ EXIT=0
 - Successor V2 权威控制与派生视图一致（`--verify-registry`：48 行、24 个 migration id、48/48 SHA 匹配、result=PASS）。
 - 磁盘 136 个数字迁移文件中 **88 个未注册**（0023–0066），其中 0066 的 UP/DOWN 各 1 项；0067 尚未创建/注册。
 - 未知或未授权事项均以 BLOCKED/待授权标注；本任务**未执行 Phase B、未改权威控制对象**。
+
+---
+
+## 8. 当前状态刷新（后续任务基线 `b162f789`，本轮只读复核）
+
+- **0066 已落盘并在隔离 PG16 验证通过**（`scripts/next_0066_db_verify.sh`：PASS=108 / FAIL=0、ACL 快照 diff=0、Down/ReUp 幂等；`gcos_lead_0066b` 库 0001–0066 全部 UP 成功、GUC 平台策略 0、角色判据策略 39），但**权威 V2 注册状态没有任何变化**：control v2 仍 48 行 / 24 migration id，派生视图仍 0001–0022，`--verify-registry` 仍 result=PASS 且 `file_sha_all_match=true`（本轮未重跑执行器，只复核文件哈希与注册面）。
+- **0067 尚不存在**：磁盘无 `0067_*.sql`，权威账本无 0067 行；`AUTH_FUNCTION_REMEDIATION_PACKAGE.md` §5 给出 A/B/C 决策包和"终态推荐 A、实施先 B 后 A"的结论，属于待授权分析，**不是已批准的迁移或注册**。
+- 三态仍未改变：0066 = FILE_CREATION_ONLY + 隔离 scratch 验证，非注册、非生产执行；0067 = 未创建；`PHASE B: NOT AUTHORIZED`（权威状态文件 `:81`）保持。
+- 本轮未执行任何 `--apply` / `--restore-baseline`，未修改权威控制对象。

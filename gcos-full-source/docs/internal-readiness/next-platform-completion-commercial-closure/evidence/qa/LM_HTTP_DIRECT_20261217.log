@@ -1,0 +1,31 @@
+# L/M direct HTTP evidence (team-lead, 2026-12-17 20:2x +08)
+
+Environment: API 3105 (started by team-lead, NODE_ENV=development, MOCK_PAYMENT_ENABLED=true,
+PLATFORM_DATABASE_URL=gcos_platform_app), DB gcos_lead_0066b (0001..0066), Web not required for these HTTP calls.
+
+## M — Ledger / Reconciliation (platform owner session)
+POST /api/v1/platform/auth/login {"email":"platform-owner@example.test","password":"StrongPass#2026!"}
+-> HTTP 200/201, cookie gcos_platform_session captured.
+
+GET /api/v1/platform/reconciliation
+-> HTTP 200
+{"ok":true,"data":{"factMode":"UNVERIFIED","cases":[]},"request_id":"c1d273ba-aeb5-41bf-954b-90d507068781"}
+
+GET /api/v1/platform/reconciliation/differences
+-> HTTP 200
+{"ok":true,"data":{"mode":"RECONCILIATION_DIFFERENCES","factMode":"OBSERVATION_ONLY","differences":[]},"request_id":"c60d3670-4971-4bd8-b8ca-28353ef1035b"}
+
+Note: no ledger write endpoint by design (event-sourced); empty cases/differences match DB state (no reconciliation fixtures created). This is an OBSERVATION-ONLY read, not a ledger write simulation.
+
+## L — Dispute (buyer session, negative path)
+POST /api/v1/buyer/session {"email":"order.mxrj0gfs@example.test"} -> HTTP 200, csrfToken length=43.
+POST /api/v1/buyer/ops/disputes
+  headers: gcos_buyer_session/gcos_buyer_csrf cookies, x-csrf-token=<csrfToken>, Origin: http://127.0.0.1:3105
+  body: {"orderNo":"GC-20261217-5645B410","reason":"lead final L scenario evidence","idempotencyKey":"lead-L-001"}
+-> HTTP 400
+{"error":{"code":"OPS_INVALID_INPUT","message":"订单未绑定当前买家，争议未创建","request_id":"2260701d-7d9d-4d77-8777-dd8894537609","retryable":false}}
+
+GET /api/v1/buyer/ops/disputes (same buyer session) -> HTTP 200 {"ok":true,"data":[],"request_id":...}
+DB: SELECT count(*) FROM ops_dispute WHERE order_no='GC-20261217-5645B410' -> 0
+
+Conclusion: cross-buyer dispute creation is fail-closed (order trust anchor binds to the ORIGINAL guest buyer session, not to an email-only recreated session). This is a valid negative test; the positive L path remains BLOCKED_AUTH because the original order access token/buyer session was not preserved after the earlier runner exited. No product defect observed in the negative path.

@@ -32,6 +32,9 @@ export const HIGH_RISK_OPERATIONS = [
   'incident_mutation',
   // Phase31 WS-B ADM-006: feature flag change / kill switch is high-risk.
   'feature_flag_change',
+  // Commercial closure: money-movement / payment-account writes require step-up.
+  'settlement_request',
+  'provider_account_upsert',
 ] as const;
 
 export type HighRiskOperation = (typeof HIGH_RISK_OPERATIONS)[number];
