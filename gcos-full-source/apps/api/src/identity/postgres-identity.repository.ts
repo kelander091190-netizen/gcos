@@ -1,7 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { isUlid } from '@gcos/shared';
 import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL, withAuthenticatedTenant, withTenant } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { IdentityDomainError } from './identity.errors';
 import {
   IDENTITY_PERSISTENCE,
@@ -291,7 +292,16 @@ export async function withIdentityPlatformReview<T>(
 export class PostgresIdentityRepository implements IdentityRepositoryPort, IdentityPersistencePort {
   readonly mode = 'EXTERNAL_PERSISTENT' as const;
 
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(
+    @Inject(DATABASE_POOL) private readonly pool: Pool,
+    // 0066: platform review reads are authorized by current_user = 'gcos_platform_app',
+    // so they must run on the platform pool; tenant paths keep the shared pool.
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly platformPool?: Pool,
+  ) {}
+
+  private get reviewPool(): Pool {
+    return this.platformPool ?? this.pool;
+  }
 
   private tenantRun<T>(
     tenantId: string,
@@ -582,7 +592,7 @@ export class PostgresIdentityRepository implements IdentityRepositoryPort, Ident
     caseId: string,
     platformActor?: IdentityPlatformActor,
   ): Promise<VerificationCase | null> {
-    return withIdentityPlatformReview(this.pool, platformActor, async (client) =>
+    return withIdentityPlatformReview(this.reviewPool, platformActor, async (client) =>
       first(
         await client.query(`SELECT ${CASE_COLUMNS} FROM public.identity_case WHERE id = $1`, [
           caseId,
@@ -617,7 +627,7 @@ export class PostgresIdentityRepository implements IdentityRepositoryPort, Ident
     type?: VerificationCase['type'],
     platformActor?: IdentityPlatformActor,
   ): Promise<VerificationCase[]> {
-    return withIdentityPlatformReview(this.pool, platformActor, async (client) => {
+    return withIdentityPlatformReview(this.reviewPool, platformActor, async (client) => {
       const result = await client.query(
         `SELECT ${CASE_COLUMNS} FROM public.identity_case
           ${type ? 'WHERE type = $1' : ''} ORDER BY updated_at DESC, id ASC`,
@@ -758,7 +768,7 @@ export class PostgresIdentityRepository implements IdentityRepositoryPort, Ident
     if (!tenantId) assertPlatformActor(platformActor);
     const tenants = tenantId
       ? [tenantId]
-      : await withIdentityPlatformReview(this.pool, platformActor, async (client) =>
+      : await withIdentityPlatformReview(this.reviewPool, platformActor, async (client) =>
           all(
             await client.query(
               'SELECT DISTINCT tenant_id FROM public.identity_case ORDER BY tenant_id ASC',

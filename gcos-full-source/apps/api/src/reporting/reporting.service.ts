@@ -1,6 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { DATABASE_POOL, withAuthenticatedTenant } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import type { AuthContext } from '../auth/session.guard';
 import { hashToken } from '../auth/crypto';
 import { OPS_READ_STORE, type OpsReadStorePort } from '../ops/persistence/postgres-ops-read.store';
@@ -160,6 +161,9 @@ export class ReportingService {
   constructor(
     @Inject(DATABASE_POOL) private readonly pool: Pool,
     @Inject(OPS_READ_STORE) private readonly opsRead: OpsReadStorePort,
+    // 0066: platform reporting calls gcos_platform_report_aggregates, whose
+    // EXECUTE was revoked from gcos_app; it must run on the platform pool.
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly platformPool?: Pool,
   ) {}
 
   /** Merchant tenant is ALWAYS taken from SessionGuard, never from the query. */
@@ -270,8 +274,8 @@ export class ReportingService {
     const period: ReportPeriod = { from: query.from, to: query.to };
     const currency = query.currency ?? null;
     const [dashboardResult, aggregateResult, opsSnapshot] = await Promise.all([
-      this.pool.query<SqlRow>(PLATFORM_DASHBOARD_SQL, [tokenHash]),
-      this.pool.query<SqlRow>(PLATFORM_AGGREGATE_SQL, [tokenHash, query.from, query.to, currency]),
+      (this.platformPool ?? this.pool).query<SqlRow>(PLATFORM_DASHBOARD_SQL, [tokenHash]),
+      (this.platformPool ?? this.pool).query<SqlRow>(PLATFORM_AGGREGATE_SQL, [tokenHash, query.from, query.to, currency]),
       this.opsRead.snapshot(),
     ]);
     const dashboard = (dashboardResult.rows[0]?.data ?? {}) as Record<string, unknown>;
