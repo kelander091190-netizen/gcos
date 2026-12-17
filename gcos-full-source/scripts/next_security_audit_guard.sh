@@ -147,69 +147,72 @@ q "SELECT r::text || '|n=' || array_length(public.gcos_platform_role_permissions
      FROM unnest(ARRAY['PLATFORM_OWNER','PLATFORM_ADMIN','PLATFORM_SUPPORT','PLATFORM_VIEWER','PLATFORM_SRE']::public.platform_role_name[]) r ORDER BY 1;"
 
 echo ""
-echo "===== [11] PROBES AS gcos_app (role switching within transaction) ====="
-echo "--- P1: gcos_app sets platform GUC then reads ops_sla_rule / ops_sla_instance (0001..latest schema) ---"
-docker exec -i "$C" psql -U "$ADMIN" -d "$DB" -v ON_ERROR_STOP=0 -q -tA -F $'\t' <<'SQL' 2>&1 | tr -d '\r'
+echo "===== [11] PROBES: DIRECT LOGIN AS gcos_app (no SET ROLE via superuser) ====="
+echo "--- identity of probe session ---"
+docker exec "$C" psql -U gcos_app -d "$DB" -q -tA -c "SELECT 'probe_user='||current_user||' session_user='||session_user||' usesuper='||(SELECT rolsuper FROM pg_roles WHERE rolname=current_user)::text;" 2>&1 | tr -d '\r'
+echo "--- P1: gcos_app DIRECT with scope only (no actor) ---"
+docker exec -i "$C" psql -U gcos_app -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
 BEGIN;
-SET LOCAL ROLE gcos_app;
 SET LOCAL app.platform_ops_scope = '1';
 SELECT 'P1_scope_only|ops_sla_rule_rows=' || count(*) FROM public.ops_sla_rule;
 SELECT 'P1_scope_only|ops_sla_instance_rows=' || count(*) FROM public.ops_sla_instance;
 ROLLBACK;
 BEGIN;
-SET LOCAL ROLE gcos_app;
 SET LOCAL app.platform_ops_scope = '1';
 SET LOCAL app.platform_actor_id = 'forged-security-audit';
 SELECT 'P2_scope_and_actor|ops_sla_rule_rows=' || count(*) FROM public.ops_sla_rule;
 SELECT 'P2_scope_and_actor|ops_sla_instance_rows=' || count(*) FROM public.ops_sla_instance;
 ROLLBACK;
 SQL
-echo "--- P3: can gcos_app SET ROLE gcos_platform_app? ---"
-docker exec -i "$C" psql -U "$ADMIN" -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
+echo "--- P3: gcos_app DIRECT: SET ROLE gcos_platform_app ---"
+docker exec -i "$C" psql -U gcos_app -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
 BEGIN;
-SET LOCAL ROLE gcos_app;
 SET LOCAL ROLE gcos_platform_app;
 SELECT 'P3_set_role_gcos_platform_app|' || current_user;
 ROLLBACK;
 SQL
 
 echo ""
-echo "--- P4: gcos_app EXECUTE on outbox v3 functions / gcos_file_scan_claim ---"
-q "SELECT p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
-     FROM pg_proc p WHERE p.pronamespace='public'::regnamespace
-      AND p.proname IN ('gcos_ops_outbox_claim_v3','gcos_ops_outbox_renew_v3','gcos_ops_outbox_complete_v3','gcos_ops_outbox_fail_v3','gcos_ops_outbox_dead_letter_v3','gcos_ops_outbox_replay_v3','gcos_ops_outbox_replay','gcos_ops_outbox_claim_v2','gcos_ops_outbox_complete_v2','gcos_ops_outbox_fail_v2','gcos_file_scan_claim')
-     ORDER BY 1;"
+echo "--- P4: EXECUTE privileges of core functions ---"
 for fn in gcos_ops_outbox_claim_v3 gcos_ops_outbox_renew_v3 gcos_ops_outbox_complete_v3 gcos_ops_outbox_fail_v3 gcos_ops_outbox_dead_letter_v3 gcos_ops_outbox_replay_v3 gcos_file_scan_claim; do
   printf '  %-34s gcos_app_exec=' "$fn"
-  q "SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname='$fn')
-                 THEN (SELECT bool_or(has_function_privilege('gcos_app', oid, 'EXECUTE'))::text FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='$fn')
-                 ELSE 'ABSENT' END;"
+  q "SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname='$fn') THEN (SELECT bool_or(has_function_privilege('gcos_app', oid, 'EXECUTE'))::text FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='$fn') ELSE 'ABSENT' END;"
   printf '  %-34s gcos_platform_app_exec=' "$fn"
-  q "SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='gcos_platform_app') THEN 'ROLE_ABSENT'
-                 ELSE CASE WHEN EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname='$fn')
-                 THEN (SELECT bool_or(has_function_privilege('gcos_platform_app', oid, 'EXECUTE'))::text FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='$fn')
-                 ELSE 'ABSENT' END END;"
+  q "SELECT (SELECT bool_or(has_function_privilege('gcos_platform_app', oid, 'EXECUTE'))::text FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='$fn');"
 done
 
 echo ""
-echo "--- P5: gcos_app INSERT ops_audit_entry with actor_scope='PLATFORM' (does it succeed?) ---"
-docker exec -i "$C" psql -U "$ADMIN" -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
+echo "--- P5: gcos_app DIRECT INSERT ops_audit_entry(actor_scope='PLATFORM') ---"
+docker exec -i "$C" psql -U gcos_app -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
 BEGIN;
-SET LOCAL ROLE gcos_app;
 SAVEPOINT s1;
 INSERT INTO public.ops_audit_entry (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id)
 VALUES ('01AUDITSECURITYPROBE000001', 'PLATFORM', 'forged-actor', 'PLATFORM_OWNER', 'SECURITY_AUDIT_PROBE', 'probe', 'probe', 'REPLAY', 'req-probe');
 SELECT 'P5_gcos_app_insert_platform_audit_ROWS=' || count(*) FROM public.ops_audit_entry WHERE id='01AUDITSECURITYPROBE000001';
-ROLLBACK TO s1;
 ROLLBACK;
 SQL
+echo "--- P5b: gcos_app INSERT actor_scope='MERCHANT' (should succeed, non-platform audit) ---"
+docker exec -i "$C" psql -U gcos_app -d "$DB" -v ON_ERROR_STOP=0 -q -tA <<'SQL' 2>&1 | tr -d '\r'
+BEGIN;
+INSERT INTO public.ops_audit_entry (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id)
+VALUES ('01AUDITSECURITYPROBE000002', 'MERCHANT', 'merchant-actor', 'MERCHANT_OWNER', 'SECURITY_AUDIT_PROBE', 'probe', 'probe', 'SUCCESS', 'req-probe2');
+SELECT 'P5b_gcos_app_insert_merchant_audit_ROWS=' || count(*) FROM public.ops_audit_entry WHERE id='01AUDITSECURITYPROBE000002';
+ROLLBACK;
+SQL
+echo "--- P5c: gcos_app READ existing PLATFORM audit rows (should be 0) ---"
+docker exec -i "$C" psql -U gcos_app -d "$DB" -v ON_ERROR_STOP=0 -q -tA -c "SELECT 'P5c_gcos_app_read_platform_audit_ROWS='||count(*) FROM public.ops_audit_entry WHERE actor_scope='PLATFORM';" 2>&1 | tr -d '\r'
 
 echo ""
-echo "--- P6: gcos_app direct write on ops_outbox_entry / file_object / media_asset_version controls ---"
+echo "--- P6: gcos_app direct write on ops_outbox_entry / ops_sla_rule ---"
 q "SELECT 'ops_outbox_entry_ins=' || has_table_privilege('gcos_app','public.ops_outbox_entry','INSERT') || ' upd=' || has_table_privilege('gcos_app','public.ops_outbox_entry','UPDATE') || ' del=' || has_table_privilege('gcos_app','public.ops_outbox_entry','DELETE');"
+q "SELECT 'ops_outbox_delivery_attempt_ins=' || has_table_privilege('gcos_app','public.ops_outbox_delivery_attempt','INSERT') || ' upd=' || has_table_privilege('gcos_app','public.ops_outbox_delivery_attempt','UPDATE');"
 q "SELECT 'ops_sla_rule_ins=' || has_table_privilege('gcos_app','public.ops_sla_rule','INSERT') || ' upd=' || has_table_privilege('gcos_app','public.ops_sla_rule','UPDATE') || ' del=' || has_table_privilege('gcos_app','public.ops_sla_rule','DELETE');"
 
-echo ""
+
 echo "##### AUDIT END_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ) #####"
-docker exec "$C" psql -U "$ADMIN" -d postgres -qc "DROP DATABASE IF EXISTS $DB;" >/dev/null 2>&1
-echo "scratch_db_dropped=$DB"
+if [ "${KEEP_DB:-0}" = "1" ]; then
+  echo "scratch_db_kept=$DB (KEEP_DB=1)"
+else
+  docker exec "$C" psql -U "$ADMIN" -d postgres -qc "DROP DATABASE IF EXISTS $DB;" >/dev/null 2>&1
+  echo "scratch_db_dropped=$DB"
+fi
