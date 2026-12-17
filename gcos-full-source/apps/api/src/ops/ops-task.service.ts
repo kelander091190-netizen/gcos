@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { isUlid, newUlid } from '@gcos/shared';
 import type { Pool, PoolClient } from 'pg';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { opsForbidden, opsInvalidInput, opsNotFound, opsStateConflict } from './ops.errors';
 import type { OpsActor } from './ops.types';
 
@@ -112,7 +112,7 @@ function toView(row: Record<string, unknown>): OpsTaskView {
 
 @Injectable()
 export class OpsTaskService {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   /** Fail-closed PLATFORM-scope transaction; tenant rows are never visible. */
   private async withPlatform<T>(actor: OpsActor, fn: (client: PoolClient) => Promise<T>): Promise<T> {

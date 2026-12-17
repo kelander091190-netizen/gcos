@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MerchantRoleGuard } from '../auth/merchant-role.guard';
 import { PlatformGuard } from '../platform/platform.guard';
+import { PlatformDatabaseModule } from '../db/platform-database.module';
 import { MediaController } from './media.controller';
 import { MediaPublicController } from './media-public.controller';
 import { PlatformMediaController, PlatformMediaService } from './platform-media.controller';
@@ -31,6 +32,7 @@ import { MockChannelAdapter } from './channel-adapter/mock-channel.adapter';
  *  - MediaDistributionWorker only starts polling on MEDIA_WORKER_ENABLED=1.
  */
 @Module({
+  imports: [PlatformDatabaseModule],
   controllers: [MediaController, MediaPublicController, PlatformMediaController],
   providers: [
     MediaNoStoreInterceptor,

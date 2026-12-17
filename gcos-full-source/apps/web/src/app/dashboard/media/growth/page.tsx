@@ -41,7 +41,7 @@ export default function GrowthPage() {
     setError("");
     mediaGet<Row>("/growth/insights" + queryString({ status, severity, page_size: 50 })).then((r) => {
       if (r.ok) { setRows(itemsOf<Row>(r.data)); setRid(r.request_id); }
-      else { setError(`${r.error.code}: ${r.error.message}`); setRid(r.error.request_id); }
+      else { setError(errorMessage(r)); setRid(r.error.request_id); }
     }).finally(() => setLoading(false));
   }, [status, severity]);
   useEffect(load, [load, nonce]);
@@ -61,11 +61,11 @@ export default function GrowthPage() {
     setFunnelError(""); setSourcesError("");
     mediaGet<Row>(`/growth/funnel${qs}`).then((r) => {
       if (r.ok) { setFunnel(r.data); setFunnelRid(r.request_id); }
-      else { setFunnel(null); setFunnelError(`${r.error.code}: ${r.error.message}`); setFunnelRid(r.error.request_id); }
+      else { setFunnel(null); setFunnelError(errorMessage(r)); setFunnelRid(r.error.request_id); }
     }).finally(() => setFunnelLoading(false));
     mediaGet<Row>(`/growth/lead-sources${qs}`).then((r) => {
       if (r.ok) { setSources(r.data); setSourcesRid(r.request_id); }
-      else { setSources(null); setSourcesError(`${r.error.code}: ${r.error.message}`); setSourcesRid(r.error.request_id); }
+      else { setSources(null); setSourcesError(errorMessage(r)); setSourcesRid(r.error.request_id); }
     }).finally(() => setSourcesLoading(false));
   }, [startDate, endDate, growthNonce]);
 

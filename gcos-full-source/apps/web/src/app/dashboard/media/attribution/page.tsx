@@ -34,7 +34,7 @@ export default function AttributionPage() {
       mediaGet<Row>("/attribution/orders" + queryString({ model, page_size: 50 })),
     ]).then((rs) => {
       const f = rs.find((r) => !r.ok);
-      if (f && !f.ok) { setError(`${f.error.code}: ${f.error.message}`); setRid(f.error.request_id); return; }
+      if (f && !f.ok) { setError(errorMessage(f)); setRid(f.error.request_id); return; }
       if (rs[0].ok) setCampaigns(itemsOf<Row>(rs[0].data));
       if (rs[1].ok) setLinks(itemsOf<Row>(rs[1].data));
       if (rs[2].ok) setOrders(itemsOf<Row>(rs[2].data));

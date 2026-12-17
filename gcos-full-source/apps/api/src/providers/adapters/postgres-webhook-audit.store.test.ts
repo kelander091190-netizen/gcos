@@ -70,7 +70,7 @@ function harness(insertRows = 1) {
     release: () => undefined,
   };
   const pool = { connect: async () => client, query: client.query } as never;
-  return { store: new PostgresWebhookAuditStore(pool), calls };
+  return { store: new PostgresWebhookAuditStore(pool, pool) /* D-001: test double for the platform pool */, calls };
 }
 
 describe('Phase36 PostgresWebhookAuditStore (0054 adapter)', () => {
@@ -126,7 +126,7 @@ describe('Phase36 PostgresWebhookAuditStore (0054 adapter)', () => {
       release: () => undefined,
     };
     const pool = { connect: async () => client } as never;
-    const store = new PostgresWebhookAuditStore(pool);
+    const store = new PostgresWebhookAuditStore(pool, pool) /* D-001: test double for the platform pool */;
     await expect(store.append(NULL_TENANT_RECORD)).resolves.toBeUndefined();
     expect(calls.some((s) => s.startsWith('ROLLBACK'))).toBe(false); // happy path commits
     expect(calls.some((s) => s.startsWith('COMMIT'))).toBe(true);

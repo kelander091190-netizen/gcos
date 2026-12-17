@@ -5,13 +5,13 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/primitives";
 import { JsonView, MediaState, StatusBadge } from "@/components/media/MediaKit";
 import { asRecord, formatDateTime, formatMinorMoney, itemsOf, percent, sourceLabel } from "@/lib/media-format";
-import { mediaGet } from "@/lib/media-api";
+import { errorMessage, mediaGet } from "@/lib/media-api";
 
 type Payload = { overview: Record<string, unknown> };
 export default function MediaHome() {
   const [data, setData] = useState<Payload | null>(null); const [loading, setLoading] = useState(true);
   const [error, setError] = useState(""); const [requestId, setRequestId] = useState(""); const [nonce, setNonce] = useState(0);
-  const load = useCallback(() => { setLoading(true); setError(""); mediaGet<Payload>("/home/overview").then((r) => { if (r.ok) { setData(r.data); setRequestId(r.request_id); } else { setError(`${r.error.code}: ${r.error.message}`); setRequestId(r.error.request_id); } }).finally(() => setLoading(false)); }, []);
+  const load = useCallback(() => { setLoading(true); setError(""); mediaGet<Payload>("/home/overview").then((r) => { if (r.ok) { setData(r.data); setRequestId(r.request_id); } else { setError(errorMessage(r)); setRequestId(r.error.request_id); } }).finally(() => setLoading(false)); }, []);
   useEffect(load, [load, nonce]);
   const o = data ? asRecord(asRecord(data).overview) : {};
   const traffic = asRecord(o.traffic), dist = asRecord(o.distributions), content = asRecord(o.content), attr = asRecord(o.attribution);

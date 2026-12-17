@@ -38,7 +38,7 @@ export default function DistributionsPage() {
     // status now accepts all 10 server statuses (DISTRIBUTION_STATUSES), including PUBLISHING / UNKNOWN_RESULT.
     mediaGet<Row>("/distributions" + queryString({ status, page, page_size: 20 })).then((r) => {
       if (r.ok) { setData(r.data); setRid(r.request_id); }
-      else { setError(`${r.error.code}: ${r.error.message}`); setRid(r.error.request_id); }
+      else { setError(errorMessage(r)); setRid(r.error.request_id); }
     }).finally(() => setLoading(false));
   }, [status, page, nonce]);
   useEffect(() => {

@@ -1,0 +1,160 @@
+###############################################################################
+# NEXT 0066 ISOLATED PG16 VERIFY START_UTC=2026-12-17T06:36:34Z
+# container=gcos-phaseE-remediation-pg16 db=gcos_next66_verify_2806 role_for_app=gcos_app role_for_platform=gcos_platform_app
+###############################################################################
+
+===== [0] PREFLIGHT =====
+  [PASS] container ready
+  [PASS] scratch DB created
+  NOTE: gcos_platform_app exists in this cluster before 0066 Up = true (roles are cluster-wide; the shared scratch container may already carry it from another database)
+  [PASS] gcos_app NOSUPERUSER NOBYPASSRLS (= false|false)
+
+===== [1] APPLY 0001..0065 + SNAPSHOTS (ACL + POLICIES) =====
+  [PASS] 0001..0065 applied without failure (= 0)
+  migration files applied: 67
+  [PASS] pre-0066: 35 policies on platform_ops_scope (= 35)
+  [PASS] pre-0066: 2 policies on platform_context (= 2)
+  [PASS] pre-0066: 0 policies on database role (= 0)
+
+===== [2] APPLY 0066 Up + CATALOG =====
+  [PASS] 0066 Up rc=0
+  psql:<stdin>:164: NOTICE:  NEXT_0066 policy rewrite: total=37 (ops_scope=35 platform_context=2) leftover=0
+  psql:<stdin>:359: NOTICE:  NEXT_0066 platform tables granted: 48
+  [PASS] role gcos_platform_app: LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE (= true|false|false|false|false|false)
+  [PASS] no membership between gcos_app and gcos_platform_app (= 0)
+  [PASS] gcos_app is not a member of gcos_platform_app (pg_has_role) (= false)
+  [PASS] gcos_platform_app is not a member of gcos_app (= false)
+  [PASS] AFTER 0066: 0 policies reference a platform GUC (= 0)
+  [PASS] AFTER 0066: 39 policies use gcos_platform_app (37 rewritten + 2 ops_audit_entry) (= 39)
+  [PASS] identity helper now role-based (= true)
+  [PASS] replay_v3 authorizes on session_user + actor GUC kept for audit (= true|true)
+  [PASS] ops_audit_entry ENABLE + FORCE RLS (= true|true)
+  [PASS] ops_audit_entry boundary policies (2 scope + 2 append-only) (= 4)
+  [PASS] EXECUTE converged: claim(v1) (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: mark (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: claim_v2 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: claim_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: renew_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: complete_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: fail_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: dead_letter_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: replay_v3 (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: file_scan_claim (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] EXECUTE converged: platform_report_aggregates (gcos_app=false, gcos_platform_app=true) (= app=false|platform=true)
+  [PASS] kept for PlatformGuard on app pool: gcos_platform_resolve_session (app=true; not granted to platform role) (= app=true|platform=false)
+  [PASS] kept for policy helpers: gcos_tenant_id / gcos_user_id (= true|true)
+  [PASS] gcos_platform_app holds no DELETE on any table (= 0)
+  [PASS] gcos_platform_app holds no TRUNCATE on any table (= 0)
+  [PASS] gcos_platform_app EXECUTE on bounded function set (<= 160 of 173) (= true)
+  [PASS] gcos_app lost DELETE on 12 tightened tables (19 left of 31) (= 19)
+  [PASS] gcos_app lost INSERT/UPDATE on ops_outbox_delivery_attempt (keeps SELECT, no DELETE) (= true|false|false|false)
+  [PASS] gcos_app keeps INSERT on ops_outbox_entry (enqueue producer path) (= true|true)
+
+===== [3] SEED FIXTURES (as migadmin) =====
+  [PASS] seed tenants / sla instances / disputes / outbox / audit
+  [PASS] fixtures: 2 sla instances, 7 sla rules, 1 dispute, 2 outbox rows, 2 audit rows (= 2|7|1|2|2)
+
+===== [S1] gcos_app direct read of platform tables -> 0 rows / hidden =====
+  [PASS] S1 ops_sla_instance visible to gcos_app (no GUC) = 0 (= 0)
+  [PASS] S1 ops_dispute visible to gcos_app (no GUC) = 0 (= 0)
+  [PASS] S1 ops_audit_entry actor_scope=PLATFORM visible to gcos_app = 0 (= 0)
+  [PASS] S1 ops_sla_rule catalog remains readable (documented read-only catalog) (= 7)
+
+===== [S2] gcos_app forges SET LOCAL app.platform_ops_scope='1' -> still 0 rows =====
+  [PASS] S2 forged scope: ops_sla_instance = 0 (= 0)
+  [PASS] S2 forged scope: ops_dispute = 0 (= 0)
+
+===== [S3] gcos_app forges scope + actor_id + platform_context + identity GUC -> still 0 rows =====
+  [PASS] S3 forged scope+actor+context: ops_sla_instance = 0 (= 0)
+  [PASS] S3 forged scope+actor: PLATFORM audit rows visible = 0 (= 0)
+  [PASS] S3 forged identity review GUC: identity_case visible = 0 (= 0)
+
+===== [S4] gcos_app SET ROLE gcos_platform_app -> 42501 =====
+  [PASS] S4 SET ROLE gcos_platform_app denied (matched 'permission denied')
+  [PASS] S4 SET LOCAL ROLE gcos_platform_app denied (matched 'permission denied')
+  [PASS] S4 gcos_app is still gcos_app (= gcos_app)
+
+===== [S5] gcos_app calls platform SECURITY DEFINER functions -> 42501 =====
+  [PASS] S5 replay_v3 denied (matched 'permission denied for function')
+  [PASS] S5 claim_v3 denied (matched 'permission denied for function')
+  [PASS] S5 complete_v3 denied (matched 'permission denied for function')
+  [PASS] S5 gcos_file_scan_claim denied (matched 'permission denied for function')
+  [PASS] S5 gcos_platform_report_aggregates denied (matched 'permission denied for function')
+  [PASS] S5 gcos_app EXECUTE on replay_v3 = false (= false)
+
+===== [S6] gcos_platform_app (real login role) within its scope -> succeeds =====
+  [PASS] S6 platform reads ops_sla_instance across tenants = 2 (= 2)
+  [PASS] S6 platform reads ops_dispute = 1 (= 1)
+  [PASS] S6 platform reads PLATFORM audit rows = 1 (= 1)
+  [PASS] S6 platform claim_v3 claims the PENDING entry = 1 (= 1)
+  [PASS] S6 platform complete_v3 -> SENT (= SENT)
+  [PASS] S6 platform replay_v3 (with actor GUC for audit) -> PENDING|0 (= PENDING|0)
+  [PASS] S6 platform INSERT PLATFORM audit row succeeds (= 1)
+
+===== [S7] gcos_platform_app outside its scope -> denied =====
+  [PASS] S7 platform INSERT into non-platform table app_user denied (matched 'permission denied')
+  [PASS] S7 platform DELETE on ops_sla_instance denied (matched 'permission denied')
+  [PASS] S7 platform UPDATE on ops_audit_entry denied (no UPDATE privilege; append-only policy is the second layer) (matched 'permission denied')
+  [PASS] S7 platform DELETE on ops_audit_entry denied (no DELETE privilege; append-only policy is the second layer) (matched 'permission denied')
+  [PASS] S7 append-only policies present (defense in depth: UPDATE/DELETE USING false) (= 2)
+  [PASS] S7 platform cannot execute revoked 0058 v2 functions (= false|false)
+  [PASS] S7 platform is not a member of gcos_app (= false)
+
+===== [AUDIT] ops_audit_entry write boundary =====
+  [PASS] gcos_app INSERT actor_scope='PLATFORM' rejected by RLS (matched 'row-level security policy')
+  [PASS] forged row not persisted (= 0)
+  [PASS] gcos_app INSERT actor_scope='MERCHANT' still allowed (= 1)
+  [PASS] gcos_app UPDATE on ops_audit_entry denied (no privilege) (matched 'permission denied')
+  [PASS] gcos_app DELETE on ops_audit_entry denied (no privilege) (matched 'permission denied')
+
+===== [S12] platform audit traceability (real actor_id / request_id / role / object / result / time) =====
+  [PASS] S12 replay audit row: actor_id=ops-real-9, actor_role=PLATFORM_OWNER, request_id=req-replay-66, action=OUTBOX_REPLAY, target=OB2, result=REPLAY, created_at set (= 1)
+  [PASS] S12 PLATFORM audit row (A66-PLAT-2) hidden from gcos_app (= 0)
+  [PASS] S12 audit rows visible to gcos_platform_app (PLATFORM scope) = 3 (= 3)
+  [PASS] S12 replay_v3 as gcos_platform_app WITHOUT actor GUC is rejected (actor required for audit) (= OPS_OUTBOX_REPLAY_INVALID)
+
+===== [S10] two concurrent connections (gcos_app forging GUC vs gcos_platform_app) -> no identity bleed =====
+  [PASS] S10 concurrent gcos_app (forged GUC) sees 0 (= app_rows=0)
+  [PASS] S10 concurrent gcos_platform_app sees 2 (= plat_rows=2)
+
+===== [S11] rollback / connection reuse -> no GUC residue, identity is the role =====
+  [PASS] S11 platform role after ROLLBACK still reads by role (2 rows), not by GUC (= 2)
+  [PASS] S11 gcos_app after ROLLBACK sees 0 (no residue, no forge) (= 0)
+  [PASS] S11 connection reuse: tenant GUC gives 1 inside tx, 0 after COMMIT (= in_tx=1|reuse=0)
+  [PASS] S11 platform session with tenant GUC: still 2 inside tx and after COMMIT (role wins over GUC) (= tenant_scoped=2|after=2)
+
+===== [DOWN] 0066 Down -> ACL diff=0, policy snapshot diff=0, GUC predicate restored =====
+  [PASS] 0066 Down rc=0
+  NOTE: psql:<stdin>:276: NOTICE:  NEXT_0066_DOWN_ROLE_RETAINED: gcos_platform_app still has grants in other databases of this cluster; this database has revoked every privilege it granted.
+  psql:<stdin>:85: NOTICE:  NEXT_0066 down: platform table grants revoked on 48 tables
+  psql:<stdin>:253: NOTICE:  NEXT_0066 down: restored GUC predicate on 37 policies
+  [PASS] ACL snapshot after Down equals pre-0066 state (diff=0) (= 0)
+  [PASS] policy snapshot after Down equals pre-0066 state (text-exact diff=0) (= 0)
+  [PASS] Down: ops_audit_entry no RLS again (= false|false)
+  [PASS] Down: gcos_app EXECUTE claim_v3 restored (= true)
+  [PASS] Down: gcos_app DELETE on identity_case restored (= true)
+  [PASS] Down: gcos_app INSERT on ops_outbox_delivery_attempt restored (= true)
+  [PASS] Down: zero local privileges for gcos_platform_app (role_exists|rel|fn|schema|memberships) (= true|0|0|0|0)
+  NOTE: role exists after Down = true (true only if another database in this shared cluster still holds grants for it; in a single-DB deployment Down drops the role — see NOTICE above)
+
+===== [REUP] 0066 Up again (idempotent) -> same ACL/policies as first Up =====
+  [PASS] 0066 ReUp rc=0
+  [PASS] ReUp: 0 policies reference platform GUC (= 0)
+  [PASS] ReUp: 39 role-based policies again (= 39)
+  [PASS] ReUp ACL snapshot equals first Up (diff=0) (= 0)
+  [PASS] ReUp policy snapshot equals first Up (diff=0) (= 0)
+  [PASS] ReUp is idempotent: Up a third time still 0 GUC policies (= 0)
+
+===== [0056-DOWN] 0056 Down still works with 0066 present (no regression of 0056 semantics) =====
+  [PASS] 0056 Down rc=0 with 0066 applied
+  [PASS] 0056 Down: gcos_order_access_resolve dropped (= 0)
+  [PASS] 0056 Down: legacy order_access grants restored (gcos_app UPDATE+DELETE) (= true|true)
+  [PASS] 0056 ReUp rc=0
+  [PASS] after 0056 ReUp: 3 unified policies are GUC-based again (known ordering caveat: re-apply 0066) (= 3)
+  [PASS] 0066 Up re-applied after 0056 ReUp rc=0
+  [PASS] after 0066 re-apply: 0 GUC platform policies left again (= 0)
+
+===== [CLEANUP] =====
+  [PASS] scratch DB dropped
+
+SUMMARY PASS=108 FAIL=0 END_UTC=2026-12-17T06:38:05Z

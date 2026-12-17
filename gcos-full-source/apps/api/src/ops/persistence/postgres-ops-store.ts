@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { Pool, PoolClient } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import { opsId, opsNow } from '../ops.ids';
 import { PostgresOutboxWriter } from '../adapters/postgres-outbox-writer';
 import { OpsDomainError } from '../ops.errors';
@@ -107,7 +107,7 @@ interface IdempotencyInput {
 export class PostgresOpsStore {
   private readonly writer: PostgresOutboxWriter;
 
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {
     this.writer = new PostgresOutboxWriter(pool);
   }
 

@@ -1,7 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { newUlid } from '@gcos/shared';
 import { DATABASE_POOL, withTenant } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import type { ProviderWebhookAuditStore } from '../provider-binding.store';
 import type { ProviderId, ProviderWebhookAuditRecord } from '../provider.types';
 
@@ -50,11 +51,18 @@ const SELECT_SQL = `
 
 @Injectable()
 export class PostgresWebhookAuditStore implements ProviderWebhookAuditStore {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(
+    @Inject(DATABASE_POOL) private readonly pool: Pool,
+    // D-001: the platform branch (null-tenant audit rows) MUST run on the
+    // dedicated platform pool (gcos_platform_app). No fallback to the shared
+    // merchant pool: absent platform pool fails closed at first use.
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly platformPool?: Pool,
+  ) {}
 
-  /** Fail-closed PLATFORM dual-GUC transaction for null-tenant audit rows. */
+  /** Fail-closed PLATFORM transaction for null-tenant audit rows (platform pool). */
   private async withPlatformAudit<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
+    if (!this.platformPool) throw new Error('PLATFORM_DATABASE_POOL_REQUIRED');
+    const client = await this.platformPool.connect();
     try {
       await client.query('BEGIN');
       await client.query(`SELECT set_config('app.platform_ops_scope', '1', true)`);

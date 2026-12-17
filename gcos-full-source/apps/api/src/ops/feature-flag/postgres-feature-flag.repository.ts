@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import type { FeatureFlagRepositoryPort } from './feature-flag.port';
 import type {
   FeatureFlag,
@@ -91,7 +91,7 @@ function toEvent(r: Row): FeatureFlagEvent {
  */
 @Injectable()
 export class PostgresFeatureFlagRepository implements FeatureFlagRepositoryPort {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   isDurable(): boolean {
     return true;

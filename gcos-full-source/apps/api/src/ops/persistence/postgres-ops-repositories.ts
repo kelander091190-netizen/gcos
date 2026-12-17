@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
-import { DATABASE_POOL } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import { PostgresOutboxWriter } from '../adapters/postgres-outbox-writer';
 import type {
   Dispute,
@@ -154,7 +154,7 @@ const AUDIT_COLS = `id, actor_scope, actor_id, actor_role, action, target, reaso
 
 @Injectable()
 export class PostgresDisputeRepository {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   /**
    * Run fn inside ONE transaction carrying the server-derived 0056 RLS
@@ -315,7 +315,7 @@ export class PostgresDisputeRepository {
 
 @Injectable()
 export class PostgresTicketRepository {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   private async hydrate(rows: readonly Row[]): Promise<SupportTicket[]> {
     if (rows.length === 0) return [];
@@ -399,7 +399,7 @@ export class PostgresTicketRepository {
 
 @Injectable()
 export class PostgresNotificationRepository {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   async append(notification: UserNotification): Promise<UserNotification> {
     await this.pool.query(
@@ -454,7 +454,7 @@ export class PostgresNotificationRepository {
 @Injectable()
 export class PostgresOutboxRepository {
   private readonly writer: PostgresOutboxWriter;
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {
     this.writer = new PostgresOutboxWriter(pool);
   }
 
@@ -509,7 +509,7 @@ export class PostgresOutboxRepository {
 
 @Injectable()
 export class PostgresPlatformAdminRepository {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   async listUsers(): Promise<PlatformUser[]> {
     const result = await this.pool.query(
@@ -588,7 +588,7 @@ function toSetting(r: Row): SystemSetting {
 
 @Injectable()
 export class PostgresOpsAuditRepository {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   async append(entry: OpsAuditEntry): Promise<OpsAuditEntry> {
     await this.pool.query(
@@ -626,7 +626,7 @@ export class PostgresOpsRepositoryBundle {
   readonly admin: PostgresPlatformAdminRepository;
   readonly audit: PostgresOpsAuditRepository;
 
-  constructor(@Inject(DATABASE_POOL) pool: Pool) {
+  constructor(@Inject(PLATFORM_DATABASE_POOL) pool: Pool) {
     this.disputes = new PostgresDisputeRepository(pool);
     this.tickets = new PostgresTicketRepository(pool);
     this.notifications = new PostgresNotificationRepository(pool);

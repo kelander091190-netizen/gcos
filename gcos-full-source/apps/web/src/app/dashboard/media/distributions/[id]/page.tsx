@@ -31,7 +31,7 @@ export default function DistributionDetail() {
     setError("");
     mediaGet<Row>(`/distributions/${id}`).then((r) => {
       if (r.ok) { setData(r.data); setRid(r.request_id); }
-      else { setError(`${r.error.code}: ${r.error.message}`); setRid(r.error.request_id); }
+      else { setError(errorMessage(r)); setRid(r.error.request_id); }
     }).finally(() => setLoading(false));
   }, [id]);
   useEffect(load, [load, nonce]);

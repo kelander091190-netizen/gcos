@@ -10,9 +10,9 @@ import { MediaPublicTrackingService } from './media-public-tracking.service';
  *
  *  - NO SessionGuard, NO cookies, NO credentials.
  *  - 200 -> { ok, data: { slug, destination_path, deduplicated }, request_id }
- *  - 404 MEDIA_PUBLIC_NOT_FOUND (unknown / malformed slug OR unsafe stored target)
- *  - 410 MEDIA_PUBLIC_GONE      (inactive OR expired — never distinguished)
- *  - 429 MEDIA_PUBLIC_RATE_LIMITED (per IP+slug sliding window)
+ *  - 404 SLUG_NOT_FOUND   (unknown / malformed slug OR unsafe stored target — fail-closed)
+ *  - 410 LINK_GONE         (inactive OR expired — never distinguished)
+ *  - 429 RATE_LIMITED      (per IP+slug sliding window; X-RateLimit-Scope: in-process)
  */
 @ApiTags('Media Public')
 @Controller('t')

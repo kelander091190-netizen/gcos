@@ -13,7 +13,7 @@ export default function AssetDetail() {
   const { id } = useParams<{ id: string }>(); const router = useRouter();
   const [data, setData] = useState<Row | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [rid, setRid] = useState(""); const [nonce, setNonce] = useState(0);
   const [formError, setFormError] = useState(""); const [feedback, setFeedback] = useState(""); const [result, setResult] = useState<unknown>(null);
-  const load = useCallback(() => { setLoading(true); mediaGet<Row>(`/assets/${id}`).then((r) => { if (r.ok) { setData(r.data); setRid(r.request_id); } else { setError(`${r.error.code}: ${r.error.message}`); setRid(r.error.request_id); } }).finally(() => setLoading(false)); }, [id]);
+  const load = useCallback(() => { setLoading(true); mediaGet<Row>(`/assets/${id}`).then((r) => { if (r.ok) { setData(r.data); setRid(r.request_id); } else { setError(errorMessage(r)); setRid(r.error.request_id); } }).finally(() => setLoading(false)); }, [id]);
   useEffect(load, [load, nonce]);
   const mutate = async (fn: () => Promise<unknown>) => { try { const r = await fn(); setResult(r); setFeedback("操作成功"); load(); } catch (e) { setFormError(String(e)); throw e; } };
   const send = (path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) => mutate(async () => { const r = await mediaRequest(path, method, body); if (!r.ok) throw new Error(errorMessage(r)); return r.data; });

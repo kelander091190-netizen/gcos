@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { analyticsQuery, asRecord, ATTEMPT_STATUSES, buildIsoWindow, canReconcile, DISTRIBUTION_STATUSES, formatDateTime, formatDay, formatMinorMoney, itemsOf, percent, recentWindowDates, reconcilePayload, retentionActionsAllowed, sourceLabel, statusLabel, statusTone } from "@/lib/media-format";
-import { errorMessage, idempotencyKey, queryString } from "@/lib/media-api";
+import { errorMessage, idempotencyKey, isRateLimitedCode, queryString } from "@/lib/media-api";
 
 describe("Media pure helpers", () => {
   it("formats CNY minor units", () => expect(formatMinorMoney(12345)).toBe("¥123.45"));
@@ -110,6 +110,28 @@ describe("Media pure helpers", () => {
   it("explains state conflicts", () => {
     const message = errorMessage({ ok: false, error: { code: "MEDIA_STATE_CONFLICT", message: "conflict", request_id: "rid-s", retryable: false } });
     expect(message).toContain("当前状态不允许");
+  });
+  it("recognises every rate-limit code naming variant", () => {
+    for (const code of ["MEDIA_RATE_LIMITED", "RATE_LIMITED", "MEDIA_PUBLIC_RATE_LIMITED", "HTTP_429", "rate_limited"]) {
+      expect(isRateLimitedCode(code)).toBe(true);
+    }
+    expect(isRateLimitedCode("MEDIA_STATE_CONFLICT")).toBe(false);
+    expect(isRateLimitedCode(null)).toBe(false);
+  });
+  it("renders rate limited errors without crashing and keeps code + request_id", () => {
+    for (const code of ["MEDIA_RATE_LIMITED", "RATE_LIMITED", "HTTP_429"]) {
+      const message = errorMessage({ ok: false, error: { code, message: "Too many requests", request_id: "rid-rl", retryable: true } });
+      expect(message).toContain(code);
+      expect(message).toContain("限流");
+      expect(message).toContain("rid-rl");
+    }
+  });
+  it("renders an unknown or missing error code safely", () => {
+    const renamed = errorMessage({ ok: false, error: { code: "MEDIA_SOMETHING_NEW", message: "new code", request_id: "rid-x", retryable: false } });
+    expect(renamed).toContain("MEDIA_SOMETHING_NEW");
+    expect(renamed).toContain("rid-x");
+    const broken = errorMessage({ ok: false, error: { message: "no code", request_id: "", retryable: false } } as unknown as Parameters<typeof errorMessage>[0]);
+    expect(broken).toContain("UNKNOWN_ERROR");
   });
   it("sends either days or a complete from/to pair for analytics", () => {
     expect(analyticsQuery({ days: 14 })).toBe("?days=14");

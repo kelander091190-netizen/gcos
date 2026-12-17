@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
-import { DATABASE_POOL } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import type {
   DisputeRepositoryPort,
   NotificationRepositoryPort,
@@ -124,7 +124,7 @@ function countBy(rows: readonly { status: string }[]): Record<string, number> {
 export class PostgresOpsReadStore implements OpsReadStorePort {
   readonly mode = 'postgres' as const;
 
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   /**
    * 0056 RLS context for read paths: every ops_dispute query runs inside one

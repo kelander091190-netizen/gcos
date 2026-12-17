@@ -12,7 +12,7 @@ export default function ChannelsPage() {
   const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [rid, setRid] = useState(""); const [nonce, setNonce] = useState(0);
   const [formError, setFormError] = useState(""); const [feedback, setFeedback] = useState(""); const [result, setResult] = useState<unknown>(null); const [busy, setBusy] = useState(false);
   const load = useCallback(() => { setLoading(true); setError(""); Promise.all([mediaGet<{ items: Row[] }>("/channels"), mediaGet<{ items: Row[] }>("/channels/providers")]).then(([a, b]) => {
-    if (!a.ok || !b.ok) { const f = !a.ok ? a : !b.ok ? b : null; if (f && !f.ok) { setError(`${f.error.code}: ${f.error.message}`); setRid(f.error.request_id); } return; }
+    if (!a.ok || !b.ok) { const f = !a.ok ? a : !b.ok ? b : null; if (f && !f.ok) { setError(errorMessage(f)); setRid(f.error.request_id); } return; }
     setRows(a.data.items ?? []); setProviders(b.data.items ?? []); setRid(a.request_id);
   }).finally(() => setLoading(false)); }, []);
   useEffect(load, [load, nonce]);

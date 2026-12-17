@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Pool } from 'pg';
 import type { Request } from 'express';
 import { ok, newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { PlatformGuard, RequirePlatform } from '../platform/platform.guard';
 import { withPlatformContext } from './media.repository';
 
@@ -22,7 +22,8 @@ export interface PlatformMediaEnvelope {
  * Platform-scope READ-ONLY cross-tenant Media monitoring (taskbook §7.10).
  *
  * Trust boundary — stated explicitly:
- *  - Every query runs inside withPlatformContext(): transaction-local
+ *  - Every query runs on the DEDICATED PLATFORM_DATABASE_POOL (platform role, 0066)
+ *    inside withPlatformContext(): transaction-local
  *    app.platform_ops_scope='1' + app.platform_actor_id=<platform user id>.
  *    That is the ONLY way the FORCE-RLS tenant policies open up; the pool role
  *    is gcos_app (NOSUPERUSER NOBYPASSRLS) and the merchant-scope controllers
@@ -35,7 +36,7 @@ export interface PlatformMediaEnvelope {
  */
 @Injectable()
 export class PlatformMediaService {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   async read(
     actorId: string,
@@ -115,7 +116,7 @@ export class PlatformMediaController {
     return ok(
       await this.platformMedia.read(this.actorId(req), rid, 'channels', async (client) => {
         const result = await client.query(
-          `SELECT tenant_id, id, provider_code, status, display_name, auth_mode, last_health_check_at, created_at
+          `SELECT tenant_id, id, provider_code, status, display_name, auth_mode, last_health_at AS last_health_check_at, created_at
              FROM media_channel_account
             WHERE deleted_at IS NULL
             ORDER BY created_at DESC, id DESC

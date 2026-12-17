@@ -394,7 +394,7 @@ describe('OutboxWorkerService.health', () => {
     expect(h.backlog.expired_leases).toBe(1);
     expect(h.enabled).toBe(false);
     expect(h.delivery_attempts.available).toBe(true);
-    expect(h.pool.fallback_to_shared_pool).toBe(true);
+    expect(h.pool.fallback_to_shared_pool).toBe(false);
   });
 
   it('degrades gracefully on DB error', async () => {

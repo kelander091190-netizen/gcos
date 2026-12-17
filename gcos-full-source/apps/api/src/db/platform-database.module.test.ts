@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Pool, PoolClient } from 'pg';
 import {
   PLATFORM_DATABASE_URL_ENV_KEY,
+  isPlatformPoolFallback,
   resolvePlatformPool,
   withPlatformContext,
 } from './platform-database.module';
@@ -46,31 +47,43 @@ function makePool(): { pool: Pool; calls: Call[]; guc: Record<string, string>; s
 describe('resolvePlatformPool', () => {
   const shared = {} as Pool;
 
-  it('falls back to the shared pool when PLATFORM_DATABASE_URL is absent', () => {
-    const r = resolvePlatformPool({}, shared);
-    expect(r.pool).toBe(shared);
-    expect(r.fallbackToSharedPool).toBe(true);
+  it('FAILS CLOSED when PLATFORM_DATABASE_URL is absent (no shared-pool fallback)', () => {
+    expect(() => resolvePlatformPool({}, shared)).toThrow('PLATFORM_DATABASE_URL_REQUIRED');
   });
 
-  it('falls back for a blank value', () => {
-    const r = resolvePlatformPool({ [PLATFORM_DATABASE_URL_ENV_KEY]: '   ' }, shared);
-    expect(r.fallbackToSharedPool).toBe(true);
+  it('FAILS CLOSED for a blank PLATFORM_DATABASE_URL', () => {
+    expect(() =>
+      resolvePlatformPool({ [PLATFORM_DATABASE_URL_ENV_KEY]: '   ' }, shared),
+    ).toThrow('PLATFORM_DATABASE_URL_REQUIRED');
   });
 
-  it('creates a dedicated pool for a valid URL', () => {
+  it('creates a dedicated pool for a valid gcos_platform_app URL', () => {
     const created = {} as Pool;
     const r = resolvePlatformPool(
-      { [PLATFORM_DATABASE_URL_ENV_KEY]: 'postgresql://gcos_app:pw@127.0.0.1:5432/gcos_test' },
+      { [PLATFORM_DATABASE_URL_ENV_KEY]: 'postgresql://gcos_platform_app:pw@127.0.0.1:5432/gcos_test' },
       shared,
       () => created,
     );
     expect(r.pool).toBe(created);
+    expect(r.pool).not.toBe(shared);
     expect(r.fallbackToSharedPool).toBe(false);
+  });
+
+  it('rejects the merchant role gcos_app on the platform pool', () => {
+    expect(() =>
+      resolvePlatformPool(
+        { [PLATFORM_DATABASE_URL_ENV_KEY]: 'postgresql://gcos_app:pw@127.0.0.1:5432/gcos_test' },
+        shared,
+      ),
+    ).toThrow('PLATFORM_DATABASE_URL_ROLE_FORBIDDEN');
   });
 
   it('rejects a non-postgres protocol', () => {
     expect(() =>
-      resolvePlatformPool({ [PLATFORM_DATABASE_URL_ENV_KEY]: 'mysql://u:p@h/db' }, shared),
+      resolvePlatformPool(
+        { [PLATFORM_DATABASE_URL_ENV_KEY]: 'mysql://gcos_platform_app:pw@h/db' },
+        shared,
+      ),
     ).toThrow('PLATFORM_DATABASE_URL_INVALID');
   });
 
@@ -94,11 +107,23 @@ describe('resolvePlatformPool', () => {
       resolvePlatformPool(
         {
           [PLATFORM_DATABASE_URL_ENV_KEY]:
-            'postgresql://gcos_app:pw@127.0.0.1:5432/gcos_test?options=-c%20bypassrls%3Don',
+            'postgresql://gcos_platform_app:pw@127.0.0.1:5432/gcos_test?options=-c%20bypassrls%3Don',
         },
         shared,
       ),
     ).toThrow('PLATFORM_DATABASE_URL_PRIVILEGED_ROLE_FORBIDDEN');
+  });
+
+  it('never returns the shared pool, even when one is supplied', () => {
+    const created = {} as Pool;
+    const r = resolvePlatformPool(
+      { [PLATFORM_DATABASE_URL_ENV_KEY]: 'postgresql://gcos_platform_app:pw@127.0.0.1:5432/gcos_test' },
+      shared,
+      () => created,
+    );
+    expect(r.pool).toBe(created);
+    expect(r.fallbackToSharedPool).toBe(false);
+    expect(isPlatformPoolFallback()).toBe(false);
   });
 });
 

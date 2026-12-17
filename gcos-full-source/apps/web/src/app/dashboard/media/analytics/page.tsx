@@ -48,7 +48,7 @@ export default function AnalyticsPage() {
       mediaGet<Row>(`/analytics/anomalies${qs}`),
     ]).then((rs) => {
       const failed = rs.find((r) => !r.ok);
-      if (failed && !failed.ok) { setError(`${failed.error.code}: ${failed.error.message}`); setRid(failed.error.request_id); return; }
+      if (failed && !failed.ok) { setError(errorMessage(failed)); setRid(failed.error.request_id); return; }
       const next: Record<string, Row> = {};
       rs.forEach((r, i) => { if (r.ok) next[["overview", "channels", "content", "quality", "anomalies"][i]] = r.data; });
       setData(next);

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import {
   PUBLIC_DEDUPE_WINDOW_SECONDS,
   PUBLIC_RATE_LIMIT_MAX,
@@ -33,6 +33,7 @@ export interface PublicRedirectAudit {
  *
  * Trust boundary — stated explicitly:
  *  - The caller is anonymous; NO tenant context exists, so the slug lookup runs
+ *    on the DEDICATED PLATFORM_DATABASE_POOL (platform role, 0066)
  *    under the platform dual GUC (app.platform_ops_scope='1' +
  *    app.platform_actor_id='system:media-public-redirect') which is the only
  *    way to find a tenant row by a global slug under FORCE RLS. This module
@@ -52,7 +53,7 @@ export class MediaPublicTrackingService {
   private readonly lastEventAt = new Map<string, number>();
   private readonly salt = `${process.pid}:${Math.random().toString(36).slice(2)}`;
 
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   /** Headers / config exposed to the controller. */
   publicConfig(): { window_ms: number; max: number; dedupe_window_seconds: number; scope: 'in-process' } {

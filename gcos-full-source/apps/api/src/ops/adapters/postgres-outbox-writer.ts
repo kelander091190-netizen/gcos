@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
-import { DATABASE_POOL } from '../../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import { opsOutboxId } from '../ops.ids';
 import type { OutboxEntry } from '../ops.types';
 import type { NotificationEnqueueInput } from '../ops.types';
@@ -48,7 +48,7 @@ function toEntry(row: Record<string, unknown>): OutboxEntry {
  */
 @Injectable()
 export class PostgresOutboxWriter {
-  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
+  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
 
   private params(input: NotificationEnqueueInput): unknown[] {
     return [

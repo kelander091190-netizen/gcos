@@ -34,7 +34,7 @@ export default function LeadsPage() {
     setError("");
     mediaGet<Row>("/leads" + queryString({ q, status, page, page_size: 20 })).then((r) => {
       if (r.ok) { setData(r.data); setRid(r.request_id); }
-      else { setError(`${r.error.code}: ${r.error.message}`); setRid(r.error.request_id); }
+      else { setError(errorMessage(r)); setRid(r.error.request_id); }
     }).finally(() => setLoading(false));
   }, [q, status, page, nonce]);
 
@@ -42,7 +42,7 @@ export default function LeadsPage() {
     setPolicyError("");
     mediaGet<Row>("/leads/retention-policy").then((r) => {
       if (r.ok) { setPolicy(r.data); setPolicyRid(r.request_id); }
-      else { setPolicy(null); setPolicyError(`${r.error.code}: ${r.error.message}`); setPolicyRid(r.error.request_id); }
+      else { setPolicy(null); setPolicyError(errorMessage(r)); setPolicyRid(r.error.request_id); }
       setPolicyLoaded(true);
     });
   }, [nonce]);

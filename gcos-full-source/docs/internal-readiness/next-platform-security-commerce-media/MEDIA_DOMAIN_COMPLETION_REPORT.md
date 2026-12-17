@@ -95,3 +95,37 @@
 - `./node_modules/.bin/vitest run src/media` → 12 files passed，**345 passed**（既有 284 + worker 新增 18 + media-phase2 新增 43；其中既有 10 个文件 284 项未改）。
 - `./node_modules/.bin/vitest run`（全量）→ exit 0，**200 passed | 20 skipped (220 files)**，**1804 passed | 215 skipped (2019 tests)**，0 failed。
 - 未执行：真实 PG16 上应用 0063/0065 后的 HTTP 集成测试（属 db-lead / qa-lead 范围）。本报告不声称该项 PASS。
+
+## 9. 第二轮任务遗留项核对（GCOS-NEXT-SECURITY-BOUNDARY-AND-COMMERCE-FINAL-CLOSURE-001）
+
+### 9.1 平台池切换（0066）
+- `platform-media.controller.ts:6,38`：`PlatformMediaService` 注入 `PLATFORM_DATABASE_POOL`（平台角色池），`withPlatformContext(this.pool, 'platform:'+actorId, …)` 走平台池；不再使用共享 `DATABASE_POOL`（gcos_app）。
+- `media-tracking.service.ts`：`media-public-tracking.service.ts:4,55` 注入 `PLATFORM_DATABASE_POOL`，匿名 `/t/:slug` 的全局 slug 查找与 `ops_audit_entry` 审计写均走平台池。
+- `media.module.ts:16,33`：`imports: [PlatformDatabaseModule]`（显式引入 backend-lead 的 `@Global()` 模块）；未改 `app.module.ts`。
+- 0066 后 `gcos_app` 即使设 platform GUC 也读不到跨租户行：本模块两处平台作用域访问均不再依赖该路径。
+
+### 9.2 遗留项逐条
+| 项 | 结论 |
+|---|---|
+| `MEDIA_RATE_LIMITED` 限流器 | 匿名 `/t/:slug` 超限返回 HTTP 429，`error.code = 'RATE_LIMITED'`，头 `X-RateLimit-Scope: in-process`、`X-RateLimit-Limit`；`MediaErrorCode` 中的 `MEDIA_RATE_LIMITED` 保留但 media 目录无构造点（未用于 `/t/:slug`）。前端 `isRateLimitedCode()` 已同时兼容两种命名。 |
+| DRAFT 状态 HTTP 行为 | 已实现：`POST /media/distributions` → `status='DRAFT'`；`POST /media/distributions/:id/queue` 仅 DRAFT 可入队，非 DRAFT → 409 `MEDIA_STATE_CONFLICT`，门禁失败 → 422 `MEDIA_SCAN_NOT_CLEAN` / `MEDIA_CHANNEL_UNAVAILABLE`。证据：服务层代码 `media-distributions.service.ts` `create()`/`queue()`；HTTP 级验证由 qa-lead 执行（media-backend 未起 HTTP 服务器）。 |
+| Lead 自动保留期清理 | 保持默认禁用：`media_lead_retention_policy.enabled=false`、`decision_status='PENDING_BUSINESS_DECISION'`；无自动删除作业接线；`PATCH /media/leads/retention-policy` 仅在商户显式 `auto_expire_enabled=true` 且给出 `retention_days` 时才置 `enabled=true`（需业务确认，D-005 候选值 365 天 / `MARK_EXPIRED` 优先 / `ANONYMIZE` 可选且不可逆）。 |
+| `file_id` 强一致引用 | 0063 已用 BEFORE INSERT/UPDATE 触发器 `gcos_media_asset_version_file_guard`（SECURITY INVOKER，`file_object` 同租户存在性，否则 23503 `MEDIA_ASSET_VERSION_FILE_MISSING`），缺失历史行由 `media_asset_version_missing_file_v` 暴露。评估：触发器已等价强制同租户存在性，且比 FK 多一层租户一致性校验（FK 只能约束 id、不能约束 tenant_id 相同）；**不向 db-lead 提 0067 需求**。 |
+| 下载拒绝审计 / Outbox-SLA 独立权限 | 非 media 所有权（`files/**`、`ops/**`、`infrastructure/db/**`），media-backend 未核改。 |
+| Media API 与前端权限/状态/错误码一致 | 状态 10 值（DRAFT/QUEUED/PROCESSING/PUBLISHING/RETRY_WAIT/SUCCEEDED/FAILED/CANCELLED/DEAD_LETTER/UNKNOWN_RESULT）与 0063 CHECK 一致；attempt 6 值（PROCESSING/SUCCEEDED/FAILED/TIMEOUT/UNKNOWN/FENCED）；`/t/:slug` 404 `SLUG_NOT_FOUND` / 410 `LINK_GONE` / 429 `RATE_LIMITED`；create 响应同时含 `created` 与 `idempotent_replay`。 |
+
+### 9.3 八子域完整性（已实现 / 缺什么）
+| 子域 | 已实现 | 缺什么 / 限制 |
+|---|---|---|
+| Home | `GET /media/home/overview`、`GET /media/usage`（复用 0060 表） | 无套餐配额明细（`limits` 未建模，未伪造） |
+| Channel | `GET /media/channels/providers`、CRUD-ish：bind/list/get/health-check/pause/resume/disconnect | 健康检查为 Mock（无真实社交 OAuth/API，按纪律冻结） |
+| Asset | import/list/get/update/archive/delete/createVersion/review（CLEAN 门禁） | 真实对象存储上传/扫描由 `files/**` 提供，media 只存 `file_id` 逻辑引用 |
+| Distribution | DRAFT 创建 → queue → worker 可靠发布（claim/intent/外部调用/finalize CAS）→ retry/cancel/reconcile；attempt 全字段可追溯 | 真实 Provider 未接入（只有 Mock adapter）；自动对账依赖 `MEDIA_WORKER_ENABLED=1` |
+| Analytics | overview/channels/content/quality/anomalies + refresh；`from/to` 窗口、`window` 回显、`raw_events/deduplicated_events/dedup_key` | 去重键存于 `metadata->>'event_idempotency_key'`，无专用列/唯一索引（建议后续迁移） |
+| Growth | insights list/recompute/ack/action/dismiss；`GET /media/growth/funnel`（4 段，mock 流量单列 `mock_events`）、`GET /media/growth/lead-sources` | 无 AI 生成（按纪律）；漏斗阶段名对外为 `IMPRESSION/CLICK/LEAD/CONVERSION` |
+| Leads | CRUD-lite、notes、activity、`duplicate_of_lead_id`/`duplicate_count`、留存策略 GET/PATCH（默认禁用） | 自动过期/匿名化作业未接线（等 D-005 业务确认）；重复检测为页内规范化键比对（最多 5000 条） |
+| Attribution & Campaign | campaigns CRUD/status/performance；tracking-links list/create/PATCH `is_active`；attribution ingest/orders/compute/get；FIRST_TOUCH/LAST_TOUCH/LINEAR；`ATTRIBUTION_RULE_VERSION='v1'` 常量 | `attribution_rule_version` 无 DB 列、未在响应暴露（建议 0066+ 加列）；`media_order_attribution` 依赖内部 Mock 订单链路 `order_no` |
+
+### 9.4 真实 PG16 故障注入
+- 状态：**NOT EXECUTED**（media-backend 无隔离 PG16 口令；不改 db-lead/qa-lead 共享验证容器）。详见 `evidence/media/PG16_WORKER_FAULT_INJECTION_STATUS.md`（含给 qa-lead 的 3 场景 psql 执行步骤）。
+- Mock 适配器通过 ≠ 真实社交平台发布成功；本模块**未**做真实社交发布。
