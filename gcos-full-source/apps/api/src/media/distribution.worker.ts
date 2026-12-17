@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import {
   EXTERNAL_STATUS,
   WORKER_ACTOR_ID,
@@ -69,10 +69,11 @@ import { MediaAnalyticsService } from './media-analytics.service';
  * by querying the provider (automatically, or through the merchant-triggered
  * reconcile / resolve endpoints).
  *
- * Every transaction uses the transaction-local platform dual GUC
- * (app.platform_ops_scope='1' + app.platform_actor_id='system:media-worker') via
- * withPlatformContext(), which the 0060/0063 RLS policy accepts in addition to
- * the tenant branch.
+ * Every transaction runs on the DEDICATED PLATFORM_DATABASE_POOL (0066 platform
+ * role `gcos_platform_app`: that is what selects the platform RLS branch) via
+ * withPlatformContext(), which additionally sets the transaction-local audit
+ * GUCs (app.platform_ops_scope='1' + app.platform_actor_id='system:media-worker').
+ * The shared gcos_app pool can no longer authorise cross-tenant access.
  */
 
 const WORKER_ACTOR = WORKER_ACTOR_ID;
@@ -314,7 +315,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
   private ticking = false;
 
   constructor(
-    @Inject(DATABASE_POOL) private readonly pool: Pool,
+    // 0066: the worker is a cross-tenant PLATFORM actor -> dedicated platform pool
+    // (the platform RLS branch keys on current_user = 'gcos_platform_app'; GUCs are audit-only).
+    @Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool,
     private readonly adapters: ChannelAdapterRegistry,
     @Optional() private readonly analytics?: MediaAnalyticsService,
   ) {
@@ -546,7 +549,7 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     const isDefinite = definite.includes(normalized.code);
     return {
       status: 'FAILED',
-      retryable: definite ? false : true,
+      retryable: !isDefinite,
       errorCode: normalized.code,
       errorMessage: normalized.message,
       platformPostRef: null,
