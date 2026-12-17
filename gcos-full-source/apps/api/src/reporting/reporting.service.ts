@@ -274,7 +274,11 @@ export class ReportingService {
     const period: ReportPeriod = { from: query.from, to: query.to };
     const currency = query.currency ?? null;
     const [dashboardResult, aggregateResult, opsSnapshot] = await Promise.all([
-      (this.platformPool ?? this.pool).query<SqlRow>(PLATFORM_DASHBOARD_SQL, [tokenHash]),
+      // gcos_platform_dashboard is token-self-authenticating and remains granted
+      // only to gcos_app after 0066; calling it on the platform pool would 42501.
+      // gcos_platform_report_aggregates WAS moved to gcos_platform_app by 0066.
+      // Revisit both in 0067 once the platform console routes are switched.
+      this.pool.query<SqlRow>(PLATFORM_DASHBOARD_SQL, [tokenHash]),
       (this.platformPool ?? this.pool).query<SqlRow>(PLATFORM_AGGREGATE_SQL, [tokenHash, query.from, query.to, currency]),
       this.opsRead.snapshot(),
     ]);

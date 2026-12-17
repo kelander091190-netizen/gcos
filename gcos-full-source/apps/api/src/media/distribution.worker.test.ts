@@ -4,6 +4,7 @@ import { MediaDistributionWorker } from './distribution.worker';
 import { ChannelAdapterRegistry } from './channel-adapter/channel-adapter.registry';
 import { MockChannelAdapter } from './channel-adapter/mock-channel.adapter';
 import type { MediaAnalyticsService } from './media-analytics.service';
+import { classifyPublishOutcome, deriveProviderIdempotencyKey } from './media-reliability.logic';
 
 /* -------------------------------------------------------------------------- */
 /* Test identifiers (26-char ULIDs)                                           */
@@ -1160,3 +1161,155 @@ describe('MediaDistributionWorker — polling lifecycle', () => {
 function summary0(summary: { claimed: number }): number {
   return summary.claimed;
 }
+
+/* -------------------------------------------------------------------------- */
+/* §3.2 failureFromError regression — retryable must be `!isDefinite`          */
+/* -------------------------------------------------------------------------- */
+
+describe('MediaDistributionWorker — failure classification (9 behaviours)', () => {
+  const classify = (worker: MediaDistributionWorker, code: string) =>
+    (
+      worker as unknown as {
+        failureFromError: (n: { code: string; message: string; retryable: boolean }) => {
+          retryable: boolean;
+          uncertain: boolean;
+          errorCode: string | null;
+          externalStatus: string | null;
+        };
+      }
+    ).failureFromError({ code, message: `simulated ${code}`, retryable: false });
+
+  const definiteCases: Array<[string, string]> = [
+    ['NOT_CONNECTED', 'channel not connected'],
+    ['AUTH_EXPIRED', 'authorization expired'],
+    ['INSUFFICIENT_SCOPE', 'missing publish scope'],
+    ['CHANNEL_PAUSED', 'channel paused'],
+    ['CHANNEL_ERROR', 'deterministic business error'],
+  ];
+
+  it.each(definiteCases)('%s (%s) is a definite failure: never retried and not uncertain', (_code, label) => {
+    const db = new FakeDb();
+    const { worker } = makeWorker(db);
+    const normalized = classify(worker, _code);
+    expect(normalized.errorCode).toBe(_code);
+    expect(normalized.retryable).toBe(false);
+    expect(normalized.uncertain).toBe(false);
+    expect(normalized.externalStatus).toBe('FAILED');
+    const decision = classifyPublishOutcome({
+      publish: {
+        status: 'FAILED',
+        retryable: normalized.retryable,
+        errorCode: _code,
+        errorMessage: label,
+        platformPostRef: null,
+        result: null,
+        uncertain: normalized.uncertain,
+        externalRequestId: null,
+        externalStatus: normalized.externalStatus,
+        resultPayload: null,
+        duplicate: false,
+      },
+      attemptCount: 1,
+      maxAttempts: 3,
+      now: NOW,
+    });
+    expect(decision.status).toBe('FAILED');
+    expect(decision.reconciliationRequired).toBe(false);
+  });
+
+  const transientCases: Array<[string, string]> = [
+    ['ADAPTER_ERROR', 'temporary network failure'],
+    ['PUBLISH_FAILED', 'temporary server failure'],
+    ['TIMEOUT', 'transport timeout'],
+    ['RATE_LIMITED', 'provider rate limit'],
+  ];
+
+  it.each(transientCases)('%s (%s) is retryable even when the adapter normalized it as retryable=false (regression)', (code) => {
+    const db = new FakeDb();
+    const { worker } = makeWorker(db);
+    const normalized = classify(worker, code);
+    // NOTE: the input says retryable:false on purpose — the OLD buggy code used
+    // that value (`definite` array was always truthy) and returned false here.
+    expect(normalized.retryable).toBe(true);
+    expect(normalized.errorCode).toBe(code);
+    expect(normalized.uncertain).toBe(true);
+    expect(normalized.externalStatus).toBe('UNKNOWN');
+  });
+
+  it.each(['TIMEOUT', 'RESPONSE_LOST', 'RESULT_UNKNOWN'])(
+    'uncertain %s maps to UNKNOWN_RESULT with reconciliation_required (never FAILED/SUCCEEDED)',
+    (code) => {
+      const db = new FakeDb();
+      const { worker } = makeWorker(db);
+      const normalized = classify(worker, code);
+      const decision = classifyPublishOutcome({
+        publish: {
+          status: 'TIMEOUT',
+          retryable: normalized.retryable,
+          errorCode: code,
+          errorMessage: code,
+          platformPostRef: null,
+          result: null,
+          uncertain: normalized.uncertain,
+          externalRequestId: null,
+          externalStatus: normalized.externalStatus,
+          resultPayload: null,
+          duplicate: false,
+        },
+        attemptCount: 1,
+        maxAttempts: 3,
+        now: NOW,
+      });
+      expect(decision.status).toBe('UNKNOWN_RESULT');
+      expect(decision.reconciliationRequired).toBe(true);
+      expect(decision.attemptStatus).toBe('UNKNOWN');
+      expect(decision.platformPostRef).toBeNull();
+      expect(decision.nextAttemptAt?.getTime()).toBe(NOW.getTime() + 30_000);
+    },
+  );
+
+  it('a definite transient failure at the last attempt becomes DEAD_LETTER (not UNKNOWN_RESULT)', () => {
+    const db = new FakeDb();
+    const { worker } = makeWorker(db);
+    const normalized = classify(worker, 'PUBLISH_FAILED');
+    expect(normalized.retryable).toBe(true);
+    const publish = {
+      status: 'FAILED' as const,
+      retryable: normalized.retryable,
+      errorCode: 'PUBLISH_FAILED',
+      errorMessage: 'temporary server failure',
+      platformPostRef: null,
+      result: null,
+      uncertain: false, // provider definitively refused — no reconciliation needed
+      externalRequestId: null,
+      externalStatus: 'FAILED',
+      resultPayload: null,
+      duplicate: false,
+    };
+    const last = classifyPublishOutcome({ publish, attemptCount: 3, maxAttempts: 3, now: NOW });
+    expect(last.status).toBe('DEAD_LETTER');
+    const before = classifyPublishOutcome({ publish, attemptCount: 2, maxAttempts: 3, now: NOW });
+    expect(before.status).toBe('RETRY_WAIT');
+  });
+
+  it('every failed publish attempt carries the SAME stable provider idempotency key', async () => {
+    const db = new FakeDb();
+    const { worker, adapter } = makeWorker(db);
+    const { publishSpy } = spyExternal(adapter, db);
+    const expectedKey = deriveProviderIdempotencyKey(DIST_ID);
+    expect(expectedKey).toBe(`media-pub:${DIST_ID}:publish`);
+
+    db.claimed = [claimedRow({ attempt_count: 1 })];
+    db.context.set(DIST_ID, ctxRow(worker.id, { caption: 'fail [mock:fail]' }));
+    await worker.runOnce(NOW);
+    expect(db.finalize[0][3]).toBe('RETRY_WAIT');
+
+    db.claimed = [claimedRow({ attempt_count: 2, generation: 2, prior_status: 'RETRY_WAIT', prior_intent_at: NOW.toISOString() })];
+    db.context.set(DIST_ID, ctxRow(worker.id, { caption: 'fail [mock:fail]', attempt_count: 2, generation: 2 }));
+    await worker.runOnce(new Date(NOW.getTime() + 120_000));
+
+    expect(publishSpy).toHaveBeenCalledTimes(2);
+    expect(publishSpy.mock.calls.map((call) => call[0].providerIdempotencyKey)).toEqual([expectedKey, expectedKey]);
+    expect(db.attemptInserts.map((params) => params[10])).toEqual([expectedKey, expectedKey]);
+  });
+});
