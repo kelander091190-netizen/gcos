@@ -99,7 +99,8 @@
 | 项 | 命令 | EXIT | 结果 | 日志（`evidence/security/logs/`） |
 | --- | --- | --- | --- | --- |
 | api tsc | `apps/api: ./node_modules/.bin/tsc --noEmit -p tsconfig.json` | **0** | 无输出 | `api_tsc.log` |
-| api vitest | `apps/api: ./node_modules/.bin/vitest run` | **0** | `Test Files 201 passed \| 20 skipped (221)`；`Tests 1811 passed \| 215 skipped (2026)`（`vitest/4.1.12`） | `api_vitest_final.log` |
+| api vitest（后端平台池/0066 应用改动落盘前） | `apps/api: ./node_modules/.bin/vitest run` | **0** | `Test Files 201 passed \| 20 skipped (221)`；`Tests 1811 passed \| 215 skipped (2026)`（`vitest/4.1.12`） | `api_vitest_final.log` |
+| api tsc + vitest（**后端平台池落盘后复验**） | `apps/api: ./node_modules/.bin/tsc --noEmit -p tsconfig.json`、`./node_modules/.bin/vitest run` | tsc **0** / vitest **0** | `Test Files 201 passed \| 21 skipped (222)`；`Tests 1827 passed \| 218 skipped (2045)`（新增 16 passed / 3 skipped 来自同期后端新增用例；无失败） | `api_tsc_post0066.log`、`api_vitest_post0066.log` |
 | web tsc | `apps/web: ./node_modules/.bin/tsc --noEmit -p tsconfig.json` | **0** | 无输出 | `web_tsc.log` |
 | web vitest | `apps/web: ./node_modules/.bin/vitest run` | **0** | `Test Files 20 passed (20)`；`Tests 306 passed (306)`（较上轮 303 增加，来自同期前端新增用例；无失败） | `web_vitest.log` |
 | packages build | `pnpm build:packages` | **0** | shared → contracts → scan-core 全部 tsc 通过 | `build_packages.log` |

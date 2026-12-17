@@ -1,0 +1,172 @@
+###############################################################################
+# SECURITY-LEAD INDEPENDENT DB ROLE/RLS AUDIT  START_UTC=2026-12-17T10:57:56Z
+# container=gcos-phaseE-remediation-pg16 scratch_db=gcos_sec_audit_4100
+###############################################################################
+
+===== [1] APPLY MIGRATIONS (0001..latest, non-down) =====
+MIGRATIONS_APPLIED=68 FAIL=0 LAST=0066_phase_platform_security_boundary.sql
+
+===== [2] ROLES (pg_roles) =====
+gcos_app	f	f	t	t	f	f	t
+gcos_commercial_v1_definer	f	t	f	f	f	f	f
+gcos_financial_platform_app	f	f	f	f	f	f	f
+gcos_financial_platform_reader	f	f	f	f	f	f	f
+gcos_platform_app	f	f	t	t	f	f	t
+gcos_platform_definer	f	f	f	f	f	f	f
+gcos_platform_definer_rls	f	t	f	f	f	f	f
+gcos_refund_platform_app	f	f	f	f	f	f	f
+gcos_refund_platform_reader	f	f	f	f	f	f	f
+migadmin	t	t	t	t	t	t	t
+
+===== [3] ROLE MEMBERSHIPS (pg_auth_members, gcos_*) =====
+gcos_financial_platform_app	gcos_financial_platform_reader	f	f
+gcos_refund_platform_app	gcos_refund_platform_reader	f	f
+--- gcos_app is member of gcos_platform_app? ---
+pg_has_role(gcos_app -> gcos_platform_app)=false
+
+===== [4] RLS / FORCE COVERAGE (public tables/partitions) =====
+123	0	35	158
+
+===== [5] POLICIES BY PLATFORM JUDGEMENT KIND =====
+130	0	0	0	39	118
+--- tables whose policies still reference any platform GUC (DISTINCT tablename) ---
+--- tables whose policies reference gcos_is_platform_db_role / gcos_platform_app (DISTINCT tablename) ---
+account_lifecycle
+account_lifecycle_audit
+fee_snapshot
+file_security_event
+media_analytics_daily
+media_asset
+media_asset_version
+media_attribution_touch
+media_campaign
+media_channel_account
+media_distribution
+media_distribution_attempt
+media_growth_insight
+media_lead
+media_lead_activity
+media_lead_retention_policy
+media_order_attribution
+media_tracking_link
+media_traffic_event
+mfa_recovery_request
+ops_audit_entry
+ops_dispute
+ops_dispute_evidence
+ops_platform_setting
+ops_platform_user
+ops_sla_event
+ops_sla_instance
+ops_sla_rule
+ops_task
+ops_task_event
+order_access
+platform_feature_flag
+platform_feature_flag_event
+platform_feature_flag_scope
+provider_webhook_audit
+reporting_metric_snapshot
+
+===== [6] SECURITY DEFINER FUNCTIONS =====
+117	0	92	0
+--- by owner ---
+gcos_refund_owner	25
+gcos_platform_definer_rls	20
+gcos_financial_owner	19
+migadmin	16
+gcos_s1_owner	15
+gcos_commercial_v1_definer	7
+gcos_platform_definer	6
+gcos_order_binding_owner	5
+gcos_ops_definer	2
+gcos_public_index_definer	2
+--- gcos_app-executable SECURITY DEFINER whose body reads platform GUC (prosrc) ---
+1
+--- names: gcos_app-executable SECURITY DEFINER whose body reads platform GUC ---
+gcos_reconciliation_case_list_v2 | owner=gcos_financial_owner
+--- gcos_platform_app executable SECURITY DEFINER (0 if role absent) ---
+11
+--- PUBLIC-executable routines in public schema (gcos_* names) ---
+gcos_tenant_id
+gcos_user_id
+gcos_website_immutable_guard
+gcos_website_template_immutable_guard
+
+===== [7] TABLE PRIVILEGES OF gcos_app / gcos_platform_app =====
+130	124	72	19	159
+--- relations where gcos_app has DELETE ---
+app_session app_user cart cart_item customer_order fee_line file_object membership merchant_entity_binding merchant_profile mfa_recovery_code order_item product public_store_index store tenant website website_page website_theme 
+--- gcos_platform_app privilege summary (or ROLE_ABSENT) ---
+45|44|26|0|159
+--- PUBLIC table privileges in public schema ---
+0
+
+===== [8] TARGETED TABLE FACTS =====
+ops_audit_entry                  rls=true force=true gcos_app(S/I/U/D)=1100
+ops_outbox_entry                 rls=false force=false gcos_app(S/I/U/D)=1100
+ops_outbox_delivery_attempt      rls=false force=false gcos_app(S/I/U/D)=1000
+ops_sla_rule                     rls=true force=true gcos_app(S/I/U/D)=1110
+ops_sla_instance                 rls=true force=true gcos_app(S/I/U/D)=1110
+ops_sla_event                    rls=true force=true gcos_app(S/I/U/D)=1100
+file_security_event              rls=true force=true gcos_app(S/I/U/D)=1100
+file_object                      rls=true force=true gcos_app(S/I/U/D)=1111
+media_asset_version              rls=true force=true gcos_app(S/I/U/D)=1110
+platform_session                 rls=false force=false gcos_app(S/I/U/D)=0000
+platform_role                    rls=false force=false gcos_app(S/I/U/D)=0000
+platform_audit_log               rls=false force=false gcos_app(S/I/U/D)=0000
+
+===== [9] TRIGGERS (append-only / guard) on key tables =====
+file_security_event	file_security_event_append_only_trg	CREATE TRIGGER file_security_event_append_only_trg BEFORE DELETE OR UPDATE ON public.file_security_event FOR EACH ROW EXECUTE FUNCTION gcos_file_security_event_append_only()
+media_asset_version	media_asset_version_file_guard_trg	CREATE TRIGGER media_asset_version_file_guard_trg BEFORE INSERT OR UPDATE ON public.media_asset_version FOR EACH ROW EXECUTE FUNCTION gcos_media_asset_version_file_guard()
+ops_outbox_delivery_attempt	ops_outbox_delivery_attempt_guard_trg	CREATE TRIGGER ops_outbox_delivery_attempt_guard_trg BEFORE DELETE OR UPDATE ON public.ops_outbox_delivery_attempt FOR EACH ROW EXECUTE FUNCTION gcos_ops_outbox_delivery_attempt_guard()
+
+===== [10] PLATFORM PERMISSION MATRIX (gcos_platform_role_permissions) =====
+PLATFORM_ADMIN|n=20|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+PLATFORM_OWNER|n=21|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read,platform:account:legal-hold,platform:account:recovery-approve,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+PLATFORM_SRE|n=7|platform:dashboard:read,platform:role:manage,platform:ops:outbox:read,platform:ops:outbox:manage,platform:ops:sla:read,platform:ops:sla:manage,platform:ops:media:read
+PLATFORM_SUPPORT|n=13|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read,platform:ops:outbox:read,platform:ops:sla:read,platform:ops:media:read
+PLATFORM_VIEWER|n=8|platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read,platform:ops:media:read
+
+===== [11] PROBES: DIRECT LOGIN AS gcos_app (no SET ROLE via superuser) =====
+--- identity of probe session ---
+probe_user=gcos_app session_user=gcos_app usesuper=false
+--- P1: gcos_app DIRECT with scope only (no actor) ---
+P1_scope_only|ops_sla_rule_rows=7
+P1_scope_only|ops_sla_instance_rows=0
+P2_scope_and_actor|ops_sla_rule_rows=7
+P2_scope_and_actor|ops_sla_instance_rows=0
+--- P3: gcos_app DIRECT: SET ROLE gcos_platform_app ---
+ERROR:  permission denied to set role "gcos_platform_app"
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+
+--- P4: EXECUTE privileges of core functions ---
+  gcos_ops_outbox_claim_v3           gcos_app_exec=false
+  gcos_ops_outbox_claim_v3           gcos_platform_app_exec=true
+  gcos_ops_outbox_renew_v3           gcos_app_exec=false
+  gcos_ops_outbox_renew_v3           gcos_platform_app_exec=true
+  gcos_ops_outbox_complete_v3        gcos_app_exec=false
+  gcos_ops_outbox_complete_v3        gcos_platform_app_exec=true
+  gcos_ops_outbox_fail_v3            gcos_app_exec=false
+  gcos_ops_outbox_fail_v3            gcos_platform_app_exec=true
+  gcos_ops_outbox_dead_letter_v3     gcos_app_exec=false
+  gcos_ops_outbox_dead_letter_v3     gcos_platform_app_exec=true
+  gcos_ops_outbox_replay_v3          gcos_app_exec=false
+  gcos_ops_outbox_replay_v3          gcos_platform_app_exec=true
+  gcos_file_scan_claim               gcos_app_exec=false
+  gcos_file_scan_claim               gcos_platform_app_exec=true
+
+--- P5: gcos_app DIRECT INSERT ops_audit_entry(actor_scope='PLATFORM') ---
+ERROR:  new row violates row-level security policy for table "ops_audit_entry"
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+--- P5b: gcos_app INSERT actor_scope='MERCHANT' (should succeed, non-platform audit) ---
+P5b_gcos_app_insert_merchant_audit_ROWS=1
+--- P5c: gcos_app READ existing PLATFORM audit rows (should be 0) ---
+P5c_gcos_app_read_platform_audit_ROWS=0
+
+--- P6: gcos_app direct write on ops_outbox_entry / ops_sla_rule ---
+ops_outbox_entry_ins=true upd=false del=false
+ops_outbox_delivery_attempt_ins=false upd=false
+ops_sla_rule_ins=true upd=true del=false
+##### AUDIT END_UTC=2026-12-17T10:59:23Z #####
+scratch_db_dropped=gcos_sec_audit_4100

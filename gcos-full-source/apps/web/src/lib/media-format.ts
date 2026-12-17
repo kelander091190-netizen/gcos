@@ -1,11 +1,22 @@
+import { formatMoney } from "./utils";
+
 export type BadgeTone = "slate" | "brand" | "green" | "amber" | "red" | "blue";
 
-/** Authoritative amounts are integer minor units; never infer currency from locale. */
+/**
+ * Authoritative amounts are integer minor units; conversion/presentation is delegated
+ * to the project money contract (`formatMoney` -> `@gcos/shared` `presentMoney`),
+ * which uses the explicit ISO-4217 exponent table (USD=2 / JPY=0 / KWD=3) and
+ * fails closed on invalid amount or currency. Missing minor values keep the
+ * Media-specific "—" sentinel; the default currency preserves the original signature.
+ * The CNY symbol is normalised from the shared contract's "CN¥" to the established
+ * short "¥" used by existing Media screens; digits/exponents are never recomputed here.
+ */
 export function formatMinorMoney(minor: unknown, currency = "CNY"): string {
   if (minor === null || minor === undefined || minor === "") return "—";
-  const n = typeof minor === "number" ? minor : Number(String(minor));
-  if (!Number.isFinite(n)) return "—";
-  return new Intl.NumberFormat("zh-CN", { style: "currency", currency }).format(n / 100);
+  const amount = typeof minor === "number" ? minor : Number(String(minor));
+  if (!Number.isFinite(amount)) return "—";
+  const formatted = formatMoney(amount, currency);
+  return currency === "CNY" ? formatted.replace(/^CN¥/, "¥") : formatted;
 }
 
 export function statusTone(status: string | null | undefined): BadgeTone {

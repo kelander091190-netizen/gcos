@@ -165,3 +165,66 @@ AFTER 期望：B 最小集 `gcos_app` EXECUTE 全 **false**、`gcos_platform_app
 | `migadmin`-owned 定义者函数 | 16 | 【待 0066】 | 【待填】 |
 
 > 回填规则：AFTER 一律取自同一脚本 `evidence/db_role_rls_audit_post0066.log` 的实测输出；若 0066 未覆盖某项，写「未变（0066 未覆盖）」并保持 OPEN，不写「已改善」。
+
+---
+
+## 10. AFTER 实测（0066 已落盘，2026-12-17T10:59:23Z；**本节覆盖上文所有 `【待 0066】` 占位**）
+
+- 文件：`infrastructure/db/0066_phase_platform_security_boundary.sql`（22,097 B，db-lead 报 SHA256 `6b3360d5…8eaf15b`）+ `.down.sql`（12,861 B，`a42aecba…0857f9`）。
+- 同一脚本重跑：`evidence/db_role_rls_audit_post0066.log`，`MIGRATIONS_APPLIED=68 FAIL=0 LAST=0066_phase_platform_security_boundary.sql`，scratch 库 `gcos_sec_audit_4100`（结束已 DROP）；另一次保留库 `gcos_sec_probe_rule` 用于表/角色直连探针（查完已 DROP）。
+- db-lead 自身验收：`evidence/db/next_0066_db_verify.log` PASS=108 / FAIL=0 / exit 0（引用其日志，未重复投入本人数值）；db-lead 文档 `DB_ROLE_AND_RLS_AUDIT_0066_DB_EVIDENCE.md` 可交叉引用。
+
+### 10.1 BEFORE → AFTER 关键数字（全部本人重跑实测）
+
+| 指标 | BEFORE（0065，08:02:54Z） | AFTER（0066，10:59:23Z） | 结论 |
+| --- | --- | --- | --- |
+| `gcos_platform_app` 存在 | 否 | **是**（`f f t t f f t`：super=f bypassrls=f login=t inherit=t createdb=f createrole=f replication=f） | 已建；非超级用户、非 BYPASSRLS |
+| `pg_auth_members` 含 `gcos_app→gcos_platform_app` | 否（角色不存在） | **否**（`pg_has_role('gcos_app','gcos_platform_app','MEMBER')=false`；成员关系仍仅财务/退款 2 条） | 两角色互不成员 ✓（判据②） |
+| policy 总数 | 126 | **130** | +4（审计策略） |
+| policy 含 `platform_ops_scope` | 35 | **0** | 平台 GUC 授权分支消除 ✓（判据①③） |
+| policy 含 `platform_actor_id` | 35 | **0** | 同上 |
+| policy 含旧式 `platform_context` | 2 | **0** | 财务/ MFA 旧式入口已收口（db-lead 另说明 `gcos_identity_platform_review_visible()` 9 条策略改为 `current_user='gcos_platform_app'`；`gcos_refund_platform_visible`/`gcos_financial_platform_visible` 基于 `session_user` 成员，未改） |
+| policy 含 DB 角色判据 | 0 | **39**（37 改写 + 2 审计） | 改为 `current_user`/角色判据 ✓（判据①） |
+| distinct 仍引用平台 GUC 的表 | 35 | **0** | ✓ |
+| RLS ENABLE+FORCE / ENABLE 无 FORCE / 无 RLS | 122 / 0 / 36 | **123 / 0 / 35** | `ops_audit_entry` 加入 ENABLE+FORCE（0066:402-403） |
+| SECURITY DEFINER 总数 / 缺 search_path / `public` EXECUTE | 117 / 0 / 0 | **117 / 0 / 0** | 不变 |
+| `gcos_app` 可执行 SECURITY DEFINER | 103 | **92** | **−11**（db-lead 报告的对象集合含 outbox 全 family、`gcos_file_scan_claim`、`gcos_platform_report_aggregates` 等） |
+| `gcos_platform_app` 可执行 SECURITY DEFINER | ROLE_ABSENT | **11** | 对应移交 |
+| `gcos_app` 可执行且函数体读平台 GUC | 2 | **1** | 仅剩 `gcos_reconciliation_case_list_v2`（owner=`gcos_financial_owner`）；`gcos_ops_outbox_replay_v3` 已不再 `gcos_app` 可执行 → **qa 的 `D001_BYPASS_CONFIRMED` 路径已闭合** |
+| `migadmin`-owned SECURITY DEFINER | 16 | **16（未变，0066 未覆盖）** | **OPEN**：owner 仍为超级用户，下轮硬化项 |
+| `gcos_app` 表权 S/I/U/DELETE（159 关系） | 130/125/73/**31** | 130/124/72/**19** | DELETE 收紧 12 张；`ops_outbox_delivery_attempt` I/U=false（0066:367） |
+| `gcos_platform_app` 表权 S/I/U/DELETE（159 关系） | ROLE_ABSENT | 45/44/26/**0** | 平台角色无 DELETE/TRUNCATE |
+| `public` 表权限关系数 | 0 | 0 | 不变 |
+
+收紧的 12 张 DELETE 表（BEFORE 有 / AFTER 无）：`delivery_entitlement`、`identity_case`、`identity_entity`、`identity_kyb_submission`、`identity_person`、`identity_person_relationship`、`merchant_role_permission`、`mfa_enrollment`、`scan_result`、`website_release`、`website_theme`、`website_version`。
+
+### 10.2 直连探针（以各自角色登录，非 superuser `SET ROLE` 伪测）
+
+| 探针 | AFTER 实测 | 判定 |
+| --- | --- | --- |
+| P1（gcos_app 仅 scope） | `ops_sla_rule` **7 行**；`ops_sla_instance` **0 行** | `ops_sla_rule` 7 行来自 **0058:239-240 `ops_sla_rule_read` SELECT `USING true`**（无 GUC 时也 7 行），**不是平台 GUC 分支**；双 GUC 不再打开平台分支（平台核心表仍 0 行） |
+| P2（gcos_app scope+actor） | 同上（7 / 0） | 同 P1；actor_id 伪造无增益 |
+| P3（gcos_app `SET ROLE gcos_platform_app`） | `ERROR: permission denied to set role "gcos_platform_app"` | ✓ 判据② |
+| P4（B 最小集 EXECUTE） | 6 个 outbox v3 + `gcos_file_scan_claim`：`gcos_app_exec=false`、`gcos_platform_app_exec=true` | ✓ 高敏定义者入口 EXECUTE 已随角色切换 |
+| P5（gcos_app INSERT `actor_scope='PLATFORM'` 审计） | `ERROR: new row violates row-level security policy for table "ops_audit_entry"`；`P5_gcos_app_insert_platform_audit_ROWS` 未产出（未落库） | ✓ **上一轮伪造审计问题已闭合**（0066:402-423） |
+| P5b（gcos_app INSERT `actor_scope='MERCHANT'`） | `P5b_gcos_app_insert_merchant_audit_ROWS=1` | 非平台审计写入仍可用 |
+| P5c（gcos_app 读 PLATFORM 审计行） | `P5c_gcos_app_read_platform_audit_ROWS=0` | 平台审计行对 gcos_app 不可见 |
+| P6（gcos_app 表写权） | `ops_outbox_entry_ins=true upd=false del=false`；`ops_outbox_delivery_attempt_ins=false upd=false`；`ops_sla_rule_ins=true upd=true del=false` | 与 db-lead 说明一致：入箱 producer 保留 `ops_outbox_entry` INSERT；投递尝试写入已切平台池 |
+| P7（gcos_platform_app 直连） | `current_user=gcos_platform_app super=false bypassrls=false`；`SELECT count(*) FROM public.product` → `permission denied for table product`；`INSERT ops_audit_entry(actor_scope='PLATFORM', actor_id='real-platform-actor', …)` → 成功（在事务中，随后回滚） | 平台角色按 GRANT 受限、可写平台审计 |
+
+### 10.3 场景 1 的例外（必须诚实记录）
+
+以 `gcos_app` 直连读取平台表（scratch 库无租户/平台业务数据，仅检查可见性和权限）：`ops_task`、`ops_outbox_entry`、`ops_sla_instance`、`ops_audit_entry`、`platform_feature_flag`、`ops_platform_setting`、`ops_platform_user`、`provider_webhook_audit`、`reporting_metric_snapshot`、`media_distribution` 均为 **0 行**；但 **`ops_sla_rule` = 7 行**、**`media_channel_provider` = 3 行**，原因分别是 `ops_sla_rule_read SELECT USING true`（`0058_phase_automation_outbox_sla.sql:239-240`）与 `media_channel_provider_read_all SELECT USING true`（`0060_phase_media_native_core.sql:122-123`）。
+
+这两条策略是**早于 0066 就存在的全域读策略**（BEFORE 探针也读 7 行），**不属于 GUC 伪造或平台分支泄漏**，但若「平台敏感表」口径包含 SLA 规则表/渠道提供方目录，则验收场景 1「`gcos_app` 直接读取平台敏感表：拒绝」为 **PARTIAL**；是否收紧由 team-lead/业务决策（收紧需改 0058/0060 策略，属 db-lead 所有权）。
+
+### 10.4 判据结论（DB 侧可判部分）
+
+| 判据 | DB 侧结论 |
+| --- | --- |
+| ① 判据改为 DB 角色 | **PASS**：含平台 GUC 的策略 35+2 → 0；含 DB 角色判据 0 → 39 |
+| ② 两角色互不成员 | **PASS**：`pg_has_role=false`；gcos_app `SET ROLE` 被拒 |
+| ③ 删 GUC 授权分支 | **PASS**：gcos_app 自设 GUC 不再打开平台核心表分支（P1/P2 的 7 行由独立 read-all 策略造成，已单列例外） |
+| ④ 不回落共享池 | **DB 侧不可判**（应用侧证据见 `D001_IMPLEMENTATION_REPORT.md` §7.2） |
+
+残余 **OPEN**：`migadmin`-owned SECURITY DEFINER 16 个；`gcos_app` DELETE 19 张；无 RLS 35 个关系；`gcos_reconciliation_case_list_v2`（gcos_app 可执行、函数体读平台 GUC）；2 条 read-all 策略是否属敏感面待决策。

@@ -12,13 +12,13 @@ import { formatMoney } from "@/lib/utils";
 import { DEMO_MODE } from "@/lib/api-client";
 import { useApiList } from "@/lib/use-api-list";
 
-type OrderStatus = "PAID" | "PENDING_PAYMENT" | "IN_PROGRESS" | "WAITING_BUYER_REVIEW" | "REFUND_REQUESTED" | "DELIVERED_ACCEPTED";
+type OrderStatus = "PAID" | "PENDING_PAYMENT" | "IN_PROGRESS" | "WAITING_BUYER_REVIEW" | "REFUND_REQUESTED" | "DELIVERED_ACCEPTED" | "UNKNOWN";
 type OrderRow = { id: string; customer: string; product: string; amount: string; currency: string; created: string; status: OrderStatus };
 const statusTone: Record<string, "slate" | "brand" | "green" | "amber" | "red" | "blue"> = {
-  PAID: "green", PENDING_PAYMENT: "amber", IN_PROGRESS: "brand", WAITING_BUYER_REVIEW: "blue", REFUND_REQUESTED: "red", DELIVERED_ACCEPTED: "green",
+  PAID: "green", PENDING_PAYMENT: "amber", IN_PROGRESS: "brand", WAITING_BUYER_REVIEW: "blue", REFUND_REQUESTED: "red", DELIVERED_ACCEPTED: "green", UNKNOWN: "slate",
 };
 const statusLabel: Record<string, string> = {
-  PAID: "已支付", PENDING_PAYMENT: "待付款", IN_PROGRESS: "进行中", WAITING_BUYER_REVIEW: "待验收", REFUND_REQUESTED: "退款中", DELIVERED_ACCEPTED: "已验收",
+  PAID: "已支付", PENDING_PAYMENT: "待付款", IN_PROGRESS: "进行中", WAITING_BUYER_REVIEW: "待验收", REFUND_REQUESTED: "退款中", DELIVERED_ACCEPTED: "已验收", UNKNOWN: "状态未知（服务端未返回）",
 };
 
 const filters: { label: string; value: OrderStatus | "ALL" }[] = [
@@ -48,7 +48,7 @@ export default function OrdersPage() {
           amount: formatMoney(r.amount_minor, String(r.pricing_currency ?? "")),
           currency: String(r.pricing_currency ?? "USD"),
           created: String(r.created_at ?? "—"),
-          status: String(r.status ?? "PAID").toUpperCase() as OrderStatus,
+          status: String(r.status ?? "UNKNOWN").toUpperCase() as OrderStatus,
         };
       },
     },

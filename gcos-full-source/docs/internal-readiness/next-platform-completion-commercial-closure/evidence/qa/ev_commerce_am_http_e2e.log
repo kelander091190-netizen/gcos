@@ -1,0 +1,59 @@
+# GCOS CORE COMMERCE — BROWSER E2E ROUND 1 (independent QA)
+EXEC_UTC: 2026-12-17T11:31:58.688Z
+END_UTC: 2026-12-17T11:32:17.578Z
+GIT_HEAD: cb31952c24cb1d11064865a30fb5cb539fafd9d5 (baseline; 工作区改动未提交; 无 .git)
+WORKDIR: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+COMMAND: node /e/tmp/core_commerce_qa/core_commerce_browser_e2e.cjs (playwright-core + Edge headless; API :3103 / Web :3104 / isolated PG16 gcos_chain_verify_003; no installs)
+EXIT_CODE: 1
+SUMMARY: pass=30 fail=1 browser=159.0.4402.55 orderNo=GC-20261217-499E9FE6 screenshots in /e/tmp/core_commerce_qa/
+ARTIFACT: ev_browser_e2e.log + ev_*.png + ev_xhr_log.json + e2e_state.json
+===== OUTPUT =====
+# BROWSER=Edge(Chromium) 159.0.4402.55 headless=true WEB=http://127.0.0.1:3104 API=http://127.0.0.1:3105 DB=gcos_lead_0066b
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01MA1WBY99EKPNH92RCWXWYFSR","sessionId":"01MA1WBY99C8DBNHKZKDYSCN53","expiresAt":"2027-01-16T11:31:59.401Z","csrfToken":"Om49l5xmnRChBiArrjYC
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01MA1WBYT3VAHZXNVBGBCX3PPV code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01MA1WBYVY947BK5JG1ZKGRDC1 slug=commerce-e2e-mxrhbtcw
+# FIXTURE=TEST FIXTURE via admin (isolated gcos_lead_0066b only): file_object=01J9A2GPNFAZ1PZVG125SFAKAR category=digital-goods approved_currency=USD; file_object final_* fields filled (final_object_key/final_version_id/final_sha256/final_size_bytes)
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01MA1WBZ9MR289WNK9G4904FJQ display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01MA1WBZ9MR289WNK9G4904FJQ","tenant_id":"01MA1WBYT3VAHZXNVBGBCX3PPV","store_id":"01MA1WBYVY947B
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+# PREPARE_KEYS keys=cartId,quoteId,cartVersion,accessToken,credentialDelivered,termsVersion,regionCode,checkoutInput,amounts,pricingCurrency,expiresAt,requestId cartType=number cartVersion=1 terms=gcos-buyer-terms-v1 region=JP amounts=productAmountMinor,buyerPlatformFeeMinor,buyerPayableTotalMinor,merchantCommissionMinor,merchantNetAmountMinor hasToken=true envelope=true
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[PASS] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=200
+[PASS] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=GC-20261217-499E9FE6
+[PASS] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/pay/GC-20261217-499E9FE6 amount=true name=true
+[PASS] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/pay/GC-20261217-499E9FE6 found=true
+[PASS] P03 MOCK_ONLY 支付成功回执（明确非真实收款） | mock_done=true
+[PASS] P04 同订单重复支付为幂等（首次支付已产生的事实之外不再新增 provider event/财务入账） | first_pay_inbox=0->2 replay_http=201 journal=0->0 provider_inbox_replay=2->2
+[PASS] O01 订单页显示已支付状态与权威商品名/金额 | paid=true amount=true
+[PASS] O02 下载前 sessionStorage 仍持有订单 token | token_present=true
+# DOWNLOAD_URL_HTTP status=201 envelope=true hasUrl=true host9000=true hasSignature=true hasExpires=true hasVersionId=true sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa filename=e2e.txt expires_in=900
+# DOWNLOAD_ANCHOR_HREF_HOST9000=true len=405 (QA harness intercepted anchor.click; no MinIO GET performed)
+# NOTE /public/orders/:orderNo/download-url 源码无 @HttpCode，Nest POST 默认 201（lead 期望 200，实际 201；信封/字段正常）
+[PASS] O03 download-url 返回 200/201 且为本地 MinIO presigned URL（含签名/有效期/版本），文件名与 sha256 匹配夹具 | {"status":201,"envelope":true,"host9000":true,"hasSignature":true,"hasExpires":true,"hasVersionId":true,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","filename":"e2e.txt","expires_in":900}
+[PASS] O04 点击下载按钮后 sessionStorage 订单 token 清除 | token_after=cleared
+# BLOCKED_EXTERNAL MINIO_UNAVAILABLE: 本机无 MinIO/9000 监听，未执行 presigned URL 的 GET 与字节完整性校验（不计 PASS）
+[PASS] F01 无 token 支付页 fail-closed：不显示商品名/金额，给出凭据说明 | amount_shown=false name_shown=false
+[PASS] F02 无 token 订单页 fail-closed：要求输入访问凭据，不显示订单事实 | name=false amount=false
+# CONSOLE_ERROR merchant-b Failed to load resource: the server responded with a status of 404 (Not Found)
+[PASS] F03 跨租户商户 B 读取商户 A 订单被拒绝（404/403，无订单事实） | status=404 body={"error":{"code":"ORDER_NOT_FOUND","message":"Order not found","request_id":"02e925c1-666c-4590-8eaa-ae9d358a5efa","retryable":false}}
+# HTTP_ERROR merchant-b GET http://127.0.0.1:3104/api/v1/orders/GC-20261217-499E9FE6 status=404 body={"error":{"code":"ORDER_NOT_FOUND","message":"Order not found","request_id":"02e925c1-666c-4590-8eaa-ae9d358a5efa","retryable":false}}
+# CONSOLE_ERROR no-token Failed to load resource: the server responded with a status of 400 (Bad Request)
+# NOTE 缺失 accessToken 时服务端 DTO 校验返回 400 VALIDATION_ERROR（非 401），仍 fail-closed 不返回 URL
+[PASS] F04 无 token download-url 被拒绝且不返回 URL（实测 400 DTO 校验） | status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"24bc1e99-fb5e-447e-9062-0bbaa3087e69","retryable":false,"details":[{"field":
+# HTTP_ERROR no-token POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261217-499E9FE6/download-url status=400 body={"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"24bc1e99-fb5e-447e-9062-0bbaa3087e69","retryable":false,"details":[{"field":"accessToken","message":"accessToken must be shorter than or equal to 128 characters"},{"field":"accessToken","message":"accessToken must be longer than or equal to 1 characters"},{"field":"accessToken","message":"accessToken must be a string"}]}}
+# CONSOLE_ERROR no-token Failed to load resource: the server responded with a status of 403 (Forbidden)
+[PASS] F05 错误 token download-url 被拒绝且不返回 URL | status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"afe43bdc-786b-4e3d-bb7c-dbb383845243","retryable":false}}
+# HTTP_ERROR no-token POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261217-499E9FE6/download-url status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"afe43bdc-786b-4e3d-bb7c-dbb383845243","retryable":false}}
+# CONSOLE_ERROR merchant-b Failed to load resource: the server responded with a status of 403 (Forbidden)
+[PASS] F06 跨租户商户 B 调用 download-url 被拒绝 | status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"d333a1a7-16a1-4163-a8cc-2ff89cd87228","retryable":false}}
+# HTTP_ERROR merchant-b POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261217-499E9FE6/download-url status=403 body={"error":{"code":"ORDER_INVALID_ACCESS","message":"Invalid order access credential","request_id":"d333a1a7-16a1-4163-a8cc-2ff89cd87228","retryable":false}}
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 404 (Not Found)
+[PASS] X01 客户端 XHR /api/v1/public/... 由上游返回 200 JSON（非 Next 默认 404 页） | status=200 content-type=application/json; charset=utf-8 body={"ok":true,"data":[{"id":"01MA1WBZ9MR289WNK9G4904FJQ","name":"Commerce E2E digital mxrhbtcw","description":"commerce E2E product","category":"digital-goods","amount_minor":29900,"pricing_currency":"US
+[PASS] X02 不存在端点返回上游 404 合同信封（code/request_id） | status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"af24ac33-7f9e-42e8-b304-2e1f0605a343","retryable":false}}
+[PASS] X03 D-7 两步请求的浏览器 host 均为 Web(3104)，经 rewrite 到 API(3103) | count=11 hosts=127.0.0.1:3104
+[FATAL] Error: ENOENT: no such file or directory, open 'E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web\.next\routes-manifest.json' |     at Object.readFileSync (node:fs:440:20) |     at E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\internal-readiness\next-platform-completion-commercial-closure\evidence\qa\commerce_am_http_e2e.cjs:278:25
+# HTTP_ERROR buyer GET http://127.0.0.1:3104/api/v1/no-such-endpoint-commerce-qa status=404 body={"error":{"code":"NOT_SUPPORTED","message":"Cannot GET /api/v1/no-such-endpoint-commerce-qa","request_id":"af24ac33-7f9e-42e8-b304-2e1f0605a343","retryable":false}}

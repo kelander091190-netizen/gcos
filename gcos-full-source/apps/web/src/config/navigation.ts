@@ -110,6 +110,7 @@ export const platformNav: NavGroup[] = [
     title: "主体与合规",
     items: [
       { label: "商户管理", href: "/platform/merchants", icon: Building2, cap: "MERCHANT_REVIEW" },
+      { label: "商户审核", href: "/platform/merchant-reviews", icon: Scale, cap: "MERCHANT_REVIEW" },
       { label: "身份审核", href: "/platform/identity/cases", icon: Fingerprint, cap: "KYC_KYB" },
       { label: "店铺监管", href: "/platform/stores", icon: Store },
       { label: "商品观察", href: "/platform/products", icon: Tags },

@@ -1,0 +1,23 @@
+[HTTP] POST /media/distributions
+{"ok":true,"data":{"distribution":{"id":"01MA1W9N0RY3H8J41AV6MMDYR3","asset_id":"01J00000000000000000000A01","asset_title":"FI asset","channel_account_id":"01J00000000000000000000C01","channel_display_name":"FI channel","provider_code":"mock_social_feed","campaign_id":null,"idempotency_key":"01MA1W9N0Q550WBWX15RZ82SBR","status":"DRAFT","caption":"fi draft","schedule_at":null,"attempt_count":0,"max_attempts":3,"next_attempt_at":null,"result":null,"error_code":null,"error_message":null,"request_id":"c8281a56-9d75-4cc4-add1-b274229f26e2","platform_post_ref":null,"created_by":"01J00000000000000000000T01","created_at":"2026-12-17T11:30:44.373Z","updated_at":"2026-12-17T11:30:44.373Z","cancelled_at":null,"generation":0,"publish_intent_at":null,"provider_idempotency_key":"media-pub:01MA1W9N0RY3H8J41AV6MMDYR3:publish","external_request_id":null,"external_status":null,"reconciliation_required":fa
+[ASSERT] created id=01MA1W9N0RY3H8J41AV6MMDYR3
+[ASSERT] initial status:
+"status":"DRAFT"
+[DB] initial=DRAFT
+[HTTP] POST /media/distributions/01MA1W9N0RY3H8J41AV6MMDYR3/queue
+{"ok":true,"data":{"distribution":{"id":"01MA1W9N0RY3H8J41AV6MMDYR3","asset_id":"01J00000000000000000000A01","asset_title":"FI asset","channel_account_id":"01J00000000000000000000C01","channel_display_name":"FI channel","provider_code":"mock_social_feed","campaign_id":null,"idempotency_key":"01MA1W9N0Q550WBWX15RZ82SBR","status":"QUEUED","caption":"fi draft","schedule_at":null,"attempt_count":0,"max_attempts":3,"next_attempt_at":"2026-12-17T11:30:45.224Z","result":null,"error_code":null,"error_message":null,"request_id":"6fcb3249-1d73-43f1-bd36-359618d0d26d","platform_post_ref":null,"created_by":"01J00000000000000000000T01","created_at":"2026-12-17T11:30:44.373Z","updated_at":"2026-12-17T11:30:45.224Z","cancelled_at":null,"generation":0,"publish_intent_at":null,"provider_idempotency_key":"media-pub:01MA1W9N0RY3H8J41AV6MMDYR3:publish","external_request_id":null,"external_status":null,"reco
+[DB] after_queue=QUEUED
+[HTTP] POST /media/distributions/01MA1W9N0RY3H8J41AV6MMDYR3/queue AGAIN (expect 409 MEDIA_STATE_CONFLICT)
+{"error":{"code":"MEDIA_STATE_CONFLICT","message":"Only DRAFT distributions can be queued (current status=QUEUED)","request_id":"0e501305-6ce1-40d1-98db-63a0495c1658","retryable":false}}
+HTTP=409
+
+[HTTP] reconcile note validation (2 chars -> 400)
+{"error":{"code":"VALIDATION_ERROR","message":"Bad Request Exception","request_id":"473a20d9-dfc3-4774-9d7d-a31533e84ee0","retryable":false,"details":[{"field":"note","message":"note must be longer than or equal to 3 characters"}]}}
+HTTP=400
+
+[HTTP] UNKNOWN_RESULT retry/cancel (expect 409)
+{"error":{"code":"MEDIA_STATE_CONFLICT","message":"Distribution outcome is unknown; reconcile it before retrying","request_id":"0ad9fc50-73d5-4a69-b7ac-83730f4c5c9e","retryable":false}} HTTP=409
+
+{"error":{"code":"MEDIA_STATE_CONFLICT","message":"Distribution outcome is unknown; reconcile it before cancelling","request_id":"b20a3ff7-50cd-4041-8a86-5f93760ee35b","retryable":false}} HTTP=409
+
+finished_at=2026-12-17T11:30:46Z evidence=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/db/media_draft_http_20261217T112844Z.log

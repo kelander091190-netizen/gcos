@@ -1,0 +1,60 @@
+started_at=2026-12-17T11:02:43Z db=gcos_media_fi_001
+migrations_applied=68 failures=0
+seed_rc=0
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+[33m[Nest] 536  - [39m2026/12/17 19:03:26 [33m   WARN[39m [38;5;3m[MediaDistributionWorker] [39m[33mDistribution 01J00000000000000000000D01 attempt 1 failed in worker transaction: SIMULATED_LOCAL_COMMIT_FAILURE[39m
+ [31m×[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mA: provider accepted but local finalize failed -> reconcile converges, NO second publish[32m 113[2mms[22m[39m
+[31m   → expected { …(7) } to match object { status: 'RECONCILED', …(1) }
+(5 matching properties omitted from actual)[39m
+ [31m×[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mB: timeout -> UNKNOWN_RESULT (never FAILED); a late result is FENCED[32m 42[2mms[22m[39m
+[31m   → expected 0 to be greater than 0[39m
+ [32m✓[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mC: manual reconcile via worker entry converges to SUCCEEDED and sets published_at[32m 32[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mA: provider accepted but local finalize failed -> reconcile converges, NO second publish
+[31m[1mAssertionError[22m: expected { …(7) } to match object { status: 'RECONCILED', …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reconciled": true,[39m
+[32m-   "status": "RECONCILED",[39m
+[31m+   "reconciled": false,[39m
+[31m+   "status": "SUCCEEDED",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/media/media.pg16.e2e.test.ts:[2m104:31[22m[39m
+    [90m102|[39m     const { worker: recovery, adapter: recoveryAdapter } = makeWorker(…
+    [90m103|[39m     const second = await recovery.runOnce(new Date(NOW.getTime() + 120…
+    [90m104|[39m     expect(second.results[0]).toMatchObject({ status: 'RECONCILED', re…
+    [90m   |[39m                               [31m^[39m
+    [90m105|[39m     [35mconst[39m row [33m=[39m [35mawait[39m [34mload[39m(admin[33m,[39m id)[33m;[39m
+    [90m106|[39m     [34mexpect[39m(row[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'SUCCEEDED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mB: timeout -> UNKNOWN_RESULT (never FAILED); a late result is FENCED
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m src/media/media.pg16.e2e.test.ts:[2m146:29[22m[39m
+    [90m144|[39m       `SELECT status FROM media_distribution_attempt WHERE distributio…
+    [90m145|[39m     )[33m;[39m
+    [90m146|[39m     [34mexpect[39m(fenced[33m.[39mrowCount)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m147|[39m   })[33m;[39m
+    [90m148|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 19:03:25
+[2m   Duration [22m 1.10s[2m (transform 297ms, setup 0ms, import 615ms, tests 189ms, environment 0ms)[22m
+
+finished_at=2026-12-17T11:03:26Z
+evidence=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/db/media_fault_injection_20261217T110243Z.log

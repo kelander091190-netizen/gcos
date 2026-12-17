@@ -1,0 +1,23 @@
+# BROWSER=Edge(Chromium) 159.0.4402.55 headless=true WEB=http://127.0.0.1:3104 API=http://127.0.0.1:3105 DB=gcos_lead_0066b
+[PASS] E01 买家会话 POST /buyer/session 200 且签发 csrf token | status=200 body={"buyerRef":"guest_01MA1VYM04KN9Z4BG6KBYJ39B1","sessionId":"01MA1VYM048NKNP46Q61DAPWCJ","expiresAt":"2027-01-16T11:24:42.884Z","csrfToken":"a6Upk4tq8pOv8DlY_JYB
+[PASS] E02 浏览器持有 gcos_buyer_session + gcos_buyer_csrf cookie | cookies=gcos_buyer_session,gcos_buyer_csrf
+[PASS] M01 商户注册 201 + tenant/user id | status=201 tenant=01MA1VYMEJG2VZ9B8ZHX028BAQ code=ok
+[PASS] M02 创建店铺 201 + storeId/slug | status=201 storeId=01MA1VYMGF3B17FRCEGT86D176 slug=commerce-e2e-mxrh2gjj
+# FIXTURE=TEST FIXTURE via admin (isolated gcos_lead_0066b only): file_object=01J2FGZ05ZT8D9REC82R79PCG9 category=digital-goods approved_currency=USD; file_object final_* fields filled (final_object_key/final_version_id/final_sha256/final_size_bytes)
+[PASS] M03 创建数字商品 201（USD 29900 → $299.00） | status=201 id=01MA1VYMXTRCCN0BV9JNTC1KG6 display="$299.00" exponent=2
+[PASS] M04 商品发布闸门 PATCH status active 200 | status=200 body={"ok":true,"data":{"id":"01MA1VYMXTRCCN0BV9JNTC1KG6","tenant_id":"01MA1VYMEJG2VZ9B8ZHX028BAQ","store_id":"01MA1VYMGF3B17
+[PASS] M05 店铺 publish 201/200 → is_public=true | status=201 is_public=true
+[PASS] M06 商户后台商品页可见刚创建的商品名 | found=true
+# PAGE_ERROR buyer Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings. STACK=Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings. |     at rD (http://127.0.0.1:3104/_next/static/chunks/a9ea9537-e3744eec0681cc22.js:1:35061) |     at oq (http://127.0.0.1:3104/_next/static/chunks/a9ea9537-e3744eec0681cc22.js:1:84565) |     at iw (http://127.0.0.1:3104/_next/static/chunks/a9ea9537-e3744eec0681cc22.js:1:114960) |     at http://127.0.0.1:3104/_next/static/chunks/a9ea9537-e3744eec0681cc22.js:1:110321 |     at iu (http://127.0.0.1:3104/_next/static/chunks/a9ea9537-e3744eec0681cc22.js:1:110830)
+[PASS] B01 店铺页 HTTP 200 且显示真实商品名与服务端金额 $299.00 | name=true amount=true
+[PASS] B02 结算页显示商品名且不含前端自算总额（提交前显示商品金额/待服务端结算） | name=true
+# PREPARE_KEYS keys=cartId,quoteId,cartVersion,accessToken,credentialDelivered,termsVersion,regionCode,checkoutInput,amounts,pricingCurrency,expiresAt,requestId cartType=number cartVersion=1 terms=gcos-buyer-terms-v1 region=JP amounts=productAmountMinor,buyerPlatformFeeMinor,buyerPayableTotalMinor,merchantCommissionMinor,merchantNetAmountMinor hasToken=true envelope=true
+[PASS] B03 prepare 请求经 Web 同源 rewrite（host=3104）并成功 | url=http://127.0.0.1:3104/api/v1/buyer/carts/prepare status=200 csrf=true
+[PASS] B04 checkout 请求带 Authorization Bearer + Idempotency-Key 且与 prepare 分离的 CSRF | url=http://127.0.0.1:3104/api/v1/buyer/checkout auth=true idem=true csrf=true status=200
+[PASS] B05 订单号符合 GC-YYYYMMDD-XXXXXXXX 并跳转 /pay/{orderNo} | orderNo=GC-20261217-CCD2969B
+[PASS] P01 支付页凭 token 查询到服务端权威金额 $299.00 与商品名 | url=http://127.0.0.1:3104/pay/GC-20261217-CCD2969B amount=true name=true
+[PASS] P02 支付页明确标注 MOCK_ONLY（非真实资金） | url=http://127.0.0.1:3104/pay/GC-20261217-CCD2969B found=true
+# CONSOLE_ERROR buyer Failed to load resource: the server responded with a status of 403 (Forbidden)
+# HTTP_ERROR buyer POST http://127.0.0.1:3104/api/v1/public/orders/GC-20261217-CCD2969B/pay status=403 body={"error":{"code":"ORDER_PAYMENT_DISABLED","message":"Mock payment is disabled in this environment","request_id":"9b9a20e7-e260-4ddf-8c34-941b25cf3d16","retryable":false}}
+[FATAL] locator.waitFor: Timeout 15000ms exceeded. | Call log: | [2m  - waiting for getByText('已提交模拟支付请求') to be visible[22m
+FINAL pass=15 fail=1

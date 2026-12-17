@@ -1,0 +1,72 @@
+started_at=2026-12-17T11:01:31Z db=gcos_media_fi_001
+migrations_applied=68 failures=0
+seed_rc=0
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+[33m[Nest] 3956  - [39m2026/12/17 19:02:12 [33m   WARN[39m [38;5;3m[MediaDistributionWorker] [39m[33mDistribution 01J00000000000000000000D01 attempt 1 failed in worker transaction: SIMULATED_LOCAL_COMMIT_FAILURE[39m
+[33m[Nest] 3956  - [39m2026/12/17 19:02:12 [33m   WARN[39m [38;5;3m[MediaDistributionWorker] [39m[33mReconcile 01J00000000000000000000D02 failed: SIMULATED_LOCAL_COMMIT_FAILURE[39m
+ [31m×[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mA: provider accepted but local finalize failed -> reconcile converges, NO second publish[32m 77[2mms[22m[39m
+[31m   → expected undefined to match object { status: 'RECONCILED', …(1) }[39m
+ [31m×[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mB: timeout -> UNKNOWN_RESULT (never FAILED); a late result is FENCED[32m 43[2mms[22m[39m
+[31m   → expected { …(6) } to match object { status: 'SKIPPED', …(2) }
+(4 matching properties omitted from actual)[39m
+ [32m✓[39m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mC: manual reconcile via worker entry converges to SUCCEEDED and sets published_at[32m 43[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mA: provider accepted but local finalize failed -> reconcile converges, NO second publish
+[31m[1mAssertionError[22m: expected undefined to match object { status: 'RECONCILED', …(1) }[39m
+
+[32m- Expected:[39m
+{
+  "reconciled": true,
+  "status": "RECONCILED",
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m src/media/media.pg16.e2e.test.ts:[2m84:31[22m[39m
+    [90m 82|[39m     const { worker: recovery, adapter: recoveryAdapter } = makeWorker(…
+    [90m 83|[39m     const second = await recovery.runOnce(new Date(NOW.getTime() + 120…
+    [90m 84|[39m     expect(second.results[0]).toMatchObject({ status: 'RECONCILED', re…
+    [90m   |[39m                               [31m^[39m
+    [90m 85|[39m     [35mconst[39m row [33m=[39m [35mawait[39m [34mload[39m(admin[33m,[39m id)[33m;[39m
+    [90m 86|[39m     [34mexpect[39m(row[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'SUCCEEDED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/media.pg16.e2e.test.ts[2m > [22mMedia worker — REAL PG16 fault injection[2m > [22mB: timeout -> UNKNOWN_RESULT (never FAILED); a late result is FENCED
+[31m[1mAssertionError[22m: expected { …(6) } to match object { status: 'SKIPPED', …(2) }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "error_code": "FENCED",[39m
+[32m-   "fenced": true,[39m
+[32m-   "status": "SKIPPED",[39m
+[31m+   "error_code": "WORKER_TRANSACTION_FAILED",[39m
+[31m+   "status": "ERROR",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/media/media.pg16.e2e.test.ts:[2m123:18[22m[39m
+    [90m121|[39m     lateAdapter[33m.[39mqueryResult [33m=[39m () [33m=>[39m lateResult[33m;[39m
+    [90m122|[39m     const late = await lateWorker.reconcileOne(id, TENANT, new Date(NO…
+    [90m123|[39m     expect(late).toMatchObject({ status: 'SKIPPED', error_code: 'FENCE…
+    [90m   |[39m                  [31m^[39m
+    [90m124|[39m     row [33m=[39m [35mawait[39m [34mload[39m(admin[33m,[39m id)[33m;[39m
+    [90m125|[39m     expect(row.status).toBe('UNKNOWN_RESULT'); // late result did NOT …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 19:02:11
+[2m   Duration [22m 1.05s[2m (transform 276ms, setup 0ms, import 594ms, tests 164ms, environment 0ms)[22m
+
+finished_at=2026-12-17T11:02:12Z
+evidence=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/db/media_fault_injection_20261217T110131Z.log

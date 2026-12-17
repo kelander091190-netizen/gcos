@@ -206,4 +206,22 @@ describe("Media pure helpers", () => {
     expect(kit).toContain("mock_events");
     expect(kit).toContain("stages");
   });
+  it("uses the authoritative money contract for USD (2 decimals) and JPY (0 decimals)", () => {
+    expect(formatMinorMoney(12345, "USD")).toBe("$123.45");
+    expect(formatMinorMoney(12345, "JPY")).toBe("¥12,345");
+    expect(formatMinorMoney(12345, "KWD")).toMatch(/KWD\s12\.345/);
+  });
+  it("fails closed on missing/invalid currency and invalid amounts", () => {
+    expect(formatMinorMoney(12345, "")).toBe("金额未提供");
+    expect(formatMinorMoney(12345, null as unknown as string)).toBe("金额未提供");
+    expect(formatMinorMoney(12345, "ZZZ")).toBe("金额未提供");
+    expect(formatMinorMoney(1.5, "USD")).toBe("金额未提供");
+    expect(formatMinorMoney(-100, "USD")).toBe("金额未提供");
+  });
+  it("delegates money presentation instead of dividing by a hard-coded 100", () => {
+    const source = readFileSync(resolve(__dirname, "../lib/media-format.ts"), "utf8");
+    expect(source).toContain("formatMoney");
+    expect(source).not.toMatch(/\/\s*100\b/);
+    expect(source).not.toContain("Intl.NumberFormat");
+  });
 });

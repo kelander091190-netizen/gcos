@@ -847,9 +847,23 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       const maxAttempts = Number(ctx.max_attempts);
 
       // 1. Recovery: an external call may already have been issued.
+      // CRASH RECOVERY: when a row is re-claimed from PROCESSING/PUBLISHING the
+      // intent marker written by THAT claim is the authoritative evidence that an
+      // external call may already have been issued. The pre-claim snapshot can be
+      // NULL on the first re-claim, so use the current persisted marker here.
+      // Fresh QUEUED/RETRY_WAIT rows keep the pre-claim snapshot semantics.
+      const currentIntent = ctx.publish_intent_at;
+      const persistedIntent =
+        typeof currentIntent === 'string' || currentIntent instanceof Date
+          ? currentIntent
+          : row.prior_intent_at;
+      const intentForRecovery =
+        row.prior_status === 'PROCESSING' || row.prior_status === 'PUBLISHING'
+          ? persistedIntent
+          : row.prior_intent_at;
       const recovery = decideRecoveryAction({
         priorStatus: row.prior_status,
-        priorIntentAt: row.prior_intent_at,
+        priorIntentAt: intentForRecovery,
       });
       if (recovery === 'QUERY_EXTERNAL') {
         const { state } = await this.queryExternal(row, ctx, now);
