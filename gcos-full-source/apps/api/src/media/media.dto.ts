@@ -72,10 +72,14 @@ function OptionalNullable(): PropertyDecorator {
   );
 }
 
+// Control-character ranges below are intentional input-validation rules.
+// eslint-disable-next-line no-control-regex
 const PRINTABLE_1_120 = /^[^\u0000-\u001f\u007f]{1,120}$/u;
+// eslint-disable-next-line no-control-regex
 const PRINTABLE_1_200 = /^[^\u0000-\u001f\u007f]{1,200}$/u;
+// eslint-disable-next-line no-control-regex
 const PRINTABLE_1_2000 = /^[^\u0000-\u001f\u007f]{1,2000}$/u;
-const TAG_RE = /^[\p{L}\p{N}_\-:.]{1,40}$/u;
+const TAG_RE = /^[\p{L}\p{N}_:.-]{1,40}$/u;
 const SCOPE_RE = /^[a-z0-9:_]{1,60}$/;
 const EXTERNAL_REF_RE = /^[A-Za-z0-9._:-]{1,120}$/;
 const CONTENT_TYPE_RE = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,62}\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,62}$/;
@@ -86,7 +90,7 @@ const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DESTINATION_PATH_RE = SAFE_DESTINATION_PATH_RE;
 const VISITOR_REF_RE = /^[A-Za-z0-9._:-]{1,80}$/;
 const TRACKING_SLUG_RE = /^[0-9a-z]{10}$/;
-const PHONE_RE = /^\+?[0-9][0-9 ()\-]{4,24}$/;
+const PHONE_RE = /^\+?[0-9][0-9 ()-]{4,24}$/;
 const PHONE_MSG = 'contact_phone must be 5-25 digits with optional leading + and separators ( ) - space';
 const IDEM_RE = /^[A-Za-z0-9._:-]{8,128}$/;
 const IDEM_MSG = 'idempotency_key must be 8-128 characters of [A-Za-z0-9._:-]';
@@ -361,13 +365,14 @@ export class ReconcileDistributionDto {
   @OptionalNullable()
   @IsString()
   @Length(1, 120)
-  @Matches(/^[A-Za-z0-9._:\-]{1,120}$/, {
+  @Matches(/^[A-Za-z0-9._:-]{1,120}$/, {
     message: 'external_id must be 1-120 characters of [A-Za-z0-9._:-]',
   })
   external_id?: string | null;
 
   @IsString()
   @Length(3, 500)
+  // eslint-disable-next-line no-control-regex
   @Matches(/^[^\u0000-\u001f\u007f]{3,500}$/u, { message: 'note contains unsupported characters' })
   note!: string;
 }

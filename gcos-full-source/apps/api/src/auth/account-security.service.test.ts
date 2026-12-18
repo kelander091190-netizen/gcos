@@ -35,6 +35,32 @@ describe('AccountSecurityService (Phase-1 AUTH, mock pool)', () => {
     svc = new AccountSecurityService(pool as never);
   });
 
+  it('STEP_UP-002: auditStepUpEvent appends a real auth_security_event row', async () => {
+    await svc.auditStepUpEvent({
+      eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+      result: 'SUCCESS',
+      userId: '01J0000000000000000000001',
+      scope: 'PLATFORM',
+      role: 'PLATFORM_ADMIN',
+      operation: 'merchant_review_decision',
+      requestId: 'req-stepup',
+      tenantId: '01J0000000000000000000002',
+      binding: 'BOUND',
+      expiresAt: '2026-12-18T00:05:00.000Z',
+    });
+    const insert = pool.queries.find((q) => q.sql.includes('INSERT INTO auth_security_event'));
+    expect(insert).toBeTruthy();
+    expect(insert!.params).toContain('MFA_STEP_UP_TICKET_ISSUED');
+    expect(insert!.params).toContain('SUCCESS');
+    expect(insert!.params).toContain('req-stepup');
+    const metadata = JSON.parse(insert!.params[9] as string) as Record<string, unknown>;
+    expect(metadata).toMatchObject({
+      operation: 'merchant_review_decision',
+      scope: 'PLATFORM',
+      binding: 'BOUND',
+    });
+  });
+
   it('issues an email verification token without revealing unknown emails', async () => {
     pool.responses = [[], []]; // user lookup empty
     const r = await svc.issueEmailVerification('nobody@example.test', 'req-1');

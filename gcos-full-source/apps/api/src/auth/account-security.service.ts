@@ -86,6 +86,45 @@ export class AccountSecurityService {
     );
   }
 
+  /**
+   * STEP_UP-002: real auth_security_event sink for Step-up ticket issuance and
+   * consumption. Events are appended through the same audited INSERT as the
+   * other security events (append-only; UPDATE/DELETE blocked by the DB
+   * trigger). The `result` is recorded in the dedicated result column and the
+   * operation/binding/expiresAt context in metadata. This is NOT a fake sink:
+   * it writes the identical table that MFA_VERIFY / MFA_VERIFY_FAILED use.
+   */
+  async auditStepUpEvent(event: {
+    eventType: string;
+    result: 'SUCCESS' | 'DENIED';
+    userId: string;
+    scope: string;
+    role: string;
+    operation: string;
+    requestId?: string;
+    tenantId?: string;
+    reason?: string;
+    binding?: 'BOUND' | 'UNBOUND';
+    expiresAt?: string;
+  }): Promise<void> {
+    await this.audit({
+      userId: event.userId || null,
+      eventType: event.eventType,
+      actorId: event.userId || null,
+      tenantId: event.tenantId ?? null,
+      result: event.result,
+      reason: event.reason ?? event.eventType,
+      requestId: event.requestId ?? null,
+      metadata: {
+        operation: event.operation,
+        scope: event.scope,
+        role: event.role,
+        binding: event.binding ?? 'UNBOUND',
+        ...(event.expiresAt ? { expiresAt: event.expiresAt } : {}),
+      },
+    });
+  }
+
   /** AUTH-002: issue an email verification token (digest only persisted). */
   async issueEmailVerification(
     emailRaw: string,

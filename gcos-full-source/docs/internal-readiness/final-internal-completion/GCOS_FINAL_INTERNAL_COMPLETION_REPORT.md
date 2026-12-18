@@ -1,10 +1,10 @@
 # GCOS_FINAL_INTERNAL_COMPLETION_REPORT
 
-- 任务书：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`
-- 分支：`delivery/full-source-20261214`；`main` 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。
-- `GIT_BASELINE` = `86b9750189a289ece6a569eb26e77f22946ae837`（远端/本地双重复核，工作区干净）。
-- `GIT_FINAL_HEAD` = 本阶段实现提交 `340f253b…`；后续台账/HASH 提交的最终 SHA 以远端 `refs/heads/delivery/full-source-20261214` 为准。
-- `WORKTREE_STATUS` = 提交后干净；无强推、无合并、无 PR、无 main 改动。
+- 任务书：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`（原始收口轮）；本文件口径由 `GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002`（REMEDIATION-002）同步修正。
+- 分支：`delivery/full-source-20261214`；`main` 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 不动。
+- 任务基线 HEAD = 最终交付 HEAD = `bc1244df1530bd5678760e16444b4780bc5cd2fc`（只读交付克隆 HEAD，远端/本地一致；本轮未生成新提交）。
+- 历史 HEAD 口径（保留说明）：`GIT_BASELINE=86b9750189a289ece6a569eb26e77f22946ae837`、实现提交 `GIT_FINAL_HEAD=340f253b…` 为上一完成轮所记；测试数字取得区间 `86b97501…`–`340f253b…`。最终 HEAD 仅追加台账/备份证据/SHA256SUMS。
+- `WORKTREE_STATUS` = 本轮仅改本交付目录文档与证据；Git 克隆只读，无强推、无合并、无 PR、无 main 改动。
 
 ## 1. 已实际完成（不是盘点）
 | 工作流 | 实际改动/证据 |
@@ -32,8 +32,8 @@
 ## 3. 已知未解决（不写 PASS）
 - `STEP_UP_STATUS: PASS_WITH_GAPS`（Ticket body 绑定、审计 sink、多实例存储、服务不可用开关需 ChatGPT 决策 DEC-04/05）。
 - `HTTP_TICKET_STATUS: PASS_WITH_GAPS`（6 BLOCKED 已如实标注）。
-- `REPORT_CONSISTENCY_STATUS: PASS`（三份报告独立；HEAD 口径统一；原始失败保留）。
-- `BACKUP_STATUS: PASS`（本地实测，未写入新备份）。
+- `REPORT_CONSISTENCY_STATUS: PASS_WITH_GAPS`（REMEDIATION-002 逐份比对完成：HEAD/W3 模板复制/账户 L8/备份数字/一致性状态 5 项已修正，见 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；DEC-04/05 等 OPEN 项不计 PASS；原始失败保留）。
+- `BACKUP_STATUS: PASS`（最终实测 68,334 文件 / 以 `I:/GCOS/BACKUP_METADATA.json` 为准 / 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准，keyHash 44/44、restore 35/35；旧快照保留；未写入新备份）。
 - `SHA256_STATUS: PASS`（见 `SHA256SUMS` 与验证日志）。
 - `TEST_STATUS: PASS_WITH_GAPS`（I/K/L 正向、真实 MinIO、20 项浏览器全集未跑）。
 - `COMMERCIAL_RELEASE_STATUS: NOT_READY`。

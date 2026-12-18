@@ -4,7 +4,8 @@
 - 性质：**只读核验**。未改源码 / DB / 配置；未做 Git；未写 I 盘；未连生产。
 - 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
 - 输入：`docs/internal-readiness/next-platform-completion-commercial-closure/GCOS_W1_W2_W3_IMPLEMENTATION_REPORT.md`（内核 4/4、W1 9/9、W2 7 IMPL+2 PARTIAL、W3 20/20、横切 7）+ 当前源码。
-- 本轮测试证据：`evidence/vitest_web.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 322 tests 全过、0 failed**（首次运行出现 1 例文件系统扫描超时，单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
+- 本轮测试证据：`evidence/web_full_suite.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 323 tests 全过、0 failed**（W2 一键复制模板新增 1 项前端测试后由 322→323；历史快照 `evidence/vitest_web.log` 的 322 保留不删；首次运行 1 例文件系统扫描超时单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
+- 文档收口说明（REMEDIATION-002，2026-12-18）：本轮仅更新本报告与证据口径，不改源码；§1.1/§1.2 的"PARTIAL / 无一键 API"结论系只读核验时点快照，后续由工作流 3 授权实现，证据见 `evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`。旧版保留于 `history/20261218_before_REMEDIATION_002/`。
 - 状态口径：`DONE`=源码+端点+测试齐备且已实证；`IMPLEMENTED_UNVERIFIED`=源码/单测齐备但缺真实浏览器交互证据；`PARTIAL`=源码存在但有功能缺口/仅替代路径；`NOT_IMPLEMENTED`=全库无实现；`BLOCKED`=本轮工具/环境阻断。
 
 ## 0. 浏览器 E2E 可用性（先声明）
@@ -17,17 +18,23 @@
 
 ## 1. 此前 PARTIAL 项逐项复核
 
-### 1.1 W2 模板"复制"无一键 API — **PARTIAL（维持）**
+### 1.1 W2 模板一键复制 — **DONE（源码+端点+前端+测试齐备，已实证）**
 
-- 端点盘点：`apps/api/src/website/website.controller.ts:298 export / :312 import / :332 save / :348 list / :355 gallery / :365 detail / :375 import registered`——**无 `duplicate/copy/clone template` 路由**（`grep duplicateTemplate|copyTemplate|cloneTemplate` 0 命中）。
-- 前端 `templates/page.tsx:130 saveTemplate`、`:141-151 exportSiteTemplate`——"复制"只能经"保存为自有模板 / 导出 JSON 再导入"间接实现，无一键复制。
-- 结论：`PARTIAL`。内部可补，最小范围见 §3.1。
+> 旧结论（已废弃，仅存历史）：只读核验快照曾记"W2 模板复制无 API（grep `duplicateTemplate|copyTemplate|cloneTemplate` 0 命中）"、判 `PARTIAL`。该结论系当时（工作流 3 实现之前）的时点快照；后续授权实现已落地，故本节改写为 DONE。旧版原文见 `history/20261218_before_REMEDIATION_002/GCOS_FINAL_W3_ACCEPTANCE_REPORT.md`。
 
-### 1.2 W2 模板版本兼容矩阵缺专项测试 — **PARTIAL（收窄：版本校验存在，兼容矩阵缺）**
+- 后端端点：`apps/api/src/website/website.controller.ts:383 duplicateTemplate`（`POST /website/templates/:templateId/duplicate`，`@ApiOperation operationId=websiteDuplicateTemplate`，`@RequireMerchantPermission(CREATE)`）；`apps/api/src/website/template.service.ts:254 duplicateTemplate`（ULID 校验→租户 RLS 读源行→hash 校验 fail-closed→`validateTemplate`→新 id/slug/name 写入→`ops_audit_entry` 追加 `TEMPLATE_DUPLICATE`→23505 映射 409）。DTO `website.dto.ts:281 DuplicateTemplateDto`。
+- 前端接线：`apps/web/src/app/dashboard/website/templates/page.tsx:143-165,388-397,424-463`（每卡"复制"按钮 + 副本 Modal + 成功后 `load()` 刷新，无假按钮）；`apps/web/src/lib/w3/api.ts:479 duplicateTemplate`、`api-endpoints.ts:398,2274-2277`、`w3/api-endpoints.ts:14-16`。
+- 测试：`apps/api/src/website/template.service.test.ts`（复制 4 项：新行写入/参数服务端推导/审计、非法 id/slug 零 DB 调用、hash 篡改 fail-closed、23505→409）、`apps/api/src/website/template-compat-matrix.test.ts`（5 项）、`apps/web/src/lib/w3/__tests__/phase30-template-center.test.ts`（1 项）。实跑：API 三文件 21 tests 全过、API 全量 1843 passed/218 skipped；Web 全量 **323 passed**（见 §0）。
+- 冻结三哈希复算 MATCH；`tsc` 0、`next build` 0、eslint 0。完整实跑表与改动文件 SHA-256 见 `evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`。
+- 结论：`DONE`。§3.1 原为建议清单，现已落地，保留作历史建议。
 
-- 已有版本校验证据：`apps/api/src/website/template-gallery.ts:27,76-77` `SCHEMA_VERSION_UNSUPPORTED`；测试 `template-gallery.test.ts:34-43`（缺 body/不支持版本拒绝）；`template.service.ts:34-35,79-80,193-214` version/schema_version 存储与校验；`template.service.test.ts:53/82/104`；`block-registry.test.ts:81` `BLOCK_SCHEMA_VERSION>=3`；`phase29-final-remediation.integration.test.ts:268` requireVersion 仅兼容用。
-- 缺口：无"多版本模板（schema_version 2/3/4）× 升级/降级/字段增删"的兼容矩阵专项测试；`TEMPLATE_SCHEMA_VERSION` 单点校验不等于矩阵。
-- 结论：`PARTIAL`（版本门禁 DONE，兼容矩阵测试缺）。
+### 1.2 W2 模板版本兼容矩阵 — **DONE（版本门禁 + 专项矩阵测试齐备）**
+
+> 旧结论（已废弃，仅存历史）：只读核验快照曾记"兼容矩阵测试缺、判 PARTIAL"。后续授权实现已补专项测试，本节改写为 DONE。
+
+- 版本门禁证据：`apps/api/src/website/template-gallery.ts:27,76-77` `SCHEMA_VERSION_UNSUPPORTED`；`template-gallery.test.ts:34-43`；`template.service.ts:34-35,79-80,193-214` version/schema_version 存储与校验；`block-registry.test.ts:81` `BLOCK_SCHEMA_VERSION>=3`。
+- 新增专项测试：`apps/api/src/website/template-compat-matrix.test.ts`（5 项：`schema_version ∈ {2,3,4}` × validate/preflight 结果表、边界值 fail-closed、门禁优先于 body/hash、`GALLERY_SCHEMA_VERSION=TEMPLATE_SCHEMA_VERSION` 对齐、canonical hash 键序稳定）。实跑 API 三文件 21 tests 全过。
+- 结论：`DONE`。详见 `evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`；§3.2 原为建议，保留作历史。
 
 ### 1.3 W3 自由定位 — **IMPLEMENTED_UNVERIFIED（源码+单测齐，浏览器未验）**
 
@@ -85,8 +92,8 @@
 | 3 | 公开站只读 Release、草稿不公开 | IMPLEMENTED_UNVERIFIED | public-website.service.ts:27/124/145/167；DB gated 测试未跑 |
 | 4 | 发布 / 版本 / 回滚 | DONE | website.controller.ts:142-200；versions/page.tsx:123-154；phase30-release-preview |
 | 5 | SEO / robots / sitemap / no-store 缓存 | IMPLEMENTED_UNVERIFIED | static-seo.ts:57/76/93；public-website.controller.ts:35；浏览器未抓响应体 |
-| 6 | W2 模板复制（一键） | PARTIAL | §1.1，无端点 |
-| 7 | W2 版本兼容矩阵 | PARTIAL | §1.2，版本门禁有、矩阵测试无 |
+| 6 | W2 模板复制（一键） | DONE | §1.1，website.controller.ts:383 / template.service.ts:254 + 前端接线 + 测试 |
+| 7 | W2 版本兼容矩阵 | DONE | §1.2，template-compat-matrix.test.ts 5 项 |
 | 8 | W3 Block registry / 插入 / 删除 / 属性 | DONE | registry.ts:89/1011；tree.ts:154/191；phase30-block-runtime |
 | 9 | W3 嵌套拖拽 / MAX_DEPTH=4 | IMPLEMENTED_UNVERIFIED | tree.ts:173/191/230；registry.ts:1094；浏览器未验 |
 | 10 | W3 多选 / 编组 / 解组 | IMPLEMENTED_UNVERIFIED | tree.ts:312/367；EditorApp.tsx:143-146 |
@@ -103,7 +110,7 @@
 | 21 | 13 步浏览器交互 E2E | BLOCKED | §1.9（本轮无服务） |
 | 22 | 多租户隔离负向探针 | IMPLEMENTED_UNVERIFIED | website.service.ts:9/51/201 withTenant；DB 负向未跑 |
 
-**计数**：DONE 8 / IMPLEMENTED_UNVERIFIED 11 / PARTIAL 2 / NOT_IMPLEMENTED 0 / BLOCKED 1 = 22 项。
+**计数**：DONE 10 / IMPLEMENTED_UNVERIFIED 11 / PARTIAL 0 / NOT_IMPLEMENTED 0 / BLOCKED 1 = 22 项。（#6 W2 模板复制、#7 版本兼容矩阵由 PARTIAL 改判 DONE：后续工作流 3 已实现，见 §1.1/§1.2 与 `evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`。原计数 DONE 8 / PARTIAL 2 保留于 history 旧版。）
 
 ---
 
@@ -134,5 +141,6 @@
 ---
 
 ## 4. 边界声明
-- 只读核验；唯一写入本交付目录（`GCOS_FINAL_W3_ACCEPTANCE_REPORT.md` + `evidence/vitest_web.log` + `evidence/vitest_phaseG_retry.log`）；未改任何源码/Migration/配置/DB；未做 Git、未写 I 盘、未连生产。
+- 原核验轮为只读；唯一写入本交付目录（`GCOS_FINAL_W3_ACCEPTANCE_REPORT.md` + `evidence/vitest_web.log` + `evidence/vitest_phaseG_retry.log`）；未改任何源码/Migration/配置/DB；未做 Git、未写 I 盘、未连生产。
+- W2 模板一键复制 / 兼容矩阵的实现由后续授权工作流 3 完成（见 `evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`，其源码改动、tsc/build/vitest 实跑与冻结哈希复算均在该证据内）；本节 REMEDIATION-002 改写仅更新报告口径与证据指针，**未改源码**。
 - 未把 SKIP/InMemory/演示会话/历史浏览器证据冒充本轮验收；`COMMERCIAL_RELEASE = NOT_READY` 不变。

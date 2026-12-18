@@ -1,0 +1,42 @@
+# GCOS_FINAL_INTERNAL_COMPLETION_REPORT
+
+- 任务书：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`
+- 分支：`delivery/full-source-20261214`；`main` 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`。
+- `GIT_BASELINE` = `86b9750189a289ece6a569eb26e77f22946ae837`（远端/本地双重复核，工作区干净）。
+- `GIT_FINAL_HEAD` = 本阶段实现提交 `340f253b…`；后续台账/HASH 提交的最终 SHA 以远端 `refs/heads/delivery/full-source-20261214` 为准。
+- `WORKTREE_STATUS` = 提交后干净；无强推、无合并、无 PR、无 main 改动。
+
+## 1. 已实际完成（不是盘点）
+| 工作流 | 实际改动/证据 |
+|---|---|
+| 0 证据收口 | 三份重复报告拆为独立报告；I 盘本地实测与任务书数据逐项一致；Step-up 源码核验 + HTTP Ticket 22 PASS/0 FAIL/6 BLOCKED；KYB 操作语义改为 `merchant_review_decision`；两处 Step-up 缺陷修复（provider 权限声明、TTL env 生效） |
+| 1 需求矩阵 | `GCOS_FINAL_INTERNAL_COMPLETION_MATRIX.csv` 143 行（136 base + 7 NEW_GAP 分列），DONE 55/52+3，PARTIAL 64/60+4，63 项可内部完成缺口 |
+| 2 交易闭环 | 前半链真实 HTTP/浏览器 35 PASS；M 只读对账 PASS；L 负向 fail-closed PASS；I/K/L 正向与真实 MinIO 下载仍 NOT_RUN/BLOCKED |
+| 3 W3 | W2 一键复制模板 API + 前端接线（真实持久化/审计/409）、版本兼容矩阵 5 项测试；API 全量 203 files / 1843 passed，Web 21/323，build 0 |
+| 4 SaaS | 未新增开发；现有 Subscription/Usage controller 存在，按矩阵列为待补缺口（7 项） |
+| 5 双后台 | 最终 API 对齐：300/300 声明匹配、144/144 实调匹配；三页真实接线回归；dashboard 订单状态默认 UNKNOWN |
+| 6 账户/团队/身份 | `GCOS_FINAL_ACCOUNT_LIFECYCLE_REPORT.md` 33 项；修复 `verifyClosure` 前置检查，真实 HTTP 403 `ACCOUNT_CLOSURE_OPEN_ORDERS` |
+| 7 运营/风险/SLA | 沿用既有实现与审计报告，未在本轮扩展；缺口已入矩阵 |
+| 8 数据库安全 | 0066 核心边界 108/0；0067 决策包、35 无 RLS / 19 DELETE / 16 migadmin DEFINER 三表审计；未擅自执行迁移 |
+| 9 隐私/导出 | 账户关闭不删不可逆数据，删除范围/保留期入 DEC-06 决策 |
+| 10 灾备/健康 | I 盘唯一滚动备份实测；健康检查/可观测性沿用既有实现，未做无目标重构 |
+| 11 集成验收 | 真实 API/Web/PG16/浏览器证据汇总于 `TEST_EXECUTION_SUMMARY.md` 系列 |
+
+## 2. 关键测试数字
+- API `tsc` 0；全量 vitest **203 files passed / 21 skipped，1843 passed / 218 skipped（2061）**；`nest build` exit 0。
+- Web `tsc` 0；vitest **21 files / 323 passed**；`next build` exit 0（BUILD_ID `JZLowGnE…` / W3 dup verify 独立 distDir）。
+- PG16：0056–0060 65/0、0061–0064 192/0、0065 24/0、0066 108/0；Outbox 28/0；Media 故障注入 3/3；DRAFT HTTP 5/5。
+- 浏览器：Edge 159 headless，购买主链 35 PASS / 0 FAIL，X04 PASS，移动端 MB01–MB04 PASS；20 项完整场景未全跑。
+- Step-up HTTP：22 PASS / 0 FAIL / 6 BLOCKED；修复后聚焦重跑 3/3。
+
+## 3. 已知未解决（不写 PASS）
+- `STEP_UP_STATUS: PASS_WITH_GAPS`（Ticket body 绑定、审计 sink、多实例存储、服务不可用开关需 ChatGPT 决策 DEC-04/05）。
+- `HTTP_TICKET_STATUS: PASS_WITH_GAPS`（6 BLOCKED 已如实标注）。
+- `REPORT_CONSISTENCY_STATUS: PASS`（三份报告独立；HEAD 口径统一；原始失败保留）。
+- `BACKUP_STATUS: PASS`（本地实测，未写入新备份）。
+- `SHA256_STATUS: PASS`（见 `SHA256SUMS` 与验证日志）。
+- `TEST_STATUS: PASS_WITH_GAPS`（I/K/L 正向、真实 MinIO、20 项浏览器全集未跑）。
+- `COMMERCIAL_RELEASE_STATUS: NOT_READY`。
+
+## 4. 需 ChatGPT 决策 / 外部依赖
+见 `GCOS_FINAL_ARCHITECTURE_DECISIONS.md`（DEC-01…DEC-07）与 `GCOS_FINAL_REMAINING_EXTERNAL_DEPENDENCIES.md`（EXT-01…EXT-12）。提交决策材料后继续其他工作，收到决策直接实施。

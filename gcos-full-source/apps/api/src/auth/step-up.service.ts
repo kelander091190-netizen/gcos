@@ -26,6 +26,23 @@ export interface StepUpChallengeResult {
   readonly expiresAt: string;
 }
 
+export type StepUpAuditEventType = 'MFA_STEP_UP_TICKET_ISSUED' | 'MFA_STEP_UP_TICKET_CONSUMED';
+
+/** Real auditable event emitted at both ticket issuance and consumption. */
+export interface StepUpAuditEvent {
+  readonly eventType: StepUpAuditEventType;
+  readonly result: 'SUCCESS' | 'DENIED';
+  readonly userId: string;
+  readonly scope: StepUpScope;
+  readonly role: string;
+  readonly operation: HighRiskOperation;
+  readonly requestId?: string;
+  readonly tenantId?: string;
+  readonly reason?: string;
+  readonly binding?: 'BOUND' | 'UNBOUND';
+  readonly expiresAt?: string;
+}
+
 interface StepUpTicket {
   readonly hash: string;
   readonly userId: string;
@@ -35,7 +52,51 @@ interface StepUpTicket {
   readonly sessionKey: string;
   readonly operation: HighRiskOperation;
   readonly expiresAt: number;
+  /** sha256 of the canonical critical request-body params authorized by MFA. */
+  readonly boundBodyHash?: string;
   usedAt?: number;
+}
+
+/**
+ * Control fields that are NOT business parameters: they either carry the
+ * ticket itself, a verification factor, or DTO metadata. Excluding them makes
+ * the binding stable between the challenge and the operation request.
+ */
+const STEP_UP_BINDING_IGNORED_KEYS: ReadonlySet<string> = new Set([
+  'stepUpToken',
+  'mfaCode',
+  'code',
+  'confirmPassword',
+  'requestBody',
+  'requestBinding',
+]);
+
+/** Deterministic, key-order-independent serialization for body fingerprinting. */
+function stableSerialize(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${stableSerialize(obj[k])}`)
+    .join(',')}}`;
+}
+
+/**
+ * Canonical sha256 fingerprint of the critical request-body parameters.
+ * Business fields (decision, amount, tenant, ids, ...) are included; ticket /
+ * factor / DTO control fields are excluded so the same logical body hashes
+ * identically at challenge time and at consumption time.
+ */
+export function canonicalStepUpBinding(body: unknown): string {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return createHash('sha256').update('null').digest('hex');
+  }
+  const sanitized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
+    if (!STEP_UP_BINDING_IGNORED_KEYS.has(key)) sanitized[key] = value;
+  }
+  return createHash('sha256').update(stableSerialize(sanitized)).digest('hex');
 }
 
 const DEFAULT_TTL_MS = 5 * 60 * 1000;
@@ -60,21 +121,27 @@ export function resolveStepUpTtlMs(
 }
 
 /**
- * Phase 18 P18-A: operation-bound Step-up tickets.
+ * Phase 18 P18-A / STEP_UP-002: operation-bound, body-bound, single-use
+ * Step-up tickets.
  *
  * A ticket is issued ONLY after a real MFA factor verification. It is a
  * short-lived, single-use token bound to the authenticated user, role, scope,
- * tenant and live session key. Validation is fail-closed and independent of
- * MFA_ENFORCEMENT_MODE: this is NOT commercial MFA enforce, only the explicit
- * high-risk-operation gate authorized for Phase 18.
+ * tenant, live session key, operation and (when supplied) a canonical hash of
+ * the critical request-body parameters. Validation is fail-closed and
+ * independent of MFA_ENFORCEMENT_MODE: this is NOT commercial MFA enforce.
  *
- * The store is intentionally in-memory. A process restart invalidates every
- * ticket (fail closed); no unauthenticated token can be reconstructed from a
- * database row or a client claim.
+ * The store is intentionally in-memory. A process restart or a second
+ * instance invalidates every ticket (fail closed); no unauthenticated token
+ * can be reconstructed from a database row or a client claim. Consumption is
+ * claimed by an atomic `Map.delete` and a separate consumed-ledger records
+ * single-use for replay detection. Issuance and consumption both emit a real
+ * auth_security_event audit row through AccountSecurityService.auditStepUpEvent.
  */
 @Injectable()
 export class StepUpService {
   private readonly tickets = new Map<string, StepUpTicket>();
+  /** hash -> usedAt. Atomic single-use ledger; never accepts a second claim. */
+  private readonly consumed = new Map<string, number>();
   private readonly ttlMs: number;
   private readonly now: () => number;
 
@@ -92,8 +159,20 @@ export class StepUpService {
     operation: HighRiskOperation,
     code: string | undefined,
     requestId?: string,
+    requestBody?: unknown,
   ): Promise<StepUpChallengeResult> {
     if (!context.userId || !context.sessionKey) {
+      this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_UNAUTHENTICATED',
+        userId: context.userId ?? '',
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+      });
       throw new UnauthorizedException(
         JSON.stringify(
           apiError(
@@ -110,6 +189,20 @@ export class StepUpService {
       requestId ?? 'step-up',
     );
     if (!ok) {
+      // verifyMfaFactor already records MFA_VERIFY / MFA_VERIFY_FAILED. We add
+      // an explicit issuance-DENIED event so the ticket lifecycle is auditable.
+      this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_FAILED',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: requestBody === undefined ? 'UNBOUND' : 'BOUND',
+      });
       throw new ForbiddenException(
         JSON.stringify(
           apiError('MFA_STEP_UP_FAILED', 'MFA step-up verification failed', requestId ?? 'step-up'),
@@ -119,10 +212,9 @@ export class StepUpService {
     const token = randomBytes(32).toString('base64url');
     const hash = this.digest(token);
     const current = this.now();
-    for (const [oldHash, old] of this.tickets) {
-      if (old.usedAt !== undefined || old.expiresAt <= current) this.tickets.delete(oldHash);
-    }
+    this.prune(current);
     const expiresAt = current + this.ttlMs;
+    const boundBodyHash = requestBody === undefined ? undefined : canonicalStepUpBinding(requestBody);
     this.tickets.delete(hash);
     this.tickets.set(hash, {
       hash,
@@ -133,6 +225,19 @@ export class StepUpService {
       sessionKey: context.sessionKey,
       operation,
       expiresAt,
+      boundBodyHash,
+    });
+    this.emitAudit({
+      eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+      result: 'SUCCESS',
+      userId: context.userId,
+      scope: context.scope,
+      role: context.role,
+      operation,
+      requestId,
+      tenantId: context.tenantId,
+      binding: boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
+      expiresAt: new Date(expiresAt).toISOString(),
     });
     return { token, operation, expiresAt: new Date(expiresAt).toISOString() };
   }
@@ -142,67 +247,146 @@ export class StepUpService {
     context: StepUpContext,
     operation: HighRiskOperation,
     requestId?: string,
+    actualBody?: unknown,
   ): { operation: HighRiskOperation; consumedAt: string } {
-    if (!token) {
-      throw new ForbiddenException(
-        JSON.stringify(
-          apiError(
-            'MFA_STEP_UP_REQUIRED',
-            `MFA step-up ticket required for ${operation}`,
-            requestId ?? 'step-up',
+    let denialReason: string | undefined;
+    try {
+      if (!token) {
+        denialReason = 'MFA_STEP_UP_REQUIRED';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_REQUIRED',
+              `MFA step-up ticket required for ${operation}`,
+              requestId ?? 'step-up',
+            ),
           ),
-        ),
-      );
-    }
-    const ticket = this.tickets.get(this.digest(token));
-    if (!ticket) {
-      throw new ForbiddenException(
-        JSON.stringify(
-          apiError('MFA_STEP_UP_INVALID', 'MFA step-up ticket is invalid', requestId ?? 'step-up'),
-        ),
-      );
-    }
-    if (ticket.usedAt !== undefined) {
-      throw new ForbiddenException(
-        JSON.stringify(
-          apiError(
-            'MFA_STEP_UP_REPLAY',
-            'MFA step-up ticket has already been used',
-            requestId ?? 'step-up',
+        );
+      }
+      const hash = this.digest(token);
+
+      // Atomic single-use: the consumed ledger is the replay authority.
+      if (this.consumed.has(hash)) {
+        denialReason = 'MFA_STEP_UP_REPLAY';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_REPLAY',
+              'MFA step-up ticket has already been used',
+              requestId ?? 'step-up',
+            ),
           ),
-        ),
-      );
-    }
-    if (ticket.expiresAt <= this.now()) {
-      this.tickets.delete(ticket.hash);
-      throw new ForbiddenException(
-        JSON.stringify(
-          apiError('MFA_STEP_UP_EXPIRED', 'MFA step-up ticket has expired', requestId ?? 'step-up'),
-        ),
-      );
-    }
-    if (
-      ticket.operation !== operation ||
-      ticket.userId !== context.userId ||
-      ticket.scope !== context.scope ||
-      ticket.role !== context.role ||
-      ticket.sessionKey !== context.sessionKey ||
-      (ticket.tenantId ?? '') !== (context.tenantId ?? '')
-    ) {
-      throw new ForbiddenException(
-        JSON.stringify(
-          apiError(
-            'MFA_STEP_UP_CONTEXT_MISMATCH',
-            'MFA step-up ticket does not match this operation or session',
-            requestId ?? 'step-up',
+        );
+      }
+      const ticket = this.tickets.get(hash);
+      if (!ticket) {
+        denialReason = 'MFA_STEP_UP_INVALID';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_INVALID',
+              'MFA step-up ticket is invalid',
+              requestId ?? 'step-up',
+            ),
           ),
-        ),
-      );
+        );
+      }
+      if (ticket.expiresAt <= this.now()) {
+        this.tickets.delete(hash);
+        denialReason = 'MFA_STEP_UP_EXPIRED';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_EXPIRED',
+              'MFA step-up ticket has expired',
+              requestId ?? 'step-up',
+            ),
+          ),
+        );
+      }
+      if (
+        ticket.operation !== operation ||
+        ticket.userId !== context.userId ||
+        ticket.scope !== context.scope ||
+        ticket.role !== context.role ||
+        ticket.sessionKey !== context.sessionKey ||
+        (ticket.tenantId ?? '') !== (context.tenantId ?? '')
+      ) {
+        denialReason = 'MFA_STEP_UP_CONTEXT_MISMATCH';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_CONTEXT_MISMATCH',
+              'MFA step-up ticket does not match this operation or session',
+              requestId ?? 'step-up',
+            ),
+          ),
+        );
+      }
+
+      // Body binding: a ticket issued with a requestBody commitment can only
+      // be consumed against the same critical parameters. Changing any body
+      // field after MFA approval fails closed here.
+      if (ticket.boundBodyHash !== undefined && ticket.boundBodyHash !== canonicalStepUpBinding(actualBody)) {
+        denialReason = 'MFA_STEP_UP_BINDING_MISMATCH';
+        throw new ForbiddenException(
+          JSON.stringify({
+            error: {
+              code: 'MFA_STEP_UP_BINDING_MISMATCH',
+              message: 'MFA step-up ticket does not match the authorized request body',
+              request_id: requestId ?? 'step-up',
+              retryable: false,
+            },
+          }),
+        );
+      }
+
+      // ATOMIC CLAIM: Map.delete is the single compare-and-swap point. Only
+      // one concurrent consumer can observe `true`; every loser is rejected.
+      const claimed = this.tickets.delete(hash);
+      if (!claimed) {
+        denialReason = 'MFA_STEP_UP_REPLAY';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_REPLAY',
+              'MFA step-up ticket has already been used',
+              requestId ?? 'step-up',
+            ),
+          ),
+        );
+      }
+      const usedAt = this.now();
+      this.consumed.set(hash, usedAt);
+      ticket.usedAt = usedAt;
+      this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_CONSUMED',
+        result: 'SUCCESS',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: ticket.boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
+      });
+      return { operation, consumedAt: new Date(usedAt).toISOString() };
+    } catch (error) {
+      if (denialReason) {
+        this.emitAudit({
+          eventType: 'MFA_STEP_UP_TICKET_CONSUMED',
+          result: 'DENIED',
+          reason: denialReason,
+          userId: context?.userId ?? '',
+          scope: context?.scope ?? 'MERCHANT',
+          role: context?.role ?? '',
+          operation,
+          requestId,
+          tenantId: context?.tenantId,
+        });
+      }
+      throw error;
     }
-    // Keep the consumed ticket so a replay is distinguishable from a forged
-    // token. Tickets are pruned on challenge creation and session invalidation.
-    ticket.usedAt = this.now();
-    return { operation, consumedAt: new Date(ticket.usedAt).toISOString() };
   }
 
   /** Invalidate outstanding tickets when a session is revoked or replaced. */
@@ -221,6 +405,35 @@ export class StepUpService {
     let pending = 0;
     for (const ticket of this.tickets.values()) if (ticket.usedAt === undefined) pending += 1;
     return pending;
+  }
+
+  private prune(current: number): void {
+    for (const [hash, ticket] of this.tickets) {
+      if (ticket.expiresAt <= current) this.tickets.delete(hash);
+    }
+    // A consumed hash cannot be replayed after the ticket's lifetime; bound
+    // the ledger so a long-running process does not grow without limit.
+    for (const [hash, usedAt] of this.consumed) {
+      if (usedAt + this.ttlMs <= current) this.consumed.delete(hash);
+    }
+  }
+
+  /**
+   * Emit a real auth_security_event row via AccountSecurityService. The sink is
+   * optional so unit tests with a minimal fake security remain valid; in the
+   * Nest runtime the real AccountSecurityService is always injected.
+   */
+  private emitAudit(event: StepUpAuditEvent): void {
+    const sink = (
+      this.security as unknown as { auditStepUpEvent?: (e: StepUpAuditEvent) => Promise<void> }
+    ).auditStepUpEvent;
+    if (typeof sink === 'function') {
+      try {
+        void sink.call(this.security, event).catch(() => undefined);
+      } catch {
+        /* audit is best-effort and must never alter the security decision */
+      }
+    }
   }
 
   private digest(token: string): string {

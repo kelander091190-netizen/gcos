@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { Request, Response } from 'express';
 import { ok } from '@gcos/shared';
 import { sessionCookieSecurity } from '../common/deployment-environment';
@@ -23,6 +23,8 @@ class PlatformMfaCodeDto {
 class PlatformStepUpChallengeDto {
   @IsIn(HIGH_RISK_OPERATIONS) operation!: (typeof HIGH_RISK_OPERATIONS)[number];
   @IsString() @Matches(/^(\d{6}|[0-9A-Za-z_-]{12,128})$/) code!: string;
+  /** Optional critical request-body params bound to this ticket (see merchant flow). */
+  @IsOptional() @IsObject() requestBody?: Record<string, unknown>;
 }
 
 class MfaRecoveryReviewDto {
@@ -116,6 +118,7 @@ export class PlatformAuthController {
       dto.operation,
       dto.code,
       req.requestId,
+      dto.requestBody,
     );
     return ok(result, req.requestId);
   }

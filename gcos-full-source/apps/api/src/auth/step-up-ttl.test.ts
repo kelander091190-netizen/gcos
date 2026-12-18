@@ -83,7 +83,7 @@ describe('StepUpService env TTL is effective', () => {
 
   it('a ticket issued with env TTL=1 is still valid within its lifetime', async () => {
     process.env[KEY] = '1';
-    let now = 5_000;
+    const now = 5_000;
     const svc = service(() => now);
     const issued = await svc.challenge(CTX, OP, '000000');
     expect(() => svc.consume(issued.token, CTX, OP, 'req-valid')).not.toThrow();
@@ -91,7 +91,7 @@ describe('StepUpService env TTL is effective', () => {
 
   it('DI override 60000ms wins even when the env says 1ms', async () => {
     process.env[KEY] = '1';
-    let now = 9_000;
+    const now = 9_000;
     const svc = service(() => now, 60_000);
     const issued = await svc.challenge(CTX, OP, '000000');
     expect(issued.expiresAt).toBe(new Date(69_000).toISOString());

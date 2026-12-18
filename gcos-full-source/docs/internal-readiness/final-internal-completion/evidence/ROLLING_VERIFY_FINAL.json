@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "at": "2026-12-18T09:58:20+08:00",
+  "at": "2026-12-18T12:27:53+08:00",
   "checks": {
     "manifest_rows_valid": true,
     "source_current_manifest_identical": true,
@@ -12,12 +12,12 @@
     "single_backup_audit": true,
     "metadata_matches": true
   },
-  "manifestRows": 68271,
+  "manifestRows": 68334,
   "badManifestRows": 0,
   "duplicateRows": 0,
-  "actualFilesInCurrent": 68271,
-  "actualBytesInCurrent": 2688416624,
-  "manifestHash": "6be7f0ff255382dcbdf704ac3aca0757985bacf60225009fb3444094eb711841",
+  "actualFilesInCurrent": 68334,
+  "actualBytesInCurrent": 2688994906,
+  "manifestHash": "1c7b1ef645d1846eb15a5fb54b1c4f110da69740461dbbbdba9b2c395fa2c1ee",
   "keyHash": "44/44",
   "restoreSample": "35/35",
   "single": {
@@ -45,23 +45,67 @@
     "unexpected": []
   },
   "metadata": {
-    "includedFiles": 68271,
-    "includedBytes": 2688416624,
-    "excludedFiles": 39717,
-    "excludedBytes": 13619987013,
-    "lastUpdatedAt": "2026-12-18T09:53:46+08:00",
+    "includedFiles": 68334,
+    "includedBytes": 2688994906,
+    "excludedFiles": 40659,
+    "excludedBytes": 13968692792,
+    "lastUpdatedAt": "2026-12-18T12:25:50+08:00",
     "lastSync": {
       "type": "INCREMENTAL",
-      "at": "2026-12-18T09:53:46+08:00",
-      "newFiles": 828,
-      "modifiedFiles": 69,
+      "at": "2026-12-18T12:25:50+08:00",
+      "newFiles": 1,
+      "modifiedFiles": 11,
       "missingRepaired": 0,
-      "unchangedFiles": 67365,
+      "unchangedFiles": 68311,
       "deletedInSourceNotPropagated": 9,
-      "copiedFiles": 897,
-      "copiedBytes": 2157935,
+      "copiedFiles": 12,
+      "copiedBytes": 80009,
       "keyHash": "44/44",
       "restoreSample": "35/35"
     }
-  }
+  },
+  "historicalSnapshots": [
+    {
+      "at": "2026-12-18T12:11:17+08:00",
+      "note": "12:11:17 快照，已被 12:27 最终 verify 取代，保留不删。",
+      "manifestRows": 68332,
+      "actualFilesInCurrent": 68332,
+      "actualBytesInCurrent": 2688822260,
+      "manifestHash": "76c124e9dc41621905496e68d5b10ff1cb290af6b77514814a38a7405cfd56fe",
+      "lastSyncAt": "2026-12-18T11:42:25+08:00"
+    },
+    {
+      "at": "2026-12-18T11:35:20+08:00",
+      "note": "本轮 08_TEST_REPORT 曾引用的中间快照，保留不删；已被 12:11:17 完整独立 verify 取代。",
+      "manifestRows": 68331,
+      "actualFilesInCurrent": 68331,
+      "actualBytesInCurrent": 2688817332,
+      "manifestHash": "b1cf9778ecb5bfcd0c1a0971e7be2cc961719cce33de86b7091de2356ba89e1c",
+      "lastSyncAt": "2026-12-18T11:34:12+08:00"
+    },
+    {
+      "at": "2026-12-18T09:58:20+08:00",
+      "note": "REMEDIATION-002 之前的交接快照（08 号交接文件 / GCOS_FINAL_RELEASE_READINESS_REPORT 旧版），保留不删。",
+      "manifestRows": 68271,
+      "actualFilesInCurrent": 68271,
+      "actualBytesInCurrent": 2688416624,
+      "manifestHash": "6be7f0ff255382dcbdf704ac3aca0757985bacf60225009fb3444094eb711841",
+      "lastSyncAt": "2026-12-18T09:53:46+08:00"
+    },
+    {
+      "at": "2026-12-17T20:35:02+08:00",
+      "note": "更早的历史快照（GCOS_FINAL_RELEASE_READINESS_REPORT 更旧版本所记），保留不删。",
+      "manifestRows": 67443,
+      "actualFilesInCurrent": 67443,
+      "actualBytesInCurrent": 2686805982
+    }
+  ],
+  "evidenceSources": [
+    "I:/GCOS/BACKUP_METADATA.json (includedFiles=68334, includedBytes=2688994906, lastUpdatedAt=2026-12-18T12:25:50+08:00)",
+    "I:/GCOS/ROLLING_SYNC_LOG.ndjson (last event INCREMENTAL_SYNC_PASS at 2026-12-18T12:25:50+08:00, includedFiles=68334)",
+    "I:/GCOS/CURRENT_HASH_MANIFEST.tsv 与 SOURCE_HASH_MANIFEST.tsv 的 SHA256 = 1c7b1ef645d1846eb15a5fb54b1c4f110da69740461dbbbdba9b2c395fa2c1ee (两者一致)",
+    "I:/GCOS/KEY_HASH_VERIFICATION.tsv (44/44)、I:/GCOS/RESTORE_VERIFICATION.json (35/35, result=PASS)",
+    "docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/evidence/BACKUP_AUTHORITATIVE_VERIFY_002.log (最终独立 verify 原始输出，EXIT 0，无临时目录残留)",
+    "说明：本 JSON 记录的 manifestHash 为写入本文件前最近一次 verify 的结果；本文件纳入备份后实时值以 I:/GCOS/SOURCE_HASH_MANIFEST.tsv 为准。"
+  ]
 }

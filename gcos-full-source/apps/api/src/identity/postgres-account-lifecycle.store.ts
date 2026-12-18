@@ -278,21 +278,42 @@ export class PostgresAccountLifecycleStore {
   }
 
   /**
-   * Closure prerequisites are REAL read-only checks: an account/merchant with
-   * open orders, unresolved disputes or unfinished refunds cannot be verified
-   * for closure. Tenant/user GUCs are set inside the same transaction; no
-   * client-supplied identity or status is trusted. Irreversible deletion is
-   * out of scope (`permanentDeleteAllowed` stays false).
+   * Closure prerequisites are REAL, tenant-scoped read-only checks. A merchant
+   * cannot verify closure while it still carries obligations either as buyer
+   * (orders/disputes/refunds matched to its own identity) or as seller (open
+   * orders, refunds, disputes, fulfilments and settlements anywhere in its
+   * tenant/store), or while a legal hold / retention basis applies to the
+   * account itself.
+   *
+   * GUCs (app.tenant_id + app.user_id) are set by tx() in the SAME transaction
+   * as the reads; every predicate is bound to $1/$2 (server-resolved session
+   * principal, never a request field) and FORCE RLS is the second isolation
+   * layer. refund_request has no SELECT grant to gcos_app by design, so both
+   * buyer and tenant refund reads go through SECURITY DEFINER functions whose
+   * own gcos_refund_assert_tenant re-checks the tenant GUC (fail-closed).
+   * Any permission/function failure throws and rolls the transaction back.
+   * No irreversible deletion is performed: `permanentDeleteAllowed` stays
+   * false and no data is purged here.
    */
   private async assertClosurePrerequisites(
     tenantId: string,
     userId: string,
     requestId: string,
   ): Promise<void> {
+    // Fail-closed on an incomplete caller scope; an empty tenant GUC would
+    // otherwise make every RLS-guarded count read zero.
+    if (!tenantId || !userId) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SCOPE_INVALID',
+        'Closure verification rejected: missing tenant or user scope',
+        requestId,
+      );
+    }
     const open = await this.tx(tenantId, userId, async (client) => {
       const result = await client.query(
         `WITH me AS (SELECT lower(email) AS email FROM public.app_user WHERE id = $2)
          SELECT
+           -- buyer side (unchanged semantics, backed by existing HTTP evidence)
            (SELECT count(*)::int FROM public.customer_order o, me
              WHERE o.tenant_id = $1 AND lower(o.buyer_email) = me.email
                AND lower(coalesce(o.status, '')) NOT IN
@@ -305,7 +326,36 @@ export class PostgresAccountLifecycleStore {
            (SELECT count(*)::int
               FROM jsonb_array_elements(public.gcos_refund_list_by_buyer($1, $2)) AS r
              WHERE lower(coalesce(r->>'status', '')) NOT IN
-               ('succeeded','completed','cancelled','canceled','rejected','failed')) AS refunds`,
+               ('succeeded','completed','cancelled','canceled','rejected','failed')) AS refunds,
+           -- seller side: obligations of the merchant's own tenant/store. All
+           -- reads are tenant_id=$1 scoped and RLS-guarded; tenant refunds use
+           -- the SECURITY DEFINER tenant-list function (no direct table grant).
+           (SELECT count(*)::int FROM public.customer_order o
+             WHERE o.tenant_id = $1
+               AND lower(coalesce(o.status, '')) NOT IN
+                 ('completed','cancelled','canceled','refunded','failed','delivered_accepted','expired')) AS seller_orders,
+           (SELECT count(*)::int
+              FROM jsonb_array_elements(public.gcos_refund_list_by_tenant($1)) AS r
+             WHERE lower(coalesce(r->>'status', '')) NOT IN
+               ('succeeded','completed','cancelled','canceled','rejected','failed')) AS seller_refunds,
+           (SELECT count(*)::int FROM public.ops_dispute d
+             WHERE d.tenant_id = $1
+               AND lower(coalesce(d.status, '')) NOT IN
+                 ('resolved','resolved_buyer','resolved_merchant','closed','cancelled','canceled','rejected')) AS seller_disputes,
+           (SELECT count(*)::int FROM public.service_order s
+             WHERE s.tenant_id = $1
+               AND lower(coalesce(s.state, '')) NOT IN ('completed','cancelled','canceled'))
+           +
+           (SELECT count(*)::int FROM public.order_fulfillment_bridge b
+             WHERE b.tenant_id = $1
+               AND lower(coalesce(b.status, '')) NOT IN ('fulfilled')) AS seller_fulfillment,
+           (SELECT count(*)::int FROM public.settlement_application sa
+             WHERE sa.tenant_id = $1
+               AND lower(coalesce(sa.status, '')) NOT IN ('rejected','cancelled','canceled')) AS seller_settlements,
+           (SELECT count(*)::int FROM public.account_lifecycle l
+             WHERE l.tenant_id = $1 AND l.user_id = $2
+               AND (l.legal_hold IS TRUE
+                    OR NULLIF(btrim(coalesce(l.retention_basis, '')), '') IS NOT NULL)) AS legal_hold`,
         [tenantId, userId],
       );
       return (result.rows[0] ?? {}) as Row;
@@ -328,6 +378,48 @@ export class PostgresAccountLifecycleStore {
       lifecycleFail(
         'ACCOUNT_CLOSURE_OPEN_REFUNDS',
         'Closure verification rejected: unfinished refunds exist for this buyer',
+        requestId,
+      );
+    }
+    if (Number(open.seller_orders ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS',
+        'Closure verification rejected: open orders exist for this merchant as seller',
+        requestId,
+      );
+    }
+    if (Number(open.seller_refunds ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SELLER_OPEN_REFUNDS',
+        'Closure verification rejected: unfinished refunds exist for this merchant as seller',
+        requestId,
+      );
+    }
+    if (Number(open.seller_disputes ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SELLER_OPEN_DISPUTES',
+        'Closure verification rejected: unresolved disputes exist for this merchant as seller',
+        requestId,
+      );
+    }
+    if (Number(open.seller_fulfillment ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SELLER_OPEN_FULFILLMENT',
+        'Closure verification rejected: unfinished fulfilment exists for this merchant as seller',
+        requestId,
+      );
+    }
+    if (Number(open.seller_settlements ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SELLER_OPEN_SETTLEMENTS',
+        'Closure verification rejected: unsettled settlement requests exist for this merchant as seller',
+        requestId,
+      );
+    }
+    if (Number(open.legal_hold ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_LEGAL_HOLD',
+        'Closure verification rejected: legal hold or retention basis applies to this account',
         requestId,
       );
     }

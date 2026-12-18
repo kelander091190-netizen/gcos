@@ -1,6 +1,15 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsString, MinLength, MaxLength, Matches } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  IsObject,
+  IsOptional,
+  IsString,
+  MinLength,
+  MaxLength,
+  Matches,
+} from 'class-validator';
 import { Request } from 'express';
 import { ok } from '@gcos/shared';
 import { RateLimit } from '../common/rate-limit/rate-limit-rule';
@@ -39,6 +48,13 @@ class MfaStepUpDto {
 class StepUpChallengeDto {
   @IsIn(HIGH_RISK_OPERATIONS) operation!: (typeof HIGH_RISK_OPERATIONS)[number];
   @IsString() @Matches(/^(\d{6}|[0-9A-Za-z_-]{12,128})$/) code!: string;
+  /**
+   * Optional critical request-body params this ticket authorizes. When present,
+   * the ticket is bound to their canonical fingerprint and can only be consumed
+   * against an identical body. Omitted => legacy unbound ticket (backward
+   * compatible), still protected by operation/user/tenant/session binding.
+   */
+  @IsOptional() @IsObject() requestBody?: Record<string, unknown>;
 }
 
 class MfaRecoveryEmailDto {
@@ -215,6 +231,7 @@ export class AccountSecurityController {
       dto.operation,
       dto.code,
       req.requestId,
+      dto.requestBody,
     );
     return ok(result, req.requestId);
   }

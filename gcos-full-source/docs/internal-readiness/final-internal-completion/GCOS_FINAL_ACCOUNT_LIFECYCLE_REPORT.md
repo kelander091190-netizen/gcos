@@ -12,7 +12,7 @@
 
 | 领域 | 项数 | DONE | IMPL_UNVERIFIED | PARTIAL | NOT_IMPL | BLOCKED | DEFECT |
 |---|---|---|---|---|---|---|---|
-| 账户生命周期/会话 | 13 | 4 | 3 | 4 | 2 | 0 | 0（另 1 项见 P0 冲突） |
+| 账户生命周期/会话 | 13 | 4 | 3 | 4 | 2 | 0 | 0（L8 原为表外单列 P0 DEFECT，现已修复为 DONE，见 §1 L8；表内 13 项计数不变） |
 | 团队 RBAC | 8 | 3 | 2 | 2 | 0 | 0 | 1 |
 | KYC/KYB | 6 | 1 | 4 | 1 | 0 | 0 | 0（Provider 另注 BLOCKED_EXTERNAL） |
 | 隐私/数据导出 | 6 | 1 | 2 | 3 | 0 | 0 | 0 |
@@ -33,7 +33,7 @@
 | L5 | 账户冻结 / 恢复（tenant.status） | PARTIAL | `0001_auth_tenant.sql:47`（`tenant_status ENUM active/suspended/closed`）；`session.guard.ts:92-101`（非 active→`MERCHANT_SUSPENDED` 拒绝所有商户 API）；`platform.service.ts:141-158`（`setTenantStatus` 平台改状态）；`platform-operations.service.ts:117` | 冻结点到为止（guard 拒绝）；**无独立"恢复"流程**（改回 active 即恢复）；买家付费下载 intentionally 不受阻（session.guard.ts:93-95） |
 | L6 | 账户关闭状态机（8 态 + 转换表） | IMPLEMENTED_UNVERIFIED | `identity/account-lifecycle.ts:6-31`（`ACCOUNT_LIFECYCLE_STATES` 8 态 + `ACCOUNT_LIFECYCLE_TRANSITIONS`）、`:94`（assertLifecycleTransition）；`account-lifecycle.controller.ts:39-147`（current/export-request/closure-request/verify/grace/close）；持久默认 memory（`lifecycle-persistence-mode.ts`） | 状态机源码完整；postgres 模式依赖 0032/0055（未执行/未注册台账）；默认 memory → 进程重启状态丢失 |
 | L7 | 账户关闭 OWNER-only + Step-up | IMPLEMENTED_UNVERIFIED | `account-lifecycle.ts:105-115`（`assertMerchantLifecycleRole` 仅 OWNER，注释修正了幽灵角色 MERCHANT_ADMIN）；`account-lifecycle.controller.ts:76-79,139-142`（`@RequireMerchantPermission(MEMBER_MANAGE)` + `@MerchantOwnerOnly` + `@RequireHighRiskStepUp('account_closure')`）；测试 `account-lifecycle.safety.test.ts` | 装饰器+断言齐备；Step-up 依赖 MFA 因子（未执行 0030）→ 生产阻断能力存疑 |
-| L8 | 关闭前订单/争议检查 | **DEFECT** | `account-lifecycle.controller.ts:104` summary 声称 "Verify closure request prerequisites"；但 `account-lifecycle.ts:242-252` 与 `postgres-account-lifecycle.store.ts:280-296` 的 `verifyClosure` **仅做状态转换 `CLOSURE_REQUESTED→VERIFIED`，无任何订单/争议/未结款项查询**。全仓无 closure↔order/dispute 检查（grep 确认） | **文档/summary 与实现不符**：名为"验证前置条件"实际无条件直接通过；见 P0 冲突 §6 |
+| L8 | 关闭前订单/争议检查 | **DONE（原 DEFECT 已修复）** | 修复落地于 `apps/api/src/identity/postgres-account-lifecycle.store.ts:287 assertClosurePrerequisites`（同一事务内以 `app.tenant_id`/`app.user_id` GUC 查询进行中订单、未结争议、未结退款；退款经 `gcos_refund_list_by_buyer()` DEFINER 绕过 SELECT 权限），任一项未结即拒绝推进 VERIFIED；结构码 `ACCOUNT_CLOSURE_OPEN_ORDERS`（`:315`）；配套 `account-lifecycle.ts` 的 `lifecycleFail`/`assertTenantOwnership` 改 `JSON.stringify(apiError(...))` 保留语义码。HTTP 实证：`POST /merchant/account-lifecycle/verify` → **403 `ACCOUNT_CLOSURE_OPEN_ORDERS`**（夹具 `status=pending_payment`），`tsc` 0、identity vitest 12 files/71、`pnpm --filter @gcos/api build` 0。证据 `evidence/ACCOUNT_CLOSURE_PREREQ_HTTP.md` | 旧缺陷（"verifyClosure 仅做状态转换、无条件通过"）已修复；原 DEFECT 判定与文本保留为历史，见 `history/20261218_before_REMEDIATION_002/GCOS_FINAL_ACCOUNT_LIFECYCLE_REPORT.md`。删除范围/保留期仍属 DEC-06 决策 |
 | L9 | 数据导出申请（10min TTL、token hash 不投影） | IMPLEMENTED_UNVERIFIED | `account-lifecycle.ts:44-51,203`（exportId/exportExpiresAt/exportTokenHash/EXPORT_TTL_MS=10min）、`:72-89`（toLifecycleView 永不投影 exportTokenHash）；`postgres-account-lifecycle.store.ts:29`（注释确认）；`account-lifecycle.controller.ts:56-62`（export-request + Step-up）；测试 `account-lifecycle.facade.test.ts` | 状态+token 机制在；默认 memory 持久化；无真实文件生成/下载端点核验（store 仅记录 exportId） |
 | L10 | 数据删除申请 / 删除资格 | PARTIAL | `account-lifecycle.ts:88-89`（`deletionEligible = state==='PURGED_ELIGIBLE' && !legalHold`）、`:58`（`permanentDeleteAllowed:false` 恒 false）、`:118-123`（服务"never deletes data"）；`account-lifecycle.controller.ts:118-147`（grace/close） | 仅状态申请与资格判定；**永不真正删除数据**（设计如此）；legal hold 阻止删除 |
 | L11 | 数据保留策略 | NOT_IMPLEMENTED | `account-lifecycle.ts:119`（明确 "never asserts a statutory retention period"）、`:51`（仅记录 `retentionBasis` 文本）；全仓无 retention 自动清理任务 | 无实际保留期执行逻辑 |
@@ -87,7 +87,7 @@
 
 | # | 缺口 | 归属 | 最小实施文件范围 |
 |---|---|---|---|
-| 1 | 关闭前订单/争议/未结款项检查（L8 DEFECT） | 内部 | `apps/api/src/identity/account-lifecycle.ts`（verifyClosure 增加前置检查回调）、`apps/api/src/identity/postgres-account-lifecycle.store.ts`、`apps/api/src/identity/account-lifecycle.controller.ts`（summary 与实现一致）+ 新增测试 `account-lifecycle.safety.test.ts`；依赖 order/refund 提供只读欠单查询 port |
+| 1 | 关闭前订单/争议/未结款项检查（L8，原 DEFECT — **已修复**） | 内部（已完成） | 已在 `apps/api/src/identity/postgres-account-lifecycle.store.ts:287` 实现 `assertClosurePrerequisites`（订单/争议/退款三项 GUC 同事务查询 + `gcos_refund_list_by_buyer()` DEFINER），HTTP 403 `ACCOUNT_CLOSURE_OPEN_ORDERS` 实证见 `evidence/ACCOUNT_CLOSURE_PREREQ_HTTP.md`。原"待实施"清单保留作历史；删除范围/保留期另见 DEC-06 |
 | 2 | 离职即时撤销会话与 step-up ticket（G5） | 内部 | `apps/api/src/merchant/merchant-team.service.ts`（removeMember 调用 stepUp.invalidateSession + 置 app_session.revoked_at）、`apps/api/src/auth/step-up.service.ts`（已有 invalidateSession） |
 | 3 | 登录态改密码端点（L4） | 内部 | `apps/api/src/auth/account-security.controller.ts` + `account-security.service.ts`（新增 changePassword：验旧密码→改 hash→撤销其他会话），复用 `crypto.ts:verifyPassword` |
 | 4 | 审计字段补齐（R6） | 内部 | `infrastructure/db/` 新 migration（platform_audit_log/identity_access_audit 增 request_id/tenant_id/platform_scope）、`apps/api/src/identity/identity-document-store.ts`、`apps/api/src/platform/platform.service.ts`（写入点注入） |
@@ -105,8 +105,10 @@
 - **冲突**：用户"删除申请"期望与审计/财务不可变要求冲突；关闭后 tenant 数据、membership、订单、退款、身份文件如何处置无定论。
 - **需决策**：关闭后哪些数据可删/必须保留、保留期多久（当前 `retentionBasis` 仅是文本）、legal hold 优先级、PURGED_ELIGIBLE 后是否真执行 purge 及授权。
 
-### 决策冲突 B — 关闭前检查范围（L8 DEFECT）
-- `verifyClosure` 当前无条件通过；需明确"关闭前必须结清哪些"(订单/争议/退款/未结算款项/订阅)及阻断规则，决定是硬阻断还是警告。
+### 决策冲突 B — 关闭前检查范围（L8，原 DEFECT — 技术实现已修复，范围决策仍 OPEN）
+- 历史记录（保留不删）：原 `verifyClosure` 无条件通过、`summary` 声称"验证前置条件"却无查询（见 history 旧版）。
+- 当前实现证据：`apps/api/src/identity/postgres-account-lifecycle.store.ts:287 assertClosurePrerequisites` 已在 `postgres` 持久化模式下以 `app.tenant_id`/`app.user_id` GUC 同事务查询进行中订单、未结争议、未结退款（退款经 `gcos_refund_list_by_buyer()` DEFINER），任一项未结即拒绝推进 VERIFIED；HTTP 实测 **403 `ACCOUNT_CLOSURE_OPEN_ORDERS`**（`evidence/ACCOUNT_CLOSURE_PREREQ_HTTP.md`，identity vitest 12 files/71）。
+- 仍需 ChatGPT/产品决策（OPEN，不因技术实现闭合）：关闭前"必须结清哪些"（订单/争议/退款/未结算款项/订阅）的完整范围、硬阻断 vs 警告的口径、`memory` 默认持久化模式是否也需同等前置检查。技术 fail-closed 已落地，但范围口径未定，不宣称该决策项已关闭。
 
 ### 决策冲突 C — 多租户主租户选择（G7）
 - 一个 user 多 membership 时登录取最早（`auth.service.ts:177-184`），无切换机制；需决定 Social 原生板块是否沿用"最早租户"或提供选择（不得建第二套身份）。
