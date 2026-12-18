@@ -296,11 +296,53 @@ export function highRiskPolicyFor(operation: HighRiskOperation): HighRiskOperati
   return policy;
 }
 
+/**
+ * STEP_UP_003: named operation sets for request-body binding.
+ *
+ * An operation with at least one REAL handler (`status: 'ENFORCED'`) must have
+ * its critical request body committed at challenge time and re-verified at
+ * consume time. Operations whose bindings are ALL `NO_REAL_HANDLER` have no
+ * reachable HTTP/service boundary to bind against, so they are the ONLY
+ * operations allowed to issue/consume an UNBOUND ticket. This set is derived
+ * from the binding matrix above rather than hand-maintained at call sites.
+ */
+export const STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS: ReadonlySet<HighRiskOperation> = new Set(
+  HIGH_RISK_OPERATION_POLICIES.filter((p) => p.bindings.some((b) => b.status === 'ENFORCED')).map(
+    (p) => p.operation,
+  ),
+);
+
+/** All `NO_REAL_HANDLER` operations: the explicit no-request-body allowlist. */
+export const STEP_UP_NO_BODY_ALLOWED_OPERATIONS: ReadonlySet<HighRiskOperation> = new Set(
+  HIGH_RISK_OPERATION_POLICIES.filter(
+    (p) => p.bindings.length > 0 && p.bindings.every((b) => b.status === 'NO_REAL_HANDLER'),
+  ).map((p) => p.operation),
+);
+
+export function requiresStepUpBodyBinding(operation: HighRiskOperation): boolean {
+  return STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS.has(operation);
+}
+
 export function assertedHighRiskOperationCount(): number {
   const declared = new Set(HIGH_RISK_OPERATIONS);
   const mapped = new Set(HIGH_RISK_OPERATION_POLICIES.map((p) => p.operation));
   if (declared.size !== mapped.size || [...declared].some((op) => !mapped.has(op))) {
     throw new Error('HIGH_RISK_POLICY_OPERATION_MISMATCH');
+  }
+  // The two binding sets must partition the declared operations exactly: a
+  // missing entry would silently turn a high-risk operation into UNBOUND.
+  const partition = new Set([
+    ...STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS,
+    ...STEP_UP_NO_BODY_ALLOWED_OPERATIONS,
+  ]);
+  if (
+    partition.size !== declared.size ||
+    [...declared].some((op) => !partition.has(op)) ||
+    [...STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS].some((op) =>
+      STEP_UP_NO_BODY_ALLOWED_OPERATIONS.has(op),
+    )
+  ) {
+    throw new Error('HIGH_RISK_BINDING_SET_MISMATCH');
   }
   return declared.size;
 }

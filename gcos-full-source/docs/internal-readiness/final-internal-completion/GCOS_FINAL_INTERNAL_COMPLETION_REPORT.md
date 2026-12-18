@@ -1,8 +1,11 @@
 # GCOS_FINAL_INTERNAL_COMPLETION_REPORT
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `GCOS_POST_PUSH_STATE_003.md`。
+
 - 任务书：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`（原始收口轮）；本文件口径由 `GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002`（REMEDIATION-002）同步修正。
 - 分支：`delivery/full-source-20261214`；`main` 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 不动。
 - 任务基线 HEAD = 最终交付 HEAD = `bc1244df1530bd5678760e16444b4780bc5cd2fc`（只读交付克隆 HEAD，远端/本地一致；本轮未生成新提交）。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `GCOS_POST_PUSH_STATE_003.md`。
 - 历史 HEAD 口径（保留说明）：`GIT_BASELINE=86b9750189a289ece6a569eb26e77f22946ae837`、实现提交 `GIT_FINAL_HEAD=340f253b…` 为上一完成轮所记；测试数字取得区间 `86b97501…`–`340f253b…`。最终 HEAD 仅追加台账/备份证据/SHA256SUMS。
 - `WORKTREE_STATUS` = 本轮仅改本交付目录文档与证据；Git 克隆只读，无强推、无合并、无 PR、无 main 改动。
 

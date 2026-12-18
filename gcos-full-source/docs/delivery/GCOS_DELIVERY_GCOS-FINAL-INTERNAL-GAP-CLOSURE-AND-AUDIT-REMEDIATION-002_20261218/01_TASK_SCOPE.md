@@ -1,5 +1,7 @@
 # 01_TASK_SCOPE — GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 ## 1. 任务性质
 
 本轮是**最终内部开发收敛 + 独立审计整改 + 全量回归 + 交付**，不是新项目、不是重设计、不是小阶段拆分。权威工作区沿用 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`，未创建、未复制、未覆盖。
@@ -10,6 +12,7 @@
 - 分支：`delivery/full-source-20261214`
 - 任务基线 HEAD：`bc1244df1530bd5678760e16444b4780bc5cd2fc`
 - 现场复核：本地 HEAD 与远端 HEAD 均等于基线；工作区干净；`main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未改动。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
 - GitHub 认证身份：`kelander091190-netizen`（仓库所有者）。
 
 ## 3. 本轮范围

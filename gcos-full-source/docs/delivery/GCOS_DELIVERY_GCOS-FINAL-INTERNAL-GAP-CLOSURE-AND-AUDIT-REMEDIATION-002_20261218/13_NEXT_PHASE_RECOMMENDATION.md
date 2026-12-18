@@ -1,5 +1,7 @@
 # 13_NEXT_PHASE_RECOMMENDATION — 下一阶段建议
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 ## 1. 首要：等待 ChatGPT 独立审计
 
 本轮产出为内部工程验收 `PASS_WITH_GAPS`，不是最终审计结论。下一阶段应由 ChatGPT 按任务书独立审计：真实代码、测试证据、矩阵状态、冻结哈希、备份证据、决策包逐项复核。**不要自行宣布商业发布 READY。**
@@ -27,6 +29,7 @@
 - 继续 no-prune，不删历史失败日志、history、staging、恢复点。
 - 未经授权不改 main、不强推、不合并/PR、不推送、不执行生产 Migration/部署、不接真实资金/Provider。
 - 每轮代码交付记录最终 HEAD、提交链；本轮未生成新提交，HEAD 仍为 `bc1244df…`。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
 
 ## 5. 最终状态声明
 

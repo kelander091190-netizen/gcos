@@ -1,5 +1,7 @@
 # 05_CHANGED_FILES — 本轮实际修改文件清单
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 基线：与只读 Git 克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone/gcos-full-source`（HEAD `bc1244df`）逐文件对比得出。未修改的文件不在此列。
 
 ## 1. 源码（apps/api/src）

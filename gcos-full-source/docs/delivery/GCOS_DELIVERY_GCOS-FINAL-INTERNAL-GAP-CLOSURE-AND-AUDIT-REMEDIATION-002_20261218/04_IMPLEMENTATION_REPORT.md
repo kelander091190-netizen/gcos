@@ -1,5 +1,7 @@
 # 04_IMPLEMENTATION_REPORT — 实施报告
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 ## 1. 组织方式
 
 按项目专用工程流程，以总指挥 + 三条并行工作线执行一个统一任务（非拆成小阶段）：

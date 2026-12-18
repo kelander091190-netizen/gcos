@@ -20,7 +20,12 @@ class FakeSecurity {
   async verifyMfaFactor(_userId: string, code: string): Promise<boolean> {
     return this.valid.has(code);
   }
+  async auditStepUpEvent(_event: unknown): Promise<void> {
+    return undefined;
+  }
 }
+
+const BODY = { decision: 'APPROVE', amount: 100 };
 
 const MERCHANT: StepUpContext = {
   scope: 'MERCHANT',
@@ -37,64 +42,80 @@ function makeService(now: () => number = () => 1_000_000) {
 describe('Phase18 P18-A Step-up tickets', () => {
   it('issues a ticket only after real MFA verification and consumes it once', async () => {
     const svc = makeService();
-    await expect(svc.challenge(MERCHANT, 'bulk_export', '000000', 'r1')).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
-    const challenge = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r2');
+    await expect(
+      svc.challenge(MERCHANT, 'bulk_export', '000000', 'r1', BODY),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    const challenge = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r2', BODY);
     expect(challenge.operation).toBe('bulk_export');
     expect(challenge.token.length).toBeGreaterThan(30);
     expect(svc.pendingCount()).toBe(1);
-    expect(svc.consume(challenge.token, MERCHANT, 'bulk_export', 'r3')).toMatchObject({
-      operation: 'bulk_export',
-    });
+    await expect(
+      svc.consume(challenge.token, MERCHANT, 'bulk_export', 'r3', BODY),
+    ).resolves.toMatchObject({ operation: 'bulk_export' });
     expect(svc.pendingCount()).toBe(0);
-    expect(() => svc.consume(challenge.token, MERCHANT, 'bulk_export', 'r4')).toThrow(
+    await expect(svc.consume(challenge.token, MERCHANT, 'bulk_export', 'r4', BODY)).rejects.toThrow(
       'MFA_STEP_UP_REPLAY',
     );
   });
 
   it('fails closed for missing, wrong-operation, expired, session and tenant contexts', async () => {
     const svc = makeService();
-    const c = await svc.challenge(MERCHANT, 'account_closure', '123456', 'r5');
-    expect(() => svc.consume(undefined, MERCHANT, 'account_closure')).toThrow(
-      'MFA_STEP_UP_REQUIRED',
-    );
-    expect(() => svc.consume(c.token, MERCHANT, 'bulk_export')).toThrow(
+    const c = await svc.challenge(MERCHANT, 'account_closure', '123456', 'r5', BODY);
+    await expect(
+      svc.consume(undefined, MERCHANT, 'account_closure', undefined, BODY),
+    ).rejects.toThrow('MFA_STEP_UP_REQUIRED');
+    await expect(svc.consume(c.token, MERCHANT, 'bulk_export', undefined, BODY)).rejects.toThrow(
       'MFA_STEP_UP_CONTEXT_MISMATCH',
     );
-    expect(() =>
-      svc.consume(c.token, { ...MERCHANT, sessionKey: 'session-b' }, 'account_closure'),
-    ).toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
-    expect(() =>
+    await expect(
+      svc.consume(
+        c.token,
+        { ...MERCHANT, sessionKey: 'session-b' },
+        'account_closure',
+        undefined,
+        BODY,
+      ),
+    ).rejects.toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
+    await expect(
       svc.consume(
         c.token,
         { ...MERCHANT, tenantId: '01J0000000000000000000009' },
         'account_closure',
+        undefined,
+        BODY,
       ),
-    ).toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
-    expect(() =>
-      svc.consume(c.token, { ...MERCHANT, role: 'MERCHANT_STAFF' }, 'account_closure'),
-    ).toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
+    ).rejects.toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
+    await expect(
+      svc.consume(
+        c.token,
+        { ...MERCHANT, role: 'MERCHANT_STAFF' },
+        'account_closure',
+        undefined,
+        BODY,
+      ),
+    ).rejects.toThrow('MFA_STEP_UP_CONTEXT_MISMATCH');
 
     let clock = 1_000_000;
     const expiring = new StepUpService(new FakeSecurity() as never, 1_000, () => clock);
-    const exp = await expiring.challenge(MERCHANT, 'bulk_export', '123456', 'r6');
+    const exp = await expiring.challenge(MERCHANT, 'bulk_export', '123456', 'r6', BODY);
     clock += 1_001;
-    expect(() => expiring.consume(exp.token, MERCHANT, 'bulk_export')).toThrow(
-      'MFA_STEP_UP_EXPIRED',
-    );
+    await expect(
+      expiring.consume(exp.token, MERCHANT, 'bulk_export', undefined, BODY),
+    ).rejects.toThrow('MFA_STEP_UP_EXPIRED');
   });
 
   it('invalidates outstanding tickets on session change', async () => {
     const svc = makeService();
-    const c = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r7');
+    const c = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r7', BODY);
     expect(svc.invalidateSession('session-a')).toBe(1);
-    expect(() => svc.consume(c.token, MERCHANT, 'bulk_export')).toThrow('MFA_STEP_UP_INVALID');
+    await expect(svc.consume(c.token, MERCHANT, 'bulk_export', undefined, BODY)).rejects.toThrow(
+      'MFA_STEP_UP_INVALID',
+    );
   });
 
   it('global interceptor enforces tickets even when MFA mode is off', async () => {
     const svc = makeService();
-    const c = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r8');
+    const c = await svc.challenge(MERCHANT, 'bulk_export', '123456', 'r8', BODY);
     const reflector = new Reflector();
     const policy = {
       hasEnabledMfa: async () => false,
@@ -116,7 +137,7 @@ describe('Phase18 P18-A Step-up tickets', () => {
         switchToHttp: () => ({
           getRequest: () => ({
             headers: token ? { 'x-step-up-token': token } : {},
-            body: {},
+            body: { ...BODY },
             cookies: {},
             requestId: 'r9',
             auth: {

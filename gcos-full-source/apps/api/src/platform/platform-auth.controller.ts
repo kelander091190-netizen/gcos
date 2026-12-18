@@ -23,7 +23,7 @@ class PlatformMfaCodeDto {
 class PlatformStepUpChallengeDto {
   @IsIn(HIGH_RISK_OPERATIONS) operation!: (typeof HIGH_RISK_OPERATIONS)[number];
   @IsString() @Matches(/^(\d{6}|[0-9A-Za-z_-]{12,128})$/) code!: string;
-  /** Optional critical request-body params bound to this ticket (see merchant flow). */
+  /** Required for ENFORCED operations; only the NO_REAL_HANDLER allowlist may omit it. */
   @IsOptional() @IsObject() requestBody?: Record<string, unknown>;
 }
 

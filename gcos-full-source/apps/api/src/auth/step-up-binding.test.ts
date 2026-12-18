@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { firstValueFrom, of } from 'rxjs';
+import { MfaEnforcementInterceptor, RequireHighRiskStepUp } from './mfa-enforcement.interceptor';
 import {
-  MfaEnforcementInterceptor,
-  RequireHighRiskStepUp,
-} from './mfa-enforcement.interceptor';
+  STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS,
+  STEP_UP_NO_BODY_ALLOWED_OPERATIONS,
+} from './high-risk-operation.registry';
+import type { HighRiskOperation } from './mfa-policy';
 import {
   canonicalStepUpBinding,
   StepUpService,
@@ -13,7 +16,7 @@ import {
   type StepUpContext,
 } from './step-up.service';
 
-/** Security fake that also captures the real audit-sink callback contract. */
+/** Security fake that captures the real audit-sink callback contract. */
 class AuditedSecurity {
   valid = new Set(['123456']);
   events: StepUpAuditEvent[] = [];
@@ -32,7 +35,8 @@ const CTX: StepUpContext = {
   sessionKey: 'session-x',
   tenantId: '01J0000000000000000000002',
 };
-const OP = 'merchant_review_decision' as const;
+const OP: HighRiskOperation = 'merchant_review_decision';
+const BODY = { decision: 'APPROVE', reasonCode: 'R1' };
 
 function errorCode(err: unknown): string | null {
   if (!(err instanceof Error)) return null;
@@ -44,11 +48,20 @@ function errorCode(err: unknown): string | null {
   }
 }
 
-function service(security = new AuditedSecurity()) {
-  return { svc: new StepUpService(security as never, 60_000, () => 1_000_000), security };
+function service(security = new AuditedSecurity(), clock: () => number = () => 1_000_000) {
+  return { svc: new StepUpService(security as never, 60_000, clock), security };
 }
 
-describe('STEP_UP-002 critical request-body binding', () => {
+describe('STEP_UP_003 binding sets and canonical fingerprint', () => {
+  it('explicit no-body allowlist is exactly the four NO_REAL_HANDLER operations', () => {
+    expect([...STEP_UP_NO_BODY_ALLOWED_OPERATIONS].sort()).toEqual(
+      ['corridor_open', 'fee_policy_publish', 'key_rotation', 'permanent_delete'].sort(),
+    );
+    expect(STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS.has(OP)).toBe(true);
+    expect(STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS.size).toBe(12);
+    expect(STEP_UP_NO_BODY_ALLOWED_OPERATIONS.size).toBe(4);
+  });
+
   it('canonical fingerprint ignores control fields and key order', () => {
     expect(canonicalStepUpBinding({ decision: 'APPROVE', reasonCode: 'R1' })).toBe(
       canonicalStepUpBinding({ reasonCode: 'R1', decision: 'APPROVE' }),
@@ -60,51 +73,83 @@ describe('STEP_UP-002 critical request-body binding', () => {
         stepUpToken: 'a',
         confirmPassword: 'pw',
       }),
-    ).toBe(canonicalStepUpBinding({ decision: 'APPROVE', reasonCode: 'R1' }));
+    ).toBe(canonicalStepUpBinding(BODY));
   });
+});
 
-  it('a ticket bound to critical body params consumes with identical body', async () => {
+describe('STEP_UP_003 body binding', () => {
+  it('a bound ticket consumes with an identical body (control fields ignored)', async () => {
     const { svc } = service();
-    const bound = { decision: 'APPROVE', reasonCode: 'R1' };
-    const issued = await svc.challenge(CTX, OP, '123456', 'bind-ok', bound);
-    expect(() =>
-      // Full operation body adds control fields; binding must still match.
-      svc.consume(
-        issued.token,
-        CTX,
-        OP,
-        'bind-ok-consume',
-        { ...bound, stepUpToken: issued.token, confirmPassword: 'secret' },
-      ),
-    ).not.toThrow();
+    const issued = await svc.challenge(CTX, OP, '123456', 'bind-ok', BODY);
+    await expect(
+      svc.consume(issued.token, CTX, OP, 'bind-ok-consume', {
+        ...BODY,
+        stepUpToken: issued.token,
+        confirmPassword: 'secret',
+      }),
+    ).resolves.toMatchObject({ operation: OP });
   });
 
-  it('changing a bound body param FAILS with MFA_STEP_UP_BINDING_MISMATCH', async () => {
+  it('changing a bound body param fails with MFA_STEP_UP_BINDING_MISMATCH', async () => {
     const { svc } = service();
     const issued = await svc.challenge(CTX, OP, '123456', 'bind-bad', {
       decision: 'APPROVE',
       amount: 100,
     });
-    let failure: unknown;
-    try {
+    await expect(
       svc.consume(issued.token, CTX, OP, 'bind-bad-consume', {
         decision: 'APPROVE',
-        amount: 1_000_000, // attacker inflates amount after MFA approval
-      });
-    } catch (err) {
-      failure = err;
-    }
-    expect(failure).toBeInstanceOf(ForbiddenException);
-    expect(errorCode(failure)).toBe('MFA_STEP_UP_BINDING_MISMATCH');
+        amount: 1_000_000,
+      }),
+    ).rejects.toSatisfy((err: unknown) => errorCode(err) === 'MFA_STEP_UP_BINDING_MISMATCH');
   });
 
-  it('legacy unbound tickets remain compatible (no binding enforced)', async () => {
+  it('ENFORCED operation without requestBody is rejected at challenge (was unbound)', async () => {
+    const { svc, security } = service();
+    await expect(svc.challenge(CTX, OP, '123456', 'unbound')).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_BINDING_REQUIRED',
+    );
+    expect(svc.pendingCount()).toBe(0);
+    expect(security.events.map((e) => `${e.result}:${e.reason}`)).toContain(
+      'DENIED:MFA_STEP_UP_BINDING_REQUIRED',
+    );
+  });
+
+  it('consume rejects a legacy/pre-fix UNBOUND ticket for an ENFORCED operation', async () => {
     const { svc } = service();
-    const issued = await svc.challenge(CTX, OP, '123456', 'unbound');
-    expect(() => svc.consume(issued.token, CTX, OP, 'unbound-consume', { anything: true })).not.toThrow();
+    const token = 'legacy-unbound-ticket';
+    const hash = createHash('sha256').update(token).digest('hex');
+    const internal = svc as unknown as {
+      tickets: Map<string, Record<string, unknown>>;
+    };
+    internal.tickets.set(hash, {
+      hash,
+      userId: CTX.userId,
+      scope: CTX.scope,
+      role: CTX.role,
+      tenantId: CTX.tenantId,
+      sessionKey: CTX.sessionKey,
+      operation: OP,
+      expiresAt: 1_060_000,
+      boundBodyHash: undefined,
+    });
+    await expect(svc.consume(token, CTX, OP, 'legacy-unbound-consume', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_BINDING_REQUIRED',
+    );
   });
 
-  it('interceptor forwards the actual body: matching body passes, tampered body fails', async () => {
+  it('NO_REAL_HANDLER allowlist operations may be issued and consumed with no body', async () => {
+    const { svc, security } = service();
+    for (const op of STEP_UP_NO_BODY_ALLOWED_OPERATIONS) {
+      const issued = await svc.challenge(CTX, op, '123456', `allow-${op}`);
+      await expect(
+        svc.consume(issued.token, CTX, op, `allow-${op}-consume`),
+      ).resolves.toMatchObject({ operation: op });
+    }
+    expect(security.events.every((e) => e.binding === 'UNBOUND')).toBe(true);
+  });
+
+  it('interceptor forwards the actual body: matching passes, tampered fails', async () => {
     const merchantCtx: StepUpContext = {
       scope: 'MERCHANT',
       userId: '01J0000000000000000000003',
@@ -155,52 +200,20 @@ describe('STEP_UP-002 critical request-body binding', () => {
         getType: () => 'http',
       }) as unknown as ExecutionContext;
 
-    // Identical critical body passes through the gate.
     await expect(
       interceptor
         .intercept(context(bound), { handle: () => of('ok') })
         .then((o) => firstValueFrom(o)),
     ).resolves.toBe('ok');
-  });
 
-  it('interceptor rejects a body tampered after ticket issuance', async () => {
-    const merchantCtx: StepUpContext = {
-      scope: 'MERCHANT',
-      userId: '01J0000000000000000000003',
-      role: 'MERCHANT_OWNER',
-      sessionKey: 'merchant-session-2',
-      tenantId: '01J0000000000000000000004',
-    };
-    const { svc } = service();
-    const issued = await svc.challenge(merchantCtx, 'bulk_export', '123456', 'int-tamper', {
-      decision: 'APPROVE',
-      amount: 100,
-    });
-    const interceptor = new MfaEnforcementInterceptor(
-      new Reflector(),
-      {
-        hasEnabledMfa: async () => false,
-        assertEnrollment: async () => undefined,
-        assertStepUp: async () => undefined,
-      } as never,
-      { mode: 'off' },
-      svc,
-    );
-    const handler = function protectedAction() {
-      return undefined;
-    };
-    RequireHighRiskStepUp('bulk_export')(handler, 'protectedAction', {
-      value: handler,
-      configurable: true,
-      writable: true,
-      enumerable: false,
-    });
-    const tamperedBody = { decision: 'APPROVE', amount: 999_999 };
-    const context: ExecutionContext = {
+    // A fresh ticket is required: the first successful consume burned it.
+    const second = await svc.challenge(merchantCtx, 'bulk_export', '123456', 'int-tamper', bound);
+    const tamperedContext = {
+      ...context({}),
       switchToHttp: () => ({
         getRequest: () => ({
-          headers: { 'x-step-up-token': issued.token },
-          body: { ...tamperedBody, stepUpToken: issued.token },
+          headers: { 'x-step-up-token': second.token },
+          body: { decision: 'APPROVE', amount: 999_999, stepUpToken: second.token },
           cookies: {},
           requestId: 'int-tamper-req',
           auth: {
@@ -211,43 +224,68 @@ describe('STEP_UP-002 critical request-body binding', () => {
           },
         }),
       }),
-      getHandler: () => handler,
-      getClass: () => ({ name: 'TestController' }),
-      getType: () => 'http',
     } as unknown as ExecutionContext;
     await expect(
-      interceptor.intercept(context, { handle: () => of('ok') }).then((o) => firstValueFrom(o)),
+      interceptor
+        .intercept(tamperedContext, { handle: () => of('ok') })
+        .then((o) => firstValueFrom(o)),
     ).rejects.toThrow('MFA_STEP_UP_BINDING_MISMATCH');
   });
 });
 
-describe('STEP_UP-002 atomic single-use consume', () => {
-  it('allows exactly one of many simultaneous consume attempts', async () => {
+describe('STEP_UP_003 single-use / context isolation', () => {
+  it('allows exactly one of 25 simultaneous consumes (same process)', async () => {
     const { svc } = service();
-    const issued = await svc.challenge(CTX, OP, '123456', 'race');
+    const issued = await svc.challenge(CTX, OP, '123456', 'race', BODY);
     const codes: (string | null)[] = [];
-    const attempts = Array.from({ length: 25 }, (_, i) =>
-      Promise.resolve().then(() => {
-        try {
-          svc.consume(issued.token, CTX, OP, `race-${i}`);
-          codes.push('OK');
-        } catch (err) {
-          codes.push(errorCode(err));
-        }
-      }),
+    await Promise.all(
+      Array.from({ length: 25 }, (_, i) =>
+        svc
+          .consume(issued.token, CTX, OP, `race-${i}`, BODY)
+          .then(() => codes.push('OK'))
+          .catch((err: unknown) => codes.push(errorCode(err))),
+      ),
     );
-    await Promise.all(attempts);
     expect(codes.filter((c) => c === 'OK')).toHaveLength(1);
     expect(codes.filter((c) => c === 'MFA_STEP_UP_REPLAY')).toHaveLength(24);
     expect(svc.pendingCount()).toBe(0);
   });
+
+  it('replay, cross-user, cross-tenant and expired tickets are denied', async () => {
+    let clock = 1_000_000;
+    const { svc } = service(undefined, () => clock);
+    const issued = await svc.challenge(CTX, OP, '123456', 'isolation', BODY);
+    await expect(svc.consume(issued.token, CTX, OP, 'ok', BODY)).resolves.toMatchObject({
+      operation: OP,
+    });
+    await expect(svc.consume(issued.token, CTX, OP, 'replay', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_REPLAY',
+    );
+
+    const crossUser = await svc.challenge(CTX, OP, '123456', 'cross-user', BODY);
+    await expect(
+      svc.consume(crossUser.token, { ...CTX, userId: 'another-user' }, OP, 'cu', BODY),
+    ).rejects.toSatisfy((err: unknown) => errorCode(err) === 'MFA_STEP_UP_CONTEXT_MISMATCH');
+
+    const crossTenant = await svc.challenge(CTX, OP, '123456', 'cross-tenant', BODY);
+    await expect(
+      svc.consume(crossTenant.token, { ...CTX, tenantId: 'another-tenant' }, OP, 'ct', BODY),
+    ).rejects.toSatisfy((err: unknown) => errorCode(err) === 'MFA_STEP_UP_CONTEXT_MISMATCH');
+
+    const expiring = new StepUpService(new AuditedSecurity() as never, 1_000, () => clock);
+    const exp = await expiring.challenge(CTX, OP, '123456', 'expired', BODY);
+    clock += 1_001;
+    await expect(expiring.consume(exp.token, CTX, OP, 'expired-consume', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_EXPIRED',
+    );
+  });
 });
 
-describe('STEP_UP-002 issuance/consumption audit completeness', () => {
-  it('records ISSUED and CONSUMED success events with binding status', async () => {
+describe('STEP_UP_003 audit fail-closed', () => {
+  it('records ISSUED and CONSUMED SUCCESS events with BOUND status', async () => {
     const { svc, security } = service();
-    const issued = await svc.challenge(CTX, OP, '123456', 'audit-ok', { decision: 'APPROVE' });
-    svc.consume(issued.token, CTX, OP, 'audit-ok-consume', { decision: 'APPROVE' });
+    const issued = await svc.challenge(CTX, OP, '123456', 'audit-ok', BODY);
+    await svc.consume(issued.token, CTX, OP, 'audit-ok-consume', BODY);
     expect(security.events.map((e) => `${e.eventType}:${e.result}:${e.binding}`)).toEqual([
       'MFA_STEP_UP_TICKET_ISSUED:SUCCESS:BOUND',
       'MFA_STEP_UP_TICKET_CONSUMED:SUCCESS:BOUND',
@@ -255,25 +293,57 @@ describe('STEP_UP-002 issuance/consumption audit completeness', () => {
     expect(security.events[0]).toMatchObject({ operation: OP, userId: CTX.userId });
   });
 
-  it('records DENIED events for failed issuance and rejected consumption', async () => {
-    const { svc, security } = service();
-    await expect(svc.challenge(CTX, OP, '000000', 'audit-fail')).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
-    const issued = await svc.challenge(CTX, OP, '123456', 'audit-ok-2');
-    expect(() => svc.consume(issued.token, CTX, 'bulk_export', 'audit-mismatch')).toThrow();
-    const denied = security.events.filter((e) => e.result === 'DENIED');
-    expect(denied.map((e) => e.reason)).toEqual(
-      expect.arrayContaining(['MFA_STEP_UP_FAILED', 'MFA_STEP_UP_CONTEXT_MISMATCH']),
-    );
-  });
-
-  it('audit sink callback failures never change the security decision', async () => {
+  it('failed ISSUED SUCCESS audit denies challenge and stores no ticket', async () => {
     const broken = new AuditedSecurity();
     const spy = vi.spyOn(broken, 'auditStepUpEvent').mockRejectedValue(new Error('sink down'));
     const local = new StepUpService(broken as never, 60_000, () => 1_000_000);
-    const issued = await local.challenge(CTX, OP, '123456', 'sink-down');
-    expect(() => local.consume(issued.token, CTX, OP, 'sink-down-consume')).not.toThrow();
+    await expect(local.challenge(CTX, OP, '123456', 'sink-down', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_AUDIT_FAILED',
+    );
+    expect(local.pendingCount()).toBe(0);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('failed CONSUMED SUCCESS audit denies consume and burns the ticket', async () => {
+    const broken = new AuditedSecurity();
+    let calls = 0;
+    vi.spyOn(broken, 'auditStepUpEvent').mockImplementation(async (event) => {
+      calls += 1;
+      if (calls === 2) throw new Error('sink down'); // failed DB write is not persisted
+      broken.events.push(event);
+    });
+    const local = new StepUpService(broken as never, 60_000, () => 1_000_000);
+    const issued = await local.challenge(CTX, OP, '123456', 'sink-consume', BODY);
+    await expect(local.consume(issued.token, CTX, OP, 'sink-consume-down', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_AUDIT_FAILED',
+    );
+    await expect(
+      local.consume(issued.token, CTX, OP, 'sink-consume-replay', BODY),
+    ).rejects.toSatisfy((err: unknown) => errorCode(err) === 'MFA_STEP_UP_REPLAY');
+    expect(broken.events.map((e) => `${e.result}:${e.reason ?? ''}`)).toEqual([
+      'SUCCESS:',
+      'DENIED:MFA_STEP_UP_AUDIT_FAILED',
+      'DENIED:MFA_STEP_UP_REPLAY',
+    ]);
+  });
+
+  it('DENIED audit failures never turn a denial into an approval', async () => {
+    const broken = new AuditedSecurity();
+    vi.spyOn(broken, 'auditStepUpEvent').mockRejectedValue(new Error('sink down'));
+    const local = new StepUpService(broken as never, 60_000, () => 1_000_000);
+    await expect(local.challenge(CTX, OP, '000000', 'denied-audit', BODY)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(local.consume(undefined, CTX, OP, 'denied-audit-consume', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_REQUIRED',
+    );
+  });
+
+  it('a missing audit sink is treated as unavailable and fails closed', async () => {
+    const noSink = { verifyMfaFactor: async () => true };
+    const local = new StepUpService(noSink as never, 60_000, () => 1_000_000);
+    await expect(local.challenge(CTX, OP, '123456', 'no-sink', BODY)).rejects.toSatisfy(
+      (err: unknown) => errorCode(err) === 'MFA_STEP_UP_AUDIT_FAILED',
+    );
   });
 });

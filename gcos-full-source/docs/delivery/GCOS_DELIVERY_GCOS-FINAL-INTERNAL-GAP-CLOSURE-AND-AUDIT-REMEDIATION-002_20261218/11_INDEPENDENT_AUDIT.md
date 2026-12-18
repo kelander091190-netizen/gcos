@@ -1,5 +1,7 @@
 # 11_INDEPENDENT_AUDIT — 独立真实性核对
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 审计结论（仅允许 PASS / PASS_WITH_GAPS / PARTIAL / FAIL / BLOCKED）：**PASS_WITH_GAPS**。
 
 ## 1. 真实性逐项核对
@@ -9,6 +11,7 @@
 | 交接包完整性 | ZIP 内 10 份 Markdown SHA-256 与 SHA256SUMS 比对；与 E 盘交接目录逐字节比对 | 10/10 OK，ZIP 与工作区 SAME |
 | 权威工作区未被重建 | 检查路径存在、无 `.git`、源码/文档/测试齐全 | 通过，未重建、未复制、未覆盖 |
 | Git 基线 | `git ls-remote` + `rev-parse HEAD` + `status --porcelain` | delivery HEAD = `bc1244df…`，本地 HEAD 一致，clean；main = `aeeb3afd…` 未动 |
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
 | GitHub 权限 | MCP 认证用户 | `kelander091190-netizen`（仓库 owner），读写正常；未推送 |
 | 冻结三哈希 | 现场 sha256 复算 | `ae4ce7cd…` / `1f2cf6c2…` / `b2eb4b06…` 全部 MATCH |
 | 备份真实性 | 实测文件数/字节数 + keyHash TSV + restore TSV + 同步内置全量校验 + 独立 verify（68,334 最终口径，12:27:53） | 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准；44/44；35/35；manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准；single PASS（最终 12:27:53 权威 verify 完整 PASS，无拦截） |

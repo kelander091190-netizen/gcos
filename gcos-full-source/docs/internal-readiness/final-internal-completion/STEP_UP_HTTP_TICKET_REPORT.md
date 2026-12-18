@@ -1,8 +1,11 @@
 # STEP_UP_HTTP_TICKET_REPORT — 三处高风险操作 Step-up Ticket 真实 HTTP 验证
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `GCOS_POST_PUSH_STATE_003.md`。
+
 - 任务：`GCOS-PHASE-EVIDENCE-CLOSURE-AND-FINAL-VERIFICATION-001`
 - 作者：security-lead｜ 测试时 HEAD（测试前/后均）**`86b9750189a289ece6a569eb26e77f22946ae837`**，分支 `delivery/full-source-20261214`。
 - **版本覆盖关系（REMEDIATION-002 补记）**：本 HTTP Ticket 证据取得区间为 `86b97501…`–`340f253b…`（08 号交接文件 §1）；本统一任务最终交付 HEAD 为 **`bc1244df1530bd5678760e16444b4780bc5cd2fc`**（=任务基线，本轮未生成新提交）。`bc1244df` 仅追加台账 / 备份证据 / SHA256SUMS，未改动 Step-up 相关源码，故本报告结论仍适用于最终 HEAD；**未声称在 `bc1244df` 上重跑 HTTP**。冻结三哈希在最终 HEAD 复算 MATCH；旧版原文见 `history/20261218_before_REMEDIATION_002/`。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `GCOS_POST_PUSH_STATE_003.md`。
 - 性质：真实 HTTP 进入 Controller → Guards → `MfaEnforcementInterceptor` → `StepUpService` → Service；**未直接调用 Service 代替 HTTP**。
 - 单 runner：`scripts/next_step_up_http_ticket_verify.sh`（同一 Bash 调用内启动 API + 全部 curl + DB 断言 + `trap` 清理），TOTP 辅助 `scripts/next_step_up_totp.mjs`（测试专用，不改源码）。
 - 终版原始日志：`evidence/http_ticket/run_20261217T234016Z.log`（START `2026-12-17T23:40:16Z` / END `23:43:02Z`）；此前 6 次运行日志（`run_20261217T231852Z.log` 等）**全部保留**，不作废、不删失败记录。

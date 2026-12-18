@@ -49,10 +49,10 @@ class StepUpChallengeDto {
   @IsIn(HIGH_RISK_OPERATIONS) operation!: (typeof HIGH_RISK_OPERATIONS)[number];
   @IsString() @Matches(/^(\d{6}|[0-9A-Za-z_-]{12,128})$/) code!: string;
   /**
-   * Optional critical request-body params this ticket authorizes. When present,
-   * the ticket is bound to their canonical fingerprint and can only be consumed
-   * against an identical body. Omitted => legacy unbound ticket (backward
-   * compatible), still protected by operation/user/tenant/session binding.
+   * Critical request-body params this ticket authorizes. REQUIRED for every
+   * operation with a real handler (ENFORCED in high-risk-operation.registry);
+   * omission is rejected with MFA_STEP_UP_BINDING_REQUIRED. Only the four
+   * NO_REAL_HANDLER operations may omit it (UNBOUND ticket).
    */
   @IsOptional() @IsObject() requestBody?: Record<string, unknown>;
 }

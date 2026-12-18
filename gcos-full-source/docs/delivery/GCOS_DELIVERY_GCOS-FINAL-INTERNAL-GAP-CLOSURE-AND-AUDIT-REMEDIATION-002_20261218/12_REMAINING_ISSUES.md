@@ -1,5 +1,7 @@
 # 12_REMAINING_ISSUES — 未完成项与阻塞原因
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 最终状态口径：`DONE / IMPLEMENTED_UNVERIFIED / PARTIAL / NOT_IMPLEMENTED / BLOCKED_EXTERNAL / BLOCKED_AUTH / DEFECT`。本轮未发现需要新增 `DEFECT` 的未修复缺陷；历史 DEFECT 保留在 `history/`。
 
 ## 1. 外部依赖（BLOCKED_EXTERNAL，8 项）
@@ -42,5 +44,6 @@ ONB-003 / PAY-006 / PAY-009 / ADM-004 / GEO-001 / GEO-003 / GEO-004 / GEO-005。
 ## 6. Git 状态
 
 - 基线 HEAD 与最终交付 HEAD 均为 `bc1244df1530bd5678760e16444b4780bc5cd2fc`（本轮未生成新提交，未推送）。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
 - `main` 仍为 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未改动。
 - 交接目录与本轮交付目录未提交 Git，按边界不提交、不推送。

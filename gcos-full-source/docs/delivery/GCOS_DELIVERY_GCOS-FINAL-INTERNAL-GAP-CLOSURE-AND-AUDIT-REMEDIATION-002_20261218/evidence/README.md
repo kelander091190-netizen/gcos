@@ -14,6 +14,17 @@
 | `ACCOUNT_CLOSURE_002_DB_DECISION_EVIDENCE.md` | 账户关闭卖家侧检查调用链/权限/RLS/攻击面/回滚建议（同上目录） | P0-3.2 执行体产出 |
 | `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md` | 5 项报告不一致逐份比对（同上目录） | P0-A 执行体产出 + 总指挥补充更新 |
 
-历史证据（未删除、未改写）：`docs/internal-readiness/final-internal-completion/evidence/`、`evidence/step_up_ticket/`、`evidence/http_ticket/`、`history/20261218_before_REMEDIATION_002/`。
+## POST-PUSH-003 补充证据（推送后审计整改）
+
+| 文件 | 内容 | 采集方式 |
+|---|---|---|
+| `audit_003/README_AUDIT_PACKAGE.md` | 独立审计包结构与取证原则 | 总指挥编制 |
+| `RESTORE_POINT_BEFORE_VERIFY.log` | 恢复点冻结前基线 verify：68,334 文件 / 44/44 / 35/35 / manifestHash `c6c80d8f…` / PASS | `gcos_rolling_sync.py verify` 重定向 |
+| `RESTORE_POINT_SYNC.log` | 恢复点冻结同步：13:01:49 PASS、new 0 / modified 0 / 44/44 / 35/35 | `gcos_rolling_sync.py sync` 重定向 |
+| `audit_003/REMEDIATION_002_BEFORE_AFTER.diff` | `bc1244df..a66bd830` 修改前后 Diff（55 文件，5334 行） | `git diff` 重定向 |
+
+推送后状态权威来源：`docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`（双快照口径：实施结束 `bc1244df` 未推送 / 推送后 `a66bd830` 本地=远端 delivery、clean、main 未动）。
+
+历史证据（未删除、未改写）：`docs/internal-readiness/final-internal-completion/evidence/`、`evidence/step_up_ticket/`、`evidence/http_ticket/`、`history/20261218_before_REMEDIATION_002/`、`history/20261218_before_POSTPUSH_003/`。
 
 未采集：真实 MinIO 字节下载、真实 ClamAV 扫描、真实 Provider/OAuth/KYC、生产恢复演练、20 项完整浏览器 E2E、修复后 HTTP Ticket 22 项 runner 重跑。以上均保持 NOT_RUN / BLOCKED。

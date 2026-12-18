@@ -1,0 +1,72 @@
+###############################################################################
+# ACCOUNT_CLOSURE_003 SELLER HTTP VERIFY START 2026-12-18T05:26:29Z
+# HEAD_CLONE=a66bd83024bcc2dec5a9e9608062dec4178f548a branch=delivery/full-source-20261214
+# container=gcos-phaseE-remediation-pg16 db=gcos_closure003_http api_port=3191 base=http://127.0.0.1:3191/api/v1 container_db_image=postgres:16.6
+# command=bash scripts/account_closure_003_seller_http_verify.sh
+###############################################################################
+--- [0] preflight ---
+[PASS] PG16 container gcos-phaseE-remediation-pg16 running
+[PASS] scratch DB gcos_closure003_http reachable
+--- [1] start API (trap cleanup) ---
+[PASS] api ready port=3191 pid=1348
+--- [2] enroll 8 isolated merchants via REAL HTTP ---
+REQ sord_register POST -> HTTP 201 code=NO_CODE
+ENROLL sord uid=01MA3SVJSN69T086KJRS217ME6 tid=01MA3SVJSPVD7MK1GA3RB2QWYD
+REQ sref_register POST -> HTTP 201 code=NO_CODE
+ENROLL sref uid=01MA3SVM77MBE47RR7C70M7CVZ tid=01MA3SVM77XAWAFKBNHD5X5SFH
+REQ sdis_register POST -> HTTP 201 code=NO_CODE
+ENROLL sdis uid=01MA3SVNNWTJZSZCW1K6R9TB0Q tid=01MA3SVNNWT3HHS3HCS6FVR801
+REQ sful_register POST -> HTTP 201 code=NO_CODE
+ENROLL sful uid=01MA3SVQ6KDRXE2GZB427S3E46 tid=01MA3SVQ6K3EFJCSY4WTE6Y3DE
+REQ sset_register POST -> HTTP 201 code=NO_CODE
+ENROLL sset uid=01MA3SVRMSD8AF90VD3M10FTRN tid=01MA3SVRMSWKJBXDEQ6R03YT32
+REQ sleg_register POST -> HTTP 201 code=NO_CODE
+ENROLL sleg uid=01MA3SVT54567HY0CQTZ40HB5A tid=01MA3SVT54XBA9BZQN6EG4M5QK
+REQ spos_register POST -> HTTP 201 code=NO_CODE
+ENROLL spos uid=01MA3SVVKJME00ZNRR021QK0GM tid=01MA3SVVKJ2BSNBN4WF22MNHND
+REQ sx_a_register POST -> HTTP 201 code=NO_CODE
+ENROLL sx_a uid=01MA3SVX0BNTCMRCAS4TBZAQJZ tid=01MA3SVX0BERMEZTZAE9XWSXK2
+REQ sx_b_register POST -> HTTP 201 code=NO_CODE
+ENROLL sx_b uid=01MA3SVYDZ9ND43MF2W3YWD6AG tid=01MA3SVYDZB4EA7S8B8Q954S0V
+--- [3] seller negative scenarios (fixture -> real HTTP verify -> structured deny) ---
+FIXTURE sord applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sord.fixture.out
+REQ sord_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS
+[PASS] sord_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS)
+FIXTURE sref applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sref.fixture.out
+REQ sref_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_REFUNDS
+[PASS] sref_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_REFUNDS (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_REFUNDS)
+FIXTURE sdis applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sdis.fixture.out
+REQ sdis_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_DISPUTES
+[PASS] sdis_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_DISPUTES (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_DISPUTES)
+FIXTURE sful applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sful.fixture.out
+REQ sful_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_FULFILLMENT
+[PASS] sful_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_FULFILLMENT (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_FULFILLMENT)
+FIXTURE sset applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sset.fixture.out
+REQ sset_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_SETTLEMENTS
+[PASS] sset_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_SETTLEMENTS (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_SETTLEMENTS)
+FIXTURE sleg applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sleg.fixture.out
+REQ sleg_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_LEGAL_HOLD
+[PASS] sleg_verify HTTP=403 code=ACCOUNT_CLOSURE_LEGAL_HOLD (expected 403/ACCOUNT_CLOSURE_LEGAL_HOLD)
+--- [4] positive: no obligations -> prerequisites pass, transition to VERIFIED ---
+FIXTURE spos applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_spos.fixture.out
+REQ spos_current GET -> HTTP 200 code=NO_CODE
+REQ spos_verify POST -> HTTP 201 code=NO_CODE
+[PASS] spos_verify HTTP=201 no-error (prerequisites passed)
+state=VERIFIED permanentDeleteAllowed=false legalHold=false
+[PASS] positive state VERIFIED + permanentDeleteAllowed=false
+--- [5] cross-tenant isolation: B has open order; A must not read/affect B ---
+FIXTURE sxb applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sxb.fixture.out
+REQ sxb_verify POST -> HTTP 403 code=ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS
+[PASS] sxb_verify HTTP=403 code=ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS (expected 403/ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS)
+FIXTURE sxa applied: 0 errors -> /e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_003_HTTP_sxa.fixture.out
+REQ sxa_verify_cross POST -> HTTP 201 code=NO_CODE
+[PASS] cross-tenant: tenant A verify HTTP=201 (did NOT read B's open order)
+-- cross-tenant DB state AFTER tenant A verify 2026-12-18T05:27:06Z
+TA=01MA3SVX0BERMEZTZAE9XWSXK2 UA=01MA3SVX0BNTCMRCAS4TBZAQJZ TB=01MA3SVYDZB4EA7S8B8Q954S0V UB=01MA3SVYDZ9ND43MF2W3YWD6AG
+B_open_orders_after|1
+B_lifecycle|
+A_lifecycle|01MA3SVX0BERMEZTZAE9XWSXK2|01MA3SVX0BNTCMRCAS4TBZAQJZ|VERIFIED|false
+[PASS] cross-tenant: B's obligation still intact after A verify (no cross-tenant mutation)
+--- [6] summary ---
+END 2026-12-18T05:27:07Z PASS=14 FAIL=0
+cleanup api pid=1348

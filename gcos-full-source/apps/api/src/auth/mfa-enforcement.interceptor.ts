@@ -157,10 +157,10 @@ export class MfaEnforcementInterceptor implements NestInterceptor {
           : typeof bodyTicket === 'string'
             ? bodyTicket
             : undefined;
-      // STEP_UP-002: pass the actual request body so a ticket explicitly bound
-      // to critical params at challenge time is verified against them here.
-      // Unbound (legacy) tickets are unaffected.
-      this.stepUp.consume(ticket, stepUpContext, highRisk, req.requestId, req.body);
+      // STEP_UP-003: pass the actual request body so a ticket committed to
+      // critical params at challenge time is verified here. `consume` is
+      // awaited so a failed SUCCESS audit denies the HTTP request itself.
+      await this.stepUp.consume(ticket, stepUpContext, highRisk, req.requestId, req.body);
     }
 
     // Legacy Phase 6/17 gates remain mode-dependent. The Phase 18 high-risk

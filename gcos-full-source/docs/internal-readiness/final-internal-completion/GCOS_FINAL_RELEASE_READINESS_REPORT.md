@@ -1,5 +1,7 @@
 # GCOS_FINAL_RELEASE_READINESS_REPORT
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `GCOS_POST_PUSH_STATE_003.md`。
+
 - 结论：**商业发布 NOT_READY**；不得把内部开发通过写成商业发布 READY。
 - 文档收口（REMEDIATION-002，2026-12-18）：本轮按 `05_PREVIOUS_AUDIT_FINDINGS.md` §6 的 5 项不一致逐份比对修正，逐份证据见 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；历史原文见 `history/20261218_before_REMEDIATION_002/`。
 
@@ -7,6 +9,7 @@
 
 - `TASK_BASELINE_HEAD`：**`bc1244df1530bd5678760e16444b4780bc5cd2fc`** —— 本统一任务 `GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002` 的任务基线，只读交付克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone` 的 HEAD，远端/本地一致；冻结三哈希在该基线复算 MATCH。
 - `FINAL_DELIVERY_HEAD`：**仍为 `bc1244df1530bd5678760e16444b4780bc5cd2fc`**（本轮未生成新提交，禁止虚构新 HEAD；main 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 不动，未推送/未合并/未做 PR）。
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `GCOS_POST_PUSH_STATE_003.md`。
 - 历史 HEAD 口径（保留说明，不覆盖）：上一完成轮 `GIT_BASELINE=86b9750189a289ece6a569eb26e77f22946ae837`、实现提交 `GIT_FINAL_HEAD=340f253b…` 为 08 号交接文件所记；测试数字取得区间为 `86b97501…`–`340f253b…`（详见 §测试口径）。最终 HEAD `bc1244df…` 仅追加台账 / 备份证据 / SHA256SUMS，未新增业务实现提交。
 - `WORKTREE_STATUS`：本轮只改 `docs/internal-readiness/final-internal-completion/` 内文档与证据；Git 克隆只读，未提交。
 

@@ -115,3 +115,24 @@ Because no shared store exists, **horizontal scaling of the API behind a load ba
 - No production DB / migration executed; no real Provider / funds / OAuth touched.
 - `MFA_ENFORCEMENT_MODE` remains `shadow` for internal/dev by default; the high-risk ticket gate is independent and fail-closed.
 - SKIP / NOT_RUN / BLOCKED are not counted as PASS anywhere in this document.
+
+## 8. STEP_UP_003 addendum — security changes without storage changes (2026-12-18)
+
+Historical Sections 1–7 above are retained verbatim and still describe the live storage architecture. STEP_UP_003 added only the following logic in `apps/api/src/auth/`:
+
+- `high-risk-operation.registry.ts`: named sets derived from the binding matrix. `STEP_UP_BODY_BINDING_REQUIRED_OPERATIONS` = 12 operations with at least one `ENFORCED` real handler; `STEP_UP_NO_BODY_ALLOWED_OPERATIONS` = the four all-`NO_REAL_HANDLER` operations (`fee_policy_publish`, `corridor_open`, `permanent_delete`, `key_rotation`). The two sets are asserted to partition all 16 declared operations.
+- `step-up.service.ts`: ENFORCED operations must supply `requestBody` at challenge (`MFA_STEP_UP_BINDING_REQUIRED`) and must present a bound ticket plus matching body at consume; SUCCESS audit writes are awaited and any failure denies the operation (`MFA_STEP_UP_AUDIT_FAILED`). DENIED audit failures never downgrade a denial.
+- `mfa-enforcement.interceptor.ts`: `consume` is awaited, so an audit failure denies the HTTP request before the business handler runs.
+- `common/api-error.ts`: two additive API-local error codes; no frozen contract or guard file was touched.
+
+**No Redis, DB table, migration, session-affinity change, or storage-architecture change was introduced.** The in-process `Map` cross-instance failure evidence in Section 3 remains the current behaviour: multi-instance ticket sharing is **NOT IMPLEMENTED / OPEN pending DEC-04/05**, never PASS. MFA enforcement mode remains `shadow`; the independent high-risk ticket gate stays fail-closed.
+
+Isolation verification design for the OPEN options (to be executed only after DEC-04/05 approval, never in this task):
+
+| Option | Isolation / single-use verification design | Failure posture |
+|---|---|---|
+| A. Shared Redis | Two API processes share one Lua script `GET + DEL` (or `SET NX` claim) keyed by `sha256(token)` with TTL from `GCOS_STEP_UP_TTL_MS`; 25 concurrent consumes across both processes must yield exactly 1 success; cross-user/tenant/operation claims rejected against stored metadata; injected Redis outage denies issuance and consumption. | Fail closed on Redis error; no fallback to local Map. |
+| B. DB claim table | `step_up_ticket(hash PK, user_id, role, scope, tenant_id, session_key, operation, body_hash, expires_at, used_at)` with RLS; atomic `UPDATE ... WHERE used_at IS NULL AND expires_at > now() RETURNING`; same 25-way cross-process race test, replay/cross-user/cross-tenant/expiry assertions; audit row and claim in one reviewed transaction design. | Fail closed on DB/migration errors; append-only audit unchanged. |
+| C. Sticky routing (current) | Verify affinity by `sha256(sessionKey)` routing; route challenge and consume to same instance; deliberately route a ticket to another instance and assert `MFA_STEP_UP_INVALID` (never success); restart test asserts all outstanding tickets denied. | Fail closed; availability limitation remains. |
+
+Decision request remains unchanged: DEC-04 (must tickets be shared/restart-survivable?) and DEC-05 (which shared authority) are **OPEN** and require the architecture owner. No SKIP / NOT_RUN / BLOCKED item is counted as PASS.

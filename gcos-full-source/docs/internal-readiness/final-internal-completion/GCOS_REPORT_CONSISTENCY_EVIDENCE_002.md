@@ -1,5 +1,7 @@
 # GCOS 报告一致性证据 002 — 逐份比对与收口记录
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `GCOS_POST_PUSH_STATE_003.md`。
+
 - 任务：`GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002`（P0-A1~A5 文档收口）
 - 生成日期：2026-12-18｜权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
 - 输入不一致清单：`docs/handover/GCOS_CROSS_ACCOUNT_HANDOVER/05_PREVIOUS_AUDIT_FINDINGS.md` §6（上一轮 5 项）
@@ -64,3 +66,4 @@
 - 因此 §3 中“最终 HEAD 未重跑业务实现测试”已由本补充项更新；完整 HTTP Ticket runner 与 20 项浏览器 E2E 全集仍未重跑，保持 NOT_RUN。
 
 `REPORT_CONSISTENCY_STATUS: PASS_WITH_GAPS`（维持）
+【推送后更新 POST-PUSH-003】本段为实施结束快照历史口径；其后已由用户授权推送，当前权威 HEAD=`a66bd83024bcc2dec5a9e9608062dec4178f548a`（本地=远端 delivery、clean），详见 `GCOS_POST_PUSH_STATE_003.md`。

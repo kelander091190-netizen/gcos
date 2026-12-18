@@ -8,6 +8,7 @@ import {
 import { createHash, randomBytes } from 'node:crypto';
 import { apiError } from '../common/api-error';
 import { AccountSecurityService } from './account-security.service';
+import { requiresStepUpBodyBinding } from './high-risk-operation.registry';
 import type { HighRiskOperation } from './mfa-policy';
 
 export type StepUpScope = 'MERCHANT' | 'PLATFORM';
@@ -129,13 +130,20 @@ export function resolveStepUpTtlMs(
  * tenant, live session key, operation and (when supplied) a canonical hash of
  * the critical request-body parameters. Validation is fail-closed and
  * independent of MFA_ENFORCEMENT_MODE: this is NOT commercial MFA enforce.
+ * Operations with a real handler (ENFORCED in high-risk-operation.registry)
+ * MUST supply a request body at challenge time; an UNBOUND ticket is
+ * rejected at consume time too (legacy UNBOUND tickets are no longer accepted
+ * for those operations). Only the explicit NO_REAL_HANDLER allowlist may be
+ * issued/consumed without a request body.
  *
  * The store is intentionally in-memory. A process restart or a second
  * instance invalidates every ticket (fail closed); no unauthenticated token
  * can be reconstructed from a database row or a client claim. Consumption is
  * claimed by an atomic `Map.delete` and a separate consumed-ledger records
  * single-use for replay detection. Issuance and consumption both emit a real
- * auth_security_event audit row through AccountSecurityService.auditStepUpEvent.
+ * auth_security_event audit row through AccountSecurityService.auditStepUpEvent;
+ * a failed SUCCESS audit denies the operation (fail closed). DENIED audits are
+ * best-effort and never turn an already-denied operation into an approval.
  */
 @Injectable()
 export class StepUpService {
@@ -162,7 +170,7 @@ export class StepUpService {
     requestBody?: unknown,
   ): Promise<StepUpChallengeResult> {
     if (!context.userId || !context.sessionKey) {
-      this.emitAudit({
+      await this.emitAudit({
         eventType: 'MFA_STEP_UP_TICKET_ISSUED',
         result: 'DENIED',
         reason: 'MFA_STEP_UP_UNAUTHENTICATED',
@@ -172,12 +180,39 @@ export class StepUpService {
         operation,
         requestId,
         tenantId: context.tenantId,
+        binding: 'UNBOUND',
       });
       throw new UnauthorizedException(
         JSON.stringify(
           apiError(
             'MFA_STEP_UP_UNAUTHENTICATED',
             'Step-up requires an authenticated server-resolved session',
+            requestId ?? 'step-up',
+          ),
+        ),
+      );
+    }
+    // STEP_UP_003: fail before MFA verification for ENFORCED operations that
+    // omit the body they intend to authorize. A client cannot obtain a ticket
+    // that would later be consumed without a provable body commitment.
+    if (requiresStepUpBodyBinding(operation) && requestBody === undefined) {
+      await this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_BINDING_REQUIRED',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: 'UNBOUND',
+      });
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError(
+            'MFA_STEP_UP_BINDING_REQUIRED',
+            `MFA step-up requires the request body for ${operation}`,
             requestId ?? 'step-up',
           ),
         ),
@@ -191,7 +226,7 @@ export class StepUpService {
     if (!ok) {
       // verifyMfaFactor already records MFA_VERIFY / MFA_VERIFY_FAILED. We add
       // an explicit issuance-DENIED event so the ticket lifecycle is auditable.
-      this.emitAudit({
+      await this.emitAudit({
         eventType: 'MFA_STEP_UP_TICKET_ISSUED',
         result: 'DENIED',
         reason: 'MFA_STEP_UP_FAILED',
@@ -214,9 +249,9 @@ export class StepUpService {
     const current = this.now();
     this.prune(current);
     const expiresAt = current + this.ttlMs;
-    const boundBodyHash = requestBody === undefined ? undefined : canonicalStepUpBinding(requestBody);
-    this.tickets.delete(hash);
-    this.tickets.set(hash, {
+    const boundBodyHash =
+      requestBody === undefined ? undefined : canonicalStepUpBinding(requestBody);
+    const ticket: StepUpTicket = {
       hash,
       userId: context.userId,
       scope: context.scope,
@@ -226,29 +261,57 @@ export class StepUpService {
       operation,
       expiresAt,
       boundBodyHash,
-    });
-    this.emitAudit({
-      eventType: 'MFA_STEP_UP_TICKET_ISSUED',
-      result: 'SUCCESS',
-      userId: context.userId,
-      scope: context.scope,
-      role: context.role,
-      operation,
-      requestId,
-      tenantId: context.tenantId,
-      binding: boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
-      expiresAt: new Date(expiresAt).toISOString(),
-    });
+    };
+    // Audit BEFORE publishing the ticket into the in-memory map: a failed
+    // SUCCESS audit must not leave an issuable ticket behind.
+    if (
+      !(await this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'SUCCESS',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
+        expiresAt: new Date(expiresAt).toISOString(),
+      }))
+    ) {
+      await this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_AUDIT_FAILED',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
+      });
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError(
+            'MFA_STEP_UP_AUDIT_FAILED',
+            'MFA step-up ticket issuance audit write failed',
+            requestId ?? 'step-up',
+          ),
+        ),
+      );
+    }
+    this.tickets.delete(hash);
+    this.tickets.set(hash, ticket);
     return { token, operation, expiresAt: new Date(expiresAt).toISOString() };
   }
 
-  consume(
+  async consume(
     token: string | undefined,
     context: StepUpContext,
     operation: HighRiskOperation,
     requestId?: string,
     actualBody?: unknown,
-  ): { operation: HighRiskOperation; consumedAt: string } {
+  ): Promise<{ operation: HighRiskOperation; consumedAt: string }> {
     let denialReason: string | undefined;
     try {
       if (!token) {
@@ -324,10 +387,31 @@ export class StepUpService {
         );
       }
 
+      // STEP_UP_003: a ticket that must be bound (ENFORCED real handler) is
+      // never allowed to consume without its body commitment. This also
+      // rejects pre-fix legacy UNBOUND tickets instead of grandfathering them.
+      if (
+        requiresStepUpBodyBinding(operation) &&
+        (ticket.boundBodyHash === undefined || actualBody === undefined)
+      ) {
+        denialReason = 'MFA_STEP_UP_BINDING_REQUIRED';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_BINDING_REQUIRED',
+              `MFA step-up requires the authorized request body for ${operation}`,
+              requestId ?? 'step-up',
+            ),
+          ),
+        );
+      }
       // Body binding: a ticket issued with a requestBody commitment can only
       // be consumed against the same critical parameters. Changing any body
       // field after MFA approval fails closed here.
-      if (ticket.boundBodyHash !== undefined && ticket.boundBodyHash !== canonicalStepUpBinding(actualBody)) {
+      if (
+        ticket.boundBodyHash !== undefined &&
+        ticket.boundBodyHash !== canonicalStepUpBinding(actualBody)
+      ) {
         denialReason = 'MFA_STEP_UP_BINDING_MISMATCH';
         throw new ForbiddenException(
           JSON.stringify({
@@ -357,23 +441,42 @@ export class StepUpService {
         );
       }
       const usedAt = this.now();
+      // Claim first so concurrent callers cannot both emit a SUCCESS audit;
+      // the losers fail the atomic delete above. The claimed hash stays in the
+      // consumed ledger even if the audit write fails, so a retry cannot turn
+      // an audit failure into an unaudited success.
       this.consumed.set(hash, usedAt);
       ticket.usedAt = usedAt;
-      this.emitAudit({
-        eventType: 'MFA_STEP_UP_TICKET_CONSUMED',
-        result: 'SUCCESS',
-        userId: context.userId,
-        scope: context.scope,
-        role: context.role,
-        operation,
-        requestId,
-        tenantId: context.tenantId,
-        binding: ticket.boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
-      });
+      if (
+        !(await this.emitAudit({
+          eventType: 'MFA_STEP_UP_TICKET_CONSUMED',
+          result: 'SUCCESS',
+          userId: context.userId,
+          scope: context.scope,
+          role: context.role,
+          operation,
+          requestId,
+          tenantId: context.tenantId,
+          binding: ticket.boundBodyHash === undefined ? 'UNBOUND' : 'BOUND',
+        }))
+      ) {
+        denialReason = 'MFA_STEP_UP_AUDIT_FAILED';
+        throw new ForbiddenException(
+          JSON.stringify(
+            apiError(
+              'MFA_STEP_UP_AUDIT_FAILED',
+              'MFA step-up ticket consumption audit write failed',
+              requestId ?? 'step-up',
+            ),
+          ),
+        );
+      }
       return { operation, consumedAt: new Date(usedAt).toISOString() };
     } catch (error) {
       if (denialReason) {
-        this.emitAudit({
+        // DENIED audit is best-effort: a broken sink must never turn an
+        // already-denied operation into an approval.
+        await this.emitAudit({
           eventType: 'MFA_STEP_UP_TICKET_CONSUMED',
           result: 'DENIED',
           reason: denialReason,
@@ -419,20 +522,23 @@ export class StepUpService {
   }
 
   /**
-   * Emit a real auth_security_event row via AccountSecurityService. The sink is
-   * optional so unit tests with a minimal fake security remain valid; in the
-   * Nest runtime the real AccountSecurityService is always injected.
+   * Emit a real auth_security_event row via AccountSecurityService.
+   *
+   * Returns an explicit boolean: `false` means the audit sink is missing,
+   * threw synchronously, or its promise rejected. SUCCESS callers must
+   * fail closed; DENIED callers deliberately ignore the boolean so a broken
+   * sink can never downgrade an existing denial into an approval.
    */
-  private emitAudit(event: StepUpAuditEvent): void {
+  private async emitAudit(event: StepUpAuditEvent): Promise<boolean> {
     const sink = (
       this.security as unknown as { auditStepUpEvent?: (e: StepUpAuditEvent) => Promise<void> }
     ).auditStepUpEvent;
-    if (typeof sink === 'function') {
-      try {
-        void sink.call(this.security, event).catch(() => undefined);
-      } catch {
-        /* audit is best-effort and must never alter the security decision */
-      }
+    if (typeof sink !== 'function') return false;
+    try {
+      await sink.call(this.security, event);
+      return true;
+    } catch {
+      return false;
     }
   }
 

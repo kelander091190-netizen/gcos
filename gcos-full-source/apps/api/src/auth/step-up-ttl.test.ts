@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  STEP_UP_TTL_ENV_KEY,
-  StepUpService,
-  resolveStepUpTtlMs,
-} from './step-up.service';
+import { STEP_UP_TTL_ENV_KEY, StepUpService, resolveStepUpTtlMs } from './step-up.service';
 import type { StepUpContext } from './step-up.service';
 import type { HighRiskOperation } from './mfa-policy';
 
@@ -22,9 +18,13 @@ const CTX: StepUpContext = {
   tenantId: '01J0000000000000000000000T',
 };
 const OP: HighRiskOperation = 'provider_account_upsert';
+const BODY = { accountRef: 'acct-1' };
 
 function service(clock: () => number, injected?: number): StepUpService {
-  const security = { verifyMfaFactor: vi.fn(async () => true) };
+  const security = {
+    verifyMfaFactor: vi.fn(async () => true),
+    auditStepUpEvent: vi.fn(async () => undefined),
+  };
   return new StepUpService(security as never, injected, clock);
 }
 
@@ -69,12 +69,12 @@ describe('StepUpService env TTL is effective', () => {
     process.env[KEY] = '1';
     let now = 1_000;
     const svc = service(() => now);
-    const issued = await svc.challenge(CTX, OP, '000000');
+    const issued = await svc.challenge(CTX, OP, '000000', undefined, BODY);
     expect(issued.expiresAt).toBe(new Date(1_001).toISOString());
     now += 2;
     let failure: unknown;
     try {
-      svc.consume(issued.token, CTX, OP, 'req-expired');
+      await svc.consume(issued.token, CTX, OP, 'req-expired', BODY);
     } catch (err) {
       failure = err;
     }
@@ -85,15 +85,17 @@ describe('StepUpService env TTL is effective', () => {
     process.env[KEY] = '1';
     const now = 5_000;
     const svc = service(() => now);
-    const issued = await svc.challenge(CTX, OP, '000000');
-    expect(() => svc.consume(issued.token, CTX, OP, 'req-valid')).not.toThrow();
+    const issued = await svc.challenge(CTX, OP, '000000', undefined, BODY);
+    await expect(svc.consume(issued.token, CTX, OP, 'req-valid', BODY)).resolves.toMatchObject({
+      operation: OP,
+    });
   });
 
   it('DI override 60000ms wins even when the env says 1ms', async () => {
     process.env[KEY] = '1';
     const now = 9_000;
     const svc = service(() => now, 60_000);
-    const issued = await svc.challenge(CTX, OP, '000000');
+    const issued = await svc.challenge(CTX, OP, '000000', undefined, BODY);
     expect(issued.expiresAt).toBe(new Date(69_000).toISOString());
   });
 });

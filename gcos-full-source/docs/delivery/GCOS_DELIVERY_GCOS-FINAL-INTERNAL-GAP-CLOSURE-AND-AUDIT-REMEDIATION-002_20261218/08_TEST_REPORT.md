@@ -1,5 +1,7 @@
 # 08_TEST_REPORT — 实际执行命令与结果
 
+> ⚠️ **推送后状态（POST-PUSH-003）**：本报告正文 HEAD/推送字段为实施结束快照（`bc1244df…`，未推送）的历史口径。REMEDIATION-002 成果其后已由用户授权推送，当前权威 HEAD=`a66bd830…`（本地=远端 delivery、clean；main=`aeeb3afd…` 未动）；详见 `docs/internal-readiness/final-internal-completion/GCOS_POST_PUSH_STATE_003.md`。
+
 基线 HEAD：`bc1244df1530bd5678760e16444b4780bc5cd2fc`。所有结果均为现场真实执行；SKIP / NOT_RUN / BLOCKED 不计 PASS。
 
 ## 1. API 全量测试
