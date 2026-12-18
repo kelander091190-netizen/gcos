@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -20,12 +21,16 @@ import { RequirePlatform } from '../../platform/platform.guard';
 import { apiError } from '../../common/api-error';
 import { CreateApprovalDto, DecideApprovalDto, LockPeriodDto } from './finance-governance.dto';
 import { FinanceGovernanceService } from './finance-governance.service';
+import { FinanceExportService } from './finance-export.service';
 
 /** Phase 24 C4/C5 HTTP surface. No ledger write and no money movement occurs here. */
 @ApiTags('Finance Governance')
 @Controller()
 export class FinanceGovernanceController {
-  constructor(private readonly governance: FinanceGovernanceService) {}
+  constructor(
+    private readonly governance: FinanceGovernanceService,
+    private readonly exporter: FinanceExportService,
+  ) {}
 
   @Post('merchant/finance/approval-requests')
   @HttpCode(201)
@@ -110,6 +115,30 @@ export class FinanceGovernanceController {
   })
   async getPeriod(@Req() req: Request, @Param('period') period: string) {
     return ok(await this.governance.periodState(period), req.requestId);
+  }
+
+  @Get('platform/finance/periods/:period/export')
+  @UseGuards(CommercialPlatformGuard)
+  @RequirePlatform('platform:ledger:read')
+  @ApiOperation({
+    operationId: 'platformExportPeriod',
+    summary: 'Export observation-only finance data for a LOCKED/CLOSED period (CSV)',
+  })
+  async exportPeriod(@Req() req: Request, @Param('period') period: string) {
+    const verdict = await this.exporter.exportPeriod(period);
+    if (!verdict.allowed) {
+      throw new BadRequestException(
+        JSON.stringify(apiError(verdict.code as never, verdict.message, req.requestId ?? 'unknown')),
+      );
+    }
+    return {
+      period,
+      format: 'csv',
+      row_count: verdict.rowCount,
+      fact_mode: verdict.factMode,
+      content: verdict.csv,
+      request_id: req.requestId,
+    };
   }
 
   private merchantActor(req: Request): string {

@@ -4,14 +4,22 @@ import { MerchantRoleGuard } from '../../auth/merchant-role.guard';
 import { CommercialPlatformGuard } from '../../platform/commercial-platform.guard';
 import { PlatformGuard } from '../../platform/platform.guard';
 import { PlatformModule } from '../../platform/platform.module';
+import { FinancialObservationModule } from '../observation/financial-observation.module';
 import { FinanceGovernanceController } from './finance-governance.controller';
 import { FinanceGovernanceService } from './finance-governance.service';
+import { FinanceExportService } from './finance-export.service';
 
 /** Phase 24 C4/C5 governance HTTP + persistence module. */
 @Module({
-  imports: [AuthModule, PlatformModule],
+  imports: [AuthModule, PlatformModule, FinancialObservationModule],
   controllers: [FinanceGovernanceController],
-  providers: [FinanceGovernanceService, MerchantRoleGuard, PlatformGuard, CommercialPlatformGuard],
-  exports: [FinanceGovernanceService],
+  providers: [
+    FinanceGovernanceService,
+    FinanceExportService,
+    MerchantRoleGuard,
+    PlatformGuard,
+    CommercialPlatformGuard,
+  ],
+  exports: [FinanceGovernanceService, FinanceExportService],
 })
 export class FinanceGovernanceModule {}
