@@ -1,0 +1,151 @@
+###############################################################################
+# STEP-UP REAL HTTP TICKET VERIFICATION START_UTC=2026-12-17T23:49:02Z
+# HEAD_BEFORE=fatal: not a git repository (or any of the parent directories): .git
+# branch=fatal: not a git repository (or any of the parent directories): .git
+# container=gcos-phaseE-remediation-pg16 db=gcos_b_outbox_2892 api_port=3140 base=http://127.0.0.1:3140/api/v1
+# command=bash scripts/next_step_up_http_ticket_verify.sh
+###############################################################################
+--- [0] preflight + build ---
+OK
+[PASS] api build exit=0
+--- [1] start API in same runner (trap cleanup) ---
+[PASS] api ready port=3140 pid=1215 time=2026-12-17T23:51:06Z
+[32m[Nest] 28040  - [39m2026/12/18 07:51:05 [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mAPI listening on port 3140 under /api/v1[39m
+--- [2] fixtures: merchant owners + platform owner ---
+REQ regA POST http://127.0.0.1:3140/api/v1/auth/register -> HTTP 201 code=NO_CODE
+REQ regB POST http://127.0.0.1:3140/api/v1/auth/register -> HTTP 201 code=NO_CODE
+REQ loginA POST http://127.0.0.1:3140/api/v1/auth/login -> HTTP 201 code=NO_CODE
+REQ loginB POST http://127.0.0.1:3140/api/v1/auth/login -> HTTP 201 code=NO_CODE
+MAID=01MA36NA1VZN8148BZ78P2CMXP MBID=01MA36NASY2JKS3C0QJ6SK51GB TENANT_A=01MA36NA1WGDXZ4RKN7V05J1M2
+REQ csrf_issue GET http://127.0.0.1:3140/api/v1/merchant/settlement/center -> HTTP 200 code=NO_CODE
+CSRF_TOKEN_SET=yes
+[BLOCKED] platform owner bootstrap blocked by local SASL config: [bootstrap] failed: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string 
+platform_fixture=backend-owner@example.test|PLATFORM_OWNER
+[PASS] platform owner password fixture (test DB only)
+REQ loginP POST http://127.0.0.1:3140/api/v1/platform/auth/login -> HTTP 201 code=NO_CODE
+--- [3] MFA enrollment via real HTTP (merchant A + platform owner) ---
+REQ enrollA POST http://127.0.0.1:3140/api/v1/auth/mfa/enroll -> HTTP 201 code=NO_CODE
+SECRET_A_SET=yes
+REQ confirmA POST http://127.0.0.1:3140/api/v1/auth/mfa/confirm -> HTTP 201 code=NO_CODE
+[PASS] merchant MFA confirmed
+REQ enrollP POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/enroll -> HTTP 201 code=NO_CODE
+REQ confirmP POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/confirm -> HTTP 201 code=NO_CODE
+[PASS] platform MFA confirmed
+01MA36NA1WGDXZ4RKN7V05J1M2|PENDING
+--- [4] issue tickets (operation-bound) ---
+REQ tk_settlement POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_settlement token_set=yes
+REQ tk_provider POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_provider token_set=yes
+REQ tk_review POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_review token_set=yes
+REQ tk_wrongop POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_wrongop token_set=yes
+REQ tk_wrongscope POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_wrongscope token_set=yes
+--- [5] 12 scenarios x 3 operations ---
+OK
+===== OP settlement_request (set) =====
+REQ set_01_unauth POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 401 code=AUTH_UNAUTHENTICATED
+[PASS] set_01_unauth HTTP=401
+REQ set_02_insufficient POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[PASS] set_02_insufficient denied
+REQ set_03_no_ticket POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_REQUIRED
+[PASS] set_03_no_ticket code=MFA_STEP_UP_REQUIRED
+REQ set_04_valid_ticket POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] set_04_valid_ticket blocked at step-up gate code=MFA_STEP_UP_INVALID
+REQ set_05_wrong_op POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_EXPIRED
+[FAIL] set_05_wrong_op code=MFA_STEP_UP_EXPIRED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_EXPIRED","message":"MFA step-up ticket has expired","request_id":"c27dbe28-3c92-429c-b582-d050fa543122","retryable":false}}
+REQ set_wu_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+set_wu_issue token_set=yes
+REQ set_06_wrong_user POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[PASS] set_06_wrong_user denied before ticket gate (HTTP=403 code=NOT_SUPPORTED; upstream guard/CsrfGuard, ticket binding not exercised)
+REQ set_07_wrong_scope POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] set_07_wrong_scope code=MFA_STEP_UP_INVALID expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_INVALID","message":"MFA step-up ticket is invalid","request_id":"6f80183c-67e7-45ce-ba96-8dbc803f9963","retryable":false}}
+[BLOCKED] set_08_expired: cannot construct expired ticket without source change (GCOS_STEP_UP_TTL_MS env is ignored; DI token only at step-up.service.ts:64; default TTL 5min at :41). No fake PASS.
+REQ set_replay_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+set_replay_issue token_set=yes
+REQ set_09_replay_first POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=SETTLEMENT_APPLICATION_NOT_SUPPORTED
+REQ set_10_replay_second POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_REPLAY
+[PASS] set_10_replay_second code=MFA_STEP_UP_REPLAY
+REQ set_mut_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+set_mut_issue token_set=yes
+REQ set_11_mutated_payload POST http://127.0.0.1:3140/api/v1/merchant/settlement/applications -> HTTP 403 code=SETTLEMENT_APPLICATION_NOT_SUPPORTED
+[OBSERVE] set_11_mutated_payload HTTP=403 code=SETTLEMENT_APPLICATION_NOT_SUPPORTED (ticket binds user/role/scope/tenant/session/op only, not body)
+[BLOCKED] set_12_service_unavailable: no runtime toggle to remove injected StepUpService; fail-closed branch is static at apps/api/src/auth/mfa-enforcement.interceptor.ts:130-139 (not simulated)
+OK
+===== OP provider_account_upsert (prv) =====
+REQ prv_01_unauth POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 401 code=AUTH_UNAUTHENTICATED
+[PASS] prv_01_unauth HTTP=401
+REQ prv_02_insufficient POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_REQUIRED
+[PASS] prv_02_insufficient denied
+REQ prv_03_no_ticket POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_REQUIRED
+[PASS] prv_03_no_ticket code=MFA_STEP_UP_REQUIRED
+REQ prv_04_valid_ticket POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] prv_04_valid_ticket blocked at step-up gate code=MFA_STEP_UP_INVALID
+REQ prv_05_wrong_op POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] prv_05_wrong_op code=MFA_STEP_UP_INVALID expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_INVALID","message":"MFA step-up ticket is invalid","request_id":"98c33bbf-8bdb-4d62-9b8a-60d6e6fcbc3a","retryable":false}}
+REQ prv_wu_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+prv_wu_issue token_set=yes
+REQ prv_06_wrong_user POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_CONTEXT_MISMATCH
+[PASS] prv_06_wrong_user ticket binding rejected code=MFA_STEP_UP_CONTEXT_MISMATCH
+REQ prv_07_wrong_scope POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] prv_07_wrong_scope code=MFA_STEP_UP_INVALID expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_INVALID","message":"MFA step-up ticket is invalid","request_id":"73a89b67-4206-4d6b-8184-00c93060bf05","retryable":false}}
+[BLOCKED] prv_08_expired: cannot construct expired ticket without source change (GCOS_STEP_UP_TTL_MS env is ignored; DI token only at step-up.service.ts:64; default TTL 5min at :41). No fake PASS.
+REQ prv_replay_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+prv_replay_issue token_set=yes
+REQ prv_09_replay_first POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 201 code=NO_CODE
+REQ prv_10_replay_second POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 403 code=MFA_STEP_UP_REPLAY
+[PASS] prv_10_replay_second code=MFA_STEP_UP_REPLAY
+REQ prv_mut_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+prv_mut_issue token_set=yes
+REQ prv_11_mutated_payload POST http://127.0.0.1:3140/api/v1/merchant/provider-account -> HTTP 201 code=NO_CODE
+[OBSERVE] prv_11_mutated_payload HTTP=201 code=NO_CODE (ticket binds user/role/scope/tenant/session/op only, not body)
+[BLOCKED] prv_12_service_unavailable: no runtime toggle to remove injected StepUpService; fail-closed branch is static at apps/api/src/auth/mfa-enforcement.interceptor.ts:130-139 (not simulated)
+OK
+===== OP merchant_review_decision (rev) =====
+REQ rev_01_unauth POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[PASS] rev_01_unauth HTTP=401
+REQ rev_02_insufficient POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[PASS] rev_02_insufficient denied
+REQ rev_03_no_ticket POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 403 code=MFA_STEP_UP_REQUIRED
+[PASS] rev_03_no_ticket code=MFA_STEP_UP_REQUIRED
+REQ rev_04_valid_ticket POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] rev_04_valid_ticket blocked at step-up gate code=MFA_STEP_UP_INVALID
+REQ rev_05_wrong_op POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] rev_05_wrong_op code=MFA_STEP_UP_INVALID expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_INVALID","message":"MFA step-up ticket is invalid","request_id":"e18eae12-112d-4c28-9e9c-d48d45cbf455","retryable":false}}
+REQ rev_wu_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+rev_wu_issue token_set=yes
+REQ rev_06_wrong_user POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[PASS] rev_06_wrong_user denied before ticket gate (HTTP=401 code=PLATFORM_UNAUTHENTICATED; upstream guard/CsrfGuard, ticket binding not exercised)
+REQ rev_07_wrong_scope POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 403 code=MFA_STEP_UP_INVALID
+[FAIL] rev_07_wrong_scope code=MFA_STEP_UP_INVALID expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"MFA_STEP_UP_INVALID","message":"MFA step-up ticket is invalid","request_id":"48a3e455-5f12-4195-8612-73074f065ef8","retryable":false}}
+[BLOCKED] rev_08_expired: cannot construct expired ticket without source change (GCOS_STEP_UP_TTL_MS env is ignored; DI token only at step-up.service.ts:64; default TTL 5min at :41). No fake PASS.
+REQ rev_replay_issue POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+rev_replay_issue token_set=yes
+REQ rev_09_replay_first POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 201 code=NO_CODE
+REQ rev_10_replay_second POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 403 code=MFA_STEP_UP_REPLAY
+[PASS] rev_10_replay_second code=MFA_STEP_UP_REPLAY
+REQ rev_mut_issue POST http://127.0.0.1:3140/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+rev_mut_issue token_set=yes
+REQ rev_11_mutated_payload POST http://127.0.0.1:3140/api/v1/platform/merchant-reviews/01MA36NA1WGDXZ4RKN7V05J1M2/decide -> HTTP 401 code=PLATFORM_STEP_UP_FAILED
+[OBSERVE] rev_11_mutated_payload HTTP=401 code=PLATFORM_STEP_UP_FAILED (ticket binds user/role/scope/tenant/session/op only, not body)
+[BLOCKED] rev_12_service_unavailable: no runtime toggle to remove injected StepUpService; fail-closed branch is static at apps/api/src/auth/mfa-enforcement.interceptor.ts:130-139 (not simulated)
+--- [6] audit probe (real DB) ---
+MFA_VERIFY_SUCCESS|14
+MFA_STEP_UP_FAILED|0
+--- [7] in-process Map behaviour: restart + second instance ---
+OK
+REQ map_restart_issue POST http://127.0.0.1:3140/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+map_restart_issue token_set=yes
+REQ map_restart_reuse POST http://127.0.0.1:3141/api/v1/merchant/settlement/applications -> HTTP 403 code=MFA_STEP_UP_INVALID
+[PASS] map_restart_reuse code=MFA_STEP_UP_INVALID
+[OBSERVE] cross-instance tickets are NOT shared: StepUpService.tickets is a per-process Map (apps/api/src/auth/step-up.service.ts:58); second API instance would reject tickets issued by the first (same code path as restart probe). No Redis introduced.
+--- SUMMARY ---
+START_UTC=2026-12-17T23:49:02Z
+HEAD_BEFORE=fatal: not a git repository (or any of the parent directories): .git
+HEAD_AFTER=fatal: not a git repository (or any of the parent directories): .git
+PASS=21 FAIL=9 BLOCKED=7 SKIP=0
+END_UTC=2026-12-17T23:51:58Z
+LOG=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/http_ticket_provider/run_20261217T234902Z.log
+cleanup: api pid=1215 killed

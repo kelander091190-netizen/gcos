@@ -31,6 +31,8 @@ export default function TemplatesPage() {
   const [detail, setDetail] = useState<{ data: api.TemplateDetail; preflight: api.TemplatePreflight } | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [saveForm, setSaveForm] = useState({ name: "", slug: "" });
+  const [duplicateTarget, setDuplicateTarget] = useState<api.TemplateSummary | null>(null);
+  const [duplicateForm, setDuplicateForm] = useState({ name: "", slug: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -134,6 +136,28 @@ export default function TemplatesPage() {
       return;
     }
     setSaveForm({ name: "", slug: "" });
+    await load();
+  };
+
+  /** 一键复制模板：真实 POST /website/templates/:id/duplicate。新副本 name/slug 由用户输入，id/tenant/hash 服务端推导；成功后刷新列表。 */
+  const duplicateTemplate = async () => {
+    if (!duplicateTarget) return;
+    const name = duplicateForm.name.trim();
+    const slug = duplicateForm.slug.trim().toLowerCase();
+    if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      setError("副本名称不能为空；slug 只能是小写字母、数字与连字符。");
+      return;
+    }
+    setBusy(`duplicate:${duplicateTarget.id}`);
+    setError(null);
+    const res = await api.duplicateTemplate(duplicateTarget.id, { name, slug });
+    setBusy(null);
+    if (!res.ok) {
+      setError(`复制模板失败：${res.error.code} · request_id=${res.error.request_id}`);
+      return;
+    }
+    setDuplicateTarget(null);
+    setDuplicateForm({ name: "", slug: "" });
     await load();
   };
 
@@ -355,6 +379,19 @@ export default function TemplatesPage() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      data-template-action="duplicate"
+                      onClick={() => {
+                        setDuplicateTarget(t);
+                        setDuplicateForm({ name: `${t.name} 副本`, slug: "" });
+                        setError(null);
+                      }}
+                      disabled={busy !== null || loading}
+                      className="text-[12px] font-medium text-slate-600 hover:underline disabled:opacity-40"
+                    >
+                      复制
+                    </button>
+                    <button
+                      type="button"
                       data-template-action="detail"
                       onClick={() => void openDetail(t)}
                       className="text-[12px] font-medium text-slate-600 hover:underline"
@@ -382,6 +419,52 @@ export default function TemplatesPage() {
           ))}
         </div>
       )}
+
+      {duplicateTarget ? (
+        <Modal onClose={() => setDuplicateTarget(null)} title={`复制模板：${duplicateTarget.name}`} dataDialog="template-duplicate">
+          <div className="grid gap-3 text-[12px] text-slate-600">
+            <p className="text-[11px] leading-5 text-slate-400">
+              副本为新的不可变模板行（POST /website/templates/{duplicateTarget.id}/duplicate）；id、租户、hash 由服务端推导，不改动原模板。
+            </p>
+            <input
+              data-template-duplicate="name"
+              value={duplicateForm.name}
+              onChange={(e) => setDuplicateForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder="副本名称"
+              aria-label="副本名称"
+              className="h-9 rounded-lg border border-surface-line px-3 text-[12px] outline-none focus:border-brand-400"
+            />
+            <input
+              data-template-duplicate="slug"
+              value={duplicateForm.slug}
+              onChange={(e) => setDuplicateForm((f) => ({ ...f, slug: e.target.value }))}
+              placeholder="slug：my-template-copy"
+              aria-label="副本 slug"
+              className="h-9 rounded-lg border border-surface-line px-3 text-[12px] outline-none focus:border-brand-400"
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                data-template-action="duplicate-cancel"
+                onClick={() => setDuplicateTarget(null)}
+                className="h-9 rounded-lg border border-surface-line px-3 text-[12px] text-slate-600"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                data-template-action="duplicate-confirm"
+                onClick={() => void duplicateTemplate()}
+                disabled={busy !== null}
+                className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand-600 px-3 text-[12px] font-medium text-white disabled:opacity-40"
+              >
+                {busy?.startsWith("duplicate:") ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                确认复制
+              </button>
+            </div>
+          </div>
+        </Modal>
+      ) : null}
 
       {detailLoading ? (
         <Modal onClose={() => setDetailLoading(false)} title="模板详情">

@@ -11,7 +11,12 @@ import { newUlid } from '@gcos/shared';
 import { apiError } from '../common/api-error';
 import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { buildReleaseSnapshot, SiteTemplate, validateTemplate } from './site-settings';
-import { ImportRegisteredTemplateDto, SaveTemplateDto, SiteTemplateView } from './website.dto';
+import {
+  DuplicateTemplateDto,
+  ImportRegisteredTemplateDto,
+  SaveTemplateDto,
+  SiteTemplateView,
+} from './website.dto';
 import { evaluateGalleryCandidate } from './template-gallery';
 import { WebsiteService } from './website.service';
 
@@ -225,6 +230,104 @@ export class TemplateService {
           ],
         );
         return toTemplateView(r.rows[0]);
+      } catch (error) {
+        if ((error as { code?: string }).code === '23505') {
+          throw new ConflictException(
+            JSON.stringify(
+              apiError('VALIDATION_ERROR', 'Template slug/version already exists', 'slug'),
+            ),
+          );
+        }
+        throw error;
+      }
+    });
+  }
+
+  /**
+   * One-click duplicate of an immutable template into a NEW append-only row.
+   * The source row is read under tenant RLS and hash-verified; its validated
+   * body is copied verbatim into a fresh id/slug/name row. No client-supplied
+   * tenant/id/hash is honored; slug collisions fail closed (409). The copy is
+   * a registry row only — it never touches drafts, publish or public reads.
+   * An append-only MERCHANT audit entry records the operation.
+   */
+  async duplicateTemplate(
+    userId: string,
+    tenantId: string,
+    templateId: string,
+    dto: DuplicateTemplateDto,
+    requestId = 'unknown',
+  ): Promise<WebsiteTemplateView> {
+    if (!/^[0-9A-HJKMNP-TV-Z]{26}$/.test(templateId)) {
+      throw new BadRequestException(
+        JSON.stringify(apiError('VALIDATION_ERROR', 'Invalid template id', 'templateId')),
+      );
+    }
+    assertSlug(dto.slug);
+    if (dto.version !== undefined && (!Number.isInteger(dto.version) || dto.version < 1)) {
+      throw new BadRequestException(
+        JSON.stringify(
+          apiError('VALIDATION_ERROR', 'Template version must be positive', 'version'),
+        ),
+      );
+    }
+
+    return withTenant(this.pool, { tenantId, userId }, async (client) => {
+      const r = await client.query(
+        `SELECT id, tenant_id, name, slug, version, schema_version, immutable_hash, created_at, site_template
+           FROM website_template WHERE tenant_id = $1 AND id = $2`,
+        [tenantId, templateId],
+      );
+      if ((r.rowCount ?? 0) === 0) {
+        throw new NotFoundException(
+          JSON.stringify(apiError('WEBSITE_NOT_FOUND', 'Template not found', 'templateId')),
+        );
+      }
+      const source = r.rows[0] as Record<string, unknown>;
+      const stored = source.site_template as StoredTemplate | null;
+      if (!stored || typeof stored !== 'object' || !stored.template) {
+        throw new BadRequestException(
+          JSON.stringify(
+            apiError('VALIDATION_ERROR', 'Stored template payload is invalid', 'site_template'),
+          ),
+        );
+      }
+      if (computeTemplateHash(stored.template) !== String(source.immutable_hash)) {
+        throw new BadRequestException(
+          JSON.stringify(apiError('VALIDATION_ERROR', 'Template hash mismatch', 'immutable_hash')),
+        );
+      }
+      const template: SiteTemplate = validateTemplate(stored.template);
+      const copy: StoredTemplate = {
+        template,
+        release_snapshot: buildReleaseSnapshot(template.theme, template.settings),
+      };
+      const hash = computeTemplateHash(template);
+      const newId = newUlid();
+      const version = dto.version ?? 1;
+      try {
+        const inserted = await client.query(
+          `INSERT INTO website_template
+             (id, tenant_id, name, slug, version, schema_version, site_template, immutable_hash)
+           VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8) RETURNING *`,
+          [
+            newId,
+            tenantId,
+            dto.name,
+            dto.slug,
+            version,
+            Number(source.schema_version),
+            JSON.stringify(copy),
+            hash,
+          ],
+        );
+        await client.query(
+          `INSERT INTO public.ops_audit_entry
+             (id, actor_scope, actor_id, action, target, reason, result, request_id)
+           VALUES ($1,'MERCHANT',$2,'TEMPLATE_DUPLICATE',$3,$4,'success',$5)`,
+          [newUlid(), userId, newId, `Duplicated template ${templateId}`, requestId.slice(0, 120)],
+        );
+        return toTemplateView(inserted.rows[0]);
       } catch (error) {
         if ((error as { code?: string }).code === '23505') {
           throw new ConflictException(

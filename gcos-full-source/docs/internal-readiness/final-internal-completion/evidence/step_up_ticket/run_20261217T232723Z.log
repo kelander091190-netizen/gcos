@@ -1,0 +1,116 @@
+###############################################################################
+# STEP-UP REAL HTTP TICKET VERIFICATION START_UTC=2026-12-17T23:27:23Z
+# HEAD_BEFORE=86b9750189a289ece6a569eb26e77f22946ae837
+# branch=delivery/full-source-20261214
+# container=gcos-phaseE-remediation-pg16 db=gcos_lead_0066b api_port=3137 base=http://127.0.0.1:3137/api/v1
+# command=bash scripts/next_step_up_http_ticket_verify.sh
+###############################################################################
+--- [0] preflight + build ---
+[PASS] api build exit=0
+--- [1] start API in same runner (trap cleanup) ---
+[PASS] api ready port=3137 pid=942 time=2026-12-17T23:29:20Z
+[32m[Nest] 16832  - [39m2026/12/18 07:29:20 [32m    LOG[39m [38;5;3m[Bootstrap] [39m[32mAPI listening on port 3137 under /api/v1[39m
+--- [2] fixtures: merchant owners + platform owner ---
+REQ regA POST http://127.0.0.1:3137/api/v1/auth/register -> HTTP 409 code=AUTH_EMAIL_CONFLICT
+REQ regB POST http://127.0.0.1:3137/api/v1/auth/register -> HTTP 409 code=AUTH_EMAIL_CONFLICT
+REQ loginA POST http://127.0.0.1:3137/api/v1/auth/login -> HTTP 201 code=NO_CODE
+REQ loginB POST http://127.0.0.1:3137/api/v1/auth/login -> HTTP 429 code=AUTH_RATE_LIMITED
+MAID=01MA3506839P76Z1QV88QH2Z7D MBID=01MA35073VV80TCVH805QC9FX4 TENANT_A=01MA350683CSBETPNZYCDQ4KTD
+REQ csrf_issue GET http://127.0.0.1:3137/api/v1/merchant/settlement/center -> HTTP 400 code=VALIDATION_ERROR
+CSRF_TOKEN_SET=no
+[BLOCKED] platform owner bootstrap blocked by local SASL config: [bootstrap] failed: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string 
+[FAIL] platform owner fixture failed
+REQ loginP POST http://127.0.0.1:3137/api/v1/platform/auth/login -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+--- [3] MFA enrollment via real HTTP (merchant A + platform owner) ---
+REQ enrollA POST http://127.0.0.1:3137/api/v1/auth/mfa/enroll -> HTTP 201 code=NO_CODE
+SECRET_A_SET=yes
+REQ confirmA POST http://127.0.0.1:3137/api/v1/auth/mfa/confirm -> HTTP 201 code=NO_CODE
+[PASS] merchant MFA confirmed
+REQ enrollP POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/enroll -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+REQ confirmP POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/confirm -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] platform MFA confirm: PLATFORM_UNAUTHENTICATED
+01MA350683CSBETPNZYCDQ4KTD|PENDING
+--- [4] issue tickets (operation-bound) ---
+REQ tk_settlement POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_settlement token_set=yes
+REQ tk_provider POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 201 code=NO_CODE
+tk_provider token_set=yes
+REQ tk_review POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+tk_review token_set=yes
+REQ tk_wrongop POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 429 code=AUTH_RATE_LIMITED
+tk_wrongop token_set=yes
+REQ tk_wrongscope POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+tk_wrongscope token_set=yes
+--- [5] 12 scenarios x 3 operations ---
+===== OP settlement_request (set) =====
+REQ set_01_unauth POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 401 code=AUTH_UNAUTHENTICATED
+[PASS] set_01_unauth HTTP=401
+REQ set_02_insufficient POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 401 code=AUTH_UNAUTHENTICATED
+[PASS] set_02_insufficient denied
+REQ set_03_no_ticket POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_03_no_ticket code=NOT_SUPPORTED expected=MFA_STEP_UP_REQUIRED body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"b32ed6c3-1db5-4fce-82ee-b27157965f8b","retryable":false}}
+REQ set_04_valid_ticket POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_04_valid_ticket HTTP=403 code=NOT_SUPPORTED
+REQ set_05_wrong_op POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_05_wrong_op code=NOT_SUPPORTED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"50bab4cb-9e63-4b3c-a32a-1ad2880e313b","retryable":false}}
+REQ set_06_wrong_user POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_06_wrong_user code=NOT_SUPPORTED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"2c4afd75-5317-4f20-9a15-bf6d8556b32a","retryable":false}}
+REQ set_07_wrong_scope POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_07_wrong_scope code=NOT_SUPPORTED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"74e46219-ad2e-4054-8c2e-0c30181aab59","retryable":false}}
+[BLOCKED] set_08_expired: cannot construct expired ticket without source change (GCOS_STEP_UP_TTL_MS env is ignored; DI token only at step-up.service.ts:64; default TTL 5min at :41). No fake PASS.
+REQ set_replay_issue POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 429 code=AUTH_RATE_LIMITED
+set_replay_issue token_set=yes
+REQ set_09_replay_first POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+REQ set_10_replay_second POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] set_10_replay_second code=NOT_SUPPORTED expected=MFA_STEP_UP_REPLAY body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"32333bfc-8113-4a5a-aeb5-6293d6a1c440","retryable":false}}
+REQ set_mut_issue POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 429 code=AUTH_RATE_LIMITED
+set_mut_issue token_set=yes
+REQ set_11_mutated_payload POST http://127.0.0.1:3137/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[OBSERVE] set_11_mutated_payload HTTP=403 code=NOT_SUPPORTED (ticket binds user/role/scope/tenant/session/op only, not body)
+[BLOCKED] set_12_service_unavailable: no runtime toggle to remove injected StepUpService; fail-closed branch is static at apps/api/src/auth/mfa-enforcement.interceptor.ts:130-139 (not simulated)
+REQ prv_setup_probe POST http://127.0.0.1:3137/api/v1/merchant/provider-account -> HTTP 403 code=MERCHANT_FORBIDDEN
+[OBSERVE] provider_account_upsert HTTP=403 code=MERCHANT_FORBIDDEN
+[BLOCKED] provider_account_upsert 12 scenarios: MerchantRoleGuard denies every request with MERCHANT_CAPABILITY_INVALID / MERCHANT_FORBIDDEN before the Step-up interceptor (apps/api/src/providers/merchant-provider-account.controller.ts:17-22 has @MerchantOwnerOnly but NO @RequireMerchantPermission; apps/api/src/auth/merchant-role.guard.ts:33-38 fails closed on missing capability). Cannot reach step-up gate without source change; no fake PASS.
+===== OP merchant_review_decision (rev) =====
+REQ rev_01_unauth POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[PASS] rev_01_unauth HTTP=401
+REQ rev_02_insufficient POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[PASS] rev_02_insufficient denied
+REQ rev_03_no_ticket POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_03_no_ticket code=PLATFORM_UNAUTHENTICATED expected=MFA_STEP_UP_REQUIRED body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"21b3c5a3-5af3-49bb-a1c9-63e1d982d17b","retryable":false}}
+REQ rev_04_valid_ticket POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_04_valid_ticket HTTP=401 code=PLATFORM_UNAUTHENTICATED
+REQ rev_05_wrong_op POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_05_wrong_op code=PLATFORM_UNAUTHENTICATED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"7b39bb9b-8b74-4acc-9df2-7762b603c9cb","retryable":false}}
+REQ rev_06_wrong_user POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_06_wrong_user code=PLATFORM_UNAUTHENTICATED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"24e438ca-c269-479c-9eed-22ab12349f46","retryable":false}}
+REQ rev_07_wrong_scope POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_07_wrong_scope code=PLATFORM_UNAUTHENTICATED expected=MFA_STEP_UP_CONTEXT_MISMATCH body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"8a7b9d3e-0d30-491a-82ab-f70577996dd9","retryable":false}}
+[BLOCKED] rev_08_expired: cannot construct expired ticket without source change (GCOS_STEP_UP_TTL_MS env is ignored; DI token only at step-up.service.ts:64; default TTL 5min at :41). No fake PASS.
+REQ rev_replay_issue POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+rev_replay_issue token_set=yes
+REQ rev_09_replay_first POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+REQ rev_10_replay_second POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[FAIL] rev_10_replay_second code=PLATFORM_UNAUTHENTICATED expected=MFA_STEP_UP_REPLAY body={"error":{"code":"PLATFORM_UNAUTHENTICATED","message":"Platform authentication required","request_id":"ed149732-96f3-4bc0-931c-537181b346ed","retryable":false}}
+REQ rev_mut_issue POST http://127.0.0.1:3137/api/v1/platform/auth/mfa/step-up/challenge -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+rev_mut_issue token_set=yes
+REQ rev_11_mutated_payload POST http://127.0.0.1:3137/api/v1/platform/merchant-reviews/01MA350683CSBETPNZYCDQ4KTD/decide -> HTTP 401 code=PLATFORM_UNAUTHENTICATED
+[OBSERVE] rev_11_mutated_payload HTTP=401 code=PLATFORM_UNAUTHENTICATED (ticket binds user/role/scope/tenant/session/op only, not body)
+[BLOCKED] rev_12_service_unavailable: no runtime toggle to remove injected StepUpService; fail-closed branch is static at apps/api/src/auth/mfa-enforcement.interceptor.ts:130-139 (not simulated)
+--- [6] audit probe (real DB) ---
+MFA_VERIFY_SUCCESS|2
+MFA_STEP_UP_FAILED|0
+--- [7] in-process Map behaviour: restart + second instance ---
+REQ map_restart_issue POST http://127.0.0.1:3137/api/v1/auth/mfa/step-up/challenge -> HTTP 429 code=AUTH_RATE_LIMITED
+map_restart_issue token_set=yes
+REQ map_restart_reuse POST http://127.0.0.1:3138/api/v1/merchant/settlement/applications -> HTTP 403 code=NOT_SUPPORTED
+[FAIL] map_restart_reuse code=NOT_SUPPORTED expected=MFA_STEP_UP_INVALID body={"error":{"code":"NOT_SUPPORTED","message":"Forbidden Exception","request_id":"6f53a49e-56c8-4013-8f81-1a1ebd379fdc","retryable":false}}
+[OBSERVE] cross-instance tickets are NOT shared: StepUpService.tickets is a per-process Map (apps/api/src/auth/step-up.service.ts:58); second API instance would reject tickets issued by the first (same code path as restart probe). No Redis introduced.
+--- SUMMARY ---
+START_UTC=2026-12-17T23:27:23Z
+HEAD_BEFORE=86b9750189a289ece6a569eb26e77f22946ae837
+HEAD_AFTER=86b9750189a289ece6a569eb26e77f22946ae837
+PASS=7 FAIL=15 BLOCKED=6 SKIP=0
+END_UTC=2026-12-17T23:29:51Z
+LOG=/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/phase-e-evidence-closure/evidence/http_ticket/run_20261217T232723Z.log
+cleanup: api pid=942 killed

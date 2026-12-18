@@ -53,6 +53,11 @@ export default function MerchantReviewPage() {
   const [decision, setDecision] = useState("");
   const [reasonCode, setReasonCode] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [stepUpToken, setStepUpToken] = useState("");
+  const [stepUpExpiry, setStepUpExpiry] = useState("");
+  const [stepUpError, setStepUpError] = useState("");
+  const [stepUpDenied, setStepUpDenied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [actionResult, setActionResult] = useState<unknown>(null);
@@ -101,10 +106,43 @@ export default function MerchantReviewPage() {
   const canDecide = hasPermission(identity.identity, DECIDE_BIT);
   const available = selected ? DECISIONS[String(selected.state ?? "")] ?? [] : [];
 
+  /** operation-bound MFA ticket: POST /platform/auth/mfa/step-up/challenge */
+  const requestStepUp = async () => {
+    setStepUpError("");
+    setStepUpDenied(false);
+    if (!/^\d{6}$/.test(mfaCode.trim())) {
+      setStepUpError("请输入 6 位 MFA 验证码后再申请审核票据。");
+      throw new Error("MFA 验证码格式错误");
+    }
+    const result = await apiPost<{ token?: string; expiresAt?: string }>(
+      "/platform/auth/mfa/step-up/challenge",
+      { operation: "merchant_review_decision", code: mfaCode.trim() },
+      csrfHeaders(),
+    );
+    if (!result.ok || typeof result.data?.token !== "string") {
+      const message = result.ok
+        ? "step-up 响应未返回 token（fail-closed，不提交决策）"
+        : `${result.error.code}: ${result.error.message}（request_id: ${result.error.request_id}）`;
+      if (!result.ok && /MFA|UNAUTH|FORBIDDEN|PLATFORM_/i.test(result.error.code)) setStepUpDenied(true);
+      setStepUpError(message);
+      setStepUpToken("");
+      throw new Error(message);
+    }
+    // 票据只保存在本页内存，不写入浏览器持久存储，也不进入 URL / 日志。
+    setStepUpToken(result.data.token);
+    setStepUpExpiry(result.data.expiresAt ?? "服务端未返回");
+    setMfaCode("");
+  };
+
   const submit = async () => {
     if (!selected || !decision || password.length === 0) {
       setActionError("请选择决策目标、决策项并输入当前登录密码（step-up）。");
       throw new Error("缺少必填字段");
+    }
+    if (!stepUpToken) {
+      setActionError("请先完成 merchant_review_decision 的 MFA step-up 并取得票据，再提交决策（不绕过）。");
+      setStepUpDenied(true);
+      throw new Error("缺少 step-up 票据");
     }
     setBusy(true);
     setActionError("");
@@ -113,10 +151,14 @@ export default function MerchantReviewPage() {
       decision,
       ...(reasonCode.trim() ? { reasonCode: reasonCode.trim() } : {}),
       confirmPassword: password,
-    }, csrfHeaders());
+    }, { ...csrfHeaders(), "x-step-up-token": stepUpToken });
     setBusy(false);
     if (!result.ok) {
       setActionError(`${result.error.code}: ${result.error.message}（request_id: ${result.error.request_id}）`);
+      if (/MFA|UNAUTH|FORBIDDEN|PLATFORM_/i.test(result.error.code)) {
+        setStepUpDenied(true);
+        setStepUpToken("");
+      }
       throw new Error(result.error.message);
     }
     setActionResult(result.data);
@@ -124,6 +166,7 @@ export default function MerchantReviewPage() {
     setPassword("");
     setDecision("");
     setReasonCode("");
+    setStepUpToken("");
     setSelected(null);
     setNonce((n) => n + 1);
   };
@@ -159,6 +202,39 @@ export default function MerchantReviewPage() {
       {identity.status === "ready" && !canDecide && (
         <p role="status" className="mb-3 text-xs text-amber-700">当前会话缺少 {DECIDE_BIT}，审核决策不可用（只读）。</p>
       )}
+      <Card className="mb-4">
+        <CardHeader title="MFA step-up 票据（审核决策前置）" desc="POST /platform/auth/mfa/step-up/challenge · operation=merchant_review_decision；票据只保存在本页内存" />
+        <CardBody>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium">6 位 MFA 验证码</span>
+              <input
+                className="h-10 rounded border border-surface-line px-2 text-sm"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                maxLength={6}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                aria-label="MFA 验证码"
+              />
+            </label>
+            <Button size="sm" loading={busy} disabled={busy || !mfaCode} onClick={() => void requestStepUp()}>获取审核票据</Button>
+            <Badge tone={stepUpToken ? "green" : "slate"}>
+              {stepUpToken ? `已取得 · 有效期 ${stepUpExpiry}` : "未取得票据（不可提交决策）"}
+            </Badge>
+          </div>
+          {stepUpError && <p role="alert" className="mt-2 text-xs text-red-700">{stepUpError}</p>}
+          {stepUpDenied && (
+            <div className="mt-3">
+              <PermissionDeniedState
+                error={stepUpError || actionError}
+                hint="MFA step-up 未通过或票据无效；请重新完成验证后再提交审核决策。前端不绕过该流程。"
+                onRetry={() => { setStepUpDenied(false); setStepUpError(""); setStepUpToken(""); }}
+              />
+            </div>
+          )}
+        </CardBody>
+      </Card>
       {actionError && <p role="alert" className="mb-3 text-xs text-red-700">{actionError}</p>}
       <ResourceState status={status} error={error} requestId={requestId} onRetry={() => setNonce((n) => n + 1)} emptyLabel="服务端暂无待审记录">
         <Card>
@@ -221,7 +297,7 @@ export default function MerchantReviewPage() {
                 <input type="password" autoComplete="current-password" className="h-10 w-full rounded border border-surface-line px-2 text-sm" value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               <div className="flex flex-wrap items-center gap-2">
-                <Button loading={busy} disabled={busy || !canDecide || available.length === 0 || !decision || !password} onClick={() => void submit()}>提交决策</Button>
+                <Button loading={busy} disabled={busy || !canDecide || available.length === 0 || !decision || !password || !stepUpToken} onClick={() => void submit()}>提交决策</Button>
                 {available.length === 0 && <Badge tone="slate">当前状态为终态，服务端不允许再变更（APPROVED 不会自动启用商户）。</Badge>}
                 {!canDecide && <span className="text-xs text-amber-700">需要 {DECIDE_BIT} 权限位。</span>}
               </div>

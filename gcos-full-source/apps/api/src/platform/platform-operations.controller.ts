@@ -102,7 +102,7 @@ export class PlatformOperationsController {
    * the merchant (operational status stays authoritative).
    */
   @Post('merchant-reviews/:tenantId/decide')
-  @RequireHighRiskStepUp('privilege_elevation')
+  @RequireHighRiskStepUp('merchant_review_decision')
   @RequirePlatform('platform:merchant:suspend')
   @ApiOperation({
     operationId: 'platformMerchantReviewDecide',

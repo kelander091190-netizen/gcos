@@ -24,6 +24,7 @@ import { WebsiteService } from './website.service';
 import {
   CreatePageDto,
   CreateWebsiteDto,
+  DuplicateTemplateDto,
   ImportTemplateDto,
   PublishDto,
   RenamePageDto,
@@ -369,6 +370,28 @@ export class WebsiteController {
   })
   async getTemplate(@Req() req: Request, @Param('templateId') templateId: string) {
     const data = await this.templateService().get(req.auth!.userId, req.auth!.tenantId, templateId);
+    return ok(data, req.requestId);
+  }
+
+  @Post('templates/:templateId/duplicate')
+  @RequireMerchantPermission(MerchantPermission.CREATE)
+  @UseGuards(MerchantRoleGuard)
+  @ApiOperation({
+    operationId: 'websiteDuplicateTemplate',
+    summary: 'Duplicate a registered template into a new immutable tenant-scoped row',
+  })
+  async duplicateTemplate(
+    @Param('templateId') templateId: string,
+    @Body() dto: DuplicateTemplateDto,
+    @Req() req: Request,
+  ) {
+    const data = await this.templateService().duplicateTemplate(
+      req.auth!.userId,
+      req.auth!.tenantId,
+      templateId,
+      dto,
+      String(req.requestId ?? 'unknown'),
+    );
     return ok(data, req.requestId);
   }
 

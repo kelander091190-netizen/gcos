@@ -471,6 +471,22 @@ export async function saveTemplate(input: {
   });
 }
 
+/**
+ * 一键复制模板：POST /website/templates/:templateId/duplicate。
+ * templateId 只走 URL（权威来源）；body 只提交新副本的 name/slug/可选 version，
+ * tenant/id/hash/created_at 一律由服务端推导。返回新的不可变模板行。
+ */
+export async function duplicateTemplate(
+  templateId: string,
+  input: { name: string; slug: string; version?: number },
+): Promise<ApiResult<unknown>> {
+  return apiPost<unknown>(W3_TEMPLATE_ENDPOINTS.duplicate(templateId), {
+    name: input.name,
+    slug: input.slug,
+    ...(input.version !== undefined ? { version: input.version } : {}),
+  });
+}
+
 /** 套用模板：templateId 只走 URL；body 只提交 websiteId（ImportRegisteredTemplateDto 必填项）。 */
 export async function importTemplate(
   templateId: string,

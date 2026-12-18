@@ -103,12 +103,6 @@ export const HIGH_RISK_OPERATION_POLICIES: readonly HighRiskOperationPolicy[] = 
         status: 'ENFORCED',
         note: 'OWNER-only platform role change; last-owner guard remains in the service.',
       },
-      {
-        file: 'platform/platform-operations.controller.ts',
-        method: 'decideMerchantReview',
-        status: 'ENFORCED',
-        note: 'KYB merchant review decision: password re-verification in handler + MFA step-up ticket gate.',
-      },
     ],
   },
   {
@@ -273,6 +267,24 @@ export const HIGH_RISK_OPERATION_POLICIES: readonly HighRiskOperationPolicy[] = 
         method: 'upsert',
         status: 'ENFORCED',
         note: 'Provider-neutral account upsert requires an operation-bound step-up ticket.',
+      },
+    ],
+  },
+
+  {
+    // Platform KYB decision: permission is platform:merchant:suspend.
+    // Kept separate from privilege_elevation (platform:role:manage) so the
+    // registry never overstates the permission required by the route.
+    operation: 'merchant_review_decision',
+    scope: 'PLATFORM',
+    requiredPermission: 'platform:merchant:suspend',
+    tenantScope: 'CROSS_TENANT',
+    bindings: [
+      {
+        file: 'platform/platform-operations.controller.ts',
+        method: 'decideMerchantReview',
+        status: 'ENFORCED',
+        note: 'KYB decision: route requires platform:merchant:suspend; password re-verification in handler plus operation-bound step-up ticket.',
       },
     ],
   },

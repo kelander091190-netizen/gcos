@@ -39,6 +39,25 @@ interface StepUpTicket {
 }
 
 const DEFAULT_TTL_MS = 5 * 60 * 1000;
+export const STEP_UP_TTL_ENV_KEY = 'GCOS_STEP_UP_TTL_MS';
+
+/**
+ * DI override wins; otherwise honour the explicit env value. Positive integer
+ * milliseconds only — an absent/invalid value fails closed to the 5-minute
+ * default rather than creating a zero/infinite-lived ticket.
+ */
+export function resolveStepUpTtlMs(
+  env: NodeJS.ProcessEnv = process.env,
+  injected?: number,
+): number {
+  if (typeof injected === 'number' && Number.isInteger(injected) && injected > 0) return injected;
+  const raw = env[STEP_UP_TTL_ENV_KEY];
+  if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) {
+    const parsed = Number(raw.trim());
+    if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
+  }
+  return DEFAULT_TTL_MS;
+}
 
 /**
  * Phase 18 P18-A: operation-bound Step-up tickets.
@@ -61,10 +80,10 @@ export class StepUpService {
 
   constructor(
     private readonly security: AccountSecurityService,
-    @Optional() @Inject('GCOS_STEP_UP_TTL_MS') ttlMs: number = DEFAULT_TTL_MS,
+    @Optional() @Inject('GCOS_STEP_UP_TTL_MS') ttlMs?: number,
     @Optional() @Inject('GCOS_STEP_UP_NOW') now: () => number = () => Date.now(),
   ) {
-    this.ttlMs = ttlMs;
+    this.ttlMs = resolveStepUpTtlMs(process.env, ttlMs);
     this.now = now;
   }
 

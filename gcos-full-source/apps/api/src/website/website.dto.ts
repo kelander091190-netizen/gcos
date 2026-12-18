@@ -273,6 +273,30 @@ export class SaveTemplateDto {
   version?: number;
 }
 
+/**
+ * One-click duplicate of a tenant-scoped immutable template into a NEW row.
+ * templateId is URL-authoritative (never accepted from the body); name/slug
+ * are client-supplied for the copy, tenant/id/hash/created_at are server-derived.
+ */
+export class DuplicateTemplateDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  name!: string;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(40)
+  @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })
+  slug!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  version?: number;
+}
+
 export class ImportRegisteredTemplateDto {
   /**
    * Server-side import input. `templateId` is populated ONLY from the URL

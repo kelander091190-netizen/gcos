@@ -63,7 +63,7 @@ export type AccountLifecycleView = Omit<AccountLifecycleRecord, 'exportTokenHash
 const EXPORT_TTL_MS = 10 * 60 * 1000;
 
 export function lifecycleFail(code: string, message: string, requestId: string): never {
-  throw new ForbiddenException(apiError(code as never, message, requestId));
+  throw new ForbiddenException(JSON.stringify(apiError(code as never, message, requestId)));
 }
 
 /** Local alias retained for the in-memory service call sites. */
@@ -355,7 +355,7 @@ export class AccountLifecycleService {
     const record = this.records.get(this.key(tenantId, userId));
     if (!record)
       throw new UnauthorizedException(
-        apiError('TENANT_ACCESS_DENIED', 'Lifecycle record not found', requestId),
+        JSON.stringify(apiError('TENANT_ACCESS_DENIED', 'Lifecycle record not found', requestId)),
       );
   }
 }

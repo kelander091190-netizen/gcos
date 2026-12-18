@@ -3,7 +3,12 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ok } from '@gcos/shared';
 import type { Request } from 'express';
 import { SessionGuard } from '../auth/session.guard';
-import { MerchantOwnerOnly, MerchantRoleGuard } from '../auth/merchant-role.guard';
+import { MerchantPermission } from '../auth/merchant-permissions';
+import {
+  MerchantOwnerOnly,
+  MerchantRoleGuard,
+  RequireMerchantPermission,
+} from '../auth/merchant-role.guard';
 import { RequireHighRiskStepUp } from '../auth/mfa-enforcement.interceptor';
 import { MerchantProviderAccountService } from './merchant-provider-account.service';
 import { ActivateProviderBindingDto, UpsertProviderAccountDto } from './provider.dto';
@@ -16,6 +21,7 @@ export class MerchantProviderAccountController {
 
   @Post()
   @RequireHighRiskStepUp('provider_account_upsert')
+  @RequireMerchantPermission(MerchantPermission.SETTINGS_MANAGE)
   // Phase 17 P1 / RISK-05: provider account writes are OWNER-only. Authoritative
   // status is server-controlled in the service (client values are ignored).
   @MerchantOwnerOnly()

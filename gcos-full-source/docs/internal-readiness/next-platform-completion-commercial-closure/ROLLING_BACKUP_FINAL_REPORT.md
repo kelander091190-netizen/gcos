@@ -1,3 +1,5 @@
+> **版本口径（GCOS-PHASE-EVIDENCE-CLOSURE-AND-FINAL-VERIFICATION-001）**：本阶段起始 HEAD = `86b9750189a289ece6a569eb26e77f22946ae837`；本阶段测试 HEAD 与最终 HEAD 见 `FINAL_IMPLEMENTATION_REPORT.md` / `VERSION_CORRESPONDENCE_REPORT.md` 的终态栏。下文出现的 `cc74e17b`/`b162f789`/`98a4e708`/`cb31952` 均为**历史基线或历史证据**，不代表本阶段最终 HEAD；历史记录保留不删。
+
 # ROLLING_BACKUP_FINAL_REPORT — 唯一滚动备份（本阶段收口）
 
 - 规则：`I:\GCOS\CURRENT`，仅 E → I 单向增量；保留 1 份；不新建完整/时间戳备份；不删除目标文件。

@@ -160,6 +160,74 @@ describe('W3 TemplateService — tenant derivation & versions', () => {
   });
 });
 
+describe('W3 TemplateService — one-click duplicate', () => {
+  beforeEach(() => queryMock.mockReset());
+
+  it('duplicates a hash-verified source into a NEW immutable row without client tenant/id/hash', async () => {
+    // 1st query: SELECT source (tenant + id), 2nd: INSERT new row, 3rd: audit INSERT.
+    queryMock
+      .mockResolvedValueOnce({ rows: [row()], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [row({ id: '01J00000000000000000000009', slug: 'w3-template-copy' })], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 });
+    const svc = new TemplateService({} as never, {} as never);
+    const result = await svc.duplicateTemplate('user-1', 'tenant-A', '01J00000000000000000000002', {
+      name: '副本',
+      slug: 'w3-template-copy',
+    });
+    const select = queryMock.mock.calls[0][0] as string;
+    const insert = queryMock.mock.calls[1][0] as string;
+    const params = queryMock.mock.calls[1][1] as unknown[];
+    const audit = queryMock.mock.calls[2][0] as string;
+    expect(select).toContain('tenant_id = $1 AND id = $2');
+    expect(insert).toContain('INSERT INTO website_template');
+    expect(params[1]).toBe('tenant-A'); // tenant server-derived from session
+    expect(params[5]).toBe(TEMPLATE_SCHEMA_VERSION);
+    expect(params[7]).toBe(computeTemplateHash(template)); // body copied verbatim
+    expect(audit).toContain('INSERT INTO public.ops_audit_entry');
+    expect(audit).toContain('TEMPLATE_DUPLICATE');
+    expect(result.slug).toBe('w3-template-copy');
+  });
+
+  it('rejects an invalid source slug/id before any DB work', async () => {
+    const svc = new TemplateService({} as never, {} as never);
+    await expect(
+      svc.duplicateTemplate('u', 't', 'bad-id', { name: 'x', slug: 'valid-slug' }),
+    ).rejects.toBeDefined();
+    await expect(
+      svc.duplicateTemplate('u', 't', '01J00000000000000000000002', { name: 'x', slug: 'Bad_Slug' }),
+    ).rejects.toBeDefined();
+    expect(queryMock).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on a tampered source hash and never inserts a copy', async () => {
+    queryMock.mockResolvedValueOnce({
+      rows: [row({ immutable_hash: '0'.repeat(64) })],
+      rowCount: 1,
+    });
+    const svc = new TemplateService({} as never, {} as never);
+    await expect(
+      svc.duplicateTemplate('u', 'tenant-A', '01J00000000000000000000002', {
+        name: 'x',
+        slug: 'valid-slug',
+      }),
+    ).rejects.toBeDefined();
+    expect(queryMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps a unique-constraint collision to a 409-style conflict error', async () => {
+    queryMock
+      .mockResolvedValueOnce({ rows: [row()], rowCount: 1 })
+      .mockRejectedValueOnce({ code: '23505' });
+    const svc = new TemplateService({} as never, {} as never);
+    await expect(
+      svc.duplicateTemplate('u', 'tenant-A', '01J00000000000000000000002', {
+        name: 'x',
+        slug: 'w3-template',
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
 describe('W3 template registry — SQL/API guards', () => {
   const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
   const sql = read('../../infrastructure/db/0039_phase13_w3_template_registry.sql');

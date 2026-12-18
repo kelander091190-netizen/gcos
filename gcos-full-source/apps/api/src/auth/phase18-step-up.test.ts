@@ -182,8 +182,8 @@ describe('Phase18 P18-A high-risk handler registry', () => {
   const root = path.resolve(process.cwd(), '../..');
 
   it('covers all 13 declared operations with explicit bindings', () => {
-    expect(assertedHighRiskOperationCount()).toBe(15);
-    expect(HIGH_RISK_OPERATION_POLICIES).toHaveLength(15);
+    expect(assertedHighRiskOperationCount()).toBe(16);
+    expect(HIGH_RISK_OPERATION_POLICIES).toHaveLength(16);
     expect(
       HIGH_RISK_OPERATION_POLICIES.filter((p) =>
         p.bindings.some((b) => b.status === 'NO_REAL_HANDLER'),

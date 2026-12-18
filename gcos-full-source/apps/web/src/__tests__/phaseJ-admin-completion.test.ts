@@ -38,6 +38,26 @@ describe('Phase J — 平台商户审核页真实接线', () => {
     expect(page).toContain('request_id');
     expect(read('config/navigation.ts')).toContain('href: "/platform/merchant-reviews"');
   });
+
+  it('决策前申请 merchant_review_decision 的 operation-bound step-up 票据', () => {
+    expect(page).toContain('"/platform/auth/mfa/step-up/challenge"');
+    expect(page).toContain('operation: "merchant_review_decision"');
+    expect(page).toContain('code: mfaCode.trim()');
+    // 后端 DTO 字段名按 platform-auth.controller.ts:23-26 核对
+    const dto = readFileSync(resolve(root, '../../api/src/platform/platform-auth.controller.ts'), 'utf8');
+    expect(dto).toContain('class PlatformStepUpChallengeDto');
+    expect(dto).toContain("operation!: (typeof HIGH_RISK_OPERATIONS)[number]");
+    expect(dto).toMatch(/code!:\s*string/);
+  });
+
+  it('决策请求携带 x-step-up-token，无票据不得提交，票据不写持久存储', () => {
+    expect(page).toContain('"x-step-up-token": stepUpToken');
+    expect(page).toContain('if (!stepUpToken)');
+    expect(page).not.toContain('localStorage');
+    expect(page).not.toContain('sessionStorage');
+    expect(page).not.toContain('console.log');
+    expect(page).toContain('setStepUpDenied(true)');
+  });
 });
 
 describe('Phase J — Feature Flags 接真实 flag 端点', () => {

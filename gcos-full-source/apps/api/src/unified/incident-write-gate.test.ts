@@ -48,7 +48,7 @@ describe('Phase31 incident write gate', () => {
     }
   });
 
-  it('all 15 operations remain bound (13 baseline + 2 commercial step-ups)', () => {
-    expect(HIGH_RISK_OPERATION_POLICIES).toHaveLength(15);
+  it('all 16 operations remain bound (13 baseline + 2 commercial + 1 KYB decision)', () => {
+    expect(HIGH_RISK_OPERATION_POLICIES).toHaveLength(16);
   });
 });

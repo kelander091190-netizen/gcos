@@ -395,6 +395,7 @@ export const API_PATHS = {
     website_templates_get: '/website/templates',
     website_templates_post: '/website/templates',
     website_templates_templateId_get: '/website/templates/:templateId',
+    website_templates_templateId_duplicate_post: '/website/templates/:templateId/duplicate',
     website_templates_templateId_import_post: '/website/templates/:templateId/import',
     website_templates_gallery_get: '/website/templates/gallery',
     website_theme_presets_get: '/website/theme-presets',
@@ -2266,6 +2267,13 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     tag: 'website',
     operationId: 'gettemplate_website_templates_templateid',
     summary: 'getTemplate',
+  },
+  {
+    method: 'POST',
+    path: '/website/templates/:templateId/duplicate',
+    tag: 'website',
+    operationId: 'duplicatetemplate_website_templates_templateid_duplicate',
+    summary: 'duplicateTemplate',
   },
   {
     method: 'POST',

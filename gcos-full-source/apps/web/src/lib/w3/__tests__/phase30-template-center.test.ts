@@ -6,7 +6,7 @@ vi.mock('@/lib/api-client', async (importOriginal) => {
 });
 
 import { apiGet, apiPost } from '@/lib/api-client';
-import { exportTemplate, importTemplate, saveTemplate } from '../api';
+import { duplicateTemplate, exportTemplate, importTemplate, saveTemplate } from '../api';
 import { parseTemplateDetail, parseTemplateSummaries, preflightTemplate } from '../template-view';
 
 const detailPayload = {
@@ -85,6 +85,22 @@ describe('Phase30 30.5 template center', () => {
       websiteId: 'site_1',
       name: 'N',
       slug: 'n',
+    });
+  });
+
+  it('duplicates via URL templateId with only name/slug/version in the body', async () => {
+    vi.mocked(apiPost).mockResolvedValue({ ok: true, data: { id: 'new_id' }, request_id: 'req_dup' });
+    await duplicateTemplate('tpl_url', { name: '副本', slug: 'copy-slug', version: 2 });
+    expect(apiPost).toHaveBeenCalledWith('/website/templates/tpl_url/duplicate', {
+      name: '副本',
+      slug: 'copy-slug',
+      version: 2,
+    });
+    // No version supplied -> omitted (backend defaults to 1).
+    await duplicateTemplate('tpl_url', { name: '副本', slug: 'copy-slug' });
+    expect(apiPost).toHaveBeenCalledWith('/website/templates/tpl_url/duplicate', {
+      name: '副本',
+      slug: 'copy-slug',
     });
   });
 

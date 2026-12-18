@@ -11,6 +11,8 @@ export const W3_TEMPLATE_ENDPOINTS = {
   detail: (templateId: string) =>
     fillPath(API_PATHS.website.website_templates_templateId_get, { templateId }),
   save: API_PATHS.website.website_templates_post,
+  duplicate: (templateId: string) =>
+    fillPath(API_PATHS.website.website_templates_templateId_duplicate_post, { templateId }),
   import: (templateId: string) =>
     fillPath(API_PATHS.website.website_templates_templateId_import_post, { templateId }),
 } as const;

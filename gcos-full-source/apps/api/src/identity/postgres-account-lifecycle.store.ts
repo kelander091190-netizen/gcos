@@ -277,6 +277,62 @@ export class PostgresAccountLifecycleStore {
     );
   }
 
+  /**
+   * Closure prerequisites are REAL read-only checks: an account/merchant with
+   * open orders, unresolved disputes or unfinished refunds cannot be verified
+   * for closure. Tenant/user GUCs are set inside the same transaction; no
+   * client-supplied identity or status is trusted. Irreversible deletion is
+   * out of scope (`permanentDeleteAllowed` stays false).
+   */
+  private async assertClosurePrerequisites(
+    tenantId: string,
+    userId: string,
+    requestId: string,
+  ): Promise<void> {
+    const open = await this.tx(tenantId, userId, async (client) => {
+      const result = await client.query(
+        `WITH me AS (SELECT lower(email) AS email FROM public.app_user WHERE id = $2)
+         SELECT
+           (SELECT count(*)::int FROM public.customer_order o, me
+             WHERE o.tenant_id = $1 AND lower(o.buyer_email) = me.email
+               AND lower(coalesce(o.status, '')) NOT IN
+                 ('completed','cancelled','canceled','refunded','failed','delivered_accepted','expired')) AS orders,
+           (SELECT count(*)::int FROM public.ops_dispute d, me
+             WHERE d.tenant_id = $1 AND (d.buyer_ref = $2 OR lower(coalesce(d.buyer_ref,'')) = me.email)
+               AND lower(coalesce(d.status, '')) NOT IN ('resolved','closed','cancelled','canceled','rejected')) AS disputes,
+           -- gcos_app has no SELECT on refund_request by design; use the
+           -- SECURITY DEFINER buyer-list function that enforces tenant scope.
+           (SELECT count(*)::int
+              FROM jsonb_array_elements(public.gcos_refund_list_by_buyer($1, $2)) AS r
+             WHERE lower(coalesce(r->>'status', '')) NOT IN
+               ('succeeded','completed','cancelled','canceled','rejected','failed')) AS refunds`,
+        [tenantId, userId],
+      );
+      return (result.rows[0] ?? {}) as Row;
+    });
+    if (Number(open.orders ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_OPEN_ORDERS',
+        'Closure verification rejected: open orders exist for this buyer',
+        requestId,
+      );
+    }
+    if (Number(open.disputes ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_OPEN_DISPUTES',
+        'Closure verification rejected: unresolved disputes exist for this buyer',
+        requestId,
+      );
+    }
+    if (Number(open.refunds ?? 0) > 0) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_OPEN_REFUNDS',
+        'Closure verification rejected: unfinished refunds exist for this buyer',
+        requestId,
+      );
+    }
+  }
+
   verifyClosure(
     tenantId: string,
     userId: string,
@@ -284,16 +340,18 @@ export class PostgresAccountLifecycleStore {
     requestId: string,
   ): Promise<AccountLifecycleView> {
     assertMerchantLifecycleRole(role, requestId);
-    return this.applyTransition(
-      tenantId,
-      userId,
-      (r) => r,
-      'VERIFIED',
-      userId,
-      'MERCHANT',
-      'CLOSURE_VERIFIED',
-      null,
-      requestId,
+    return this.assertClosurePrerequisites(tenantId, userId, requestId).then(() =>
+      this.applyTransition(
+        tenantId,
+        userId,
+        (r) => r,
+        'VERIFIED',
+        userId,
+        'MERCHANT',
+        'CLOSURE_VERIFIED',
+        null,
+        requestId,
+      ),
     );
   }
 

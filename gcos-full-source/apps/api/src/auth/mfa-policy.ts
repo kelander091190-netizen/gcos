@@ -35,6 +35,9 @@ export const HIGH_RISK_OPERATIONS = [
   // Commercial closure: money-movement / payment-account writes require step-up.
   'settlement_request',
   'provider_account_upsert',
+  // Platform KYB review decisions are gated by platform:merchant:suspend,
+  // not by privilege_elevation / platform:role:manage.
+  'merchant_review_decision',
 ] as const;
 
 export type HighRiskOperation = (typeof HIGH_RISK_OPERATIONS)[number];
