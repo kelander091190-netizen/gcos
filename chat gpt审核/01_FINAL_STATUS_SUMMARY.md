@@ -46,7 +46,7 @@
 ## 验证证据
 
 - 根级 `typecheck` / `lint` / `test` / `build`：全部 EXIT 0。
-- 最终 API 全量：258 files passed / 10 skipped，2192 tests passed / 120 skipped。
+- 最终 API 全量（2026-12-19 补正任务重新执行，`evidence/api-full-final-rerun-20261219.log`）：250 files passed / 22 skipped (272)，2124 tests passed / 220 skipped (2344)，0 failed，EXIT 0。（历史日志 `api-full-final.log` / `api-full-with-db.log` 数字不再作为最终依据。）
 - Web：26 files / 344 tests PASS；worker 6 files / 22 tests PASS。
 - 隔离 PG16：`db-gated-batch1.log` 44 passed / 31 skipped；`db-gated-batch2.log` 72 passed / 2 skipped。
 - 安全隔离验证：`gcos_internal_closure_sec_db_verify.log` PASS=28 / FAIL=0；`sdl_gate.log` findings=0。

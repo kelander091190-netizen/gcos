@@ -1,14 +1,50 @@
 #!/usr/bin/env bash
-# GCOS internal-closure CONSOLIDATED-REMEDIATION-001 / P0-03.
+# GCOS internal-closure CONSOLIDATED-REMEDIATION-001 / P0-03 / AUDIT-EVIDENCE-CLOSURE-001.
 # ISOLATED PostgreSQL 16 scratch DB proof for finance approval / period-lock
 # concurrency. Applies infrastructure/db/0001..0071 as the migration role, then
 # runs REAL parallel psql sessions that take a transaction-scoped advisory lock,
 # claim the 0071 unique guard with INSERT ... ON CONFLICT DO NOTHING RETURNING,
 # append the audit event in the SAME transaction, and commit/roll back.
+#
+# TEST CLASS (IMPORTANT):
+#   This script is a SQL-LEVEL PARALLEL TEST. It runs raw psql worker sessions
+#   against an isolated PG16 scratch database. It is NOT a NestJS application
+#   test and does NOT instantiate FinanceGovernanceService. A separate,
+#   explicitly-gated Service + real pg.Pool concurrency test is recorded in
+#   evidence/finance_governance_service_pg16_integration.log when it is run.
+#
 # NEVER connects to a production DSN. Scratch DB is dropped on exit.
+# Project root is resolved from this script's own directory (scripts/ -> repo
+# root), or from an explicit first argument. No local absolute path is printed.
 set -u
-WS="/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
+
+# ---------- path resolution (no hardcoded workspace) ----------
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+if [ "$#" -ge 1 ] && [ -n "${1:-}" ]; then
+  ROOT_INPUT="$1"
+  ROOT_SOURCE="explicit_argument"
+else
+  ROOT_INPUT="$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)"
+  ROOT_SOURCE="script_directory"
+fi
+WS="$(cd -- "$ROOT_INPUT" 2>/dev/null && pwd)" || {
+  echo "BLOCKED: project root does not exist (source=$ROOT_SOURCE)"; exit 98;
+}
 DBDIR="$WS/infrastructure/db"
+MIG_UP="$DBDIR/0071_finance_governance_concurrency_guard.sql"
+MIG_DOWN="$DBDIR/0071_finance_governance_concurrency_guard.down.sql"
+
+if [ ! -d "$DBDIR" ]; then
+  echo "BLOCKED: migrations directory not found under resolved project root (source=$ROOT_SOURCE)"; exit 98
+fi
+if [ ! -f "$MIG_UP" ] || [ ! -f "$MIG_DOWN" ]; then
+  echo "BLOCKED: 0071 migration up/down files not found under migrations directory"; exit 98
+fi
+FIRST_MIG="$(find "$DBDIR" -maxdepth 1 -name '0001*.sql' ! -name '*.down.sql' -print -quit)"
+if [ -z "$FIRST_MIG" ]; then
+  echo "BLOCKED: no 0001* up migration found under migrations directory"; exit 98
+fi
+
 C="${PGCONTAINER:-gcos-phaseE-remediation-pg16}"
 ADMIN="${PGADMIN:-migadmin}"
 DB="${VERIFY_DB:-gcos_p0_03_verify_$$}"
@@ -23,6 +59,10 @@ hdr(){ echo "----- $* -----"; }
 echo "###############################################################################"
 echo "# P0-03 FINANCE GOVERNANCE REAL PG16 CONCURRENCY START_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "# container=$C scratch_db=$DB"
+echo "# TEST_CLASS=SQL_PARALLEL_PSQL_RAW_SESSIONS"
+echo "# NOT_A_NESTJS_SERVICE_TEST: true (Service+Pool test is a separate gated run)"
+echo "# PROJECT_ROOT_SOURCE=$ROOT_SOURCE"
+echo "# MIGRATION_FILES_PRESENT=up:yes down:yes"
 echo "###############################################################################"
 
 mkdir -p "$TMP"
@@ -34,7 +74,7 @@ docker exec "$C" psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -q \
 runf(){ docker exec -i "$C" psql -U "$ADMIN" -d "$DB" -v ON_ERROR_STOP=1 -q -tA -f - < "$1" 2>&1; }
 q(){ docker exec "$C" psql -U "$ADMIN" -d "$DB" -v ON_ERROR_STOP=1 -q -tA -c "$1" 2>&1 | tr -d '\r'; }
 
-hdr "[1] APPLY UP MIGRATIONS 0001..0071"
+hdr "[1] APPLY UP MIGRATIONS 0001..0071 (result recorded)"
 N=0; UF=0
 while IFS= read -r f; do
   bn=$(basename "$f"); case "$bn" in *.down.sql) continue;; esac
@@ -49,9 +89,29 @@ done < <(for f in "$DBDIR"/[0-9][0-9][0-9][0-9]*.sql; do
   printf '%s\t%s\t%s\n' "$num" "$rank" "$f"
 done | sort | cut -f3)
 echo "MIGRATIONS_APPLIED=$N UP_FAIL=$UF"
-[ "$UF" -eq 0 ] || { echo "UP failures -> abort"; exit 96; }
+[ "$UF" -eq 0 ] && ok "UP all migrations applied (count=$N)" || no "UP migrations" "fail=$UF"
 [ "$(q "SELECT count(*) FROM pg_class WHERE oid='public.finance_governance_decision_guard'::regclass;")" = "1" ] \
-  && ok "0071 guard tables present" || no "0071 guard tables" "missing"
+  && ok "0071 guard tables present after UP" || no "0071 guard tables after UP" "missing"
+
+hdr "[1b] 0071 DOWN MIGRATION (result recorded)"
+down_out=$(runf "$MIG_DOWN"); DOWN_RC=$?
+echo "MIGRATION_0071_DOWN_RC=$DOWN_RC"
+DOWN_MSG=$(echo "$down_out" | tail -3 | tr '\n' ' ')
+[ -n "$DOWN_MSG" ] && echo "MIGRATION_0071_DOWN_TAIL=$DOWN_MSG"
+DOWN_GUARD=$(q "SELECT to_regclass('public.finance_governance_decision_guard') IS NULL AND to_regclass('public.finance_governance_period_guard') IS NULL;")
+echo "MIGRATION_0071_DOWN_GUARD_TABLES_ABSENT=$DOWN_GUARD"
+[ "$DOWN_RC" -eq 0 ] && [ "$DOWN_GUARD" = "t" ] \
+  && ok "0071 DOWN removed both guard tables" || no "0071 DOWN" "rc=$DOWN_RC absent=$DOWN_GUARD"
+
+hdr "[1c] 0071 RE-UP MIGRATION (result recorded)"
+reup_out=$(runf "$MIG_UP"); REUP_RC=$?
+echo "MIGRATION_0071_REUP_RC=$REUP_RC"
+REUP_MSG=$(echo "$reup_out" | tail -3 | tr '\n' ' ')
+[ -n "$REUP_MSG" ] && echo "MIGRATION_0071_REUP_TAIL=$REUP_MSG"
+REUP_GUARD=$(q "SELECT to_regclass('public.finance_governance_decision_guard') IS NOT NULL AND to_regclass('public.finance_governance_period_guard') IS NOT NULL;")
+echo "MIGRATION_0071_REUP_GUARD_TABLES_PRESENT=$REUP_GUARD"
+[ "$REUP_RC" -eq 0 ] && [ "$REUP_GUARD" = "t" ] \
+  && ok "0071 RE-UP restored guard tables" || no "0071 RE-UP" "rc=$REUP_RC guard=$REUP_GUARD"
 
 APP='01J00000000000000000000001'
 APP2='01J0000000000000000000000B'
@@ -137,6 +197,8 @@ parallel2(){
   runf "$2" > "$TMP/b.log" 2>&1 & local pb=$!
   wait "$pa"; RA=$?
   wait "$pb"; RB=$?
+  echo "  worker_A_log_tail=$(tail -2 "$TMP/a.log" | tr '\n' ' ')"
+  echo "  worker_B_log_tail=$(tail -2 "$TMP/b.log" | tr '\n' ' ')"
 }
 
 decision_event_count(){ q "SELECT count(*) FROM public.ops_idempotency_request WHERE principal_id='finance-approval:$1' AND idempotency_key='FINANCE_DECISION:$1';"; }
@@ -148,22 +210,34 @@ reset_finance; seed_request "$APP" '2026-12'
 decision_sql 'APPROVED' 'E0000000000000000000000001' "$APP" > "$TMP/s1a.sql"
 decision_sql 'APPROVED' 'E0000000000000000000000002' "$APP" > "$TMP/s1b.sql"
 parallel2 "$TMP/s1a.sql" "$TMP/s1b.sql"
-echo "worker_rc A=$RA B=$RB"
+echo "S1 worker_rc A=$RA B=$RB"
 if { [ "$RA" -eq 0 ] && [ "$RB" -ne 0 ]; } || { [ "$RB" -eq 0 ] && [ "$RA" -ne 0 ]; }; then \
-  ok "exactly one APPROVE worker succeeded"; else no "one-winner rc" "A=$RA B=$RB"; fi
-[ "$(decision_event_count "$APP")" = "1" ] && ok "S1 decision events=1" || no "S1 decision events" "$(decision_event_count "$APP")"
-[ "$(decision_guard_count "$APP")" = "1" ] && ok "S1 guard rows=1" || no "S1 guard rows" "$(decision_guard_count "$APP")"
+  ok "S1 exactly one APPROVE worker succeeded"; else no "S1 one-winner rc" "A=$RA B=$RB"; fi
+S1_EVENTS=$(decision_event_count "$APP"); S1_GUARDS=$(decision_guard_count "$APP")
+echo "S1 db_assert decision_events=$S1_EVENTS guard_rows=$S1_GUARDS"
+[ "$S1_EVENTS" = "1" ] && ok "S1 decision events=1" || no "S1 decision events" "$S1_EVENTS"
+[ "$S1_GUARDS" = "1" ] && ok "S1 guard rows=1" || no "S1 guard rows" "$S1_GUARDS"
 
-hdr "[3] S2 concurrent APPROVE vs REJECT"
+hdr "[3] S2 concurrent APPROVE vs REJECT (winner correlation)"
 reset_finance; seed_request "$APP" '2026-12'
 decision_sql 'APPROVED' 'E0000000000000000000000003' "$APP" > "$TMP/s2a.sql"
 decision_sql 'REJECTED' 'E0000000000000000000000004' "$APP" > "$TMP/s2b.sql"
 parallel2 "$TMP/s2a.sql" "$TMP/s2b.sql"
-echo "worker_rc A=$RA B=$RB"
+echo "S2 worker_rc A(APPROVED)=$RA B(REJECTED)=$RB"
+if [ "$RA" -eq 0 ] && [ "$RB" -ne 0 ]; then WINNER_WORKER=A; WINNER_STATUS=APPROVED; WINNER_EVENT='E0000000000000000000000003';
+elif [ "$RB" -eq 0 ] && [ "$RA" -ne 0 ]; then WINNER_WORKER=B; WINNER_STATUS=REJECTED; WINNER_EVENT='E0000000000000000000000004';
+else WINNER_WORKER=NONE; WINNER_STATUS=UNKNOWN; WINNER_EVENT=NONE; fi
 STATUS_GUARD=$(q "SELECT status FROM public.finance_governance_decision_guard WHERE application_id='$APP';")
 STATUS_EVENT=$(q "SELECT result_ref::jsonb->>'status' FROM public.ops_idempotency_request WHERE principal_id='finance-approval:$APP' AND idempotency_key='FINANCE_DECISION:$APP';")
+GUARD_EVENT_ID=$(q "SELECT decision_event_id FROM public.finance_governance_decision_guard WHERE application_id='$APP';")
+AUDIT_EVENT_ID=$(q "SELECT id FROM public.ops_idempotency_request WHERE principal_id='finance-approval:$APP' AND idempotency_key='FINANCE_DECISION:$APP';")
+echo "S2 winner_worker=$WINNER_WORKER winner_status=$WINNER_STATUS winner_event_id=$WINNER_EVENT"
+echo "S2 db_assert guard_status=$STATUS_GUARD audit_event_status=$STATUS_EVENT guard_decision_event_id=$GUARD_EVENT_ID audit_event_id=$AUDIT_EVENT_ID decision_events=$(decision_event_count "$APP")"
 [ "$(decision_event_count "$APP")" = "1" ] && [ "$STATUS_GUARD" = "$STATUS_EVENT" ] \
-  && ok "S2 single decision status=$STATUS_GUARD matches guard+event" || no "S2 status consistency" "guard=$STATUS_GUARD event=$STATUS_EVENT"
+  && [ "$STATUS_GUARD" = "$WINNER_STATUS" ] && [ "$GUARD_EVENT_ID" = "$WINNER_EVENT" ] \
+  && [ "$AUDIT_EVENT_ID" = "$WINNER_EVENT" ] \
+  && ok "S2 winner worker/guard/audit fully consistent (status=$STATUS_GUARD event=$GUARD_EVENT_ID)" \
+  || no "S2 status consistency" "winner=$WINNER_STATUS guard=$STATUS_GUARD event=$STATUS_EVENT guard_id=$GUARD_EVENT_ID audit_id=$AUDIT_EVENT_ID"
 
 hdr "[4] S3 duplicate APPROVE (sequential)"
 reset_finance; seed_request "$APP" '2026-12'
@@ -171,10 +245,12 @@ decision_sql 'APPROVED' 'E0000000000000000000000005' "$APP" > "$TMP/s3a.sql"
 decision_sql 'APPROVED' 'E0000000000000000000000006' "$APP" > "$TMP/s3b.sql"
 runf "$TMP/s3a.sql" > "$TMP/s3a.log" 2>&1; RC1=$?
 runf "$TMP/s3b.sql" > "$TMP/s3b.log" 2>&1; RC2=$?
-echo "worker_rc first=$RC1 duplicate=$RC2"
-grep -q "FINANCE_APPROVAL_DECIDED" "$TMP/s3b.log" || { echo "NOTE duplicate error output:"; tail -3 "$TMP/s3b.log"; }
+echo "S3 worker_rc first=$RC1 duplicate=$RC2"
+echo "S3 duplicate_worker_log_tail=$(tail -2 "$TMP/s3b.log" | tr '\n' ' ')"
 [ "$RC1" -eq 0 ] && [ "$RC2" -ne 0 ] && ok "duplicate APPROVE rejected with explicit code" || no "S3 rc" "first=$RC1 dup=$RC2"
-[ "$(decision_event_count "$APP")" = "1" ] && ok "S3 decision events still=1" || no "S3 decision events" "$(decision_event_count "$APP")"
+S3_EVENTS=$(decision_event_count "$APP")
+echo "S3 db_assert decision_events=$S3_EVENTS"
+[ "$S3_EVENTS" = "1" ] && ok "S3 decision events still=1" || no "S3 decision events" "$S3_EVENTS"
 
 hdr "[5] S4 duplicate REJECT (sequential)"
 reset_finance; seed_request "$APP2" '2026-12'
@@ -182,31 +258,38 @@ decision_sql 'REJECTED' 'E0000000000000000000000007' "$APP2" > "$TMP/s4a.sql"
 decision_sql 'REJECTED' 'E0000000000000000000000008' "$APP2" > "$TMP/s4b.sql"
 runf "$TMP/s4a.sql" > "$TMP/s4a.log" 2>&1; RC1=$?
 runf "$TMP/s4b.sql" > "$TMP/s4b.log" 2>&1; RC2=$?
+echo "S4 worker_rc first=$RC1 duplicate=$RC2"
+echo "S4 duplicate_worker_log_tail=$(tail -2 "$TMP/s4b.log" | tr '\n' ' ')"
 [ "$RC1" -eq 0 ] && [ "$RC2" -ne 0 ] && ok "duplicate REJECT rejected with explicit code" || no "S4 rc" "first=$RC1 dup=$RC2"
-[ "$(decision_event_count "$APP2")" = "1" ] && ok "S4 decision events still=1" || no "S4 decision events" "$(decision_event_count "$APP2")"
+S4_EVENTS=$(decision_event_count "$APP2")
+echo "S4 db_assert decision_events=$S4_EVENTS"
+[ "$S4_EVENTS" = "1" ] && ok "S4 decision events still=1" || no "S4 decision events" "$S4_EVENTS"
 
 hdr "[6] S5 two concurrent period LOCKs (same period)"
 reset_finance
 period_sql 'LOCKED' 'E0000000000000000000000011' '2027-01' > "$TMP/s5a.sql"
 period_sql 'LOCKED' 'E0000000000000000000000012' '2027-01' > "$TMP/s5b.sql"
 parallel2 "$TMP/s5a.sql" "$TMP/s5b.sql"
-echo "worker_rc A=$RA B=$RB"
+echo "S5 worker_rc A=$RA B=$RB"
 if { [ "$RA" -eq 0 ] && [ "$RB" -ne 0 ]; } || { [ "$RB" -eq 0 ] && [ "$RA" -ne 0 ]; }; then \
-  ok "exactly one LOCK worker succeeded"; else no "S5 one-winner rc" "A=$RA B=$RB"; fi
-[ "$(q "SELECT count(*) FROM public.finance_governance_period_guard WHERE period='2027-01' AND state='LOCKED';")" = "1" ] \
-  && ok "S5 period guard rows=1" || no "S5 guard rows" "unexpected"
-[ "$(period_event_count '2027-01')" = "1" ] && ok "S5 period events=1" || no "S5 period events" "$(period_event_count '2027-01')"
+  ok "S5 exactly one LOCK worker succeeded"; else no "S5 one-winner rc" "A=$RA B=$RB"; fi
+S5_GUARDS=$(q "SELECT count(*) FROM public.finance_governance_period_guard WHERE period='2027-01' AND state='LOCKED';")
+S5_EVENTS=$(period_event_count '2027-01')
+echo "S5 db_assert period_guard_rows=$S5_GUARDS period_events=$S5_EVENTS"
+[ "$S5_GUARDS" = "1" ] && ok "S5 period guard rows=1" || no "S5 guard rows" "$S5_GUARDS"
+[ "$S5_EVENTS" = "1" ] && ok "S5 period events=1" || no "S5 period events" "$S5_EVENTS"
 
 hdr "[7] S6 concurrent LOCK vs CLOSE (no reopen allowed)"
 reset_finance
 period_sql 'LOCKED' 'E0000000000000000000000013' '2027-02' > "$TMP/s6a.sql"
 period_sql 'CLOSED' 'E0000000000000000000000014' '2027-02' > "$TMP/s6b.sql"
 parallel2 "$TMP/s6a.sql" "$TMP/s6b.sql"
-echo "worker_rc A=$RA B=$RB"
+echo "S6 worker_rc A(LOCKED)=$RA B(CLOSED)=$RB"
 FINAL=$(q "SELECT COALESCE((result_ref::jsonb->>'state'),'OPEN') FROM public.ops_idempotency_request WHERE principal_id='finance-period:2027-02' AND result_ref LIKE '{%' ORDER BY created_at DESC, id DESC LIMIT 1;")
+echo "S6 db_assert final_state=$FINAL"
 [ "$FINAL" = "CLOSED" ] && ok "S6 final state CLOSED (never reopened)" || no "S6 final state" "$FINAL"
 STATES=$(q "SELECT string_agg(state, ',' ORDER BY changed_at) FROM public.finance_governance_period_guard WHERE period='2027-02';")
-echo "period_guard_states=$STATES"
+echo "S6 db_assert period_guard_states=$STATES"
 case "$STATES" in
   CLOSED|LOCKED,CLOSED) ok "S6 monotonic guard states" ;;
   *) no "S6 monotonic guard states" "$STATES" ;;
@@ -215,22 +298,29 @@ esac
 hdr "[8] S7 transaction failure rolls back the guard claim"
 reset_finance; seed_request "$APP" '2026-12'
 q "BEGIN; INSERT INTO public.finance_governance_decision_guard (application_id,decision_event_id,status) VALUES ('$APP','E0000000000000000000000021','APPROVED'); ROLLBACK;" >/dev/null
-[ "$(decision_guard_count "$APP")" = "0" ] && ok "rolled-back guard claim not persisted" || no "S7 rollback" "guard row exists"
-# Then a normal decision on the same app must still succeed (claim was released).
+S7_ROLLBACK_GUARDS=$(decision_guard_count "$APP")
+echo "S7 db_assert guard_rows_after_rollback=$S7_ROLLBACK_GUARDS (no worker: direct tx rollback)"
+[ "$S7_ROLLBACK_GUARDS" = "0" ] && ok "rolled-back guard claim not persisted" || no "S7 rollback" "guard row exists"
 decision_sql 'APPROVED' 'E0000000000000000000000009' "$APP" > "$TMP/s7.sql"
 runf "$TMP/s7.sql" > "$TMP/s7.log" 2>&1; RC=$?
+echo "S7 worker_rc decision_after_rollback=$RC"
 [ "$RC" -eq 0 ] && [ "$(decision_event_count "$APP")" = "1" ] \
   && ok "S7 decision succeeds after rollback" || no "S7 decision after rollback" "rc=$RC"
 
-hdr "[9] S8 final uniqueness + traceability"
-[ "$(decision_guard_count "$APP")" = "1" ] && [ "$(decision_event_count "$APP")" = "1" ] \
-  && ok "S8 exactly one decision guard+event for $APP" || no "S8 decision uniqueness" "guard=$(decision_guard_count "$APP") event=$(decision_event_count "$APP")"
+hdr "[9] S8 final uniqueness + traceability (no worker: assertion-only)"
+S8_GUARDS=$(decision_guard_count "$APP"); S8_EVENTS=$(decision_event_count "$APP")
+echo "S8 db_assert guard_rows=$S8_GUARDS decision_events=$S8_EVENTS (no worker: assertion-only)"
+[ "$S8_GUARDS" = "1" ] && [ "$S8_EVENTS" = "1" ] \
+  && ok "S8 exactly one decision guard+event for $APP" || no "S8 decision uniqueness" "guard=$S8_GUARDS event=$S8_EVENTS"
 TRACE=$(q "SELECT count(*) FROM public.finance_governance_decision_guard g JOIN public.ops_idempotency_request e ON e.id=g.decision_event_id WHERE g.application_id='$APP';")
+echo "S8 db_assert guard_to_audit_trace_rows=$TRACE"
 [ "$TRACE" = "1" ] && ok "S8 guard->audit event id traceable" || no "S8 traceability" "$TRACE"
 
 echo "###############################################################################"
+echo "TEST_CLASS_FINAL=SQL_PARALLEL_PSQL_RAW_SESSIONS (NOT NestJS Service integration)"
 echo "RESULT PASS=$PASS FAIL=$FAIL END_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 docker exec "$C" psql -U "$ADMIN" -d postgres -qc "DROP DATABASE IF EXISTS $DB;" >/dev/null 2>&1
+echo "SCRATCH_DB_DROPPED=true"
 rm -f "$TMP"/*.sql "$TMP"/*.log 2>/dev/null; rmdir "$TMP" 2>/dev/null
 [ "$FAIL" -eq 0 ] || exit 1
 exit 0

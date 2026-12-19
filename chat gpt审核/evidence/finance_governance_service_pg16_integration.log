@@ -1,0 +1,34 @@
+###############################################################################
+# REAL NestJS FinanceGovernanceService + real pg.Pool concurrency test (final source)
+# TEST_CLASS=REAL_SERVICE_PLUS_PG16_POOL (distinct from SQL_PARALLEL_PSQL_RAW_SESSIONS)
+# TARGET=isolated PG16 scratch DB, migration 0001..0071 applied (73/0), throwaway superuser role
+# CMD: FINANCE_GOV_PG16_TEST_URL=<scratch> vitest run src/financial-ledger/governance/finance-governance.pg16.integration.test.ts
+# EXEC_START_LOCAL=2026-12-19T10:15:32+0800
+# CREDENTIALS_REDACTED=true
+# LOCAL_ABSOLUTE_PATH_REDACTED=true (workspace -> <AUTHORITY_WORKSPACE>; test output verbatim)
+###############################################################################
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
+
+[90mstdout[2m | src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22m[2mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22m[2mS2 real Service: exactly one of concurrent APPROVE/REJECT wins and guard+audit agree
+[22m[39mS2_SERVICE result fulfilled=1 rejected=1 reject_reasons={"error":{"code":"FINANCE_APPROVAL_DECIDED","message":"Approval request has already been decided","request_id":"finance-governance","retryable":false}}
+
+[90mstdout[2m | src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22m[2mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22m[2mS2 real Service: exactly one of concurrent APPROVE/REJECT wins and guard+audit agree
+[22m[39mS2_SERVICE winner_status=APPROVED guard_status=APPROVED guard_event=01MA61AHQ6GTGG6GGDHKB8HFS7 audit_rows=1 audit_status=APPROVED audit_id=01MA61AHQ6GTGG6GGDHKB8HFS7
+
+[90mstdout[2m | src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22m[2mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22m[2mS5 real Service: concurrent period LOCK claims yield a single guard/state
+[22m[39mS5_SERVICE result fulfilled=1 rejected=1
+
+[90mstdout[2m | src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22m[2mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22m[2mS5 real Service: concurrent period LOCK claims yield a single guard/state
+[22m[39mS5_SERVICE guard_rows=1 guard_state=LOCKED audit_rows=1
+
+ [32m✓[39m src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22mS2 real Service: exactly one of concurrent APPROVE/REJECT wins and guard+audit agree[32m 40[2mms[22m[39m
+ [32m✓[39m src/financial-ledger/governance/finance-governance.pg16.integration.test.ts[2m > [22mFinanceGovernanceService real PG16 connection-pool concurrency[2m > [22mS5 real Service: concurrent period LOCK claims yield a single guard/state[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 10:15:33
+[2m   Duration [22m 1.42s[2m (transform 158ms, setup 0ms, import 617ms, tests 52ms, environment 0ms)[22m
+
+# EXEC_END_LOCAL=2026-12-19T10:15:35+0800
+# VITEST_EXIT_CODE=0

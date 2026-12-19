@@ -19,7 +19,10 @@
 
 ## 证据日志
 
-- `evidence/finance_governance_concurrency_verify.log`：**P0-03 真实 PG16 并发验证**（S1–S8，RESULT PASS=18 FAIL=0）——审批/期间锁数据库级原子性。
+- `evidence/finance_governance_concurrency_verify.log`：**P0-03 真实 PG16 SQL 层并发验证**（原始 psql 并行会话；S1–S8，RESULT PASS=21 FAIL=0；每场景保留 worker_rc + DB 断言；S2 worker/guard/audit 胜出状态三者一致；0071 Up/Down/Re-Up 均记录；脚本自动解析项目根、无硬编码本地绝对路径）——审批/期间锁数据库级原子性。此为 SQL 层测试，不等于 NestJS Service 端到端并发。
+- `evidence/finance_governance_service_pg16_integration.log`：**真实 NestJS FinanceGovernanceService + pg.Pool 连接池并发验证**（隔离 PG16 + 迁移 0071；2/2 PASS；S2 与 S5 单赢家 + guard/audit 一致）——这是与应用 Service 的直接并发测试，测试类别与上面的 SQL 层验证不同。
+- `evidence/finance_governance_verify_path_resolution.log`：脚本路径解析验证（脚本目录自动解析 / 显式参数 / 缺失目录 fail-closed；无本地绝对路径）。
+- `evidence/api-full-final-rerun-20261219.log`：最终 API 全量回归（本补正任务重新执行：Test Files 250 passed | 22 skipped (272)，Tests 2124 passed | 220 skipped (2344)，0 failed，EXIT 0）。旧 `api-full-final.log` / `api-full-with-db.log` 为历史运行，不再作为最终数字依据。
 - `evidence/skip-p1-*.log`：SKIP 补齐——34 个真实 PASS（fee-snapshot/unified-pg/mfa/buyer-checkout/media-fi），80 个 S3/Scan 外部门控如实保留。
 - 其余 evidence 为上一轮 HTTP/DB/构建证据。
 

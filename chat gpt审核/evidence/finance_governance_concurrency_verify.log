@@ -1,0 +1,86 @@
+###############################################################################
+# RAW EXECUTION CAPTURE - command+time recorded in audit manifest
+# CMD: bash scripts/finance_governance_concurrency_verify.sh
+# EXEC_START_LOCAL=2026-12-19T10:02:22+0800
+###############################################################################
+###############################################################################
+# P0-03 FINANCE GOVERNANCE REAL PG16 CONCURRENCY START_UTC=2026-12-19T02:02:22Z
+# container=gcos-phaseE-remediation-pg16 scratch_db=gcos_p0_03_verify_8717
+# TEST_CLASS=SQL_PARALLEL_PSQL_RAW_SESSIONS
+# NOT_A_NESTJS_SERVICE_TEST: true (Service+Pool test is a separate gated run)
+# PROJECT_ROOT_SOURCE=script_directory
+# MIGRATION_FILES_PRESENT=up:yes down:yes
+###############################################################################
+----- [1] APPLY UP MIGRATIONS 0001..0071 (result recorded) -----
+MIGRATIONS_APPLIED=73 UP_FAIL=0
+PASS UP all migrations applied (count=73)
+PASS 0071 guard tables present after UP
+----- [1b] 0071 DOWN MIGRATION (result recorded) -----
+MIGRATION_0071_DOWN_RC=0
+MIGRATION_0071_DOWN_TAIL= 
+MIGRATION_0071_DOWN_GUARD_TABLES_ABSENT=t
+PASS 0071 DOWN removed both guard tables
+----- [1c] 0071 RE-UP MIGRATION (result recorded) -----
+MIGRATION_0071_REUP_RC=0
+MIGRATION_0071_REUP_TAIL= 
+MIGRATION_0071_REUP_GUARD_TABLES_PRESENT=t
+PASS 0071 RE-UP restored guard tables
+----- [2] S1 two concurrent APPROVE on same application -----
+  worker_A_log_tail=  
+  worker_B_log_tail=psql:<stdin>:21: ERROR:  FINANCE_APPROVAL_DECIDED CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE 
+S1 worker_rc A=0 B=3
+PASS S1 exactly one APPROVE worker succeeded
+S1 db_assert decision_events=1 guard_rows=1
+PASS S1 decision events=1
+PASS S1 guard rows=1
+----- [3] S2 concurrent APPROVE vs REJECT (winner correlation) -----
+  worker_A_log_tail=  
+  worker_B_log_tail=psql:<stdin>:21: ERROR:  FINANCE_APPROVAL_DECIDED CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE 
+S2 worker_rc A(APPROVED)=0 B(REJECTED)=3
+S2 winner_worker=A winner_status=APPROVED winner_event_id=E0000000000000000000000003
+S2 db_assert guard_status=APPROVED audit_event_status=APPROVED guard_decision_event_id=E0000000000000000000000003 audit_event_id=E0000000000000000000000003 decision_events=1
+PASS S2 winner worker/guard/audit fully consistent (status=APPROVED event=E0000000000000000000000003)
+----- [4] S3 duplicate APPROVE (sequential) -----
+S3 worker_rc first=0 duplicate=3
+S3 duplicate_worker_log_tail=psql:<stdin>:21: ERROR:  FINANCE_APPROVAL_DECIDED CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE 
+PASS duplicate APPROVE rejected with explicit code
+S3 db_assert decision_events=1
+PASS S3 decision events still=1
+----- [5] S4 duplicate REJECT (sequential) -----
+S4 worker_rc first=0 duplicate=3
+S4 duplicate_worker_log_tail=psql:<stdin>:21: ERROR:  FINANCE_APPROVAL_DECIDED CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE 
+PASS duplicate REJECT rejected with explicit code
+S4 db_assert decision_events=1
+PASS S4 decision events still=1
+----- [6] S5 two concurrent period LOCKs (same period) -----
+  worker_A_log_tail=  
+  worker_B_log_tail=psql:<stdin>:26: ERROR:  FINANCE_PERIOD_TRANSITION_INVALID CONTEXT:  PL/pgSQL function inline_code_block line 11 at RAISE 
+S5 worker_rc A=0 B=3
+PASS S5 exactly one LOCK worker succeeded
+S5 db_assert period_guard_rows=1 period_events=1
+PASS S5 period guard rows=1
+PASS S5 period events=1
+----- [7] S6 concurrent LOCK vs CLOSE (no reopen allowed) -----
+  worker_A_log_tail=  
+  worker_B_log_tail=  
+S6 worker_rc A(LOCKED)=0 B(CLOSED)=0
+S6 db_assert final_state=CLOSED
+PASS S6 final state CLOSED (never reopened)
+S6 db_assert period_guard_states=LOCKED,CLOSED
+PASS S6 monotonic guard states
+----- [8] S7 transaction failure rolls back the guard claim -----
+S7 db_assert guard_rows_after_rollback=0 (no worker: direct tx rollback)
+PASS rolled-back guard claim not persisted
+S7 worker_rc decision_after_rollback=0
+PASS S7 decision succeeds after rollback
+----- [9] S8 final uniqueness + traceability (no worker: assertion-only) -----
+S8 db_assert guard_rows=1 decision_events=1 (no worker: assertion-only)
+PASS S8 exactly one decision guard+event for 01J00000000000000000000001
+S8 db_assert guard_to_audit_trace_rows=1
+PASS S8 guard->audit event id traceable
+###############################################################################
+TEST_CLASS_FINAL=SQL_PARALLEL_PSQL_RAW_SESSIONS (NOT NestJS Service integration)
+RESULT PASS=21 FAIL=0 END_UTC=2026-12-19T02:03:22Z
+SCRATCH_DB_DROPPED=true
+# EXEC_END_LOCAL=2026-12-19T10:03:26+0800
+# SCRIPT_EXIT_CODE=0

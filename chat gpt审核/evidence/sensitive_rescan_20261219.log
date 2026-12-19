@@ -1,0 +1,25 @@
+###############################################################################
+# AUDIT-EVIDENCE-CLOSURE-001 final sensitive-info rescan
+# CMD=python scan_audit_evidence_sensitive.py
+# EXEC_UTC=2026-12-19T02:14:05Z
+# SCOPE=all files added/modified by this task (git status --porcelain)
+# NOTE=scanner tool file excluded from own scope (contains detector literals);
+#       category names in the final report are descriptive, not real paths.
+###############################################################################
+SCOPE_EXCLUDED_SELF scan_audit_evidence_sensitive.py (scanner tool; contains detector literals)
+SCAN_SCOPE_FILE_COUNT=12
+SCOPE chat gpt审核/01_FINAL_STATUS_SUMMARY.md
+SCOPE chat gpt审核/GCOS_AUDIT_EVIDENCE_CLOSURE_001_FINAL_REPORT.md
+SCOPE chat gpt审核/GCOS_DEFECT_CLOSURE_LIST_20261219.md
+SCOPE chat gpt审核/GCOS_FINAL_REPORT_20261219.md
+SCOPE chat gpt审核/README.md
+SCOPE chat gpt审核/evidence/api-full-final-rerun-20261219.log
+SCOPE chat gpt审核/evidence/finance_governance_concurrency_verify.log
+SCOPE chat gpt审核/evidence/finance_governance_service_pg16_integration.log
+SCOPE chat gpt审核/evidence/finance_governance_verify_path_resolution.log
+SCOPE chat gpt审核/evidence/sensitive_rescan_20261219.log
+SCOPE gcos-full-source/apps/api/src/financial-ledger/governance/finance-governance.pg16.integration.test.ts
+SCOPE gcos-full-source/scripts/finance_governance_concurrency_verify.sh
+PATTERNS E_LOCAL_ABS,I_LOCAL_ABS,C_USERS_PATH,POSIX_MNT_EI,URL_ENCODED_DRIVE,URL_ENCODED_CN,UNICODE_ESCAPE_PATH,DB_PASSWORD_KV,API_TOKEN_KV,PROVIDER_SECRET_KV,PRIVATE_KEY,CERT_PRIVATE,AKIA_KEY,GITHUB_PAT
+TOTAL_UNALLOWED_HITS=0
+# SCAN_EXIT_CODE=0

@@ -1,0 +1,15 @@
+###############################################################################
+# AUDIT-EVIDENCE-CLOSURE-001 / script path-resolution verification
+# Goal: prove no hardcoded local absolute path; root resolved from script dir
+#       or explicit arg; directory + migration existence checks enforced.
+###############################################################################
+# NOTE: paths below are shown relative to a throwaway temp root; no user path.
+CASE 1 auto-discovery (script dir -> root), nonexistent container to stop before DB:
+# PROJECT_ROOT_SOURCE=script_directory
+# MIGRATION_FILES_PRESENT=up:yes down:yes
+CASE 2 explicit workspace argument:
+# PROJECT_ROOT_SOURCE=explicit_argument
+# MIGRATION_FILES_PRESENT=up:yes down:yes
+CASE 3 missing root negative test:
+BLOCKED: project root does not exist (source=explicit_argument)
+RESULT=PASS (auto + explicit resolve; missing root fails closed; no abs path emitted)

@@ -32,7 +32,8 @@
 - **修改位置**：finance-governance.service.ts:108-132/227-280/330-387；api-error.ts:240-241 新增两个错误码；新增迁移 `0071_finance_governance_concurrency_guard.sql` + .down.sql（两张 guard 表，gcos_app/test_app 仅 SELECT/INSERT 无 UPDATE/DELETE）。
 - **测试**：
   - 单测 `finance-governance.service.test.ts` 7/7（含 6 受控桩并发场景，明确标注非真实 PG 证据）。
-  - **真实 PG16 隔离并发验证** `scripts/finance_governance_concurrency_verify.sh`：S1 并发 APPROVE、S2 APPROVE vs REJECT、S3/S4 重复批准/拒绝、S5 并发 LOCK、S6 LOCK vs CLOSE、S7 事务回滚、S8 唯一性可追溯 —— **RESULT PASS=18 FAIL=0，EXIT=0**（73 个 Up 迁移全应用，0071 Up/Down/Re-Up 幂等实测）。日志：`evidence/finance_governance_concurrency_verify.log`。
+  - **真实 PG16 SQL 层并发验证** `scripts/finance_governance_concurrency_verify.sh`：S1 并发 APPROVE、S2 APPROVE vs REJECT、S3/S4 重复批准/拒绝、S5 并发 LOCK、S6 LOCK vs CLOSE、S7 事务回滚、S8 唯一性可追溯 —— **RESULT PASS=21 FAIL=0，EXIT=0**（73 个 Up 迁移全应用；0071 Up RC=0 / Down RC=0 表消失 / Re-Up RC=0 表恢复逐项记录；每场景保留 worker_rc + DB 断言；S2 胜出 worker A/APPROVED/事件 `...0003` 在 worker_rc、guard 表、审计事件三处一致）。日志：`evidence/finance_governance_concurrency_verify.log`。脚本已去除硬编码本地绝对路径，改为脚本目录自动解析/显式参数，路径解析验证见 `evidence/finance_governance_verify_path_resolution.log`。
+  - **真实 NestJS Service + PG16 连接池并发验证**（本补正任务新增，测试类别不同于上条）：`apps/api/src/financial-ledger/governance/finance-governance.pg16.integration.test.ts` 通过真实 `pg.Pool`（max=6）调用 `FinanceGovernanceService`：S2 并发 APPROVE/REJECT 与 S5 并发 LOCK 均为 1 胜 1 败、guard 与 audit 一致 —— **2/2 PASS**。隔离 scratch DB、应用 0001..0071 迁移，临时超级用户角色已删除，凭据脱敏。日志：`evidence/finance_governance_service_pg16_integration.log`。
 - **最终状态**：DONE（隔离验证范围；生产部署需另行授权）
 
 ---
