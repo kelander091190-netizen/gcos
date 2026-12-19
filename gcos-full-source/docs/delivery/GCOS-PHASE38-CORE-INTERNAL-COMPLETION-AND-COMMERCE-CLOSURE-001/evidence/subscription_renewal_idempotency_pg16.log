@@ -1,0 +1,26 @@
+###############################################################################
+# GCOS-PHASE38 SUB renewal idempotency durability - REAL PG16 proof
+# Target: isolated scratch DB, migrations 0001..0071 (73 applied, 0 fail)
+# CREDENTIALS_REDACTED=true
+# LOCAL_ABSOLUTE_PATH_REDACTED=true (vitest RUN line -> placeholder; test output verbatim)
+# EXEC_START_LOCAL=2026-12-19T11:46:32+0800
+###############################################################################
+=== migration 0053 guard columns (authoritative, unmodified) ===
+COLUMN applied_renewal_keys
+COLUMN billing_period_key
+COLUMN event_key
+=== DB-level UNIQUE guard on (tenant_id,event_key) ===
+CONSTRAINT merchant_subscription_event_tenant_event_key_uq
+=== real Service + real pg.Pool integration test (final source) ===
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
+
+ [32m✓[39m src/unified/subscription-renewal-pg16.integration.test.ts[2m > [22mSUB renewal idempotency durability on real PG16[2m > [22mpersists renewal guard columns and ignores a repeated event across a fresh repo[32m 64[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 11:46:34
+[2m   Duration [22m 1.00s[2m (transform 210ms, setup 0ms, import 681ms, tests 78ms, environment 0ms)[22m
+
+# VITEST_EXIT_CODE=0
+# EXEC_END_LOCAL=2026-12-19T11:46:35+0800
