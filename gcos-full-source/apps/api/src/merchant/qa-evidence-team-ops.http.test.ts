@@ -9,7 +9,6 @@ import {
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ok } from '@gcos/shared';
 import { SESSION_COOKIE, SessionGuard, type AuthContext } from '../auth/session.guard';
 import { MerchantRoleGuard } from '../auth/merchant-role.guard';
 import { ForbiddenException } from '@nestjs/common';
@@ -32,7 +31,6 @@ import { MerchantOperationsService } from './merchant-operations.service';
  */
 
 const OWNER_TOKEN = 'o'.repeat(43);
-const STAFF_TOKEN = 's'.repeat(43);
 const TENANT = '01J00000000000000000000001';
 const OWNER = '01J00000000000000000000002';
 const STAFF = '01J00000000000000000000003';

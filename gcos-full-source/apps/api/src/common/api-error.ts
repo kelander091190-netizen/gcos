@@ -233,7 +233,12 @@ export type ApiErrorCode =
   | 'INCIDENT_NOT_FOUND'
   | 'INCIDENT_STATE_CONFLICT'
   | 'INCIDENT_FORBIDDEN'
-  | 'INCIDENT_INVALID';
+  | 'INCIDENT_INVALID'
+  // P0-03 finance governance concurrency (API-local additive; frozen shared
+  // ErrorCode vocabulary and @gcos/contracts are untouched). Returned when a
+  // concurrent reviewer/period transition loses the 0071 DB-level guard claim.
+  | 'FINANCE_APPROVAL_DECIDED'
+  | 'FINANCE_PERIOD_TRANSITION_INVALID';
 
 /** Construct a shared-compatible error envelope (same shape as `err()`). */
 export function apiError(code: ApiErrorCode, message: string, requestId: string): ErrorEnvelope {

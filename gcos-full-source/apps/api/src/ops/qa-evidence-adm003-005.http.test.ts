@@ -4,7 +4,6 @@ import {
   ExecutionContext,
   INestApplication,
   UnauthorizedException,
-  ValidationPipe,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';

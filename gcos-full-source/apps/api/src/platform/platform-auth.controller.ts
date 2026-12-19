@@ -126,7 +126,14 @@ export class PlatformAuthController {
 
   /** Phase 18 P18-A: operation-bound platform Step-up ticket after MFA. */
   @Post('mfa/step-up/challenge')
-  @UseGuards(PlatformGuard)
+  @RateLimit({
+    name: 'platform-mfa-step-up-challenge',
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+    dimensions: ['ip', 'principal', 'endpoint'],
+    failClosed: true,
+  })
+  @UseGuards(PlatformGuard, RateLimitGuard)
   @ApiOperation({
     operationId: 'platformMfaStepUpChallenge',
     summary: 'Issue an operation-bound platform Step-up ticket after MFA verification',
@@ -167,7 +174,14 @@ export class PlatformAuthController {
   }
 
   @Post('mfa/confirm')
-  @UseGuards(PlatformGuard)
+  @RateLimit({
+    name: 'platform-mfa-confirm',
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+    dimensions: ['ip', 'principal', 'endpoint'],
+    failClosed: true,
+  })
+  @UseGuards(PlatformGuard, RateLimitGuard)
   @ApiOperation({
     operationId: 'platformMfaConfirm',
     summary: 'Confirm platform TOTP MFA enrollment',

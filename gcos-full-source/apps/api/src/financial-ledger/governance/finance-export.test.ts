@@ -87,3 +87,112 @@ describe('FIN-005 finance export (observation-only, period-locked)', () => {
     expect(v.factMode).toBe('UNVERIFIED');
   });
 });
+
+/**
+ * P0-02 CSV formula-injection mitigation. Untrusted text cells that begin with
+ * a formula trigger (after optional whitespace/control chars) are prefixed
+ * with a single quote; RFC 4180 escaping is preserved; numeric amount_minor is
+ * strictly validated so a legitimate negative is NOT broken.
+ */
+/** Extract the RAW (still-escaped) CSV token of one column from the data row.
+ *  Quoted fields with embedded commas/quotes/CRLF are kept intact so escaping
+ *  can be asserted directly. */
+function rawCell(csv: string, colIndex: number): string {
+  const rows = csv.split('\r\n');
+  const dataRow = rows.slice(1).join('\r\n'); // rejoin in case a quoted field had CRLF
+  const tokens: string[] = [];
+  let token = '';
+  let quoted = false;
+  for (let i = 0; i < dataRow.length; i++) {
+    const ch = dataRow[i];
+    if (quoted) {
+      token += ch;
+      if (ch === '"') {
+        if (dataRow[i + 1] === '"') { token += '"'; i++; }
+        else quoted = false;
+      }
+    } else if (ch === '"') {
+      token += ch; quoted = true;
+    } else if (ch === ',') {
+      tokens.push(token); token = '';
+    } else if (ch === '\r' || ch === '\n') {
+      // End of the data row (a quoted CRLF would have been consumed above).
+      tokens.push(token); token = '';
+      break;
+    } else {
+      token += ch;
+    }
+  }
+  tokens.push(token);
+  return tokens[colIndex];
+}
+
+function cellFor(payload: string): string {
+  const v = evaluateFinanceExport(scope({ rows: [row({ providerReference: payload })] }));
+  if (!v.allowed) throw new Error('export unexpectedly rejected');
+  // provider_reference is column index 8 in the header.
+  return rawCell(v.csv, 8);
+}
+
+describe('P0-02 CSV formula injection mitigation', () => {
+  it('neutralises =SUM(...)', () => {
+    expect(cellFor('=SUM(A1:A9)')).toBe("'=SUM(A1:A9)");
+  });
+
+  it('neutralises + and - and @ formula triggers', () => {
+    expect(cellFor('+CMD')).toBe("'+CMD");
+    expect(cellFor('-2+3')).toBe("'-2+3");
+    expect(cellFor('@SUM')).toBe("'@SUM");
+  });
+
+  it('neutralises leading-space and control-char prefixed formulas', () => {
+    // Contains a double quote -> RFC 4180 wrapping + doubled quotes, with the
+    // formula guard prefix inside the quoted field.
+    expect(cellFor('  =HYPERLINK("x")')).toBe('"\'  =HYPERLINK(""x"")"');
+    expect(cellFor('\t=1+1')).toBe("'\t=1+1");
+    expect(cellFor('\u0001@cmd')).toBe("'\u0001@cmd");
+  });
+
+  it('preserves quote/comma/CRLF escaping alongside the guard', () => {
+    expect(cellFor('=a,b"c\r\nd')).toBe('"\'=a,b""c\r\nd"');
+    expect(cellFor('a,b"c\nd')).toBe('"a,b""c\nd"');
+  });
+
+  it('leaves ordinary text untouched', () => {
+    expect(cellFor('INVOICE-2026')).toBe('INVOICE-2026');
+    expect(cellFor('provider_abc')).toBe('provider_abc');
+  });
+
+  it('preserves a legitimate NEGATIVE amount_minor verbatim', () => {
+    const v = evaluateFinanceExport(scope({ rows: [row({ amountMinor: '-12345' })] }));
+    expect(v.allowed).toBe(true);
+    if (!v.allowed) return;
+    const dataLine = v.csv.split('\r\n')[1];
+    expect(dataLine.split(',')[6]).toBe('-12345'); // no apostrophe prefix
+  });
+
+  it('retains a positive amount_minor verbatim', () => {
+    const v = evaluateFinanceExport(scope({ rows: [row({ amountMinor: '0' })] }));
+    expect(v.allowed).toBe(true);
+    if (!v.allowed) return;
+    expect(v.csv.split('\r\n')[1].split(',')[6]).toBe('0');
+  });
+
+  it('rejects a malformed / formula-looking amount_minor instead of emitting it', () => {
+    for (const bad of ['=SUM(A1)', '1,2', '12.5', 'abc', '--1', '']) {
+      const v = evaluateFinanceExport(scope({ rows: [row({ amountMinor: bad })] }));
+      expect(v).toMatchObject({ allowed: false, code: 'FINANCE_EXPORT_INVALID_AMOUNT' });
+    }
+  });
+
+  it('guards other untrusted text fields (account_code, source_event_id)', () => {
+    const v = evaluateFinanceExport(
+      scope({ rows: [row({ accountCode: '=1+1', sourceEventId: '@cmd' })] }),
+    );
+    expect(v.allowed).toBe(true);
+    if (!v.allowed) return;
+    const cols = v.csv.split('\r\n')[1].split(',');
+    expect(cols[4]).toBe("'=1+1"); // account_code
+    expect(cols[5]).toBe("'@cmd"); // source_event_id
+  });
+});

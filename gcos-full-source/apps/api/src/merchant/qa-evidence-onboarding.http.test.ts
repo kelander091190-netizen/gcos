@@ -6,7 +6,6 @@ import {
   UnauthorizedException,
   ValidationPipe,
   HttpException,
-  HttpStatus,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -35,7 +34,6 @@ import { OnboardingService } from './onboarding.service';
  */
 
 const MERCHANT_TOKEN = 'm'.repeat(43);
-const PLATFORM_TOKEN = 'p'.repeat(43);
 const TENANT = '01J00000000000000000000001';
 const MERCHANT = '01J00000000000000000000002';
 const REVIEWER_A = 'reviewer-a';

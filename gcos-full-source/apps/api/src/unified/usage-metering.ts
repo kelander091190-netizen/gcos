@@ -15,7 +15,17 @@ export class InMemoryUsageRepository implements UsageRepository {
   private readonly events: UsageEvent[] = [];
 
   public async insertOnce(event: UsageEvent): Promise<boolean> {
-    if (this.events.some((candidate) => candidate.eventId === event.eventId)) {
+    // Idempotency is scoped to the tenant, matching the production adapter's
+    // UNIQUE (tenant_id, event_id) constraint + ON CONFLICT DO NOTHING in
+    // PostgresUsageRepository. The eventId is client-supplied while tenantId is
+    // session-derived, so a global eventId-only key would let one tenant silently
+    // suppress another tenant's usage record with the same eventId.
+    if (
+      this.events.some(
+        (candidate) =>
+          candidate.tenantId === event.tenantId && candidate.eventId === event.eventId,
+      )
+    ) {
       return false;
     }
     this.events.push(event);

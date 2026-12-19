@@ -47,22 +47,106 @@ class StubPlatformGuard implements CanActivate {
   }
 }
 
-function fakePool(): Pool {
-  const events: Array<{ principal: string; resultRef: string }> = [];
+interface GovernanceEventRow {
+  principal: string;
+  key: string;
+  resultRef: string;
+}
+
+interface GovernanceStore {
+  events: GovernanceEventRow[];
+  decisions: Set<string>;
+  periodGuards: Set<string>;
+}
+
+function cloneStore(source: GovernanceStore): GovernanceStore {
   return {
-    async query(sql: string, params: unknown[]) {
-      if (sql.includes('INSERT INTO public.ops_idempotency_request')) {
-        events.push({ principal: String(params[1]), resultRef: String(params[4]) });
-        return { rows: [], rowCount: 1 };
+    events: [...source.events],
+    decisions: new Set(source.decisions),
+    periodGuards: new Set(source.periodGuards),
+  };
+}
+
+/**
+ * HTTP-level fake pool compatible with the P0-03 transactional service
+ * contract: it supports BEGIN/COMMIT/ROLLBACK, advisory locks, guard claims
+ * and append-only audit writes. Assertions below remain unchanged; this only
+ * restores the fake DB surface the service now requires.
+ */
+function fakePool(): Pool {
+  const global: GovernanceStore = { events: [], decisions: new Set(), periodGuards: new Set() };
+  const active: GovernanceStore[] = [];
+  let working: GovernanceStore | null = null;
+  const ok = { rows: [] as Array<Record<string, unknown>>, rowCount: 0 };
+
+  const visible = (): GovernanceStore[] => [global, ...active.filter((s) => s !== working)];
+
+  const query = async (sql: string, params: unknown[] = []) => {
+    const w = working ?? global;
+
+    if (sql === 'BEGIN') {
+      working = cloneStore(global);
+      active.push(working);
+      return ok;
+    }
+    if (sql === 'COMMIT') {
+      if (working) {
+        global.events = [...working.events];
+        global.decisions = new Set(working.decisions);
+        global.periodGuards = new Set(working.periodGuards);
+        active.splice(active.indexOf(working), 1);
       }
-      const principal = String(params[0]);
-      return {
-        rows: events
-          .filter((e) => e.principal === principal)
-          .map((e) => ({ result_ref: e.resultRef })),
-        rowCount: 0,
-      };
-    },
+      working = null;
+      return ok;
+    }
+    if (sql === 'ROLLBACK') {
+      if (working) active.splice(active.indexOf(working), 1);
+      working = null;
+      return ok;
+    }
+    if (sql.includes('pg_advisory_xact_lock')) {
+      return ok;
+    }
+    if (sql.includes('finance_governance_decision_guard')) {
+      const app = String(params[0]);
+      if (visible().some((s) => s.decisions.has(app))) {
+        return { rows: [], rowCount: 0 };
+      }
+      w.decisions.add(app);
+      return { rows: [{ application_id: app }], rowCount: 1 };
+    }
+    if (sql.includes('finance_governance_period_guard')) {
+      const key = `${String(params[0])}:${String(params[1])}`;
+      if (visible().some((s) => s.periodGuards.has(key))) {
+        return { rows: [], rowCount: 0 };
+      }
+      w.periodGuards.add(key);
+      return { rows: [{ period: params[0] }], rowCount: 1 };
+    }
+    if (sql.includes('INSERT INTO public.ops_idempotency_request')) {
+      const principal = String(params[1]);
+      const key = String(params[2]);
+      if (
+        visible().some((s) => s.events.some((e) => e.principal === principal && e.key === key))
+      ) {
+        return { rows: [], rowCount: 0 };
+      }
+      w.events.push({ principal, key, resultRef: String(params[4]) });
+      return { rows: [{ id: params[0] }], rowCount: 1 };
+    }
+
+    const source = working ?? global;
+    return {
+      rows: source.events
+        .filter((e) => e.principal === String(params[0]))
+        .map((e) => ({ result_ref: e.resultRef })),
+      rowCount: 0,
+    };
+  };
+
+  return {
+    query,
+    connect: async () => ({ query, release: () => undefined }),
   } as unknown as Pool;
 }
 

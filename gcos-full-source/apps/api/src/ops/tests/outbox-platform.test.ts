@@ -49,6 +49,9 @@ function buildGuard(permissions: string[]): PlatformGuard {
   return new PlatformGuard(pool as never, new Reflector());
 }
 
+/** No class-level permission: the probe's handler-level bit is authoritative. */
+class ProbeController {}
+
 function contextFor(handler: () => unknown): ExecutionContext {
   return {
     switchToHttp: () => ({
@@ -59,6 +62,9 @@ function contextFor(handler: () => unknown): ExecutionContext {
       getResponse: () => ({ clearCookie: () => undefined }),
     }),
     getHandler: () => handler,
+    // PlatformGuard now reads class-level metadata too (getAllAndOverride);
+    // the fake context must implement the full ExecutionContext surface.
+    getClass: () => ProbeController,
   } as unknown as ExecutionContext;
 }
 

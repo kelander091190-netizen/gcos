@@ -88,7 +88,14 @@ export class PlatformGuard implements CanActivate {
     const row = r.rows[0];
     const permissions = (row.permissions ?? []) as string[];
 
-    const required = this.reflector.get<string>(PLATFORM_PERMISSION, context.getHandler());
+    // Class-level @RequirePlatform is a real authorization boundary: several
+    // controllers declare the base read permission once on the class and only
+    // narrow/override it on individual handlers. Reading handler metadata alone
+    // silently skipped that boundary for unannotated routes.
+    const required = this.reflector.getAllAndOverride<string>(PLATFORM_PERMISSION, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     if (required && !permissions.includes(required)) {
       throw new ForbiddenException(
         JSON.stringify(

@@ -10,7 +10,6 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
-import { ok } from '@gcos/shared';
 import { PLATFORM_SESSION_COOKIE } from '../platform/platform.guard';
 import { CommercialPlatformGuard } from '../platform/commercial-platform.guard';
 import { SessionGuard } from '../auth/session.guard';

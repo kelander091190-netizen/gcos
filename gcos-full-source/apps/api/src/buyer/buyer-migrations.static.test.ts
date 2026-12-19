@@ -74,6 +74,10 @@ describe('S1 Migration files (creation only)', () => {
       // Phase 10 intentionally registered 0033/0034/0035 Up/Down here. This is
       // the mutable execution ledger, not a frozen Migration SQL file.
       'docs/MIGRATION_EXECUTION_LEDGER.md',
+      // P1 权限域安全修复：IR-006 死会话清 cookie + class-level @RequirePlatform
+      // 权限边界修复。两者均为 fail-closed 安全增强，不涉及 buyer session 或
+      // 冻结支付语义；platform.guard.ts 由权限域 owner 维护。
+      'apps/api/src/platform/platform.guard.ts',
     ]);
     for (const entry of entries) {
       if (intentionallyModified.has(entry.rel)) continue;
