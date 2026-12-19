@@ -86,11 +86,17 @@ R1.1 已完成源码级补修、真实业务计量接线、数据库级原子配
 
 - 分支：`delivery/internal-closure-full-source-20261219`
 - 基线：`b6fd090c1cb38b8a791bc34e07a660e5041c6c32`
-- 交付提交：`6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`
-- 推送后远端 delivery HEAD：`6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`
+- 追加式交付提交序列：
+  - `6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`：源码、测试、文档与主体证据
+  - `e308b467fc8a9089c9298694d7e10059c22bd8d2`：Git 交付证据与最终 manifest
+  - `e536b0fe5642d3c403b290e135194916c47396ad`：最终 manifest 核对日志
+- 功能交付验证点：`e536b0fe5642d3c403b290e135194916c47396ad`，当时本地与远端 delivery HEAD 一致。
+- 当前最终远端 delivery HEAD：以 `git ls-remote --heads origin delivery/internal-closure-full-source-20261219` 和 `evidence/git_delivery.log` 末尾为准；后续如仅有文档一致性校正提交，不改变源码、迁移、测试与验收结论。
 - 远端 `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未变化
 - 完整日志：`evidence/git_delivery.log`
 - 未修改 `main`，未强推，未重写历史，未合并 PR
+
+旧后台任务 `m91go7` 是第一版安全备份 `rolling_config_R1_1_SAFETY.json` 的失败任务，已由 `rolling_config_R1_1_SAFETY_B.json` 的成功 bootstrap 与独立 verify 取代；失败与替代证据均见 `10_BACKUP_RESTORE_EVIDENCE.md` 与 `evidence/backup_bootstrap_FAILED_in_source.log`、`evidence/backup_bootstrap_B.log`、`evidence/backup_verify_B.log`。
 
 ## 6. 独立审计
 
