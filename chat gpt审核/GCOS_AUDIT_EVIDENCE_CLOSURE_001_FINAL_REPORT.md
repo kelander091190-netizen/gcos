@@ -54,3 +54,15 @@
 本任务在 `delivery/internal-closure-full-source-20261219` 追加单个新 Commit；未修改 main、未强推、未重写现有分支历史。提交后核实项（远端 HEAD、修改文件清单、PG16 日志存在、报告数字与日志一致、工作区 clean）见文末“交付核实”段，将由提交命令输出填入。
 
 **结论口径**：ENGINEERING / TEST / DATABASE 证据本轮已补正并自洽；SECURITY / FUNCTIONAL 仍为 PASS_WITH_GAPS；COMMERCIAL_READINESS=NOT_READY；DEPLOYMENT_READINESS=NOT_READY。**本结论不替代 ChatGPT 独立审计，等待复核。**
+
+---
+
+## 交付核实（推送后实测，2026-12-19）
+
+- 新 Commit：`a8a254e676ea906ae31b2787cdfc4a5caf2f58a8`（fast-forward 追加，未强推/未重写）。
+- 远端 HEAD：`delivery/internal-closure-full-source-20261219` = `a8a254e6...`（`git ls-remote` 实测）；`main` = `aeeb3afd...`（未改动）。
+- 修改文件清单：13 个（4 文档修正 + 1 本任务最终报告 + 5 证据日志 + 1 新增门禁型集成测试 + 1 脚本修复 + 1 复扫脚本），与 Commit diff-tree 一致。
+- PG16 日志实际存在：`evidence/finance_governance_concurrency_verify.log`（SQL 层，PASS=21 FAIL=0）、`evidence/finance_governance_service_pg16_integration.log`（真实 Service 2/2）均已在 HEAD 中核实 `git cat-file -e` 通过。
+- API 报告数字与日志一致：`evidence/api-full-final-rerun-20261219.log` 末尾 `Test Files 250 passed | 22 skipped (272)`、`Tests 2124 passed | 220 skipped (2344)`，`VITEST_EXIT_CODE=0`，本报告 Q2/Q5 逐字一致；SKIP 未计入 PASS。
+- 工作区 clean：`git status --porcelain` 空。
+- 敏感复扫：`evidence/sensitive_rescan_20261219.log`，`TOTAL_UNALLOWED_HITS=0`，EXIT 0。
