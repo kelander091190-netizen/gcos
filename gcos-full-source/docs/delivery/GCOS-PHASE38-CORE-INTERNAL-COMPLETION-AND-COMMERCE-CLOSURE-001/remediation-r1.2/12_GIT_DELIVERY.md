@@ -28,8 +28,22 @@ R1.2 源码、文档与证据从权威工作区同步到 Git 克隆后，以 `gi
 
 ## 4. 提交与推送结果
 
-（提交哈希与推送轨迹在推送后填入，见下方第 5 节及 `evidence/git_delivery.log`。）
+全部为追加式提交，未使用 amend、rebase、force push 或历史重写：
+
+```text
+0672b884bf1363934a3bb2bc9c6e30f1667f7fa8  Phase38 R1.2 real business metering and quota closure
+  63 files changed, 22362 insertions(+), 215 deletions(-)
+```
+
+推送轨迹：
+
+```text
+f9582bcb..0672b884  delivery/internal-closure-full-source-20261219 -> delivery/internal-closure-full-source-20261219
+```
 
 ## 5. 远端核对
 
-（推送后填入。）
+- 远端 delivery HEAD：`0672b884bf1363934a3bb2bc9c6e30f1667f7fa8`
+- 本地 delivery HEAD：同上
+- 远端 `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未变化
+- 工作区 clean：`git status --short` 为空
