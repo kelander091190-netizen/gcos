@@ -86,8 +86,10 @@ R1.1 已完成源码级补修、真实业务计量接线、数据库级原子配
 
 - 分支：`delivery/internal-closure-full-source-20261219`
 - 基线：`b6fd090c1cb38b8a791bc34e07a660e5041c6c32`
-- 提交与推送日志：`evidence/git_delivery.log`
-- 推送后远端 HEAD 核对：以该日志为准
+- 交付提交：`6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`
+- 推送后远端 delivery HEAD：`6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`
+- 远端 `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未变化
+- 完整日志：`evidence/git_delivery.log`
 - 未修改 `main`，未强推，未重写历史，未合并 PR
 
 ## 6. 独立审计

@@ -48,4 +48,24 @@ git diff --stat b6fd090c1cb38b8a791bc34e07a660e5041c6c32..HEAD
 
 ## 5. 提交与推送结果
 
-提交哈希、推送结果与远端 HEAD 核对值在最终执行完成后写入本文件与 `00_FINAL_REPORT.md`。证据以 `git rev-parse HEAD`、远端 `git ls-remote` 输出和 `evidence/git_delivery.log` 为准。
+首次交付提交：
+
+```text
+6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485
+Phase38 R1.1 authoritative commerce closure remediation
+75 files changed, 24202 insertions(+), 88 deletions(-)
+```
+
+推送结果：
+
+```text
+b6fd090c..6ecbe77f  delivery/internal-closure-full-source-20261219 -> delivery/internal-closure-full-source-20261219
+```
+
+推送后核对：
+
+- 远端 delivery HEAD：`6ecbe77f78ef3fcf476ad0dcfa11a31cb14c8485`
+- 本地 delivery HEAD：同上
+- 远端 `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未变化
+
+完整命令与原始输出见 `evidence/git_delivery.log`。
