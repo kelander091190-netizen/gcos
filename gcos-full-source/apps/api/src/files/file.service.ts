@@ -1,4 +1,11 @@
-import { Inject, Injectable, Optional, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Optional,
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import {
   S3Client,
@@ -23,6 +30,7 @@ import { apiError } from '../common/api-error';
 import { S3_CLIENT, S3_BUCKET } from './minio.module';
 import { ScanQueueService } from './scan-queue';
 import { FileQuotaError, FileQuotaService } from './file-quota.service';
+import { BusinessMeteringBridge } from '../unified/business-metering.bridge';
 import {
   ALLOWED_COVER_TYPES,
   ALLOWED_DELIVERY_TYPES,
@@ -85,6 +93,7 @@ export class FileService {
     @Inject(S3_BUCKET) private readonly bucket: string,
     private readonly scanQueue: ScanQueueService,
     @Optional() private readonly quota?: FileQuotaService,
+    @Optional() private readonly metering?: BusinessMeteringBridge,
   ) {}
 
   /**
@@ -110,7 +119,9 @@ export class FileService {
         this.quota.assertUploadAllowed({ tenantId, userId, sizeBytes: dto.sizeBytes });
       } catch (error) {
         if (error instanceof FileQuotaError) {
-          throw new BadRequestException(JSON.stringify(apiError(error.code, error.message, 'upload')));
+          throw new BadRequestException(
+            JSON.stringify(apiError(error.code, error.message, 'upload')),
+          );
         }
         throw error;
       }
@@ -124,6 +135,15 @@ export class FileService {
     const objectKey = `tenants/${tenantId}/incoming/${id}/attempt-${uploadAttempt}.${safeExt(dto.contentType)}`;
 
     const file = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
+      // R1.1: reserve DB-level quota BEFORE the upload intent is issued, using
+      // the server-observed declared size. Fails closed when over quota.
+      await this.metering?.reserveInTx(client, {
+        tenantId,
+        userId,
+        action: 'FILE_STORED',
+        businessRef: id,
+        sizeBytes: dto.sizeBytes,
+      });
       const r = await client.query(
         `INSERT INTO file_object
            (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes,
@@ -241,7 +261,8 @@ export class FileService {
       allowedTypes,
     });
     if (!verdict.ok) {
-      const detected = sniffMagic(bytes) ?? (looksLikeText(bytes) ? 'text/plain' : 'application/octet-stream');
+      const detected =
+        sniffMagic(bytes) ?? (looksLikeText(bytes) ? 'text/plain' : 'application/octet-stream');
       const ext = file.filename.includes('.') ? file.filename.split('.').pop()!.toLowerCase() : '';
       return withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
         const reason = `BLOCKED:${verdict.code}: ${verdict.message}`;
@@ -275,6 +296,13 @@ export class FileService {
           requestId: null,
         });
         this.quota?.release(tenantId, actualSize);
+        // R1.1: failed persistence must RELEASE the DB-level reservation; no usage.
+        await this.metering?.onBusinessFailureInTx(client, {
+          tenantId,
+          userId,
+          action: 'FILE_STORED',
+          businessRef: fileId,
+        });
         return toView(r.rows[0]);
       });
     }
@@ -296,6 +324,16 @@ export class FileService {
             JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
           );
         }
+        // R1.1: the object is now durably persisted (HEAD + SHA verified).
+        // Confirm the DB-level quota reservation and append trusted usage in
+        // THIS SAME transaction, so success + metering can never diverge.
+        await this.metering?.onBusinessSuccessInTx(client, {
+          tenantId,
+          userId,
+          action: 'FILE_STORED',
+          businessRef: fileId,
+          sizeBytes: actualSize,
+        });
         return toView(r.rows[0]);
       },
     );
@@ -422,9 +460,12 @@ export class FileService {
     const ttl = clampDownloadTtl(PRESIGN_TTL);
     const nowMs = Date.now();
 
-    const evaluated = await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
-      const r = await client.query(
-        `SELECT f.*,
+    const evaluated = await withTenant(
+      this.pool,
+      { tenantId, userId },
+      async (client: PoolClient) => {
+        const r = await client.query(
+          `SELECT f.*,
                 EXISTS (
                   SELECT 1 FROM product p
                    WHERE p.tenant_id = f.tenant_id AND p.status <> 'archived'
@@ -432,48 +473,53 @@ export class FileService {
                 ) AS resource_bound
            FROM file_object f
           WHERE f.id = $1 AND f.tenant_id = $2`,
-        [fileId, tenantId],
-      );
-      const row = r.rows[0] as Record<string, unknown> | undefined;
-      const candidate = row ? (row as unknown as DownloadCandidate) : null;
-      const decision = authorizeDownload(candidate, {
-        tenantId,
-        userId,
-        role,
-        resourceBound: Boolean(row?.resource_bound),
-        canDownload: role !== 'buyer',
-      });
-      if (!decision.allowed) {
-        await writeFileSecurityEvent(client, {
+          [fileId, tenantId],
+        );
+        const row = r.rows[0] as Record<string, unknown> | undefined;
+        const candidate = row ? (row as unknown as DownloadCandidate) : null;
+        const decision = authorizeDownload(candidate, {
           tenantId,
-          fileId,
-          eventType: 'DOWNLOAD_DENIED',
-          reasonCode: decision.reason,
-          detail: {
-            message: 'download denied',
-            file_present: Boolean(row),
-            file_status: row?.status ?? null,
-            scan_status: row?.scan_status ?? null,
-            purpose: row?.purpose ?? null,
-            resource_bound: Boolean(row?.resource_bound),
-          },
-          actorId: userId,
-          actorRole: role,
-          resourceType: 'file_object',
-          resourceId: fileId,
-          requestId,
+          userId,
+          role,
+          resourceBound: Boolean(row?.resource_bound),
+          canDownload: role !== 'buyer',
         });
-        return { allowed: false as const, reason: decision.reason };
-      }
-      return { allowed: true as const, file: toView(row as Record<string, unknown>) };
-    });
+        if (!decision.allowed) {
+          await writeFileSecurityEvent(client, {
+            tenantId,
+            fileId,
+            eventType: 'DOWNLOAD_DENIED',
+            reasonCode: decision.reason,
+            detail: {
+              message: 'download denied',
+              file_present: Boolean(row),
+              file_status: row?.status ?? null,
+              scan_status: row?.scan_status ?? null,
+              purpose: row?.purpose ?? null,
+              resource_bound: Boolean(row?.resource_bound),
+            },
+            actorId: userId,
+            actorRole: role,
+            resourceType: 'file_object',
+            resourceId: fileId,
+            requestId,
+          });
+          return { allowed: false as const, reason: decision.reason };
+        }
+        return { allowed: true as const, file: toView(row as Record<string, unknown>) };
+      },
+    );
 
     if (!evaluated.allowed) {
       // Uniform 403: the caller learns nothing about which check failed; the
       // precise reason lives only in the append-only security event.
       throw new ForbiddenException(
         JSON.stringify(
-          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+          apiError(
+            'FILE_ACCESS_DENIED',
+            'File is not authorized for download',
+            requestId ?? 'download',
+          ),
         ),
       );
     }
@@ -483,7 +529,11 @@ export class FileService {
       await this.recordLinkExpired(tenantId, userId, role, fileId, requestId);
       throw new ForbiddenException(
         JSON.stringify(
-          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+          apiError(
+            'FILE_ACCESS_DENIED',
+            'File is not authorized for download',
+            requestId ?? 'download',
+          ),
         ),
       );
     }
@@ -502,7 +552,11 @@ export class FileService {
       await this.recordLinkExpired(tenantId, userId, role, fileId, requestId);
       throw new ForbiddenException(
         JSON.stringify(
-          apiError('FILE_ACCESS_DENIED', 'File is not authorized for download', requestId ?? 'download'),
+          apiError(
+            'FILE_ACCESS_DENIED',
+            'File is not authorized for download',
+            requestId ?? 'download',
+          ),
         ),
       );
     }

@@ -1,19 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { newUlid } from '@gcos/shared';
+import { BusinessMeteringBridge } from '../unified/business-metering.bridge';
 import type { PoolClient } from 'pg';
 import { DEFAULT_MAX_ATTEMPTS, type DistributionStatus } from './media.constants';
 import type { ChannelCapabilities } from './channel-adapter/channel-adapter.port';
 import { mediaError } from './media.errors';
 import { normalizePagination, resolveIdempotencyKey, toSafeNumber } from './media.logic';
-import {
-  MediaRepository,
-  paginationMeta,
-  type MediaActor,
-} from './media.repository';
-import {
-  canCancelDistribution,
-  canRetryDistribution,
-} from './distribution.logic';
+import { MediaRepository, paginationMeta, type MediaActor } from './media.repository';
+import { canCancelDistribution, canRetryDistribution } from './distribution.logic';
 import { normalizeCapabilities } from './media-channels.service';
 import { deriveProviderIdempotencyKey } from './media-reliability.logic';
 import type {
@@ -108,7 +102,10 @@ export interface CreateDistributionResult {
 
 @Injectable()
 export class MediaDistributionsService {
-  constructor(private readonly repo: MediaRepository) {}
+  constructor(
+    private readonly repo: MediaRepository,
+    @Optional() private readonly metering?: BusinessMeteringBridge,
+  ) {}
 
   /* ---------------------------- creation ------------------------------- */
 
@@ -117,12 +114,15 @@ export class MediaDistributionsService {
     const a = dto.schedule_at ?? null;
     const b = dto.scheduled_at ?? null;
     if (a !== null && b !== null && new Date(a).getTime() !== new Date(b).getTime()) {
-      throw mediaError.invalidInput('schedule_at and scheduled_at must not disagree; send only one of them');
+      throw mediaError.invalidInput(
+        'schedule_at and scheduled_at must not disagree; send only one of them',
+      );
     }
     const raw = a ?? b;
     if (raw === null) return null;
     const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) throw mediaError.invalidInput('schedule_at must be an ISO 8601 timestamp');
+    if (Number.isNaN(parsed.getTime()))
+      throw mediaError.invalidInput('schedule_at must be an ISO 8601 timestamp');
     return parsed;
   }
 
@@ -173,15 +173,21 @@ export class MediaDistributionsService {
       // 4. Idempotency key (header > body > generated).
       let idempotencyKey: string;
       try {
-        idempotencyKey = resolveIdempotencyKey(options.headerIdempotencyKey, dto.idempotency_key, () =>
-          newUlid(),
+        idempotencyKey = resolveIdempotencyKey(
+          options.headerIdempotencyKey,
+          dto.idempotency_key,
+          () => newUlid(),
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : '';
         if (message === 'MEDIA_IDEMPOTENCY_KEY_MISMATCH') {
-          throw mediaError.invalidInput('Idempotency-Key header and body idempotency_key must match');
+          throw mediaError.invalidInput(
+            'Idempotency-Key header and body idempotency_key must match',
+          );
         }
-        throw mediaError.invalidInput('idempotency_key must be 8-128 characters of [A-Za-z0-9._:-]');
+        throw mediaError.invalidInput(
+          'idempotency_key must be 8-128 characters of [A-Za-z0-9._:-]',
+        );
       }
 
       const scheduleAt = this.resolveSchedule(dto);
@@ -282,7 +288,9 @@ export class MediaDistributionsService {
       const row = current.rows[0];
       const status = String(row.status);
       if (status !== 'DRAFT') {
-        throw mediaError.stateConflict(`Only DRAFT distributions can be queued (current status=${status})`);
+        throw mediaError.stateConflict(
+          `Only DRAFT distributions can be queued (current status=${status})`,
+        );
       }
 
       // --- full publish preconditions -------------------------------------
@@ -322,7 +330,9 @@ export class MediaDistributionsService {
       }
       const channel = channelResult.rows[0];
       if (channel.provider_enabled !== true) {
-        throw mediaError.channelUnavailable(`Channel provider is not available: ${String(channel.provider_code)}`);
+        throw mediaError.channelUnavailable(
+          `Channel provider is not available: ${String(channel.provider_code)}`,
+        );
       }
       if (String(channel.status) !== 'CONNECTED') {
         throw mediaError.channelUnavailable(
@@ -343,7 +353,9 @@ export class MediaDistributionsService {
       const scheduleAt = row.schedule_at ? new Date(String(row.schedule_at)) : null;
       const scheduledInFuture = scheduleAt !== null && scheduleAt.getTime() > now.getTime();
       if (scheduledInFuture && capabilities.schedulable !== true) {
-        throw mediaError.channelUnavailable('Channel provider does not support scheduled publishing');
+        throw mediaError.channelUnavailable(
+          'Channel provider does not support scheduled publishing',
+        );
       }
 
       const nextAttemptAt = scheduledInFuture && scheduleAt ? scheduleAt : now;
@@ -356,6 +368,20 @@ export class MediaDistributionsService {
       if ((updated.rowCount ?? 0) === 0) {
         throw mediaError.fencingRejected({ reason: 'DRAFT status changed concurrently' });
       }
+
+      // R1.1: reserve DB-level quota at the real publish request point. The
+      // action is derived from the asset's server-known content type; the
+      // merchant cannot choose metric/quantity. Bridge is a no-op when DB
+      // metering is not configured.
+      const meteredAction = kind === 'video' ? 'VIDEO_PUBLISH' : 'POST_PUBLISH';
+      await this.metering?.reserveInTx(client, {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        action: meteredAction,
+        businessRef: id,
+        correlationId: requestId,
+      });
+
       const distribution = await this.loadView(client, ctx.tenantId, id);
       return { distribution, queued: true, reason: dto?.reason ?? null };
     });
@@ -416,7 +442,11 @@ export class MediaDistributionsService {
         results.push({
           index,
           outcome: 'error',
-          error: { code: domain.code, message: String(domain.message ?? ''), status: domain.status },
+          error: {
+            code: domain.code,
+            message: String(domain.message ?? ''),
+            status: domain.status,
+          },
         });
       }
     }
@@ -535,7 +565,9 @@ export class MediaDistributionsService {
       if (current.rowCount === 0) throw mediaError.notFound('Distribution');
       const status = String(current.rows[0].status);
       if (status === 'UNKNOWN_RESULT') {
-        throw mediaError.stateConflict('Distribution outcome is unknown; reconcile it before retrying');
+        throw mediaError.stateConflict(
+          'Distribution outcome is unknown; reconcile it before retrying',
+        );
       }
       if (!canRetryDistribution(status as DistributionStatus)) {
         throw mediaError.stateConflict(`Distribution in status ${status} cannot be retried`);
@@ -563,7 +595,9 @@ export class MediaDistributionsService {
       const status = String(current.rows[0].status);
       if (status === 'CANCELLED') return this.loadView(client, ctx.tenantId, id);
       if (status === 'UNKNOWN_RESULT') {
-        throw mediaError.stateConflict('Distribution outcome is unknown; reconcile it before cancelling');
+        throw mediaError.stateConflict(
+          'Distribution outcome is unknown; reconcile it before cancelling',
+        );
       }
       if (status === 'PUBLISHING') {
         throw mediaError.stateConflict('Distribution is being published and cannot be cancelled');
@@ -664,7 +698,12 @@ export class MediaDistributionsService {
       );
 
       const distribution = await this.loadView(client, ctx.tenantId, id);
-      return { distribution, resolution: dto.resolution, reconciled: true, external_id: externalId };
+      return {
+        distribution,
+        resolution: dto.resolution,
+        reconciled: true,
+        external_id: externalId,
+      };
     });
   }
 }

@@ -1,4 +1,11 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
 import type { Pool } from 'pg';
 import { newUlid } from '@gcos/shared';
 import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
@@ -10,6 +17,7 @@ import {
 } from './media.constants';
 import { withPlatformContext } from './media.repository';
 import { utcDayKey } from './media.logic';
+import { BusinessMeteringBridge } from '../unified/business-metering.bridge';
 import { ChannelAdapterRegistry } from './channel-adapter/channel-adapter.registry';
 import {
   CHANNEL_ERROR_CODES,
@@ -320,6 +328,7 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     @Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool,
     private readonly adapters: ChannelAdapterRegistry,
     @Optional() private readonly analytics?: MediaAnalyticsService,
+    @Optional() private readonly metering?: BusinessMeteringBridge,
   ) {
     this.workerId = resolveWorkerId();
     this.heartbeatMs = resolveLeaseHeartbeatMs();
@@ -360,7 +369,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
         );
       }
     } catch (error) {
-      this.logger.warn(`MediaDistributionWorker tick failed: ${String((error as Error)?.message ?? error)}`);
+      this.logger.warn(
+        `MediaDistributionWorker tick failed: ${String((error as Error)?.message ?? error)}`,
+      );
     } finally {
       this.ticking = false;
     }
@@ -368,7 +379,11 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
 
   /* ------------------------------ claim -------------------------------- */
 
-  private async claimDue(now: Date, limit: number, tenantId?: string | null): Promise<ClaimedRow[]> {
+  private async claimDue(
+    now: Date,
+    limit: number,
+    tenantId?: string | null,
+  ): Promise<ClaimedRow[]> {
     const nowIso = now.toISOString();
     const leaseUntilIso = new Date(now.getTime() + WORKER_LEASE_SECONDS * 1000).toISOString();
     return withPlatformContext(this.pool, WORKER_ACTOR, async (client) => {
@@ -391,7 +406,10 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
             limit,
           ]);
       if (claimed.rows.length === 0) return [];
-      await client.query(EXPIRE_STALE_ATTEMPTS_SQL, [claimed.rows.map((row) => String(row.id)), nowIso]);
+      await client.query(EXPIRE_STALE_ATTEMPTS_SQL, [
+        claimed.rows.map((row) => String(row.id)),
+        nowIso,
+      ]);
 
       const rows: ClaimedRow[] = [];
       for (const claimedRow of claimed.rows) {
@@ -406,8 +424,10 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
         const ctxResult = await client.query(CONTEXT_SQL, [id, tenantId, this.workerId]);
         const ctx = (ctxResult.rows[0] as Record<string, unknown> | undefined) ?? null;
         const providerCode =
-          ctx?.provider_code === null || ctx?.provider_code === undefined ? null : String(ctx.provider_code);
-        const adapterName = providerCode ? this.adapters.get(providerCode)?.code ?? null : null;
+          ctx?.provider_code === null || ctx?.provider_code === undefined
+            ? null
+            : String(ctx.provider_code);
+        const adapterName = providerCode ? (this.adapters.get(providerCode)?.code ?? null) : null;
 
         const attemptId = newUlid();
         await client.query(INSERT_ATTEMPT_SQL, [
@@ -515,7 +535,11 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  private buildPublishRequest(row: ClaimedRow, ctx: Record<string, unknown>, now: Date): ReliablePublishRequest {
+  private buildPublishRequest(
+    row: ClaimedRow,
+    ctx: Record<string, unknown>,
+    now: Date,
+  ): ReliablePublishRequest {
     return {
       distributionId: row.id,
       tenantId: row.tenant_id,
@@ -538,7 +562,11 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A thrown adapter error is UNKNOWN unless it is a definite account-state failure. */
-  private failureFromError(normalized: { code: string; message: string; retryable: boolean }): ReliablePublishResult {
+  private failureFromError(normalized: {
+    code: string;
+    message: string;
+    retryable: boolean;
+  }): ReliablePublishResult {
     const definite: string[] = [
       CHANNEL_ERROR_CODES.notConnected,
       CHANNEL_ERROR_CODES.authExpired,
@@ -661,9 +689,14 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     row: { id: string; tenant_id: string; attempt_count: number; provider_key: string },
     ctx: Record<string, unknown>,
     now: Date,
-  ): Promise<{ state: ExternalPublishState | null; adapter: ReturnType<ChannelAdapterRegistry['get']> }> {
+  ): Promise<{
+    state: ExternalPublishState | null;
+    adapter: ReturnType<ChannelAdapterRegistry['get']>;
+  }> {
     const providerCode =
-      ctx.provider_code === null || ctx.provider_code === undefined ? null : String(ctx.provider_code);
+      ctx.provider_code === null || ctx.provider_code === undefined
+        ? null
+        : String(ctx.provider_code);
     const adapter = providerCode ? this.adapters.get(providerCode) : null;
     if (!adapter) return { state: null, adapter: null };
     try {
@@ -732,7 +765,7 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       );
       const publishedAt =
         decision.status === 'SUCCEEDED'
-          ? (decision.resultPayload?.published_at as string | undefined) ?? nowIso
+          ? ((decision.resultPayload?.published_at as string | undefined) ?? nowIso)
           : null;
       const reconciledAt = decision.status === 'SUCCEEDED' && reconciled ? nowIso : null;
       const updated = await client.query(FINALIZE_SQL, [
@@ -774,6 +807,25 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       }
 
       if (decision.status === 'SUCCEEDED') {
+        // R1.1: real publish success -> confirm the DB-level reservation and
+        // append trusted usage IN THIS SAME transaction via the definer bridge.
+        // Metric/quantity come from the server reservation, never from here.
+        if (this.metering?.isEnabled()) {
+          const contentType = String(ctx.content_type ?? ctx.asset_content_type ?? '');
+          const meteredAction = contentType.startsWith('video/') ? 'VIDEO_PUBLISH' : 'POST_PUBLISH';
+          const occurredAt = publishedAt ?? nowIso;
+          // Throw on failure: the finalize transaction rolls back and the
+          // provider-idempotent publish is retried, so a succeeded publish can
+          // never remain permanently unmetered (recoverable by construction).
+          await this.metering.meterAndConfirmOnClient(client, {
+            tenantId: row.tenant_id,
+            userId: String(ctx.merchant_id ?? WORKER_ACTOR_ID),
+            action: meteredAction,
+            businessRef: row.id,
+            occurredAt,
+            correlationId: String(decision.platformPostRef ?? row.id),
+          });
+        }
         await this.insertMockTrafficEvents(
           client,
           {
@@ -830,7 +882,10 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     return { ...result, status: 'RECONCILED' };
   }
 
-  /** Process one claimed row: recovery query -> publish -> fenced finalize. */  async processRow(row: ClaimedRow, now: Date): Promise<WorkerRowResult> {
+  /** Process one claimed row: recovery query -> publish -> fenced finalize. */ async processRow(
+    row: ClaimedRow,
+    now: Date,
+  ): Promise<WorkerRowResult> {
     try {
       const ctx = row.ctx;
       if (!ctx) {
@@ -948,7 +1003,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       }
 
       const providerCode =
-        ctx.provider_code === null || ctx.provider_code === undefined ? null : String(ctx.provider_code);
+        ctx.provider_code === null || ctx.provider_code === undefined
+          ? null
+          : String(ctx.provider_code);
       const adapter = providerCode ? this.adapters.get(providerCode) : null;
       const precheck = evaluatePublishPreconditions({
         asset: ctx.asset_id
@@ -959,7 +1016,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
             }
           : null,
         assetScanStatus:
-          ctx.scan_status === null || ctx.scan_status === undefined ? null : String(ctx.scan_status),
+          ctx.scan_status === null || ctx.scan_status === undefined
+            ? null
+            : String(ctx.scan_status),
         channelAccount: ctx.channel_account_id
           ? { id: String(ctx.channel_account_id), deleted: Boolean(ctx.channel_deleted_at) }
           : null,
@@ -998,7 +1057,11 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
    * Merchant-triggered reconciliation of one row (tenant-scoped identity check).
    * Resolves UNKNOWN_RESULT / PUBLISHING / PROCESSING rows by ASKING the provider.
    */
-  async reconcileOne(distributionId: string, tenantId: string, now: Date = new Date()): Promise<WorkerRowResult> {
+  async reconcileOne(
+    distributionId: string,
+    tenantId: string,
+    now: Date = new Date(),
+  ): Promise<WorkerRowResult> {
     try {
       const loaded = await withPlatformContext(this.pool, WORKER_ACTOR, async (client) => {
         const result = await client.query(RECONCILE_LOAD_SQL, [distributionId, tenantId]);
@@ -1021,7 +1084,8 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
         generation: Number(loaded.generation ?? 0),
         attempt_id: String(loaded.last_attempt_id ?? ''),
         provider_key:
-          String(loaded.provider_idempotency_key ?? '') || deriveProviderIdempotencyKey(distributionId),
+          String(loaded.provider_idempotency_key ?? '') ||
+          deriveProviderIdempotencyKey(distributionId),
         prior_status: String(loaded.status),
         prior_intent_at: (loaded.publish_intent_at as string | null) ?? null,
         ctx: loaded,
@@ -1079,7 +1143,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
         final: false,
       };
     } catch (error) {
-      this.logger.warn(`Reconcile ${distributionId} failed: ${String((error as Error)?.message ?? error)}`);
+      this.logger.warn(
+        `Reconcile ${distributionId} failed: ${String((error as Error)?.message ?? error)}`,
+      );
       return {
         distribution_id: distributionId,
         tenant_id: tenantId,
@@ -1206,7 +1272,8 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       }
       const nowIso = now.toISOString();
       const generation = Number(row.generation ?? 0);
-      const status = outcome === 'PUBLISHED' ? 'SUCCEEDED' : outcome === 'FAILED' ? 'FAILED' : 'QUEUED';
+      const status =
+        outcome === 'PUBLISHED' ? 'SUCCEEDED' : outcome === 'FAILED' ? 'FAILED' : 'QUEUED';
       const result = JSON.stringify({
         manual_resolution: true,
         outcome,

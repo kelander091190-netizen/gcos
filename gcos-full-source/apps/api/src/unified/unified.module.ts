@@ -42,6 +42,10 @@ import {
   NotificationPreferencesController,
   InMemoryNotificationPreferenceStore,
 } from './notification-preferences.controller';
+import { DatabaseQuotaRepository } from './database-quota.repository';
+import { DbQuotaEnforcementService } from './db-quota-enforcement.service';
+import { BusinessMeteringBridge } from './business-metering.bridge';
+import { MeteredBusinessExecutor } from './metered-business-executor';
 
 /**
  * Second unified module — now with server-authoritative plan catalogue,
@@ -96,10 +100,23 @@ import {
     UsageService,
     QuotaEnforcementService,
     IncidentService,
+    DatabaseQuotaRepository,
+    DbQuotaEnforcementService,
+    BusinessMeteringBridge,
+    MeteredBusinessExecutor,
     PlatformGuard,
     MerchantRoleGuard,
     CsrfGuard,
   ],
-  exports: [SubscriptionService, UsageService, QuotaEnforcementService, IncidentService],
+  exports: [
+    SubscriptionService,
+    UsageService,
+    QuotaEnforcementService,
+    IncidentService,
+    DatabaseQuotaRepository,
+    DbQuotaEnforcementService,
+    BusinessMeteringBridge,
+    MeteredBusinessExecutor,
+  ],
 })
 export class UnifiedModule {}
