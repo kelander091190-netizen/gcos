@@ -588,7 +588,14 @@ export class MediaDistributionsService {
   async cancel(actor: MediaActor, id: string): Promise<Record<string, unknown>> {
     return this.repo.writeTenant(actor, async (client, ctx) => {
       const current = await client.query(
-        `SELECT status FROM media_distribution WHERE tenant_id = $1 AND id = $2 FOR UPDATE`,
+        `SELECT d.status,
+                (SELECT v.content_type
+                   FROM media_asset_version v
+                   JOIN media_asset a ON a.id = d.asset_id AND a.current_version = v.version_no
+                 ) AS content_type
+           FROM media_distribution d
+          WHERE d.tenant_id = $1 AND d.id = $2
+          FOR UPDATE OF d`,
         [ctx.tenantId, id],
       );
       if (current.rowCount === 0) throw mediaError.notFound('Distribution');
@@ -615,6 +622,19 @@ export class MediaDistributionsService {
           WHERE tenant_id = $1 AND id = $2`,
         [ctx.tenantId, id],
       );
+      // R1.2: cancellation of a not-yet-published distribution releases its
+      // quota reservation in the SAME tenant transaction. The action is derived
+      // from the server-known content_type; a CONFIRMED reservation makes the
+      // Bridge throw, which rolls back the cancellation instead of releasing
+      // already-metered usage. Missing/RELEASED/EXPIRED are idempotent no-ops.
+      const kind = mediaKindOf((current.rows[0].content_type as string | null) ?? null);
+      await this.metering?.onBusinessFailureInTx(client, {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        action: kind === 'video' ? 'VIDEO_PUBLISH' : 'POST_PUBLISH',
+        businessRef: id,
+        correlationId: id,
+      });
       return this.loadView(client, ctx.tenantId, id);
     });
   }

@@ -50,8 +50,10 @@ interface QuotaBasis {
 export class DbQuotaEnforcementService {
   constructor(
     @Inject(DATABASE_POOL) private readonly pool: Pool,
-    private readonly subscriptions: SubscriptionService,
-    private readonly dbQuota: DatabaseQuotaRepository,
+    // R1.2: explicit DI tokens — type-only injection loses its metadata under
+    // esbuild-based runners (vitest), leaving these undefined and failing open.
+    @Inject(SubscriptionService) private readonly subscriptions: SubscriptionService,
+    @Inject(DatabaseQuotaRepository) private readonly dbQuota: DatabaseQuotaRepository,
   ) {}
 
   /** Authoritative quota facts from the persisted snapshot. No client field. */
@@ -227,12 +229,31 @@ export class DbQuotaEnforcementService {
     occurredAt: string,
     sizeBytes?: number,
   ): Promise<{ confirmCode: string; usage: { eventId: string; inserted: boolean } }> {
+    if (reservation.tenantId !== tenantId) {
+      throw new UnifiedDomainError('USAGE_FORBIDDEN', 'Reservation tenant mismatch', 409);
+    }
+    // The action MUST come from the server-created reservation metric. Never
+    // infer it from a business-reference prefix: POST_PUBLISH was previously
+    // misclassified as VIDEO_PUBLISH by the fallback.
+    const actionByMetric: Readonly<Record<string, MeteredBusinessAction>> = Object.freeze({
+      [ACTION_METRIC.VIDEO_PUBLISH]: 'VIDEO_PUBLISH',
+      [ACTION_METRIC.POST_PUBLISH]: 'POST_PUBLISH',
+      [ACTION_METRIC.FILE_STORED]: 'FILE_STORED',
+    });
+    const action = actionByMetric[reservation.metric];
+    if (!action) {
+      throw new UnifiedDomainError(
+        'USAGE_INVALID',
+        `Unsupported reservation metric: ${reservation.metric}`,
+        422,
+      );
+    }
     const confirmCode = await this.dbQuota.confirmOn(client, tenantId, reservation.reservationId);
     const usage = await this.appendUsageOn(
       client,
       tenantId,
-      reservation.businessRef.startsWith('FILE:') ? 'FILE_STORED' : 'VIDEO_PUBLISH',
-      reservation.businessRef.replace(/^(FILE|VIDEO|POST):/, ''),
+      action,
+      reservation.businessRef,
       occurredAt,
       sizeBytes,
     );

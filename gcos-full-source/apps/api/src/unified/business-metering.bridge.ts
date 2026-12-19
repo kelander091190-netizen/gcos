@@ -25,6 +25,7 @@ import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { DatabaseQuotaRepository, type QuotaReservation } from './database-quota.repository';
 import { DbQuotaEnforcementService } from './db-quota-enforcement.service';
 import {
+  ACTION_METRIC,
   deriveTrustedUsageEvent,
   serverQuantityFor,
   type MeteredBusinessAction,
@@ -204,21 +205,50 @@ export class BusinessMeteringBridge {
     ctx: BusinessMeteringContext,
   ): Promise<BusinessMeteringReceipt | null> {
     if (!this.enabled || !this.dbQuota) return null;
-    const key = `${this.metricOf(ctx.action)}:${ctx.businessRef}`;
-    const reservation = await this.dbQuota.findByKeyOn(client, ctx.tenantId, key);
-    if (reservation && reservation.state === 'RESERVED') {
-      const confirmCode = await this.dbQuota.confirmOn(client, ctx.tenantId, reservation.id);
-      if (confirmCode === 'NOT_FOUND' || confirmCode === 'INVALID_STATE') {
-        throw new UnifiedDomainError(
-          'USAGE_FORBIDDEN',
-          `Quota confirm failed: ${confirmCode}`,
-          409,
-        );
-      }
+    const metric = this.metricOf(ctx.action);
+    // R1.2: the idempotency key is the FULL `metric:businessRef` and is matched
+    // exactly. A suffix-only match could credit a different metric's reservation.
+    const key = `${metric}:${ctx.businessRef}`;
+    const reservation = await this.dbQuota.findDetailedByKeyOn(client, ctx.tenantId, key);
+    if (!reservation) {
+      // Fail closed: a real success with no reservation must never be metered.
+      throw new UnifiedDomainError(
+        'USAGE_FORBIDDEN',
+        'Quota reservation missing for business success',
+        409,
+      );
+    }
+    this.assertReservationIdentity(reservation, ctx, metric, key);
+
+    const state = String(reservation.state);
+    if (state === 'CONFIRMED') {
+      // Idempotent replay of an already-metered success. The trusted eventId is
+      // deterministic, so appendUsageInTx is a safe no-op (ON CONFLICT DO
+      // NOTHING) that still returns the existing usage result.
+      const receipt = await this.appendUsageInTx(client, ctx);
+      return {
+        reservationId: String(reservation.id),
+        eventId: receipt.eventId,
+        usageAppended: receipt.inserted,
+        mode: 'DATABASE_AUTHORITATIVE',
+      };
+    }
+    if (state !== 'RESERVED') {
+      throw new UnifiedDomainError(
+        'USAGE_FORBIDDEN',
+        `Quota reservation invalid state for business success: ${state}`,
+        409,
+      );
+    }
+
+    // Only RESERVED may transition: confirm + append usage on the SAME client.
+    const confirmCode = await this.dbQuota.confirmOn(client, ctx.tenantId, String(reservation.id));
+    if (confirmCode !== 'CONFIRMED' && confirmCode !== 'ALREADY_CONFIRMED') {
+      throw new UnifiedDomainError('USAGE_FORBIDDEN', `Quota confirm failed: ${confirmCode}`, 409);
     }
     const receipt = await this.appendUsageInTx(client, ctx);
     return {
-      reservationId: reservation?.id ?? 'NONE',
+      reservationId: String(reservation.id),
       eventId: receipt.eventId,
       usageAppended: receipt.inserted,
       mode: 'DATABASE_AUTHORITATIVE',
@@ -231,20 +261,61 @@ export class BusinessMeteringBridge {
     ctx: BusinessMeteringContext,
   ): Promise<string | null> {
     if (!this.enabled || !this.dbQuota) return null;
-    const key = `${this.metricOf(ctx.action)}:${ctx.businessRef}`;
-    const reservation = await this.dbQuota.findByKeyOn(client, ctx.tenantId, key);
-    if (!reservation || reservation.state !== 'RESERVED') return 'NONE';
-    return this.dbQuota.releaseOn(client, ctx.tenantId, reservation.id);
+    const metric = this.metricOf(ctx.action);
+    const key = `${metric}:${ctx.businessRef}`;
+    const reservation = await this.dbQuota.findDetailedByKeyOn(client, ctx.tenantId, key);
+    if (!reservation) return 'NONE';
+    this.assertReservationIdentity(reservation, ctx, metric, key);
+
+    const state = String(reservation.state);
+    if (state === 'RELEASED' || state === 'EXPIRED') return 'NONE';
+    if (state === 'CONFIRMED') {
+      // Confirmed means usage was already appended: a failed business path must
+      // NEVER release it. Throw so the caller's transaction rolls back.
+      throw new UnifiedDomainError(
+        'USAGE_FORBIDDEN',
+        'Quota reservation already CONFIRMED; release forbidden',
+        409,
+      );
+    }
+    if (state !== 'RESERVED') {
+      throw new UnifiedDomainError(
+        'USAGE_FORBIDDEN',
+        `Quota reservation invalid state for business failure: ${state}`,
+        409,
+      );
+    }
+    return this.dbQuota.releaseByKeyOn(client, ctx.tenantId, key);
+  }
+
+  /** Fail closed when a reservation claims a different business fact. */
+  private assertReservationIdentity(
+    reservation: {
+      tenant_id: string;
+      metric: string;
+      business_ref: string | null;
+      idempotency_key: string;
+    },
+    ctx: BusinessMeteringContext,
+    metric: string,
+    key: string,
+  ): void {
+    if (
+      String(reservation.tenant_id) !== ctx.tenantId ||
+      String(reservation.metric) !== metric ||
+      String(reservation.business_ref ?? '') !== ctx.businessRef ||
+      String(reservation.idempotency_key) !== key
+    ) {
+      throw new UnifiedDomainError(
+        'USAGE_FORBIDDEN',
+        'Quota reservation identity mismatch (tenant/metric/businessRef)',
+        409,
+      );
+    }
   }
 
   private metricOf(action: MeteredBusinessAction): string {
-    return (
-      {
-        VIDEO_PUBLISH: 'video_publish',
-        POST_PUBLISH: 'post_publish',
-        FILE_STORED: 'file_storage_mb',
-      } as const
-    )[action];
+    return ACTION_METRIC[action];
   }
 
   /** Append trusted usage directly on a caller-supplied client (idempotent). */
@@ -325,6 +396,26 @@ export class BusinessMeteringBridge {
         409,
       );
     }
+    // R1.2: d.ok alone is not enough. The definer must ALSO report a successful
+    // confirm transition; otherwise we would append usage for a reservation
+    // that never moved to CONFIRMED.
+    const confirm = d.confirm;
+    const confirmCode =
+      confirm && typeof confirm === 'object'
+        ? String((confirm as Record<string, unknown>).code ?? '')
+        : '';
+    if (
+      !confirm ||
+      typeof confirm !== 'object' ||
+      (confirm as Record<string, unknown>).ok !== true ||
+      (confirmCode !== 'CONFIRMED' && confirmCode !== 'ALREADY_CONFIRMED')
+    ) {
+      throw new UnifiedDomainError(
+        'USAGE_INVALID',
+        `Meter-and-confirm confirm failed: ${confirmCode || 'MISSING_CONFIRM'}`,
+        409,
+      );
+    }
     return {
       usageInserted: Number(d.usage_inserted ?? 0),
       eventId: String(d.event_id ?? derived.event.eventId),
@@ -333,50 +424,20 @@ export class BusinessMeteringBridge {
     };
   }
 
-  /** Append usage from a committed business success without a prior reservation. */
-  async recordCommitted(ctx: BusinessMeteringContext): Promise<BusinessMeteringReceipt> {
-    this.assertEnabled();
-    const occurredAt = ctx.occurredAt ?? new Date().toISOString();
-    const derived = deriveTrustedUsageEvent({
-      action: ctx.action,
-      businessRef: ctx.businessRef,
-      tenantId: ctx.tenantId,
-      occurredAt,
-      sizeBytes: ctx.sizeBytes,
-    });
-    if (!derived.event) {
-      throw new UnifiedDomainError(
-        'USAGE_INVALID',
-        `Trusted metering rejected: ${derived.code}`,
-        422,
-      );
-    }
-    const event = derived.event;
-    return withTenant(
-      this.pool!,
-      { tenantId: ctx.tenantId, userId: ctx.userId },
-      async (client) => {
-        const r = await client.query(
-          `INSERT INTO public.usage_event (id, tenant_id, event_id, metric, quantity, occurred_at)
-         VALUES ($1,$2,$3,$4,$5,$6)
-         ON CONFLICT (tenant_id, event_id) DO NOTHING
-         RETURNING event_id`,
-          [
-            `M${Buffer.from(event.eventId).toString('hex').slice(0, 25).padEnd(25, '0')}`,
-            ctx.tenantId,
-            event.eventId,
-            event.metric,
-            event.quantity,
-            event.occurredAt,
-          ],
-        );
-        return {
-          reservationId: 'COMMITTED_NO_RESERVATION',
-          eventId: event.eventId,
-          usageAppended: (r.rowCount ?? 0) === 1,
-          mode: 'DATABASE_AUTHORITATIVE' as const,
-        };
-      },
+  /**
+   * Cross-tenant platform worker hook: release a reservation by its exact
+   * `metric:businessRef` key inside the caller's OWN transaction. No-op when
+   * database-authoritative metering is not configured.
+   */
+  async releaseByKeyOnClient(
+    client: PoolClient,
+    ctx: BusinessMeteringContext,
+  ): Promise<string | null> {
+    if (!this.enabled || !this.dbQuota) return null;
+    return this.dbQuota.releaseByKeyOn(
+      client,
+      ctx.tenantId,
+      `${this.metricOf(ctx.action)}:${ctx.businessRef}`,
     );
   }
 }

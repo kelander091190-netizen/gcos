@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+[90mstdout[2m | src/unified/phase38-r1-2-file-metering.integration.test.ts[2m > [22m[2mPhase38 R1.2 real FileService metering (NestJS + PG16)
+[22m[39mR12_DIAG { mode: [32m'postgres'[39m, poolHasPool: [33mtrue[39m, quotaService: [33mtrue[39m }
+
+ [31m❯[39m src/unified/phase38-r1-2-file-metering.integration.test.ts [2m([22m[2m8 tests[22m[2m | [22m[33m8 skipped[39m[2m)[22m[32m 80[2mms[22m[39m
+     [2m[90m↓[39m[22m 01 intent reserves + confirmed upload meters exactly one trusted usage in the business tx
+     [2m[90m↓[39m[22m 02 definite failure (HEAD not found) releases reservation with zero usage
+     [2m[90m↓[39m[22m 03 definite failure (sha256 mismatch) releases reservation with zero usage
+     [2m[90m↓[39m[22m 04 missing reservation fails closed: no usage and the business row stays pending
+     [2m[90m↓[39m[22m 05 repeated confirm never double-meters and never releases a CONFIRMED reservation
+     [2m[90m↓[39m[22m 06 repeated failing confirm is idempotent: no double release, no state damage
+     [2m[90m↓[39m[22m 07 classifyUpload violation persists a blocked file, releases and meters zero
+     [2m[90m↓[39m[22m 08 getSignedUrl failure releases the fresh DB reservation and leaks no memory quota
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-2-file-metering.integration.test.ts[2m > [22mPhase38 R1.2 real FileService metering (NestJS + PG16)
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/unified/phase38-r1-2-file-metering.integration.test.ts:[2m154:32[22m[39m
+    [90m152|[39m       quotaService[33m:[39m [33mBoolean[39m(moduleRef[33m.[39m[35mget[39m([33mDbQuotaEnforcementService[39m))[33m,[39m
+    [90m153|[39m     })[33m;[39m
+    [90m154|[39m     [34mexpect[39m(bridge[33m.[39m[34misEnabled[39m())[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m155|[39m   })[33m;[39m
+    [90m156|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [33m8 skipped[39m[90m (8)[39m
+[2m   Start at [22m 22:02:02
+[2m   Duration [22m 3.35s[2m (transform 1.22s, setup 0ms, import 3.04s, tests 80ms, environment 0ms)[22m
+

@@ -31,6 +31,7 @@ import { S3_CLIENT, S3_BUCKET } from './minio.module';
 import { ScanQueueService } from './scan-queue';
 import { FileQuotaError, FileQuotaService } from './file-quota.service';
 import { BusinessMeteringBridge } from '../unified/business-metering.bridge';
+import { UnifiedDomainError } from '../unified/unified.errors';
 import {
   ALLOWED_COVER_TYPES,
   ALLOWED_DELIVERY_TYPES,
@@ -91,10 +92,75 @@ export class FileService {
     @Inject(DATABASE_POOL) private readonly pool: Pool,
     @Inject(S3_CLIENT) private readonly s3: S3Client,
     @Inject(S3_BUCKET) private readonly bucket: string,
-    private readonly scanQueue: ScanQueueService,
-    @Optional() private readonly quota?: FileQuotaService,
-    @Optional() private readonly metering?: BusinessMeteringBridge,
+    // R1.2: explicit DI tokens. Type-only injection relies on emitted
+    // `design:paramtypes` metadata, which is stripped by esbuild-based runners
+    // (vitest). Without tokens the metering bridge silently resolves to
+    // undefined — a fail-open for business metering. Tokens make the wiring
+    // deterministic under tsc AND esbuild.
+    @Inject(ScanQueueService) private readonly scanQueue: ScanQueueService,
+    @Optional() @Inject(FileQuotaService) private readonly quota?: FileQuotaService,
+    @Optional() @Inject(BusinessMeteringBridge) private readonly metering?: BusinessMeteringBridge,
   ) {}
+
+  /**
+   * R1.2: file ids whose FILE_STORED reservation has already been released by
+   * this process. The DB release itself is idempotent (RELEASED/EXPIRED/missing
+   * -> no-op), but the in-process quota ledger has no such state machine, so a
+   * repeated failing confirm must not decrement it a second time.
+   */
+  private readonly releasedReservations = new Set<string>();
+
+  /**
+   * R1.2 — release the reservation for a DEFINITE upload failure.
+   *
+   * Runs on an INDEPENDENT transaction (never inside the business write tx),
+   * through the metering bridge, so a metering failure can never roll back the
+   * business decision. Idempotent by contract:
+   *   RESERVED                 -> RELEASED (real release)
+   *   RELEASED / EXPIRED / none -> 'NONE'  (already safe)
+   *   CONFIRMED                -> bridge throws USAGE_FORBIDDEN; swallowed here
+   *                               so a replay against an already-metered
+   *                               success can neither undo it nor mask the
+   *                               original business result.
+   * The in-memory quota is released only for failures we can confirm, and only
+   * once per file id. `memoryReserved=false` is used by createUploadIntent
+   * where the in-memory reserve has deliberately not happened yet.
+   */
+  private async releaseReservationOnFailure(
+    tenantId: string,
+    userId: string,
+    fileId: string,
+    sizeBytes: number,
+    memoryReserved = true,
+  ): Promise<void> {
+    if (this.metering?.isEnabled()) {
+      try {
+        await withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) =>
+          this.metering!.onBusinessFailureInTx(client, {
+            tenantId,
+            userId,
+            action: 'FILE_STORED',
+            businessRef: fileId,
+          }),
+        );
+      } catch (error) {
+        if (
+          error instanceof UnifiedDomainError &&
+          error.code === 'USAGE_FORBIDDEN' &&
+          /CONFIRMED|ALREADY/i.test(error.message)
+        ) {
+          // Already metered: never release a confirmed reservation, never
+          // touch the in-memory ledger for a business success.
+          return;
+        }
+        throw error;
+      }
+    }
+    if (!this.releasedReservations.has(fileId)) {
+      this.releasedReservations.add(fileId);
+      if (memoryReserved) this.quota?.release(tenantId, sizeBytes);
+    }
+  }
 
   /**
    * Create upload intent. Object key is an IMMUTABLE incoming key derived from a fresh
@@ -164,14 +230,26 @@ export class FileService {
       );
       return toView(r.rows[0]);
     });
-    this.quota?.reserve(tenantId, dto.sizeBytes);
 
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: objectKey,
-      ContentType: dto.contentType,
-    });
-    const uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: PRESIGN_TTL });
+    let uploadUrl: string;
+    try {
+      const command = new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: objectKey,
+        ContentType: dto.contentType,
+      });
+      uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: PRESIGN_TTL });
+    } catch (error) {
+      // R1.2: the DB reservation was created in the transaction above. If the
+      // signed URL cannot be issued, this request is a definite failure:
+      // release that reservation in an INDEPENDENT transaction. The in-memory
+      // quota is reserved only AFTER a successful presign, so nothing leaks.
+      await this.releaseReservationOnFailure(tenantId, userId, id, dto.sizeBytes, false).catch(
+        () => undefined,
+      );
+      throw error;
+    }
+    this.quota?.reserve(tenantId, dto.sizeBytes);
     return {
       file,
       upload_url: uploadUrl,
@@ -193,6 +271,9 @@ export class FileService {
   ): Promise<FileView> {
     const file = await this.getOwned(userId, tenantId, fileId);
     if (file.status !== 'pending') {
+      // R1.2: definite failure (e.g. a replay after confirm). The release helper
+      // is a no-op for RELEASED/EXPIRED/missing and refuses to touch CONFIRMED.
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new BadRequestException(
         JSON.stringify(apiError('FILE_NOT_READY', 'File is not in pending state', 'confirm')),
       );
@@ -203,6 +284,7 @@ export class FileService {
         new HeadObjectCommand({ Bucket: this.bucket, Key: file.object_key }),
       );
     } catch {
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new NotFoundException(
         JSON.stringify(
           apiError('FILE_NOT_FOUND', 'Uploaded object not found in storage', 'confirm'),
@@ -212,35 +294,47 @@ export class FileService {
     const versionId = head.VersionId;
     if (!versionId) {
       // Versioning is mandatory for the immutable-scan design; fail closed.
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new BadRequestException(
         JSON.stringify(apiError('FILE_NO_VERSION', 'Object versioning not available', 'confirm')),
       );
     }
     const actualSize = Number(head.ContentLength ?? -1);
     if (actualSize !== dto.sizeBytes || actualSize !== file.size_bytes) {
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new BadRequestException(
         JSON.stringify(apiError('VALIDATION_ERROR', 'Object size mismatch', 'confirm')),
       );
     }
     if ((head.ContentType ?? '') !== file.content_type || dto.contentType !== file.content_type) {
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new BadRequestException(
         JSON.stringify(apiError('VALIDATION_ERROR', 'Object content type mismatch', 'confirm')),
       );
     }
 
-    const obj = await this.s3.send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: file.object_key,
-        VersionId: versionId,
-      }),
-    );
+    let obj;
+    try {
+      obj = await this.s3.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: file.object_key,
+          VersionId: versionId,
+        }),
+      );
+    } catch (error) {
+      // R1.2: an unreadable object is a definite failure; release and rethrow
+      // the original storage error (no usage may be metered for it).
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
+      throw error;
+    }
     const chunks: Buffer[] = [];
     for await (const chunk of obj.Body as AsyncIterable<Uint8Array>)
       chunks.push(Buffer.from(chunk));
     const bytes = Buffer.concat(chunks);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     if (dto.sha256 && dto.sha256 !== sha256) {
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, file.size_bytes);
       throw new BadRequestException(
         JSON.stringify(apiError('VALIDATION_ERROR', 'sha256 mismatch', 'confirm')),
       );
@@ -264,47 +358,48 @@ export class FileService {
       const detected =
         sniffMagic(bytes) ?? (looksLikeText(bytes) ? 'text/plain' : 'application/octet-stream');
       const ext = file.filename.includes('.') ? file.filename.split('.').pop()!.toLowerCase() : '';
-      return withTenant(this.pool, { tenantId, userId }, async (client: PoolClient) => {
-        const reason = `BLOCKED:${verdict.code}: ${verdict.message}`;
-        const r = await client.query(
-          `UPDATE file_object SET
+      const blocked = await withTenant(
+        this.pool,
+        { tenantId, userId },
+        async (client: PoolClient) => {
+          const reason = `BLOCKED:${verdict.code}: ${verdict.message}`;
+          const r = await client.query(
+            `UPDATE file_object SET
              status='quarantined', scan_status='error', sha256=$3, incoming_version_id=$4,
              detected_mime=$5, extension=$6, quarantine_reason=$7, scan_result_detail=$7,
              updated_at=now()
            WHERE id=$1 AND tenant_id=$2 AND status='pending' RETURNING *`,
-          [fileId, tenantId, sha256, versionId, detected, ext, reason.slice(0, 500)],
-        );
-        if ((r.rowCount ?? 0) === 0) {
-          throw new NotFoundException(
-            JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
+            [fileId, tenantId, sha256, versionId, detected, ext, reason.slice(0, 500)],
           );
-        }
-        await writeFileSecurityEvent(client, {
-          tenantId,
-          fileId,
-          eventType: verdict.code,
-          detail: {
-            message: verdict.message,
-            declared: file.content_type,
-            detected,
-            filename: file.filename,
-          },
-          actorId: userId,
-          actorRole: null,
-          resourceType: 'file_object',
-          resourceId: fileId,
-          requestId: null,
-        });
-        this.quota?.release(tenantId, actualSize);
-        // R1.1: failed persistence must RELEASE the DB-level reservation; no usage.
-        await this.metering?.onBusinessFailureInTx(client, {
-          tenantId,
-          userId,
-          action: 'FILE_STORED',
-          businessRef: fileId,
-        });
-        return toView(r.rows[0]);
-      });
+          if ((r.rowCount ?? 0) === 0) {
+            throw new NotFoundException(
+              JSON.stringify(apiError('FILE_NOT_FOUND', 'File not found', 'confirm')),
+            );
+          }
+          await writeFileSecurityEvent(client, {
+            tenantId,
+            fileId,
+            eventType: verdict.code,
+            detail: {
+              message: verdict.message,
+              declared: file.content_type,
+              detected,
+              filename: file.filename,
+            },
+            actorId: userId,
+            actorRole: null,
+            resourceType: 'file_object',
+            resourceId: fileId,
+            requestId: null,
+          });
+          return toView(r.rows[0]);
+        },
+      );
+      // R1.2: the verdict is now durably persisted. Release the reservation on
+      // an INDEPENDENT transaction so a metering error cannot roll back the
+      // security decision (no usage is appended for a blocked upload).
+      await this.releaseReservationOnFailure(tenantId, userId, fileId, actualSize);
+      return blocked;
     }
 
     // Quarantine with exact version binding; do NOT mark available.

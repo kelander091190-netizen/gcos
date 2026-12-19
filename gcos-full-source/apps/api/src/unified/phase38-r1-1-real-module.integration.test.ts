@@ -168,7 +168,7 @@ describePg('Phase38 R1.1 real module integration (PG16)', () => {
           5,
           'core',
           SUB,
-          key,
+          key.slice(key.indexOf(':') + 1),
           'REAL_OK',
           'SERVER_AUTHORITATIVE',
         ],
@@ -176,7 +176,7 @@ describePg('Phase38 R1.1 real module integration (PG16)', () => {
       const d = res.rows[0].jsonb;
       const meter = await c.query(`SELECT public.gcos_meter_and_confirm($1,$2,$3,$4) AS jsonb`, [
         T,
-        key.slice(key.indexOf(':') + 1),
+        key,
         'METER-VIDEO_PUBLISH-' + key.slice(-16),
         new Date().toISOString(),
       ]);
@@ -204,7 +204,7 @@ describePg('Phase38 R1.1 real module integration (PG16)', () => {
           5,
           'core',
           SUB,
-          key,
+          key.slice(key.indexOf(':') + 1),
           'REAL_FAIL',
           'SERVER_AUTHORITATIVE',
         ],
@@ -242,7 +242,7 @@ describePg('Phase38 R1.1 real module integration (PG16)', () => {
           5,
           'core',
           SUB,
-          key,
+          key.slice(key.indexOf(':') + 1),
           'REPLAY',
           'SERVER_AUTHORITATIVE',
         ],
@@ -250,7 +250,7 @@ describePg('Phase38 R1.1 real module integration (PG16)', () => {
       for (let i = 0; i < 2; i++) {
         await c.query(`SELECT public.gcos_meter_and_confirm($1,$2,$3,$4)`, [
           T,
-          key.slice(key.indexOf(':') + 1),
+          key,
           eventId,
           new Date().toISOString(),
         ]);

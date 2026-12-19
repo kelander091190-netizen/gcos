@@ -1,0 +1,230 @@
+DROP DATABASE
+CREATE DATABASE
+COPIED_MIGRATIONS=73
+APPLY 0001_auth_tenant.sql
+psql:/tmp/gcos_r1_2_migrations/0001_auth_tenant.sql:103: NOTICE:  policy "tenant_isolation" for relation "tenant" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0001_auth_tenant.sql:110: NOTICE:  policy "membership_isolation" for relation "membership" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0001_auth_tenant.sql:116: NOTICE:  policy "profile_isolation" for relation "merchant_profile" does not exist, skipping
+APPLY 0002_store.sql
+psql:/tmp/gcos_r1_2_migrations/0002_store.sql:40: NOTICE:  policy "store_isolation" for relation "store" does not exist, skipping
+APPLY 0003_file_object.sql
+APPLY 0004_product.sql
+APPLY 0005_file_scan_security.sql
+APPLY 0006_orders_delivery.sql
+psql:/tmp/gcos_r1_2_migrations/0006_orders_delivery.sql:69: NOTICE:  trigger "trg_store_public_index" for relation "store" does not exist, skipping
+APPLY 0007_platform_admin.sql
+APPLY 0008_platform_owner_uniqueness.sql
+psql:/tmp/gcos_r1_2_migrations/0008_platform_owner_uniqueness.sql:39: NOTICE:  [0008] active PLATFORM_OWNER count before migration: 0
+APPLY 0009_platform_owner_lifecycle.sql
+APPLY 0010_platform_owner_audit_identity.sql
+APPLY 0011_website_builder.sql
+psql:/tmp/gcos_r1_2_migrations/0011_website_builder.sql:299: NOTICE:  trigger "trg_website_publish_public_index" for relation "website_publish" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0011_website_builder.sql:304: NOTICE:  trigger "trg_website_public_index" for relation "website" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0011_website_builder.sql:323: NOTICE:  trigger "trg_website_version_immutable" for relation "website_version" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0011_website_builder.sql:328: NOTICE:  trigger "trg_website_release_immutable" for relation "website_release" does not exist, skipping
+APPLY 0012_website_public_index_acl.sql
+APPLY 0013_quote_fee.sql
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:157: NOTICE:  policy "quote_isolation" for relation "quote" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:182: NOTICE:  policy "quote_order_binding_isolation" for relation "quote_order_binding" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:211: NOTICE:  policy "fee_line_isolation" for relation "fee_line" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:795: NOTICE:  trigger "trg_fee_line_immutable" for relation "fee_line" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:799: NOTICE:  trigger "trg_quote_column_guard" for relation "quote" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:803: NOTICE:  trigger "trg_fee_policy_global_guard" for relation "fee_policy_global" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0013_quote_fee.sql:807: NOTICE:  trigger "trg_fee_policy_region_guard" for relation "fee_policy_region" does not exist, skipping
+APPLY 0013_quote_access_write.patch.sql
+APPLY 0014a_cart_guard_fix.sql
+psql:/tmp/gcos_r1_2_migrations/0014a_cart_guard_fix.sql:211: NOTICE:  0014a: product_id_store_tenant_uq created
+APPLY 0014_cart.sql
+psql:/tmp/gcos_r1_2_migrations/0014_cart.sql:127: NOTICE:  policy "cart_isolation" for relation "public.cart" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0014_cart.sql:134: NOTICE:  policy "cart_item_isolation" for relation "public.cart_item" does not exist, skipping
+APPLY 0015_security_definer_owner_hardening.sql
+APPLY 0016_buyer_session.sql
+APPLY 0017_buyer_identity.sql
+APPLY 0018_quote_line.sql
+psql:/tmp/gcos_r1_2_migrations/0018_quote_line.sql:77: NOTICE:  policy "quote_line_isolation" for relation "public.quote_line" does not exist, skipping
+APPLY 0019_checkout_attempt.sql
+psql:/tmp/gcos_r1_2_migrations/0019_checkout_attempt.sql:70: NOTICE:  policy "checkout_attempt_isolation" for relation "public.checkout_attempt" does not exist, skipping
+APPLY 0020_guest_order_trust_anchor.sql
+APPLY 0021_order_fulfillment_bridge.sql
+psql:/tmp/gcos_r1_2_migrations/0021_order_fulfillment_bridge.sql:59: NOTICE:  policy "order_fulfillment_bridge_isolation" for relation "public.order_fulfillment_bridge" does not exist, skipping
+APPLY 0022_bridge_quote_optional.sql
+APPLY 0023_payment_event_intake.sql
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:307: NOTICE:  policy "pay_ei_provider_event_inbox_isolation" for relation "public.provider_event_inbox" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:314: NOTICE:  policy "pay_ei_event_conflict_isolation" for relation "public.event_conflict_record" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:321: NOTICE:  policy "pay_ei_payment_state_isolation" for relation "public.payment_state" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:328: NOTICE:  policy "pay_ei_payment_operation_isolation" for relation "public.payment_operation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:335: NOTICE:  policy "pay_ei_operation_control_isolation" for relation "public.operation_control" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:342: NOTICE:  policy "pay_ei_operation_attempt_isolation" for relation "public.operation_attempt" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:349: NOTICE:  policy "pay_ei_transition_audit_isolation" for relation "public.payment_state_transition_audit" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:356: NOTICE:  policy "pay_ei_alert_outbox_isolation" for relation "public.alert_outbox" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:363: NOTICE:  policy "pay_ei_worker_task_isolation" for relation "public.worker_task" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:370: NOTICE:  policy "pay_ei_recovery_audit_isolation" for relation "public.recovery_audit" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:446: NOTICE:  trigger "pay_ei_provider_event_inbox_append_only" for relation "public.provider_event_inbox" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:451: NOTICE:  trigger "pay_ei_event_conflict_record_append_only" for relation "public.event_conflict_record" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:456: NOTICE:  trigger "pay_ei_transition_audit_append_only" for relation "public.payment_state_transition_audit" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0023_payment_event_intake.sql:461: NOTICE:  trigger "pay_ei_recovery_audit_append_only" for relation "public.recovery_audit" does not exist, skipping
+APPLY 0024_financial_ledger.sql
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:87: NOTICE:  role "gcos_financial_platform_app" has already been granted membership in role "gcos_financial_platform_reader" by role "migadmin"
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:505: NOTICE:  policy "financial_idempotency_tenant_isolation" for relation "public.financial_idempotency" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:515: NOTICE:  policy "financial_event_tenant_isolation" for relation "public.financial_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:524: NOTICE:  policy "financial_event_state_transition_tenant_isolation" for relation "public.financial_event_state_transition" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:533: NOTICE:  policy "journal_tenant_isolation" for relation "public.journal" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:542: NOTICE:  policy "journal_line_tenant_isolation" for relation "public.journal_line" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:551: NOTICE:  policy "financial_observation_tenant_isolation" for relation "public.financial_observation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:560: NOTICE:  policy "financial_operation_tenant_isolation" for relation "public.financial_operation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:569: NOTICE:  policy "financial_reversal_state_tenant_isolation" for relation "public.financial_reversal_state" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:578: NOTICE:  policy "ledger_recovery_task_tenant_isolation" for relation "public.ledger_recovery_task" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:587: NOTICE:  policy "reconciliation_case_tenant_isolation" for relation "public.reconciliation_case" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:596: NOTICE:  policy "financial_audit_log_tenant_isolation" for relation "public.financial_audit_log" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:618: NOTICE:  trigger "trg_financial_event_immutable" for relation "public.financial_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:622: NOTICE:  trigger "trg_financial_event_state_transition_immutable" for relation "public.financial_event_state_transition" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:626: NOTICE:  trigger "trg_journal_immutable" for relation "public.journal" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:630: NOTICE:  trigger "trg_journal_line_immutable" for relation "public.journal_line" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:634: NOTICE:  trigger "trg_financial_observation_immutable" for relation "public.financial_observation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:638: NOTICE:  trigger "trg_financial_audit_immutable" for relation "public.financial_audit_log" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0024_financial_ledger.sql:642: NOTICE:  trigger "trg_account_mapping_policy_immutable" for relation "public.account_mapping_policy" does not exist, skipping
+APPLY 0025_refund_lifecycle.sql
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:106: NOTICE:  role "gcos_refund_platform_app" has already been granted membership in role "gcos_refund_platform_reader" by role "migadmin"
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:398: NOTICE:  policy "refund_request_tenant_isolation" for relation "public.refund_request" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:398: NOTICE:  policy "refund_status_transition_tenant_isolation" for relation "public.refund_status_transition" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:398: NOTICE:  policy "refund_evidence_identity_tenant_isolation" for relation "public.refund_evidence_identity" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:398: NOTICE:  policy "entitlement_revoke_task_tenant_isolation" for relation "public.entitlement_revoke_task" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:398: NOTICE:  policy "refund_audit_log_tenant_isolation" for relation "public.refund_audit_log" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:402: NOTICE:  policy "refund_allowed_transition_read" for relation "public.refund_allowed_transition" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:422: NOTICE:  trigger "trg_refund_transition_immutable" for relation "public.refund_status_transition" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:426: NOTICE:  trigger "trg_refund_audit_immutable" for relation "public.refund_audit_log" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0025_refund_lifecycle.sql:430: NOTICE:  trigger "trg_refund_evidence_identity_immutable" for relation "public.refund_evidence_identity" does not exist, skipping
+APPLY 0026_commercial_v1_operations.sql
+psql:/tmp/gcos_r1_2_migrations/0026_commercial_v1_operations.sql:101: NOTICE:  policy "merchant_review_tenant_isolation" for relation "public.merchant_review" does not exist, skipping
+APPLY 0027_mock_order_binding.sql
+psql:/tmp/gcos_r1_2_migrations/0027_mock_order_binding.sql:169: NOTICE:  trigger "order_binding_immutable_trg" for relation "public.order_settlement_evidence_binding" does not exist, skipping
+APPLY 0028_identity_persistence.sql
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:303: NOTICE:  policy "identity_entity_tenant_isolation" for relation "public.identity_entity" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:313: NOTICE:  policy "identity_person_tenant_isolation" for relation "public.identity_person" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:323: NOTICE:  policy "identity_relationship_tenant_isolation" for relation "public.identity_person_relationship" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:333: NOTICE:  policy "identity_case_tenant_isolation" for relation "public.identity_case" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:343: NOTICE:  policy "identity_kyb_tenant_isolation" for relation "public.identity_kyb_submission" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:353: NOTICE:  policy "identity_evidence_tenant_isolation" for relation "public.identity_evidence" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:363: NOTICE:  policy "identity_decision_tenant_isolation" for relation "public.identity_decision" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:373: NOTICE:  policy "identity_history_tenant_isolation" for relation "public.identity_review_history" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:383: NOTICE:  policy "identity_object_tenant_isolation" for relation "public.identity_encrypted_object" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:393: NOTICE:  policy "identity_audit_tenant_isolation" for relation "public.identity_access_audit" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:404: NOTICE:  trigger "identity_evidence_append_only" for relation "public.identity_evidence" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:408: NOTICE:  trigger "identity_decision_append_only" for relation "public.identity_decision" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:412: NOTICE:  trigger "identity_history_append_only" for relation "public.identity_review_history" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0028_identity_persistence.sql:416: NOTICE:  trigger "identity_audit_append_only" for relation "public.identity_access_audit" does not exist, skipping
+APPLY 0029_buyer_order_list.sql
+APPLY 0030_auth_onboarding_security.sql
+APPLY 0031_ops_outbox_persistence.sql
+APPLY 0032_phase7_ops_lifecycle_persistence.sql
+psql:/tmp/gcos_r1_2_migrations/0032_phase7_ops_lifecycle_persistence.sql:158: NOTICE:  policy "account_lifecycle_tenant_isolation" for relation "public.account_lifecycle" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0032_phase7_ops_lifecycle_persistence.sql:171: NOTICE:  policy "account_lifecycle_audit_tenant_isolation" for relation "public.account_lifecycle_audit" does not exist, skipping
+APPLY 0033_phase9_legal_hold_permission.sql
+APPLY 0034_phase9_mfa_recovery_request.sql
+APPLY 0035_ops_idempotency.sql
+APPLY 0036_phase11_provider_foundation.sql
+APPLY 0037_phase13_merchant_rbac_settlement.sql
+psql:/tmp/gcos_r1_2_migrations/0037_phase13_merchant_rbac_settlement.sql:78: NOTICE:  policy "merchant_permission_audit_tenant_isolation" for relation "public.merchant_permission_audit" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0037_phase13_merchant_rbac_settlement.sql:85: NOTICE:  policy "settlement_application_tenant_isolation" for relation "public.settlement_application" does not exist, skipping
+APPLY 0038_phase13_reporting_governance.sql
+psql:/tmp/gcos_r1_2_migrations/0038_phase13_reporting_governance.sql:46: NOTICE:  policy "reporting_metric_snapshot_isolation" for relation "public.reporting_metric_snapshot" does not exist, skipping
+APPLY 0039_phase13_w3_template_registry.sql
+psql:/tmp/gcos_r1_2_migrations/0039_phase13_w3_template_registry.sql:68: NOTICE:  trigger "trg_website_template_immutable" for relation "website_template" does not exist, skipping
+APPLY 0040_phase14_ops_mutation_idempotency.sql
+APPLY 0041_phase14_mfa_recovery_tenant_isolation.sql
+psql:/tmp/gcos_r1_2_migrations/0041_phase14_mfa_recovery_tenant_isolation.sql:48: NOTICE:  policy "mfa_recovery_request_tenant_isolation" for relation "public.mfa_recovery_request" does not exist, skipping
+APPLY 0042_phase17_buyer_cart_access.sql
+APPLY 0043_phase20_core_persistence_and_buyer_commerce.sql
+psql:/tmp/gcos_r1_2_migrations/0043_phase20_core_persistence_and_buyer_commerce.sql:68: NOTICE:  policy "service_profile_isolation" for relation "public.service_profile" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0043_phase20_core_persistence_and_buyer_commerce.sql:73: NOTICE:  policy "service_order_isolation" for relation "public.service_order" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0043_phase20_core_persistence_and_buyer_commerce.sql:78: NOTICE:  policy "service_order_event_isolation" for relation "public.service_order_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0043_phase20_core_persistence_and_buyer_commerce.sql:109: NOTICE:  policy "merchant_entity_binding_isolation" for relation "public.merchant_entity_binding" does not exist, skipping
+APPLY 0044_subscription_usage_and_incident.sql
+psql:/tmp/gcos_r1_2_migrations/0044_subscription_usage_and_incident.sql:114: NOTICE:  policy "merchant_subscription_isolation" for relation "public.merchant_subscription" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0044_subscription_usage_and_incident.sql:120: NOTICE:  policy "merchant_subscription_event_isolation" for relation "public.merchant_subscription_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0044_subscription_usage_and_incident.sql:125: NOTICE:  policy "usage_event_isolation" for relation "public.usage_event" does not exist, skipping
+APPLY 0045_platform_owner_revoke_session_privilege.sql
+APPLY 0046_phase31_merchant_invitation.sql
+psql:/tmp/gcos_r1_2_migrations/0046_phase31_merchant_invitation.sql:112: NOTICE:  policy "merchant_invitation_tenant_isolation" for relation "public.merchant_invitation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0046_phase31_merchant_invitation.sql:119: NOTICE:  policy "merchant_invitation_event_tenant_isolation" for relation "public.merchant_invitation_event" does not exist, skipping
+APPLY 0047_phase31_merchant_rbac.sql
+psql:/tmp/gcos_r1_2_migrations/0047_phase31_merchant_rbac.sql:103: NOTICE:  policy "merchant_role_tenant_isolation" for relation "public.merchant_role" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0047_phase31_merchant_rbac.sql:110: NOTICE:  policy "merchant_permission_tenant_isolation" for relation "public.merchant_permission" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0047_phase31_merchant_rbac.sql:117: NOTICE:  policy "merchant_role_permission_tenant_isolation" for relation "public.merchant_role_permission" does not exist, skipping
+APPLY 0048_phase31_ops_task.sql
+psql:/tmp/gcos_r1_2_migrations/0048_phase31_ops_task.sql:124: NOTICE:  policy "ops_task_scope_isolation" for relation "public.ops_task" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0048_phase31_ops_task.sql:143: NOTICE:  policy "ops_task_event_scope_isolation" for relation "public.ops_task_event" does not exist, skipping
+APPLY 0049_phase31_merchant_operating_config.sql
+psql:/tmp/gcos_r1_2_migrations/0049_phase31_merchant_operating_config.sql:51: NOTICE:  policy "merchant_operating_config_tenant_isolation" for relation "public.merchant_operating_config" does not exist, skipping
+APPLY 0050_phase32_feature_flag.sql
+psql:/tmp/gcos_r1_2_migrations/0050_phase32_feature_flag.sql:179: NOTICE:  policy "platform_feature_flag_scope_isolation" for relation "public.platform_feature_flag" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0050_phase32_feature_flag.sql:192: NOTICE:  policy "platform_feature_flag_scope_scope_isolation" for relation "public.platform_feature_flag_scope" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0050_phase32_feature_flag.sql:211: NOTICE:  policy "platform_feature_flag_event_scope_isolation" for relation "public.platform_feature_flag_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0050_phase32_feature_flag.sql:253: NOTICE:  policy "ops_platform_user_scope_isolation" for relation "public.ops_platform_user" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0050_phase32_feature_flag.sql:266: NOTICE:  policy "ops_platform_setting_scope_isolation" for relation "public.ops_platform_setting" does not exist, skipping
+APPLY 0051_phase32_order_idempotency.sql
+APPLY 0052_phase33_fee_rules.sql
+psql:/tmp/gcos_r1_2_migrations/0052_phase33_fee_rules.sql:92: NOTICE:  policy "fee_snapshot_scope_isolation" for relation "public.fee_snapshot" does not exist, skipping
+APPLY 0053_phase33_subscription_lifecycle.sql
+APPLY 0054_phase36_webhook_audit.sql
+psql:/tmp/gcos_r1_2_migrations/0054_phase36_webhook_audit.sql:89: NOTICE:  policy "provider_webhook_audit_scope_isolation" for relation "public.provider_webhook_audit" does not exist, skipping
+APPLY 0055_phase36_account_lifecycle_dual_guc.sql
+APPLY 0056_phase_unified_tenant_isolation.sql
+psql:/tmp/gcos_r1_2_migrations/0056_phase_unified_tenant_isolation.sql:66: NOTICE:  policy "order_access_tenant_isolation" for relation "public.order_access" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0056_phase_unified_tenant_isolation.sql:130: NOTICE:  policy "ops_dispute_tenant_platform_isolation" for relation "public.ops_dispute" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0056_phase_unified_tenant_isolation.sql:164: NOTICE:  policy "ops_dispute_evidence_parent_isolation" for relation "public.ops_dispute_evidence" does not exist, skipping
+APPLY 0057_phase_unified_platform_permission_restore.sql
+APPLY 0058_phase_automation_outbox_sla.sql
+psql:/tmp/gcos_r1_2_migrations/0058_phase_automation_outbox_sla.sql:239: NOTICE:  policy "ops_sla_rule_read" for relation "public.ops_sla_rule" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0058_phase_automation_outbox_sla.sql:242: NOTICE:  policy "ops_sla_rule_platform_write" for relation "public.ops_sla_rule" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0058_phase_automation_outbox_sla.sql:254: NOTICE:  policy "ops_sla_instance_tenant_platform_isolation" for relation "public.ops_sla_instance" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0058_phase_automation_outbox_sla.sql:267: NOTICE:  policy "ops_sla_event_tenant_platform_isolation" for relation "public.ops_sla_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0058_phase_automation_outbox_sla.sql:272: NOTICE:  policy "ops_sla_event_insert_isolation" for relation "public.ops_sla_event" does not exist, skipping
+APPLY 0059_phase_file_security.sql
+psql:/tmp/gcos_r1_2_migrations/0059_phase_file_security.sql:40: NOTICE:  policy "file_security_event_tenant_platform_isolation" for relation "public.file_security_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0059_phase_file_security.sql:45: NOTICE:  policy "file_security_event_insert_isolation" for relation "public.file_security_event" does not exist, skipping
+APPLY 0060_phase_media_native_core.sql
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:122: NOTICE:  policy "media_channel_provider_read_all" for relation "public.media_channel_provider" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_channel_account_tenant_platform_isolation" for relation "public.media_channel_account" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_asset_tenant_platform_isolation" for relation "public.media_asset" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_asset_version_tenant_platform_isolation" for relation "public.media_asset_version" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_campaign_tenant_platform_isolation" for relation "public.media_campaign" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_tracking_link_tenant_platform_isolation" for relation "public.media_tracking_link" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_distribution_tenant_platform_isolation" for relation "public.media_distribution" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_distribution_attempt_tenant_platform_isolation" for relation "public.media_distribution_attempt" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_traffic_event_tenant_platform_isolation" for relation "public.media_traffic_event" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_analytics_daily_tenant_platform_isolation" for relation "public.media_analytics_daily" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_growth_insight_tenant_platform_isolation" for relation "public.media_growth_insight" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_lead_tenant_platform_isolation" for relation "public.media_lead" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_lead_activity_tenant_platform_isolation" for relation "public.media_lead_activity" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_attribution_touch_tenant_platform_isolation" for relation "public.media_attribution_touch" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0060_phase_media_native_core.sql:556: NOTICE:  policy "media_order_attribution_tenant_platform_isolation" for relation "public.media_order_attribution" does not exist, skipping
+APPLY 0061_phase_outbox_fencing_v3.sql
+psql:/tmp/gcos_r1_2_migrations/0061_phase_outbox_fencing_v3.sql:149: NOTICE:  trigger "ops_outbox_delivery_attempt_guard_trg" for relation "public.ops_outbox_delivery_attempt" does not exist, skipping
+APPLY 0062_phase_platform_ops_permissions.sql
+APPLY 0063_phase_media_distribution_reliability.sql
+psql:/tmp/gcos_r1_2_migrations/0063_phase_media_distribution_reliability.sql:236: NOTICE:  policy "media_lead_retention_policy_tenant_platform_isolation" for relation "public.media_lead_retention_policy" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0063_phase_media_distribution_reliability.sql:308: NOTICE:  trigger "media_asset_version_file_guard_trg" for relation "public.media_asset_version" does not exist, skipping
+APPLY 0064_phase_file_download_authorization.sql
+psql:/tmp/gcos_r1_2_migrations/0064_phase_file_download_authorization.sql:81: NOTICE:  trigger "file_security_event_append_only_trg" for relation "public.file_security_event" does not exist, skipping
+APPLY 0065_phase_platform_media_read_permission.sql
+APPLY 0066_phase_platform_security_boundary.sql
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:79: WARNING:  role "gcos_app" has not been granted membership in role "gcos_platform_app" by role "migadmin"
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:80: WARNING:  role "gcos_platform_app" has not been granted membership in role "gcos_app" by role "migadmin"
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:164: NOTICE:  NEXT_0066 policy rewrite: total=37 (ops_scope=35 platform_context=2) leftover=0
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:359: NOTICE:  NEXT_0066 platform tables granted: 48
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:405: NOTICE:  policy "ops_audit_entry_insert_scope" for relation "public.ops_audit_entry" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:410: NOTICE:  policy "ops_audit_entry_select_scope" for relation "public.ops_audit_entry" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:415: NOTICE:  policy "ops_audit_entry_no_update" for relation "public.ops_audit_entry" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0066_phase_platform_security_boundary.sql:421: NOTICE:  policy "ops_audit_entry_no_delete" for relation "public.ops_audit_entry" does not exist, skipping
+APPLY 0067_internal_closure_tenant_context_guard.sql
+APPLY 0068_internal_closure_definer_owner_hardening.sql
+psql:/tmp/gcos_r1_2_migrations/0068_internal_closure_definer_owner_hardening.sql:95: NOTICE:  INT_CLOSURE_0068 reowned SECURITY DEFINER functions: 16
+APPLY 0069_internal_closure_read_all_policy_scope.sql
+APPLY 0070_internal_closure_reconciliation_execute_revoke.sql
+APPLY 0071_finance_governance_concurrency_guard.sql
+APPLY 0072_phase38_r1_1_database_quota_reservation.sql
+psql:/tmp/gcos_r1_2_migrations/0072_phase38_r1_1_database_quota_reservation.sql:79: NOTICE:  policy "quota_reservation_isolation" for relation "public.quota_reservation" does not exist, skipping
+psql:/tmp/gcos_r1_2_migrations/0072_phase38_r1_1_database_quota_reservation.sql:441: NOTICE:  function public.gcos_meter_and_confirm(pg_catalog.bpchar,text,text,timestamptz) does not exist, skipping
+APPLIED_MIGRATIONS_WITH_PATCH=74
+PG16_SETUP_DONE

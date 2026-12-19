@@ -43,6 +43,7 @@ import {
   InMemoryNotificationPreferenceStore,
 } from './notification-preferences.controller';
 import { DatabaseQuotaRepository } from './database-quota.repository';
+import { QuotaExpiryWorkerService } from './quota-expiry.worker';
 import { DbQuotaEnforcementService } from './db-quota-enforcement.service';
 import { BusinessMeteringBridge } from './business-metering.bridge';
 import { MeteredBusinessExecutor } from './metered-business-executor';
@@ -101,6 +102,7 @@ import { MeteredBusinessExecutor } from './metered-business-executor';
     QuotaEnforcementService,
     IncidentService,
     DatabaseQuotaRepository,
+    QuotaExpiryWorkerService,
     DbQuotaEnforcementService,
     BusinessMeteringBridge,
     MeteredBusinessExecutor,
@@ -114,6 +116,7 @@ import { MeteredBusinessExecutor } from './metered-business-executor';
     QuotaEnforcementService,
     IncidentService,
     DatabaseQuotaRepository,
+    QuotaExpiryWorkerService,
     DbQuotaEnforcementService,
     BusinessMeteringBridge,
     MeteredBusinessExecutor,

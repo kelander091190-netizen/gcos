@@ -6,7 +6,7 @@ import {
   OnModuleInit,
   Optional,
 } from '@nestjs/common';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { newUlid } from '@gcos/shared';
 import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import {
@@ -18,6 +18,7 @@ import {
 import { withPlatformContext } from './media.repository';
 import { utcDayKey } from './media.logic';
 import { BusinessMeteringBridge } from '../unified/business-metering.bridge';
+import type { MeteredBusinessAction } from '../unified/trusted-usage-metering';
 import { ChannelAdapterRegistry } from './channel-adapter/channel-adapter.registry';
 import {
   CHANNEL_ERROR_CODES,
@@ -750,6 +751,57 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  /** Server-owned action from the distribution's own asset content type. */
+  private meteredActionFor(ctx: Record<string, unknown>): MeteredBusinessAction {
+    const contentType = String(ctx.content_type ?? ctx.asset_content_type ?? '').toLowerCase();
+    return contentType.startsWith('video/') ? 'VIDEO_PUBLISH' : 'POST_PUBLISH';
+  }
+
+  /**
+   * THE single metering hook for EVERY real publish-success path: worker
+   * SUCCEEDED, provider reconciliation and manual PUBLISHED all go through the
+   * real Bridge.meterAndConfirmOnClient on the caller's transaction client.
+   * A throw here rolls the success transaction back, so a publish can never be
+   * committed as SUCCEEDED without usage. The stable provider idempotency key
+   * stays on the row for the next reconciliation to recover the metering.
+   */
+  private async meterSuccessInTx(
+    client: PoolClient,
+    row: { id: string; tenant_id: string; provider_key?: string | null },
+    ctx: Record<string, unknown>,
+    occurredAt: string,
+    correlationId?: string | null,
+  ): Promise<void> {
+    if (!this.metering?.isEnabled()) return;
+    await this.metering.meterAndConfirmOnClient(client, {
+      tenantId: row.tenant_id,
+      userId: String(ctx.merchant_id ?? WORKER_ACTOR_ID),
+      action: this.meteredActionFor(ctx),
+      businessRef: row.id,
+      occurredAt,
+      correlationId: correlationId ?? row.provider_key ?? row.id,
+    });
+  }
+
+  /**
+   * Terminal FAILURE / DEAD_LETTER: release the reservation in the SAME tx so
+   * a failed publish never holds quota. RETRY_WAIT / UNKNOWN_RESULT deliberately
+   * do NOT call this — their reservation must survive for the retry / reconcile.
+   */
+  private async releaseFailureInTx(
+    client: PoolClient,
+    row: { id: string; tenant_id: string },
+    ctx: Record<string, unknown>,
+  ): Promise<void> {
+    if (!this.metering?.isEnabled()) return;
+    await this.metering.releaseByKeyOnClient(client, {
+      tenantId: row.tenant_id,
+      userId: String(ctx.merchant_id ?? WORKER_ACTOR_ID),
+      action: this.meteredActionFor(ctx),
+      businessRef: row.id,
+    });
+  }
+
   /** Short finalize transaction (fenced CAS). */
   private async finalize(
     row: ClaimedRow,
@@ -807,25 +859,15 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
       }
 
       if (decision.status === 'SUCCEEDED') {
-        // R1.1: real publish success -> confirm the DB-level reservation and
-        // append trusted usage IN THIS SAME transaction via the definer bridge.
-        // Metric/quantity come from the server reservation, never from here.
-        if (this.metering?.isEnabled()) {
-          const contentType = String(ctx.content_type ?? ctx.asset_content_type ?? '');
-          const meteredAction = contentType.startsWith('video/') ? 'VIDEO_PUBLISH' : 'POST_PUBLISH';
-          const occurredAt = publishedAt ?? nowIso;
-          // Throw on failure: the finalize transaction rolls back and the
-          // provider-idempotent publish is retried, so a succeeded publish can
-          // never remain permanently unmetered (recoverable by construction).
-          await this.metering.meterAndConfirmOnClient(client, {
-            tenantId: row.tenant_id,
-            userId: String(ctx.merchant_id ?? WORKER_ACTOR_ID),
-            action: meteredAction,
-            businessRef: row.id,
-            occurredAt,
-            correlationId: String(decision.platformPostRef ?? row.id),
-          });
-        }
+        // Real success -> confirm + meter via the shared Bridge helper IN THIS
+        // SAME transaction. Replays are idempotent; failures throw and roll back.
+        await this.meterSuccessInTx(
+          client,
+          row,
+          ctx,
+          publishedAt ?? nowIso,
+          decision.platformPostRef,
+        );
         await this.insertMockTrafficEvents(
           client,
           {
@@ -842,6 +884,10 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
           now,
           reconciled,
         );
+      } else if (decision.status === 'FAILED' || decision.status === 'DEAD_LETTER') {
+        // Terminal failure -> free the reservation in this same transaction.
+        // RETRY_WAIT / UNKNOWN_RESULT intentionally keep it for recovery.
+        await this.releaseFailureInTx(client, row, ctx);
       }
 
       await client.query(CLOSE_ATTEMPT_SQL, [
@@ -1204,6 +1250,15 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
           fenced: true,
         };
       }
+      // Reconciled success is a REAL publish success: same Bridge path as a
+      // direct worker success, so a repeated reconcile never double-meters.
+      await this.meterSuccessInTx(
+        client,
+        row,
+        ctx,
+        (decision.resultPayload?.published_at as string | undefined) ?? nowIso,
+        decision.platformPostRef,
+      );
       await this.insertMockTrafficEvents(
         client,
         {
@@ -1306,6 +1361,18 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
           final: false,
           fenced: true,
         };
+      }
+      // Manual PUBLISHED is a real publish success and manual FAILED is a
+      // terminal failure: both use the same Bridge hooks in THIS transaction.
+      const meteringRow = {
+        id: distributionId,
+        tenant_id: tenantId,
+        provider_key: (row.provider_idempotency_key as string | null) ?? null,
+      };
+      if (outcome === 'PUBLISHED') {
+        await this.meterSuccessInTx(client, meteringRow, row, nowIso, `manual_${distributionId}`);
+      } else if (outcome === 'FAILED') {
+        await this.releaseFailureInTx(client, meteringRow, row);
       }
       return {
         distribution_id: distributionId,

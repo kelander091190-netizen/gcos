@@ -167,6 +167,54 @@ export class DatabaseQuotaRepository {
     return { id: String(r.rows[0].id), state: String(r.rows[0].state) };
   }
 
+  /**
+   * Detailed reservation lookup by FULL idempotency key (metric:businessRef).
+   * Returns the server-side business fields so callers can validate that the
+   * resolved row agrees with the tenant/metric/businessRef they expect before
+   * confirming or releasing. Exact key match; snake_case mirrors the DB columns.
+   */
+  async findDetailedByKeyOn(
+    client: PoolClient,
+    tenantId: string,
+    idempotencyKey: string,
+  ): Promise<{
+    id: string;
+    state: string;
+    tenant_id: string;
+    metric: string;
+    business_ref: string | null;
+    billing_period: string;
+    quantity: number;
+    quota_limit: number;
+    idempotency_key: string;
+    created_at: string;
+  } | null> {
+    const r = await client.query(
+      `SELECT id, state, tenant_id, metric, business_ref, billing_period,
+              quantity, quota_limit, idempotency_key, created_at
+         FROM public.quota_reservation
+        WHERE tenant_id = $1 AND idempotency_key = $2`,
+      [tenantId, idempotencyKey],
+    );
+    const row = r.rows[0];
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      state: String(row.state),
+      tenant_id: String(row.tenant_id),
+      metric: String(row.metric),
+      business_ref:
+        row.business_ref === null || row.business_ref === undefined
+          ? null
+          : String(row.business_ref),
+      billing_period: String(row.billing_period),
+      quantity: asNumber(row.quantity),
+      quota_limit: asNumber(row.quota_limit),
+      idempotency_key: String(row.idempotency_key),
+      created_at: String(row.created_at),
+    };
+  }
+
   /** Confirm (RESERVED -> CONFIRMED) inside the caller's transaction. */
   async confirmOn(client: PoolClient, tenantId: string, reservationId: string): Promise<string> {
     const res = await client.query(`SELECT public.gcos_quota_confirm($1,$2) AS jsonb`, [
@@ -175,7 +223,10 @@ export class DatabaseQuotaRepository {
     ]);
     const d = jsonb(res.rows[0]);
     const code = String(d.code ?? 'CONFIRM_UNKNOWN');
-    if (d.ok === false && code !== 'ALREADY_CONFIRMED') {
+    // Strict success contract: ok must be true AND the code must be an allowed
+    // terminal success. Anything else (NOT_FOUND / INVALID_STATE / race lost)
+    // fails closed instead of being treated as a benign no-op.
+    if (d.ok !== true || !['CONFIRMED', 'ALREADY_CONFIRMED'].includes(code)) {
       throw new UnifiedDomainError('USAGE_FORBIDDEN', `Quota confirm failed: ${code}`, 409);
     }
     return code;
@@ -189,8 +240,31 @@ export class DatabaseQuotaRepository {
     ]);
     const d = jsonb(res.rows[0]);
     const code = String(d.code ?? 'RELEASE_UNKNOWN');
-    if (d.ok === false && code !== 'ALREADY_RELEASED') {
+    if (d.ok !== true || !['RELEASED', 'ALREADY_RELEASED'].includes(code)) {
       throw new UnifiedDomainError('USAGE_FORBIDDEN', `Quota release failed: ${code}`, 409);
+    }
+    return code;
+  }
+
+  /**
+   * Release by FULL idempotency key via gcos_quota_release_by_key. Used by the
+   * cross-tenant media worker, which knows the key but not the reservation id.
+   * Strict success contract mirrors releaseOn; NO_RESERVATION is ok=true and
+   * is a benign idempotent no-op for a retry that never reserved.
+   */
+  async releaseByKeyOn(
+    client: PoolClient,
+    tenantId: string,
+    idempotencyKey: string,
+  ): Promise<string> {
+    const res = await client.query(`SELECT public.gcos_quota_release_by_key($1,$2) AS jsonb`, [
+      tenantId,
+      idempotencyKey,
+    ]);
+    const d = jsonb(res.rows[0]);
+    const code = String(d.code ?? 'RELEASE_UNKNOWN');
+    if (d.ok !== true || !['RELEASED', 'ALREADY_RELEASED', 'NO_RESERVATION'].includes(code)) {
+      throw new UnifiedDomainError('USAGE_FORBIDDEN', `Quota release by key failed: ${code}`, 409);
     }
     return code;
   }

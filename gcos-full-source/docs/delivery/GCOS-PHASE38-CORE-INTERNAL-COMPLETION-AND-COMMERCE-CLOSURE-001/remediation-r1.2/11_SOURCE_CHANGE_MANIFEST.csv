@@ -1,0 +1,64 @@
+path,change_type,purpose,evidence
+gcos-full-source/apps/api/src/files/file.service.ts,MODIFIED,P1-01 file definite-failure release + explicit DI tokens (fail-open fix),file_metering_nestjs.log
+gcos-full-source/apps/api/src/media/distribution.worker.ts,MODIFIED,P1-01 media terminal-failure/cancel release,media_metering_pg16.log
+gcos-full-source/apps/api/src/media/media-distributions.service.ts,MODIFIED,P1-01 media terminal-failure/cancel release,media_metering_pg16.log
+gcos-full-source/apps/api/src/unified/business-metering.bridge.ts,MODIFIED,"P0-01/P0-02/P1-03 exact-key metering, confirm aggregation and fail-closed reservation",r12_all_targeted.log
+gcos-full-source/apps/api/src/unified/database-quota.repository.ts,MODIFIED,P1-02 findDetailedByKeyOn/releaseByKeyOn + strict JSON ok checks,quota_idempotency_pg16.log
+gcos-full-source/apps/api/src/unified/db-quota-enforcement.service.ts,MODIFIED,P1-03 metric-derived action mapping + explicit DI tokens,quota_idempotency_pg16.log
+gcos-full-source/apps/api/src/unified/phase38-r1-1-real-module.integration.test.ts,MODIFIED,R1.1 PG16 regression adapted to full-key contract,09_ENGINEERING_REGRESSION.md
+gcos-full-source/apps/api/src/unified/phase38-r1-2-file-metering.integration.test.ts,ADDED,P1-01/P1-03 real NestJS FileService metering integration test,file_metering_nestjs.log
+gcos-full-source/apps/api/src/unified/phase38-r1-2-media-metering.integration.test.ts,ADDED,P0-01/P1-01 media metering bridge integration test,media_metering_pg16.log
+gcos-full-source/apps/api/src/unified/phase38-r1-2-quota-idempotency.integration.test.ts,ADDED,P1-02 same-key concurrency / idempotency integration test,quota_idempotency_pg16.log
+gcos-full-source/apps/api/src/unified/quota-expiry.worker.ts,ADDED,P1-04 real reservation-expiry scheduler entry point,quota_idempotency_pg16.log
+gcos-full-source/apps/api/src/unified/unified.module.ts,MODIFIED,P1-04 QuotaExpiryWorkerService registration,09_ENGINEERING_REGRESSION.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/00_FINAL_REPORT.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/01_AUDIT_FINDINGS_REMEDIATION.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/02_MEDIA_METERING_CLOSURE.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/03_FILE_METERING_CLOSURE.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/04_QUOTA_IDEMPOTENCY_CONCURRENCY.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/05_RESERVATION_LIFECYCLE.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/06_REAL_NEST_MODULE_INTEGRATION.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/07_PG16_EVIDENCE.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/08_RLS_SECURITY.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/09_ENGINEERING_REGRESSION.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/10_KNOWN_GAPS.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/11_SOURCE_CHANGE_MANIFEST.csv,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/12_GIT_DELIVERY.md,ADDED,R1.2 delivery documentation,00_FINAL_REPORT.md
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_build.log,ADDED,R1.2 raw regression/verification evidence log,api_build.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_lint.log,ADDED,R1.2 raw regression/verification evidence log,api_lint.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck_final.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck_final.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck_fix.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck_fix.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck_fix2.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck_fix2.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck_fix3.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck_fix3.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/api_typecheck_pre.log,ADDED,R1.2 raw regression/verification evidence log,api_typecheck_pre.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/backup_verify_pre_r1_2.log,ADDED,R1.2 raw regression/verification evidence log,backup_verify_pre_r1_2.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/file_metering_nestjs.log,ADDED,R1.2 raw regression/verification evidence log,file_metering_nestjs.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/file_metering_nestjs_diag.log,ADDED,R1.2 raw regression/verification evidence log,file_metering_nestjs_diag.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/format_check_all.log,ADDED,R1.2 raw regression/verification evidence log,format_check_all.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/manifest_verification.log,ADDED,R1.2 raw regression/verification evidence log,manifest_verification.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/media_metering_pg16.log,ADDED,R1.2 raw regression/verification evidence log,media_metering_pg16.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/pg16_setup.log,ADDED,R1.2 raw regression/verification evidence log,pg16_setup.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/phase38_r1_e2e_regression.log,ADDED,R1.2 raw regression/verification evidence log,phase38_r1_e2e_regression.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/prettier_check_r12_final.log,ADDED,R1.2 raw regression/verification evidence log,prettier_check_r12_final.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/prettier_check_r12_ts.log,ADDED,R1.2 raw regression/verification evidence log,prettier_check_r12_ts.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/prettier_write_r12.log,ADDED,R1.2 raw regression/verification evidence log,prettier_write_r12.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/prettier_write_r12_fix.log,ADDED,R1.2 raw regression/verification evidence log,prettier_write_r12_fix.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/prettier_write_r12_fix2.log,ADDED,R1.2 raw regression/verification evidence log,prettier_write_r12_fix2.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/quota_idempotency_pg16.log,ADDED,R1.2 raw regression/verification evidence log,quota_idempotency_pg16.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/r11_pg16_regression.log,ADDED,R1.2 raw regression/verification evidence log,r11_pg16_regression.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/r12_all_targeted.log,ADDED,R1.2 raw regression/verification evidence log,r12_all_targeted.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/rls_pg16.log,ADDED,R1.2 raw regression/verification evidence log,rls_pg16.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/root_build.log,ADDED,R1.2 raw regression/verification evidence log,root_build.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/root_lint.log,ADDED,R1.2 raw regression/verification evidence log,root_lint.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/root_test.log,ADDED,R1.2 raw regression/verification evidence log,root_test.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/typecheck.log,ADDED,R1.2 raw regression/verification evidence log,typecheck.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/verify_baseline.log,ADDED,R1.2 raw regression/verification evidence log,verify_baseline.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/verify_migration_ledger.log,ADDED,R1.2 raw regression/verification evidence log,verify_migration_ledger.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/web_build.log,ADDED,R1.2 raw regression/verification evidence log,web_build.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/web_build_final.log,ADDED,R1.2 raw regression/verification evidence log,web_build_final.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/web_typecheck.log,ADDED,R1.2 raw regression/verification evidence log,web_typecheck.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/worker_build.log,ADDED,R1.2 raw regression/verification evidence log,worker_build.log
+gcos-full-source/docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1.2/evidence/worker_typecheck.log,ADDED,R1.2 raw regression/verification evidence log,worker_typecheck.log
+gcos-full-source/infrastructure/db/0072_phase38_r1_1_database_quota_reservation.down.sql,MODIFIED,"P0-01/P1-02/P1-04 exact-key idempotency, release-by-key and expiry scheduler in DB layer",07_PG16_EVIDENCE.md
+gcos-full-source/infrastructure/db/0072_phase38_r1_1_database_quota_reservation.sql,MODIFIED,"P0-01/P1-02/P1-04 exact-key idempotency, release-by-key and expiry scheduler in DB layer",07_PG16_EVIDENCE.md
