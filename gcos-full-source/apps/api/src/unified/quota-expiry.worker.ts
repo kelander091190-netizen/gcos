@@ -60,8 +60,8 @@ export class QuotaExpiryWorkerService implements OnModuleInit, OnModuleDestroy {
   private running = false;
 
   constructor(
+    @Inject(DatabaseQuotaRepository) private readonly repo: DatabaseQuotaRepository,
     @Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool,
-    @Optional() private readonly repo?: DatabaseQuotaRepository,
   ) {
     this.ttlMs = quotaExpiryTtlMs();
     this.intervalMs = quotaExpiryIntervalMs();
@@ -70,7 +70,7 @@ export class QuotaExpiryWorkerService implements OnModuleInit, OnModuleDestroy {
   onModuleInit(): void {
     // Fail-closed: only a real postgres persistence mode with a real pool ticks.
     if (readUnifiedPersistenceMode() !== 'postgres') return;
-    if (!this.pool || !this.repo || !this.repo.hasPool()) return;
+    if (!this.pool || !this.repo.hasExpiryPool()) return;
     this.timer = setInterval(() => {
       void this.tick();
     }, this.intervalMs);
@@ -102,7 +102,7 @@ export class QuotaExpiryWorkerService implements OnModuleInit, OnModuleDestroy {
    * before `now - ttl` are eligible. Returns the number expired.
    */
   async runOnce(now: Date = new Date()): Promise<number> {
-    if (!this.repo || !this.repo.hasPool()) return 0;
+    if (!this.repo.hasExpiryPool()) return 0;
     const olderThan = new Date(now.getTime() - this.ttlMs);
     return this.repo.expireStale(olderThan);
   }

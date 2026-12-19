@@ -16,6 +16,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { newUlid } from '@gcos/shared';
 import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL } from '../db/database.module';
+import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { UnifiedDomainError } from './unified.errors';
 
 export interface QuotaReservation {
@@ -87,10 +88,20 @@ function asNumber(v: unknown, fallback = 0): number {
  */
 @Injectable()
 export class DatabaseQuotaRepository {
-  constructor(@Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool) {}
+  constructor(
+    @Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool,
+    // R1.3: global stale-reservation cleanup is a PLATFORM operation. It must
+    // run on gcos_platform_app; tenant business paths keep the app pool.
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly platformPool?: Pool,
+  ) {}
 
   hasPool(): boolean {
     return this.pool !== undefined;
+  }
+
+  /** Whether a pool is available for the platform-only expiry sweep. */
+  hasExpiryPool(): boolean {
+    return this.platformPool !== undefined || this.pool !== undefined;
   }
 
   /** Reserve inside the caller's transaction (client). Throws on DB failure. */
@@ -271,8 +282,12 @@ export class DatabaseQuotaRepository {
 
   /** Expire stale reservations. Returns the number expired. */
   async expireStale(olderThan: Date): Promise<number> {
-    if (!this.pool) return 0;
-    const res = await this.pool.query(`SELECT public.gcos_quota_expire_stale($1) AS expired`, [
+    // R1.3: prefer the dedicated platform pool. When it is absent (legacy
+    // direct-construction tests) the call still fails closed at the database
+    // guard instead of silently succeeding under an unauthorized role.
+    const expiryPool = this.platformPool ?? this.pool;
+    if (!expiryPool) return 0;
+    const res = await expiryPool.query(`SELECT public.gcos_quota_expire_stale($1) AS expired`, [
       olderThan.toISOString(),
     ]);
     return asNumber(res.rows[0]?.expired);

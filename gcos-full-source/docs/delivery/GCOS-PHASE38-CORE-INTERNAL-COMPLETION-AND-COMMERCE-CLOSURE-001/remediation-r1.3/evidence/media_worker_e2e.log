@@ -1,0 +1,26 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage[32m 92[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m02 text success meters POST_PUBLISH, not VIDEO_PUBLISH[32m 43[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m03 a completed distribution is never claimed or metered twice[32m 46[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m04 retryable publish failure keeps the reservation (RETRY_WAIT)[32m 40[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m05 terminal failure at max attempts releases the reservation[32m 39[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m06 provider timeout preserves reservation and marks UNKNOWN_RESULT[32m 39[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m07 reconciliation of a published provider confirms exactly once[32m 45[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m08 reconciliation that remains unknown does not release or meter[32m 31[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m09 manual PUBLISHED resolution meters through the real Bridge[32m 38[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m10 manual FAILED resolution releases through the real Bridge[32m 41[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m11 tenant-scoped dispatch cannot claim another tenant row[32m 34[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m12 two real workers racing on one row meter exactly once[32m 42[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m13 provider idempotency key stays stable across a retry[32m 73[2mms[22m[39m
+[33m[Nest] 75496  - [39m2026/12/20 06:00:28 [33m   WARN[39m [38;5;3m[MediaDistributionWorker] [39m[33mDistribution 01J00000000000000000000076 attempt 1 failed in worker transaction: Meter-and-confirm failed: RESERVATION_NOT_FOUND[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m14 stale RETRY_WAIT reservation is protected from platform expiry[32m 53[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m15 confirmed reservation stays CONFIRMED under stale sweep[32m 38[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m16 missing reservation fails closed: publish is not committed as SUCCEEDED[32m 33[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 06:00:25
+[2m   Duration [22m 2.15s[2m (transform 481ms, setup 0ms, import 1.12s, tests 787ms, environment 0ms)[22m
+
