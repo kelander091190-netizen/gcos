@@ -3,7 +3,7 @@
 ## 结果
 
 ```text
-FULL P0 BACKUP TO I:/GCOS: BLOCKED
+FULL P0 BACKUP TO <BACKUP_ROOT>: BLOCKED
 REASON: I: disk almost full (158G total, 639M available, 100% used)
 FALLBACK DELIVERY SNAPSHOT: PASS
 ```
@@ -17,7 +17,7 @@ FALLBACK DELIVERY SNAPSHOT: PASS
   - 后台执行：`OSError: [WinError 112] 磁盘空间不足。`
   - 错误栈：`gcos_backup.py` → `copy_and_manifest()` → `shutil.copy2()`。
 - 磁盘状态：`I: 158G total / 158G used / 639M avail / 100%`。
-- 未删除、未 prune、未覆盖 `I:/GCOS` 中任何历史备份；遵循 `I:/GCOS 只新增、不 prune` 政策。
+- 未删除、未 prune、未覆盖 `<BACKUP_ROOT>` 中任何历史备份；遵循 `<BACKUP_ROOT> 只新增、不 prune` 政策。
 - 失败执行在 `I:/s` 留下约 2.7G staging 数据；未擅自删除。
 
 ## 保全措施
@@ -25,7 +25,7 @@ FALLBACK DELIVERY SNAPSHOT: PASS
 已在空间充足的 E 盘生成非破坏性交付快照：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_COMMERCIAL_V1_DELIVERY_SNAPSHOT_20261203_1914.zip
+<AUTHORITY_ROOT>/GCOS_COMMERCIAL_V1_DELIVERY_SNAPSHOT_20261203_1914.zip
 ```
 
 快照包含：
@@ -41,6 +41,6 @@ E:/AI智能/2026-11-27-22-41-29/GCOS_COMMERCIAL_V1_DELIVERY_SNAPSHOT_20261203_19
 完整 P0 备份需要：
 1. 释放 I 盘空间，或
 2. 获得授权改用新的备份根目录，或
-3. 获得明确授权清理本轮失败 staging（不触碰 `I:/GCOS` 历史备份）。
+3. 获得明确授权清理本轮失败 staging（不触碰 `<BACKUP_ROOT>` 历史备份）。
 
 未获得上述条件前，该项保持 BLOCKED；不影响源码验收结论，但不得宣称本轮完整 P0 备份 PASS。

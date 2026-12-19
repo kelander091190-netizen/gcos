@@ -1,0 +1,408 @@
+--- a/scripts/credgen/credgen.py
++++ b/scripts/credgen/credgen.py
+--- <AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history/GCOS_MVP05_S2_CREDGEN_CPR003_20261130_223722/baseline_before_commit_persistence_repair/scripts/credgen/credgen.py	2026-11-30 22:38:38.646114400 +0800
++++ <AUTHORITY_WORKSPACE>/scripts/credgen/credgen.py	2026-11-30 22:41:05.804972600 +0800
+@@ -351,14 +351,16 @@
+     published: bool,
+     target: Path,
+     note: str,
++    failed_phase: str | None = None,
++    code: object | None = None,
+ ) -> None:
+     evidence_path = Path(path)
+     if not evidence_path.exists():
+         return
+     updated = make_recovery_evidence(
+         evidence.op,
+-        evidence.failed_phase,
+-        evidence.code,
++        failed_phase if failed_phase is not None else evidence.failed_phase,
++        code if code is not None else evidence.code,
+         published,
+         str(target),
+         journal_binding_digest(journal),
+@@ -422,20 +424,53 @@
+     recovery_path: str | Path,
+     published: bool,
+     target: str,
++    evidence: RecoveryEvidence | None = None,
+ ) -> tuple[Journal, bool]:
+     status = outcome.get("status")
+     code = normalize_pgcode(outcome.get("code", "P0001"))
++    target_path = Path(target) if target else Path("")
+     if status == "COMMITTED":
+-        return replace(journal, phase="S0.5", commit_status="COMMITTED", failed_phase=""), False
++        updated = replace(journal, phase="S0.5", commit_status="COMMITTED", failed_phase="")
++        write_journal(journal_path, updated)
++        if evidence is not None:
++            rebind_recovery_evidence(
++                recovery_path, evidence, updated, published, target_path,
++                note + " committed",
++            )
++        return updated, False
+     if status == "UNKNOWN":
+-        updated = replace(journal, commit_status="UNKNOWN", failed_phase="COMMIT_RESULT_UNKNOWN")
++        updated = replace(
++            journal,
++            phase="S6",
++            commit_status="UNKNOWN",
++            failed_phase="COMMIT_RESULT_UNKNOWN",
++        )
++        if evidence is not None:
++            rebind_recovery_evidence(
++                recovery_path, evidence, updated, published, target_path,
++                "commit result unknown",
++                failed_phase="COMMIT_RESULT_UNKNOWN",
++                code=code,
++            )
+         updated = enter_recovery(
+             journal_path, recovery_path, updated,
+             "COMMIT_RESULT_UNKNOWN", code, published, target, note,
+         )
+         return updated, True
+     if status == "FAILED":
+-        updated = replace(journal, commit_status="FAILED", failed_phase="COMMIT_PENDING")
++        updated = replace(
++            journal,
++            phase="S6",
++            commit_status="FAILED",
++            failed_phase="COMMIT_PENDING",
++        )
++        if evidence is not None:
++            rebind_recovery_evidence(
++                recovery_path, evidence, updated, published, target_path,
++                "commit failed",
++                failed_phase="COMMIT_PENDING",
++                code=code,
++            )
+         updated = enter_recovery(
+             journal_path, recovery_path, updated,
+             "COMMIT_PENDING", code, published, target, note,
+@@ -564,6 +599,8 @@
+     published = target.exists()
+     if journal.phase == "S6" and evidence is None:
+         fail("P0001")
++    if evidence is None and journal.commit_status in ("UNKNOWN", "FAILED"):
++        fail("P0001")
+     if evidence is not None:
+         validate_recovery_evidence(journal, evidence, target, published)
+     elif published:
+@@ -604,9 +641,20 @@
+             if committed_db == uncommitted_db:
+                 fail("P0001")
+             if committed_db:
+-                if journal.commit_status not in COMMIT_RECOVERY_STATES and journal.commit_status != "COMMITTED":
++                if journal.commit_status not in (COMMIT_RECOVERY_STATES + ("COMMITTING",)):
+                     fail("P0001")
+                 five_way_equal(args.op, journal, tmp_path, db_op, db_generation, db_role_oid)
++                if journal.commit_status == "COMMITTING":
++                    converged = replace(
++                        journal, phase="S0.5", commit_status="COMMITTED", failed_phase=""
++                    )
++                    write_journal(journal_path, converged)
++                    if evidence is not None:
++                        rebind_recovery_evidence(
++                            args.recovery_path, evidence, converged, published, target,
++                            "resume committed convergence",
++                        )
++                    journal = converged
+             else:
+                 if journal.commit_status == "COMMITTED":
+                     fail("P0001")
+@@ -614,17 +662,19 @@
+                     fail("P0001")
+                 four_way_equal(args.op, journal, tmp_path, db_op, db_generation, db_role_oid)
+                 phase = "COMMIT_PENDING"
+-                journal = replace(journal, phase="S0.4", commit_status="COMMITTING")
+-                write_journal(journal_path, journal)
+-                if evidence is not None:
+-                    rebind_recovery_evidence(
+-                        args.recovery_path, evidence, journal, published, target,
+-                        "resume commit pending",
+-                    )
++                if not (journal.commit_status in COMMIT_RECOVERY_STATES and evidence is not None):
++                    journal = replace(journal, phase="S0.4", commit_status="COMMITTING")
++                    write_journal(journal_path, journal)
++                    if evidence is not None:
++                        rebind_recovery_evidence(
++                            args.recovery_path, evidence, journal, published, target,
++                            "resume commit pending",
++                        )
+                 outcome = commit_generation(l2_conn, args.op, journal.expected_generation)
+                 journal, recovery_attempted = apply_commit_outcome(
+                     journal, outcome, "resume target_generation=" + str(journal.expected_generation),
+                     journal_path, args.recovery_path, published, str(target) if published else "",
++                    evidence=evidence,
+                 )
+                 if recovery_attempted:
+                     fail(outcome.get("code", "P0001"))
+
+--- /dev/null
++++ b/tests/credgen/test_commit_persistence_repair.py
+--- /dev/null	2026-11-30 22:47:08.000000000 +0800
++++ <AUTHORITY_WORKSPACE>/tests/credgen/test_commit_persistence_repair.py	2026-11-30 22:42:25.021914400 +0800
+@@ -0,0 +1,264 @@
++"""第三轮 A-06 COMMIT 持久化与崩溃恢复故障注入测试。
++
++全部使用 Fake Adapter、合成凭证与临时目录；不连接 PostgreSQL，不执行真实认证。
++"""
++
++from __future__ import annotations
++
++import contextlib
++import io
++import json
++import pathlib
++import sys
++import tempfile
++import unittest
++from dataclasses import replace
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "scripts" / "credgen"))
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++
++import credgen  # noqa: E402
++from fake_adapter import SYNTHETIC_CREDENTIAL  # noqa: E402
++from state import (  # noqa: E402
++    FencingError,
++    journal_binding_digest,
++    read_recovery_evidence,
++)
++from test_fencing import (  # noqa: E402
++    BASE_OP,
++    ledger_lines,
++    make_argv,
++    make_paths,
++    new_adapter,
++    run_main,
++)
++from test_recovery_auth_repair import prepare_resume  # noqa: E402
++
++
++class TestCommitPersistenceRepair(unittest.TestCase):
++    def test_committed_outcome_is_persisted_immediately(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++            snapshots = []
++
++            def recording(path, journal):
++                snapshots.append((journal.phase, journal.commit_status, journal.failed_phase))
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=recording):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++
++            self.assertEqual(code, 0, err)
++            self.assertIn(("S0.5", "COMMITTED", ""), snapshots)
++            committed_index = snapshots.index(("S0.5", "COMMITTED", ""))
++            ledger_indexes = [i for i, s in enumerate(snapshots) if i > committed_index]
++            self.assertTrue(ledger_indexes)
++            self.assertEqual(len(adapter.commit_calls), 1)
++
++    def test_committed_journal_write_failure_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.5" and journal.commit_status == "COMMITTED":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(len(adapter.commit_calls), 1)
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "COMMITTING")
++            self.assertEqual(journal.phase, "S6")
++            self.assertTrue(paths["recovery"].is_file())
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++
++    def test_committed_db_with_stale_journal_resumes_without_recommit(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.5" and journal.commit_status == "COMMITTED":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++
++            journal = credgen.read_journal(paths["journal"])
++            evidence = read_recovery_evidence(paths["recovery"])
++            self.assertEqual(journal_binding_digest(journal), evidence.journal_sha256)
++            self.assertEqual(journal.commit_status, "COMMITTING")
++
++            second_code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(second_code, 0, err)
++            self.assertEqual(len(adapter.commit_calls), 1)
++            self.assertEqual(
++                adapter.commit_calls, [{"op": journal.op, "generation": 11}]
++            )
++            converged = credgen.read_journal(paths["journal"])
++            self.assertEqual(converged.phase, "S0.5")
++            self.assertEqual(converged.commit_status, "COMMITTED")
++            self.assertEqual(converged.failed_phase, "")
++            self.assertEqual(read_recovery_evidence(paths["recovery"]).journal_sha256,
++                             journal_binding_digest(converged))
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            self.assertEqual(len(list(paths["tmp"].glob("*.tmp"))), 0)
++            lines = ledger_lines(paths, journal.op)
++            self.assertEqual(len(lines), 3)
++            self.assertEqual(sum(line.startswith("precheck ") for line in lines), 1)
++            self.assertEqual(sum(line.startswith("t08_attempt ") for line in lines), 1)
++            self.assertEqual(sum(line.startswith("t08_success ") for line in lines), 1)
++
++    def test_resume_after_successful_recovery_fails_closed_without_side_effects(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.5" and journal.commit_status == "COMMITTED":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                code, _, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            before_lines = ledger_lines(paths, journal.op)
++
++            second_code, second_out, second_err = run_main(
++                make_argv(paths, "resume", op=journal.op), adapter=adapter
++            )
++            self.assertEqual(second_code, 6)
++            self.assertEqual(second_err.strip(), "P0001")
++            self.assertEqual(len(adapter.commit_calls), 1)
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            self.assertEqual(ledger_lines(paths, journal.op), before_lines)
++            self.assertEqual(sum(c.auth_probes for c in adapter.connection_objects), 1)
++
++    def test_uncommitted_db_with_committed_journal_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "COMMITTING",
++                {"op_db": BASE_OP, "generation": 10, "role_oid": 1234},
++                with_evidence=False,
++            )
++            credgen.write_journal(
++                paths["journal"],
++                replace(credgen.read_journal(paths["journal"]), commit_status="COMMITTED"),
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(adapter.commit_calls, [])
++
++    def test_repeated_unknown_preserves_state_and_evidence(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.db_state = {"op_db": BASE_OP, "generation": 10, "role_oid": 1234}
++            adapter.injection["commit_unknown"] = True
++
++            first_code, out, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "UNKNOWN")
++
++            for _ in range(2):
++                code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++                self.assertEqual(code, 6)
++                self.assertEqual(err.strip(), "P0001")
++
++            self.assertEqual(len(adapter.commit_calls), 3)
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "UNKNOWN")
++            self.assertEqual(journal.failed_phase, "COMMIT_RESULT_UNKNOWN")
++            self.assertEqual(journal.phase, "S6")
++            evidence = read_recovery_evidence(paths["recovery"])
++            self.assertEqual(evidence.journal_sha256, journal_binding_digest(journal))
++            self.assertEqual(evidence.failed_phase, "COMMIT_RESULT_UNKNOWN")
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 0)
++
++    def test_unknown_with_committed_db_does_not_retry_commit(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.injection["commit_disconnect_after_success"] = True
++            code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "08006")
++
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "UNKNOWN")
++            self.assertEqual(len(adapter.commit_calls), 1)
++
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(adapter.commit_calls, [{"op": journal.op, "generation": 11}])
++            resumed = credgen.read_journal(paths["journal"])
++            self.assertEqual(resumed.commit_status, "UNKNOWN")
++            self.assertEqual(resumed.failed_phase, "COMMIT_RESULT_UNKNOWN")
++            self.assertEqual(read_recovery_evidence(paths["recovery"]).journal_sha256,
++                             journal_binding_digest(resumed))
++
++    def test_insufficient_evidence_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=False,
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(adapter.commit_calls, [])
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++
++    def test_stale_journal_resume_does_not_repeat_publish_or_auth(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.5" and journal.commit_status == "COMMITTED":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                code, _, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            self.assertEqual(len(ledger_lines(paths, journal.op)), 3)
++            self.assertEqual(sum(c.auth_probes for c in adapter.connection_objects), 1)
++            self.assertEqual(json.loads(out)["target"], str(paths["target"] / ("src5_" + journal.op + ".cred")))
++
++
++if __name__ == "__main__":
++    unittest.main()

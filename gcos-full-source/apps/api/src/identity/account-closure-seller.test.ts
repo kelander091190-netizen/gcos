@@ -259,6 +259,52 @@ describe('account closure prerequisites — positive / fail-closed / invariants'
     expect(prereq!.sql).toContain('l.user_id = $2');
   });
 
+  it('AUDIT-5.2: closeUnretained re-checks ALL obligations inside the closing transaction', () => {
+    // The close transition must pass a same-transaction preCommit guard that
+    // re-runs the full obligation check, so an obligation created after verify
+    // cannot be closed. Guard is executed before the CLOSED state write.
+    expect(STORE_SRC).toContain('assertClosurePrerequisitesOnClient(client, tenantId, userId, requestId)');
+    const closeBlock = STORE_SRC.slice(
+      STORE_SRC.indexOf('async closeUnretained'),
+      STORE_SRC.indexOf('async applyLegalHold'),
+    );
+    expect(closeBlock).toContain('(client) => this.assertClosurePrerequisitesOnClient');
+    // applyTransition invokes preCommit BEFORE the state UPDATE (race closure).
+    const transBlock = STORE_SRC.slice(
+      STORE_SRC.indexOf('private async applyTransition'),
+      STORE_SRC.indexOf('async getCurrent'),
+    );
+    const preCommitIdx = transBlock.indexOf('if (preCommit) await preCommit(client)');
+    const updateIdx = transBlock.indexOf('UPDATE public.account_lifecycle');
+    expect(preCommitIdx).toBeGreaterThan(-1);
+    expect(updateIdx).toBeGreaterThan(preCommitIdx);
+  });
+
+  it('AUDIT-5.2: an obligation appearing at close time aborts the close transaction', async () => {
+    // Fake lifecycle at GRACE so the transition guard itself passes (CLOSED is
+    // only reachable from GRACE); the obligation check (WITH me AS) returns
+    // seller_orders=1, which must fail closed via the preCommit guard INSIDE
+    // the same transaction, rolling it back and never reaching the CLOSED write.
+    const h = makePool((call) => {
+      if (call.sql.includes('WITH me AS')) return countsRow({ seller_orders: 1 });
+      if (call.sql.includes('FROM public.account_lifecycle WHERE')) {
+        return { rows: [{ ...lifecycleHeadRow(), state: 'GRACE' }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+    const { store } = storeWith(h);
+    let caught: unknown;
+    try {
+      await store.closeUnretained(TENANT, USER, OWNER, 'req-race');
+    } catch (err) {
+      caught = err;
+    }
+    expect(codeOf(caught)).toBe('ACCOUNT_CLOSURE_SELLER_OPEN_ORDERS');
+    expect(h.rollbacks.length).toBeGreaterThan(0);
+    // No CLOSED state write occurred.
+    expect(h.calls.some((c) => c.sql.includes('UPDATE public.account_lifecycle') && c.params[2] === 'CLOSED')).toBe(false);
+  });
+
   it('keeps the never-delete safety semantics and never emits NOT_SUPPORTED', () => {
     expect(STORE_SRC).toContain('permanentDeleteAllowed: false');
     expect(STORE_SRC).not.toMatch(/DELETE\s+FROM/gi);

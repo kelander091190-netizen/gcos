@@ -1,0 +1,562 @@
+--- a/apps/api/src/cart/cart.postgres.integration.harness.ts
++++ b/apps/api/src/cart/cart.postgres.integration.harness.ts
+@@ -100,6 +100,61 @@
+   }
+ }
+ 
++export interface PublicStoreIndexTarget {
++  slug: string;
++  tenantId: string;
++  storeId: string;
++}
++
++/**
++ * Single authoritative source for the three public_store_index rows this run
++ * may create. Slugs are derived from the validated run ULID exactly the same
++ * way seedFixtures uses them. No prefix, LIKE, tenant-range or all-row match
++ * is ever constructed here; cleanup and residual probing both consume these
++ * exact (slug, tenant_id, store_id) triples.
++ */
++export function fixtureStoreIndexTargets(ids: FixtureIds): readonly PublicStoreIndexTarget[] {
++  assertFixtureIds(ids);
++  const suffix = ids.runId.slice(-12).toLowerCase();
++  return [
++    { slug: `store-${suffix}-a`, tenantId: ids.tenantA, storeId: ids.storeA },
++    { slug: `store-${suffix}-o`, tenantId: ids.tenantA, storeId: ids.storeOther },
++    { slug: `store-${suffix}-b`, tenantId: ids.tenantB, storeId: ids.storeB },
++  ];
++}
++
++function fixtureStoreSlugs(ids: FixtureIds): { a: string; other: string; b: string } {
++  const [a, other, b] = fixtureStoreIndexTargets(ids).map((target) => target.slug);
++  return { a, other, b };
++}
++
++/** Flattened bind parameters for the exact-triple WHERE clause below. */
++function publicStoreIndexParams(ids: FixtureIds): string[] {
++  return fixtureStoreIndexTargets(ids).flatMap((target) => [
++    target.slug,
++    target.tenantId,
++    target.storeId,
++  ]);
++}
++
++/** Exact-triple predicate shared by residual detection and cleanup. */
++const PUBLIC_STORE_INDEX_WHERE = `(
++     slug = $8 AND tenant_id = $9 AND store_id = $10
++  ) OR (
++     slug = $11 AND tenant_id = $12 AND store_id = $13
++  ) OR (
++     slug = $14 AND tenant_id = $15 AND store_id = $16
++  )`;
++
++/** Same triple predicate renumbered for the standalone cleanup statement. */
++const PUBLIC_STORE_INDEX_CLEANUP_WHERE = `(
++     slug = $1 AND tenant_id = $2 AND store_id = $3
++  ) OR (
++     slug = $4 AND tenant_id = $5 AND store_id = $6
++  ) OR (
++     slug = $7 AND tenant_id = $8 AND store_id = $9
++  )`;
++
+ export function buyerRef(ids: FixtureIds, label: string): string {
+   return `buyer-${label}-${ids.runId.toLowerCase()}@example.com`;
+ }
+@@ -238,7 +293,7 @@
+       `INSERT INTO tenant (id, owner_user_id, name) VALUES ($1,$2,$3), ($4,$5,$6)`,
+       [ids.tenantA, ids.userA, `tenant-a-${ids.runId}`, ids.tenantB, ids.userB, `tenant-b-${ids.runId}`],
+     );
+-    const suffix = ids.runId.slice(-12).toLowerCase();
++    const slugs = fixtureStoreSlugs(ids);
+     // storeA = the single ACTIVE store of tenantA; storeOther = ARCHIVED store
+     // of tenantA (deleted_at set) used by CART-T4; storeB = ACTIVE store of
+     // tenantB. No tenant has two active stores.
+@@ -251,15 +306,15 @@
+         ids.storeA,
+         ids.tenantA,
+         'store-a',
+-        `store-${suffix}-a`,
++        slugs.a,
+         ids.storeOther,
+         ids.tenantA,
+         'store-other',
+-        `store-${suffix}-o`,
++        slugs.other,
+         ids.storeB,
+         ids.tenantB,
+         'store-b',
+-        `store-${suffix}-b`,
++        slugs.b,
+       ],
+     );
+     await client.query(
+@@ -363,7 +418,9 @@
+        (SELECT count(*) FROM cart WHERE id::text = ANY($6::text[]))::int AS cart,
+        (SELECT count(*) FROM cart_item WHERE tenant_id::text = ANY($2::text[]))::int AS cart_item,
+        (SELECT count(*) FROM approved_currency
+-          WHERE code = 'USD' AND created_by = $7)::int AS currency_by_this_run`,
++          WHERE code = 'USD' AND created_by = $7)::int AS currency_by_this_run,
++       (SELECT count(*) FROM public_store_index WHERE ${PUBLIC_STORE_INDEX_WHERE})::int
++         AS public_store_index_by_this_run`,
+     [
+       [ids.userA, ids.userB],
+       [ids.tenantA, ids.tenantB],
+@@ -372,6 +429,7 @@
+       [ids.quoteA, ids.quoteB, ids.quoteConsumed, ids.quoteExpired, ids.quoteCancelled],
+       [ids.cartA],
+       ids.userA,
++      ...publicStoreIndexParams(ids),
+     ],
+   );
+   const row = result.rows[0] as Record<string, string | number>;
+@@ -384,6 +442,14 @@
+  * Exact-ID cleanup. SET LOCAL session_replication_role=replica is transaction
+  * scoped and only used to remove immutable quote/fee fixtures; it is not used
+  * by any test assertion. No TRUNCATE and no global table reset.
++ *
++ * CLEANUP-REPAIR-003: trg_store_public_index is AFTER INSERT OR UPDATE only,
++ * and session_replication_role=replica suppresses it during cleanup. Store
++ * deletion therefore cannot remove public_store_index rows. We explicitly
++ * delete this run's exact (slug, tenant_id, store_id) triples BEFORE the store
++ * rows, in the same transaction. Re-running cleanup only matches those same
++ * three triples (zero rows on the second pass) and can never match another
++ * run's slug or a broad tenant/LIKE range.
+  */
+ export async function cleanupFixtures(
+   admin: Pool,
+@@ -419,6 +485,13 @@
+     await client.query('DELETE FROM cart_item WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+     await client.query('DELETE FROM cart WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+     await client.query('DELETE FROM product WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    // Exact-triple public index cleanup must precede store deletion. The
++    // store trigger is AFTER INSERT OR UPDATE (never DELETE) and is suppressed
++    // by session_replication_role=replica, so it cannot clean this table.
++    await client.query(
++      `DELETE FROM public_store_index WHERE ${PUBLIC_STORE_INDEX_CLEANUP_WHERE}`,
++      publicStoreIndexParams(ids),
++    );
+     await client.query('DELETE FROM store WHERE tenant_id::text = ANY($1::text[])', [tenants]);
+     await client.query('DELETE FROM tenant WHERE id::text = ANY($1::text[])', [tenants]);
+     await client.query('DELETE FROM app_user WHERE id::text = ANY($1::text[])', [
+--- a/apps/api/src/cart/cart.postgres.integration.test.ts
++++ b/apps/api/src/cart/cart.postgres.integration.test.ts
+@@ -2,7 +2,11 @@
+ import { newUlid } from '@gcos/shared';
+ import type { AuthContext } from '../auth/session.guard';
+ import { withTenant } from '../db/database.module';
+-import { APP_DB_USER, FROZEN_TEST_DB_NAME } from '../db/test-db.config';
++import {
++  APP_DB_USER,
++  FROZEN_TEST_DB_NAME,
++  loadTestDbEnvFile,
++} from '../db/test-db.config';
+ import { QuoteService } from '../quote/quote.service';
+ import {
+   cleanupFixtures,
+@@ -22,8 +26,11 @@
+  *
+  * HARNESS REPAIR COMPLETE (static only). This file is gated by RUN_DB_TESTS=1
+  * and a fail-closed loadTestDbConfig(). It is NOT executed in the repair task.
++ * When TEST_DB_ENV_FILE is set, credentials are loaded through the CRLF/LF-safe
++ * parser that normalizes only line endings and never trims value characters.
+  * Every test seeds its own run_id/ULID-scoped fixtures and cleans them up by
+- * exact ID sets. No TRUNCATE CASCADE, no shared-table reset, no CartModule swap.
++ * exact ID sets, including public_store_index. No TRUNCATE CASCADE, no
++ * shared-table reset, no CartModule swap.
+  *
+  * CART-T8 and CART-T9 remain NOT APPLICABLE (DB) because frozen 0014 contains
+  * no cart trigger. Never describe them as DB trigger PASS.
+@@ -94,6 +101,13 @@
+   let currencyInserted = false;
+ 
+   beforeAll(() => {
++    // CLEANUP-REPAIR-003: if an env-file path is supplied, normalize CRLF/LF
++    // only. The loader never prints or logs a credential and never trims the
++    // password value. Directly supplied process.env remains valid too.
++    const envFile = process.env.TEST_DB_ENV_FILE;
++    if (envFile !== undefined && envFile.length > 0) {
++      loadTestDbEnvFile(envFile);
++    }
+     pools = createHarnessPools();
+     // F-02: preserve the frozen isolated database identity. Never rename/rebuild.
+     expect(pools.config.database).toBe(FROZEN_TEST_DB_NAME);
+@@ -121,6 +135,12 @@
+ 
+   afterEach(async () => {
+     await cleanupFixtures(pools.adminPool, ids, currencyInserted);
++    // CLEANUP-REPAIR-003: cleanup is not trusted by assertion. Probe this
++    // run's exact ids (including public_store_index) and fail closed if any
++    // expected residue remains after cleanup.
++    const residual = await detectFixtureResidual(pools.adminPool, ids);
++    const nonzero = Object.entries(residual).filter(([, count]) => count !== 0);
++    expect(nonzero).toEqual([]);
+   });
+ 
+   afterAll(async () => {
+--- a/apps/api/src/db/test-db.config.ts
++++ b/apps/api/src/db/test-db.config.ts
+@@ -1,3 +1,5 @@
++import { readFileSync } from 'node:fs';
++
+ /**
+  * GCOS test-only database configuration (fail-closed).
+  *
+@@ -39,7 +41,8 @@
+   | 'DANGEROUS_DB_TARGET'
+   | 'TEST_DB_NAME_NOT_ALLOWED'
+   | 'ADMIN_USER_NOT_ALLOWED'
+-  | 'POOL_TARGET_MISMATCH';
++  | 'POOL_TARGET_MISMATCH'
++  | 'TEST_DB_ENV_FILE_UNREADABLE';
+ 
+ /** Stable, code-bearing error. Messages never contain URLs, passwords or credentials. */
+ export class TestDbConfigError extends Error {
+@@ -61,6 +64,91 @@
+   port: string;
+ }
+ 
++const TEST_DB_ENV_KEYS = ['TEST_DATABASE_URL', 'APP_DB_PASSWORD'] as const;
++type TestDbEnvKey = (typeof TEST_DB_ENV_KEYS)[number];
++
++/** Historical db.env names the gcos_app credential APP_PASSWORD. */
++const TEST_DB_ENV_ALIASES: Readonly<Record<string, TestDbEnvKey>> = {
++  TEST_DATABASE_URL: 'TEST_DATABASE_URL',
++  APP_DB_PASSWORD: 'APP_DB_PASSWORD',
++  APP_PASSWORD: 'APP_DB_PASSWORD',
++};
++
++export interface TestDbEnvFileLoadResult {
++  loaded: readonly TestDbEnvKey[];
++}
++
++/**
++ * Parse a test-only env file. CLEANUP-REPAIR-003 constraints:
++ *  - only CRLF and lone CR line endings are normalized to LF;
++ *  - values are taken byte-for-byte after '=': no trim, no quote stripping,
++ *    no alteration of internal or leading/trailing spaces;
++ *  - full-line comments and blank lines are skipped; inline '#' is data;
++ *  - only the two fail-closed connection keys are recognized;
++ *  - nothing is logged, so no credential can reach stdout/stderr.
++ */
++export function parseTestDbEnvFile(contents: string): Partial<Record<TestDbEnvKey, string>> {
++  const normalized = contents.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
++  const canonical: Partial<Record<TestDbEnvKey, string>> = {};
++  const aliasFallback: Partial<Record<TestDbEnvKey, string>> = {};
++
++  for (const line of normalized.split('\n')) {
++    const trimmed = line.trim();
++    if (trimmed.length === 0 || trimmed.startsWith('#')) continue;
++    const separator = line.indexOf('=');
++    if (separator < 0) continue;
++    const key = line.slice(0, separator).trim();
++    const value = line.slice(separator + 1);
++    const target = TEST_DB_ENV_ALIASES[key];
++    if (target === undefined) continue;
++
++    if (key === target) {
++      canonical[target] = value;
++    } else if (aliasFallback[target] === undefined) {
++      aliasFallback[target] = value;
++    }
++  }
++
++  // A canonical key always wins; APP_PASSWORD is only a fallback alias.
++  for (const key of TEST_DB_ENV_KEYS) {
++    if (canonical[key] === undefined && aliasFallback[key] !== undefined) {
++      canonical[key] = aliasFallback[key];
++    }
++  }
++  return canonical;
++}
++
++/**
++ * Load only TEST_DATABASE_URL / APP_DB_PASSWORD from an explicit env-file path.
++ * The caller stays fail-closed: loadTestDbConfig() still validates everything
++ * and no POSTGRES_* fallback is introduced. Errors never include file contents.
++ */
++export function loadTestDbEnvFile(
++  filePath: string,
++  env: NodeJS.ProcessEnv = process.env,
++): TestDbEnvFileLoadResult {
++  let contents: string;
++  try {
++    contents = readFileSync(filePath, 'utf8');
++  } catch {
++    throw new TestDbConfigError(
++      'TEST_DB_ENV_FILE_UNREADABLE',
++      'TEST_DB_ENV_FILE could not be read.',
++    );
++  }
++
++  const parsed = parseTestDbEnvFile(contents);
++  const loaded: TestDbEnvKey[] = [];
++  for (const key of TEST_DB_ENV_KEYS) {
++    const value = parsed[key];
++    if (value !== undefined) {
++      env[key] = value;
++      loaded.push(key);
++    }
++  }
++  return { loaded };
++}
++
+ function isNonEmptyString(value: unknown): value is string {
+   return typeof value === 'string' && value.trim().length > 0;
+ }
+--- a/apps/api/src/db/test-db.config.test.ts
++++ b/apps/api/src/db/test-db.config.test.ts
+@@ -1,6 +1,11 @@
+-import { describe, it, expect } from 'vitest';
++import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { afterEach, describe, it, expect } from 'vitest';
+ import {
+   loadTestDbConfig,
++  loadTestDbEnvFile,
++  parseTestDbEnvFile,
+   TestDbConfigError,
+   type TestDbConfigErrorCode,
+   APP_DB_USER,
+@@ -367,3 +372,85 @@
+     expect(env).toEqual(snapshot);
+   });
+ });
++
++describe('test db env-file loader — CRLF/LF safety', () => {
++  const tempDirs: string[] = [];
++
++  afterEach(() => {
++    while (tempDirs.length > 0) {
++      const dir = tempDirs.pop();
++      if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
++    }
++  });
++
++  function writeEnv(contents: string): string {
++    const dir = mkdtempSync(join(tmpdir(), 'gcos-test-env-'));
++    tempDirs.push(dir);
++    const file = join(dir, 'db.env');
++    writeFileSync(file, contents, 'utf8');
++    return file;
++  }
++
++  it('treats LF and CRLF files identically without trimming password characters', () => {
++    // Fake test-secret only. Leading/trailing/internal spaces and '#' are data.
++    const secret = '  spa#ce pass  ';
++    const url = `postgresql://${ADMIN_USER}:${ADMIN_PASSWORD}@${HOST}:${PORT}/${TEST_DB_NAME}`;
++    const lf = writeEnv(`TEST_DATABASE_URL=${url}\nAPP_DB_PASSWORD=${secret}\n`);
++    const crlf = writeEnv(`TEST_DATABASE_URL=${url}\r\nAPP_DB_PASSWORD=${secret}\r\n`);
++
++    const lfEnv: NodeJS.ProcessEnv = {};
++    const crlfEnv: NodeJS.ProcessEnv = {};
++    expect(loadTestDbEnvFile(lf, lfEnv).loaded).toEqual([
++      'TEST_DATABASE_URL',
++      'APP_DB_PASSWORD',
++    ]);
++    expect(loadTestDbEnvFile(crlf, crlfEnv).loaded).toEqual([
++      'TEST_DATABASE_URL',
++      'APP_DB_PASSWORD',
++    ]);
++
++    expect(lfEnv.APP_DB_PASSWORD).toBe(secret);
++    expect(crlfEnv.APP_DB_PASSWORD).toBe(secret);
++    expect(crlfEnv).toEqual(lfEnv);
++
++    const cfg = loadTestDbConfig(crlfEnv);
++    // URL.password stays percent-encoded; decode before asserting the exact
++    // caller-supplied characters survived CRLF normalization unchanged.
++    expect(decodeURIComponent(new URL(cfg.appConnectionString).password)).toBe(secret);
++  });
++
++  it('maps historical APP_PASSWORD but lets canonical APP_DB_PASSWORD win', () => {
++    const file = writeEnv(
++      '# historical isolated db.env\r\n' +
++        'APP_PASSWORD=fallback-secret\r\n' +
++        'APP_DB_PASSWORD=canonical-secret\r\n' +
++        'POSTGRES_PASSWORD=must-be-ignored\r\n',
++    );
++    const parsed = parseTestDbEnvFile('APP_PASSWORD=fallback-secret\r\n');
++    expect(parsed.APP_DB_PASSWORD).toBe('fallback-secret');
++
++    const env: NodeJS.ProcessEnv = {};
++    loadTestDbEnvFile(file, env);
++    expect(env.APP_DB_PASSWORD).toBe('canonical-secret');
++    expect('POSTGRES_PASSWORD' in env).toBe(false);
++  });
++
++  it('fails closed with a secret-free error when the env file is unreadable', () => {
++    const dir = mkdtempSync(join(tmpdir(), 'gcos-test-env-'));
++    tempDirs.push(dir);
++    const missing = join(dir, 'missing.env');
++    const secret = 'must-not-appear';
++    const env: NodeJS.ProcessEnv = { APP_DB_PASSWORD: secret };
++    expectErrorCode(() => loadTestDbEnvFile(missing, env), 'TEST_DB_ENV_FILE_UNREADABLE');
++    expect(env.APP_DB_PASSWORD).toBe(secret);
++
++    let message = '';
++    try {
++      loadTestDbEnvFile(missing, env);
++    } catch (err) {
++      message = (err as Error).message;
++    }
++    expect(message).not.toContain(secret);
++    expect(message).not.toContain(missing);
++  });
++});
+--- /dev/null
++++ b/apps/api/src/cart/cart.postgres.integration.harness.test.ts
+@@ -0,0 +1,153 @@
++import type { Pool } from 'pg';
++import { describe, it, expect } from 'vitest';
++import {
++  cleanupFixtures,
++  detectFixtureResidual,
++  fixtureStoreIndexTargets,
++  newFixtureIds,
++} from './cart.postgres.integration.harness';
++
++/**
++ * PURE / MOCKED harness tests. No PostgreSQL connection is opened. Every
++ * query is captured by a fake Pool, so these tests verify SQL shape, bind
++ * values and ordering without touching the isolated database.
++ */
++type QueryCall = { sql: string; values?: unknown[] };
++type QueryResult = { rows: Record<string, unknown>[]; rowCount?: number | null };
++
++function fakePool(handler: (call: QueryCall) => Promise<QueryResult>): Pool {
++  const query = async (sql: string, values?: unknown[]): Promise<QueryResult> =>
++    handler({ sql, values });
++  return {
++    query,
++    connect: async () => ({ query, release: () => undefined }),
++  } as unknown as Pool;
++}
++
++function exactParams(ids: ReturnType<typeof newFixtureIds>): string[] {
++  return fixtureStoreIndexTargets(ids).flatMap((target) => [
++    target.slug,
++    target.tenantId,
++    target.storeId,
++  ]);
++}
++
++describe('fixtureStoreIndexTargets — exact run-scoped triples', () => {
++  it('derives the same three slugs used by seedFixtures from the validated run ULID', () => {
++    const ids = newFixtureIds();
++    const targets = fixtureStoreIndexTargets(ids);
++    const suffix = ids.runId.slice(-12).toLowerCase();
++
++    expect(targets.map((target) => target.slug)).toEqual([
++      `store-${suffix}-a`,
++      `store-${suffix}-o`,
++      `store-${suffix}-b`,
++    ]);
++    expect(targets.map((target) => target.tenantId)).toEqual([
++      ids.tenantA,
++      ids.tenantA,
++      ids.tenantB,
++    ]);
++    expect(targets.map((target) => target.storeId)).toEqual([
++      ids.storeA,
++      ids.storeOther,
++      ids.storeB,
++    ]);
++    expect(new Set(targets.map((target) => `${target.slug}|${target.tenantId}|${target.storeId}`)).size).toBe(3);
++  });
++});
++
++describe('cleanupFixtures — public_store_index exact cleanup', () => {
++  it('deletes the exact triples before store rows, inside one transaction, repeat-safely', async () => {
++    const ids = newFixtureIds();
++    const calls: QueryCall[] = [];
++    const pool = fakePool(async (call) => {
++      calls.push(call);
++      return { rows: [], rowCount: 0 };
++    });
++
++    await cleanupFixtures(pool, ids, false);
++    await cleanupFixtures(pool, ids, false);
++
++    const publicIndexCalls = calls.filter((call) =>
++      call.sql.includes('DELETE FROM public_store_index'),
++    );
++    expect(publicIndexCalls).toHaveLength(2);
++
++    for (const call of publicIndexCalls) {
++      expect(call.values).toEqual(exactParams(ids));
++      expect(call.sql).toContain('slug = $1 AND tenant_id = $2 AND store_id = $3');
++      expect(call.sql).toContain('slug = $4 AND tenant_id = $5 AND store_id = $6');
++      expect(call.sql).toContain('slug = $7 AND tenant_id = $8 AND store_id = $9');
++      expect(call.sql).not.toMatch(/TRUNCATE|LIKE|ANY\(/i);
++    }
++
++    const firstCommit = calls.findIndex((call) => call.sql.includes('COMMIT'));
++    expect(firstCommit).toBeGreaterThan(-1);
++    const firstCleanup = calls.slice(0, firstCommit + 1);
++    const publicIndexPosition = firstCleanup.findIndex((call) =>
++      call.sql.includes('DELETE FROM public_store_index'),
++    );
++    const storePosition = firstCleanup.findIndex((call) =>
++      call.sql.includes('DELETE FROM store'),
++    );
++    expect(publicIndexPosition).toBeGreaterThan(-1);
++    expect(storePosition).toBeGreaterThan(publicIndexPosition);
++    expect(
++      firstCleanup.some((call) =>
++        call.sql.includes("SET LOCAL session_replication_role = 'replica'"),
++      ),
++    ).toBe(true);
++    expect(firstCleanup.some((call) => call.sql.includes('BEGIN'))).toBe(true);
++  });
++});
++
++describe('detectFixtureResidual — public_store_index probe', () => {
++  it('includes the exact public_store_index_by_this_run count with exact bind triples', async () => {
++    const ids = newFixtureIds();
++    let probe: QueryCall | undefined;
++    const pool = fakePool(async (call) => {
++      if (call.sql.startsWith('SELECT')) {
++        probe = call;
++        return {
++          rows: [
++            {
++              app_user: 0,
++              tenant: 0,
++              store: 0,
++              product: 0,
++              quote: 0,
++              cart: 0,
++              cart_item: 0,
++              currency_by_this_run: 0,
++              public_store_index_by_this_run: 0,
++            },
++          ],
++          rowCount: 1,
++        };
++      }
++      return { rows: [], rowCount: 0 };
++    });
++
++    const residual = await detectFixtureResidual(pool, ids);
++    expect(residual).toHaveProperty('public_store_index_by_this_run', 0);
++    expect(probe).toBeDefined();
++
++    const call = probe as QueryCall;
++    expect(call.values).toEqual([
++      [ids.userA, ids.userB],
++      [ids.tenantA, ids.tenantB],
++      [ids.storeA, ids.storeOther, ids.storeB],
++      [ids.productA, ids.productOtherStore, ids.productB],
++      [ids.quoteA, ids.quoteB, ids.quoteConsumed, ids.quoteExpired, ids.quoteCancelled],
++      [ids.cartA],
++      ids.userA,
++      ...exactParams(ids),
++    ]);
++    expect(call.sql).toContain('public_store_index_by_this_run');
++    expect(call.sql).toContain('slug = $8 AND tenant_id = $9 AND store_id = $10');
++    expect(call.sql).toContain('slug = $11 AND tenant_id = $12 AND store_id = $13');
++    expect(call.sql).toContain('slug = $14 AND tenant_id = $15 AND store_id = $16');
++    expect(call.sql).not.toMatch(/TRUNCATE/i);
++  });
++});

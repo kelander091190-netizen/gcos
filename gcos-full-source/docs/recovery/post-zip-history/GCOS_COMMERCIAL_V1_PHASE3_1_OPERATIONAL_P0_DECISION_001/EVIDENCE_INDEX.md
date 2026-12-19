@@ -2,7 +2,7 @@
 
 任务编号：`GCOS-COMMERCIAL-V1-PHASE3-1-OPERATIONAL-P0-DECISION-001`
 
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 核验方式：只读源码阅读与本地 SHA-256 计算。未连接数据库、未执行 SQL、未执行 Migration、未改业务源码、未改 RLS/角色/权限/DEFINER、未创建正式备份包。
 

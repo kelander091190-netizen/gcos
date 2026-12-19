@@ -203,7 +203,7 @@ vite → 6.4.6
 
 ## 7. 回滚手册（任何回归时使用）
 
-1. E 盘外备份：`C:\Users\Administrator\gcos_git_work\deps_scratch\rollback_pre_step2\`（升级前 8 个清单 + `pnpm-lock.yaml`；`SHA256SUMS.txt`：lock `0c771d5fa4b8b337d8042d5d4cacddb91797d705daebc6b25a8b17b8259b8ef1`）。
+1. E 盘外备份：`<USER_HOME>\gcos_git_work\deps_scratch\rollback_pre_step2\`（升级前 8 个清单 + `pnpm-lock.yaml`；`SHA256SUMS.txt`：lock `0c771d5fa4b8b337d8042d5d4cacddb91797d705daebc6b25a8b17b8259b8ef1`）。
 2. 回滚：把该目录下 `package.json`、`pnpm-lock.yaml`、`apps/{api,web,worker}/package.json`、`packages/{contracts,scan-core,shared}/package.json` 覆盖回 E 盘对应文件 → `pnpm install`（`node_modules` 已在 store 中，重链即可）。
 3. 中间态快照亦在 `deps_scratch`：`pnpm-lock.after_incremental.yaml`（13:44，high=1）、`pnpm-lock.nest11_vitest4.yaml`（NestJS 11 + vitest 4 全量 lock，audit 0/0/1/0，但 `security-wiring.test.ts` 失败）、`pnpm-lock.after_force.yaml` 等，仅供排障。
 4. 回滚后 audit 将回到 `critical 3 / high 18 / moderate 31 / low 6`（即 §1 pre 列），属已知基线。

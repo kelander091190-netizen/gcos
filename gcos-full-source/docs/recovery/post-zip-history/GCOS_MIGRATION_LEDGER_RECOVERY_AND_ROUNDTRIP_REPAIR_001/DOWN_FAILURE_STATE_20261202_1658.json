@@ -1,0 +1,57 @@
+{
+  "evidence_type": "DOWN_FAILURE_READONLY_STATE",
+  "target_database": "gcos_mvp05_rt_down_test",
+  "failure": {
+    "phase": "DOWN",
+    "first_step": "0022_bridge_quote_optional",
+    "error": "psycopg2.errors.UndefinedTable: relation \"public.order_fulfillment_bridge\" does not exist",
+    "executor_exit_code": 1,
+    "retry_attempted": false,
+    "direct_ledger_sql": false
+  },
+  "counts": {
+    "gcos_migration_registry_v2": 48,
+    "gcos_migration_current_v2": 24,
+    "gcos_migration_applied_v2": 24,
+    "gcos_migration_attempt_v2": 1,
+    "gcos_migration_applied": 24
+  },
+  "attempt_status_counts": [
+    {
+      "attempt_status": "ATTEMPTING",
+      "n": 1
+    }
+  ],
+  "attempt_v2": [
+    {
+      "attempt_id": 1,
+      "migration_id": "0022_bridge_quote_optional",
+      "direction": "DOWN",
+      "generation": 2,
+      "file_sha256": "0a2c534a845e33ab3b6006ff3ab6be6bc5e21cf9944b919b6b9fe1e43254a7c5",
+      "attempt_status": "ATTEMPTING",
+      "transaction_result": "UNKNOWN",
+      "started_at": "2026-12-02 08:58:45.394877+00:00",
+      "finished_at": null,
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0022_bridge_quote_optional:DOWN"
+    }
+  ],
+  "current_direction_counts": [
+    {
+      "direction": "UP",
+      "generation": 1,
+      "n": 24
+    }
+  ],
+  "required_schema_objects": {
+    "quote_line": false,
+    "checkout_attempt": false,
+    "guest_order_trust_anchor": false,
+    "order_fulfillment_bridge": false,
+    "buyer_session": false,
+    "buyer_identity_link": false
+  },
+  "hard_stop_reason": "LEGACY_LEDGER_SCHEMA_MISMATCH: legacy账本声明0018-0022已UP，但恢复基线缺少对应schema对象，历史状态无法可靠映射"
+}

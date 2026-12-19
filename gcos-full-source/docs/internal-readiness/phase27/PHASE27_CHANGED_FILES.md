@@ -1,12 +1,12 @@
 > 阶段：**GCOS-PHASE27-W3-CREATOR-BUILDER-PRODUCTIZATION-001**
 > 唯一 PRD：`GCOS_全球創作者商業作業系統_完整整合版生產級PRD_v2.2.docx`
-> 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+> 权威工作区：`<AUTHORITY_WORKSPACE>`
 > 环境：隔离 PG16 `gcos_full_mig_verify_008` + 隔离 API `127.0.0.1:3102` + 隔离 Web `127.0.0.1:3000`
 > 口径：全部账号/站点/页面为**虚构隔离数据**；商用发布 `NOT_READY`。
 
 # Phase27 变更文件清单
 
-修改前基线：`I:/GCOS/GCOS_BACKUP_20261211_141434/source_code`。完整 unified diff 见 `diff/`。
+修改前基线：`<BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code`。完整 unified diff 见 `diff/`。
 
 ## 修改文件（12）
 | 文件 | 说明 |

@@ -3,7 +3,7 @@
 - 任务编号：GCOS-POST-RECOVERY-READONLY-VERIFICATION-001 / 提案 B
 - 性质：FOUNDER AUTHORIZED / READ ONLY（不依赖 DRQ-001 裁决，独立完成）
 - 执行时间：2026-11-28（GMT+8）
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`
+- 工作区：`<AUTHORITY_WORKSPACE>\`
 - 证据等级：E2 摘要 / E3 WorkBuddy 报告 / E4 创始人批准 / E5 缺失未确认
 - 来源类别：Z=ZIP 直接证明 / F=创始人当前上下文 / H=历史报告声明 / C=当前工作区核验 / U=未验证
 - 结果口径：PASS / FAIL / PARTIAL / NOT VERIFIED（**本报告为源码静态核验，不是测试运行通过声明**）

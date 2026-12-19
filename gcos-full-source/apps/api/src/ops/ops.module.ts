@@ -15,6 +15,17 @@ import {
 import { NoopNotificationSink } from './adapters/noop-notification.sink';
 import { PostgresOutboxWriter } from './adapters/postgres-outbox-writer';
 import { TrustAnchorOrderBinding } from './adapters/trust-anchor-order-binding';
+import { FileOutboxRepository, readOutboxFilePath } from './durability/file-outbox.repository';
+import { SlaAlertService } from './alerts/sla-alert.service';
+import { DependencyCheckService } from './health/dependency-check.service';
+import { RecoveryDrillService } from './durability/recovery-drill.service';
+import { CapabilityRegistryService } from './capability/capability-registry.service';
+import { RiskQueueService } from './risk/risk-rule.service';
+import { OpsInternalController } from './ops-internal.controller';
+import {
+  MerchantAuditSearchController,
+  PlatformAuditSearchController,
+} from './audit-unified.controller';
 import { OpsAtomicService } from './persistence/ops-atomic.service';
 import { readOpsPersistenceMode } from './persistence/ops-persistence-mode';
 import {
@@ -82,6 +93,9 @@ import {
     MerchantOpsController,
     PlatformOpsController,
     PlatformAutomationController,
+    OpsInternalController,
+    PlatformAuditSearchController,
+    MerchantAuditSearchController,
     FeatureFlagController,
   ],
   providers: [
@@ -96,7 +110,17 @@ import {
     { provide: OPS_DISPUTE_ORDER_BINDING, useClass: TrustAnchorOrderBinding },
     { provide: OPS_TICKET_REPOSITORY, useExisting: InMemoryTicketRepository },
     { provide: OPS_NOTIFICATION_REPOSITORY, useExisting: InMemoryNotificationRepository },
-    { provide: OPS_OUTBOX_REPOSITORY, useExisting: InMemoryOutboxRepository },
+    // NOT-002: the in-process outbox is file-backed so PENDING/SENT/DEAD_LETTER
+    // survive restarts. The sink remains NOOP; no external delivery is implied.
+    // postgres mode keeps the memory token because the PG writer/worker own
+    // that path (async lifecycle via SECURITY DEFINER functions).
+    { provide: FileOutboxRepository, useFactory: () => new FileOutboxRepository(readOutboxFilePath()) },
+    {
+      provide: OPS_OUTBOX_REPOSITORY,
+      inject: [InMemoryOutboxRepository, FileOutboxRepository],
+      useFactory: (memory: InMemoryOutboxRepository, durable: FileOutboxRepository) =>
+        readOpsPersistenceMode() === 'postgres' ? memory : durable,
+    },
     { provide: OPS_ADMIN_REPOSITORY, useExisting: InMemoryPlatformAdminRepository },
     { provide: OPS_AUDIT_REPOSITORY, useExisting: InMemoryOpsAuditRepository },
     { provide: OPS_NOTIFICATION_SINK, useClass: NoopNotificationSink },
@@ -113,6 +137,11 @@ import {
     SlaService,
     SlaWorkerService,
     OpsTaskService,
+    SlaAlertService,
+    DependencyCheckService,
+    RecoveryDrillService,
+    CapabilityRegistryService,
+    RiskQueueService,
     PostgresOutboxWriter,
     PostgresOpsStore,
     OpsAtomicService,
@@ -185,9 +214,15 @@ import {
     FeatureFlagService,
     FeatureFlagGate,
     OpsAuditService,
+    FileOutboxRepository,
     OutboxWorkerService,
     SlaService,
     SlaWorkerService,
+    SlaAlertService,
+    DependencyCheckService,
+    RecoveryDrillService,
+    CapabilityRegistryService,
+    RiskQueueService,
     OpsTaskService,
     OpsAtomicService,
     OPS_READ_STORE,

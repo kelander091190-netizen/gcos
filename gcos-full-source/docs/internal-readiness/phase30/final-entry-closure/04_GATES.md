@@ -10,7 +10,7 @@
 | `E2E_GATE` | `PASS` | 32/32、0 console error、91/91 步骤27断言、25/25 矩阵 |
 | `UI_UX_GATE` | `PASS_ISOLATED` | 三环境矩阵与 38 张截图；响应式、缺图/缺价/缺商品降级可见且可区分 |
 | `GITHUB_DELIVERY_GATE` | `PASS` | 交付提交 `b9a9e19d8f43ee17af3e8eb2e231d90b659bc2e4`；`origin/main` 已核验一致；最终 HEAD 以 `git ls-remote` 实测为准；159 文件交付清单 |
-| `BACKUP_RECOVERY_GATE` | `NOT_RUN` | 任务书要求 Phase30+Phase31 全部完成后才统一更新 `I:\GCOS\CURRENT` |
+| `BACKUP_RECOVERY_GATE` | `NOT_RUN` | 任务书要求 Phase30+Phase31 全部完成后才统一更新 `<BACKUP_ROOT>\CURRENT` |
 | `COMMERCIAL_READINESS` | `NOT_READY` | 未授权生产 / 真实 Provider / 真实资金 / 真实身份 |
 
 说明：`SECURITY_GATE` 与 `UI_UX_GATE` 标注 `PASS_ISOLATED`，表示证据来自隔离 PG16 + 本地 Web/API + 虚构账号，不等同于生产安全或商业发布验收。

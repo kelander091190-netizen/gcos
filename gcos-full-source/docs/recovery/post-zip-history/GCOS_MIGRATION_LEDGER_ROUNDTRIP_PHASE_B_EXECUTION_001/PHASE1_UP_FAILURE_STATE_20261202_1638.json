@@ -1,0 +1,404 @@
+{
+  "evidence_type": "PHASE1_UP_FAILURE_READONLY_STATE",
+  "task": "GCOS-MIGRATION-LEDGER-ROUNDTRIP-PHASE-B-EXECUTION-001",
+  "target_database": "gcos_mvp05_rt_down_test",
+  "captured_at": "2026-12-02T08:39:15.321865+00:00",
+  "failure": {
+    "phase": "PHASE1_UP",
+    "failed_migration": "0010_platform_owner_audit_identity",
+    "psql_error": "psycopg2.errors.DuplicateFunction: function \"gcos_platform_owner_bootstrap\" already exists with same argument types",
+    "executor_exit_code": 1,
+    "retry_attempted": false,
+    "ledger_direct_write_attempted": false,
+    "frozen_migration_modified": false
+  },
+  "identity": {
+    "current_database": "gcos_mvp05_rt_down_test",
+    "current_user": "gcos_test_admin",
+    "session_user": "gcos_test_admin",
+    "version": "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit"
+  },
+  "tables": {
+    "public.gcos_migration_registry_v2": true,
+    "public.gcos_migration_current_v2": true,
+    "public.gcos_migration_applied_v2": true,
+    "public.gcos_migration_attempt_v2": true,
+    "public.gcos_migration_applied": true
+  },
+  "counts": {
+    "registry_v2": 48,
+    "current_v2": 9,
+    "applied_v2": 9,
+    "attempt_v2": 10,
+    "legacy_applied": 24
+  },
+  "attempt_status_counts": [
+    {
+      "attempt_status": "ATTEMPTING",
+      "n": 1
+    },
+    {
+      "attempt_status": "SUCCEEDED",
+      "n": 9
+    }
+  ],
+  "current_v2": [
+    {
+      "migration_id": "0001_auth_tenant",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0001_auth_tenant.sql",
+      "file_sha256": "fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d",
+      "applied_at": "2026-12-02 08:38:23.200360+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0001_auth_tenant:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0002_store",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0002_store.sql",
+      "file_sha256": "2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa",
+      "applied_at": "2026-12-02 08:38:23.209765+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0002_store:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0003_file_object",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0003_file_object.sql",
+      "file_sha256": "23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4",
+      "applied_at": "2026-12-02 08:38:23.219052+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0003_file_object:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0004_product",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0004_product.sql",
+      "file_sha256": "2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9",
+      "applied_at": "2026-12-02 08:38:23.227974+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0004_product:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0005_file_scan_security",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0005_file_scan_security.sql",
+      "file_sha256": "b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87",
+      "applied_at": "2026-12-02 08:38:23.238329+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0005_file_scan_security:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0006_orders_delivery",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0006_orders_delivery.sql",
+      "file_sha256": "365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627",
+      "applied_at": "2026-12-02 08:38:23.250051+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0006_orders_delivery:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0007_platform_admin",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0007_platform_admin.sql",
+      "file_sha256": "75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7",
+      "applied_at": "2026-12-02 08:38:23.262787+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0007_platform_admin:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0008_platform_owner_uniqueness",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0008_platform_owner_uniqueness.sql",
+      "file_sha256": "d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c",
+      "applied_at": "2026-12-02 08:38:23.270650+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0008_platform_owner_uniqueness:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0009_platform_owner_lifecycle",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0009_platform_owner_lifecycle.sql",
+      "file_sha256": "e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0",
+      "applied_at": "2026-12-02 08:38:23.277809+00:00",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0009_platform_owner_lifecycle:UP",
+      "recorded_by": "gcos_test_admin"
+    }
+  ],
+  "applied_v2": [
+    {
+      "migration_id": "0001_auth_tenant",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0001_auth_tenant.sql",
+      "file_sha256": "fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d",
+      "applied_at": "2026-12-02 08:38:23.200360+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0001_auth_tenant:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0002_store",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0002_store.sql",
+      "file_sha256": "2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa",
+      "applied_at": "2026-12-02 08:38:23.209765+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0002_store:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0003_file_object",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0003_file_object.sql",
+      "file_sha256": "23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4",
+      "applied_at": "2026-12-02 08:38:23.219052+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0003_file_object:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0004_product",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0004_product.sql",
+      "file_sha256": "2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9",
+      "applied_at": "2026-12-02 08:38:23.227974+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0004_product:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0005_file_scan_security",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0005_file_scan_security.sql",
+      "file_sha256": "b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87",
+      "applied_at": "2026-12-02 08:38:23.238329+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0005_file_scan_security:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0006_orders_delivery",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0006_orders_delivery.sql",
+      "file_sha256": "365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627",
+      "applied_at": "2026-12-02 08:38:23.250051+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0006_orders_delivery:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0007_platform_admin",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0007_platform_admin.sql",
+      "file_sha256": "75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7",
+      "applied_at": "2026-12-02 08:38:23.262787+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0007_platform_admin:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0008_platform_owner_uniqueness",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0008_platform_owner_uniqueness.sql",
+      "file_sha256": "d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c",
+      "applied_at": "2026-12-02 08:38:23.270650+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0008_platform_owner_uniqueness:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0009_platform_owner_lifecycle",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0009_platform_owner_lifecycle.sql",
+      "file_sha256": "e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0",
+      "applied_at": "2026-12-02 08:38:23.277809+00:00",
+      "transaction_result": "COMMITTED",
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0009_platform_owner_lifecycle:UP",
+      "recorded_by": "gcos_test_admin"
+    }
+  ],
+  "attempt_v2": [
+    {
+      "attempt_id": 1,
+      "migration_id": "0001_auth_tenant",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.189501+00:00",
+      "finished_at": "2026-12-02 08:38:23.202816+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0001_auth_tenant:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 2,
+      "migration_id": "0002_store",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.204719+00:00",
+      "finished_at": "2026-12-02 08:38:23.211343+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0002_store:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 3,
+      "migration_id": "0003_file_object",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.212698+00:00",
+      "finished_at": "2026-12-02 08:38:23.220602+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0003_file_object:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 4,
+      "migration_id": "0004_product",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.221998+00:00",
+      "finished_at": "2026-12-02 08:38:23.229531+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0004_product:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 5,
+      "migration_id": "0005_file_scan_security",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.231068+00:00",
+      "finished_at": "2026-12-02 08:38:23.239643+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0005_file_scan_security:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 6,
+      "migration_id": "0006_orders_delivery",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.240834+00:00",
+      "finished_at": "2026-12-02 08:38:23.252070+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0006_orders_delivery:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 7,
+      "migration_id": "0007_platform_admin",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.253458+00:00",
+      "finished_at": "2026-12-02 08:38:23.264294+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0007_platform_admin:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 8,
+      "migration_id": "0008_platform_owner_uniqueness",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.265573+00:00",
+      "finished_at": "2026-12-02 08:38:23.272072+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0008_platform_owner_uniqueness:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 9,
+      "migration_id": "0009_platform_owner_lifecycle",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0",
+      "attempt_status": "SUCCEEDED",
+      "transaction_result": "COMMITTED",
+      "started_at": "2026-12-02 08:38:23.273267+00:00",
+      "finished_at": "2026-12-02 08:38:23.279584+00:00",
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0009_platform_owner_lifecycle:UP",
+      "operator": "gcos_test_admin"
+    },
+    {
+      "attempt_id": 10,
+      "migration_id": "0010_platform_owner_audit_identity",
+      "direction": "UP",
+      "generation": 1,
+      "file_sha256": "b6f19c05a0fa9ce7d2dcf0f452ba971945a8499045860fc5d971c617363a4e94",
+      "attempt_status": "ATTEMPTING",
+      "transaction_result": "UNKNOWN",
+      "started_at": "2026-12-02 08:38:23.280932+00:00",
+      "finished_at": null,
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0010_platform_owner_audit_identity:UP",
+      "operator": "gcos_test_admin"
+    }
+  ],
+  "bootstrap_function": [
+    {
+      "signature": "gcos_platform_owner_bootstrap(character,text,text,text)",
+      "owner": "gcos_test_admin",
+      "schema": "public"
+    },
+    {
+      "signature": "gcos_platform_owner_bootstrap(character,text,text,text,text)",
+      "owner": "gcos_ops_definer",
+      "schema": "public"
+    }
+  ],
+  "unknown_guard_exists": true,
+  "verdict": "PHASE1_UP_FAILED_STOPPED"
+}

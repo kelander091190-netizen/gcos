@@ -1,0 +1,90 @@
+===DB_IDENTITY===
+         database_name          |                                                   server_version                                                    |  session_user   
+--------------------------------+---------------------------------------------------------------------------------------------------------------------+-----------------
+ gcos_commercial_v1_pg16_rt_001 | PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit | gcos_test_admin
+(1 row)
+
+===REGISTRY_0026===
+           migration_key            |                         file_rel                         |                         expected_sha256                          
+------------------------------------+----------------------------------------------------------+------------------------------------------------------------------
+ 0026_commercial_v1_operations:DOWN | infrastructure/db/0026_commercial_v1_operations.down.sql | 79f2346d2f1b55fb35ef99ff78c2421e2cc5ef1ed84b66f9e956af2ab6d3a2b9
+ 0026_commercial_v1_operations:UP   | infrastructure/db/0026_commercial_v1_operations.sql      | fd8525059b31a1083cb082bb16bd2c97e5f0479116539b9e7fa8f9caeb94685e
+(2 rows)
+
+===LEDGER_0026===
+  scope  |         migration_id          | direction | generation |                      file_rel                       |                           file_sha256                            
+---------+-------------------------------+-----------+------------+-----------------------------------------------------+------------------------------------------------------------------
+ APPLIED | 0026_commercial_v1_operations | UP        |          1 | infrastructure/db/0026_commercial_v1_operations.sql | fd8525059b31a1083cb082bb16bd2c97e5f0479116539b9e7fa8f9caeb94685e
+ CURRENT | 0026_commercial_v1_operations | UP        |          1 | infrastructure/db/0026_commercial_v1_operations.sql | fd8525059b31a1083cb082bb16bd2c97e5f0479116539b9e7fa8f9caeb94685e
+(2 rows)
+
+===OBJECTS===
+       object_type       |                                            detail                                             
+-------------------------+-----------------------------------------------------------------------------------------------
+ enum                    | 1
+ merchant_review_columns | tenant_id,state,reason_code,reviewer_user_id,reviewed_at,policy_version,created_at,updated_at
+(2 rows)
+
+     relname     | rls_enabled | force_rls |           owner            
+-----------------+-------------+-----------+----------------------------
+ merchant_review | t           | t         | gcos_commercial_v1_definer
+(1 row)
+
+===DEFINER_ROLE===
+          rolname           | rolcanlogin | rolbypassrls | rolsuper | rolcreatedb | rolcreaterole | rolinherit 
+----------------------------+-------------+--------------+----------+-------------+---------------+------------
+ gcos_commercial_v1_definer | f           | t            | f        | f           | f             | f
+(1 row)
+
+===PHASE2_ROLES===
+            rolname             | rolcanlogin | rolbypassrls 
+--------------------------------+-------------+--------------
+ gcos_commercial_v1_definer     | f           | t
+ gcos_financial_platform_reader | f           | f
+ gcos_refund_platform_reader    | f           | f
+(3 rows)
+
+===FUNCTION_OWNERS===
+                proname                |           owner            | security_definer 
+---------------------------------------+----------------------------+------------------
+ gcos_commercial_v1_write_audit        | gcos_commercial_v1_definer | t
+ gcos_financial_platform_list_events   | gcos_commercial_v1_definer | t
+ gcos_financial_platform_list_journals | gcos_commercial_v1_definer | t
+ gcos_platform_merchant_review_decide  | gcos_commercial_v1_definer | t
+ gcos_platform_merchant_review_list    | gcos_commercial_v1_definer | t
+ gcos_refund_platform_get_v2           | gcos_commercial_v1_definer | t
+ gcos_refund_platform_list_v2          | gcos_commercial_v1_definer | t
+(7 rows)
+
+===APP_DIRECT_SELECT_GRANTS===
+ direct_select_tables 
+----------------------
+                    0
+(1 row)
+
+===PERMISSION_MATRIX===
+       role       |                                                                                                                                                    permissions                                                                                                                                                     
+------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ PLATFORM_ADMIN   | platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read
+ PLATFORM_OWNER   | platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:audit:read,platform:role:manage,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:refund:resolve,platform:ledger:read,platform:risk:read
+ PLATFORM_SUPPORT | platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:merchant:suspend,platform:refund:read,platform:refund:decide,platform:refund:submit,platform:risk:read
+ PLATFORM_VIEWER  | platform:dashboard:read,platform:merchant:read,platform:store:read,platform:product:read,platform:order:read,platform:refund:read,platform:risk:read
+(4 rows)
+
+===TOKEN_GATE_NEGATIVE===
+DO
+===SUPPORT_DENY_LEDGER===
+DO
+===OWNER_PROJECTION===
+ event_count | journal_count | refund_count | review_count 
+-------------+---------------+--------------+--------------
+           5 |             5 |            5 |            5
+(1 row)
+
+===REVIEW_STATE===
+     state     | rows 
+---------------+------
+ NOT_SUBMITTED |   58
+ APPROVED      |    1
+(2 rows)
+

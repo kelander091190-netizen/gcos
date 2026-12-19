@@ -189,8 +189,8 @@
 
 | # | 规定 | 依据 |
 |---|---|---|
-| B7-1 | `.tmp` **必须在 `.gcos_secrets` 目录内创建**（路径即 `C:\Users\Administrator\.gcos_secrets\app-db.env.tmp`） | `MoveFileExW` 文档：跨卷移动**不搬安全描述符**，会改用目标目录默认 SD——反证同卷移动**携带源文件 SD**。若在 `%TEMP%` 创建再移入，且两者同卷（都是 `C:`），会**静默带入 `%TEMP%` 的宽松 ACL** |
-| B7-2 | **禁止** `%TEMP%` / `%LOCALAPPDATA%\Temp` / 项目目录 / `E:/tmp` / `I:/GCOS`（含 `.staging`） | 前两者多进程可枚举；`E:/tmp` 是备份源（`tmp_intermediates`）；项目树是 13 条备份源；`I:/GCOS` 违背"只存备份" |
+| B7-1 | `.tmp` **必须在 `.gcos_secrets` 目录内创建**（路径即 `<USER_HOME>\.gcos_secrets\app-db.env.tmp`） | `MoveFileExW` 文档：跨卷移动**不搬安全描述符**，会改用目标目录默认 SD——反证同卷移动**携带源文件 SD**。若在 `%TEMP%` 创建再移入，且两者同卷（都是 `C:`），会**静默带入 `%TEMP%` 的宽松 ACL** |
+| B7-2 | **禁止** `%TEMP%` / `%LOCALAPPDATA%\Temp` / 项目目录 / `E:/tmp` / `<BACKUP_ROOT>`（含 `.staging`） | 前两者多进程可枚举；`E:/tmp` 是备份源（`tmp_intermediates`）；项目树是 13 条备份源；`<BACKUP_ROOT>` 违背"只存备份" |
 | B7-3 | 创建时即处于正确 ACL 下 | 新建文件默认继承父目录可继承 ACE；**Python 无法在创建时指定 DACL**（`os.open` 无 `SECURITY_ATTRIBUTES` 参数）→ 父目录 ACL 是唯一控制点 |
 | B7-4 | **不得**把 Unix `0600` 当作 Windows ACL 控制 | `open(..., 0o600)` 在 Windows 上只影响只读属性位 |
 | B7-5 | **每次**替换后重新验证目标文件 ACL | `os.replace` 后 ACL 来自 `.tmp`（同卷携带 SD）；`ReplaceFileW` 后 ACL 沿用旧文件。两种语义不同，都不能假定 |

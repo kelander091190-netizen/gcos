@@ -3,8 +3,8 @@
 ## 1. 范围与基线
 
 - 任务：`GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-AND-DB-RECOVERY-PREP-001`
-- 修改前基线：`I:/GCOS/GCOS_BACKUP_20261201_154459/project_workspace/GCOS_WORKSPACE_20261127`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 修改前基线：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_154459/project_workspace/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 对比范围：`apps/api/src/**` 与 `.env.example`
 - 对比结果：新增 9、修改 9、删除 0；未发现范围外源码变化。
 - 完整哈希见 `SHA256SUMS.txt`；逐行 diff 见 `evidence/SOURCE_DIFF_AFTER.diff`。

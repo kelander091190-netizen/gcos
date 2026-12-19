@@ -2,7 +2,7 @@
 """QA-lead INDEPENDENT D14 TSV integrity check (3.3). Read-only."""
 import hashlib, os, sys
 
-BR = "I:/GCOS"
+BR = "<BACKUP_ROOT>"
 S = os.path.join(BR, "SOURCE_HASH_MANIFEST.tsv")
 C = os.path.join(BR, "CURRENT_HASH_MANIFEST.tsv")
 

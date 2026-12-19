@@ -4,7 +4,7 @@
 - 补正分支：`delivery/full-source-20261214`（隔离分支；未合并 main、未创建 PR、未触碰 `delivery/official-website-source-20261214`）
 - 仓库：`kelander091190-netizen/gcos`
 - 交付目录前缀：`gcos-full-source/`
-- 唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（本仓库只读提取，无反向覆盖）
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`（本仓库只读提取，无反向覆盖）
 
 ## 1. 快照补正内容（本次实际执行）
 

@@ -10,7 +10,7 @@
 ## 执行命令
 
 ```bash
-pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" \
+pnpm --dir "<AUTHORITY_WORKSPACE>" \
   --filter @gcos/api exec nest build --tsc \
   -p tsconfig.refund-r1-build.json
 ```

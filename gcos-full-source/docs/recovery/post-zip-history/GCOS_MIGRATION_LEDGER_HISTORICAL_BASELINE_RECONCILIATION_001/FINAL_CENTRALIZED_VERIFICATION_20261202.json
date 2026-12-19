@@ -1,0 +1,595 @@
+{
+  "evidence_type": "MIGRATION_LEDGER_ROUNDTRIP_FINAL_CENTRALIZED_VERIFICATION",
+  "task": "GCOS-MIGRATION-LEDGER-HISTORICAL-BASELINE-RECONCILIATION-001",
+  "captured_at": "2026-12-02T18:01:49+08:00",
+  "target_database": "gcos_mvp05_rt_down_test",
+  "authority": "SUCCESSOR_V2_WITH_BASELINE_EXTENSION",
+  "scope": "DOWN -> UP lifecycle over 17 baseline-applied migrations; 0016-0022 remain NOT_APPLIED",
+  "summary": {
+    "total_checks": 36,
+    "passed": 36,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "lifecycle_ids": [
+    "0001_auth_tenant",
+    "0002_store",
+    "0003_file_object",
+    "0004_product",
+    "0005_file_scan_security",
+    "0006_orders_delivery",
+    "0007_platform_admin",
+    "0008_platform_owner_uniqueness",
+    "0009_platform_owner_lifecycle",
+    "0010_platform_owner_audit_identity",
+    "0011_website_builder",
+    "0012_website_public_index_acl",
+    "0013_quote_fee",
+    "0013_quote_access_write.patch",
+    "0014a_cart_guard_fix",
+    "0014_cart",
+    "0015_security_definer_owner_hardening"
+  ],
+  "not_applied_ids": [
+    "0016_buyer_session",
+    "0017_buyer_identity",
+    "0018_quote_line",
+    "0019_checkout_attempt",
+    "0020_guest_order_trust_anchor",
+    "0021_order_fulfillment_bridge",
+    "0022_bridge_quote_optional"
+  ],
+  "checks": [
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "REGISTRY_ROWS",
+      "detail": 48
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "REGISTRY_IDS",
+      "detail": 24
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "REGISTRY_DOWN_EXACT_REVERSE",
+      "detail": {
+        "up": [
+          "0001_auth_tenant",
+          "0002_store",
+          "0003_file_object",
+          "0004_product",
+          "0005_file_scan_security",
+          "0006_orders_delivery",
+          "0007_platform_admin",
+          "0008_platform_owner_uniqueness",
+          "0009_platform_owner_lifecycle",
+          "0010_platform_owner_audit_identity",
+          "0011_website_builder",
+          "0012_website_public_index_acl",
+          "0013_quote_fee",
+          "0013_quote_access_write.patch",
+          "0014a_cart_guard_fix",
+          "0014_cart",
+          "0015_security_definer_owner_hardening",
+          "0016_buyer_session",
+          "0017_buyer_identity",
+          "0018_quote_line",
+          "0019_checkout_attempt",
+          "0020_guest_order_trust_anchor",
+          "0021_order_fulfillment_bridge",
+          "0022_bridge_quote_optional"
+        ],
+        "down": [
+          "0022_bridge_quote_optional",
+          "0021_order_fulfillment_bridge",
+          "0020_guest_order_trust_anchor",
+          "0019_checkout_attempt",
+          "0018_quote_line",
+          "0017_buyer_identity",
+          "0016_buyer_session",
+          "0015_security_definer_owner_hardening",
+          "0014_cart",
+          "0014a_cart_guard_fix",
+          "0013_quote_access_write.patch",
+          "0013_quote_fee",
+          "0012_website_public_index_acl",
+          "0011_website_builder",
+          "0010_platform_owner_audit_identity",
+          "0009_platform_owner_lifecycle",
+          "0008_platform_owner_uniqueness",
+          "0007_platform_admin",
+          "0006_orders_delivery",
+          "0005_file_scan_security",
+          "0004_product",
+          "0003_file_object",
+          "0002_store",
+          "0001_auth_tenant"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "FROZEN_FILE_SHA_48",
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "EXECUTOR_SUCCESSOR_ONLY",
+      "detail": "no legacy control path in executor"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "AUTHORITY_SUCCESSOR_SHA",
+      "detail": "a1ee16cadfd03d1cfd5099338fe74d3d961128f5582d92a72a4e0a5df09c62c2"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_EXTENSION_PRESENT",
+      "detail": "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "STRUCTURE_BEFORE_AFTER_SUMMARY",
+      "detail": {
+        "before": {
+          "VERIFIED_APPLIED": 17,
+          "NOT_APPLIED": 7
+        },
+        "after": {
+          "VERIFIED_APPLIED": 17,
+          "NOT_APPLIED": 7
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "STRUCTURE_STATUS_UNCHANGED",
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "STRUCTURE_RLS_ACL_CONSTRAINT_INDEX_UNCHANGED",
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "STRUCTURE_EVIDENCE_CONSISTENT",
+      "detail": {
+        "applied": 16,
+        "superseded": 1,
+        "not_applied": 7
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "LIVE_IDENTITY",
+      "detail": {
+        "current_database": "gcos_mvp05_rt_down_test",
+        "current_user": "gcos_test_admin",
+        "session_user": "gcos_test_admin",
+        "server_version": "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit",
+        "server_address": "172.17.0.2/32",
+        "server_port": 5432
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "UNKNOWN_GLOBAL_GUARD",
+      "detail": "UNKNOWN global guard returned without exception"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_STATE_COUNTS",
+      "detail": {
+        "APPLIED": 16,
+        "SUPERSEDED": 1,
+        "NOT_APPLIED": 7
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_STATE_MAPPING",
+      "detail": {
+        "actual": {
+          "0001_auth_tenant": "APPLIED",
+          "0002_store": "APPLIED",
+          "0003_file_object": "APPLIED",
+          "0004_product": "APPLIED",
+          "0005_file_scan_security": "APPLIED",
+          "0006_orders_delivery": "APPLIED",
+          "0007_platform_admin": "APPLIED",
+          "0008_platform_owner_uniqueness": "APPLIED",
+          "0009_platform_owner_lifecycle": "SUPERSEDED",
+          "0010_platform_owner_audit_identity": "APPLIED",
+          "0011_website_builder": "APPLIED",
+          "0012_website_public_index_acl": "APPLIED",
+          "0013_quote_access_write.patch": "APPLIED",
+          "0013_quote_fee": "APPLIED",
+          "0014a_cart_guard_fix": "APPLIED",
+          "0014_cart": "APPLIED",
+          "0015_security_definer_owner_hardening": "APPLIED",
+          "0016_buyer_session": "NOT_APPLIED",
+          "0017_buyer_identity": "NOT_APPLIED",
+          "0018_quote_line": "NOT_APPLIED",
+          "0019_checkout_attempt": "NOT_APPLIED",
+          "0020_guest_order_trust_anchor": "NOT_APPLIED",
+          "0021_order_fulfillment_bridge": "NOT_APPLIED",
+          "0022_bridge_quote_optional": "NOT_APPLIED"
+        },
+        "expected": {
+          "0016_buyer_session": "NOT_APPLIED",
+          "0017_buyer_identity": "NOT_APPLIED",
+          "0018_quote_line": "NOT_APPLIED",
+          "0019_checkout_attempt": "NOT_APPLIED",
+          "0020_guest_order_trust_anchor": "NOT_APPLIED",
+          "0021_order_fulfillment_bridge": "NOT_APPLIED",
+          "0022_bridge_quote_optional": "NOT_APPLIED",
+          "0001_auth_tenant": "APPLIED",
+          "0002_store": "APPLIED",
+          "0003_file_object": "APPLIED",
+          "0004_product": "APPLIED",
+          "0005_file_scan_security": "APPLIED",
+          "0006_orders_delivery": "APPLIED",
+          "0007_platform_admin": "APPLIED",
+          "0008_platform_owner_uniqueness": "APPLIED",
+          "0009_platform_owner_lifecycle": "SUPERSEDED",
+          "0010_platform_owner_audit_identity": "APPLIED",
+          "0011_website_builder": "APPLIED",
+          "0012_website_public_index_acl": "APPLIED",
+          "0013_quote_fee": "APPLIED",
+          "0013_quote_access_write.patch": "APPLIED",
+          "0014a_cart_guard_fix": "APPLIED",
+          "0014_cart": "APPLIED",
+          "0015_security_definer_owner_hardening": "APPLIED"
+        }
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_GENERATION",
+      "detail": [
+        1
+      ]
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_EVIDENCE_SHA",
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "BASELINE_RESTORE_AUDIT",
+      "detail": [
+        {
+          "restore_id": 1,
+          "target_database": "gcos_mvp05_rt_down_test",
+          "evidence_ref": "docs/recovery/post-zip-history/GCOS_MIGRATION_LEDGER_HISTORICAL_BASELINE_RECONCILIATION_001/BASELINE_STATE_PAYLOAD.json",
+          "evidence_sha256": "03dfa4e461ec59ab7386a6f49168220634a6b2c8290b2c8e5b9782edbbc44de2",
+          "recorded_by": "gcos_test_admin",
+          "summary": {
+            "source": "LIVE_STRUCTURE_EVIDENCE",
+            "states": 24,
+            "lifecycle_applied": 17,
+            "legacy_committed_is_structural_proof": false
+          }
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "CURRENT_V2_LIFECYCLE_SET",
+      "detail": {
+        "current_ids": [
+          "0001_auth_tenant",
+          "0002_store",
+          "0003_file_object",
+          "0004_product",
+          "0005_file_scan_security",
+          "0006_orders_delivery",
+          "0007_platform_admin",
+          "0008_platform_owner_uniqueness",
+          "0009_platform_owner_lifecycle",
+          "0010_platform_owner_audit_identity",
+          "0011_website_builder",
+          "0012_website_public_index_acl",
+          "0013_quote_access_write.patch",
+          "0013_quote_fee",
+          "0014_cart",
+          "0014a_cart_guard_fix",
+          "0015_security_definer_owner_hardening"
+        ],
+        "not_applied_in_current": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "CURRENT_V2_UP_GENERATION_3",
+      "detail": {
+        "direction_counts": {
+          "UP": 17
+        },
+        "generations": [
+          3
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "APPLIED_V2_LIFECYCLE_HISTORY",
+      "detail": {
+        "rows": 51,
+        "mismatch": {}
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "APPLIED_V2_SHA",
+      "detail": "51 applied rows match registry SHA by direction"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "NOT_APPLIED_ABSENT_FROM_APPLIED",
+      "detail": []
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "ATTEMPT_TERMINAL_STATES",
+      "detail": {
+        "rows": 36,
+        "status_counts": {
+          "FAILED": 2,
+          "SUCCEEDED": 34
+        },
+        "blocking": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "EXPECTED_FAILED_ATTEMPTS",
+      "detail": {
+        "actual": [
+          [
+            "0013_quote_fee",
+            "DOWN",
+            2
+          ],
+          [
+            "0022_bridge_quote_optional",
+            "DOWN",
+            2
+          ]
+        ],
+        "expected": [
+          [
+            "0013_quote_fee",
+            "DOWN",
+            2
+          ],
+          [
+            "0022_bridge_quote_optional",
+            "DOWN",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "FAILED_ATTEMPT_FORMAL_RESOLUTION",
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "DOWN_SUCCESS_STRICT_REVERSE",
+      "detail": {
+        "actual": [
+          "0015_security_definer_owner_hardening",
+          "0014_cart",
+          "0014a_cart_guard_fix",
+          "0013_quote_access_write.patch",
+          "0013_quote_fee",
+          "0012_website_public_index_acl",
+          "0011_website_builder",
+          "0010_platform_owner_audit_identity",
+          "0009_platform_owner_lifecycle",
+          "0008_platform_owner_uniqueness",
+          "0007_platform_admin",
+          "0006_orders_delivery",
+          "0005_file_scan_security",
+          "0004_product",
+          "0003_file_object",
+          "0002_store",
+          "0001_auth_tenant"
+        ],
+        "expected": [
+          "0015_security_definer_owner_hardening",
+          "0014_cart",
+          "0014a_cart_guard_fix",
+          "0013_quote_access_write.patch",
+          "0013_quote_fee",
+          "0012_website_public_index_acl",
+          "0011_website_builder",
+          "0010_platform_owner_audit_identity",
+          "0009_platform_owner_lifecycle",
+          "0008_platform_owner_uniqueness",
+          "0007_platform_admin",
+          "0006_orders_delivery",
+          "0005_file_scan_security",
+          "0004_product",
+          "0003_file_object",
+          "0002_store",
+          "0001_auth_tenant"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "UP_SUCCESS_REGISTRY_ORDER",
+      "detail": {
+        "actual": [
+          "0001_auth_tenant",
+          "0002_store",
+          "0003_file_object",
+          "0004_product",
+          "0005_file_scan_security",
+          "0006_orders_delivery",
+          "0007_platform_admin",
+          "0008_platform_owner_uniqueness",
+          "0009_platform_owner_lifecycle",
+          "0010_platform_owner_audit_identity",
+          "0011_website_builder",
+          "0012_website_public_index_acl",
+          "0013_quote_fee",
+          "0013_quote_access_write.patch",
+          "0014a_cart_guard_fix",
+          "0014_cart",
+          "0015_security_definer_owner_hardening"
+        ],
+        "expected": [
+          "0001_auth_tenant",
+          "0002_store",
+          "0003_file_object",
+          "0004_product",
+          "0005_file_scan_security",
+          "0006_orders_delivery",
+          "0007_platform_admin",
+          "0008_platform_owner_uniqueness",
+          "0009_platform_owner_lifecycle",
+          "0010_platform_owner_audit_identity",
+          "0011_website_builder",
+          "0012_website_public_index_acl",
+          "0013_quote_fee",
+          "0013_quote_access_write.patch",
+          "0014a_cart_guard_fix",
+          "0014_cart",
+          "0015_security_definer_owner_hardening"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "SUCCESS_ATTEMPT_SHA",
+      "detail": "34 successful attempts match registry SHA by direction"
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "NO_SUCCESS_FOR_NOT_APPLIED",
+      "detail": []
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "MANUAL_0015_EVIDENCE",
+      "detail": [
+        "V2-DB-gcos_mvp05_rt_down_test:0015_security_definer_owner_hardening:DOWN:MANUAL-NOOP-CONFIRMED"
+      ]
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "MANUAL_0013_EVIDENCE",
+      "detail": [
+        "V2-DB-gcos_mvp05_rt_down_test:0013_quote_fee:DOWN:MANUAL-DROP-ROLE-NOOP-CONFIRMED"
+      ]
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "OWNER_ROLES_PRESERVED",
+      "detail": {
+        "present": [
+          "gcos_ops_definer",
+          "gcos_platform_definer",
+          "gcos_platform_definer_rls",
+          "gcos_public_index_definer",
+          "gcos_s1_owner"
+        ],
+        "expected": [
+          "gcos_ops_definer",
+          "gcos_platform_definer",
+          "gcos_platform_definer_rls",
+          "gcos_public_index_definer",
+          "gcos_s1_owner"
+        ]
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "POST_UP_SNAPSHOT_CONSISTENCY",
+      "detail": {
+        "registry_v2": 48,
+        "current_v2": 17,
+        "applied_v2": 51,
+        "attempt_v2": 36,
+        "legacy_applied": 24
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "FOUNDER_OPTION4_EVIDENCE_FILE",
+      "detail": {
+        "ref": "docs/recovery/post-zip-history/GCOS_MIGRATION_LEDGER_HISTORICAL_BASELINE_RECONCILIATION_001/FOUNDER_OPTION4_CHAT_DECISION.md",
+        "expected_sha256": "9e7cdbaeb8d64e633f389d6d55bfb0b46457d6d3a42826ed8c23096bcd93599c"
+      }
+    },
+    {
+      "status": "PASS",
+      "severity": "P0",
+      "check": "0013_MANUAL_EVIDENCE_FILE",
+      "detail": {
+        "ref": "docs/recovery/post-zip-history/GCOS_MIGRATION_LEDGER_HISTORICAL_BASELINE_RECONCILIATION_001/0013_MANUAL_CONFIRMATION.md",
+        "expected_sha256": "be9d2b42ba7c6c1cc8eb874f620accc8dab8f9eba83bc964881154ae4cddedfb"
+      }
+    }
+  ],
+  "read_only_guarantee": {
+    "connection_read_only": true,
+    "transaction_rolled_back": true,
+    "database_write": false,
+    "frozen_migration_modified": false,
+    "direct_ledger_sql_write": false
+  }
+}

@@ -4,8 +4,8 @@
 - TASK: `GCOS-PHASE36-37-UNIFIED-FINAL-CONSOLIDATION-001`
 - OWNER: `team-lead`
 - DECIDED_AT: `2026-12-14T08:45+08:00`
-- 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（唯一）
-- 备份：`I:\GCOS\CURRENT`（滚动镜像，retention=1，捕获点 2026-12-14T05:25:27+08:00）
+- 权威源：`<AUTHORITY_WORKSPACE>`（唯一）
+- 备份：`<BACKUP_ROOT>\CURRENT`（滚动镜像，retention=1，捕获点 2026-12-14T05:25:27+08:00）
 - ERRATA: 最终记录口径校正见 `04_FINAL_CLOSEOUT_ERRATA.md`（QA `NOT_READY` 风险意见 vs team-lead `PASS_WITH_GAPS` 门禁决定的适用范围、`READY` 精确定义与 56 PARTIAL/8 未验证/1 NOT_IMPLEMENTED/200 skipped 差距、E 源与 CURRENT 三份捕获后文档时效差、D14 与门禁口径统一）；既有工程验收结论不变，QA 原始报告未删改。
 
 ---
@@ -71,7 +71,7 @@ payment-state-machine.ts         b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb0
 
 | 项 | 值 |
 |---|---|
-| E 源 | `E:\AI智能\...\GCOS_WORKSPACE_20261127`，唯一权威，冻结夜 2026-12-14 |
+| E 源 | `<AI_ROOT>\...\GCOS_WORKSPACE_20261127`，唯一权威，冻结夜 2026-12-14 |
 | I 盘 CURRENT | 滚动镜像，retention=1，捕获点 `2026-12-14T05:25:27.8059847+08:00` |
 | metadata | includedFiles=58,885；includedBytes=1,162,517,685；keyFiles=44 |
 | TSV | SOURCE/CURRENT 各 58,866 权威行，SHA256 `dff52bf4…5a956`，byte-identical |

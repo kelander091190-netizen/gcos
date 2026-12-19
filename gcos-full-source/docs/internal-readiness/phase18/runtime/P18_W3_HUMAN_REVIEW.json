@@ -1,0 +1,34 @@
+{
+  "reviewed_at": "2026-12-07T23:56:00+08:00",
+  "method": "Actual PNG inspection via image viewer after the P18-B/C renderer changes; all 12 captures were viewed individually, not inferred from capture success alone.",
+  "seed_source": "P18_W3_SEED.evidence.json (copied from Phase 15 fictional isolated seed; no real creator or customer data)",
+  "reviewed_captures": [
+    { "file": "w3-12-baseline/portfolio-desktop.png", "result": "PASS", "notes": "Header 品牌, centered hero 创作者作品集 with subtitle and 查看作品 button, 作品 section, footer. No overlap, clipping, unknown-block marker or overflow." },
+    { "file": "w3-12-baseline/portfolio-tablet.png", "result": "PASS", "notes": "768px: same four sections with readable spacing; no horizontal scroll or clipped text." },
+    { "file": "w3-12-baseline/portfolio-mobile.png", "result": "PASS", "notes": "390px: header, hero, CTA, 作品 and footer remain in a single readable column; no overflow." },
+    { "file": "w3-12-baseline/digital_store-desktop.png", "result": "PASS", "notes": "Hero 数字商品商店, 浏览商品 CTA, 商品 section and footer render cleanly." },
+    { "file": "w3-12-baseline/digital_store-tablet.png", "result": "PASS", "notes": "768px: all sections readable, no masking or overlap." },
+    { "file": "w3-12-baseline/digital_store-mobile.png", "result": "PASS", "notes": "390px: hero, CTA, 商品 section and footer fit the viewport; no clipped text." },
+    { "file": "w3-12-baseline/service_studio-desktop.png", "result": "PASS", "notes": "Hero 数字服务工作室, 了解服务 CTA, 服务 section and footer render cleanly." },
+    { "file": "w3-12-baseline/service_studio-tablet.png", "result": "PASS", "notes": "768px: correct spacing, no overlap or unknown-block marker." },
+    { "file": "w3-12-baseline/service_studio-mobile.png", "result": "PASS", "notes": "390px: single-column layout readable; no overflow." },
+    { "file": "w3-12-baseline/brand_landing-desktop.png", "result": "PASS", "notes": "Hero 品牌落地页, 立即联系 CTA, 关于 section, 开始合作 banner and footer render as designed." },
+    { "file": "w3-12-baseline/brand_landing-tablet.png", "result": "PASS", "notes": "768px: banner and footer keep their proportions; no clipping." },
+    { "file": "w3-12-baseline/brand_landing-mobile.png", "result": "PASS", "notes": "390px: 关于 body wraps correctly; CTA banner stays inside the viewport." }
+  ],
+  "machine_result": {
+    "captures": 12,
+    "expected": 12,
+    "horizontal_overflow": 0,
+    "console_errors": 0,
+    "status": "PASS"
+  },
+  "issue_found_and_fixed": {
+    "issue": "First P18 capture produced 22 React console warnings about missing keys in BlockRenderer after the multi-select/selectedIds renderer change.",
+    "fix": "Wrapped recursive and top-level block maps in keyed Fragment while retaining the single shared BlockNodeRenderer; typecheck passed and all 12 captures were regenerated.",
+    "post_fix_review": "PASS"
+  },
+  "dev_overlay_note": "The small black Next.js dev indicator at bottom-left is the local development overlay, not published site content; it is excluded from product visual judgement.",
+  "keyboard_and_a11y_note": "P18-C added one shared dialog focus trap (Tab/Shift+Tab, Escape, focus restoration) to all five builder modals and canvas keyboard shortcuts; static regression tests pass. A full manual tab-order walkthrough of every editor surface remains a documented gap.",
+  "result": "PASS_WITH_GAPS"
+}

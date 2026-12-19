@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { DATABASE_POOL } from '../db/database.module';
+import { MerchantRoleGuard } from '../auth/merchant-role.guard';
+import { CommercialPlatformGuard } from '../platform/commercial-platform.guard';
+import { PlatformGuard } from '../platform/platform.guard';
 import { PostgresPaymentIntakeStore } from './postgres-payment-intake.store';
 import { PaymentIntakeService } from './payment-intake.service';
 import { PaymentRecoveryWorker } from './payment-worker';
@@ -13,6 +16,16 @@ import { FinancialLedgerModule } from '../financial-ledger/financial-ledger.modu
 import { FINANCIAL_ORDER_SETTLEMENT } from '../financial-ledger/financial-ledger.tokens';
 import type { SettlementPort } from './types';
 import { PaymentTenantGate, SystemClock } from './integration/runtime-dependencies';
+import { MerchantPaymentEligibilityGate } from './eligibility/payment-eligibility.gate';
+import { PaymentEligibilityController } from './eligibility/payment-eligibility.controller';
+import { ProviderOnboardingAuthorization } from './eligibility/provider-onboarding-authorization';
+import {
+  InMemoryKeyRotationStore,
+  KEY_ROTATION_STORE,
+  PostgresKeyRotationStore,
+  ProviderKeyRotationService,
+} from './key-rotation/provider-key-rotation.service';
+import { ProviderKeyRotationController } from './key-rotation/provider-key-rotation.controller';
 import {
   PAYMENT_CLOCK,
   PAYMENT_EXPECTED_EVIDENCE,
@@ -25,11 +38,30 @@ import {
 /**
  * Runtime wiring for the authorized Buyer Checkout → PAY-EI → Order chain.
  * No Provider adapter, no ledger and no migration are introduced here.
+ * PAY-003/013/014 add the local mock capability gate, key-rotation state
+ * machine and their HTTP surfaces — all MOCK_ONLY, no real Provider.
  */
 @Module({
   imports: [FinancialLedgerModule],
-  controllers: [PaymentInternalController, PaymentQueryController],
+  controllers: [
+    PaymentInternalController,
+    PaymentQueryController,
+    PaymentEligibilityController,
+    ProviderKeyRotationController,
+  ],
   providers: [
+    MerchantPaymentEligibilityGate,
+    ProviderOnboardingAuthorization,
+    MerchantRoleGuard,
+    PlatformGuard,
+    CommercialPlatformGuard,
+    ProviderKeyRotationService,
+    {
+      provide: KEY_ROTATION_STORE,
+      inject: [DATABASE_POOL],
+      useFactory: (pool: Pool) => new PostgresKeyRotationStore(pool),
+    },
+    InMemoryKeyRotationStore,
     {
       provide: PAYMENT_INTAKE_STORE,
       inject: [DATABASE_POOL],
@@ -105,6 +137,9 @@ import {
     PAYMENT_EXPECTED_EVIDENCE,
     PAYMENT_SETTLEMENT_PORT,
     PAYMENT_RECOVERY_WORKER,
+    MerchantPaymentEligibilityGate,
+    ProviderOnboardingAuthorization,
+    ProviderKeyRotationService,
   ],
 })
 export class PaymentIntakeModule {}

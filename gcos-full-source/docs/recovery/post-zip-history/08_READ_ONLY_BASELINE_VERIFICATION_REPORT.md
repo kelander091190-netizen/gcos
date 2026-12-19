@@ -6,8 +6,8 @@
 | 任务性质 | READ-ONLY BASELINE VERIFICATION / NO IMPLEMENTATION |
 | 优先级 | P0 |
 | 核验时间 | 2026-11-27（GMT+8） |
-| 实际源码工作目录 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`（存在，已确认） |
-| 恢复工作区 | `E:\AI智能\2026-11-27-22-41-29\GCOS_RECOVERY_20261127\`（存在，已确认） |
+| 实际源码工作目录 | `<AUTHORITY_WORKSPACE>\`（存在，已确认） |
+| 恢复工作区 | `<AUTHORITY_ROOT>/GCOS_RECOVERY\`（存在，已确认） |
 | 核验方式 | 只读磁盘检查 + 哈希重算，未连接数据库、未启动服务、未修改任何文件 |
 | 报告结论 | **基线核验通过（文件级）——但发现 1 项需创始人书面裁决的决策/源码冲突，已停止，未进入实施** |
 | 创始人裁决（DRQ-001） | **核对 WP-3 原件再定**——暂停交易主链路相关开发，待提供 WP-3 历史实施/验收报告原件后再裁决重放语义 |
@@ -42,7 +42,7 @@
 
 | # | 要求确认项 | 实测结果 | 判定 |
 |---|---|---|---|
-| 1 | 实际源码工作目录 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`，存在 | ✅ 确认 |
+| 1 | 实际源码工作目录 | `<AUTHORITY_WORKSPACE>\`，存在 | ✅ 确认 |
 | 2 | 当前文件数量和 SHA 基线 | 270 个非文档源码文件；逐文件重算对照 `GCOS_R3_WORKSPACE_MANIFEST.csv`：270/270 MATCH、0 缺失、0 不一致、0 额外；聚合 SHA `35e5cd14…69de52` | ✅ 确认 |
 | 3 | 是否存在 `.git` | `.git` 计数 0；历史 HEAD `41f7abec…cfa62` 仅见于 ZIP 内文档的历史声明 | ✅ 确认（无 Git） |
 | 4 | 代码结构与历史架构是否一致 | Monorepo；`apps/api`(NestJS 10.4.15)、`apps/web`(Next 15.1.3/React 19)、`apps/worker`、`packages/{shared,contracts,scan-core}`、PG16.6/Redis7.4/MinIO/ClamAV/BullMQ compose 均在 | ✅ 一致 |

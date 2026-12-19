@@ -1,0 +1,1744 @@
+--- a/scripts/credgen/state.py
++++ b/scripts/credgen/state.py
+@@ -8,6 +8,7 @@
+ import ctypes
+ import hashlib
+ import json
++import os
+ import re
+ import sys
+ import uuid
+@@ -20,9 +21,13 @@
+ SQLSTATE_RE = re.compile(r"^[0-9A-Z]{5}$")
+ NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
+ HASH_RE = re.compile(r"^[0-9a-f]{64}$")
+-PHASES = ("S0", "S0.3", "S0.4", "S0.5", "S1", "S2", "S3", "S4", "S5", "S6")
++PHASES = (
++    "S0", "S0.3", "S0.4", "S0.5", "S0.6", "S0.7",
++    "S1", "S2", "S3", "S4", "S5", "S6",
++)
+ COMMIT_STATUSES = ("NOT_STARTED", "COMMITTING", "COMMITTED", "FAILED", "UNKNOWN")
+ COMMIT_RECOVERY_STATES = ("COMMITTED", "FAILED", "UNKNOWN")
++PUBLISH_STATES = ("NONE", "PUBLISH_INTENT", "PUBLISH_RECEIPT", "PUBLISHED")
+ SAFE_FALLBACK_PGCODE = "P0001"
+ 
+ 
+@@ -88,6 +93,14 @@
+     auth_precheck_nonce: str = ""
+     auth_t08_nonce: str = ""
+     recovery_id: str = ""
++    target_path: str = ""
++    target_name: str = ""
++    target_sha256: str = ""
++    publish_nonce: str = ""
++    publish_state: str = "NONE"
++    publish_receipt_path: str = ""
++    publish_receipt_sha256: str = ""
++    publish_intent_sha256: str = ""
+ 
+     def to_dict(self) -> dict:
+         return asdict(self)
+@@ -117,6 +130,14 @@
+                 auth_precheck_nonce=data.get("auth_precheck_nonce", ""),
+                 auth_t08_nonce=data.get("auth_t08_nonce", ""),
+                 recovery_id=data.get("recovery_id", ""),
++                target_path=data.get("target_path", ""),
++                target_name=data.get("target_name", ""),
++                target_sha256=data.get("target_sha256", ""),
++                publish_nonce=data.get("publish_nonce", ""),
++                publish_state=data.get("publish_state", "NONE"),
++                publish_receipt_path=data.get("publish_receipt_path", ""),
++                publish_receipt_sha256=data.get("publish_receipt_sha256", ""),
++                publish_intent_sha256=data.get("publish_intent_sha256", ""),
+             )
+         except (KeyError, TypeError, ValueError):
+             fail(SAFE_FALLBACK_PGCODE)
+@@ -125,6 +146,25 @@
+         validate_op(obj.base_op)
+         if obj.op_db != GCOS_LOCK_DB:
+             fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_state not in PUBLISH_STATES:
++            fail(SAFE_FALLBACK_PGCODE)
++        if obj.target_name:
++            if parse_op_from_name(obj.target_name) != obj.op:
++                fail(SAFE_FALLBACK_PGCODE)
++        if obj.target_path and Path(obj.target_path).name != obj.target_name:
++            fail(SAFE_FALLBACK_PGCODE)
++        if obj.target_sha256 and HASH_RE.fullmatch(obj.target_sha256) is None:
++            fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_nonce:
++            validate_nonce(obj.publish_nonce)
++        for field in ("publish_receipt_sha256", "publish_intent_sha256"):
++            value = getattr(obj, field)
++            if value and HASH_RE.fullmatch(value) is None:
++                fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_state != "NONE":
++            if not obj.target_path or not obj.target_name or not obj.target_sha256 or not obj.publish_nonce:
++                fail(SAFE_FALLBACK_PGCODE)
++            validate_nonce(obj.recovery_id)
+         return obj
+ 
+ 
+@@ -139,6 +179,12 @@
+     journal_sha256: str = ""
+     recovery_id: str = ""
+     content_sha256: str = ""
++    publish_state: str = "NONE"
++    target_sha256: str = ""
++    publish_nonce: str = ""
++    publish_receipt_path: str = ""
++    publish_receipt_sha256: str = ""
++    publish_intent_sha256: str = ""
+ 
+     def to_dict(self) -> dict:
+         return asdict(self)
+@@ -156,6 +202,12 @@
+                 journal_sha256=data["journal_sha256"],
+                 recovery_id=data["recovery_id"],
+                 content_sha256=data["content_sha256"],
++                publish_state=data.get("publish_state", "NONE"),
++                target_sha256=data.get("target_sha256", ""),
++                publish_nonce=data.get("publish_nonce", ""),
++                publish_receipt_path=data.get("publish_receipt_path", ""),
++                publish_receipt_sha256=data.get("publish_receipt_sha256", ""),
++                publish_intent_sha256=data.get("publish_intent_sha256", ""),
+             )
+         except (KeyError, TypeError, ValueError):
+             fail(SAFE_FALLBACK_PGCODE)
+@@ -167,14 +219,209 @@
+             fail(SAFE_FALLBACK_PGCODE)
+         if NONCE_RE.fullmatch(obj.recovery_id) is None:
+             fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_state not in PUBLISH_STATES:
++            fail(SAFE_FALLBACK_PGCODE)
++        if obj.target_sha256 and HASH_RE.fullmatch(obj.target_sha256) is None:
++            fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_nonce:
++            validate_nonce(obj.publish_nonce)
++        for field in ("publish_receipt_sha256", "publish_intent_sha256"):
++            value = getattr(obj, field)
++            if value and HASH_RE.fullmatch(value) is None:
++                fail(SAFE_FALLBACK_PGCODE)
++        if obj.publish_state != "NONE":
++            if not obj.target_sha256 or not obj.publish_nonce:
++                fail(SAFE_FALLBACK_PGCODE)
++            if Path(obj.target).name and parse_op_from_name(Path(obj.target).name) != obj.op:
++                fail(SAFE_FALLBACK_PGCODE)
++            if obj.publish_state == "PUBLISHED" and not obj.published:
++                fail(SAFE_FALLBACK_PGCODE)
++            if obj.publish_state in ("PUBLISH_INTENT", "PUBLISH_RECEIPT") and obj.published:
++                fail(SAFE_FALLBACK_PGCODE)
+         if evidence_binding_digest(obj) != obj.content_sha256:
+             fail(SAFE_FALLBACK_PGCODE)
+         return obj
++
++
++@dataclass(frozen=True)
++class PublishReceipt:
++    op: str
++    target: str
++    target_sha256: str
++    publish_nonce: str
++    journal_sha256: str
++    recovery_id: str
++    content_sha256: str = ""
++
++    def to_dict(self) -> dict:
++        return asdict(self)
++
++    @classmethod
++    def from_dict(cls, data: dict) -> "PublishReceipt":
++        try:
++            obj = cls(
++                op=data["op"],
++                target=data["target"],
++                target_sha256=data["target_sha256"],
++                publish_nonce=data["publish_nonce"],
++                journal_sha256=data["journal_sha256"],
++                recovery_id=data["recovery_id"],
++                content_sha256=data["content_sha256"],
++            )
++        except (KeyError, TypeError, ValueError):
++            fail(SAFE_FALLBACK_PGCODE)
++            raise AssertionError("unreachable")
++        validate_op(obj.op)
++        if parse_op_from_name(Path(obj.target).name) != obj.op:
++            fail(SAFE_FALLBACK_PGCODE)
++        for field in ("target_sha256", "journal_sha256", "content_sha256"):
++            if HASH_RE.fullmatch(getattr(obj, field)) is None:
++                fail(SAFE_FALLBACK_PGCODE)
++        validate_nonce(obj.publish_nonce)
++        validate_nonce(obj.recovery_id)
++        if receipt_binding_digest(obj) != obj.content_sha256:
++            fail(SAFE_FALLBACK_PGCODE)
++        return obj
++
++
++def receipt_binding_digest(receipt: PublishReceipt) -> str:
++    data = receipt.to_dict()
++    data.pop("content_sha256", None)
++    return canonical_digest(data)
++
++
++def make_publish_receipt(
++    op: str,
++    target: str | Path,
++    target_sha256: str,
++    publish_nonce: str,
++    journal_sha256: str,
++    recovery_id: str,
++) -> PublishReceipt:
++    receipt = PublishReceipt(
++        op=op,
++        target=str(target),
++        target_sha256=target_sha256,
++        publish_nonce=publish_nonce,
++        journal_sha256=journal_sha256,
++        recovery_id=recovery_id,
++    )
++    return PublishReceipt(
++        **dict(receipt.to_dict(), content_sha256=receipt_binding_digest(receipt))
++    )
++
++
++def publish_receipt_path(target_dir: str | Path, op: str) -> Path:
++    validate_op(op)
++    return Path(target_dir) / ("gcos_publish_" + op + ".receipt")
++
++
++def publish_target_path(target_dir: str | Path, op: str) -> Path:
++    validate_op(op)
++    return Path(target_dir) / ("src5_" + op + ".cred")
++
++
++def file_sha256(path: str | Path) -> str:
++    source = Path(path)
++    if not source.is_file():
++        fail(SAFE_FALLBACK_PGCODE)
++    digest = hashlib.sha256()
++    with source.open("rb") as handle:
++        for chunk in iter(lambda: handle.read(65536), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def write_publish_receipt(path: str | Path, receipt: PublishReceipt) -> None:
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    temp = target.with_name(target.name + ".tmp")
++    if temp.exists():
++        fail(SAFE_FALLBACK_PGCODE)
++    with temp.open("x", encoding="utf-8") as handle:
++        handle.write(json_dumps(receipt.to_dict()) + "\n")
++        handle.flush()
++        os.fsync(handle.fileno())
++    os.replace(temp, target)
++
++
++def read_publish_receipt(path: str | Path) -> PublishReceipt:
++    source = Path(path)
++    if not source.is_file():
++        fail(SAFE_FALLBACK_PGCODE)
++    return PublishReceipt.from_dict(json_loads(source.read_text(encoding="utf-8")))
++
++
++def validate_publish_intent(
++    journal: Journal,
++    op: str,
++    target: str | Path,
++    tmp_path: str | Path | None = None,
++    candidate_sha256: str | None = None,
++) -> None:
++    validate_op(op)
++    if journal.op != op or journal.publish_state != "PUBLISH_INTENT":
++        fail(SAFE_FALLBACK_PGCODE)
++    target_path = Path(target)
++    if Path(journal.target_path) != target_path or journal.target_name != target_path.name:
++        fail(SAFE_FALLBACK_PGCODE)
++    if parse_op_from_name(target_path.name) != op:
++        fail(SAFE_FALLBACK_PGCODE)
++    if HASH_RE.fullmatch(journal.target_sha256) is None:
++        fail(SAFE_FALLBACK_PGCODE)
++    validate_nonce(journal.publish_nonce)
++    validate_nonce(journal.recovery_id)
++    if tmp_path is not None:
++        if Path(tmp_path).name != journal.tmp_name:
++            fail(SAFE_FALLBACK_PGCODE)
++        if parse_op_from_name(Path(tmp_path).name) != op:
++            fail(SAFE_FALLBACK_PGCODE)
++    if candidate_sha256 is not None and candidate_sha256 != journal.target_sha256:
++        fail(SAFE_FALLBACK_PGCODE)
++
++
++def validate_publish_receipt_binding(
++    receipt: PublishReceipt,
++    journal: Journal,
++    target: str | Path,
++    evidence: RecoveryEvidence,
++) -> None:
++    if receipt.op != journal.op or receipt.op != evidence.op:
++        fail(SAFE_FALLBACK_PGCODE)
++    if Path(receipt.target) != Path(target) or Path(evidence.target) != Path(target):
++        fail(SAFE_FALLBACK_PGCODE)
++    if not (
++        receipt.target_sha256 == journal.target_sha256 == evidence.target_sha256
++    ):
++        fail(SAFE_FALLBACK_PGCODE)
++    if not (
++        receipt.publish_nonce == journal.publish_nonce == evidence.publish_nonce
++    ):
++        fail(SAFE_FALLBACK_PGCODE)
++    if not (
++        receipt.recovery_id == journal.recovery_id == evidence.recovery_id
++    ):
++        fail(SAFE_FALLBACK_PGCODE)
++    if receipt.journal_sha256 != journal.publish_intent_sha256:
++        fail(SAFE_FALLBACK_PGCODE)
++    if receipt.journal_sha256 != evidence.publish_intent_sha256:
++        fail(SAFE_FALLBACK_PGCODE)
++    if journal.publish_receipt_sha256 and receipt.content_sha256 != journal.publish_receipt_sha256:
++        fail(SAFE_FALLBACK_PGCODE)
++    if evidence.publish_receipt_sha256 and receipt.content_sha256 != evidence.publish_receipt_sha256:
++        fail(SAFE_FALLBACK_PGCODE)
+ 
+ 
+ def journal_binding_digest(journal: Journal) -> str:
+     data = journal.to_dict()
+     data.pop("recovery_id", None)
++    return canonical_digest(data)
++
++
++def publish_intent_digest(journal: Journal) -> str:
++    data = journal.to_dict()
++    for field in ("publish_intent_sha256", "publish_receipt_path", "publish_receipt_sha256"):
++        data.pop(field, None)
+     return canonical_digest(data)
+ 
+ 
+@@ -193,6 +440,12 @@
+     journal_digest: str,
+     recovery_id: str,
+     note: str = "",
++    publish_state: str = "NONE",
++    target_sha256: str = "",
++    publish_nonce: str = "",
++    publish_receipt_path: str = "",
++    publish_receipt_sha256: str = "",
++    publish_intent_sha256: str = "",
+ ) -> RecoveryEvidence:
+     evidence = RecoveryEvidence(
+         op=op,
+@@ -203,6 +456,12 @@
+         note=note,
+         journal_sha256=journal_digest,
+         recovery_id=recovery_id,
++        publish_state=publish_state,
++        target_sha256=target_sha256,
++        publish_nonce=publish_nonce,
++        publish_receipt_path=publish_receipt_path,
++        publish_receipt_sha256=publish_receipt_sha256,
++        publish_intent_sha256=publish_intent_sha256,
+     )
+     return RecoveryEvidence(
+         **dict(evidence.to_dict(), content_sha256=evidence_binding_digest(evidence))
+@@ -217,6 +476,19 @@
+     with target.open("x", encoding="utf-8") as handle:
+         handle.write(json_dumps(evidence.to_dict()) + "\n")
+         handle.flush()
++
++
++def write_recovery_evidence_atomic(path: str | Path, evidence: RecoveryEvidence) -> None:
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    temp = target.with_name(target.name + ".rebind")
++    if temp.exists():
++        fail(SAFE_FALLBACK_PGCODE)
++    with temp.open("x", encoding="utf-8") as handle:
++        handle.write(json_dumps(evidence.to_dict()) + "\n")
++        handle.flush()
++        os.fsync(handle.fileno())
++    os.replace(temp, target)
+ 
+ 
+ def read_recovery_evidence(path: str | Path) -> RecoveryEvidence:
+@@ -336,6 +608,16 @@
+     auth_ledger_sha256: str = "",
+     auth_precheck_nonce: str = "",
+     auth_t08_nonce: str = "",
++    *,
++    recovery_id: str = "",
++    target_path: str = "",
++    target_name: str = "",
++    target_sha256: str = "",
++    publish_nonce: str = "",
++    publish_state: str = "NONE",
++    publish_receipt_path: str = "",
++    publish_receipt_sha256: str = "",
++    publish_intent_sha256: str = "",
+ ) -> Journal:
+     validate_op(op)
+     validate_op(base_op)
+@@ -355,6 +637,21 @@
+         validate_nonce(auth_precheck_nonce)
+     if auth_t08_nonce:
+         validate_nonce(auth_t08_nonce)
++    if publish_state not in PUBLISH_STATES:
++        fail(SAFE_FALLBACK_PGCODE)
++    if target_name and parse_op_from_name(target_name) != op:
++        fail(SAFE_FALLBACK_PGCODE)
++    if target_path and Path(target_path).name != target_name:
++        fail(SAFE_FALLBACK_PGCODE)
++    if target_sha256 and HASH_RE.fullmatch(target_sha256) is None:
++        fail(SAFE_FALLBACK_PGCODE)
++    if publish_nonce:
++        validate_nonce(publish_nonce)
++    if recovery_id:
++        validate_nonce(recovery_id)
++    for value in (publish_receipt_sha256, publish_intent_sha256):
++        if value and HASH_RE.fullmatch(value) is None:
++            fail(SAFE_FALLBACK_PGCODE)
+     return Journal(
+         op=op,
+         generation=generation,
+@@ -369,6 +666,15 @@
+         auth_ledger_sha256=auth_ledger_sha256,
+         auth_precheck_nonce=auth_precheck_nonce,
+         auth_t08_nonce=auth_t08_nonce,
++        recovery_id=recovery_id,
++        target_path=target_path,
++        target_name=target_name,
++        target_sha256=target_sha256,
++        publish_nonce=publish_nonce,
++        publish_state=publish_state,
++        publish_receipt_path=publish_receipt_path,
++        publish_receipt_sha256=publish_receipt_sha256,
++        publish_intent_sha256=publish_intent_sha256,
+     )
+ 
+ 
+--- a/scripts/credgen/credgen.py
++++ b/scripts/credgen/credgen.py
+@@ -7,6 +7,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import json
+ import os
+ import subprocess
+@@ -28,18 +29,28 @@
+     check_phase_transition,
+     emit_safe_pgcode,
+     fail,
++    file_sha256,
+     five_way_equal,
+     four_way_equal,
+     journal_binding_digest,
++    make_publish_receipt,
+     make_recovery_evidence,
+     normalize_pgcode,
+     parse_op_from_name,
++    publish_intent_digest,
++    publish_receipt_path,
++    publish_target_path,
++    read_publish_receipt,
+     read_recovery_evidence,
+     safe_delete_tmp,
+     safe_error_code,
+     validate_nonce,
+     validate_op,
++    validate_publish_intent,
++    validate_publish_receipt_binding,
++    write_publish_receipt,
+     write_recovery_evidence,
++    write_recovery_evidence_atomic,
+ )
+ 
+ 
+@@ -331,16 +342,47 @@
+     return Journal.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+ 
+ 
+-def validate_recovery_evidence(journal: Journal, evidence: RecoveryEvidence, target: Path, published: bool) -> None:
++def validate_recovery_evidence(
++    journal: Journal,
++    evidence: RecoveryEvidence,
++    target: Path,
++    published: bool,
++    receipt_exists: bool = False,
++) -> None:
+     if evidence.op != journal.op:
+         fail("P0001")
+     if evidence.journal_sha256 != journal_binding_digest(journal):
+         fail("P0001")
+     if evidence.recovery_id != journal.recovery_id:
+         fail("P0001")
+-    if evidence.published and Path(evidence.target) != target:
+-        fail("P0001")
+-    if evidence.published is not published:
++    if journal.publish_state == "NONE":
++        if journal.phase in ("S0.6", "S0.7"):
++            fail("P0001")
++        if evidence.published is not published:
++            fail("P0001")
++        if evidence.published and Path(evidence.target) != target:
++            fail("P0001")
++        return
++    if evidence.publish_state != journal.publish_state:
++        fail("P0001")
++    if evidence.target_sha256 != journal.target_sha256:
++        fail("P0001")
++    if evidence.publish_nonce != journal.publish_nonce:
++        fail("P0001")
++    if evidence.publish_intent_sha256 != journal.publish_intent_sha256:
++        fail("P0001")
++    if Path(evidence.target) != target:
++        fail("P0001")
++    if evidence.publish_state == "PUBLISH_INTENT":
++        if evidence.published:
++            fail("P0001")
++    elif evidence.publish_state == "PUBLISH_RECEIPT":
++        if evidence.published or not published or not receipt_exists:
++            fail("P0001")
++    elif evidence.publish_state == "PUBLISHED":
++        if not evidence.published or not published or not receipt_exists:
++            fail("P0001")
++    else:
+         fail("P0001")
+ 
+ 
+@@ -353,10 +395,16 @@
+     note: str,
+     failed_phase: str | None = None,
+     code: object | None = None,
+-) -> None:
++    publish_state: str | None = None,
++    target_sha256: str | None = None,
++    publish_nonce: str | None = None,
++    publish_receipt_path: str | None = None,
++    publish_receipt_sha256: str | None = None,
++    publish_intent_sha256: str | None = None,
++) -> RecoveryEvidence | None:
+     evidence_path = Path(path)
+     if not evidence_path.exists():
+-        return
++        return None
+     updated = make_recovery_evidence(
+         evidence.op,
+         failed_phase if failed_phase is not None else evidence.failed_phase,
+@@ -366,14 +414,218 @@
+         journal_binding_digest(journal),
+         evidence.recovery_id,
+         note,
++        publish_state=evidence.publish_state if publish_state is None else publish_state,
++        target_sha256=evidence.target_sha256 if target_sha256 is None else target_sha256,
++        publish_nonce=evidence.publish_nonce if publish_nonce is None else publish_nonce,
++        publish_receipt_path=(
++            evidence.publish_receipt_path if publish_receipt_path is None else publish_receipt_path
++        ),
++        publish_receipt_sha256=(
++            evidence.publish_receipt_sha256 if publish_receipt_sha256 is None else publish_receipt_sha256
++        ),
++        publish_intent_sha256=(
++            evidence.publish_intent_sha256 if publish_intent_sha256 is None else publish_intent_sha256
++        ),
+     )
+-    temp_path = evidence_path.with_name(evidence_path.name + ".rebind")
+-    if temp_path.exists():
+-        fail("P0001")
+-    with temp_path.open("x", encoding="utf-8") as handle:
+-        handle.write(json.dumps(updated.to_dict(), sort_keys=True) + "\n")
+-        handle.flush()
+-    os.replace(temp_path, evidence_path)
++    write_recovery_evidence_atomic(evidence_path, updated)
++    return updated
++
++
++def evidence_published_for_recovery(journal: Journal, target_exists: bool) -> bool:
++    if journal.publish_state in ("PUBLISH_INTENT", "PUBLISH_RECEIPT"):
++        return False
++    if journal.publish_state == "PUBLISHED":
++        return True
++    return target_exists
++
++
++def prepare_publish_intent(
++    journal_path: str | Path,
++    journal: Journal,
++    tmp_path: Path,
++    target: Path,
++    evidence: RecoveryEvidence | None,
++    recovery_path: str | Path,
++    note: str,
++) -> tuple[Journal, RecoveryEvidence | None]:
++    if journal.publish_state == "PUBLISHED":
++        fail("P0001")
++    if journal.publish_state == "PUBLISH_INTENT":
++        validate_publish_intent(journal, journal.op, target, tmp_path)
++        return journal, evidence
++    if journal.publish_state != "NONE":
++        fail("P0001")
++    if not tmp_path.is_file():
++        fail("08006")
++    candidate_sha256 = file_sha256(tmp_path)
++    if journal.recovery_id and evidence is not None and evidence.recovery_id != journal.recovery_id:
++        fail("P0001")
++    recovery_id = journal.recovery_id or (evidence.recovery_id if evidence is not None else uuid.uuid4().hex)
++    publish_nonce = uuid.uuid4().hex
++    intent = replace(
++        journal,
++        phase="S0.6",
++        publish_state="PUBLISH_INTENT",
++        target_path=str(target),
++        target_name=target.name,
++        target_sha256=candidate_sha256,
++        publish_nonce=publish_nonce,
++        publish_receipt_path="",
++        publish_receipt_sha256="",
++        recovery_id=recovery_id,
++        publish_intent_sha256="",
++    )
++    intent = replace(intent, publish_intent_sha256=publish_intent_digest(intent))
++    write_journal(journal_path, intent)
++    if evidence is None:
++        evidence = make_recovery_evidence(
++            intent.op, "", "00000", False, str(target),
++            journal_binding_digest(intent), recovery_id, note + " publish intent",
++            publish_state="PUBLISH_INTENT",
++            target_sha256=candidate_sha256,
++            publish_nonce=publish_nonce,
++            publish_intent_sha256=intent.publish_intent_sha256,
++        )
++        write_recovery_evidence(recovery_path, evidence)
++    else:
++        evidence = rebind_recovery_evidence(
++            recovery_path, evidence, intent, False, target, note + " publish intent",
++            publish_state="PUBLISH_INTENT",
++            target_sha256=candidate_sha256,
++            publish_nonce=publish_nonce,
++            publish_intent_sha256=intent.publish_intent_sha256,
++        )
++    return intent, evidence
++
++
++def advance_to_published(
++    journal_path: str | Path,
++    journal: Journal,
++    target: Path,
++    evidence: RecoveryEvidence | None,
++    recovery_path: str | Path,
++    receipt_path: Path,
++    receipt,
++    note: str,
++) -> tuple[Journal, RecoveryEvidence | None]:
++    published = replace(
++        journal,
++        phase="S0.7",
++        publish_state="PUBLISHED",
++        publish_receipt_path=str(receipt_path),
++        publish_receipt_sha256=receipt.content_sha256,
++    )
++    write_journal(journal_path, published)
++    if evidence is not None:
++        evidence = rebind_recovery_evidence(
++            recovery_path, evidence, published, True, target, note + " published",
++            publish_state="PUBLISHED",
++            target_sha256=journal.target_sha256,
++            publish_nonce=journal.publish_nonce,
++            publish_receipt_path=str(receipt_path),
++            publish_receipt_sha256=receipt.content_sha256,
++            publish_intent_sha256=journal.publish_intent_sha256,
++        )
++    return published, evidence
++
++
++def finalize_publish(
++    journal_path: str | Path,
++    journal: Journal,
++    target: Path,
++    evidence: RecoveryEvidence | None,
++    recovery_path: str | Path,
++    receipt_path: Path,
++    note: str,
++) -> tuple[Journal, RecoveryEvidence | None]:
++    if not target.is_file():
++        fail("08006")
++    if parse_op_from_name(target.name) != journal.op:
++        fail("P0001")
++    target_sha256 = file_sha256(target)
++    if target_sha256 != journal.target_sha256:
++        fail("P0001")
++    receipt = make_publish_receipt(
++        journal.op, target, target_sha256,
++        journal.publish_nonce, journal.publish_intent_sha256, journal.recovery_id,
++    )
++    write_publish_receipt(receipt_path, receipt)
++    if read_publish_receipt(receipt_path) != receipt:
++        fail("P0001")
++    return advance_to_published(
++        journal_path, journal, target, evidence, recovery_path, receipt_path, receipt, note
++    )
++
++
++def recover_publish_state(
++    journal_path: str | Path,
++    journal: Journal,
++    tmp_path: Path,
++    target: Path,
++    evidence: RecoveryEvidence | None,
++    recovery_path: str | Path,
++    receipt_path: Path,
++    note: str,
++) -> tuple[Journal, RecoveryEvidence | None, Path]:
++    receipt_exists = receipt_path.is_file()
++    target_exists = target.is_file()
++    if target_exists and journal.publish_state == "NONE" and not receipt_exists:
++        fail("P0001")
++    if not target_exists:
++        if not tmp_path.is_file():
++            fail("08006")
++        if journal.publish_state == "NONE":
++            journal, evidence = prepare_publish_intent(
++                journal_path, journal, tmp_path, target, evidence, recovery_path, note
++            )
++        candidate_sha256 = file_sha256(tmp_path)
++        validate_publish_intent(journal, journal.op, target, tmp_path, candidate_sha256)
++        target = publish_candidate(tmp_path, target.parent, journal.op)
++        if not target.is_file():
++            fail("08006")
++        journal, evidence = finalize_publish(
++            journal_path, journal, target, evidence, recovery_path, receipt_path, note
++        )
++        return journal, evidence, target
++    if evidence is None:
++        fail("P0001")
++    if journal.publish_state == "NONE":
++        fail("P0001")
++    if not receipt_exists:
++        validate_publish_intent(journal, journal.op, target)
++        if file_sha256(target) != journal.target_sha256:
++            fail("P0001")
++        receipt = make_publish_receipt(
++            journal.op, target, journal.target_sha256,
++            journal.publish_nonce, journal.publish_intent_sha256, journal.recovery_id,
++        )
++        write_publish_receipt(receipt_path, receipt)
++        if read_publish_receipt(receipt_path) != receipt:
++            fail("P0001")
++        journal, evidence = advance_to_published(
++            journal_path, journal, target, evidence, recovery_path, receipt_path, receipt, note
++        )
++        return journal, evidence, target
++    receipt = read_publish_receipt(receipt_path)
++    validate_publish_receipt_binding(receipt, journal, target, evidence)
++    if file_sha256(target) != journal.target_sha256:
++        fail("P0001")
++    if journal.phase != "S0.7":
++        journal, evidence = advance_to_published(
++            journal_path, journal, target, evidence, recovery_path, receipt_path, receipt, note
++        )
++        return journal, evidence, target
++    if evidence.publish_state != "PUBLISHED":
++        evidence = rebind_recovery_evidence(
++            recovery_path, evidence, journal, True, target, note + " evidence rebind",
++            publish_state="PUBLISHED",
++            target_sha256=journal.target_sha256,
++            publish_nonce=journal.publish_nonce,
++            publish_receipt_path=journal.publish_receipt_path,
++            publish_receipt_sha256=journal.publish_receipt_sha256,
++            publish_intent_sha256=journal.publish_intent_sha256,
++        )
++    return journal, evidence, target
+ 
+ 
+ def enter_recovery(
+@@ -396,19 +648,50 @@
+     )
+     digest = journal_binding_digest(candidate)
+     evidence_path = Path(recovery_path)
++    evidence_published = evidence_published_for_recovery(journal, bool(published))
+     if evidence_path.exists():
+         existing = read_recovery_evidence(evidence_path)
+-        if existing.op != journal.op or existing.journal_sha256 != digest:
+-            fail("P0001")
+-        if existing.published and Path(existing.target) != Path(target):
+-            fail("P0001")
+-        if existing.published is not bool(published):
+-            fail("P0001")
++        if existing.op != journal.op:
++            fail("P0001")
++        if journal.recovery_id and existing.recovery_id != journal.recovery_id:
++            fail("P0001")
++        effective_publish_state = (
++            journal.publish_state if journal.publish_state != "NONE" else existing.publish_state
++        )
++        if journal.publish_state == "PUBLISHED":
++            effective_target_sha256 = journal.target_sha256
++            effective_publish_nonce = journal.publish_nonce
++            effective_receipt_path = journal.publish_receipt_path
++            effective_receipt_sha256 = journal.publish_receipt_sha256
++            effective_intent_sha256 = journal.publish_intent_sha256
++        else:
++            effective_target_sha256 = existing.target_sha256
++            effective_publish_nonce = existing.publish_nonce
++            effective_receipt_path = existing.publish_receipt_path
++            effective_receipt_sha256 = existing.publish_receipt_sha256
++            effective_intent_sha256 = existing.publish_intent_sha256
++        updated = make_recovery_evidence(
++            existing.op, phase, code, evidence_published,
++            str(target) if target else existing.target, digest, existing.recovery_id, note,
++            publish_state=effective_publish_state,
++            target_sha256=effective_target_sha256,
++            publish_nonce=effective_publish_nonce,
++            publish_receipt_path=effective_receipt_path,
++            publish_receipt_sha256=effective_receipt_sha256,
++            publish_intent_sha256=effective_intent_sha256,
++        )
++        write_recovery_evidence_atomic(evidence_path, updated)
+         candidate = replace(candidate, recovery_id=existing.recovery_id)
+     else:
+-        recovery_id = uuid.uuid4().hex
++        recovery_id = journal.recovery_id or uuid.uuid4().hex
+         evidence = make_recovery_evidence(
+-            journal.op, phase, code, bool(published), target, digest, recovery_id, note
++            journal.op, phase, code, evidence_published, target, digest, recovery_id, note,
++            publish_state=journal.publish_state,
++            target_sha256=journal.target_sha256,
++            publish_nonce=journal.publish_nonce,
++            publish_receipt_path=journal.publish_receipt_path,
++            publish_receipt_sha256=journal.publish_receipt_sha256,
++            publish_intent_sha256=journal.publish_intent_sha256,
+         )
+         write_recovery_evidence(evidence_path, evidence)
+         candidate = replace(candidate, recovery_id=recovery_id)
+@@ -500,6 +783,8 @@
+     ledger = None
+     tmp_path = None
+     target = None
++    receipt_path = None
++    evidence: RecoveryEvidence | None = None
+     published = False
+     recovery_attempted = False
+     phase = "S0"
+@@ -513,6 +798,8 @@
+             generation, base_op, role_oid = read_baseline_after_lock(session, l2_conn)
+             phase = "BASELINE_PINNED"
+             op = uuid.uuid4().hex
++            target = publish_target_path(target_dir, op)
++            receipt_path = publish_receipt_path(target_dir, op)
+             precheck_nonce = AuthLedger.new_nonce()
+             t08_nonce = AuthLedger.new_nonce()
+             ledger_path = auth_ledger_path(target_dir, op)
+@@ -545,10 +832,23 @@
+             journal = update_ledger_binding(journal_path, journal, ledger)
+             ledger.assert_precheck_once(precheck_nonce)
+             session.assert_held()
++            phase = "PUBLISH_INTENT"
++            journal, evidence = prepare_publish_intent(
++                journal_path, journal, tmp_path, target, evidence,
++                args.recovery_path, "rotate",
++            )
++            session.assert_held()
++            candidate_sha256 = file_sha256(tmp_path)
++            validate_publish_intent(journal, op, target, tmp_path, candidate_sha256)
+             phase = "PUBLISH"
+-            target = publish_candidate(tmp_path, target_dir, op)
++            target = publish_candidate(tmp_path, target.parent, op)
+             published = True
+             session.assert_held()
++            phase = "PUBLISH_RECEIPT"
++            journal, evidence = finalize_publish(
++                journal_path, journal, target, evidence,
++                args.recovery_path, receipt_path, "rotate",
++            )
+             phase = "T08"
+             ledger.record_t08_attempt_once(t08_nonce)
+             journal = update_ledger_binding(journal_path, journal, ledger)
+@@ -558,6 +858,12 @@
+             return {"op": op, "generation": generation, "precheck": precheck, "t08": t08, "target": str(target)}
+         except BaseException as exc:
+             code = safe_error_code(exc)
++            published = target.is_file() if target is not None else False
++            if journal_path.is_file():
++                try:
++                    journal = read_journal(journal_path)
++                except FencingError:
++                    pass
+             if journal is not None and not recovery_attempted:
+                 recovery_attempted = True
+                 if not published and tmp_path is not None and tmp_path.exists():
+@@ -592,17 +898,23 @@
+         fail("P0001")
+     tmp_path = tmp_dir / ("gcos_credgen_" + args.op + ".tmp")
+     target = target_dir / ("src5_" + args.op + ".cred")
++    receipt_path = publish_receipt_path(target_dir, args.op)
++    receipt_exists = receipt_path.is_file()
+     ledger_path = validate_auth_ledger_path(journal, target_dir, args.op)
+-    evidence = None
++    evidence: RecoveryEvidence | None = None
+     if Path(args.recovery_path).is_file():
+         evidence = read_recovery_evidence(args.recovery_path)
+     published = target.exists()
++    if published and journal.publish_state == "NONE" and not receipt_exists:
++        fail("P0001")
++    if journal.publish_state != "NONE" and evidence is None:
++        fail("P0001")
+     if journal.phase == "S6" and evidence is None:
+         fail("P0001")
+     if evidence is None and journal.commit_status in ("UNKNOWN", "FAILED"):
+         fail("P0001")
+     if evidence is not None:
+-        validate_recovery_evidence(journal, evidence, target, published)
++        validate_recovery_evidence(journal, evidence, target, published, receipt_exists)
+     elif published:
+         fail("P0001")
+     ledger = AuthLedger.open_existing(ledger_path, args.op)
+@@ -650,7 +962,7 @@
+                     )
+                     write_journal(journal_path, converged)
+                     if evidence is not None:
+-                        rebind_recovery_evidence(
++                        evidence = rebind_recovery_evidence(
+                             args.recovery_path, evidence, converged, published, target,
+                             "resume committed convergence",
+                         )
+@@ -666,7 +978,7 @@
+                     journal = replace(journal, phase="S0.4", commit_status="COMMITTING")
+                     write_journal(journal_path, journal)
+                     if evidence is not None:
+-                        rebind_recovery_evidence(
++                        evidence = rebind_recovery_evidence(
+                             args.recovery_path, evidence, journal, published, target,
+                             "resume commit pending",
+                         )
+@@ -698,7 +1010,7 @@
+                 )
+                 journal = update_ledger_binding(journal_path, journal, ledger)
+                 if evidence is not None:
+-                    rebind_recovery_evidence(
++                    evidence = rebind_recovery_evidence(
+                         args.recovery_path, evidence, journal, published, target,
+                         "resume precheck",
+                     )
+@@ -711,18 +1023,15 @@
+                     "transaction_read_only": True,
+                 }
+             session.assert_held()
++            phase = "PUBLISH_RECOVERY"
++            journal, evidence, target = recover_publish_state(
++                journal_path, journal, tmp_path, target, evidence,
++                args.recovery_path, receipt_path, "resume",
++            )
++            published = target.is_file()
+             if not published:
+-                if not tmp_path.is_file():
+-                    fail("08006")
+-                phase = "PUBLISH"
+-                target = publish_candidate(tmp_path, target_dir, args.op)
+-                published = True
+-                session.assert_held()
+-                if evidence is not None:
+-                    evidence = replace(evidence, published=True, target=str(target))
+-                    rebind_recovery_evidence(
+-                        args.recovery_path, evidence, journal, published, target, "resume published"
+-                    )
++                fail("08006")
++            session.assert_held()
+             phase = "T08"
+             t08_state = ledger.t08_state()
+             if t08_state in ("NO_PRECHECK", "ATTEMPTED"):
+@@ -735,7 +1044,7 @@
+                 ledger.record_t08_attempt_once(t08_nonce)
+                 journal = update_ledger_binding(journal_path, journal, ledger)
+                 if evidence is not None:
+-                    rebind_recovery_evidence(
++                    evidence = rebind_recovery_evidence(
+                         args.recovery_path, evidence, journal, published, target, "resume t08 attempt"
+                     )
+                 t08 = run_t08(
+@@ -744,7 +1053,7 @@
+                 journal = update_ledger_binding(journal_path, journal, ledger)
+                 ledger.assert_exactly(precheck_nonce, t08_nonce)
+                 if evidence is not None:
+-                    rebind_recovery_evidence(
++                    evidence = rebind_recovery_evidence(
+                         args.recovery_path, evidence, journal, published, target, "resume t08 success"
+                     )
+                 return {
+@@ -763,6 +1072,12 @@
+             }
+         except BaseException as exc:
+             code = safe_error_code(exc)
++            published = target.is_file() if target is not None else False
++            if journal_path.is_file():
++                try:
++                    journal = read_journal(journal_path)
++                except FencingError:
++                    pass
+             if journal is not None and not recovery_attempted:
+                 recovery_attempted = True
+                 enter_recovery(
+--- a/tests/credgen/test_fencing.py
++++ b/tests/credgen/test_fencing.py
+@@ -232,7 +232,8 @@
+             op = result["op"]
+             self.assertEqual(adapter.commit_calls, [{"op": op, "generation": 11}])
+             journal = credgen.read_journal(paths["journal"])
+-            self.assertEqual(journal.phase, "S0.5")
++            self.assertEqual(journal.phase, "S0.7")
++            self.assertEqual(journal.publish_state, "PUBLISHED")
+             self.assertEqual(journal.commit_status, "COMMITTED")
+             self.assertEqual(journal.expected_generation, 11)
+             lines = ledger_lines(paths, op)
+@@ -241,7 +242,9 @@
+             self.assertRegex(lines[1], r"^t08_attempt " + op + r" [0-9a-f]{32}$")
+             self.assertRegex(lines[2], r"^t08_success " + op + r" [0-9a-f]{32}$")
+             self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
+-            self.assertFalse(paths["recovery"].exists())
++            self.assertTrue(paths["recovery"].exists())
++            self.assertEqual(read_recovery_evidence(paths["recovery"]).publish_state, "PUBLISHED")
++            self.assertTrue((paths["target"] / ("gcos_publish_" + op + ".receipt")).is_file())
+ 
+     def test_baseline_read_after_lock_and_generation(self):
+         with tempfile.TemporaryDirectory() as td:
+--- a/tests/credgen/test_recovery_auth_repair.py
++++ b/tests/credgen/test_recovery_auth_repair.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import contextlib
++import hashlib
+ import io
+ import json
+ import multiprocessing as mp
+@@ -26,9 +27,13 @@
+     WindowsNamedMutex,
+     build_journal,
+     journal_binding_digest,
++    make_publish_receipt,
+     make_recovery_evidence,
++    publish_intent_digest,
++    publish_receipt_path,
+     read_recovery_evidence,
+     safe_error_code,
++    write_publish_receipt,
+     write_recovery_evidence,
+ )
+ from test_fencing import (  # noqa: E402
+@@ -48,6 +53,12 @@
+     evidence = make_recovery_evidence(
+         journal.op, phase, code, published, str(target) if published else "",
+         journal_binding_digest(journal), recovery_id, "test evidence",
++        publish_state=journal.publish_state,
++        target_sha256=journal.target_sha256,
++        publish_nonce=journal.publish_nonce,
++        publish_receipt_path=journal.publish_receipt_path,
++        publish_receipt_sha256=journal.publish_receipt_sha256,
++        publish_intent_sha256=journal.publish_intent_sha256,
+     )
+     write_recovery_evidence(path, evidence)
+     return replace(journal, recovery_id=recovery_id)
+@@ -76,6 +87,7 @@
+         ledger.record_t08_attempt_once(NONCE_B)
+     if t08_state == "success":
+         ledger.record_t08_success_once(NONCE_B)
++    recovery_id = "c" * 32
+     journal = build_journal(
+         op, 10, BASE_OP, "S6" if with_evidence else "S3",
+         "gcos_credgen_" + op + ".tmp", credgen.GCOS_LOCK_DB, 1234,
+@@ -84,10 +96,39 @@
+         auth_ledger_sha256=ledger.digest(),
+         auth_precheck_nonce=NONCE_A,
+         auth_t08_nonce=NONCE_B,
++        recovery_id=recovery_id,
+     )
++    if published:
++        target_sha256 = hashlib.sha256(SYNTHETIC_CREDENTIAL.encode("utf-8")).hexdigest()
++        intent = replace(
++            journal,
++            phase="S0.6",
++            publish_state="PUBLISH_INTENT",
++            target_path=str(target),
++            target_name=target.name,
++            target_sha256=target_sha256,
++            publish_nonce="d" * 32,
++            publish_receipt_path="",
++            publish_receipt_sha256="",
++            publish_intent_sha256="",
++        )
++        intent = replace(intent, publish_intent_sha256=publish_intent_digest(intent))
++        receipt_path = publish_receipt_path(paths["target"], op)
++        receipt = make_publish_receipt(
++            op, target, target_sha256, intent.publish_nonce,
++            intent.publish_intent_sha256, recovery_id,
++        )
++        write_publish_receipt(receipt_path, receipt)
++        journal = replace(
++            intent,
++            phase="S0.7",
++            publish_state="PUBLISHED",
++            publish_receipt_path=str(receipt_path),
++            publish_receipt_sha256=receipt.content_sha256,
++        )
+     if with_evidence:
+         journal = build_evidence(
+-            journal, paths["recovery"], published, target, "c" * 32
++            journal, paths["recovery"], published, target, recovery_id
+         )
+     credgen.write_journal(paths["journal"], journal)
+     adapter = new_adapter()
+--- a/tests/credgen/test_commit_persistence_repair.py
++++ b/tests/credgen/test_commit_persistence_repair.py
+@@ -110,7 +110,8 @@
+                 adapter.commit_calls, [{"op": journal.op, "generation": 11}]
+             )
+             converged = credgen.read_journal(paths["journal"])
+-            self.assertEqual(converged.phase, "S0.5")
++            self.assertEqual(converged.phase, "S0.7")
++            self.assertEqual(converged.publish_state, "PUBLISHED")
+             self.assertEqual(converged.commit_status, "COMMITTED")
+             self.assertEqual(converged.failed_phase, "")
+             self.assertEqual(read_recovery_evidence(paths["recovery"]).journal_sha256,
+--- a/tests/credgen/test_publish_receipt_repair.py (new)
++++ b/tests/credgen/test_publish_receipt_repair.py
+@@ -0,0 +1,640 @@
++"""第四轮 PIR（Publish Intent + Publish Receipt）行为级离线故障注入测试。
++
++全部使用 Fake Adapter、合成凭证与临时目录；不连接 PostgreSQL，不执行真实认证。
++"""
++
++from __future__ import annotations
++
++import contextlib
++import hashlib
++import io
++import json
++import pathlib
++import sys
++import tempfile
++import unittest
++from dataclasses import replace
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "scripts" / "credgen"))
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++
++import credgen  # noqa: E402
++from fake_adapter import FakePgError, SYNTHETIC_CREDENTIAL  # noqa: E402
++from state import (  # noqa: E402
++    AuthLedger,
++    FencingError,
++    build_journal,
++    canonical_digest,
++    evidence_binding_digest,
++    journal_binding_digest,
++    make_publish_receipt,
++    make_recovery_evidence,
++    publish_intent_digest,
++    publish_receipt_path,
++    read_publish_receipt,
++    read_recovery_evidence,
++    write_publish_receipt,
++    write_recovery_evidence,
++)
++from test_fencing import (  # noqa: E402
++    BASE_OP,
++    NONCE_A,
++    NONCE_B,
++    ledger_for,
++    ledger_lines,
++    make_argv,
++    make_paths,
++    new_adapter,
++    run_main,
++)
++
++OP = "1" * 32
++FOREIGN_OP = "2" * 32
++RECOVERY_ID = "c" * 32
++PUBLISH_NONCE = "d" * 32
++TARGET_SHA = hashlib.sha256(SYNTHETIC_CREDENTIAL.encode("utf-8")).hexdigest()
++
++
++def target_path(paths: dict, op: str = OP) -> pathlib.Path:
++    return paths["target"] / ("src5_" + op + ".cred")
++
++
++def receipt_path(paths: dict, op: str = OP) -> pathlib.Path:
++    return publish_receipt_path(paths["target"], op)
++
++
++def make_ledger(paths: dict, op: str, t08_state: str = "precheck") -> AuthLedger:
++    ledger = AuthLedger(ledger_for(paths, op), op)
++    ledger.record_precheck_once(NONCE_A)
++    if t08_state in ("attempt", "success"):
++        ledger.record_t08_attempt_once(NONCE_B)
++    if t08_state == "success":
++        ledger.record_t08_success_once(NONCE_B)
++    return ledger
++
++
++def build_pir_state(
++    paths: dict,
++    op: str = OP,
++    *,
++    phase: str = "S0.6",
++    publish_state: str = "PUBLISH_INTENT",
++    target_exists: bool = False,
++    receipt_exists: bool = False,
++    evidence_state: str = "PUBLISH_INTENT",
++    evidence_published: bool = False,
++    t08_state: str = "precheck",
++    target_content: str = SYNTHETIC_CREDENTIAL,
++    with_evidence: bool = True,
++):
++    paths["tmp"].mkdir(parents=True, exist_ok=True)
++    paths["target"].mkdir(parents=True, exist_ok=True)
++    tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
++    tmp.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++    target = target_path(paths, op)
++    if target_exists:
++        target.write_text(target_content, encoding="utf-8")
++    ledger = make_ledger(paths, op, t08_state)
++    journal = build_journal(
++        op, 10, BASE_OP, phase, "gcos_credgen_" + op + ".tmp",
++        credgen.GCOS_LOCK_DB, 1234,
++        commit_status="COMMITTED",
++        auth_ledger_path=str(ledger_for(paths, op)),
++        auth_ledger_sha256=ledger.digest(),
++        auth_precheck_nonce=NONCE_A,
++        auth_t08_nonce=NONCE_B,
++        recovery_id=RECOVERY_ID,
++        target_path=str(target),
++        target_name=target.name,
++        target_sha256=TARGET_SHA,
++        publish_nonce=PUBLISH_NONCE,
++        publish_state=publish_state,
++    )
++    intent_digest = publish_intent_digest(journal)
++    journal = replace(journal, publish_intent_sha256=intent_digest)
++    receipt = make_publish_receipt(
++        op, target, TARGET_SHA, PUBLISH_NONCE, intent_digest, RECOVERY_ID
++    )
++    if receipt_exists or publish_state == "PUBLISHED":
++        write_publish_receipt(receipt_path(paths, op), receipt)
++    if publish_state == "PUBLISHED":
++        journal = replace(
++            journal,
++            phase="S0.7",
++            publish_receipt_path=str(receipt_path(paths, op)),
++            publish_receipt_sha256=receipt.content_sha256,
++        )
++    if with_evidence:
++        evidence = make_recovery_evidence(
++            op, "", "00000", evidence_published,
++            str(target) if target_exists or evidence_published else "",
++            journal_binding_digest(journal), RECOVERY_ID, "pir fixture",
++            publish_state=evidence_state,
++            target_sha256=TARGET_SHA,
++            publish_nonce=PUBLISH_NONCE,
++            publish_receipt_path=journal.publish_receipt_path,
++            publish_receipt_sha256=journal.publish_receipt_sha256,
++            publish_intent_sha256=intent_digest,
++        )
++        write_recovery_evidence(paths["recovery"], evidence)
++    credgen.write_journal(paths["journal"], journal)
++    adapter = new_adapter()
++    adapter.db_state = {"op_db": op, "generation": 11, "role_oid": 1234}
++    return journal, receipt, adapter, target, receipt_path(paths, op)
++
++
++def build_legacy_state(paths: dict, op: str = OP, published: bool = False):
++    paths["tmp"].mkdir(parents=True, exist_ok=True)
++    paths["target"].mkdir(parents=True, exist_ok=True)
++    (paths["tmp"] / ("gcos_credgen_" + op + ".tmp")).write_text(
++        SYNTHETIC_CREDENTIAL, encoding="utf-8"
++    )
++    target = target_path(paths, op)
++    if published:
++        target.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++    ledger = make_ledger(paths, op)
++    journal = build_journal(
++        op, 10, BASE_OP, "S0.5", "gcos_credgen_" + op + ".tmp",
++        credgen.GCOS_LOCK_DB, 1234,
++        commit_status="COMMITTED",
++        auth_ledger_path=str(ledger_for(paths, op)),
++        auth_ledger_sha256=ledger.digest(),
++        auth_precheck_nonce=NONCE_A,
++        auth_t08_nonce=NONCE_B,
++        recovery_id=RECOVERY_ID,
++    )
++    evidence = make_recovery_evidence(
++        op, "", "00000", published,
++        str(target) if published else "",
++        journal_binding_digest(journal), RECOVERY_ID, "legacy fixture",
++    )
++    write_recovery_evidence(paths["recovery"], evidence)
++    credgen.write_journal(paths["journal"], journal)
++    adapter = new_adapter()
++    adapter.db_state = {"op_db": op, "generation": 11, "role_oid": 1234}
++    return journal, adapter, target
++
++
++def tamper_receipt(path: pathlib.Path, field: str, value: str) -> None:
++    data = json.loads(path.read_text(encoding="utf-8"))
++    data[field] = value
++    data["content_sha256"] = canonical_digest(
++        {key: val for key, val in data.items() if key != "content_sha256"}
++    )
++    path.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")
++
++
++def tamper_evidence(path: pathlib.Path, field: str, value: str) -> None:
++    data = json.loads(path.read_text(encoding="utf-8"))
++    data[field] = value
++    data["content_sha256"] = canonical_digest(
++        {key: val for key, val in data.items() if key != "content_sha256"}
++    )
++    path.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")
++
++
++def side_effect_snapshot(paths: dict) -> dict:
++    return {
++        "target": sorted((p.name, p.read_bytes()) for p in paths["target"].iterdir() if p.is_file()),
++        "ledger": ledger_lines(paths, OP),
++    }
++
++
++def snapshot(paths: dict) -> dict:
++    result = {}
++    for key in ("journal", "recovery"):
++        path = paths[key]
++        result[key] = path.read_bytes() if path.is_file() else None
++    for name in ("target", "receipt"):
++        result[name] = sorted(
++            (p.name, p.read_bytes()) for p in paths["target"].iterdir() if p.is_file()
++        )
++    result["ledger"] = ledger_lines(paths, OP)
++    return result
++
++
++class TestPublishReceiptRepair(unittest.TestCase):
++    def test_01_intent_write_failure_prevents_publish(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.6":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(len(adapter.commit_calls), 1)
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++            self.assertFalse(receipt_path(paths).exists())
++
++    def test_02_intent_persisted_before_publish(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.publish_candidate
++            observed = []
++
++            def recording(*args, **kwargs):
++                j = credgen.read_journal(paths["journal"])
++                e = read_recovery_evidence(paths["recovery"])
++                observed.append((j.phase, j.publish_state, e.publish_state))
++                return original(*args, **kwargs)
++
++            with mock.patch.object(credgen, "publish_candidate", side_effect=recording):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(observed[0], ("S0.6", "PUBLISH_INTENT", "PUBLISH_INTENT"))
++
++    def test_03_intent_success_prepublish_crash_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.publish_candidate
++            fail_first = [True]
++            successes = []
++
++            def controlled(*args, **kwargs):
++                if fail_first[0]:
++                    fail_first[0] = False
++                    raise FencingError("P0001")
++                result = original(*args, **kwargs)
++                successes.append(result)
++                return result
++
++            with mock.patch.object(credgen, "publish_candidate", side_effect=controlled):
++                first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++                self.assertEqual(first_code, 6)
++                self.assertEqual(first_err.strip(), "P0001")
++                journal = credgen.read_journal(paths["journal"])
++                code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(successes), 1)
++            self.assertTrue(target_path(paths, journal.op).is_file())
++            self.assertTrue(receipt_path(paths, journal.op).is_file())
++
++    def test_04_publish_success_receipt_write_before_crash_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original_publish = credgen.publish_candidate
++            successes = []
++
++            def counting_publish(*args, **kwargs):
++                result = original_publish(*args, **kwargs)
++                successes.append(result)
++                return result
++
++            with mock.patch.object(credgen, "publish_candidate", side_effect=counting_publish):
++                with mock.patch.object(
++                    credgen, "write_publish_receipt", side_effect=FencingError("P0001")
++                ):
++                    first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++            journal = credgen.read_journal(paths["journal"])
++            self.assertTrue(target_path(paths, journal.op).is_file())
++            self.assertFalse(receipt_path(paths, journal.op).exists())
++            with mock.patch.object(credgen, "publish_candidate", side_effect=counting_publish):
++                code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(successes), 1)
++            self.assertTrue(receipt_path(paths, journal.op).is_file())
++
++    def test_05_receipt_temp_write_failure_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++
++            def partial_write(path, receipt):
++                temp = pathlib.Path(path).with_name(pathlib.Path(path).name + ".tmp")
++                temp.write_text("partial", encoding="utf-8")
++                raise FencingError("P0001")
++
++            with mock.patch.object(credgen, "write_publish_receipt", side_effect=partial_write):
++                first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++            journal = credgen.read_journal(paths["journal"])
++            receipt = receipt_path(paths, journal.op)
++            self.assertTrue(receipt.with_name(receipt.name + ".tmp").exists())
++            target_before = target_path(paths, journal.op).read_bytes()
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(target_path(paths, journal.op).read_bytes(), target_before)
++
++    def test_06_receipt_replace_success_journal_update_crash_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.7":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.publish_state, "PUBLISH_INTENT")
++            self.assertTrue(receipt_path(paths, journal.op).is_file())
++            receipt_before = receipt_path(paths, journal.op).read_bytes()
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(credgen.read_journal(paths["journal"]).phase, "S0.7")
++            self.assertEqual(receipt_path(paths, journal.op).read_bytes(), receipt_before)
++
++    def test_07_journal_published_evidence_rebind_crash_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.rebind_recovery_evidence
++
++            def failing(*args, **kwargs):
++                note_value = kwargs.get("note") or (args[5] if len(args) > 5 else "")
++                if "published" in str(note_value):
++                    raise FencingError("P0001")
++                return original(*args, **kwargs)
++
++            with mock.patch.object(credgen, "rebind_recovery_evidence", side_effect=failing):
++                first_code, _, first_err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(first_code, 6)
++            self.assertEqual(first_err.strip(), "P0001")
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.publish_state, "PUBLISHED")
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(ledger_lines(paths, journal.op)), 3)
++
++    def test_08_p4_legacy_false_evidence_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, adapter, target = build_legacy_state(paths, OP, published=True)
++            before = snapshot(paths)
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(snapshot(paths), before)
++            self.assertEqual(adapter.commit_calls, [])
++            self.assertTrue(target.is_file())
++
++    def test_09_two_consecutive_resumes_are_idempotent(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.7":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                run_main(make_argv(paths), adapter=adapter)
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            before = side_effect_snapshot(paths)
++            second_code, second_out, second_err = run_main(
++                make_argv(paths, "resume", op=journal.op), adapter=adapter
++            )
++            self.assertEqual(second_code, 6)
++            self.assertEqual(second_err.strip(), "P0001")
++            self.assertEqual(side_effect_snapshot(paths), before)
++
++    def test_10_wrong_target_sha_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, _ = build_pir_state(
++                paths, OP, target_exists=True, target_content="WRONG"
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertFalse(receipt_path(paths).exists())
++
++    def test_11_external_target_replacement_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, _ = build_pir_state(
++                paths, OP, phase="S0.7", publish_state="PUBLISHED",
++                target_exists=True, receipt_exists=True,
++                evidence_state="PUBLISHED", evidence_published=True,
++            )
++            receipt_before = receipt_path(paths).read_bytes()
++            target_path(paths).write_text("REPLACED", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(receipt_path(paths).read_bytes(), receipt_before)
++
++    def test_12_receipt_missing_with_intent_is_recovered(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, _ = build_pir_state(
++                paths, OP, target_exists=True, receipt_exists=False
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertTrue(receipt_path(paths).is_file())
++            self.assertEqual(credgen.read_journal(paths["journal"]).phase, "S0.7")
++
++    def test_13_receipt_content_corruption_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, receipt = build_pir_state(
++                paths, OP, phase="S0.7", publish_state="PUBLISHED",
++                target_exists=True, receipt_exists=True,
++                evidence_state="PUBLISHED", evidence_published=True,
++            )
++            receipt.write_text("damaged", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_14_receipt_journal_mismatch_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, receipt = build_pir_state(
++                paths, OP, phase="S0.7", publish_state="PUBLISHED",
++                target_exists=True, receipt_exists=True,
++                evidence_state="PUBLISHED", evidence_published=True,
++            )
++            tamper_receipt(receipt, "journal_sha256", "0" * 64)
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_15_receipt_evidence_mismatch_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, _ = build_pir_state(
++                paths, OP, phase="S0.7", publish_state="PUBLISHED",
++                target_exists=True, receipt_exists=True,
++                evidence_state="PUBLISHED", evidence_published=True,
++            )
++            tamper_evidence(paths["recovery"], "publish_nonce", "e" * 32)
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_16_publish_nonce_mismatch_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            journal, _, adapter, _, _ = build_pir_state(
++                paths, OP, target_exists=True
++            )
++            data = journal.to_dict()
++            data["publish_nonce"] = "e" * 32
++            paths["journal"].write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertFalse(receipt_path(paths).exists())
++
++    def test_17_foreign_op_file_mixed_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            journal, _, adapter, _, _ = build_pir_state(paths, OP, target_exists=True)
++            foreign_target = target_path(paths, FOREIGN_OP)
++            foreign_target.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++            data = journal.to_dict()
++            data["target_name"] = foreign_target.name
++            data["target_path"] = str(foreign_target)
++            paths["journal"].write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(foreign_target.read_text(encoding="utf-8"), SYNTHETIC_CREDENTIAL)
++
++    def test_18_resume_does_not_repeat_commit(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S0.7":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                run_main(make_argv(paths), adapter=adapter)
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(adapter.commit_calls, [{"op": journal.op, "generation": 11}])
++
++    def test_19_resume_does_not_repeat_publish(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            original_publish = credgen.publish_candidate
++            successes = []
++
++            def counting_publish(*args, **kwargs):
++                result = original_publish(*args, **kwargs)
++                successes.append(result)
++                return result
++
++            with mock.patch.object(credgen, "publish_candidate", side_effect=counting_publish):
++                with mock.patch.object(
++                    credgen, "write_publish_receipt", side_effect=FencingError("P0001")
++                ):
++                    run_main(make_argv(paths), adapter=adapter)
++                journal = credgen.read_journal(paths["journal"])
++                code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(successes), 1)
++
++    def test_20_resume_does_not_repeat_precheck(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            with mock.patch.object(
++                credgen, "write_publish_receipt", side_effect=FencingError("P0001")
++            ):
++                run_main(make_argv(paths), adapter=adapter)
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(sum(c.auth_probes for c in adapter.connection_objects), 1)
++            lines = ledger_lines(paths, journal.op)
++            self.assertEqual(sum(line.startswith("precheck ") for line in lines), 1)
++
++    def test_21_resume_does_not_repeat_t08(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            with mock.patch.object(
++                credgen, "write_publish_receipt", side_effect=FencingError("P0001")
++            ):
++                run_main(make_argv(paths), adapter=adapter)
++            journal = credgen.read_journal(paths["journal"])
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            before = ledger_lines(paths, journal.op)
++            second_code, second_out, second_err = run_main(
++                make_argv(paths, "resume", op=journal.op), adapter=adapter
++            )
++            self.assertEqual(second_code, 6)
++            self.assertEqual(second_err.strip(), "P0001")
++            self.assertEqual(ledger_lines(paths, journal.op), before)
++            self.assertEqual(sum(line.startswith("t08_success ") for line in before), 1)
++
++    def test_22_a16_attempt_state_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, _, adapter, _, _ = build_pir_state(
++                paths, OP, phase="S0.7", publish_state="PUBLISHED",
++                target_exists=True, receipt_exists=True,
++                evidence_state="PUBLISHED", evidence_published=True,
++                t08_state="attempt",
++            )
++            before = ledger_lines(paths, OP)
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(ledger_lines(paths, OP), before)
++
++    def test_23_sec14_no_secret_leak_on_receipt_failure(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++
++            def leaking_failure(path, receipt):
++                raise FakePgError("LEAK-LIKE-STRING-12345")
++
++            with mock.patch.object(credgen, "write_publish_receipt", side_effect=leaking_failure):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertNotIn("LEAK-LIKE-STRING", out + err)
++            self.assertNotIn(SYNTHETIC_CREDENTIAL, out + err)
++
++    def test_24_legacy_true_evidence_without_pir_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            _, adapter, target = build_legacy_state(paths, OP, published=True)
++            before = snapshot(paths)
++            code, out, err = run_main(make_argv(paths, "resume", op=OP), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(snapshot(paths), before)
++            self.assertEqual(adapter.commit_calls, [])
++            self.assertTrue(target.is_file())
++
++
++if __name__ == "__main__":
++    unittest.main()

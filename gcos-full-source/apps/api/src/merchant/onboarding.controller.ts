@@ -18,9 +18,16 @@ class SaveDraftDto {
 class SubmitDto {
   @IsString() @MaxLength(200) legalName!: string;
   @IsString() @MaxLength(8) countryCode!: string;
+  // ONB-004: optional at the DTO boundary so a missing category is audited by
+  // the service as a fail-closed denial instead of a silent validation skip.
+  @IsOptional() @IsString() @MaxLength(80) categoryCode?: string;
 }
 class ReviewDto {
   @IsString() @MaxLength(40) toStatus!: string;
+  @IsString() @MaxLength(500) reason!: string;
+  @IsOptional() @IsString() @MaxLength(200) evidenceRef?: string;
+}
+class RecheckDto {
   @IsString() @MaxLength(500) reason!: string;
   @IsOptional() @IsString() @MaxLength(200) evidenceRef?: string;
 }
@@ -79,7 +86,24 @@ export class OnboardingController {
         ...dto,
         userId: req.auth!.userId,
         tenantId: req.auth!.tenantId,
+        requestId: req.requestId,
       }),
+      req.requestId,
+    );
+  }
+
+  /**
+   * ONB-001: read the current onboarding profile + review lifecycle so the
+   * merchant form and the platform review state stay linked.
+   */
+  @Get('submission')
+  @ApiOperation({
+    operationId: 'onboardingGetSubmission',
+    summary: 'Read current onboarding profile and review state (ONB-001)',
+  })
+  async submission(@Req() req: Request) {
+    return ok(
+      await this.onboarding.getSubmission(req.auth!.tenantId, req.auth!.userId),
       req.requestId,
     );
   }
@@ -150,6 +174,29 @@ export class PlatformOnboardingController {
       await this.onboarding.review({
         tenantId: String(req.params.tenantId),
         toStatus: dto.toStatus,
+        reason: dto.reason,
+        evidenceRef: dto.evidenceRef,
+        actorId: req.platform!.userId,
+      }),
+      req.requestId,
+    );
+  }
+
+  /**
+   * ONB-005: recheck an appealed rejection before a final approve/reject.
+   * Reuses the same platform permission as review; no new privilege is granted.
+   */
+  @Post('recheck/:tenantId')
+  @RequirePlatform('platform:merchant:suspend')
+  @UseGuards(PlatformGuard, CsrfGuard)
+  @ApiOperation({
+    operationId: 'platformOnboardingRecheck',
+    summary: 'Recheck an appealed onboarding rejection (ONB-005)',
+  })
+  async recheck(@Body() dto: RecheckDto, @Req() req: Request) {
+    return ok(
+      await this.onboarding.recheck({
+        tenantId: String(req.params.tenantId),
         reason: dto.reason,
         evidenceRef: dto.evidenceRef,
         actorId: req.platform!.userId,

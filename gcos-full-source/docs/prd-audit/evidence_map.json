@@ -1,0 +1,2428 @@
+[
+  {
+    "id": "AUTH-001",
+    "title": "邮箱注册与唯一身份",
+    "priority": "P0",
+    "line": 1105,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-002",
+    "title": "邮箱验证与滥用防护",
+    "priority": "P0",
+    "line": 1127,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-003",
+    "title": "登录、会话和登出",
+    "priority": "P0",
+    "line": 1145,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-004",
+    "title": "多因素认证",
+    "priority": "P0",
+    "line": 1163,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-005",
+    "title": "密码重置与账户恢复",
+    "priority": "P0",
+    "line": 1181,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-006",
+    "title": "账户资料与联系方式变更",
+    "priority": "P0",
+    "line": 1197,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-007",
+    "title": "账号限制与申诉",
+    "priority": "P0",
+    "line": 1213,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-008",
+    "title": "数据导出与账户关闭",
+    "priority": "P1",
+    "line": 1231,
+    "src": [
+      "apps/api/src/auth/auth.controller.ts",
+      "apps/api/src/auth/auth.dto.ts",
+      "apps/api/src/auth/auth.module.ts",
+      "apps/api/src/auth/auth.service.ts",
+      "apps/api/src/auth/crypto.ts",
+      "apps/api/src/auth/session.guard.ts",
+      "apps/api/src/platform/platform-auth.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/auth/auth.service.test.ts",
+      "apps/api/src/auth/crypto.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-001",
+    "title": "Tenant 创建",
+    "priority": "P0",
+    "line": 1251,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-002",
+    "title": "Tenant 上下文解析",
+    "priority": "P0",
+    "line": 1269,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-003",
+    "title": "团队邀请",
+    "priority": "P0",
+    "line": 1287,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-004",
+    "title": "角色分配和撤销",
+    "priority": "P0",
+    "line": 1305,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-005",
+    "title": "组织状态",
+    "priority": "P0",
+    "line": 1323,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-006",
+    "title": "多租户隔离",
+    "priority": "P0",
+    "line": 1339,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-007",
+    "title": "租户导出与关闭",
+    "priority": "P1",
+    "line": 1359,
+    "src": [
+      "infrastructure/db/0001_auth_tenant.down.sql",
+      "infrastructure/db/0001_auth_tenant.sql",
+      "infrastructure/db/0028_identity_persistence.down.sql",
+      "infrastructure/db/0028_identity_persistence.sql",
+      "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql"
+    ],
+    "test": [
+      "apps/api/src/db/database.tenant-context.test.ts"
+    ]
+  },
+  {
+    "id": "ONB-001",
+    "title": "商户资料表单",
+    "priority": "P0",
+    "line": 1377,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "ONB-002",
+    "title": "平台审核工作流",
+    "priority": "P0",
+    "line": 1395,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "ONB-003",
+    "title": "Provider onboarding 独立状态",
+    "priority": "P0",
+    "line": 1413,
+    "src": [
+      "apps/api/src/identity/identity-provider.mock.ts"
+    ],
+    "test": []
+  },
+  {
+    "id": "ONB-004",
+    "title": "商品类别准入",
+    "priority": "P0",
+    "line": 1431,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "ONB-005",
+    "title": "复审与申诉",
+    "priority": "P1",
+    "line": 1449,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "STORE-001",
+    "title": "店铺创建和标识",
+    "priority": "P0",
+    "line": 1467,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-002",
+    "title": "GCOS 子域名",
+    "priority": "P0",
+    "line": 1483,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-003",
+    "title": "自定义域名",
+    "priority": "P1",
+    "line": 1501,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-004",
+    "title": "模板和区块编辑",
+    "priority": "P0",
+    "line": 1521,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-005",
+    "title": "页面发布和回滚",
+    "priority": "P0",
+    "line": 1539,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-006",
+    "title": "SEO 与搜索",
+    "priority": "P1",
+    "line": 1557,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-007",
+    "title": "品牌主题",
+    "priority": "P1",
+    "line": 1575,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-008",
+    "title": "店铺暂停",
+    "priority": "P0",
+    "line": 1591,
+    "src": [
+      "apps/api/src/store/store.controller.ts",
+      "apps/api/src/store/store.dto.ts",
+      "apps/api/src/store/store.module.ts",
+      "apps/api/src/store/store.service.ts",
+      "apps/web/src/app/dashboard/store/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/store/store.service.test.ts"
+    ]
+  },
+  {
+    "id": "CAT-001",
+    "title": "商品类型与分类",
+    "priority": "P0",
+    "line": 1611,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-002",
+    "title": "商品草稿与发布",
+    "priority": "P0",
+    "line": 1629,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-003",
+    "title": "价格与可售范围",
+    "priority": "P0",
+    "line": 1649,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-004",
+    "title": "数字商品文件关联",
+    "priority": "P0",
+    "line": 1669,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-005",
+    "title": "委托服务需求表单",
+    "priority": "P0",
+    "line": 1687,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-006",
+    "title": "委托套餐与加购项",
+    "priority": "P1",
+    "line": 1705,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-007",
+    "title": "商品库存与购买限制",
+    "priority": "P1",
+    "line": 1723,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-008",
+    "title": "折扣与优惠码",
+    "priority": "P1",
+    "line": 1741,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CAT-009",
+    "title": "商品版本与审计",
+    "priority": "P0",
+    "line": 1759,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "BUY-001",
+    "title": "公开店铺浏览",
+    "priority": "P0",
+    "line": 1777,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-002",
+    "title": "买家账户与订单归属",
+    "priority": "P0",
+    "line": 1795,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-003",
+    "title": "购物车范围",
+    "priority": "P0",
+    "line": 1813,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-004",
+    "title": "结账前报价",
+    "priority": "P0",
+    "line": 1831,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-005",
+    "title": "强制费用主价展示",
+    "priority": "P0",
+    "line": 1849,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-006",
+    "title": "结账身份、条款与确认",
+    "priority": "P0",
+    "line": 1869,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-007",
+    "title": "订单创建与防重复提交",
+    "priority": "P0",
+    "line": 1887,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-008",
+    "title": "结账异常及过期",
+    "priority": "P0",
+    "line": 1905,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-009",
+    "title": "买家订单中心",
+    "priority": "P0",
+    "line": 1921,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-010",
+    "title": "本地化显示",
+    "priority": "P1",
+    "line": 1939,
+    "src": [
+      "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+      "apps/api/src/buyer/buyer-cart.controller.ts",
+      "apps/api/src/buyer/buyer-cart.dto.ts",
+      "apps/api/src/buyer/buyer-checkout.service.ts",
+      "apps/api/src/buyer/buyer-claim.service.ts",
+      "apps/api/src/buyer/buyer-cookie.service.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.ts",
+      "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "apps/api/src/buyer/buyer-order-center.dto.ts",
+      "apps/api/src/buyer/buyer-order-center.service.ts",
+      "apps/api/src/buyer/buyer-order.service.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/buyer/buyer-cart-orchestration.test.ts",
+      "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+      "apps/api/src/buyer/buyer-claim.service.test.ts",
+      "apps/api/src/buyer/buyer-cookie.test.ts",
+      "apps/api/src/buyer/buyer-csrf.guard.test.ts",
+      "apps/api/src/buyer/buyer-http-wiring.test.ts",
+      "apps/api/src/buyer/buyer-migrations.static.test.ts",
+      "apps/api/src/buyer/buyer-order-center.test.ts",
+      "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+      "apps/api/src/buyer/buyer-session.guard.test.ts",
+      "apps/api/src/buyer/buyer-session.service.test.ts",
+      "apps/api/src/buyer/buyer-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-001",
+    "title": "订单主数据与快照",
+    "priority": "P0",
+    "line": 1959,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-002",
+    "title": "订单与付款状态分离",
+    "priority": "P0",
+    "line": 1977,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-003",
+    "title": "订单状态机",
+    "priority": "P0",
+    "line": 1995,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-004",
+    "title": "商户工作队列",
+    "priority": "P0",
+    "line": 2013,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-005",
+    "title": "委托履约阶段",
+    "priority": "P0",
+    "line": 2031,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-006",
+    "title": "数字交付",
+    "priority": "P0",
+    "line": 2049,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-007",
+    "title": "验收与自动完成",
+    "priority": "P1",
+    "line": 2067,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-008",
+    "title": "取消与过期",
+    "priority": "P0",
+    "line": 2085,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-009",
+    "title": "退款申请与售后入口",
+    "priority": "P0",
+    "line": 2103,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-010",
+    "title": "订单沟通与争议",
+    "priority": "P1",
+    "line": 2121,
+    "src": [
+      "apps/api/src/order/checkout-attempt.ts",
+      "apps/api/src/order/checkout-fingerprint.ts",
+      "apps/api/src/order/order.controller.ts",
+      "apps/api/src/order/order.dto.ts",
+      "apps/api/src/order/order.module.ts",
+      "apps/api/src/order/order.service.ts",
+      "apps/api/src/order/public-order.controller.ts",
+      "apps/api/src/refund/adapters/order-binding-unknown-recovery.adapter.ts",
+      "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apps/web/src/app/order/[orderNo]/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/order/checkout-attempt.test.ts",
+      "apps/api/src/order/checkout-migrations.static.test.ts",
+      "apps/api/src/order/order-cancel.unit.test.ts",
+      "apps/api/src/order/order.controller.test.ts",
+      "apps/api/src/order/order.service.test.ts"
+    ]
+  },
+  {
+    "id": "FEE-001",
+    "title": "四类收入独立建模",
+    "priority": "P0",
+    "line": 2143,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-002",
+    "title": "买家端平台服务费",
+    "priority": "P0",
+    "line": 2161,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-003",
+    "title": "商户订单抽成",
+    "priority": "P0",
+    "line": 2181,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-004",
+    "title": "计价与精度",
+    "priority": "P0",
+    "line": 2201,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-005",
+    "title": "费率优先级与政策命中",
+    "priority": "P0",
+    "line": 2221,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-006",
+    "title": "退款、取消与费用冲回",
+    "priority": "P0",
+    "line": 2239,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FEE-007",
+    "title": "费率模拟与审计",
+    "priority": "P1",
+    "line": 2259,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "PAY-001",
+    "title": "Provider Adapter 标准接口",
+    "priority": "P0",
+    "line": 2282,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-002",
+    "title": "Mock Provider",
+    "priority": "P0",
+    "line": 2300,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-003",
+    "title": "商户支付资格闸门",
+    "priority": "P0",
+    "line": 2318,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-004",
+    "title": "Payment Intent 生命周期",
+    "priority": "P0",
+    "line": 2336,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-005",
+    "title": "支付创建幂等与金额校验",
+    "priority": "P0",
+    "line": 2354,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-006",
+    "title": "Webhook 验签与重放保护",
+    "priority": "P0",
+    "line": 2372,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-007",
+    "title": "买家支付返回页",
+    "priority": "P0",
+    "line": 2394,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-008",
+    "title": "部分退款与全额退款",
+    "priority": "P0",
+    "line": 2412,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-009",
+    "title": "拒付／争议",
+    "priority": "P1",
+    "line": 2432,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-010",
+    "title": "Provider settlement 状态展示",
+    "priority": "P0",
+    "line": 2452,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-011",
+    "title": "付款方式开关",
+    "priority": "P0",
+    "line": 2470,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-012",
+    "title": "支付超时与迟到结果",
+    "priority": "P0",
+    "line": 2488,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-013",
+    "title": "真实 Provider 上线审批",
+    "priority": "P0",
+    "line": 2506,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-014",
+    "title": "支付密钥和环境隔离",
+    "priority": "P0",
+    "line": 2524,
+    "src": [
+      "apps/api/src/payment-intake/alert-outbox.relay.ts",
+      "apps/api/src/payment-intake/in-memory-payment-intake.store.ts",
+      "apps/api/src/payment-intake/index.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+      "apps/api/src/payment-intake/integration/runtime-dependencies.ts",
+      "apps/api/src/payment-intake/payment-event-normalizer.ts",
+      "apps/api/src/payment-intake/payment-intake.module.ts",
+      "apps/api/src/payment-intake/payment-intake.service.ts",
+      "apps/api/src/payment-intake/payment-intake.store.ts",
+      "apps/api/src/payment-intake/payment-intake.tokens.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.ts"
+    ],
+    "test": [
+      "apps/api/src/payment-intake/alert-outbox-worker.test.ts",
+      "apps/api/src/payment-intake/integration/order-expected-evidence.provider.test.ts",
+      "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+      "apps/api/src/payment-intake/payment-event-intake-migrations.static.test.ts",
+      "apps/api/src/payment-intake/payment-intake.service.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.di.test.ts",
+      "apps/api/src/payment-intake/payment-internal.controller.test.ts",
+      "apps/api/src/payment-intake/postgres-payment-intake.store.test.ts",
+      "apps/api/src/payment-intake/runtime/recovery-runtime.test.ts",
+      "apps/api/src/payment-intake/runtime/runtime-static.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-001",
+    "title": "不可变事件账本",
+    "priority": "P0",
+    "line": 2547,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-002",
+    "title": "GCOS 收入确认记录",
+    "priority": "P0",
+    "line": 2567,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-003",
+    "title": "三方对账",
+    "priority": "P0",
+    "line": 2585,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-004",
+    "title": "财务审批与职责分离",
+    "priority": "P0",
+    "line": 2605,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-005",
+    "title": "财务导出与期间锁定",
+    "priority": "P1",
+    "line": 2623,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "FIN-006",
+    "title": "差异工单与升级",
+    "priority": "P0",
+    "line": 2641,
+    "src": [
+      "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+      "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+      "apps/api/src/financial-ledger/adapters/postgres-ledger.store.ts",
+      "apps/api/src/financial-ledger/adapters/quote-evidence.provider.ts",
+      "apps/api/src/financial-ledger/domain/account.ts",
+      "apps/api/src/financial-ledger/domain/financial-event.ts",
+      "apps/api/src/financial-ledger/domain/idempotency.ts",
+      "apps/api/src/financial-ledger/domain/journal.ts",
+      "apps/api/src/financial-ledger/domain/money.ts",
+      "apps/api/src/financial-ledger/domain/policy.ts",
+      "apps/api/src/financial-ledger/domain/quote-snapshot.ts"
+    ],
+    "test": [
+      "apps/api/src/financial-ledger/observation/financial-observation.test.ts",
+      "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+      "apps/api/src/financial-ledger/observation/reconciliation-read.test.ts",
+      "apps/api/src/financial-ledger/tests/domain.test.ts",
+      "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+      "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+      "apps/api/src/financial-ledger/tests/posting-services.test.ts"
+    ]
+  },
+  {
+    "id": "SUB-001",
+    "title": "套餐与功能 entitlement",
+    "priority": "P0",
+    "line": 2659,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "SUB-002",
+    "title": "订阅生命周期与账单",
+    "priority": "P0",
+    "line": 2677,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "SUB-003",
+    "title": "套餐升级／降级／取消",
+    "priority": "P1",
+    "line": 2695,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "SUB-004",
+    "title": "套餐权限执行",
+    "priority": "P0",
+    "line": 2713,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "USAGE-001",
+    "title": "资源事件计量",
+    "priority": "P0",
+    "line": 2729,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "USAGE-002",
+    "title": "额度、警告与超额",
+    "priority": "P1",
+    "line": 2747,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "USAGE-003",
+    "title": "资源费用账单",
+    "priority": "P1",
+    "line": 2765,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "FILE-001",
+    "title": "私有对象存储",
+    "priority": "P0",
+    "line": 2783,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-002",
+    "title": "上传授权与预签名",
+    "priority": "P0",
+    "line": 2801,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-003",
+    "title": "隔离区与恶意软件扫描",
+    "priority": "P0",
+    "line": 2819,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-004",
+    "title": "安全下载授权",
+    "priority": "P0",
+    "line": 2839,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-005",
+    "title": "文件版本与交付固定",
+    "priority": "P0",
+    "line": 2857,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-006",
+    "title": "容量与滥用保护",
+    "priority": "P1",
+    "line": 2875,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "FILE-007",
+    "title": "保留、删除与法律保全",
+    "priority": "P0",
+    "line": 2891,
+    "src": [
+      "apps/api/src/files/file.controller.ts",
+      "apps/api/src/files/file.dto.ts",
+      "apps/api/src/files/file.module.ts",
+      "apps/api/src/files/file.service.ts",
+      "apps/api/src/files/minio.module.ts",
+      "apps/api/src/files/scan-queue.ts",
+      "apps/web/src/app/dashboard/files/page.tsx"
+    ],
+    "test": [
+      "apps/api/src/files/clamav-timeout.test.ts",
+      "apps/api/src/files/file.service.test.ts",
+      "apps/api/src/files/rescan-version.test.ts",
+      "apps/api/src/files/scan-queue.test.ts"
+    ]
+  },
+  {
+    "id": "NOT-001",
+    "title": "通知模板和渠道",
+    "priority": "P0",
+    "line": 2911,
+    "src": [
+      "apps/api/src/ops/adapters/noop-notification.sink.ts",
+      "apps/api/src/ops/ops.notification.ts",
+      "apps/worker/src/notification-relay.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/notification-outbox.test.ts",
+      "apps/worker/src/notification-relay.test.ts"
+    ]
+  },
+  {
+    "id": "NOT-002",
+    "title": "通知队列与送达日志",
+    "priority": "P0",
+    "line": 2929,
+    "src": [
+      "apps/api/src/ops/adapters/noop-notification.sink.ts",
+      "apps/api/src/ops/ops.notification.ts",
+      "apps/worker/src/notification-relay.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/notification-outbox.test.ts",
+      "apps/worker/src/notification-relay.test.ts"
+    ]
+  },
+  {
+    "id": "NOT-003",
+    "title": "通知偏好与退订",
+    "priority": "P1",
+    "line": 2947,
+    "src": [
+      "apps/api/src/ops/adapters/noop-notification.sink.ts",
+      "apps/api/src/ops/ops.notification.ts",
+      "apps/worker/src/notification-relay.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/notification-outbox.test.ts",
+      "apps/worker/src/notification-relay.test.ts"
+    ]
+  },
+  {
+    "id": "SUP-001",
+    "title": "支持工单",
+    "priority": "P1",
+    "line": 2963,
+    "src": [
+      "apps/web/src/app/support/new/page.tsx",
+      "apps/web/src/app/support/tickets/page.tsx"
+    ],
+    "test": []
+  },
+  {
+    "id": "SUP-002",
+    "title": "客服角色和受控访问",
+    "priority": "P0",
+    "line": 2981,
+    "src": [
+      "apps/web/src/app/support/new/page.tsx",
+      "apps/web/src/app/support/tickets/page.tsx"
+    ],
+    "test": []
+  },
+  {
+    "id": "SUP-003",
+    "title": "工单 SLA 与升级",
+    "priority": "P1",
+    "line": 2999,
+    "src": [
+      "apps/web/src/app/support/new/page.tsx",
+      "apps/web/src/app/support/tickets/page.tsx"
+    ],
+    "test": []
+  },
+  {
+    "id": "CMS-001",
+    "title": "官方内容管理",
+    "priority": "P1",
+    "line": 3017,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CMS-002",
+    "title": "多语言内容回退",
+    "priority": "P1",
+    "line": 3035,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "CMS-003",
+    "title": "公告与维护页面",
+    "priority": "P1",
+    "line": 3051,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "ADM-001",
+    "title": "平台管理权限",
+    "priority": "P0",
+    "line": 3067,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-002",
+    "title": "商户与账户管理",
+    "priority": "P0",
+    "line": 3085,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-003",
+    "title": "国家与费率政策台",
+    "priority": "P0",
+    "line": 3103,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-004",
+    "title": "Provider Capability 管理",
+    "priority": "P0",
+    "line": 3121,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-005",
+    "title": "运营看板和风险队列",
+    "priority": "P1",
+    "line": 3139,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-006",
+    "title": "功能开关与紧急关闭",
+    "priority": "P0",
+    "line": 3155,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-007",
+    "title": "审计搜索与导出",
+    "priority": "P0",
+    "line": 3173,
+    "src": [
+      "apps/api/src/ops/ops.admin.service.ts"
+    ],
+    "test": [
+      "apps/api/src/ops/tests/platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "GEO-001",
+    "title": "国家／地区准入对象",
+    "priority": "P0",
+    "line": 3193,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "GEO-002",
+    "title": "亚洲优先扩张计划",
+    "priority": "P1",
+    "line": 3211,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "GEO-003",
+    "title": "商户准入与市场资格",
+    "priority": "P0",
+    "line": 3229,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "GEO-004",
+    "title": "价格展示与费用披露政策",
+    "priority": "P0",
+    "line": 3247,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "GEO-005",
+    "title": "税费与税务职责",
+    "priority": "P0",
+    "line": 3267,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "GEO-006",
+    "title": "语言、币种与时间本地化",
+    "priority": "P1",
+    "line": 3285,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "SEC-001",
+    "title": "安全开发生命周期",
+    "priority": "P0",
+    "line": 3452,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-002",
+    "title": "认证和授权防护",
+    "priority": "P0",
+    "line": 3472,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-003",
+    "title": "输入、输出与网络安全",
+    "priority": "P0",
+    "line": 3492,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-004",
+    "title": "密钥、加密与敏感资料",
+    "priority": "P0",
+    "line": 3512,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-005",
+    "title": "审计、防篡改与安全监控",
+    "priority": "P0",
+    "line": 3532,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-006",
+    "title": "隐私与数据主体权利",
+    "priority": "P0",
+    "line": 3550,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "SEC-007",
+    "title": "风险管理与滥用防护",
+    "priority": "P1",
+    "line": 3570,
+    "src": [
+      "infrastructure/db/0005_file_scan_security.down.sql",
+      "infrastructure/db/0005_file_scan_security.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+      "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "infrastructure/db/postgres_security_acceptance.sql",
+      "infrastructure/db/postgres_security_acceptance_def30.sql"
+    ],
+    "test": [
+      "apps/api/src/common/security-wiring.test.ts"
+    ]
+  },
+  {
+    "id": "OPS-001",
+    "title": "应用与基础设施监控",
+    "priority": "P0",
+    "line": 3656,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "OPS-002",
+    "title": "关键业务告警",
+    "priority": "P0",
+    "line": 3674,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "OPS-003",
+    "title": "事故管理",
+    "priority": "P0",
+    "line": 3690,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "OPS-004",
+    "title": "备份和恢复演练",
+    "priority": "P0",
+    "line": 3708,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "OPS-005",
+    "title": "灾备与服务连续性",
+    "priority": "P1",
+    "line": 3728,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "OPS-006",
+    "title": "容量与成本管理",
+    "priority": "P1",
+    "line": 3746,
+    "src": [],
+    "test": []
+  },
+  {
+    "id": "AN-001",
+    "title": "业务事件分析",
+    "priority": "P1",
+    "line": 3764,
+    "src": [
+      "apps/api/src/ops/adapters/trust-anchor-order-binding.ts",
+      "apps/api/src/ops/merchant-ops.controller.ts",
+      "apps/api/src/ops/ops.constants.ts",
+      "apps/web/src/app/platform/merchants/[id]/page.tsx",
+      "apps/web/src/app/platform/merchants/page.tsx"
+    ],
+    "test": [
+      "apps/web/src/app/platform/merchants/[id]/merchant-status.static.test.ts"
+    ]
+  },
+  {
+    "id": "AN-002",
+    "title": "商户经营报表",
+    "priority": "P1",
+    "line": 3782,
+    "src": [
+      "apps/api/src/ops/adapters/trust-anchor-order-binding.ts",
+      "apps/api/src/ops/merchant-ops.controller.ts",
+      "apps/api/src/ops/ops.constants.ts",
+      "apps/web/src/app/platform/merchants/[id]/page.tsx",
+      "apps/web/src/app/platform/merchants/page.tsx"
+    ],
+    "test": [
+      "apps/web/src/app/platform/merchants/[id]/merchant-status.static.test.ts"
+    ]
+  },
+  {
+    "id": "AN-003",
+    "title": "平台运营报表",
+    "priority": "P1",
+    "line": 3800,
+    "src": [
+      "apps/api/src/ops/adapters/trust-anchor-order-binding.ts",
+      "apps/api/src/ops/merchant-ops.controller.ts",
+      "apps/api/src/ops/ops.constants.ts",
+      "apps/web/src/app/platform/merchants/[id]/page.tsx",
+      "apps/web/src/app/platform/merchants/page.tsx"
+    ],
+    "test": [
+      "apps/web/src/app/platform/merchants/[id]/merchant-status.static.test.ts"
+    ]
+  }
+]

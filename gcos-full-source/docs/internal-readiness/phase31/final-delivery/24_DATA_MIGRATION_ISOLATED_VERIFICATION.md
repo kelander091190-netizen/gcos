@@ -4,7 +4,7 @@
 - 授权：team-lead 明确授权（依据“Phase31 两本任务书全部授权批准”；边界与 0043/0044 完全一致）
 - 目标：容器 `gcos-migverify-pg16` / 库 `gcos_full_mig_verify_008`（host 55433），管理员 `migadmin`
 - 执行方式：容器内置 `psql -v ON_ERROR_STOP=1`；全程仅隔离库，未连生产
-- 禁止项复核：未 commit/push、未更新 `I:/GCOS/CURRENT`、未改冻结文件、未自建 identity 表、未登记权威账本
+- 禁止项复核：未 commit/push、未更新 `<BACKUP_ROOT>/CURRENT`、未改冻结文件、未自建 identity 表、未登记权威账本
 
 ## 1. 结论摘要
 

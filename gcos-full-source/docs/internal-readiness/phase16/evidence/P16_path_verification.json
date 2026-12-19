@@ -1,0 +1,3058 @@
+[
+  {
+    "id": "AUTH-001",
+    "title": "邮箱注册与唯一身份",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "auth.controller.ts",
+      "auth.service.ts"
+    ],
+    "codeResolved": [
+      "auth.controller.ts",
+      "auth.service.ts"
+    ],
+    "testPaths": [
+      "auth.service.test.ts"
+    ],
+    "testResolved": [
+      "auth.service.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-002",
+    "title": "邮箱验证与滥用防护",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/auth/account-security.controller.ts",
+        "kw": "verifyEmail"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.test.ts",
+        "kw": "verifyEmail"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.ts",
+        "kw": "verifyEmail"
+      },
+      {
+        "file": "apps/api/src/auth/crypto.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+        "kw": "emailVerification"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-migration.static.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-claim.service.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-csrf.guard.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-session.service.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-session.service.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer.constants.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer.dto.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer.types.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/cart/cart.domain.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/common/csrf/csrf.guard.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/files/file.controller.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/ports/ledger-store.port.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.types.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-document-store.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-domain.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-lifecycle.controller.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-lifecycle.test.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-persistence.port.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity-provider.mock.ts",
+        "kw": "verification"
+      },
+      {
+        "file": "apps/api/src/identity/identity.dto.ts",
+        "kw": "verification"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-003",
+    "title": "登录、会话和登出",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "auth.controller.ts",
+      "platform-auth.controller.ts"
+    ],
+    "codeResolved": [
+      "auth.controller.ts",
+      "platform-auth.controller.ts"
+    ],
+    "testPaths": [
+      "auth.service.test.ts"
+    ],
+    "testResolved": [
+      "auth.service.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-004",
+    "title": "多因素认证",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/app.module.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.controller.ts",
+        "kw": "mfaEnrollment"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.ts",
+        "kw": "mfaEnrollment"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement-mode.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.module.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts",
+        "kw": "mfaEnrollment"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.test.ts",
+        "kw": "recoveryCode"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.ts",
+        "kw": "recoveryCode"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-migration.static.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/phase10-mfa-review-separation.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/auth/phase9-mfa-recovery.static.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/common/api-error.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/db/test-db.config.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.controller.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.facade.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.facade.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/account-lifecycle.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/identity.module.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/identity/postgres-account-lifecycle.store.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/api/src/platform/platform-auth.controller.ts",
+        "kw": "mfaEnrollment"
+      },
+      {
+        "file": "apps/api/src/providers/provider-foundation.test.ts",
+        "kw": "mfa"
+      },
+      {
+        "file": "apps/web/src/app/dashboard/settings/account/page.tsx",
+        "kw": "mfa"
+      },
+      {
+        "file": "infrastructure/db/0030_auth_onboarding_security.down.sql",
+        "kw": "mfa"
+      },
+      {
+        "file": "infrastructure/db/0030_auth_onboarding_security.sql",
+        "kw": "mfa"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-005",
+    "title": "密码重置与账户恢复",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/auth/account-security.controller.ts",
+        "kw": "resetPassword"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.ts",
+        "kw": "resetPassword"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.test.ts",
+        "kw": "requestPasswordReset"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+        "kw": "requestPasswordReset"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-006",
+    "title": "账户资料与联系方式变更",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "auth.controller.ts",
+      "merchant.controller.ts"
+    ],
+    "codeResolved": [
+      "auth.controller.ts",
+      "merchant.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "AUTH-007",
+    "title": "账号限制与申诉",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "platform-ops.controller.ts"
+    ],
+    "codeResolved": [
+      "platform-ops.controller.ts"
+    ],
+    "testPaths": [
+      "platform-review.test.ts"
+    ],
+    "testResolved": [
+      "platform-review.test.ts"
+    ]
+  },
+  {
+    "id": "AUTH-008",
+    "title": "数据导出与账户关闭",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/app.module.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.controller.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/auth.controller.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/auth.dto.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/auth.module.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/auth.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/crypto.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/merchant-permissions.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/merchant-role.guard.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement-mode.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.module.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-policy.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/auth/session.guard.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-cart-orchestration.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-cart.controller.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-cart.dto.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-checkout.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-claim.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-cookie.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-csrf.guard.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-order-center.controller.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-order-center.dto.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-order-center.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-order.service.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+        "kw": "export"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.dto.ts",
+        "kw": "export"
+      }
+    ]
+  },
+  {
+    "id": "TEN-001",
+    "title": "Tenant 创建",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "0001_auth_tenant.sql",
+      "database.module.ts"
+    ],
+    "codeResolved": [
+      "0001_auth_tenant.sql",
+      "database.module.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "TEN-002",
+    "title": "Tenant 上下文解析",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "0001_auth_tenant.sql",
+      "database.module.ts"
+    ],
+    "codeResolved": [
+      "0001_auth_tenant.sql",
+      "database.module.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "TEN-003",
+    "title": "团队邀请",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "platform-admin.test.ts"
+    ],
+    "testResolved": [
+      "platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-004",
+    "title": "角色分配和撤销",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "platform-admin.test.ts"
+    ],
+    "testResolved": [
+      "platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "TEN-005",
+    "title": "组织状态",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "platform.controller.ts"
+    ],
+    "codeResolved": [
+      "platform.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "TEN-006",
+    "title": "多租户隔离",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "database.module.ts"
+    ],
+    "codeResolved": [
+      "database.module.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "TEN-007",
+    "title": "租户导出与关闭",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/identity/account-lifecycle.test.ts",
+        "kw": "tenant.*export"
+      },
+      {
+        "file": "apps/api/src/identity/postgres-account-lifecycle.store.ts",
+        "kw": "tenant.*export"
+      },
+      {
+        "file": "apps/api/src/merchant/merchant.service.test.ts",
+        "kw": "tenant.*close"
+      },
+      {
+        "file": "apps/web/src/lib/site-info-content.ts",
+        "kw": "tenant.*close"
+      },
+      {
+        "file": "infrastructure/db/0001_auth_tenant.sql",
+        "kw": "tenant.*close"
+      },
+      {
+        "file": "infrastructure/db/0013_quote_access_write.patch.sql",
+        "kw": "tenant.*close"
+      },
+      {
+        "file": "infrastructure/db/0025_refund_lifecycle.sql",
+        "kw": "tenant.*close"
+      }
+    ]
+  },
+  {
+    "id": "ONB-001",
+    "title": "商户资料表单",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "merchant-operations.service.ts"
+    ],
+    "codeResolved": [
+      "merchant-operations.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ONB-002",
+    "title": "平台审核工作流",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "platform-operations.service.ts"
+    ],
+    "codeResolved": [
+      "platform-operations.service.ts"
+    ],
+    "testPaths": [
+      "platform-review.test.ts"
+    ],
+    "testResolved": [
+      "platform-review.test.ts"
+    ]
+  },
+  {
+    "id": "ONB-003",
+    "title": "Provider onboarding 独立状态",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "merchant-kyb.controller.ts",
+      "identity.types.ts"
+    ],
+    "codeResolved": [
+      "merchant-kyb.controller.ts",
+      "identity.types.ts"
+    ],
+    "testPaths": [
+      "internal-simulation.test.ts"
+    ],
+    "testResolved": [
+      "internal-simulation.test.ts"
+    ]
+  },
+  {
+    "id": "ONB-004",
+    "title": "商品类别准入",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "product.service.test.ts"
+    ],
+    "testResolved": [
+      "product.service.test.ts"
+    ]
+  },
+  {
+    "id": "ONB-005",
+    "title": "复审与申诉",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [
+      "identity-lifecycle.controller.ts"
+    ],
+    "codeResolved": [
+      "identity-lifecycle.controller.ts"
+    ],
+    "testPaths": [
+      "platform-review.test.ts"
+    ],
+    "testResolved": [
+      "platform-review.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-001",
+    "title": "店铺创建和标识",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "store.controller.ts",
+      "0002_store.sql"
+    ],
+    "codeResolved": [
+      "store.controller.ts",
+      "0002_store.sql"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "STORE-002",
+    "title": "GCOS 子域名",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "STORE-003",
+    "title": "自定义域名",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [
+      "store.controller.ts"
+    ],
+    "codeResolved": [
+      "store.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "STORE-004",
+    "title": "模板和区块编辑",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "website.controller.ts"
+    ],
+    "codeResolved": [
+      "website.controller.ts"
+    ],
+    "testPaths": [
+      "website-api.w2.test.ts",
+      "website-w2.service.test.ts"
+    ],
+    "testResolved": [
+      "website-api.w2.test.ts",
+      "website-w2.service.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-005",
+    "title": "页面发布和回滚",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "website.controller.ts"
+    ],
+    "codeResolved": [
+      "website.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "STORE-006",
+    "title": "SEO 与搜索",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [
+      "sitemap.ts",
+      "robots.ts"
+    ],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "STORE-007",
+    "title": "品牌主题",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "website-api.w2.test.ts"
+    ],
+    "testResolved": [
+      "website-api.w2.test.ts"
+    ]
+  },
+  {
+    "id": "STORE-008",
+    "title": "店铺暂停",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "store.controller.ts",
+      "0002_store.sql"
+    ],
+    "codeResolved": [
+      "store.controller.ts",
+      "0002_store.sql"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-001",
+    "title": "商品类型与分类",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "codeResolved": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "testPaths": [
+      "product.service.test.ts"
+    ],
+    "testResolved": [
+      "product.service.test.ts"
+    ]
+  },
+  {
+    "id": "CAT-002",
+    "title": "商品草稿与发布",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "codeResolved": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "testPaths": [
+      "product.service.test.ts"
+    ],
+    "testResolved": [
+      "product.service.test.ts"
+    ]
+  },
+  {
+    "id": "CAT-003",
+    "title": "价格与可售范围",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-004",
+    "title": "数字商品文件关联",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-005",
+    "title": "委托服务需求表单",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "fulfillment.test.ts"
+    ],
+    "testResolved": [
+      "fulfillment.test.ts"
+    ]
+  },
+  {
+    "id": "CAT-006",
+    "title": "委托套餐与加购项",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-007",
+    "title": "商品库存与购买限制",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-008",
+    "title": "折扣与优惠码",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CAT-009",
+    "title": "商品版本与审计",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "codeResolved": [
+      "product.controller.ts",
+      "0004_product.sql"
+    ],
+    "testPaths": [
+      "product.service.test.ts"
+    ],
+    "testResolved": [
+      "product.service.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-001",
+    "title": "公开店铺浏览",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "public-order.controller.ts"
+    ],
+    "codeResolved": [
+      "public-order.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-002",
+    "title": "买家账户与订单归属",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "public-order.controller.ts"
+    ],
+    "codeResolved": [
+      "public-order.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-003",
+    "title": "购物车范围",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "cart.controller.ts",
+      "buyer-scoped-cart.controller.ts"
+    ],
+    "codeResolved": [
+      "cart.controller.ts",
+      "buyer-scoped-cart.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-004",
+    "title": "结账前报价",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "codeResolved": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-005",
+    "title": "强制费用主价展示",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "codeResolved": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-006",
+    "title": "结账身份、条款与确认",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "codeResolved": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-007",
+    "title": "订单创建与防重复提交",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "codeResolved": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-008",
+    "title": "结账异常及过期",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "codeResolved": [
+      "quote.controller.ts",
+      "buyer-checkout.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "BUY-009",
+    "title": "买家订单中心",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "buyer-order-center.controller.ts",
+      "0029_buyer_order_list.sql"
+    ],
+    "codeResolved": [
+      "buyer-order-center.controller.ts",
+      "0029_buyer_order_list.sql"
+    ],
+    "testPaths": [
+      "buyer-order-center.test.ts",
+      "buyer-order-page.static.test.ts"
+    ],
+    "testResolved": [
+      "buyer-order-center.test.ts",
+      "buyer-order-page.static.test.ts"
+    ]
+  },
+  {
+    "id": "BUY-010",
+    "title": "本地化显示",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [
+      "site-i18n.test.ts"
+    ],
+    "testResolved": [
+      "site-i18n.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-001",
+    "title": "订单主数据与快照",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.service.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts"
+    ],
+    "testPaths": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ],
+    "testResolved": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-002",
+    "title": "订单与付款状态分离",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.service.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts"
+    ],
+    "testPaths": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ],
+    "testResolved": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-003",
+    "title": "订单状态机",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.service.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts"
+    ],
+    "testPaths": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ],
+    "testResolved": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-004",
+    "title": "商户工作队列",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.controller.ts"
+    ],
+    "codeResolved": [
+      "order.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ORD-005",
+    "title": "委托履约阶段",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "fulfillment.controller.ts"
+    ],
+    "codeResolved": [
+      "fulfillment.controller.ts"
+    ],
+    "testPaths": [
+      "fulfillment.test.ts"
+    ],
+    "testResolved": [
+      "fulfillment.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-006",
+    "title": "数字交付",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.service.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ORD-007",
+    "title": "验收与自动完成",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/auth/auth.service.test.ts",
+        "kw": "acceptance"
+      },
+      {
+        "file": "apps/api/src/buyer/trust-anchor-migrations.static.test.ts",
+        "kw": "acceptance"
+      },
+      {
+        "file": "apps/api/src/files/clamav-timeout.test.ts",
+        "kw": "acceptance"
+      },
+      {
+        "file": "apps/api/src/settlement/settlement-eligibility.policy.test.ts",
+        "kw": "fulfill.*complete"
+      },
+      {
+        "file": "apps/api/src/settlement/settlement-eligibility.policy.ts",
+        "kw": "fulfill.*complete"
+      },
+      {
+        "file": "apps/api/src/settlement/types.ts",
+        "kw": "fulfill.*complete"
+      },
+      {
+        "file": "apps/web/src/app/login/page.tsx",
+        "kw": "autoComplete"
+      },
+      {
+        "file": "apps/web/src/app/register/page.tsx",
+        "kw": "autoComplete"
+      },
+      {
+        "file": "apps/web/src/lib/site-info-content.ts",
+        "kw": "acceptance"
+      },
+      {
+        "file": "packages/contracts/src/payment.ts",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/0013_quote_fee.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/0015_security_definer_owner_hardening.down.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/0018_quote_line.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/0020_guest_order_trust_anchor.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/0023_payment_event_intake.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/postgres_security_acceptance.sql",
+        "kw": "acceptance"
+      },
+      {
+        "file": "infrastructure/db/postgres_security_acceptance_def30.sql",
+        "kw": "acceptance"
+      }
+    ]
+  },
+  {
+    "id": "ORD-008",
+    "title": "取消与过期",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "order.service.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts"
+    ],
+    "testPaths": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ],
+    "testResolved": [
+      "order.service.test.ts",
+      "order-cancel.unit.test.ts"
+    ]
+  },
+  {
+    "id": "ORD-009",
+    "title": "退款申请与售后入口",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "refund-buyer.controller.ts"
+    ],
+    "codeResolved": [
+      "refund-buyer.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ORD-010",
+    "title": "订单沟通与争议",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-001",
+    "title": "四类收入独立建模",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "codeResolved": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-002",
+    "title": "买家端平台服务费",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "codeResolved": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-003",
+    "title": "商户订单抽成",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "codeResolved": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-004",
+    "title": "计价与精度",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "codeResolved": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-005",
+    "title": "费率优先级与政策命中",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "codeResolved": [
+      "policy.ts",
+      "quote-snapshot-v2.ts",
+      "quote.dto.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-006",
+    "title": "退款、取消与费用冲回",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FEE-007",
+    "title": "费率模拟与审计",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/financial-ledger/observation/financial-observation.module.ts",
+        "kw": "fee.*simulat"
+      }
+    ]
+  },
+  {
+    "id": "PAY-001",
+    "title": "Provider Adapter 标准接口",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-002",
+    "title": "Mock Provider",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-003",
+    "title": "商户支付资格闸门",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "order.service.ts",
+      "deployment-environment.ts"
+    ],
+    "codeResolved": [
+      "order.service.ts",
+      "deployment-environment.ts"
+    ],
+    "testPaths": [
+      "deployment-environment.test.ts"
+    ],
+    "testResolved": [
+      "deployment-environment.test.ts"
+    ]
+  },
+  {
+    "id": "PAY-004",
+    "title": "Payment Intent 生命周期",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-005",
+    "title": "支付创建幂等与金额校验",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-006",
+    "title": "Webhook 验签与重放保护",
+    "priority": "P0",
+    "histStatus": "F",
+    "codePaths": [
+      "payment-internal.controller.ts"
+    ],
+    "codeResolved": [
+      "payment-internal.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-007",
+    "title": "买家支付返回页",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "page.tsx"
+    ],
+    "codeResolved": [
+      "page.tsx"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-008",
+    "title": "部分退款与全额退款",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-009",
+    "title": "拒付／争议",
+    "priority": "P1",
+    "histStatus": "F",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-010",
+    "title": "Provider settlement 状态展示",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-011",
+    "title": "付款方式开关",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-012",
+    "title": "支付超时与迟到结果",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "payment-state-machine.ts"
+    ],
+    "codeResolved": [
+      "payment-state-machine.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-013",
+    "title": "真实 Provider 上线审批",
+    "priority": "P0",
+    "histStatus": "F",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "PAY-014",
+    "title": "支付密钥和环境隔离",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "deployment-environment.ts"
+    ],
+    "codeResolved": [
+      "deployment-environment.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FIN-001",
+    "title": "不可变事件账本",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FIN-002",
+    "title": "GCOS 收入确认记录",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FIN-003",
+    "title": "三方对账",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "reconciliation.service.ts",
+      "financial-observation.controller.ts"
+    ],
+    "codeResolved": [
+      "reconciliation.service.ts",
+      "financial-observation.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FIN-004",
+    "title": "财务审批与职责分离",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FIN-005",
+    "title": "财务导出与期间锁定",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": []
+  },
+  {
+    "id": "FIN-006",
+    "title": "差异工单与升级",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SUB-001",
+    "title": "套餐与功能 entitlement",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/cart/cart.postgres.test.ts",
+        "kw": "plan"
+      },
+      {
+        "file": "apps/api/src/common/api-error.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/ports/settlement-transaction.port.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/services/ledger-recovery.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/posting-services.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.errors.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.controller.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.dto.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.service.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/commercial-v1.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/platform-operations.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/platform.service.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/fail-closed-unknown-recovery-evidence.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/in-memory-entitlement-revocation.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/postgres-entitlement-revocation.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/postgres-refund.repository.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.module.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.ports.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.tokens.ts",
+        "kw": "entitlement"
+      }
+    ]
+  },
+  {
+    "id": "SUB-002",
+    "title": "订阅生命周期与账单",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "infrastructure/db/0007_platform_admin.sql",
+        "kw": "billing"
+      }
+    ]
+  },
+  {
+    "id": "SUB-003",
+    "title": "套餐升级／降级／取消",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/reporting/reporting.service.ts",
+        "kw": "upgrade"
+      },
+      {
+        "file": "apps/api/src/website/public-website.service.ts",
+        "kw": "downgrade"
+      }
+    ]
+  },
+  {
+    "id": "SUB-004",
+    "title": "套餐权限执行",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-scoped-cart.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/common/api-error.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/adapters/order-settlement-ledger.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/ports/settlement-transaction.port.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/services/ledger-recovery.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/order-settlement-transaction.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/posting-services.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.errors.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/fulfillment/fulfillment.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.controller.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.dto.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.service.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/order/order.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/payment-intake/integration/order-settlement.adapter.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/payment-intake/integration/order-settlement.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/commercial-v1.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/platform-operations.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/platform/platform.service.test.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/fail-closed-unknown-recovery-evidence.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/in-memory-entitlement-revocation.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/postgres-entitlement-revocation.adapter.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/adapters/postgres-refund.repository.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.module.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.ports.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.service.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.tokens.ts",
+        "kw": "entitlement"
+      },
+      {
+        "file": "apps/api/src/refund/refund.types.ts",
+        "kw": "entitlement"
+      }
+    ]
+  },
+  {
+    "id": "USAGE-001",
+    "title": "资源事件计量",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/web/src/lib/website-blocks.test.ts",
+        "kw": "usage"
+      },
+      {
+        "file": "packages/scan-core/src/clamd.ts",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0001_auth_tenant.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0007_platform_admin.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0013_quote_fee.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0015_security_definer_owner_hardening.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0024_financial_ledger.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0025_refund_lifecycle.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0026_commercial_v1_operations.down.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0026_commercial_v1_operations.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0027_mock_order_binding.down.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0027_mock_order_binding.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/postgres_security_acceptance.sql",
+        "kw": "usage"
+      }
+    ]
+  },
+  {
+    "id": "USAGE-002",
+    "title": "额度、警告与超额",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/order/public-catalog-category-filter.test.ts",
+        "kw": "overage"
+      },
+      {
+        "file": "apps/api/src/quote/quote.service.test.ts",
+        "kw": "overage"
+      },
+      {
+        "file": "apps/api/src/reporting/reporting-migrations.static.test.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/api/src/website/block-registry.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/api/src/website/website.dto.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/api/src/website/website.service.test.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/api/src/website/website.service.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/app/dashboard/reports/page.tsx",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/app/layout.tsx",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/app/platform/reports/page.tsx",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/components/website-editor/publish-dialog.tsx",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/components/website-editor/w3-renderer-coverage.test.ts",
+        "kw": "overage"
+      },
+      {
+        "file": "apps/web/src/components/website-editor/website-editor.tsx",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/lib/reporting-api.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/lib/website-api.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "apps/web/src/lib/website-blocks.ts",
+        "kw": "warning"
+      },
+      {
+        "file": "infrastructure/db/0014_cart.down.sql",
+        "kw": "warning"
+      },
+      {
+        "file": "infrastructure/db/0032_phase7_ops_lifecycle_persistence.down.sql",
+        "kw": "warning"
+      }
+    ]
+  },
+  {
+    "id": "USAGE-003",
+    "title": "资源费用账单",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/web/src/lib/website-blocks.test.ts",
+        "kw": "usage"
+      },
+      {
+        "file": "packages/scan-core/src/clamd.ts",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0001_auth_tenant.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0007_platform_admin.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0013_quote_fee.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0015_security_definer_owner_hardening.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0024_financial_ledger.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0025_refund_lifecycle.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0026_commercial_v1_operations.down.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0026_commercial_v1_operations.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0027_mock_order_binding.down.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/0027_mock_order_binding.sql",
+        "kw": "usage"
+      },
+      {
+        "file": "infrastructure/db/postgres_security_acceptance.sql",
+        "kw": "usage"
+      }
+    ]
+  },
+  {
+    "id": "FILE-001",
+    "title": "私有对象存储",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "file.controller.ts"
+    ],
+    "codeResolved": [
+      "file.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-002",
+    "title": "上传授权与预签名",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "file.controller.ts"
+    ],
+    "codeResolved": [
+      "file.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-003",
+    "title": "隔离区与恶意软件扫描",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "file.service.ts"
+    ],
+    "codeResolved": [
+      "file.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-004",
+    "title": "安全下载授权",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "file.controller.ts"
+    ],
+    "codeResolved": [
+      "file.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-005",
+    "title": "文件版本与交付固定",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "file.controller.ts"
+    ],
+    "codeResolved": [
+      "file.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-006",
+    "title": "容量与滥用保护",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "FILE-007",
+    "title": "保留、删除与法律保全",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "file.controller.ts"
+    ],
+    "codeResolved": [
+      "file.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "NOT-001",
+    "title": "通知模板和渠道",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "ops.notification.ts"
+    ],
+    "codeResolved": [
+      "ops.notification.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "NOT-002",
+    "title": "通知队列与送达日志",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "ops.notification.ts"
+    ],
+    "codeResolved": [
+      "ops.notification.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "NOT-003",
+    "title": "通知偏好与退订",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/web/src/lib/site-info-content.ts",
+        "kw": "preference"
+      }
+    ]
+  },
+  {
+    "id": "SUP-001",
+    "title": "支持工单",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SUP-002",
+    "title": "客服角色和受控访问",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SUP-003",
+    "title": "工单 SLA 与升级",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CMS-001",
+    "title": "官方内容管理",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CMS-002",
+    "title": "多语言内容回退",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "CMS-003",
+    "title": "公告与维护页面",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-001",
+    "title": "平台管理权限",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "platform.guard.ts",
+      "commercial-platform.guard.ts"
+    ],
+    "codeResolved": [
+      "platform.guard.ts",
+      "commercial-platform.guard.ts"
+    ],
+    "testPaths": [
+      "platform-admin.test.ts"
+    ],
+    "testResolved": [
+      "platform-admin.test.ts"
+    ]
+  },
+  {
+    "id": "ADM-002",
+    "title": "商户与账户管理",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [
+      "platform.controller.ts"
+    ],
+    "codeResolved": [
+      "platform.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-003",
+    "title": "国家与费率政策台",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-004",
+    "title": "Provider Capability 管理",
+    "priority": "P0",
+    "histStatus": "D",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-005",
+    "title": "运营看板和风险队列",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [
+      "platform.controller.ts"
+    ],
+    "codeResolved": [
+      "platform.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-006",
+    "title": "功能开关与紧急关闭",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "ADM-007",
+    "title": "审计搜索与导出",
+    "priority": "P0",
+    "histStatus": "A",
+    "codePaths": [
+      "platform.controller.ts"
+    ],
+    "codeResolved": [
+      "platform.controller.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "GEO-001",
+    "title": "国家／地区准入对象",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/auth/mfa-policy.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/api/src/identity/identity-domain.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/identity-lifecycle.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/identity.dto.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/identity.service.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/identity.types.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/internal-simulation.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/platform-review.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/postgres-identity.repository.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/identity/postgres-identity.repository.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/merchant/onboarding.controller.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/merchant/onboarding.service.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/merchant/onboarding.service.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/adapters/airwallex.capability-matrix.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/api/src/providers/adapters/in-memory-provider-binding.store.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/adapters/postgres-provider-binding.store.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/merchant-provider-account.service.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/provider-binding.store.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/provider-foundation.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/provider.dto.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/api/src/providers/provider.types.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/web/src/app/dashboard/settings/identity/page.tsx",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/app/dashboard/settings/page.tsx",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/app/dashboard/settings/provider/page.tsx",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/lib/auth-api.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/lib/identity-api.test.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/lib/identity-api.ts",
+        "kw": "country"
+      },
+      {
+        "file": "apps/web/src/lib/provider-status-api.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "infrastructure/db/0028_identity_persistence.sql",
+        "kw": "country"
+      },
+      {
+        "file": "infrastructure/db/0030_auth_onboarding_security.sql",
+        "kw": "country"
+      }
+    ]
+  },
+  {
+    "id": "GEO-002",
+    "title": "亚洲优先扩张计划",
+    "priority": "P1",
+    "histStatus": "G",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "GEO-003",
+    "title": "商户准入与市场资格",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/identity/identity-lifecycle.controller.ts",
+        "kw": "merchant.*eligib"
+      }
+    ]
+  },
+  {
+    "id": "GEO-004",
+    "title": "价格展示与费用披露政策",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/auth/mfa-policy.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/api/src/providers/adapters/airwallex.capability-matrix.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/api/src/providers/provider.types.ts",
+        "kw": "corridor"
+      },
+      {
+        "file": "apps/web/src/lib/provider-status-api.ts",
+        "kw": "corridor"
+      }
+    ]
+  },
+  {
+    "id": "GEO-005",
+    "title": "税费与税务职责",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+        "kw": "taxPolicy"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-checkout.service.ts",
+        "kw": "taxPolicy"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-migrations.static.test.ts",
+        "kw": "tax"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/adapters/account-mapping.provider.ts",
+        "kw": "tax"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/domain/policy.ts",
+        "kw": "tax"
+      },
+      {
+        "file": "apps/api/src/quote/quote-request-hash-v2.test.ts",
+        "kw": "taxPolicy"
+      },
+      {
+        "file": "apps/api/src/quote/quote-request-hash-v2.ts",
+        "kw": "taxPolicy"
+      },
+      {
+        "file": "apps/api/src/quote/quote-snapshot-v2.ts",
+        "kw": "taxPolicy"
+      },
+      {
+        "file": "infrastructure/db/0024_financial_ledger.sql",
+        "kw": "tax"
+      }
+    ]
+  },
+  {
+    "id": "GEO-006",
+    "title": "语言、币种与时间本地化",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-001",
+    "title": "安全开发生命周期",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-002",
+    "title": "认证和授权防护",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-003",
+    "title": "输入、输出与网络安全",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-004",
+    "title": "密钥、加密与敏感资料",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-005",
+    "title": "审计、防篡改与安全监控",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-006",
+    "title": "隐私与数据主体权利",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "SEC-007",
+    "title": "风险管理与滥用防护",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "OPS-001",
+    "title": "应用与基础设施监控",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "health.controller.ts",
+      "health.service.ts"
+    ],
+    "codeResolved": [
+      "health.controller.ts",
+      "health.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "OPS-002",
+    "title": "关键业务告警",
+    "priority": "P0",
+    "histStatus": "C",
+    "codePaths": [
+      "health.controller.ts",
+      "health.service.ts"
+    ],
+    "codeResolved": [
+      "health.controller.ts",
+      "health.service.ts"
+    ],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "OPS-003",
+    "title": "事故管理",
+    "priority": "P0",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": []
+  },
+  {
+    "id": "OPS-004",
+    "title": "备份和恢复演练",
+    "priority": "P0",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "OPS-005",
+    "title": "灾备与服务连续性",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": [
+      {
+        "file": "apps/api/src/app.module.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.controller.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/account-security.service.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-crypto.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/phase1-migration.static.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/phase10-mfa-review-separation.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/auth/phase9-mfa-recovery.static.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-checkout.service.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer-migrations.static.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/buyer/buyer.errors.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/cart/cart.domain.check.mjs",
+        "kw": "backup"
+      },
+      {
+        "file": "apps/api/src/common/api-error.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/financial-ledger.module.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/financial-ledger.tokens.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/index.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/financial-recovery.module.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/ledger-recovery-runner.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/ledger-recovery.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/observation/observation.tokens.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/services/ledger-recovery.service.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/migration-0024.static.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/tests/posting-services.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/financial-ledger/workers/ledger-recovery.worker.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/order/checkout-attempt.test.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/order/checkout-attempt.ts",
+        "kw": "recovery"
+      },
+      {
+        "file": "apps/api/src/order/checkout-fingerprint.ts",
+        "kw": "recovery"
+      }
+    ]
+  },
+  {
+    "id": "OPS-006",
+    "title": "容量与成本管理",
+    "priority": "P1",
+    "histStatus": "E",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": [],
+    "rescanHits": []
+  },
+  {
+    "id": "AN-001",
+    "title": "业务事件分析",
+    "priority": "P1",
+    "histStatus": "B",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "AN-002",
+    "title": "商户经营报表",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  },
+  {
+    "id": "AN-003",
+    "title": "平台运营报表",
+    "priority": "P1",
+    "histStatus": "C",
+    "codePaths": [],
+    "codeResolved": [],
+    "testPaths": [],
+    "testResolved": []
+  }
+]

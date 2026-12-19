@@ -3,11 +3,11 @@
 任务：`GCOS-PHASE31-PRESTART-FIVE-DECISIONS-READONLY-001`
 审查角色：`db-auditor`
 日期：2026-12-13
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 0. 边界与基线声明
 
-- 本次为**只读审查**：未修改业务源码、Migration、配置、账本或数据库；未执行任何 UP/DOWN；未切换运行模式；未更新 `I:/GCOS/CURRENT`；未 commit/push。
+- 本次为**只读审查**：未修改业务源码、Migration、配置、账本或数据库；未执行任何 UP/DOWN；未切换运行模式；未更新 `<BACKUP_ROOT>/CURRENT`；未 commit/push。
 - 数据库核查只使用 `SELECT` / `to_regclass` / 系统目录查询；未运行任何脚本中的 `--apply`、`--restore`、`verify` 入口（`scripts/verify-migration-ledger-v2.py:113-117` 会写日志，故未执行）。
 - Git 基线：仓库位于 `GCOS_PHASE30_REMEDIATION_GIT/.git`，`HEAD=2c65f7bc41d21551c1d9fe04b79ce10f044dd532`，`git status --short` 为空（干净），`origin=https://github.com/kelander091190-netizen/gcos.git`。
 - **本地独有证据**：`docs/internal-readiness/phase31/00_PHASE31_AUDIT_SYNTHESIS.md`、`01_PHASE31_STATUS.md` 与本报告均只存在于本地；`git ls-tree -r --name-only HEAD | grep -i phase31` 返回空，GitHub main 中没有这些文件。不得把它们当作已交付的远端证据。

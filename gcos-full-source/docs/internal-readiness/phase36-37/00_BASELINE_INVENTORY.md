@@ -3,7 +3,7 @@
 - 总任务：`GCOS-PHASE36-37-UNIFIED-FINALIZATION-001`
 - 设计任务：`GCOS-PHASE36-37-DESIGN-AND-TEAM-EXECUTION-001`
 - 盘点时间：2026-12-13 23:20 GMT+8
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 盘点性质：只读基线，不以 GitHub 副本覆盖 E 盘，不以历史报告代替源码实证。
 
 ## 1. PRD 与需求矩阵
@@ -54,7 +54,7 @@
 
 ## 5. 备份与交付基线
 
-- 唯一滚动备份：`I:/GCOS/CURRENT`，retention=1。
+- 唯一滚动备份：`<BACKUP_ROOT>/CURRENT`，retention=1。
 - Phase33 交付清单：104 文件，Manifest SHA-256 `0a5357c89ecdfa64819ac9a31f6888a93e3cb757aa31f887b4fcedc70a924fbd`。
 - Phase33 后三份新增只读核验报告已提交到 GitHub main，HEAD `9f4213a636a880f1033dc6eab9bdb9202ece195e`（以最终交付时复核为准）。
 - 已确认待修复备份问题：

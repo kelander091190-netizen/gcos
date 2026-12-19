@@ -178,7 +178,7 @@ REAL_PROVIDER_KYC_FUNDS_PRODUCTION: NOT_TOUCHED
 
 - 审计起点基线：`GCOS_BACKUP_20261206_015053`（CURRENT 指针一致，工作区关键源码哈希 SAME）。
 - 执行前因代码变更建立正式完整备份：`GCOS_BACKUP_20261206_155607`（30562 文件 / 3.3GB；verify PASS；restore sample 12/12；未删除任何历史备份），并设为 CURRENT。
-- 全部改动仅在工作区 `E:/AI智能/.../GCOS_WORKSPACE_20261127`；**未用备份覆盖工作区**，未清理历史备份。
+- 全部改动仅在工作区 `<AI_ROOT>/.../GCOS_WORKSPACE_20261127`；**未用备份覆盖工作区**，未清理历史备份。
 - 冻结边界：原 `crypto.ts` 一度被误改，已用前置备份恢复并复核 SHA `f1a0ce9143c619c2`；PAY-SM/PAY-EI/Ledger v1/Refund R2/Buyer Checkout/Phase 3.1 E/P0-A 语义未改；0001–0029 未改；0030 为新增 FILE CREATION ONLY。
 - 未连接生产数据库、未执行任何迁移生命周期、未接 Provider、未做真实资金操作、未输出任何密钥/令牌/密码/身份文件原文。
 

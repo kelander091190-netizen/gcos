@@ -26,8 +26,8 @@ P0-A 仅在应用层新增退款 UNKNOWN 恢复的权威证据门禁。未修改
 比较对象：
 
 ```text
-当前工作区: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
-前置基线:   I:/GCOS/GCOS_BACKUP_20261205_160933/source_code
+当前工作区: <AUTHORITY_WORKSPACE>
+前置基线:   <BACKUP_ROOT>/GCOS_BACKUP_20261205_160933/source_code
 ```
 
 | 文件 | 结果 | SHA-256（前 16） |

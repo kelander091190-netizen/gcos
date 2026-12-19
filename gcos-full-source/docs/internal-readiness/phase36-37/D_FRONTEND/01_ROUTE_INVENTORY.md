@@ -2,7 +2,7 @@
 
 - TASK_ID：Phase36+Phase37 统一实施 / D 组 frontend-lead / TaskList #5「D组前端现状调查」
 - 生成时间：2026-12-13（UTC 15:18）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 结论：**D 组范围内 54 个路由（商户 26 + 平台 console 27 + 平台登录 1）完成源码级盘点。多数页面通过 `SimpleTablePageView` + `useApiList`/`ApiTable` 走真实 API，但存在 1 个死链接（`/platform/trust`）、1 处误导性文案（`Provider authoritative`）、3 个静态展示面（平台总览/系统运维/功能开关组合卡片）、2 个尚未接线的真实后端端点（`reconciliation/differences`、`merchant/usage/bill`），以及 5 项能力横幅缺口未解除。浏览器运行态证据尚未采集，本清单只声明 SOURCE_EXTRACTED。**
 
 ---

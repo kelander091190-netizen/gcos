@@ -1,6 +1,6 @@
 # Phase 19A — Win11 参考项目设计映射
 
-来源：`C:/Users/Administrator/Desktop/GCOS-Win11一键启动包/gcos/`（已解压，逐文件读取）。
+来源：`<USER_HOME>/Desktop/GCOS-Win11一键启动包/gcos/`（已解压，逐文件读取）。
 原则：只迁移视觉 / 信息架构 / 交互模式；**不迁移**旧项目 React 18/Vite 技术栈、演示数据、钱包、分账、资金语义或旧业务规则。
 正式栈保持 Next.js 15 / React 19 / NestJS / PostgreSQL。
 

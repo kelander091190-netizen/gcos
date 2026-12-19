@@ -3,7 +3,7 @@
 TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 执行人: F 组（Platform Reliability & QA Lead）
 日期: 2026-12-13 (GMT+8)
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威工作区: `<AUTHORITY_WORKSPACE>`
 
 ---
 
@@ -167,8 +167,8 @@ b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9  packages/contr
 
 | 检查 | 结果 |
 |---|---|
-| `I:/GCOS/CURRENT` 存在且含项目文件 | PASS（目录存在） |
-| 恢复验证 `I:/GCOS/RESTORE_VERIFICATION.json` | sampleCount=35 / restored=35 / pass=35 / fail=0（2026-12-13T21:18:42+08:00） |
+| `<BACKUP_ROOT>/CURRENT` 存在且含项目文件 | PASS（目录存在） |
+| 恢复验证 `<BACKUP_ROOT>/RESTORE_VERIFICATION.json` | sampleCount=35 / restored=35 / pass=35 / fail=0（2026-12-13T21:18:42+08:00） |
 | `BACKUP_METADATA.json` | includedFiles=58256 / keyFilesVerified=44 / retention=1 |
 | `GCOS_BACKUP_SYSTEM/config.json` | policy_id=POLICY-004；**retention=1** |
 

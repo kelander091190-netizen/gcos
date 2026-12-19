@@ -2,7 +2,7 @@
 
 - 角色: security-lead（E 组，本文件唯一所有权）
 - 阶段: 第一阶段，只读源码实证；生成时间 2026-12-14
-- 权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威源: `<AUTHORITY_WORKSPACE>`
 - 性质: **只读**。未改任何源码/Migration/DB/配置，未执行 Migration，未连生产/真实 Provider/资金。
 - 判定口径: SKIP 不计 PASS；Mock/Sandbox/内部模拟不计真实商业能力；shadow MFA 不计 enforce。`COMMERCIAL_RELEASE=NOT_READY` 保持不变。
 

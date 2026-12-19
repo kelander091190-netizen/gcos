@@ -67,7 +67,7 @@
 | E-1 0056–0060 全面审计 + Ledger 差异（D-002） | **PASS** | `MIGRATION_0056_0060_AUDIT.md`、`MIGRATION_LEDGER_ALIGNMENT_REPORT.md`、`scripts/next_0056_0060_audit.sh` **65/0** | 未注册 43 对 UP/DOWN（0023–0065）；**未改权威 Ledger**（control `a1ee16ca…`、V2 视图 `d2f17b9d…`、AUTHORITY_STATUS `f25ae1ed…`） |
 | E-2 不修改权威 Ledger / 不授权生产 Migration | **PASS** | 同上；`PHASE B: NOT AUTHORIZED`；仅 scratch 库验证 | — |
 | E-3 外部冻结边界（真实 Provider/资金/生产库） | **PASS** | 本轮无任何生产/真实 Provider/资金操作；MinIO/ClamAV 仍 BLOCKED_EXTERNAL | 真实环境验证未做（外部阻塞） |
-| E-4 唯一滚动备份 `I:\GCOS\CURRENT`（禁新建/禁删除目标/无变化不写） | **PASS**（见 `ROLLING_BACKUP_REPORT.md`） | 增量同步 + `verify` 结果 | 仅做增量；不新建备份目录 |
+| E-4 唯一滚动备份 `<BACKUP_ROOT>\CURRENT`（禁新建/禁删除目标/无变化不写） | **PASS**（见 `ROLLING_BACKUP_REPORT.md`） | 增量同步 + `verify` 结果 | 仅做增量；不新建备份目录 |
 | E-5 Git 只推 `delivery/full-source-20261214`（不改 main/不强推/不重写历史） | **PASS**（见 `GIT_DELIVERY_REPORT.md`） | 提交哈希、远端 HEAD 核对、main 未变 | 提交前排除 `apps/web/tsconfig.json` 与 `__pycache__/*.pyc` |
 | E-6 交付文档 ≥29 份（含 SBOM、SHA256SUMS、FINAL_ACCEPTANCE_MATRIX） | **PASS**（本目录） | `SHA256SUMS.txt` | 见 `GIT_DELIVERY_REPORT.md` 计数 |
 | E-7 平台迁移 0061–0065 设计/回滚说明 | **PASS** | `MIGRATION_0061_0065_DESIGN_NOTES.md` | 0063 Down 需先迁数据；0060 坏约束不复用 |

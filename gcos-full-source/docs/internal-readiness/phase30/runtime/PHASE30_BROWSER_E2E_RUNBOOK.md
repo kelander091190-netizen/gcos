@@ -37,7 +37,7 @@
 
 ```bash
 # terminal 1: API（使用隔离 PG16/Redis；变量按现有 .env 映射，不写生产值）
-cd E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+cd <AUTHORITY_WORKSPACE>
 API_PORT=3102 \
 POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=55432 \
 POSTGRES_DB=gcos_phase8_e2e_pg16_rt_001 \

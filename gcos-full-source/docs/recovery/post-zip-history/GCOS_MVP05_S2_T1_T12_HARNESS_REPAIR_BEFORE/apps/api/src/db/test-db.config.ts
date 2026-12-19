@@ -1,0 +1,205 @@
+/**
+ * GCOS test-only database configuration (fail-closed).
+ *
+ * This is the SINGLE, validated entry point for database integration tests.
+ * It is intentionally isolated from the production `DatabaseModule`:
+ * production connection helpers (buildConnectionString / DatabaseModule /
+ * createDbPool) MUST NOT import this file. Only gated `*.test.ts` files call
+ * `loadTestDbConfig()`, and only after their RUN_DB_TESTS gate is open.
+ *
+ * Security invariants (task GCOS-MVP05-S1-B-TEST-DATABASE-ISOLATION-IMPLEMENTATION-001):
+ *  - The only test DB entry point is TEST_DATABASE_URL. No POSTGRES_DB fallback.
+ *  - The database name is strictly gcos_test.
+ *  - App Pool and Admin Pool derive from the SAME TEST_DATABASE_URL.
+ *  - App Pool user is fixed to gcos_app; its password comes only from APP_DB_PASSWORD.
+ *  - Admin Pool uses the management credentials embedded in TEST_DATABASE_URL.
+ *  - Admin user must not be gcos_app.
+ *  - Missing / malformed / illegal target => fail closed (throw); never fall back.
+ *  - This module never logs a credential or a full connection string.
+ */
+
+export const TEST_DB_NAME = 'gcos_test';
+export const APP_DB_USER = 'gcos_app';
+
+const ALLOWED_PROTOCOLS = new Set(['postgresql:', 'postgres:']);
+const DANGEROUS_MARKERS = ['gcos_dev', 'staging', 'production'] as const;
+
+export type TestDbConfigErrorCode =
+  | 'TEST_DATABASE_URL_REQUIRED'
+  | 'APP_DB_PASSWORD_REQUIRED'
+  | 'CONNECTION_STRING_INVALID'
+  | 'DANGEROUS_DB_TARGET'
+  | 'TEST_DB_NAME_NOT_ALLOWED'
+  | 'ADMIN_USER_NOT_ALLOWED'
+  | 'POOL_TARGET_MISMATCH';
+
+/** Stable, code-bearing error. Messages never contain URLs, passwords or credentials. */
+export class TestDbConfigError extends Error {
+  readonly code: TestDbConfigErrorCode;
+
+  constructor(code: TestDbConfigErrorCode, message: string) {
+    super(message);
+    this.name = 'TestDbConfigError';
+    this.code = code;
+    Object.setPrototypeOf(this, TestDbConfigError.prototype);
+  }
+}
+
+export interface TestDbConfig {
+  appConnectionString: string;
+  adminConnectionString: string;
+  database: string;
+  host: string;
+  port: string;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/** Extract the database segment from a URL pathname. Query params live in URL.search. */
+function dbNameFromPathname(pathname: string): string {
+  return pathname.replace(/^\//, '');
+}
+
+/** Case-insensitive forbidden-marker check on raw AND percent-decoded forms. */
+function hasDangerousMarker(value: string): boolean {
+  const candidates = [value.toLowerCase()];
+  try {
+    candidates.push(decodeURIComponent(value).toLowerCase());
+  } catch {
+    // Malformed percent sequences are normally rejected by the URL parser.
+  }
+  return candidates.some((candidate) =>
+    DANGEROUS_MARKERS.some((marker) => candidate.includes(marker)),
+  );
+}
+
+/**
+ * Load and validate the test database configuration as a pure function.
+ * Only TEST_DATABASE_URL and APP_DB_PASSWORD are read. POSTGRES_DB /
+ * POSTGRES_PASSWORD / POSTGRES_USER are deliberately never consulted.
+ *
+ * Validation order (fail-closed at the first violation):
+ *   1. required variables        -> *_REQUIRED
+ *   2. URL format / required fields -> CONNECTION_STRING_INVALID
+ *   3. forbidden target markers  -> DANGEROUS_DB_TARGET
+ *   4. strict db name            -> TEST_DB_NAME_NOT_ALLOWED
+ *   5. admin user == gcos_app    -> ADMIN_USER_NOT_ALLOWED
+ *   6. app/admin target mismatch -> POOL_TARGET_MISMATCH
+ */
+export function loadTestDbConfig(env: NodeJS.ProcessEnv = process.env): TestDbConfig {
+  // 1. Required variables: no defaults, no POSTGRES_* fallback.
+  const rawUrl = env.TEST_DATABASE_URL;
+  if (!isNonEmptyString(rawUrl)) {
+    throw new TestDbConfigError(
+      'TEST_DATABASE_URL_REQUIRED',
+      'TEST_DATABASE_URL must be explicitly set for DB integration tests.',
+    );
+  }
+  const appPassword = env.APP_DB_PASSWORD;
+  if (!isNonEmptyString(appPassword)) {
+    throw new TestDbConfigError(
+      'APP_DB_PASSWORD_REQUIRED',
+      'APP_DB_PASSWORD must be explicitly set for DB integration tests.',
+    );
+  }
+
+  // 2. URL format + required fields (URL object, never regex path replacement).
+  let base: URL;
+  try {
+    base = new URL(rawUrl);
+  } catch {
+    throw new TestDbConfigError(
+      'CONNECTION_STRING_INVALID',
+      'TEST_DATABASE_URL is not a valid URL.',
+    );
+  }
+  if (!ALLOWED_PROTOCOLS.has(base.protocol)) {
+    throw new TestDbConfigError(
+      'CONNECTION_STRING_INVALID',
+      'TEST_DATABASE_URL must use a PostgreSQL protocol.',
+    );
+  }
+  // The URL parser leaves an absent field as an empty string.
+  if (!base.hostname || !base.port || !base.username || !base.password) {
+    throw new TestDbConfigError(
+      'CONNECTION_STRING_INVALID',
+      'TEST_DATABASE_URL must include hostname, port, username and password.',
+    );
+  }
+  const pathDb = dbNameFromPathname(base.pathname);
+  if (!pathDb) {
+    throw new TestDbConfigError(
+      'CONNECTION_STRING_INVALID',
+      'TEST_DATABASE_URL must include a database path.',
+    );
+  }
+
+  // 3. Forbidden target markers, case-insensitive, on protocol/user/host/path.
+  const partsToInspect = [base.protocol, base.username, base.hostname, base.pathname];
+  if (partsToInspect.some(hasDangerousMarker)) {
+    throw new TestDbConfigError(
+      'DANGEROUS_DB_TARGET',
+      'TEST_DATABASE_URL targets a forbidden database environment.',
+    );
+  }
+
+  // 4. Strict database name (query params such as sslmode=disable are allowed).
+  if (pathDb !== TEST_DB_NAME) {
+    throw new TestDbConfigError(
+      'TEST_DB_NAME_NOT_ALLOWED',
+      'TEST database name must be exactly gcos_test.',
+    );
+  }
+
+  // 5. Admin user must not be gcos_app.
+  const adminUser = decodeURIComponent(base.username);
+  if (adminUser.toLowerCase() === APP_DB_USER) {
+    throw new TestDbConfigError(
+      'ADMIN_USER_NOT_ALLOWED',
+      'TEST_DATABASE_URL admin user must not be gcos_app.',
+    );
+  }
+
+  // 6. Derive App / Admin connection strings from the SAME validated base URL.
+  //    App: fixed gcos_app user + APP_DB_PASSWORD only.
+  const appUrl = new URL(base.toString());
+  appUrl.username = APP_DB_USER;
+  appUrl.password = appPassword;
+  appUrl.pathname = `/${TEST_DB_NAME}`;
+
+  //    Admin: credentials unchanged from TEST_DATABASE_URL (management role).
+  const adminUrl = new URL(base.toString());
+  adminUrl.pathname = `/${TEST_DB_NAME}`;
+
+  // 7. Cross-check that App and Admin target the same database, host and port.
+  const appTarget = {
+    database: dbNameFromPathname(appUrl.pathname),
+    host: appUrl.hostname,
+    port: appUrl.port,
+  };
+  const adminTarget = {
+    database: dbNameFromPathname(adminUrl.pathname),
+    host: adminUrl.hostname,
+    port: adminUrl.port,
+  };
+  if (
+    appTarget.database !== adminTarget.database ||
+    appTarget.host !== adminTarget.host ||
+    appTarget.port !== adminTarget.port
+  ) {
+    throw new TestDbConfigError(
+      'POOL_TARGET_MISMATCH',
+      'App and Admin pools must target the same database, host and port.',
+    );
+  }
+
+  return {
+    appConnectionString: appUrl.toString(),
+    adminConnectionString: adminUrl.toString(),
+    database: appTarget.database,
+    host: appTarget.host,
+    port: appTarget.port,
+  };
+}

@@ -1,0 +1,72 @@
+{
+  "login": 201,
+  "list": [
+    200,
+    {
+      "ok": true,
+      "data": [
+        {
+          "category_code": "design_service",
+          "status": "allowed",
+          "policy_version": "P26-DEFAULT-1",
+          "reason": "Digital service admission",
+          "updated_at": "2026-12-10 22:03:40.021862+00"
+        },
+        {
+          "category_code": "digital",
+          "status": "allowed",
+          "policy_version": "P25-FIXTURE-1",
+          "reason": "Phase25 isolated fixture",
+          "updated_at": "2026-12-10 17:57:33.751325+00"
+        },
+        {
+          "category_code": "physical",
+          "status": "review_required",
+          "policy_version": "P26-DEFAULT-1",
+          "reason": "Not admitted without review",
+          "updated_at": "2026-12-10 22:03:40.025273+00"
+        },
+        {
+          "category_code": "prohibited",
+          "status": "prohibited",
+          "policy_version": "P26-DEFAULT-1",
+          "reason": "Never admitted",
+          "updated_at": "2026-12-10 22:03:40.028055+00"
+        },
+        {
+          "category_code": "restricted",
+          "status": "restricted",
+          "policy_version": "P26-DEFAULT-1",
+          "reason": "Existing listings only",
+          "updated_at": "2026-12-10 22:03:40.026525+00"
+        }
+      ],
+      "request_id": "44893a99-d40e-45e5-8764-3fee3bab7e72"
+    }
+  ],
+  "detail": [
+    200,
+    {
+      "ok": true,
+      "data": {
+        "category_code": "digital",
+        "status": "allowed",
+        "policy_version": "P25-FIXTURE-1",
+        "reason": "Phase25 isolated fixture",
+        "updated_at": "2026-12-10 17:57:33.751325+00"
+      },
+      "request_id": "8d9eaf0c-4e41-4b93-9a69-321a63574892"
+    }
+  ],
+  "update_without_fn": [
+    403,
+    {
+      "error": {
+        "code": "PLATFORM_FORBIDDEN",
+        "message": "Audited category policy writer is not installed",
+        "request_id": "d2cd13c2-dbd5-44db-9519-b8949a583893",
+        "retryable": false
+      }
+    }
+  ]
+}

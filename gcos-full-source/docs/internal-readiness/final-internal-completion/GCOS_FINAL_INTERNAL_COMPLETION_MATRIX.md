@@ -2,7 +2,7 @@
 
 TASK: `GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001` / 工作流 1
 性质：**只读核验**。未改源码/DB/配置，未做 Git / I 盘 / 生产；仅新增本报告、配套 CSV 与生成脚本（脚本为一次性工具，非业务源码）。
-唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+唯一权威源：`<AUTHORITY_WORKSPACE>`
 配套逐行矩阵：`GCOS_FINAL_INTERNAL_COMPLETION_MATRIX.csv`（143 行数据 + 1 表头；21 列）
 
 ## 1. 输入（真实读取）

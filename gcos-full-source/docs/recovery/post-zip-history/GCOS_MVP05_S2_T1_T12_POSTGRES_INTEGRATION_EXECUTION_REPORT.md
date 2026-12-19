@@ -52,7 +52,7 @@ Fail-Closed 连接核验：测试连接仅从 `TEST_DATABASE_URL` + `APP_DB_PASS
 | 项目 | 结果 |
 |---|---|
 | 备份方式 | 容器内 `pg_dump -Fc`，一次性，执行测试前生成 |
-| 备份路径 | `C:/Users/Administrator/.gcos_pg16_env/pre_T1T12_20261129_174032.dump`（工作区外，未进入 ZIP/报告） |
+| 备份路径 | `<USER_HOME>/.gcos_pg16_env/pre_T1T12_20261129_174032.dump`（工作区外，未进入 ZIP/报告） |
 | 生成时间 | 2026-11-29 17:40:33 +0800 |
 | 大小 | 203,416 字节 |
 | SHA-256 | `35fde6832ed96f3ab3e04ca033070e3530679e9e6ca4569be463c93ca749ec5f` |
@@ -197,7 +197,7 @@ ULID 时间戳实证：`USD.created_by=01M8KAXYZATZKY25RVVVQJRM26` 与失败事�
 | 项目 | 结果 |
 |---|---|
 | Backup ID | `GCOS_BACKUP_20261129_174421` |
-| 路径 | `I:\GCOS\GCOS_BACKUP_20261129_174421` |
+| 路径 | `<BACKUP_ROOT>\GCOS_BACKUP_20261129_174421` |
 | 文件数 / 字节 / ZIP | 3,778 / 262,357,627 / 13 |
 | CRC | PASS |
 | 恢复抽样 | 12/12 验证通过，mismatches 0 |
@@ -205,7 +205,7 @@ ULID 时间戳实证：`USD.created_by=01M8KAXYZATZKY25RVVVQJRM26` 与失败事�
 | Prune | SKIPPED / NON_DESTRUCTIVE，deleted 0，managed_count 51 |
 | 备份后 verify | PASS — checked 3,778，mismatches 0，generated 7/7，关键文件全部存在 |
 
-未删除任何历史备份；`I:\GCOS` 中非本备份系统创建的文件未改动。备份证据见证据清单 `BACKUP.stdout.txt` / `BACKUP_VERIFY.stdout.txt`。
+未删除任何历史备份；`<BACKUP_ROOT>` 中非本备份系统创建的文件未改动。备份证据见证据清单 `BACKUP.stdout.txt` / `BACKUP_VERIFY.stdout.txt`。
 
 ---
 

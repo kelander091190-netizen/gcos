@@ -86,7 +86,7 @@ encrypted = PQencryptPasswordConn(conn->pgconn,
 
 | 项 | 内容 |
 |---|---|
-| 变更 | 在项目根之外新建工具目录与 venv，例如 `E:\AI智能\2026-11-27-22-41-29\GCOS_TOOLS\s2cred\.venv` |
+| 变更 | 在项目根之外新建工具目录与 venv，例如 `<AUTHORITY_ROOT>\GCOS_TOOLS\s2cred\.venv` |
 | 影响面 | 新增约 10 MB 磁盘；不改系统 PATH；不改系统 Python 全局 site-packages；不改任何 GCOS 应用目录 |
 | 可逆性 | 完全可逆（删除目录即恢复） |
 | 替代方案 | 不建 venv 而用 `pip install --target=<dir>`；不推荐（隔离性弱于 venv） |

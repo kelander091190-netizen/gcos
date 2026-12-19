@@ -11,6 +11,7 @@ import { ResourceState } from '@/components/ui/ResourceState';
 import { API_PATHS, DEMO_MODE } from '@/lib/api-client';
 import { useApiList } from '@/lib/use-api-list';
 import { asText, describeStatus } from '@/lib/phase33-facts';
+import { formatBuyerTime, resolveBuyerLocale } from '../buyer-localization';
 
 interface BuyerNotification {
   id?: string;
@@ -24,6 +25,7 @@ interface BuyerNotification {
 }
 
 export default function BuyerNotificationsPage() {
+  const locale = resolveBuyerLocale(typeof navigator !== 'undefined' ? navigator.language : 'zh-CN');
   const { rows, status, error, requestId, reload } = useApiList<BuyerNotification>(
     DEMO_MODE ? null : API_PATHS.ops.buyer_ops_notifications_get,
   );
@@ -62,8 +64,8 @@ export default function BuyerNotificationsPage() {
                   <p className="mt-1 text-[11.5px] leading-5 text-slate-500">{asText(n.body)}</p>
                   <div className="mt-1 flex flex-wrap gap-x-3 text-[10.5px] text-slate-400">
                     <span>类型：{asText(n.type)}</span>
-                    <span>创建：{asText(n.createdAt)}</span>
-                    <span>已读时间：{asText(n.readAt)}</span>
+                    <span>创建：{formatBuyerTime(n.createdAt, locale)}</span>
+                    <span>已读时间：{formatBuyerTime(n.readAt, locale)}</span>
                     {n.sourceId && <span>来源：{asText(n.sourceId)}</span>}
                   </div>
                 </CardBody>

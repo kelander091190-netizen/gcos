@@ -1,7 +1,7 @@
 # GCOS 全站可用性整改与端到端闭环 — 最终报告
 
 - 任务：`GCOS-FULL-PLATFORM-USABILITY-AND-END-TO-END-REMEDIATION-001`
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 实施前代码变更备份：`GCOS_BACKUP_20261208_151059`（41,803 文件 / CRC PASS / 恢复样本 12/12）
 - 收尾代码变更备份：`GCOS_BACKUP_20261208_162149`（42,007 文件 / CRC PASS / 恢复样本 12/12 / CURRENT）
 - 模式：一次集中实施 + 一次集中独立验收；并行只读审计 → 集中实现 → 集中门禁。

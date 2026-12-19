@@ -1,7 +1,7 @@
 # GCOS 首个商业版本代码级缺口矩阵
 
 - 审计编号：`GCOS-FIRST-COMMERCIAL-RELEASE-GAP-AUDIT-001`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - HEAD：`UNAVAILABLE — 工作区无 .git，无法提供 commit hash`
 - 工作区版本标识：`package.json` → `gcos-monorepo@0.1.0-m1a1`
 - 审计方式：只读源码 / SQL / 测试文件 / 既有报告文本核查；未运行测试、未连库、未启动 Docker、未操作 Provider、未读取真实凭证。

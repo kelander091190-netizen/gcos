@@ -117,7 +117,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 判据 | ① 仅允许 `.gcos_secrets/*.tmp`；② 启动即清理；③ 不写入 `E:/tmp`、`%TEMP%`、项目树、`I:/GCOS`；④ 不进回收站 |
+| 判据 | ① 仅允许 `.gcos_secrets/*.tmp`；② 启动即清理；③ 不写入 `E:/tmp`、`%TEMP%`、项目树、`<BACKUP_ROOT>`；④ 不进回收站 |
 | 方法 | ① 静态检索 `tempfile`, `%TEMP%`, `E:/tmp`, `mkstemp`；② 运行时在 `credgen` 前后对 `%TEMP%` 与 `E:/tmp` 做名字快照 diff（**只读**） |
 | 当前状态 | 设计层：**PASS**（白名单唯一）；运行期：**UNKNOWN** |
 
@@ -126,7 +126,7 @@
 | 项 | 内容 |
 |---|---|
 | 判据 | ① `SRC-5` 与 `admin.pgpass` 所在目录**不被任何备份源包含**；② 备份仓库内不存在同名/同内容文件；③ 排除结果以**非秘密**形式留痕 |
-| 方法 | ① 包含性测试：候选路径 vs 全部目录型源的 `path`（前缀比较，大小写不敏感）；② `find I:/GCOS -iname 'app-db.env' -o -iname 'admin.pgpass'`（**只读**）断言 0 命中；③ 生成 `SRC5_EXCLUSION_ATTESTATION`（见 §6） |
+| 方法 | ① 包含性测试：候选路径 vs 全部目录型源的 `path`（前缀比较，大小写不敏感）；② `find <BACKUP_ROOT> -iname 'app-db.env' -o -iname 'admin.pgpass'`（**只读**）断言 0 命中；③ 生成 `SRC5_EXCLUSION_ATTESTATION`（见 §6） |
 | 当前状态 | ① **PASS**（本轮已用 34 个源实测：`.gcos_secrets` 不被覆盖）；② **PASS**（当前 0 命中）；③ 设计未落地 = **UNKNOWN** |
 
 ### AC-26f｜模式扫描（保留，降为辅助）
@@ -172,7 +172,7 @@
 | 字段 | 例 | 为什么安全 |
 |---|---|---|
 | 时间戳 | `2026-11-30T01:20:00+08:00` | 元数据 |
-| 目录路径 | `C:/Users/Administrator/.gcos_secrets` | 路径不是秘密 |
+| 目录路径 | `<USER_HOME>/.gcos_secrets` | 路径不是秘密 |
 | **文件名集合哈希** | `sha256(sorted(basenames))` | 只含**文件名**，不含内容；无法反推内容 |
 | 文件数量 | `4` | 规模，不是内容 |
 | 源清单指纹 | `sha256(canonical_json(sources[]))` | 证明"当时用的是哪份源清单" |

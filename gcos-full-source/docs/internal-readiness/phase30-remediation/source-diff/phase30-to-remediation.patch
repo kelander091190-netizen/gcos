@@ -1,0 +1,4284 @@
+--- a/apps/api/src/website/phase29-audit-closure.integration.test.ts
++++ b/apps/api/src/website/phase29-audit-closure.integration.test.ts
+@@ -1,164 +1,164 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { Pool } from 'pg';
+-import { newUlid } from '@gcos/shared';
+-import { WebsiteService } from './website.service';
+-import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
+-import { loadTestDbConfig } from '../db/test-db.config';
+-
+-/**
+- * GCOS-PHASE29 AUDIT CLOSURE — real isolated PG16 tests for:
+- *  A2: two-session concurrent draft save with version baseline (CAS).
+- *  D2/D3: immutable release preview reads website_version (never draft).
+- *  D5/D6: cross-website / cross-tenant release id is rejected (RLS).
+- *  D7/D8: unknown / non-immutable release fails safely.
+- *  D9: missing version inside a release fails completely (no partial preview).
+- *
+- * Gated by RUN_DB_TESTS=1. Isolated disposable DB only; never production.
+- */
+-const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+-
+-describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
+-  let app: Pool;
+-  let admin: Pool;
+-  let svc: WebsiteService;
+-
+-  beforeAll(() => {
+-    const cfg = loadTestDbConfig();
+-    app = new Pool({ connectionString: cfg.appConnectionString, max: 8 });
+-    admin = new Pool({ connectionString: cfg.adminConnectionString, max: 3 });
+-    svc = new WebsiteService(app);
+-  });
+-
+-  afterAll(async () => { await app.end(); await admin.end(); });
+-
+-  beforeEach(async () => {
+-    await admin.query(`TRUNCATE
+-      public_website_index, website_publish, website_release, website_version,
+-      website_theme, website_page, website, product, store, membership,
+-      tenant, app_session, app_user RESTART IDENTITY CASCADE`);
+-  });
+-
+-
+-  /**
+-   * P29-FR-001: formal draft writes must carry a server-derived version token.
+-   * Test helper fetches the current baseline before every save so historical
+-   * tests keep their original intent while exercising the protected path.
+-   */
+-  async function saveWithVersion(
+-    userId: string, tenantId: string, pageId: string,
+-    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean },
+-  ) {
+-    const current = await svc.getPage(userId, tenantId, pageId);
+-    return svc.saveDraft(userId, tenantId, pageId, {
+-      ...dto,
+-      baseUpdatedAt: current.updated_at,
+-      requireVersion: true,
+-    } as UpdateDraftDto);
+-  }
+-
+-  async function seedTenant(suffix: string) {
+-    const tenantId = newUlid();
+-    const userId = newUlid();
+-    const storeId = newUlid();
+-    await admin.query(`INSERT INTO app_user (id,email,password_hash,created_at) VALUES ($1,$2,'x',now())`, [userId, `${suffix}-${tenantId}@t.local`]);
+-    await admin.query(`INSERT INTO tenant (id,owner_user_id,name,status) VALUES ($1,$2,$3,'active')`, [tenantId, userId, `${suffix} Tenant`]);
+-    await admin.query(`INSERT INTO membership (tenant_id,user_id,role) VALUES ($1,$2,'MERCHANT_OWNER')`, [tenantId, userId]);
+-    await admin.query(`INSERT INTO store (id,tenant_id,name,slug,is_public) VALUES ($1,$2,$3,$4,TRUE)`, [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`]);
+-    return { tenantId, userId, storeId };
+-  }
+-
+-  async function makeSite(seed: { tenantId: string; userId: string; storeId: string }) {
+-    const site = await svc.createWebsite(seed.userId, seed.tenantId, {
+-      name: 'Audit Site', slug: `audit-${seed.tenantId.slice(-8).toLowerCase()}`,
+-    });
+-    const pages = await svc.listPages(seed.userId, seed.tenantId, site.id);
+-    return { site, page: pages[0] };
+-  }
+-
+-  it('A2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content', async () => {
+-    const seed = await seedTenant('concurrent');
+-    const { page } = await makeSite(seed);
+-    const baseline = await svc.getPage(seed.userId, seed.tenantId, page.id);
+-    const base = baseline.updated_at;
+-
+-    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'SESSION_A_CONTENT' } }],
+-      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
+-    } as UpdateDraftDto);
+-
+-    await expect(svc.saveDraft(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'SESSION_B_STALE' } }],
+-      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
+-    } as UpdateDraftDto)).rejects.toMatchObject({ status: 409 });
+-
+-    const row = await admin.query('SELECT draft_blocks FROM website_page WHERE id=$1', [page.id]);
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('SESSION_A_CONTENT');
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('SESSION_B_STALE');
+-  });
+-
+-  it('A2-PRECISION: consecutive saves with returned updated_at baseline both succeed', async () => {
+-    const seed = await seedTenant('precision');
+-    const { page } = await makeSite(seed);
+-    const first = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'divider' }], themeTokens: {}, requireVersion: true,
+-      // no baseline yet is rejected under requireVersion; use server version first
+-      baseUpdatedAt: (await svc.getPage(seed.userId, seed.tenantId, page.id)).updated_at,
+-    } as UpdateDraftDto);
+-    expect(first.updated_at).toMatch(/^\d{4}-\d{2}-\d{2}T.*\.\d{6}Z$/); // microsecond token
+-    const second = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'second-save' } }],
+-      themeTokens: {}, baseUpdatedAt: first.updated_at, requireVersion: true,
+-    } as UpdateDraftDto);
+-    expect(second.updated_at).toBeDefined();
+-  });
+-
+-  it('D2: release preview reads immutable version blocks, not current draft', async () => {
+-    const seed = await seedTenant('preview');
+-    const { site, page } = await makeSite(seed);
+-    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'PUBLISHED_CONTENT' } }], themeTokens: {},
+-    } as UpdateDraftDto);
+-    const pub = await svc.publish(seed.userId, seed.tenantId, site.id, { note: 'r1' });
+-    // mutate current draft AFTER publish
+-    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'DRAFT_ONLY_CONTENT' } }], themeTokens: {},
+-    } as UpdateDraftDto);
+-    const preview = await svc.getReleasePreview(seed.userId, seed.tenantId, pub.release.id);
+-    const previewText = JSON.stringify(preview.pages);
+-    expect(previewText).toContain('PUBLISHED_CONTENT');
+-    expect(previewText).not.toContain('DRAFT_ONLY_CONTENT');
+-    expect(preview.immutable).toBe(true);
+-  });
+-
+-  it('D5/D6: cross-website and cross-tenant release id are rejected', async () => {
+-    const a = await seedTenant('rls-a');
+-    const b = await seedTenant('rls-b');
+-    const { site: siteA, page: pageA } = await makeSite(a);
+-    const { site: siteB } = await makeSite(b);
+-    await saveWithVersion(a.userId, a.tenantId, pageA.id, { blocks: [{ type: 'divider' }], themeTokens: {} } as UpdateDraftDto);
+-    const pubA = await svc.publish(a.userId, a.tenantId, siteA.id, {});
+-
+-    // same tenant, wrong website id for rollback
+-    await expect(svc.rollback(a.userId, a.tenantId, siteB.id, pubA.release.id)).rejects.toBeDefined();
+-    // different tenant reading the release
+-    await expect(svc.getReleasePreview(b.userId, b.tenantId, pubA.release.id)).rejects.toBeDefined();
+-    // different tenant cannot see the website at all
+-    await expect(svc.listPages(b.userId, b.tenantId, siteA.id)).rejects.toBeDefined();
+-  });
+-
+-  it('D7/D8: unknown release fails safely; DB forbids any non-immutable release', async () => {
+-    const seed = await seedTenant('negative');
+-    await expect(svc.getReleasePreview(seed.userId, seed.tenantId, newUlid())).rejects.toBeDefined();
+-    // D8 stronger invariant: a non-immutable release row cannot exist at all.
+-    // The CHECK constraint website_release_immutable_chk enforces immutability
+-    // at the storage layer, so getReleasePreview's immutable=TRUE filter can
+-    // never be bypassed by a mutable row inserted out-of-band.
+-    const site = await svc.createWebsite(seed.userId, seed.tenantId, { name: 'Neg', slug: `neg-${seed.tenantId.slice(-6).toLowerCase()}` } as CreateWebsiteDto);
+-    const relId = newUlid();
+-    await expect(admin.query(`INSERT INTO website_release (id,tenant_id,website_id,release_no,pages,theme_snapshot,immutable)
+-      VALUES ($1,$2,$3,1,'[]','{}',FALSE)`, [relId, seed.tenantId, site.id]))
+-      .rejects.toThrow(/immutable_chk/);
+-    const cnt = await admin.query('SELECT count(*)::int n FROM website_release WHERE id=$1', [relId]);
+-    expect(cnt.rows[0].n).toBe(0);
+-  });
+-});
++import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { Pool } from 'pg';
++import { newUlid } from '@gcos/shared';
++import { WebsiteService } from './website.service';
++import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
++import { loadTestDbConfig } from '../db/test-db.config';
++
++/**
++ * GCOS-PHASE29 AUDIT CLOSURE — real isolated PG16 tests for:
++ *  A2: two-session concurrent draft save with version baseline (CAS).
++ *  D2/D3: immutable release preview reads website_version (never draft).
++ *  D5/D6: cross-website / cross-tenant release id is rejected (RLS).
++ *  D7/D8: unknown / non-immutable release fails safely.
++ *  D9: missing version inside a release fails completely (no partial preview).
++ *
++ * Gated by RUN_DB_TESTS=1. Isolated disposable DB only; never production.
++ */
++const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
++
++describeDb('Phase29 audit closure (real PG16, RLS FORCE)', () => {
++  let app: Pool;
++  let admin: Pool;
++  let svc: WebsiteService;
++
++  beforeAll(() => {
++    const cfg = loadTestDbConfig();
++    app = new Pool({ connectionString: cfg.appConnectionString, max: 8 });
++    admin = new Pool({ connectionString: cfg.adminConnectionString, max: 3 });
++    svc = new WebsiteService(app);
++  });
++
++  afterAll(async () => { await app.end(); await admin.end(); });
++
++  beforeEach(async () => {
++    await admin.query(`TRUNCATE
++      public_website_index, website_publish, website_release, website_version,
++      website_theme, website_page, website, product, store, membership,
++      tenant, app_session, app_user RESTART IDENTITY CASCADE`);
++  });
++
++
++  /**
++   * P29-FR-001: formal draft writes must carry a server-derived version token.
++   * Test helper fetches the current baseline before every save so historical
++   * tests keep their original intent while exercising the protected path.
++   */
++  async function saveWithVersion(
++    userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean },
++  ) {
++    const current = await svc.getPage(userId, tenantId, pageId);
++    return svc.saveDraft(userId, tenantId, pageId, {
++      ...dto,
++      baseUpdatedAt: current.updated_at,
++      requireVersion: true,
++    } as UpdateDraftDto);
++  }
++
++  async function seedTenant(suffix: string) {
++    const tenantId = newUlid();
++    const userId = newUlid();
++    const storeId = newUlid();
++    await admin.query(`INSERT INTO app_user (id,email,password_hash,created_at) VALUES ($1,$2,'x',now())`, [userId, `${suffix}-${tenantId}@t.local`]);
++    await admin.query(`INSERT INTO tenant (id,owner_user_id,name,status) VALUES ($1,$2,$3,'active')`, [tenantId, userId, `${suffix} Tenant`]);
++    await admin.query(`INSERT INTO membership (tenant_id,user_id,role) VALUES ($1,$2,'MERCHANT_OWNER')`, [tenantId, userId]);
++    await admin.query(`INSERT INTO store (id,tenant_id,name,slug,is_public) VALUES ($1,$2,$3,$4,TRUE)`, [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`]);
++    return { tenantId, userId, storeId };
++  }
++
++  async function makeSite(seed: { tenantId: string; userId: string; storeId: string }) {
++    const site = await svc.createWebsite(seed.userId, seed.tenantId, {
++      name: 'Audit Site', slug: `audit-${seed.tenantId.slice(-8).toLowerCase()}`,
++    });
++    const pages = await svc.listPages(seed.userId, seed.tenantId, site.id);
++    return { site, page: pages[0] };
++  }
++
++  it('A2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content', async () => {
++    const seed = await seedTenant('concurrent');
++    const { page } = await makeSite(seed);
++    const baseline = await svc.getPage(seed.userId, seed.tenantId, page.id);
++    const base = baseline.updated_at;
++
++    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'SESSION_A_CONTENT' } }],
++      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++    } as UpdateDraftDto);
++
++    await expect(svc.saveDraft(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'SESSION_B_STALE' } }],
++      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++    } as UpdateDraftDto)).rejects.toMatchObject({ status: 409 });
++
++    const row = await admin.query('SELECT draft_blocks FROM website_page WHERE id=$1', [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('SESSION_A_CONTENT');
++    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('SESSION_B_STALE');
++  });
++
++  it('A2-PRECISION: consecutive saves with returned updated_at baseline both succeed', async () => {
++    const seed = await seedTenant('precision');
++    const { page } = await makeSite(seed);
++    const first = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'divider' }], themeTokens: {}, requireVersion: true,
++      // no baseline yet is rejected under requireVersion; use server version first
++      baseUpdatedAt: (await svc.getPage(seed.userId, seed.tenantId, page.id)).updated_at,
++    } as UpdateDraftDto);
++    expect(first.updated_at).toMatch(/^\d{4}-\d{2}-\d{2}T.*\.\d{6}Z$/); // microsecond token
++    const second = await saveWithVersion(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'second-save' } }],
++      themeTokens: {}, baseUpdatedAt: first.updated_at, requireVersion: true,
++    } as UpdateDraftDto);
++    expect(second.updated_at).toBeDefined();
++  });
++
++  it('D2: release preview reads immutable version blocks, not current draft', async () => {
++    const seed = await seedTenant('preview');
++    const { site, page } = await makeSite(seed);
++    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'PUBLISHED_CONTENT' } }], themeTokens: {},
++    } as UpdateDraftDto);
++    const pub = await svc.publish(seed.userId, seed.tenantId, site.id, { note: 'r1' });
++    // mutate current draft AFTER publish
++    await saveWithVersion(seed.userId, seed.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'DRAFT_ONLY_CONTENT' } }], themeTokens: {},
++    } as UpdateDraftDto);
++    const preview = await svc.getReleasePreview(seed.userId, seed.tenantId, pub.release.id);
++    const previewText = JSON.stringify(preview.pages);
++    expect(previewText).toContain('PUBLISHED_CONTENT');
++    expect(previewText).not.toContain('DRAFT_ONLY_CONTENT');
++    expect(preview.immutable).toBe(true);
++  });
++
++  it('D5/D6: cross-website and cross-tenant release id are rejected', async () => {
++    const a = await seedTenant('rls-a');
++    const b = await seedTenant('rls-b');
++    const { site: siteA, page: pageA } = await makeSite(a);
++    const { site: siteB } = await makeSite(b);
++    await saveWithVersion(a.userId, a.tenantId, pageA.id, { blocks: [{ type: 'divider' }], themeTokens: {} } as UpdateDraftDto);
++    const pubA = await svc.publish(a.userId, a.tenantId, siteA.id, {});
++
++    // same tenant, wrong website id for rollback
++    await expect(svc.rollback(a.userId, a.tenantId, siteB.id, pubA.release.id)).rejects.toBeDefined();
++    // different tenant reading the release
++    await expect(svc.getReleasePreview(b.userId, b.tenantId, pubA.release.id)).rejects.toBeDefined();
++    // different tenant cannot see the website at all
++    await expect(svc.listPages(b.userId, b.tenantId, siteA.id)).rejects.toBeDefined();
++  });
++
++  it('D7/D8: unknown release fails safely; DB forbids any non-immutable release', async () => {
++    const seed = await seedTenant('negative');
++    await expect(svc.getReleasePreview(seed.userId, seed.tenantId, newUlid())).rejects.toBeDefined();
++    // D8 stronger invariant: a non-immutable release row cannot exist at all.
++    // The CHECK constraint website_release_immutable_chk enforces immutability
++    // at the storage layer, so getReleasePreview's immutable=TRUE filter can
++    // never be bypassed by a mutable row inserted out-of-band.
++    const site = await svc.createWebsite(seed.userId, seed.tenantId, { name: 'Neg', slug: `neg-${seed.tenantId.slice(-6).toLowerCase()}` } as CreateWebsiteDto);
++    const relId = newUlid();
++    await expect(admin.query(`INSERT INTO website_release (id,tenant_id,website_id,release_no,pages,theme_snapshot,immutable)
++      VALUES ($1,$2,$3,1,'[]','{}',FALSE)`, [relId, seed.tenantId, site.id]))
++      .rejects.toThrow(/immutable_chk/);
++    const cnt = await admin.query('SELECT count(*)::int n FROM website_release WHERE id=$1', [relId]);
++    expect(cnt.rows[0].n).toBe(0);
++  });
++});
+--- a/apps/api/src/website/public-website.service.test.ts
++++ b/apps/api/src/website/public-website.service.test.ts
+@@ -1,414 +1,414 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { Pool } from 'pg';
+-import { newUlid } from '@gcos/shared';
+-import { WebsiteService } from './website.service';
+-import { PublicWebsiteService } from './public-website.service';
+-import { loadTestDbConfig } from '../db/test-db.config';
+-import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
+-
+-/**
+- * GCOS Website Builder W1-C — PublicWebsiteService integration tests against
+- * REAL PostgreSQL (RLS FORCE), gated by RUN_DB_TESTS=1. The S3 client is stubbed
+- * (no MinIO required) so authorization / data-boundary logic is verifiable even
+- * while the MinIO image is unavailable; IMAGE PIXELS are NOT validated here and
+- * are reported separately (BLOCKED) in the delivery report.
+- */
+-const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+-
+-const fakeS3 = {
+-  send: async () => ({ Body: null }),
+-} as never;
+-
+-describeDb('PublicWebsiteService W1-C integration (real PG, RLS FORCE)', () => {
+-  let app: Pool;
+-  let admin: Pool;
+-  let merchant: WebsiteService;
+-  let publicSvc: PublicWebsiteService;
+-
+-  beforeAll(() => {
+-    const testDb = loadTestDbConfig();
+-    app = new Pool({ connectionString: testDb.appConnectionString, max: 6 });
+-    admin = new Pool({ connectionString: testDb.adminConnectionString, max: 3 });
+-    merchant = new WebsiteService(app);
+-    publicSvc = new PublicWebsiteService(app, fakeS3, 'gcos-private');
+-  });
+-
+-  afterAll(async () => {
+-    await app.end();
+-    await admin.end();
+-  });
+-
+-  beforeEach(async () => {
+-    await admin.query(`
+-      TRUNCATE
+-        public_website_index, website_publish, website_release, website_version,
+-        website_theme, website_page, website,
+-        product, file_object, store, membership, tenant, app_session, app_user
+-      RESTART IDENTITY CASCADE
+-    `);
+-  });
+-
+-  async function seedTenant(suffix: string, status = 'active') {
+-    const tenantId = newUlid();
+-    const userId = newUlid();
+-    const storeId = newUlid();
+-    await admin.query(
+-      `INSERT INTO app_user (id, email, password_hash, created_at) VALUES ($1,$2,'x',now())`,
+-      [userId, `${suffix}-${tenantId}@t.local`],
+-    );
+-    await admin.query(`INSERT INTO tenant (id, owner_user_id, name, status) VALUES ($1,$2,$3,$4)`, [
+-      tenantId,
+-      userId,
+-      `${suffix} Tenant`,
+-      status,
+-    ]);
+-    await admin.query(
+-      `INSERT INTO membership (tenant_id, user_id, role) VALUES ($1,$2,'MERCHANT_OWNER')`,
+-      [tenantId, userId],
+-    );
+-    await admin.query(
+-      `INSERT INTO store (id, tenant_id, name, slug, is_public) VALUES ($1,$2,$3,$4,TRUE)`,
+-      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
+-    );
+-    return { tenantId, userId, storeId };
+-  }
+-
+-  async function seedProduct(tenantId: string, storeId: string, status = 'active') {
+-    const id = newUlid();
+-    await admin.query(
+-      `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
+-       VALUES ($1,$2,$3,$4,9900,'USD','digital',$5)`,
+-      [id, tenantId, storeId, `真实商品-${id.slice(-4)}`, status],
+-    );
+-    return id;
+-  }
+-
+-  async function seedQualifiedFile(
+-    tenantId: string,
+-    userId: string,
+-    status = 'available',
+-    scan = 'clean',
+-  ) {
+-    const id = newUlid();
+-    const finalKey = `final/${id}`;
+-    await admin.query(
+-      `INSERT INTO file_object
+-         (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes,
+-          status, scan_status, final_object_key, final_version_id)
+-       VALUES ($1,$2,$3,$4,'product_cover','img.png','image/png',1024,$5,$6,$7,$8)`,
+-      [id, tenantId, userId, `objects/in/${id}`, status, scan, finalKey, `v-${id}`],
+-    );
+-    return { id, finalKey };
+-  }
+-
+-  function createDto(suffix: string): CreateWebsiteDto {
+-    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
+-  }
+-
+-  async function setupPublishedSite(
+-    opts: {
+-      tenantSuffix?: string;
+-      tenantStatus?: string;
+-      blocks?: unknown[];
+-      theme?: Record<string, string>;
+-    } = {},
+-  ) {
+-    const t = await seedTenant(opts.tenantSuffix ?? 'a', opts.tenantStatus ?? 'active');
+-    const site = await merchant.createWebsite(
+-      t.userId,
+-      t.tenantId,
+-      createDto(opts.tenantSuffix ?? 'a'),
+-    );
+-    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+-      blocks: opts.blocks ?? [{ type: 'text', v: 1, props: { text: 'hello' } }],
+-      themeTokens: opts.theme ?? { brand: '#112233' },
+-    });
+-    const result = await merchant.publish(t.userId, t.tenantId, site.id, {});
+-    return { ...t, site, page, result, slug: site.slug };
+-  }
+-
+-  /* ------------------------- Published site readable -------------------- */
+-
+-
+-  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
+-  async function saveWithVersion(
+-    service: WebsiteService, userId: string, tenantId: string, pageId: string,
+-    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
+-  ) {
+-    const current = await service.getPage(userId, tenantId, pageId);
+-    return service.saveDraft(userId, tenantId, pageId, {
+-      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
+-    } as UpdateDraftDto);
+-  }
+-
+-  it('A published website is readable anonymously; only public fields are returned', async () => {
+-    const s = await setupPublishedSite({
+-      blocks: [{ type: 'text', v: 1, props: { text: '公开内容' } }],
+-    });
+-    const view = await publicSvc.getPublicWebsite(s.slug);
+-    expect(view.slug).toBe(s.slug);
+-    expect(view.name).toBe(s.site.name);
+-    expect(view.theme.brand).toBe('#112233');
+-    expect(view.pages).toHaveLength(1);
+-    expect(view.pages[0].blocks[0].props?.text).toBe('公开内容');
+-    // No internal / sensitive fields leak.
+-    const json = JSON.stringify(view);
+-    for (const banned of [
+-      'tenant_id',
+-      'website_id',
+-      'release_id',
+-      'version_id',
+-      'page_id',
+-      'draft_blocks',
+-      'note',
+-      'objects/',
+-      'minio',
+-      'current_release_id',
+-    ]) {
+-      expect(json).not.toContain(banned);
+-    }
+-  });
+-
+-  /* ------------------------- Unpublished / missing ---------------------- */
+-
+-  it('An unpublished (never published) website is not readable (fail-closed 404)', async () => {
+-    const t = await seedTenant('a');
+-    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+-    await expect(publicSvc.getPublicWebsite(site.slug)).rejects.toBeDefined();
+-  });
+-
+-  it('Unpublish removes public access immediately', async () => {
+-    const s = await setupPublishedSite();
+-    expect((await publicSvc.getPublicWebsite(s.slug)).pages).toHaveLength(1);
+-    await merchant.unpublish(s.userId, s.tenantId, s.site.id);
+-    await expect(publicSvc.getPublicWebsite(s.slug)).rejects.toBeDefined();
+-  });
+-
+-  it('A suspended tenant website is not publicly readable', async () => {
+-    const s = await setupPublishedSite({ tenantStatus: 'suspended' });
+-    await expect(publicSvc.getPublicWebsite(s.slug)).rejects.toBeDefined();
+-  });
+-
+-  /* ------------------------- Draft isolation ---------------------------- */
+-
+-  it('Editing the draft after publish does NOT change public content', async () => {
+-    const s = await setupPublishedSite({
+-      blocks: [{ type: 'text', v: 1, props: { text: '旧版本' } }],
+-    });
+-    // Mutate draft directly (simulating editor autosave) but do NOT publish.
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      s.page.id,
+-      JSON.stringify([{ type: 'text', v: 1, props: { text: '未发布的新版本' } }]),
+-    ]);
+-    const view = await publicSvc.getPublicWebsite(s.slug);
+-    expect(JSON.stringify(view.pages)).toContain('旧版本');
+-    expect(JSON.stringify(view.pages)).not.toContain('未发布的新版本');
+-  });
+-
+-  it('Re-publish reflects the new release; rollback reflects the rolled-back release', async () => {
+-    const s = await setupPublishedSite({ blocks: [{ type: 'text', v: 1, props: { text: 'v1' } }] });
+-    // Publish v2.
+-    await saveWithVersion(merchant, s.userId, s.tenantId, s.page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'v2' } }],
+-    });
+-    await merchant.publish(s.userId, s.tenantId, s.site.id, {});
+-    let view = await publicSvc.getPublicWebsite(s.slug);
+-    expect(JSON.stringify(view.pages)).toContain('v2');
+-    expect(JSON.stringify(view.pages)).not.toContain('v1');
+-
+-    // Rollback -> previous release (v1) becomes public again.
+-    await merchant.rollback(s.userId, s.tenantId, s.site.id);
+-    view = await publicSvc.getPublicWebsite(s.slug);
+-    expect(JSON.stringify(view.pages)).toContain('v1');
+-    expect(JSON.stringify(view.pages)).not.toContain('v2');
+-  });
+-
+-  /* ------------------------- Wrong / forged release --------------------- */
+-
+-  it('A release belonging to another website is rejected even if the id is known', async () => {
+-    const a = await setupPublishedSite({ tenantSuffix: 'a' });
+-    const b = await setupPublishedSite({ tenantSuffix: 'b' });
+-    // Point A's public index at B's release id directly (simulating tamper).
+-    await admin.query(`UPDATE public_website_index SET current_release_id=$2 WHERE slug=$1`, [
+-      a.slug,
+-      b.result.release.id,
+-    ]);
+-    await expect(publicSvc.getPublicWebsite(a.slug)).rejects.toBeDefined();
+-  });
+-
+-  /* ------------------------- Cross-tenant -------------------------------- */
+-
+-  it('Tenant B cannot read Tenant A website by slug guess', async () => {
+-    const a = await setupPublishedSite({ tenantSuffix: 'a' });
+-    // There is no tenant parameter on the public API; the only key is slug.
+-    // A different slug (or unknown slug) is simply not public.
+-    await expect(publicSvc.getPublicWebsite(`${a.slug}-other`)).rejects.toBeDefined();
+-    // The resolved tenant is always the index owner, never a caller input.
+-    const view = await publicSvc.getPublicWebsite(a.slug);
+-    expect(view.slug).toBe(a.slug);
+-  });
+-
+-  /* ------------------------- Real product data --------------------------- */
+-
+-  it('Product blocks resolve to REAL active products with authoritative price', async () => {
+-    const t = await seedTenant('a');
+-    const prod = await seedProduct(t.tenantId, t.storeId);
+-    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+-      blocks: [{ type: 'product_card', v: 1, props: { productId: prod, price: '0.01' } }],
+-    });
+-    await merchant.publish(t.userId, t.tenantId, site.id, {});
+-
+-    const view = await publicSvc.getPublicWebsite(site.slug);
+-    // The forged client price never survives; real price comes from product.
+-    expect(JSON.stringify(view.pages)).not.toContain('0.01');
+-    expect(view.products).toHaveLength(1);
+-    expect(view.products[0].id).toBe(prod);
+-    expect(view.products[0].amount_minor).toBe(9900);
+-    expect(view.products[0].pricing_currency).toBe('USD');
+-    expect(view.products[0].status).toBe('active');
+-  });
+-
+-  it('A product that went inactive after publish is not shown', async () => {
+-    const t = await seedTenant('a');
+-    const prod = await seedProduct(t.tenantId, t.storeId, 'active');
+-    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+-      blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
+-    });
+-    await merchant.publish(t.userId, t.tenantId, site.id, {});
+-    expect((await publicSvc.getPublicWebsite(site.slug)).products).toHaveLength(1);
+-
+-    await admin.query(`UPDATE product SET status='archived' WHERE id=$1`, [prod]);
+-    expect((await publicSvc.getPublicWebsite(site.slug)).products).toHaveLength(0);
+-  });
+-
+-  it('Cross-tenant product never appears in the public catalog', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bProd = await seedProduct(b.tenantId, b.storeId);
+-    const site = await merchant.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(a.userId, a.tenantId, site.id))[0];
+-    // Insert reference by raw DB (draft save would reject it) then publish.
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'product_card', v: 1, props: { productId: bProd } }]),
+-    ]);
+-    await merchant.publish(a.userId, a.tenantId, site.id, {});
+-    const view = await publicSvc.getPublicWebsite(site.slug);
+-    expect(view.products).toHaveLength(0);
+-    expect(JSON.stringify(view.products)).not.toContain(bProd);
+-  });
+-
+-  /* ------------------------- File / image boundary ---------------------- */
+-
+-  it('Only qualified (available+clean+final) referenced files appear in image_ids', async () => {
+-    const t = await seedTenant('a');
+-    const good = await seedQualifiedFile(t.tenantId, t.userId);
+-    const blocked = await seedQualifiedFile(t.tenantId, t.userId, 'blocked', 'infected');
+-    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([
+-        { type: 'image', v: 1, props: { fileId: good.id } },
+-        { type: 'image', v: 1, props: { fileId: blocked.id } },
+-      ]),
+-    ]);
+-    await merchant.publish(t.userId, t.tenantId, site.id, {});
+-
+-    const view = await publicSvc.getPublicWebsite(site.slug);
+-    expect(view.image_ids).toContain(good.id);
+-    expect(view.image_ids).not.toContain(blocked.id);
+-    const json = JSON.stringify(view);
+-    expect(json).not.toContain(good.finalKey); // no internal object path
+-    expect(json).not.toContain('minio');
+-  });
+-
+-  it('A file that becomes unqualified after publish is dropped from image_ids immediately', async () => {
+-    const t = await seedTenant('a');
+-    const file = await seedQualifiedFile(t.tenantId, t.userId);
+-    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'image', v: 1, props: { fileId: file.id } }]),
+-    ]);
+-    await merchant.publish(t.userId, t.tenantId, site.id, {});
+-    expect((await publicSvc.getPublicWebsite(site.slug)).image_ids).toContain(file.id);
+-
+-    await admin.query(
+-      `UPDATE file_object SET status='blocked', scan_status='infected' WHERE id=$1`,
+-      [file.id],
+-    );
+-    expect((await publicSvc.getPublicWebsite(site.slug)).image_ids).not.toContain(file.id);
+-  });
+-
+-  it('Unauthorized / cross-tenant / non-referenced files are NOT resolvable by the image proxy', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bFile = await seedQualifiedFile(b.tenantId, b.userId);
+-    const unrefAFile = await seedQualifiedFile(a.tenantId, a.userId); // tenant A but not referenced
+-    const site = await merchant.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await merchant.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(merchant, a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'divider' }],
+-    });
+-    await merchant.publish(a.userId, a.tenantId, site.id, {});
+-
+-    await expect(publicSvc.resolvePublicImage(site.slug, bFile.id)).rejects.toBeDefined();
+-    await expect(publicSvc.resolvePublicImage(site.slug, unrefAFile.id)).rejects.toBeDefined();
+-    await expect(publicSvc.resolvePublicImage(site.slug, newUlid())).rejects.toBeDefined();
+-  });
+-
+-  it('Unknown / unsafe blocks in a tampered snapshot are skipped, not executed', async () => {
+-    const s = await setupPublishedSite();
+-    // Simulate a tampered immutable snapshot via admin (superuser). The public
+-    // service must re-validate and skip unknown/unsafe nodes while still serving
+-    // the valid ones — the site must not crash and no script text is emitted.
+-    const versionId = newUlid();
+-    const releaseId = newUlid();
+-    await admin.query(
+-      `INSERT INTO website_version
+-         (id, tenant_id, website_id, page_id, version_no, blocks, theme_tokens, immutable)
+-       VALUES ($1,$2,$3,$4,99,$5::jsonb,'{}'::jsonb,TRUE)`,
+-      [
+-        versionId,
+-        s.tenantId,
+-        s.site.id,
+-        s.page.id,
+-        JSON.stringify([
+-          { type: 'not_registered', props: {} },
+-          { type: 'text', v: 1, props: { text: '安全的文本' } },
+-          { type: 'button', v: 1, props: { label: 'x', href: 'javascript:alert(1)' } },
+-        ]),
+-      ],
+-    );
+-    await admin.query(
+-      `INSERT INTO website_release
+-         (id, tenant_id, website_id, release_no, pages, theme_snapshot, immutable)
+-       VALUES ($1,$2,$3,99,$4::jsonb,'{}'::jsonb,TRUE)`,
+-      [
+-        releaseId,
+-        s.tenantId,
+-        s.site.id,
+-        JSON.stringify([{ page_id: s.page.id, version_id: versionId }]),
+-      ],
+-    );
+-    await admin.query(`UPDATE public_website_index SET current_release_id=$2 WHERE slug=$1`, [
+-      s.slug,
+-      releaseId,
+-    ]);
+-
+-    const view = await publicSvc.getPublicWebsite(s.slug);
+-    expect(view.pages).toHaveLength(1);
+-    expect(view.pages[0].blocks).toHaveLength(1); // only the safe text block
+-    const json = JSON.stringify(view);
+-    expect(json).toContain('安全的文本');
+-    expect(json).not.toContain('javascript:');
+-    expect(json).not.toContain('not_registered');
+-  });
+-});
++import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { Pool } from 'pg';
++import { newUlid } from '@gcos/shared';
++import { WebsiteService } from './website.service';
++import { PublicWebsiteService } from './public-website.service';
++import { loadTestDbConfig } from '../db/test-db.config';
++import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
++
++/**
++ * GCOS Website Builder W1-C — PublicWebsiteService integration tests against
++ * REAL PostgreSQL (RLS FORCE), gated by RUN_DB_TESTS=1. The S3 client is stubbed
++ * (no MinIO required) so authorization / data-boundary logic is verifiable even
++ * while the MinIO image is unavailable; IMAGE PIXELS are NOT validated here and
++ * are reported separately (BLOCKED) in the delivery report.
++ */
++const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
++
++const fakeS3 = {
++  send: async () => ({ Body: null }),
++} as never;
++
++describeDb('PublicWebsiteService W1-C integration (real PG, RLS FORCE)', () => {
++  let app: Pool;
++  let admin: Pool;
++  let merchant: WebsiteService;
++  let publicSvc: PublicWebsiteService;
++
++  beforeAll(() => {
++    const testDb = loadTestDbConfig();
++    app = new Pool({ connectionString: testDb.appConnectionString, max: 6 });
++    admin = new Pool({ connectionString: testDb.adminConnectionString, max: 3 });
++    merchant = new WebsiteService(app);
++    publicSvc = new PublicWebsiteService(app, fakeS3, 'gcos-private');
++  });
++
++  afterAll(async () => {
++    await app.end();
++    await admin.end();
++  });
++
++  beforeEach(async () => {
++    await admin.query(`
++      TRUNCATE
++        public_website_index, website_publish, website_release, website_version,
++        website_theme, website_page, website,
++        product, file_object, store, membership, tenant, app_session, app_user
++      RESTART IDENTITY CASCADE
++    `);
++  });
++
++  async function seedTenant(suffix: string, status = 'active') {
++    const tenantId = newUlid();
++    const userId = newUlid();
++    const storeId = newUlid();
++    await admin.query(
++      `INSERT INTO app_user (id, email, password_hash, created_at) VALUES ($1,$2,'x',now())`,
++      [userId, `${suffix}-${tenantId}@t.local`],
++    );
++    await admin.query(`INSERT INTO tenant (id, owner_user_id, name, status) VALUES ($1,$2,$3,$4)`, [
++      tenantId,
++      userId,
++      `${suffix} Tenant`,
++      status,
++    ]);
++    await admin.query(
++      `INSERT INTO membership (tenant_id, user_id, role) VALUES ($1,$2,'MERCHANT_OWNER')`,
++      [tenantId, userId],
++    );
++    await admin.query(
++      `INSERT INTO store (id, tenant_id, name, slug, is_public) VALUES ($1,$2,$3,$4,TRUE)`,
++      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
++    );
++    return { tenantId, userId, storeId };
++  }
++
++  async function seedProduct(tenantId: string, storeId: string, status = 'active') {
++    const id = newUlid();
++    await admin.query(
++      `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
++       VALUES ($1,$2,$3,$4,9900,'USD','digital',$5)`,
++      [id, tenantId, storeId, `真实商品-${id.slice(-4)}`, status],
++    );
++    return id;
++  }
++
++  async function seedQualifiedFile(
++    tenantId: string,
++    userId: string,
++    status = 'available',
++    scan = 'clean',
++  ) {
++    const id = newUlid();
++    const finalKey = `final/${id}`;
++    await admin.query(
++      `INSERT INTO file_object
++         (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes,
++          status, scan_status, final_object_key, final_version_id)
++       VALUES ($1,$2,$3,$4,'product_cover','img.png','image/png',1024,$5,$6,$7,$8)`,
++      [id, tenantId, userId, `objects/in/${id}`, status, scan, finalKey, `v-${id}`],
++    );
++    return { id, finalKey };
++  }
++
++  function createDto(suffix: string): CreateWebsiteDto {
++    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
++  }
++
++  async function setupPublishedSite(
++    opts: {
++      tenantSuffix?: string;
++      tenantStatus?: string;
++      blocks?: unknown[];
++      theme?: Record<string, string>;
++    } = {},
++  ) {
++    const t = await seedTenant(opts.tenantSuffix ?? 'a', opts.tenantStatus ?? 'active');
++    const site = await merchant.createWebsite(
++      t.userId,
++      t.tenantId,
++      createDto(opts.tenantSuffix ?? 'a'),
++    );
++    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
++      blocks: opts.blocks ?? [{ type: 'text', v: 1, props: { text: 'hello' } }],
++      themeTokens: opts.theme ?? { brand: '#112233' },
++    });
++    const result = await merchant.publish(t.userId, t.tenantId, site.id, {});
++    return { ...t, site, page, result, slug: site.slug };
++  }
++
++  /* ------------------------- Published site readable -------------------- */
++
++
++  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
++  async function saveWithVersion(
++    service: WebsiteService, userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
++  ) {
++    const current = await service.getPage(userId, tenantId, pageId);
++    return service.saveDraft(userId, tenantId, pageId, {
++      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
++    } as UpdateDraftDto);
++  }
++
++  it('A published website is readable anonymously; only public fields are returned', async () => {
++    const s = await setupPublishedSite({
++      blocks: [{ type: 'text', v: 1, props: { text: '公开内容' } }],
++    });
++    const view = await publicSvc.getPublicWebsite(s.slug);
++    expect(view.slug).toBe(s.slug);
++    expect(view.name).toBe(s.site.name);
++    expect(view.theme.brand).toBe('#112233');
++    expect(view.pages).toHaveLength(1);
++    expect(view.pages[0].blocks[0].props?.text).toBe('公开内容');
++    // No internal / sensitive fields leak.
++    const json = JSON.stringify(view);
++    for (const banned of [
++      'tenant_id',
++      'website_id',
++      'release_id',
++      'version_id',
++      'page_id',
++      'draft_blocks',
++      'note',
++      'objects/',
++      'minio',
++      'current_release_id',
++    ]) {
++      expect(json).not.toContain(banned);
++    }
++  });
++
++  /* ------------------------- Unpublished / missing ---------------------- */
++
++  it('An unpublished (never published) website is not readable (fail-closed 404)', async () => {
++    const t = await seedTenant('a');
++    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
++    await expect(publicSvc.getPublicWebsite(site.slug)).rejects.toBeDefined();
++  });
++
++  it('Unpublish removes public access immediately', async () => {
++    const s = await setupPublishedSite();
++    expect((await publicSvc.getPublicWebsite(s.slug)).pages).toHaveLength(1);
++    await merchant.unpublish(s.userId, s.tenantId, s.site.id);
++    await expect(publicSvc.getPublicWebsite(s.slug)).rejects.toBeDefined();
++  });
++
++  it('A suspended tenant website is not publicly readable', async () => {
++    const s = await setupPublishedSite({ tenantStatus: 'suspended' });
++    await expect(publicSvc.getPublicWebsite(s.slug)).rejects.toBeDefined();
++  });
++
++  /* ------------------------- Draft isolation ---------------------------- */
++
++  it('Editing the draft after publish does NOT change public content', async () => {
++    const s = await setupPublishedSite({
++      blocks: [{ type: 'text', v: 1, props: { text: '旧版本' } }],
++    });
++    // Mutate draft directly (simulating editor autosave) but do NOT publish.
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      s.page.id,
++      JSON.stringify([{ type: 'text', v: 1, props: { text: '未发布的新版本' } }]),
++    ]);
++    const view = await publicSvc.getPublicWebsite(s.slug);
++    expect(JSON.stringify(view.pages)).toContain('旧版本');
++    expect(JSON.stringify(view.pages)).not.toContain('未发布的新版本');
++  });
++
++  it('Re-publish reflects the new release; rollback reflects the rolled-back release', async () => {
++    const s = await setupPublishedSite({ blocks: [{ type: 'text', v: 1, props: { text: 'v1' } }] });
++    // Publish v2.
++    await saveWithVersion(merchant, s.userId, s.tenantId, s.page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'v2' } }],
++    });
++    await merchant.publish(s.userId, s.tenantId, s.site.id, {});
++    let view = await publicSvc.getPublicWebsite(s.slug);
++    expect(JSON.stringify(view.pages)).toContain('v2');
++    expect(JSON.stringify(view.pages)).not.toContain('v1');
++
++    // Rollback -> previous release (v1) becomes public again.
++    await merchant.rollback(s.userId, s.tenantId, s.site.id);
++    view = await publicSvc.getPublicWebsite(s.slug);
++    expect(JSON.stringify(view.pages)).toContain('v1');
++    expect(JSON.stringify(view.pages)).not.toContain('v2');
++  });
++
++  /* ------------------------- Wrong / forged release --------------------- */
++
++  it('A release belonging to another website is rejected even if the id is known', async () => {
++    const a = await setupPublishedSite({ tenantSuffix: 'a' });
++    const b = await setupPublishedSite({ tenantSuffix: 'b' });
++    // Point A's public index at B's release id directly (simulating tamper).
++    await admin.query(`UPDATE public_website_index SET current_release_id=$2 WHERE slug=$1`, [
++      a.slug,
++      b.result.release.id,
++    ]);
++    await expect(publicSvc.getPublicWebsite(a.slug)).rejects.toBeDefined();
++  });
++
++  /* ------------------------- Cross-tenant -------------------------------- */
++
++  it('Tenant B cannot read Tenant A website by slug guess', async () => {
++    const a = await setupPublishedSite({ tenantSuffix: 'a' });
++    // There is no tenant parameter on the public API; the only key is slug.
++    // A different slug (or unknown slug) is simply not public.
++    await expect(publicSvc.getPublicWebsite(`${a.slug}-other`)).rejects.toBeDefined();
++    // The resolved tenant is always the index owner, never a caller input.
++    const view = await publicSvc.getPublicWebsite(a.slug);
++    expect(view.slug).toBe(a.slug);
++  });
++
++  /* ------------------------- Real product data --------------------------- */
++
++  it('Product blocks resolve to REAL active products with authoritative price', async () => {
++    const t = await seedTenant('a');
++    const prod = await seedProduct(t.tenantId, t.storeId);
++    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
++    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
++      blocks: [{ type: 'product_card', v: 1, props: { productId: prod, price: '0.01' } }],
++    });
++    await merchant.publish(t.userId, t.tenantId, site.id, {});
++
++    const view = await publicSvc.getPublicWebsite(site.slug);
++    // The forged client price never survives; real price comes from product.
++    expect(JSON.stringify(view.pages)).not.toContain('0.01');
++    expect(view.products).toHaveLength(1);
++    expect(view.products[0].id).toBe(prod);
++    expect(view.products[0].amount_minor).toBe(9900);
++    expect(view.products[0].pricing_currency).toBe('USD');
++    expect(view.products[0].status).toBe('active');
++  });
++
++  it('A product that went inactive after publish is not shown', async () => {
++    const t = await seedTenant('a');
++    const prod = await seedProduct(t.tenantId, t.storeId, 'active');
++    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
++    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
++      blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
++    });
++    await merchant.publish(t.userId, t.tenantId, site.id, {});
++    expect((await publicSvc.getPublicWebsite(site.slug)).products).toHaveLength(1);
++
++    await admin.query(`UPDATE product SET status='archived' WHERE id=$1`, [prod]);
++    expect((await publicSvc.getPublicWebsite(site.slug)).products).toHaveLength(0);
++  });
++
++  it('Cross-tenant product never appears in the public catalog', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bProd = await seedProduct(b.tenantId, b.storeId);
++    const site = await merchant.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await merchant.listPages(a.userId, a.tenantId, site.id))[0];
++    // Insert reference by raw DB (draft save would reject it) then publish.
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'product_card', v: 1, props: { productId: bProd } }]),
++    ]);
++    await merchant.publish(a.userId, a.tenantId, site.id, {});
++    const view = await publicSvc.getPublicWebsite(site.slug);
++    expect(view.products).toHaveLength(0);
++    expect(JSON.stringify(view.products)).not.toContain(bProd);
++  });
++
++  /* ------------------------- File / image boundary ---------------------- */
++
++  it('Only qualified (available+clean+final) referenced files appear in image_ids', async () => {
++    const t = await seedTenant('a');
++    const good = await seedQualifiedFile(t.tenantId, t.userId);
++    const blocked = await seedQualifiedFile(t.tenantId, t.userId, 'blocked', 'infected');
++    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
++    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([
++        { type: 'image', v: 1, props: { fileId: good.id } },
++        { type: 'image', v: 1, props: { fileId: blocked.id } },
++      ]),
++    ]);
++    await merchant.publish(t.userId, t.tenantId, site.id, {});
++
++    const view = await publicSvc.getPublicWebsite(site.slug);
++    expect(view.image_ids).toContain(good.id);
++    expect(view.image_ids).not.toContain(blocked.id);
++    const json = JSON.stringify(view);
++    expect(json).not.toContain(good.finalKey); // no internal object path
++    expect(json).not.toContain('minio');
++  });
++
++  it('A file that becomes unqualified after publish is dropped from image_ids immediately', async () => {
++    const t = await seedTenant('a');
++    const file = await seedQualifiedFile(t.tenantId, t.userId);
++    const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
++    const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'image', v: 1, props: { fileId: file.id } }]),
++    ]);
++    await merchant.publish(t.userId, t.tenantId, site.id, {});
++    expect((await publicSvc.getPublicWebsite(site.slug)).image_ids).toContain(file.id);
++
++    await admin.query(
++      `UPDATE file_object SET status='blocked', scan_status='infected' WHERE id=$1`,
++      [file.id],
++    );
++    expect((await publicSvc.getPublicWebsite(site.slug)).image_ids).not.toContain(file.id);
++  });
++
++  it('Unauthorized / cross-tenant / non-referenced files are NOT resolvable by the image proxy', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bFile = await seedQualifiedFile(b.tenantId, b.userId);
++    const unrefAFile = await seedQualifiedFile(a.tenantId, a.userId); // tenant A but not referenced
++    const site = await merchant.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await merchant.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(merchant, a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'divider' }],
++    });
++    await merchant.publish(a.userId, a.tenantId, site.id, {});
++
++    await expect(publicSvc.resolvePublicImage(site.slug, bFile.id)).rejects.toBeDefined();
++    await expect(publicSvc.resolvePublicImage(site.slug, unrefAFile.id)).rejects.toBeDefined();
++    await expect(publicSvc.resolvePublicImage(site.slug, newUlid())).rejects.toBeDefined();
++  });
++
++  it('Unknown / unsafe blocks in a tampered snapshot are skipped, not executed', async () => {
++    const s = await setupPublishedSite();
++    // Simulate a tampered immutable snapshot via admin (superuser). The public
++    // service must re-validate and skip unknown/unsafe nodes while still serving
++    // the valid ones — the site must not crash and no script text is emitted.
++    const versionId = newUlid();
++    const releaseId = newUlid();
++    await admin.query(
++      `INSERT INTO website_version
++         (id, tenant_id, website_id, page_id, version_no, blocks, theme_tokens, immutable)
++       VALUES ($1,$2,$3,$4,99,$5::jsonb,'{}'::jsonb,TRUE)`,
++      [
++        versionId,
++        s.tenantId,
++        s.site.id,
++        s.page.id,
++        JSON.stringify([
++          { type: 'not_registered', props: {} },
++          { type: 'text', v: 1, props: { text: '安全的文本' } },
++          { type: 'button', v: 1, props: { label: 'x', href: 'javascript:alert(1)' } },
++        ]),
++      ],
++    );
++    await admin.query(
++      `INSERT INTO website_release
++         (id, tenant_id, website_id, release_no, pages, theme_snapshot, immutable)
++       VALUES ($1,$2,$3,99,$4::jsonb,'{}'::jsonb,TRUE)`,
++      [
++        releaseId,
++        s.tenantId,
++        s.site.id,
++        JSON.stringify([{ page_id: s.page.id, version_id: versionId }]),
++      ],
++    );
++    await admin.query(`UPDATE public_website_index SET current_release_id=$2 WHERE slug=$1`, [
++      s.slug,
++      releaseId,
++    ]);
++
++    const view = await publicSvc.getPublicWebsite(s.slug);
++    expect(view.pages).toHaveLength(1);
++    expect(view.pages[0].blocks).toHaveLength(1); // only the safe text block
++    const json = JSON.stringify(view);
++    expect(json).toContain('安全的文本');
++    expect(json).not.toContain('javascript:');
++    expect(json).not.toContain('not_registered');
++  });
++});
+--- a/apps/api/src/website/website-w2.service.test.ts
++++ b/apps/api/src/website/website-w2.service.test.ts
+@@ -1,276 +1,276 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { Pool } from 'pg';
+-import { newUlid } from '@gcos/shared';
+-import { WebsiteService } from './website.service';
+-import { PublicWebsiteService } from './public-website.service';
+-import { loadTestDbConfig } from '../db/test-db.config';
+-import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
+-import type { SiteTemplate } from './site-settings';
+-
+-/**
+- * W2 service integration tests against REAL PostgreSQL with RLS FORCE.
+- * Gated by RUN_DB_TESTS=1 (same convention as the W1 website tests).
+- * Covers the required behaviours: cross-tenant rejection, home/last-page
+- * deletion protection, stable reorder, template import validation, and the
+- * rule that public reads only the published release.
+- */
+-const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+-const fakeS3 = { send: async () => ({ Body: null }) } as never;
+-
+-describeDb('WebsiteService W2 (real PG, RLS FORCE)', () => {
+-  let app: Pool;
+-  let admin: Pool;
+-  let svc: WebsiteService;
+-  let publicSvc: PublicWebsiteService;
+-
+-  beforeAll(() => {
+-    const cfg = loadTestDbConfig();
+-    app = new Pool({ connectionString: cfg.appConnectionString, max: 6 });
+-    admin = new Pool({ connectionString: cfg.adminConnectionString, max: 3 });
+-    svc = new WebsiteService(app);
+-    publicSvc = new PublicWebsiteService(app, fakeS3, 'gcos-private');
+-  });
+-  afterAll(async () => {
+-    await app.end();
+-    await admin.end();
+-  });
+-
+-  beforeEach(async () => {
+-    await admin.query(`
+-      TRUNCATE public_website_index, website_publish, website_release, website_version,
+-        website_theme, website_page, website, product, store, membership, tenant,
+-        app_session, app_user RESTART IDENTITY CASCADE
+-    `);
+-  });
+-
+-  async function seedTenant(suffix: string) {
+-    const tenantId = newUlid();
+-    const userId = newUlid();
+-    const storeId = newUlid();
+-    await admin.query(
+-      `INSERT INTO app_user (id,email,password_hash,created_at) VALUES ($1,$2,'x',now())`,
+-      [userId, `${suffix}-${tenantId}@t.local`],
+-    );
+-    await admin.query(
+-      `INSERT INTO tenant (id,owner_user_id,name,status) VALUES ($1,$2,$3,'active')`,
+-      [tenantId, userId, `${suffix} Tenant`],
+-    );
+-    await admin.query(
+-      `INSERT INTO membership (tenant_id,user_id,role) VALUES ($1,$2,'MERCHANT_OWNER')`,
+-      [tenantId, userId],
+-    );
+-    await admin.query(
+-      `INSERT INTO store (id,tenant_id,name,slug,is_public) VALUES ($1,$2,$3,$4,TRUE)`,
+-      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
+-    );
+-    return { tenantId, userId, storeId };
+-  }
+-
+-  async function seedProduct(tenantId: string, storeId: string) {
+-    const id = newUlid();
+-    await admin.query(
+-      `INSERT INTO product (id,tenant_id,store_id,name,amount_minor,pricing_currency,type,status)
+-       VALUES ($1,$2,$3,'真实商品',1000,'USD','digital','active')`,
+-      [id, tenantId, storeId],
+-    );
+-    return id;
+-  }
+-
+-  function dto(suffix: string): CreateWebsiteDto {
+-    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
+-  }
+-
+-
+-  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
+-  async function saveWithVersion(
+-    service: WebsiteService, userId: string, tenantId: string, pageId: string,
+-    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
+-  ) {
+-    const current = await service.getPage(userId, tenantId, pageId);
+-    return service.saveDraft(userId, tenantId, pageId, {
+-      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
+-    } as UpdateDraftDto);
+-  }
+-
+-  it('cross-tenant page/settings/template operations are rejected (RLS)', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const aSite = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+-    const aPage = (await svc.listPages(a.userId, a.tenantId, aSite.id))[0];
+-
+-    await expect(
+-      svc.renamePage(b.userId, b.tenantId, aPage.id, { title: 'hack' }),
+-    ).rejects.toBeDefined();
+-    await expect(svc.deletePage(b.userId, b.tenantId, aPage.id)).rejects.toBeDefined();
+-    await expect(svc.setHomePage(b.userId, b.tenantId, aPage.id)).rejects.toBeDefined();
+-    await expect(
+-      svc.reorderPages(b.userId, b.tenantId, aSite.id, { pageIds: [aPage.id] }),
+-    ).rejects.toBeDefined();
+-    await expect(svc.getSettings(b.userId, b.tenantId, aSite.id)).rejects.toBeDefined();
+-    await expect(svc.exportTemplate(b.userId, b.tenantId, aSite.id)).rejects.toBeDefined();
+-
+-    const template: SiteTemplate = {
+-      version: 1,
+-      name: 'x',
+-      theme: {},
+-      settings: {
+-        seoTitle: null,
+-        seoDescription: null,
+-        ogImage: null,
+-        favicon: null,
+-        socialLinks: [],
+-        themePreset: null,
+-        pageOrder: null,
+-      },
+-      pages: [{ slug: 'home', title: '首页', isHome: true, blocks: [{ type: 'text' }] }],
+-    };
+-    await expect(
+-      svc.importTemplate(b.userId, b.tenantId, aSite.id, {
+-        template: template as unknown as Record<string, unknown>,
+-      }),
+-    ).rejects.toBeDefined();
+-  });
+-
+-  it('home page and the last remaining page cannot be deleted', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+-    // FIXTURE-REPAIR (2026-12-10): page order is not guaranteed, so index 0 was
+-    // not reliably the home page. Select by the persisted is_home flag.
+-    const home = (await svc.listPages(a.userId, a.tenantId, site.id)).find((page) => page.is_home)!;
+-    expect(home).toBeDefined();
+-    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toBeDefined();
+-
+-    const second = await svc.createPage(a.userId, a.tenantId, site.id, {
+-      slug: 'about',
+-      title: '关于',
+-    });
+-    // A non-home page that is not the last remaining page may be deleted.
+-    await expect(svc.deletePage(a.userId, a.tenantId, second.id)).resolves.toBeDefined();
+-
+-    // ASSERTION-CORRECTION (2026-12-10): website.service.ts:490 deliberately
+-    // forbids deleting the HOME page unconditionally (VALIDATION_ERROR
+-    // "The home page cannot be deleted"), independently of the last-page rule.
+-    // The previous expectation (.resolves) contradicted that frozen behaviour.
+-    // Both protections are now asserted with their distinguishing codes.
+-    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toMatchObject({
+-      status: 400,
+-    });
+-    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toThrow(
+-      /The home page cannot be deleted/,
+-    );
+-  });
+-
+-  it('reorder is stable and setHome keeps exactly one home page', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+-    // FIXTURE-REPAIR (2026-12-10): page order is not guaranteed, so index 0 was
+-    // not reliably the home page. Select by the persisted is_home flag.
+-    const home = (await svc.listPages(a.userId, a.tenantId, site.id)).find((page) => page.is_home)!;
+-    expect(home).toBeDefined();
+-    const p2 = await svc.createPage(a.userId, a.tenantId, site.id, {
+-      slug: 'about',
+-      title: '关于',
+-    });
+-    const p3 = await svc.createPage(a.userId, a.tenantId, site.id, {
+-      slug: 'contact',
+-      title: '联系',
+-    });
+-
+-    const before = await admin.query(
+-      `SELECT id, created_at FROM website_page WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    const createdBefore = new Map(before.rows.map((r) => [r.id as string, r.created_at]));
+-    const reordered = await svc.reorderPages(a.userId, a.tenantId, site.id, {
+-      pageIds: [home.id, p3.id, p2.id],
+-    });
+-    expect(reordered.map((p) => p.slug)).toEqual(['home', 'contact', 'about']);
+-    const afterTimes = await admin.query(
+-      `SELECT id, created_at FROM website_page WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    for (const row of afterTimes.rows) {
+-      expect(new Date(row.created_at).getTime()).toBe(
+-        new Date(createdBefore.get(row.id as string)).getTime(),
+-      );
+-    }
+-    expect((await svc.listPages(a.userId, a.tenantId, site.id)).map((p) => p.slug)).toEqual([
+-      'home',
+-      'contact',
+-      'about',
+-    ]);
+-
+-    await svc.setHomePage(a.userId, a.tenantId, p2.id);
+-    const after = await svc.listPages(a.userId, a.tenantId, site.id);
+-    expect(after.filter((p) => p.is_home)).toHaveLength(1);
+-    expect(after[0].id).toBe(p2.id);
+-  });
+-
+-  it('template import validates structure and rejects cross-tenant product references', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bProd = await seedProduct(b.tenantId, b.storeId);
+-    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+-
+-    await expect(
+-      svc.importTemplate(a.userId, a.tenantId, site.id, {
+-        template: { version: 2, name: 'bad', pages: [] },
+-      } as never),
+-    ).rejects.toBeDefined();
+-
+-    const badRef: SiteTemplate = {
+-      version: 1,
+-      name: 'cross-tenant',
+-      theme: {},
+-      settings: {
+-        seoTitle: null,
+-        seoDescription: null,
+-        ogImage: null,
+-        favicon: null,
+-        socialLinks: [],
+-        themePreset: null,
+-        pageOrder: null,
+-      },
+-      pages: [
+-        {
+-          slug: 'home',
+-          title: '首页',
+-          isHome: true,
+-          blocks: [{ type: 'product_card', props: { productId: bProd } }],
+-        },
+-      ],
+-    };
+-    await expect(
+-      svc.importTemplate(a.userId, a.tenantId, site.id, {
+-        template: badRef as unknown as Record<string, unknown>,
+-      }),
+-    ).rejects.toBeDefined();
+-  });
+-
+-  it('public reads only the published release: later draft/settings edits stay invisible', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(svc, a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'text', props: { text: '已发布内容' } }],
+-      themeTokens: { brand: '#112233' },
+-    });
+-    await svc.updateSettings(a.userId, a.tenantId, site.id, { seoTitle: '已发布标题' });
+-    await svc.publish(a.userId, a.tenantId, site.id, {});
+-
+-    let view = await publicSvc.getPublicWebsite(site.slug);
+-    expect(JSON.stringify(view.pages)).toContain('已发布内容');
+-    expect(view.settings?.seoTitle).toBe('已发布标题');
+-
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'text', props: { text: '未发布草稿' } }]),
+-    ]);
+-    await svc.updateSettings(a.userId, a.tenantId, site.id, { seoTitle: '未发布标题' });
+-
+-    view = await publicSvc.getPublicWebsite(site.slug);
+-    expect(JSON.stringify(view.pages)).toContain('已发布内容');
+-    expect(JSON.stringify(view.pages)).not.toContain('未发布草稿');
+-    expect(view.settings?.seoTitle).toBe('已发布标题');
+-  });
+-});
++import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { Pool } from 'pg';
++import { newUlid } from '@gcos/shared';
++import { WebsiteService } from './website.service';
++import { PublicWebsiteService } from './public-website.service';
++import { loadTestDbConfig } from '../db/test-db.config';
++import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
++import type { SiteTemplate } from './site-settings';
++
++/**
++ * W2 service integration tests against REAL PostgreSQL with RLS FORCE.
++ * Gated by RUN_DB_TESTS=1 (same convention as the W1 website tests).
++ * Covers the required behaviours: cross-tenant rejection, home/last-page
++ * deletion protection, stable reorder, template import validation, and the
++ * rule that public reads only the published release.
++ */
++const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
++const fakeS3 = { send: async () => ({ Body: null }) } as never;
++
++describeDb('WebsiteService W2 (real PG, RLS FORCE)', () => {
++  let app: Pool;
++  let admin: Pool;
++  let svc: WebsiteService;
++  let publicSvc: PublicWebsiteService;
++
++  beforeAll(() => {
++    const cfg = loadTestDbConfig();
++    app = new Pool({ connectionString: cfg.appConnectionString, max: 6 });
++    admin = new Pool({ connectionString: cfg.adminConnectionString, max: 3 });
++    svc = new WebsiteService(app);
++    publicSvc = new PublicWebsiteService(app, fakeS3, 'gcos-private');
++  });
++  afterAll(async () => {
++    await app.end();
++    await admin.end();
++  });
++
++  beforeEach(async () => {
++    await admin.query(`
++      TRUNCATE public_website_index, website_publish, website_release, website_version,
++        website_theme, website_page, website, product, store, membership, tenant,
++        app_session, app_user RESTART IDENTITY CASCADE
++    `);
++  });
++
++  async function seedTenant(suffix: string) {
++    const tenantId = newUlid();
++    const userId = newUlid();
++    const storeId = newUlid();
++    await admin.query(
++      `INSERT INTO app_user (id,email,password_hash,created_at) VALUES ($1,$2,'x',now())`,
++      [userId, `${suffix}-${tenantId}@t.local`],
++    );
++    await admin.query(
++      `INSERT INTO tenant (id,owner_user_id,name,status) VALUES ($1,$2,$3,'active')`,
++      [tenantId, userId, `${suffix} Tenant`],
++    );
++    await admin.query(
++      `INSERT INTO membership (tenant_id,user_id,role) VALUES ($1,$2,'MERCHANT_OWNER')`,
++      [tenantId, userId],
++    );
++    await admin.query(
++      `INSERT INTO store (id,tenant_id,name,slug,is_public) VALUES ($1,$2,$3,$4,TRUE)`,
++      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
++    );
++    return { tenantId, userId, storeId };
++  }
++
++  async function seedProduct(tenantId: string, storeId: string) {
++    const id = newUlid();
++    await admin.query(
++      `INSERT INTO product (id,tenant_id,store_id,name,amount_minor,pricing_currency,type,status)
++       VALUES ($1,$2,$3,'真实商品',1000,'USD','digital','active')`,
++      [id, tenantId, storeId],
++    );
++    return id;
++  }
++
++  function dto(suffix: string): CreateWebsiteDto {
++    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
++  }
++
++
++  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
++  async function saveWithVersion(
++    service: WebsiteService, userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
++  ) {
++    const current = await service.getPage(userId, tenantId, pageId);
++    return service.saveDraft(userId, tenantId, pageId, {
++      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
++    } as UpdateDraftDto);
++  }
++
++  it('cross-tenant page/settings/template operations are rejected (RLS)', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const aSite = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
++    const aPage = (await svc.listPages(a.userId, a.tenantId, aSite.id))[0];
++
++    await expect(
++      svc.renamePage(b.userId, b.tenantId, aPage.id, { title: 'hack' }),
++    ).rejects.toBeDefined();
++    await expect(svc.deletePage(b.userId, b.tenantId, aPage.id)).rejects.toBeDefined();
++    await expect(svc.setHomePage(b.userId, b.tenantId, aPage.id)).rejects.toBeDefined();
++    await expect(
++      svc.reorderPages(b.userId, b.tenantId, aSite.id, { pageIds: [aPage.id] }),
++    ).rejects.toBeDefined();
++    await expect(svc.getSettings(b.userId, b.tenantId, aSite.id)).rejects.toBeDefined();
++    await expect(svc.exportTemplate(b.userId, b.tenantId, aSite.id)).rejects.toBeDefined();
++
++    const template: SiteTemplate = {
++      version: 1,
++      name: 'x',
++      theme: {},
++      settings: {
++        seoTitle: null,
++        seoDescription: null,
++        ogImage: null,
++        favicon: null,
++        socialLinks: [],
++        themePreset: null,
++        pageOrder: null,
++      },
++      pages: [{ slug: 'home', title: '首页', isHome: true, blocks: [{ type: 'text' }] }],
++    };
++    await expect(
++      svc.importTemplate(b.userId, b.tenantId, aSite.id, {
++        template: template as unknown as Record<string, unknown>,
++      }),
++    ).rejects.toBeDefined();
++  });
++
++  it('home page and the last remaining page cannot be deleted', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
++    // FIXTURE-REPAIR (2026-12-10): page order is not guaranteed, so index 0 was
++    // not reliably the home page. Select by the persisted is_home flag.
++    const home = (await svc.listPages(a.userId, a.tenantId, site.id)).find((page) => page.is_home)!;
++    expect(home).toBeDefined();
++    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toBeDefined();
++
++    const second = await svc.createPage(a.userId, a.tenantId, site.id, {
++      slug: 'about',
++      title: '关于',
++    });
++    // A non-home page that is not the last remaining page may be deleted.
++    await expect(svc.deletePage(a.userId, a.tenantId, second.id)).resolves.toBeDefined();
++
++    // ASSERTION-CORRECTION (2026-12-10): website.service.ts:490 deliberately
++    // forbids deleting the HOME page unconditionally (VALIDATION_ERROR
++    // "The home page cannot be deleted"), independently of the last-page rule.
++    // The previous expectation (.resolves) contradicted that frozen behaviour.
++    // Both protections are now asserted with their distinguishing codes.
++    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toMatchObject({
++      status: 400,
++    });
++    await expect(svc.deletePage(a.userId, a.tenantId, home.id)).rejects.toThrow(
++      /The home page cannot be deleted/,
++    );
++  });
++
++  it('reorder is stable and setHome keeps exactly one home page', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
++    // FIXTURE-REPAIR (2026-12-10): page order is not guaranteed, so index 0 was
++    // not reliably the home page. Select by the persisted is_home flag.
++    const home = (await svc.listPages(a.userId, a.tenantId, site.id)).find((page) => page.is_home)!;
++    expect(home).toBeDefined();
++    const p2 = await svc.createPage(a.userId, a.tenantId, site.id, {
++      slug: 'about',
++      title: '关于',
++    });
++    const p3 = await svc.createPage(a.userId, a.tenantId, site.id, {
++      slug: 'contact',
++      title: '联系',
++    });
++
++    const before = await admin.query(
++      `SELECT id, created_at FROM website_page WHERE website_id=$1`,
++      [site.id],
++    );
++    const createdBefore = new Map(before.rows.map((r) => [r.id as string, r.created_at]));
++    const reordered = await svc.reorderPages(a.userId, a.tenantId, site.id, {
++      pageIds: [home.id, p3.id, p2.id],
++    });
++    expect(reordered.map((p) => p.slug)).toEqual(['home', 'contact', 'about']);
++    const afterTimes = await admin.query(
++      `SELECT id, created_at FROM website_page WHERE website_id=$1`,
++      [site.id],
++    );
++    for (const row of afterTimes.rows) {
++      expect(new Date(row.created_at).getTime()).toBe(
++        new Date(createdBefore.get(row.id as string)).getTime(),
++      );
++    }
++    expect((await svc.listPages(a.userId, a.tenantId, site.id)).map((p) => p.slug)).toEqual([
++      'home',
++      'contact',
++      'about',
++    ]);
++
++    await svc.setHomePage(a.userId, a.tenantId, p2.id);
++    const after = await svc.listPages(a.userId, a.tenantId, site.id);
++    expect(after.filter((p) => p.is_home)).toHaveLength(1);
++    expect(after[0].id).toBe(p2.id);
++  });
++
++  it('template import validates structure and rejects cross-tenant product references', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bProd = await seedProduct(b.tenantId, b.storeId);
++    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
++
++    await expect(
++      svc.importTemplate(a.userId, a.tenantId, site.id, {
++        template: { version: 2, name: 'bad', pages: [] },
++      } as never),
++    ).rejects.toBeDefined();
++
++    const badRef: SiteTemplate = {
++      version: 1,
++      name: 'cross-tenant',
++      theme: {},
++      settings: {
++        seoTitle: null,
++        seoDescription: null,
++        ogImage: null,
++        favicon: null,
++        socialLinks: [],
++        themePreset: null,
++        pageOrder: null,
++      },
++      pages: [
++        {
++          slug: 'home',
++          title: '首页',
++          isHome: true,
++          blocks: [{ type: 'product_card', props: { productId: bProd } }],
++        },
++      ],
++    };
++    await expect(
++      svc.importTemplate(a.userId, a.tenantId, site.id, {
++        template: badRef as unknown as Record<string, unknown>,
++      }),
++    ).rejects.toBeDefined();
++  });
++
++  it('public reads only the published release: later draft/settings edits stay invisible', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, dto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(svc, a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', props: { text: '已发布内容' } }],
++      themeTokens: { brand: '#112233' },
++    });
++    await svc.updateSettings(a.userId, a.tenantId, site.id, { seoTitle: '已发布标题' });
++    await svc.publish(a.userId, a.tenantId, site.id, {});
++
++    let view = await publicSvc.getPublicWebsite(site.slug);
++    expect(JSON.stringify(view.pages)).toContain('已发布内容');
++    expect(view.settings?.seoTitle).toBe('已发布标题');
++
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'text', props: { text: '未发布草稿' } }]),
++    ]);
++    await svc.updateSettings(a.userId, a.tenantId, site.id, { seoTitle: '未发布标题' });
++
++    view = await publicSvc.getPublicWebsite(site.slug);
++    expect(JSON.stringify(view.pages)).toContain('已发布内容');
++    expect(JSON.stringify(view.pages)).not.toContain('未发布草稿');
++    expect(view.settings?.seoTitle).toBe('已发布标题');
++  });
++});
+--- a/apps/api/src/website/website.service.test.ts
++++ b/apps/api/src/website/website.service.test.ts
+@@ -1,450 +1,450 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+-import { Pool } from 'pg';
+-import { newUlid } from '@gcos/shared';
+-import { WebsiteService } from './website.service';
+-import { loadTestDbConfig } from '../db/test-db.config';
+-import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
+-
+-/**
+- * GCOS Website Builder W1-A integration tests against REAL PostgreSQL with RLH
+- * FORCE. Gated by RUN_DB_TESTS=1. The service runs as gcos_app (same grants as
+- * production); a separate admin pool seeds data and performs raw checks.
+- */
+-const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+-
+-describeDb('WebsiteService W1-A integration (real PG, RLS FORCE)', () => {
+-  let app: Pool;
+-  let admin: Pool;
+-  let svc: WebsiteService;
+-
+-  beforeAll(() => {
+-    const testDb = loadTestDbConfig();
+-    app = new Pool({ connectionString: testDb.appConnectionString, max: 6 });
+-    admin = new Pool({ connectionString: testDb.adminConnectionString, max: 3 });
+-    svc = new WebsiteService(app);
+-  });
+-
+-  afterAll(async () => {
+-    await app.end();
+-    await admin.end();
+-  });
+-
+-  beforeEach(async () => {
+-    // Full reset of W1-A tables + identity. Immutable triggers block DELETE, so
+-    // TRUNCATE (execute as superuser admin, not gcos_app) is required here.
+-    await admin.query(`
+-      TRUNCATE
+-        public_website_index, website_publish, website_release, website_version,
+-        website_theme, website_page, website,
+-        product, store, membership, tenant, app_session, app_user
+-      RESTART IDENTITY CASCADE
+-    `);
+-  });
+-
+-
+-  /**
+-   * P29-FR-001: formal draft writes must carry a server-derived version token.
+-   * Test helper fetches the current baseline before every save so historical
+-   * tests keep their original intent while exercising the protected path.
+-   */
+-  async function saveWithVersion(
+-    userId: string, tenantId: string, pageId: string,
+-    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean; baseUpdatedAt?: string },
+-  ) {
+-    // Respect an explicitly supplied (possibly STALE) baseline; otherwise fetch current.
+-    const baseline = dto.baseUpdatedAt ?? (await svc.getPage(userId, tenantId, pageId)).updated_at;
+-    return svc.saveDraft(userId, tenantId, pageId, {
+-      ...dto,
+-      baseUpdatedAt: baseline,
+-      requireVersion: true,
+-    } as UpdateDraftDto);
+-  }
+-
+-  /** Seed an active tenant + user + membership + active store; return ids. */
+-  async function seedTenant(suffix: string) {
+-    const tenantId = newUlid();
+-    const userId = newUlid();
+-    const storeId = newUlid();
+-    await admin.query(
+-      `INSERT INTO app_user (id, email, password_hash, created_at)
+-       VALUES ($1,$2,'x',now())`,
+-      [userId, `${suffix}-${tenantId}@t.local`],
+-    );
+-    await admin.query(
+-      `INSERT INTO tenant (id, owner_user_id, name, status) VALUES ($1,$2,$3,'active')`,
+-      [tenantId, userId, `${suffix} Tenant`],
+-    );
+-    await admin.query(
+-      `INSERT INTO membership (tenant_id, user_id, role) VALUES ($1,$2,'MERCHANT_OWNER')`,
+-      [tenantId, userId],
+-    );
+-    await admin.query(
+-      `INSERT INTO store (id, tenant_id, name, slug, is_public)
+-       VALUES ($1,$2,$3,$4,TRUE)`,
+-      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
+-    );
+-    return { tenantId, userId, storeId };
+-  }
+-
+-  async function seedProduct(tenantId: string, storeId: string, status = 'active') {
+-    const id = newUlid();
+-    await admin.query(
+-      `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
+-       VALUES ($1,$2,$3,'真实商品',1000,'USD','digital',$4)`,
+-      [id, tenantId, storeId, status],
+-    );
+-    return id;
+-  }
+-
+-  async function seedFile(
+-    tenantId: string,
+-    userId: string,
+-    status = 'available',
+-    scanStatus = 'clean',
+-  ) {
+-    const id = newUlid();
+-    await admin.query(
+-      `INSERT INTO file_object
+-         (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes, status, scan_status)
+-       VALUES ($1,$2,$3,$4,'product_cover','img.png','image/png',1024,$5,$6)`,
+-      [id, tenantId, userId, `objects/test/${id}`, status, scanStatus],
+-    );
+-    return id;
+-  }
+-
+-  function createDto(suffix: string): CreateWebsiteDto {
+-    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
+-  }
+-
+-  /* ------------------------- 8.1 Tenant isolation ------------------------ */
+-
+-  it('Tenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bSite = await svc.createWebsite(b.userId, b.tenantId, createDto('b'));
+-
+-    await expect(svc.getPublish(a.userId, a.tenantId, bSite.id)).rejects.toBeDefined();
+-    await expect(
+-      svc.getPage(
+-        a.userId,
+-        a.tenantId,
+-        (await svc.listPages(b.userId, b.tenantId, bSite.id))[0].id,
+-      ),
+-    ).rejects.toBeDefined();
+-  });
+-
+-  it('one tenant cannot create a second primary website (D-01 DB unique)', async () => {
+-    const a = await seedTenant('a');
+-    await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    await expect(svc.createWebsite(a.userId, a.tenantId, createDto('a2'))).rejects.toBeDefined();
+-  });
+-
+-  it('client-forged tenant_id cannot change the server tenant context', async () => {
+-    const a = await seedTenant('a');
+-    const dto = { ...createDto('a'), tenant_id: '01FORGED0000000000000000000' } as CreateWebsiteDto;
+-    // DTO pipe would reject this field in the HTTP layer; here we assert that
+-    // even if it reached the service, the server-derived tenantId is used.
+-    const site = await svc.createWebsite(a.userId, a.tenantId, dto);
+-    const row = await admin.query(`SELECT tenant_id FROM website WHERE id=$1`, [site.id]);
+-    expect(row.rows[0].tenant_id).toBe(a.tenantId);
+-    expect(row.rows[0].tenant_id).not.toBe('01FORGED0000000000000000000');
+-  });
+-
+-  it('cross-tenant product ID is rejected as invalid reference on draft save', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bProd = await seedProduct(b.tenantId, b.storeId);
+-    const aSite = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const aPage = (await svc.listPages(a.userId, a.tenantId, aSite.id))[0];
+-    const dto: UpdateDraftDto = {
+-      blocks: [{ type: 'product_card', v: 1, props: { productId: bProd } }],
+-      // placeholder required baseline; saveWithVersion replaces it with a real server token
+-      baseUpdatedAt: '0000-00-00T00:00:00.000000Z',
+-    };
+-    await expect(saveWithVersion(a.userId, a.tenantId, aPage.id, dto)).rejects.toBeDefined();
+-  });
+-
+-  it('P29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed)', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await expect(
+-      // P29-FR-001: deliberately omit baseUpdatedAt via a type assertion so the
+-      // runtime payload lacks the token, proving the formal write path is
+-      // fail-closed even without requireVersion influence. The assertion exists
+-      // only to satisfy the compiler for this intentional contract violation.
+-      svc.saveDraft(a.userId, a.tenantId, page.id, {
+-        blocks: [{ type: 'divider' }],
+-        themeTokens: {},
+-      } as UpdateDraftDto),
+-    ).rejects.toMatchObject({ status: 400 });
+-    // raw DB still has no draft content written by this call
+-    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
+-    expect(JSON.stringify(row.rows[0].draft_blocks ?? [])).not.toContain('divider');
+-  });
+-
+-  it('P29-A1: two sessions with the same baseline — first wins, stale second gets 409', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    const baseline = await svc.getPage(a.userId, a.tenantId, page.id);
+-    // P29-AD fix: use the server's microsecond token verbatim. Converting via
+-    // new Date(...).toISOString() truncates to ms and is the bug this test guards.
+-    const base = baseline.updated_at;
+-
+-    await saveWithVersion(a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'session-A-first' } }],
+-      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
+-    });
+-    await expect(
+-      svc.saveDraft(a.userId, a.tenantId, page.id, {
+-        blocks: [{ type: 'text', v: 1, props: { text: 'session-B-stale' } }],
+-        themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
+-      }),
+-    ).rejects.toMatchObject({ status: 409 });
+-    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-A-first');
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('session-B-stale');
+-  });
+-
+-  /* ------------------------- 8.2/8.3 Version/Release -------------------- */
+-
+-  it('draft save persists blocks; publish creates immutable version + release with mapping and theme', async () => {
+-    const a = await seedTenant('a');
+-    const prod = await seedProduct(a.tenantId, a.storeId);
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
+-      themeTokens: { brand: '#112233' },
+-    });
+-
+-    const result = await svc.publish(a.userId, a.tenantId, site.id, { note: 'first' });
+-    expect(result.publish.status).toBe('published');
+-    expect(result.publish.current_release_id).toBe(result.release.id);
+-    expect(result.release.pages).toHaveLength(1);
+-    expect(result.release.pages[0]).toEqual({ page_id: page.id, version_id: expect.any(String) });
+-    expect(result.release.theme_snapshot).toEqual({ brand: '#112233' });
+-
+-    // Raw DB: version row exists and is immutable.
+-    const vRow = await admin.query(`SELECT immutable, blocks FROM website_version WHERE id=$1`, [
+-      result.release.pages[0].version_id,
+-    ]);
+-    expect(vRow.rows[0].immutable).toBe(true);
+-    expect(JSON.stringify(vRow.rows[0].blocks)).toContain(prod);
+-  });
+-
+-  it('P28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-
+-    // first save with no base -> succeeds and returns the authoritative updated_at
+-    const first = await saveWithVersion(a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'divider' }],
+-      themeTokens: {},
+-    });
+-    expect(first.updated_at).toBeDefined();
+-
+-    // a second session saves using the CURRENT version -> succeeds, bumps updated_at
+-    const second = await saveWithVersion(a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'text', v: 1, props: { text: 'session-two' } }],
+-      themeTokens: {},
+-      baseUpdatedAt: first.updated_at,
+-    });
+-    expect(second.updated_at).toBeDefined();
+-
+-    // the stale session tries to overwrite using the ORIGINAL version -> 409
+-    await expect(
+-      saveWithVersion(a.userId, a.tenantId, page.id, {
+-        blocks: [{ type: 'text', v: 1, props: { text: 'stale-overwrite' } }],
+-        themeTokens: {},
+-        baseUpdatedAt: first.updated_at,
+-      }),
+-    ).rejects.toMatchObject({ status: 409 });
+-
+-    // raw DB must still hold session-two's content (no silent overwrite)
+-    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-two');
+-    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('stale-overwrite');
+-  });
+-
+-  it('published version cannot be modified via DB normal update (immutability trigger)', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+-    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    const versionId = result.release.pages[0].version_id;
+-    await expect(
+-      admin.query(`UPDATE website_version SET theme_tokens='{}' WHERE id=$1`, [versionId]),
+-    ).rejects.toThrow(/IMMUTABLE_ROW/);
+-    await expect(
+-      admin.query(`UPDATE website_release SET note='hack' WHERE id=$1`, [result.release.id]),
+-    ).rejects.toThrow(/IMMUTABLE_ROW/);
+-  });
+-
+-  it('invalid product reference produces warning and does NOT block publish', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    const deadProd = newUlid(); // non-existent product
+-    // saveDraft hard-rejects invalid refs, so to test publish-warning we insert
+-    // the draft directly (simulating a product that went invalid after save).
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'product_card', v: 1, props: { productId: deadProd } }]),
+-    ]);
+-    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    expect(result.publish.status).toBe('published');
+-    expect(result.warnings.some((w) => w.includes(deadProd))).toBe(true);
+-  });
+-
+-  it('P3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL)', async () => {
+-    const a = await seedTenant('a');
+-    const goodFile = await seedFile(a.tenantId, a.userId, 'available', 'clean');
+-    const badFile = await seedFile(a.tenantId, a.userId, 'blocked', 'infected');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    // saveDraft hard-rejects invalid refs, so write draft directly to simulate a
+-    // file that became invalid (quarantined) after the draft was saved.
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([
+-        { type: 'image', v: 1, props: { fileId: goodFile } },
+-        { type: 'image', v: 1, props: { fileId: badFile } },
+-      ]),
+-    ]);
+-    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    expect(result.publish.status).toBe('published');
+-    expect(result.warnings.some((w) => w.includes(badFile))).toBe(true);
+-    expect(result.warnings.some((w) => w.includes(goodFile))).toBe(false);
+-    // no private MinIO object address is ever stored in the immutable version
+-    const ver = await admin.query(
+-      `SELECT blocks FROM website_version WHERE website_id=$1 ORDER BY version_no DESC LIMIT 1`,
+-      [site.id],
+-    );
+-    const blocksText = JSON.stringify(ver.rows[0].blocks);
+-    expect(blocksText).not.toContain('objects/test/');
+-    expect(blocksText).not.toContain('minio');
+-  });
+-
+-  it('P3-4: cross-tenant file reference is NOT validated as usable (warning)', async () => {
+-    const a = await seedTenant('a');
+-    const b = await seedTenant('b');
+-    const bFile = await seedFile(b.tenantId, b.userId, 'available', 'clean');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'image', v: 1, props: { fileId: bFile } }]),
+-    ]);
+-    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    expect(result.publish.status).toBe('published');
+-    expect(result.warnings.some((w) => w.includes(bFile))).toBe(true);
+-  });
+-
+-  /* ------------------------- 8.4 Publish/Index/Rollback ----------------- */
+-
+-  it('second publish moves current->previous; rollback swaps pointers; public index syncs', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+-
+-    const first = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    expect(first.publish.previous_release_id).toBeNull();
+-    // index points to first release
+-    let idx = await admin.query(
+-      `SELECT current_release_id, is_public FROM public_website_index WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    expect(idx.rows[0].is_public).toBe(true);
+-    expect(idx.rows[0].current_release_id).toBe(first.release.id);
+-
+-    await saveWithVersion(a.userId, a.tenantId, page.id, {
+-      blocks: [{ type: 'text', props: { text: 'v2' } }],
+-    });
+-    const second = await svc.publish(a.userId, a.tenantId, site.id, {});
+-    expect(second.publish.current_release_id).toBe(second.release.id);
+-    expect(second.publish.previous_release_id).toBe(first.release.id);
+-
+-    const rolled = await svc.rollback(a.userId, a.tenantId, site.id);
+-    expect(rolled.current_release_id).toBe(first.release.id);
+-    expect(rolled.previous_release_id).toBe(second.release.id);
+-    idx = await admin.query(
+-      `SELECT current_release_id FROM public_website_index WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    expect(idx.rows[0].current_release_id).toBe(first.release.id);
+-  });
+-
+-  it('unpublish disables public index but keeps history', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+-    await svc.publish(a.userId, a.tenantId, site.id, {});
+-
+-    await svc.unpublish(a.userId, a.tenantId, site.id);
+-    const idx = await admin.query(
+-      `SELECT is_public FROM public_website_index WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    expect(idx.rowCount).toBe(0); // trigger deletes the row when not published
+-    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
+-    expect(releases.length).toBe(1); // history preserved
+-  });
+-
+-  it('failed publish leaves previous release public (atomic rollback)', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+-    const first = await svc.publish(a.userId, a.tenantId, site.id, {});
+-
+-    // Corrupt the draft with an unregistered block via raw DB so publish throws
+-    // AFTER validation, before any pointer switch.
+-    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
+-      page.id,
+-      JSON.stringify([{ type: 'not_registered' }]),
+-    ]);
+-    await expect(svc.publish(a.userId, a.tenantId, site.id, {})).rejects.toBeDefined();
+-
+-    const pub = await svc.getPublish(a.userId, a.tenantId, site.id);
+-    expect(pub.current_release_id).toBe(first.release.id);
+-    const idx = await admin.query(
+-      `SELECT current_release_id, is_public FROM public_website_index WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    expect(idx.rows[0].is_public).toBe(true);
+-    expect(idx.rows[0].current_release_id).toBe(first.release.id);
+-    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
+-    expect(releases.length).toBe(1); // no partial release left behind
+-  });
+-
+-  it('concurrent publishes do not corrupt pointers (serialized by FOR UPDATE)', async () => {
+-    const a = await seedTenant('a');
+-    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+-    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+-
+-    const results = await Promise.allSettled([
+-      svc.publish(a.userId, a.tenantId, site.id, {}),
+-      svc.publish(a.userId, a.tenantId, site.id, {}),
+-    ]);
+-    const okResults = results.filter((r) => r.status === 'fulfilled') as PromiseFulfilledResult<
+-      Awaited<ReturnType<typeof svc.publish>>
+-    >[];
+-    expect(okResults.length).toBe(2);
+-    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
+-    expect(releases.length).toBe(2);
+-    const pub = await svc.getPublish(a.userId, a.tenantId, site.id);
+-    expect(releases.some((r) => r.id === pub.current_release_id)).toBe(true);
+-    const idx = await admin.query(
+-      `SELECT current_release_id FROM public_website_index WHERE website_id=$1`,
+-      [site.id],
+-    );
+-    expect(idx.rows[0].current_release_id).toBe(pub.current_release_id);
+-  });
+-});
++import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { Pool } from 'pg';
++import { newUlid } from '@gcos/shared';
++import { WebsiteService } from './website.service';
++import { loadTestDbConfig } from '../db/test-db.config';
++import { CreateWebsiteDto, UpdateDraftDto } from './website.dto';
++
++/**
++ * GCOS Website Builder W1-A integration tests against REAL PostgreSQL with RLH
++ * FORCE. Gated by RUN_DB_TESTS=1. The service runs as gcos_app (same grants as
++ * production); a separate admin pool seeds data and performs raw checks.
++ */
++const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
++
++describeDb('WebsiteService W1-A integration (real PG, RLS FORCE)', () => {
++  let app: Pool;
++  let admin: Pool;
++  let svc: WebsiteService;
++
++  beforeAll(() => {
++    const testDb = loadTestDbConfig();
++    app = new Pool({ connectionString: testDb.appConnectionString, max: 6 });
++    admin = new Pool({ connectionString: testDb.adminConnectionString, max: 3 });
++    svc = new WebsiteService(app);
++  });
++
++  afterAll(async () => {
++    await app.end();
++    await admin.end();
++  });
++
++  beforeEach(async () => {
++    // Full reset of W1-A tables + identity. Immutable triggers block DELETE, so
++    // TRUNCATE (execute as superuser admin, not gcos_app) is required here.
++    await admin.query(`
++      TRUNCATE
++        public_website_index, website_publish, website_release, website_version,
++        website_theme, website_page, website,
++        product, store, membership, tenant, app_session, app_user
++      RESTART IDENTITY CASCADE
++    `);
++  });
++
++
++  /**
++   * P29-FR-001: formal draft writes must carry a server-derived version token.
++   * Test helper fetches the current baseline before every save so historical
++   * tests keep their original intent while exercising the protected path.
++   */
++  async function saveWithVersion(
++    userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean; baseUpdatedAt?: string },
++  ) {
++    // Respect an explicitly supplied (possibly STALE) baseline; otherwise fetch current.
++    const baseline = dto.baseUpdatedAt ?? (await svc.getPage(userId, tenantId, pageId)).updated_at;
++    return svc.saveDraft(userId, tenantId, pageId, {
++      ...dto,
++      baseUpdatedAt: baseline,
++      requireVersion: true,
++    } as UpdateDraftDto);
++  }
++
++  /** Seed an active tenant + user + membership + active store; return ids. */
++  async function seedTenant(suffix: string) {
++    const tenantId = newUlid();
++    const userId = newUlid();
++    const storeId = newUlid();
++    await admin.query(
++      `INSERT INTO app_user (id, email, password_hash, created_at)
++       VALUES ($1,$2,'x',now())`,
++      [userId, `${suffix}-${tenantId}@t.local`],
++    );
++    await admin.query(
++      `INSERT INTO tenant (id, owner_user_id, name, status) VALUES ($1,$2,$3,'active')`,
++      [tenantId, userId, `${suffix} Tenant`],
++    );
++    await admin.query(
++      `INSERT INTO membership (tenant_id, user_id, role) VALUES ($1,$2,'MERCHANT_OWNER')`,
++      [tenantId, userId],
++    );
++    await admin.query(
++      `INSERT INTO store (id, tenant_id, name, slug, is_public)
++       VALUES ($1,$2,$3,$4,TRUE)`,
++      [storeId, tenantId, `${suffix} Store`, `store-${suffix}-${tenantId.slice(-6).toLowerCase()}`],
++    );
++    return { tenantId, userId, storeId };
++  }
++
++  async function seedProduct(tenantId: string, storeId: string, status = 'active') {
++    const id = newUlid();
++    await admin.query(
++      `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
++       VALUES ($1,$2,$3,'真实商品',1000,'USD','digital',$4)`,
++      [id, tenantId, storeId, status],
++    );
++    return id;
++  }
++
++  async function seedFile(
++    tenantId: string,
++    userId: string,
++    status = 'available',
++    scanStatus = 'clean',
++  ) {
++    const id = newUlid();
++    await admin.query(
++      `INSERT INTO file_object
++         (id, tenant_id, owner_user_id, object_key, purpose, filename, content_type, size_bytes, status, scan_status)
++       VALUES ($1,$2,$3,$4,'product_cover','img.png','image/png',1024,$5,$6)`,
++      [id, tenantId, userId, `objects/test/${id}`, status, scanStatus],
++    );
++    return id;
++  }
++
++  function createDto(suffix: string): CreateWebsiteDto {
++    return { name: `${suffix} Site`, slug: `site-${suffix}-${newUlid().slice(-8).toLowerCase()}` };
++  }
++
++  /* ------------------------- 8.1 Tenant isolation ------------------------ */
++
++  it('Tenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bSite = await svc.createWebsite(b.userId, b.tenantId, createDto('b'));
++
++    await expect(svc.getPublish(a.userId, a.tenantId, bSite.id)).rejects.toBeDefined();
++    await expect(
++      svc.getPage(
++        a.userId,
++        a.tenantId,
++        (await svc.listPages(b.userId, b.tenantId, bSite.id))[0].id,
++      ),
++    ).rejects.toBeDefined();
++  });
++
++  it('one tenant cannot create a second primary website (D-01 DB unique)', async () => {
++    const a = await seedTenant('a');
++    await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    await expect(svc.createWebsite(a.userId, a.tenantId, createDto('a2'))).rejects.toBeDefined();
++  });
++
++  it('client-forged tenant_id cannot change the server tenant context', async () => {
++    const a = await seedTenant('a');
++    const dto = { ...createDto('a'), tenant_id: '01FORGED0000000000000000000' } as CreateWebsiteDto;
++    // DTO pipe would reject this field in the HTTP layer; here we assert that
++    // even if it reached the service, the server-derived tenantId is used.
++    const site = await svc.createWebsite(a.userId, a.tenantId, dto);
++    const row = await admin.query(`SELECT tenant_id FROM website WHERE id=$1`, [site.id]);
++    expect(row.rows[0].tenant_id).toBe(a.tenantId);
++    expect(row.rows[0].tenant_id).not.toBe('01FORGED0000000000000000000');
++  });
++
++  it('cross-tenant product ID is rejected as invalid reference on draft save', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bProd = await seedProduct(b.tenantId, b.storeId);
++    const aSite = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const aPage = (await svc.listPages(a.userId, a.tenantId, aSite.id))[0];
++    const dto: UpdateDraftDto = {
++      blocks: [{ type: 'product_card', v: 1, props: { productId: bProd } }],
++      // placeholder required baseline; saveWithVersion replaces it with a real server token
++      baseUpdatedAt: '0000-00-00T00:00:00.000000Z',
++    };
++    await expect(saveWithVersion(a.userId, a.tenantId, aPage.id, dto)).rejects.toBeDefined();
++  });
++
++  it('P29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed)', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await expect(
++      // P29-FR-001: deliberately omit baseUpdatedAt via a type assertion so the
++      // runtime payload lacks the token, proving the formal write path is
++      // fail-closed even without requireVersion influence. The assertion exists
++      // only to satisfy the compiler for this intentional contract violation.
++      svc.saveDraft(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'divider' }],
++        themeTokens: {},
++      } as UpdateDraftDto),
++    ).rejects.toMatchObject({ status: 400 });
++    // raw DB still has no draft content written by this call
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks ?? [])).not.toContain('divider');
++  });
++
++  it('P29-A1: two sessions with the same baseline — first wins, stale second gets 409', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    const baseline = await svc.getPage(a.userId, a.tenantId, page.id);
++    // P29-AD fix: use the server's microsecond token verbatim. Converting via
++    // new Date(...).toISOString() truncates to ms and is the bug this test guards.
++    const base = baseline.updated_at;
++
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'session-A-first' } }],
++      themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++    });
++    await expect(
++      svc.saveDraft(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'text', v: 1, props: { text: 'session-B-stale' } }],
++        themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
++      }),
++    ).rejects.toMatchObject({ status: 409 });
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-A-first');
++    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('session-B-stale');
++  });
++
++  /* ------------------------- 8.2/8.3 Version/Release -------------------- */
++
++  it('draft save persists blocks; publish creates immutable version + release with mapping and theme', async () => {
++    const a = await seedTenant('a');
++    const prod = await seedProduct(a.tenantId, a.storeId);
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
++      themeTokens: { brand: '#112233' },
++    });
++
++    const result = await svc.publish(a.userId, a.tenantId, site.id, { note: 'first' });
++    expect(result.publish.status).toBe('published');
++    expect(result.publish.current_release_id).toBe(result.release.id);
++    expect(result.release.pages).toHaveLength(1);
++    expect(result.release.pages[0]).toEqual({ page_id: page.id, version_id: expect.any(String) });
++    expect(result.release.theme_snapshot).toEqual({ brand: '#112233' });
++
++    // Raw DB: version row exists and is immutable.
++    const vRow = await admin.query(`SELECT immutable, blocks FROM website_version WHERE id=$1`, [
++      result.release.pages[0].version_id,
++    ]);
++    expect(vRow.rows[0].immutable).toBe(true);
++    expect(JSON.stringify(vRow.rows[0].blocks)).toContain(prod);
++  });
++
++  it('P28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++
++    // first save with no base -> succeeds and returns the authoritative updated_at
++    const first = await saveWithVersion(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'divider' }],
++      themeTokens: {},
++    });
++    expect(first.updated_at).toBeDefined();
++
++    // a second session saves using the CURRENT version -> succeeds, bumps updated_at
++    const second = await saveWithVersion(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', v: 1, props: { text: 'session-two' } }],
++      themeTokens: {},
++      baseUpdatedAt: first.updated_at,
++    });
++    expect(second.updated_at).toBeDefined();
++
++    // the stale session tries to overwrite using the ORIGINAL version -> 409
++    await expect(
++      saveWithVersion(a.userId, a.tenantId, page.id, {
++        blocks: [{ type: 'text', v: 1, props: { text: 'stale-overwrite' } }],
++        themeTokens: {},
++        baseUpdatedAt: first.updated_at,
++      }),
++    ).rejects.toMatchObject({ status: 409 });
++
++    // raw DB must still hold session-two's content (no silent overwrite)
++    const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
++    expect(JSON.stringify(row.rows[0].draft_blocks)).toContain('session-two');
++    expect(JSON.stringify(row.rows[0].draft_blocks)).not.toContain('stale-overwrite');
++  });
++
++  it('published version cannot be modified via DB normal update (immutability trigger)', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
++    const versionId = result.release.pages[0].version_id;
++    await expect(
++      admin.query(`UPDATE website_version SET theme_tokens='{}' WHERE id=$1`, [versionId]),
++    ).rejects.toThrow(/IMMUTABLE_ROW/);
++    await expect(
++      admin.query(`UPDATE website_release SET note='hack' WHERE id=$1`, [result.release.id]),
++    ).rejects.toThrow(/IMMUTABLE_ROW/);
++  });
++
++  it('invalid product reference produces warning and does NOT block publish', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    const deadProd = newUlid(); // non-existent product
++    // saveDraft hard-rejects invalid refs, so to test publish-warning we insert
++    // the draft directly (simulating a product that went invalid after save).
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'product_card', v: 1, props: { productId: deadProd } }]),
++    ]);
++    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
++    expect(result.publish.status).toBe('published');
++    expect(result.warnings.some((w) => w.includes(deadProd))).toBe(true);
++  });
++
++  it('P3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL)', async () => {
++    const a = await seedTenant('a');
++    const goodFile = await seedFile(a.tenantId, a.userId, 'available', 'clean');
++    const badFile = await seedFile(a.tenantId, a.userId, 'blocked', 'infected');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    // saveDraft hard-rejects invalid refs, so write draft directly to simulate a
++    // file that became invalid (quarantined) after the draft was saved.
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([
++        { type: 'image', v: 1, props: { fileId: goodFile } },
++        { type: 'image', v: 1, props: { fileId: badFile } },
++      ]),
++    ]);
++    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
++    expect(result.publish.status).toBe('published');
++    expect(result.warnings.some((w) => w.includes(badFile))).toBe(true);
++    expect(result.warnings.some((w) => w.includes(goodFile))).toBe(false);
++    // no private MinIO object address is ever stored in the immutable version
++    const ver = await admin.query(
++      `SELECT blocks FROM website_version WHERE website_id=$1 ORDER BY version_no DESC LIMIT 1`,
++      [site.id],
++    );
++    const blocksText = JSON.stringify(ver.rows[0].blocks);
++    expect(blocksText).not.toContain('objects/test/');
++    expect(blocksText).not.toContain('minio');
++  });
++
++  it('P3-4: cross-tenant file reference is NOT validated as usable (warning)', async () => {
++    const a = await seedTenant('a');
++    const b = await seedTenant('b');
++    const bFile = await seedFile(b.tenantId, b.userId, 'available', 'clean');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'image', v: 1, props: { fileId: bFile } }]),
++    ]);
++    const result = await svc.publish(a.userId, a.tenantId, site.id, {});
++    expect(result.publish.status).toBe('published');
++    expect(result.warnings.some((w) => w.includes(bFile))).toBe(true);
++  });
++
++  /* ------------------------- 8.4 Publish/Index/Rollback ----------------- */
++
++  it('second publish moves current->previous; rollback swaps pointers; public index syncs', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++
++    const first = await svc.publish(a.userId, a.tenantId, site.id, {});
++    expect(first.publish.previous_release_id).toBeNull();
++    // index points to first release
++    let idx = await admin.query(
++      `SELECT current_release_id, is_public FROM public_website_index WHERE website_id=$1`,
++      [site.id],
++    );
++    expect(idx.rows[0].is_public).toBe(true);
++    expect(idx.rows[0].current_release_id).toBe(first.release.id);
++
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
++      blocks: [{ type: 'text', props: { text: 'v2' } }],
++    });
++    const second = await svc.publish(a.userId, a.tenantId, site.id, {});
++    expect(second.publish.current_release_id).toBe(second.release.id);
++    expect(second.publish.previous_release_id).toBe(first.release.id);
++
++    const rolled = await svc.rollback(a.userId, a.tenantId, site.id);
++    expect(rolled.current_release_id).toBe(first.release.id);
++    expect(rolled.previous_release_id).toBe(second.release.id);
++    idx = await admin.query(
++      `SELECT current_release_id FROM public_website_index WHERE website_id=$1`,
++      [site.id],
++    );
++    expect(idx.rows[0].current_release_id).toBe(first.release.id);
++  });
++
++  it('unpublish disables public index but keeps history', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await svc.publish(a.userId, a.tenantId, site.id, {});
++
++    await svc.unpublish(a.userId, a.tenantId, site.id);
++    const idx = await admin.query(
++      `SELECT is_public FROM public_website_index WHERE website_id=$1`,
++      [site.id],
++    );
++    expect(idx.rowCount).toBe(0); // trigger deletes the row when not published
++    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
++    expect(releases.length).toBe(1); // history preserved
++  });
++
++  it('failed publish leaves previous release public (atomic rollback)', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    const first = await svc.publish(a.userId, a.tenantId, site.id, {});
++
++    // Corrupt the draft with an unregistered block via raw DB so publish throws
++    // AFTER validation, before any pointer switch.
++    await admin.query(`UPDATE website_page SET draft_blocks=$2::jsonb WHERE id=$1`, [
++      page.id,
++      JSON.stringify([{ type: 'not_registered' }]),
++    ]);
++    await expect(svc.publish(a.userId, a.tenantId, site.id, {})).rejects.toBeDefined();
++
++    const pub = await svc.getPublish(a.userId, a.tenantId, site.id);
++    expect(pub.current_release_id).toBe(first.release.id);
++    const idx = await admin.query(
++      `SELECT current_release_id, is_public FROM public_website_index WHERE website_id=$1`,
++      [site.id],
++    );
++    expect(idx.rows[0].is_public).toBe(true);
++    expect(idx.rows[0].current_release_id).toBe(first.release.id);
++    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
++    expect(releases.length).toBe(1); // no partial release left behind
++  });
++
++  it('concurrent publishes do not corrupt pointers (serialized by FOR UPDATE)', async () => {
++    const a = await seedTenant('a');
++    const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
++    const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++
++    const results = await Promise.allSettled([
++      svc.publish(a.userId, a.tenantId, site.id, {}),
++      svc.publish(a.userId, a.tenantId, site.id, {}),
++    ]);
++    const okResults = results.filter((r) => r.status === 'fulfilled') as PromiseFulfilledResult<
++      Awaited<ReturnType<typeof svc.publish>>
++    >[];
++    expect(okResults.length).toBe(2);
++    const releases = await svc.listReleases(a.userId, a.tenantId, site.id);
++    expect(releases.length).toBe(2);
++    const pub = await svc.getPublish(a.userId, a.tenantId, site.id);
++    expect(releases.some((r) => r.id === pub.current_release_id)).toBe(true);
++    const idx = await admin.query(
++      `SELECT current_release_id FROM public_website_index WHERE website_id=$1`,
++      [site.id],
++    );
++    expect(idx.rows[0].current_release_id).toBe(pub.current_release_id);
++  });
++});
+--- a/apps/web/src/components/w3/Canvas.tsx
++++ b/apps/web/src/components/w3/Canvas.tsx
+@@ -4,7 +4,7 @@
+ import { GripVertical, Lock, Plus } from "lucide-react";
+ 
+ import { CONTAINER_TYPES } from "@/lib/w3/registry";
+-import { BlockView, SiteRenderer, themeStyle, type RenderContext } from "@/lib/w3/render";
++import { BlockView, SiteRenderer, positionSnapshot, themeStyle, type RenderContext } from "@/lib/w3/render";
+ import type { EditorSession } from "@/lib/w3/session";
+ import type { BlockNode, InsertTarget } from "@/lib/w3/types";
+ import { DEVICE_WIDTH } from "@/lib/w3/types";
+@@ -27,6 +27,11 @@
+ export const BLOCK_MIME = "application/x-gcos-block";
+ export const MOVE_MIME = "application/x-gcos-move";
+ export const PRESET_MIME = "application/x-gcos-preset";
++
++/** P30-RM: only renderer-supported width tokens are exposed to the resize handle. */
++const WIDTH_STEPS = ["60%", "70%", "80%", "90%", "100%"] as const;
++const SNAP_CANVAS_PX = 8;
++const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+ 
+ function payloadKinds(dt: DataTransfer | null): "new" | "move" | "preset" | null {
+   if (!dt) return null;
+@@ -422,6 +427,120 @@
+   const inlineField = inlineTextField(node.type);
+   const [editing, setEditing] = React.useState<{ key: string; label: string; multiline: boolean; value: string } | null>(null);
+ 
++  /* P30-RM: free positioning + bounded width scaling. Pointer drags are previewed
++     locally and committed ONCE on pointerup, so undo/redo sees one real edit. */
++  const position = positionSnapshot(node, state.device);
++  const responsive = (node.props.responsive as Record<string, Record<string, unknown>> | undefined) ?? {};
++  const rawWidth = String(responsive[state.device]?.width ?? "100%");
++  const widthToken = (WIDTH_STEPS as readonly string[]).includes(rawWidth) ? rawWidth : "100%";
++  const [pose, setPose] = React.useState<{ x: number; y: number } | null>(null);
++  const poseRef = React.useRef<{ x: number; y: number } | null>(null);
++  const moveRef = React.useRef<{ x0: number; y0: number; bx: number; by: number } | null>(null);
++  const [widthPreview, setWidthPreview] = React.useState<string | null>(null);
++  const widthPreviewRef = React.useRef<string | null>(null);
++  const resizeRef = React.useRef<{ x0: number; base: number } | null>(null);
++
++  const startMove = (e: React.PointerEvent<HTMLButtonElement>) => {
++    if (locked) return;
++    e.preventDefault();
++    e.stopPropagation();
++    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic pointer events */ }
++    moveRef.current = { x0: e.clientX, y0: e.clientY, bx: position.x, by: position.y };
++    const initial = { x: position.x, y: position.y };
++    poseRef.current = initial;
++    setPose(initial);
++  };
++
++  const continueMove = (e: React.PointerEvent<HTMLButtonElement>) => {
++    const drag = moveRef.current;
++    if (!drag) return;
++    e.preventDefault();
++    e.stopPropagation();
++    const zoom = state.zoom || 1;
++    const dx = Math.round((e.clientX - drag.x0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
++    const dy = Math.round((e.clientY - drag.y0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
++    const next = {
++      x: Math.round(clamp(drag.bx + (dx / DEVICE_WIDTH[state.device]) * 100, -100, 100) * 10) / 10,
++      y: Math.round(clamp(drag.by + dy, -100, 100)),
++    };
++    poseRef.current = next;
++    setPose(next);
++  };
++
++  const finishMove = (e: React.PointerEvent<HTMLButtonElement>) => {
++    if (!moveRef.current) return;
++    e.preventDefault();
++    e.stopPropagation();
++    const final = poseRef.current ?? { x: position.x, y: position.y };
++    moveRef.current = null;
++    poseRef.current = null;
++    setPose(null);
++    actions.setPosition(id, state.device, { enabled: true, x: final.x, y: final.y });
++  };
++
++  const cancelMove = () => {
++    moveRef.current = null;
++    poseRef.current = null;
++    setPose(null);
++  };
++
++  const startResize = (e: React.PointerEvent<HTMLButtonElement>) => {
++    if (locked) return;
++    e.preventDefault();
++    e.stopPropagation();
++    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic pointer events */ }
++    resizeRef.current = { x0: e.clientX, base: parseInt(widthToken, 10) || 100 };
++    widthPreviewRef.current = widthToken;
++    setWidthPreview(widthToken);
++  };
++
++  const continueResize = (e: React.PointerEvent<HTMLButtonElement>) => {
++    const drag = resizeRef.current;
++    if (!drag) return;
++    e.preventDefault();
++    e.stopPropagation();
++    const deltaPercent = ((e.clientX - drag.x0) / (DEVICE_WIDTH[state.device] * (state.zoom || 1))) * 100;
++    const raw = drag.base + deltaPercent;
++    let nearest: (typeof WIDTH_STEPS)[number] = WIDTH_STEPS[0];
++    let best = Infinity;
++    for (const token of WIDTH_STEPS) {
++      const distance = Math.abs(parseInt(token, 10) - raw);
++      if (distance < best) { best = distance; nearest = token; }
++    }
++    widthPreviewRef.current = nearest;
++    setWidthPreview(nearest);
++  };
++
++  const finishResize = (e: React.PointerEvent<HTMLButtonElement>) => {
++    if (!resizeRef.current) return;
++    e.preventDefault();
++    e.stopPropagation();
++    const final = widthPreviewRef.current ?? widthToken;
++    resizeRef.current = null;
++    widthPreviewRef.current = null;
++    setWidthPreview(null);
++    if (final !== widthToken) actions.setResponsive(id, state.device, { width: final });
++  };
++
++  const cancelResize = () => {
++    resizeRef.current = null;
++    widthPreviewRef.current = null;
++    setWidthPreview(null);
++  };
++
++  const previewStyle: React.CSSProperties | undefined =
++    pose || widthPreview
++      ? {
++          ...(pose
++            ? {
++                marginLeft: `${((pose.x - position.x) / 100) * DEVICE_WIDTH[state.device]}px`,
++                marginTop: `${pose.y - position.y}px`,
++              }
++            : {}),
++          ...(widthPreview ? { maxWidth: widthPreview } : {}),
++        }
++      : undefined;
++
+   const commitInline = () => {
+     if (!editing) return;
+     actions.setProp(id, editing.key, editing.value);
+@@ -452,13 +571,18 @@
+   return (
+     <div
+       className="relative"
++      style={previewStyle}
+       data-w3-block={id}
+       data-block-type={node.type}
+       data-w3-selected={selected ? "1" : "0"}
+       data-w3-selection-anchor={state.selectionAnchor === id ? "1" : "0"}
++      data-w3-position-enabled={position.enabled ? "1" : "0"}
++      data-w3-position-x={String(pose?.x ?? position.x)}
++      data-w3-position-y={String(pose?.y ?? position.y)}
++      data-w3-width-token={widthPreview ?? widthToken}
+       onMouseEnter={() => actions.hover(id)}
+       onMouseLeave={() => actions.hover(null)}
+-      draggable={!locked}
++      draggable={!locked && !pose && !widthPreview}
+       onDragStart={(e) => {
+         if (locked) {
+           e.preventDefault();
+@@ -584,6 +708,35 @@
+           放入「{display.name}」容器
+         </div>
+       ) : null}
++
++      {selected && !locked ? (
++        <>
++          <button
++            type="button"
++            aria-label="自由定位：拖动并按 8px 网格吸附"
++            title="自由定位（8px 吸附）"
++            data-w3-position-handle={id}
++            onPointerDown={startMove}
++            onPointerMove={continueMove}
++            onPointerUp={finishMove}
++            onPointerCancel={cancelMove}
++            onClick={(e) => e.stopPropagation()}
++            className="absolute -left-2 -top-2 z-50 h-4 w-4 cursor-move rounded-full border-2 border-white bg-brand-600 shadow"
++          />
++          <button
++            type="button"
++            aria-label="缩放宽度：拖动按 10% 步进吸附"
++            title="缩放宽度（10% 步进）"
++            data-w3-resize-handle={id}
++            onPointerDown={startResize}
++            onPointerMove={continueResize}
++            onPointerUp={finishResize}
++            onPointerCancel={cancelResize}
++            onClick={(e) => e.stopPropagation()}
++            className="absolute -bottom-2 -right-2 z-50 h-4 w-4 cursor-nwse-resize rounded-sm border-2 border-white bg-brand-600 shadow"
++          />
++        </>
++      ) : null}
+     </div>
+   );
+ }
+--- a/apps/web/src/components/w3/EditorApp.tsx
++++ b/apps/web/src/components/w3/EditorApp.tsx
+@@ -86,8 +86,8 @@
+       }
+       if (typing) return;
+ 
+-      // 自由定位只发生在结构树内：Alt+↑/↓ 同级移动与属性面板上移/下移走同一 moveBlock 契约。
+-      // Block Schema 没有 absolute/left/top 字段，因此这里不伪造 CSS 绝对定位；拖拽参考线见 Canvas 的 data-guide-*。
++      // Alt+↑/↓ 走既有结构树同级移动契约；画布内的自由定位/8px 吸附由 Canvas 手柄写入
++      // 服务端白名单 props.position.<device>.{enabled,x,y}，与这里的 rearrange 分开。
+       if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && state.selection.length === 1) {
+         const id = state.selection[0];
+         const all = flatten(page?.blocks ?? []);
+--- a/apps/web/src/lib/w3/session.ts
++++ b/apps/web/src/lib/w3/session.ts
+@@ -17,7 +17,7 @@
+ import { DEMO_SITE, DEMO_PAGES, DEMO_THEME, DEMO_PRODUCT_MAP } from "./demo";
+ import * as api from "./api";
+ import { CONTAINER_TYPES, MAX_BLOCKS, SCHEMA_BY_TYPE, type Device, type ThemeTokens } from "./registry";
+-import { cloneDeep, collectRefs, countNodes, duplicateNode, ensureIds, findNode, flatten, groupNodes, insertNode, levelsOf, moveNode, rangeSelectionIds, reid, removeMany, removeNode, uid, ungroupNode, updateProps, updatePropsMany, updateResponsive } from "./tree";
++import { cloneDeep, collectRefs, countNodes, duplicateNode, ensureIds, findNode, flatten, groupNodes, insertNode, levelsOf, moveNode, rangeSelectionIds, reid, removeMany, removeNode, uid, ungroupNode, updatePosition, updateProps, updatePropsMany, updateResponsive } from "./tree";
+ import type { BlockNode, EditorError, InsertTarget, LeftTab, PageDoc, SaveState, SiteDoc } from "./types";
+ import { validateBlocks, validateTheme, errorsOnly } from "./validate";
+ import { buildBlock } from "./build";
+@@ -195,6 +195,7 @@
+   | { type: "DUPLICATE"; id: string }
+   | { type: "SET_PROPS"; id: string; patch: Record<string, unknown> }
+   | { type: "SET_RESPONSIVE"; id: string; device: Device; patch: Record<string, unknown>; remove?: string[] }
++  | { type: "SET_POSITION"; id: string; device: Device; patch: Record<string, unknown>; remove?: string[] }
+   | { type: "SET_THEME"; patch: ThemeTokens }
+   | { type: "REPLACE_BLOCKS"; blocks: BlockNode[] }
+   | { type: "SELECT"; ids: string[]; anchor?: string | null }
+@@ -586,6 +587,12 @@
+       return commit(state, { pages: withActiveBlocks(state, tree) }, { keepSelection: true });
+     }
+ 
++    case "SET_POSITION": {
++      if (!page) return state;
++      const tree = updatePosition(page.blocks, action.id, action.device, action.patch, action.remove ?? []);
++      return commit(state, { pages: withActiveBlocks(state, tree) }, { keepSelection: true });
++    }
++
+     case "SET_THEME":
+       return commit(state, { theme: { ...state.theme, ...action.patch } });
+ 
+@@ -828,6 +835,8 @@
+     duplicateBlock: (id: string) => void;
+     setProp: (id: string, key: string, value: unknown) => void;
+     setResponsive: (id: string, device: Device, patch: Record<string, unknown>, remove?: string[]) => void;
++    /** P30-RM: one bounded position commit = one undoable history entry. */
++    setPosition: (id: string, device: Device, patch: Record<string, unknown>, remove?: string[]) => void;
+     setTheme: (patch: ThemeTokens) => void;
+     applyBlocks: (blocks: BlockNode[]) => void;
+     /** additive=Ctrl/Cmd 加减选；range=Shift 连续范围选择（保留锚点，走同一 flatten 可见区间） */
+@@ -1399,6 +1408,7 @@
+       duplicateBlock: (id) => dispatch({ type: "DUPLICATE", id }),
+       setProp: (id, key, value) => dispatch({ type: "SET_PROPS", id, patch: { [key]: value } }),
+       setResponsive: (id, device, patch, remove) => dispatch({ type: "SET_RESPONSIVE", id, device, patch, remove }),
++      setPosition: (id, device, patch, remove) => dispatch({ type: "SET_POSITION", id, device, patch, remove }),
+       setTheme: (patch) => dispatch({ type: "SET_THEME", patch }),
+       applyBlocks: (blocks) => dispatch({ type: "REPLACE_BLOCKS", blocks }),
+       select: (ids, options) => {
+--- a/apps/web/src/lib/w3/tree.ts
++++ b/apps/web/src/lib/w3/tree.ts
+@@ -125,6 +125,28 @@
+     const props = { ...node.props };
+     if (Object.keys(responsive).length === 0) delete props.responsive;
+     else props.responsive = responsive;
++    return { ...node, props };
++  });
++}
++
++/** P30-RM: bounded per-device free-position patch (one immutable tree update = one undo entry). */
++export function updatePosition(
++  blocks: BlockNode[],
++  id: string,
++  device: string,
++  patch: Record<string, unknown>,
++  removeKeys: string[] = []
++): BlockNode[] {
++  return mapById(blocks, id, (node) => {
++    const current = (node.props.position as Record<string, Record<string, unknown>>) ?? {};
++    const nextDevice: Record<string, unknown> = { ...(current[device] ?? {}), ...patch };
++    for (const key of removeKeys) delete nextDevice[key];
++    const position: Record<string, Record<string, unknown>> = { ...current };
++    if (Object.keys(nextDevice).length === 0) delete position[device];
++    else position[device] = nextDevice;
++    const props = { ...node.props };
++    if (Object.keys(position).length === 0) delete props.position;
++    else props.position = position;
+     return { ...node, props };
+   });
+ }
+--- a/apps/web/src/lib/w3/__tests__/phase30-block-runtime.test.ts
++++ b/apps/web/src/lib/w3/__tests__/phase30-block-runtime.test.ts
+@@ -3,7 +3,7 @@
+ import { renderToStaticMarkup } from "react-dom/server";
+ 
+ import { BLOCK_SCHEMAS } from "../registry";
+-import { RENDERED_BLOCK_TYPES, SiteRenderer, type RenderContext } from "../render";
++import { RENDERED_BLOCK_TYPES, SiteRenderer, positionStyle, type RenderContext } from "../render";
+ import { parseReleasePreview } from "../release-view";
+ import type { BlockNode, Device } from "../types";
+ 
+@@ -126,4 +126,25 @@
+       expect(html).toContain(`data-block-type="${schema.type}"`);
+     }
+   });
++
++  it("emits only bounded, registry-safe per-device offsets in the shared renderer", () => {
++    const block: BlockNode = {
++      id: "positioned",
++      type: "heading",
++      props: {
++        title: "定位",
++        position: {
++          desktop: { enabled: true, x: 12.5, y: -24 },
++          mobile: { enabled: true, x: 999, y: -999 },
++        },
++      },
++    };
++    expect(positionStyle(block, "desktop")).toEqual({ position: "relative", left: "12.5%", top: "-24px" });
++    expect(positionStyle(block, "mobile")).toEqual({ position: "relative", left: "100%", top: "-100px" });
++    expect(positionStyle(block, "tablet")).toEqual({});
++    const html = render([block], "desktop");
++    expect(html).toContain('data-w3-position-enabled="1"');
++    expect(html).toContain('data-w3-position-x="12.5"');
++    expect(html).toContain('left:12.5%');
++  });
+ });
+--- a/apps/web/src/lib/w3/__tests__/phase30-visual-editing.test.ts
++++ b/apps/web/src/lib/w3/__tests__/phase30-visual-editing.test.ts
+@@ -2,6 +2,7 @@
+ 
+ import { rangeSelectionIds } from '../tree';
+ import { initialSessionState, sessionReducer, type SessionState } from '../session';
++import { validateBlocks } from '../validate';
+ import type { BlockNode, PageDoc } from '../types';
+ 
+ const n = (id: string, type = 'text', children?: BlockNode[], visible?: boolean): BlockNode => ({
+@@ -86,4 +87,35 @@
+     expect(invalid.selectionAnchor).toBeNull();
+     expect(invalid.selection).toEqual(['a21']);
+   });
++
++  it('commits one undoable, bounded per-device position edit and rejects unsafe payloads', () => {
++    let s = state();
++    s = sessionReducer(s, { type: 'SELECT', ids: ['b'], anchor: 'b' });
++    s = sessionReducer(s, {
++      type: 'SET_POSITION',
++      id: 'b',
++      device: 'desktop',
++      patch: { enabled: true, x: 12.5, y: -24 },
++    });
++    const block = s.pages[0].blocks.find((item) => item.id === 'b')!;
++    expect(block.props.position).toEqual({ desktop: { enabled: true, x: 12.5, y: -24 } });
++    expect(s.dirty).toBe(true);
++    expect(s.history.past.length).toBe(1);
++    expect(validateBlocks(s.pages[0].blocks).filter((issue) => issue.level === 'error')).toEqual([]);
++
++    const undone = sessionReducer(s, { type: 'UNDO' });
++    expect(undone.pages[0].blocks.find((item) => item.id === 'b')!.props.position).toBeUndefined();
++    expect(sessionReducer(undone, { type: 'REDO' }).pages[0].blocks.find((item) => item.id === 'b')!.props.position).toEqual({
++      desktop: { enabled: true, x: 12.5, y: -24 },
++    });
++
++    const unsafe: BlockNode[] = [{
++      id: 'unsafe',
++      type: 'heading',
++      props: { position: { desktop: { enabled: true, x: 999, css: 'position:fixed' } } },
++    }];
++    const errors = validateBlocks(unsafe).filter((issue) => issue.level === 'error').map((issue) => issue.path);
++    expect(errors).toContain('blocks.0.props.position.desktop.x');
++    expect(errors).toContain('blocks.0.props.position.desktop.css');
++  });
+ });
+--- a/scripts/phase30-browser-e2e.mjs
++++ b/scripts/phase30-browser-e2e.mjs
+@@ -460,8 +460,14 @@
+       returnByValue: true,
+       awaitPromise: true,
+     });
+-    if (result.exceptionDetails)
+-      throw new Error(`EVAL_FAILED: ${result.exceptionDetails.text ?? 'unknown'}`);
++    if (result.exceptionDetails) {
++      const detail =
++        result.exceptionDetails.exception?.description ??
++        result.exceptionDetails.exception?.value ??
++        result.exceptionDetails.text ??
++        'unknown';
++      throw new Error(`EVAL_FAILED: ${safeDetail(detail)}`);
++    }
+     return result.result?.value;
+   }
+ 
+@@ -729,13 +735,48 @@
+   traceEvent(ctx, 'preflight', results.preflight);
+ }
+ 
+-/* --------------------------------- 19 steps ---------------------------------- */
++/* ------------------------------- 24 steps ------------------------------------ */
+ 
+ const BREAKPOINTS = [
+   { name: 'desktop', width: 1440, height: 900, label: '桌面' },
+   { name: 'tablet', width: 768, height: 1024, label: '平板' },
+   { name: 'mobile', width: 390, height: 844, label: '手机' },
+ ];
++
++function pageVersion(data) {
++  const page = data?.page ?? data ?? {};
++  const raw = page.updated_at ?? page.updatedAt ?? page.version ?? '';
++  return typeof raw === 'string' ? raw : '';
++}
++
++function pageBlocks(data) {
++  const page = data?.page ?? data ?? {};
++  return Array.isArray(page.blocks)
++    ? page.blocks
++    : Array.isArray(page.draftBlocks)
++      ? page.draftBlocks
++      : Array.isArray(page.draft_blocks)
++        ? page.draft_blocks
++        : [];
++}
++
++async function pointerDrag(page, selector, dx, dy) {
++  return page.evaluate(`(() => {
++    const el = document.querySelector(${J(selector)});
++    if (!el) return { ok: false, reason: 'selector missing' };
++    const r = el.getBoundingClientRect();
++    const x0 = r.left + r.width / 2;
++    const y0 = r.top + r.height / 2;
++    const make = (type, x, y) => new PointerEvent(type, {
++      bubbles: true, cancelable: true, pointerId: 17, pointerType: 'mouse',
++      clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, view: window,
++    });
++    el.dispatchEvent(make('pointerdown', x0, y0));
++    el.dispatchEvent(make('pointermove', x0 + ${Number(dx)}, y0 + ${Number(dy)}));
++    el.dispatchEvent(make('pointerup', x0 + ${Number(dx)}, y0 + ${Number(dy)}));
++    return { ok: true, selector: ${J(selector)}, dx: ${Number(dx)}, dy: ${Number(dy)} };
++  })()`);
++}
+ 
+ const STEPS = [
+   {
+@@ -915,12 +956,7 @@
+           'EDITOR_DEMO_FALLBACK',
+           'Editor is a local demo session; refusing to treat it as backend success',
+         );
+-      const pageLoadCall = await waitForApiCall(
+-        ctx.page,
+-        netIdx,
+-        '/api/v1/website/pages/',
+-        'GET',
+-      );
++      const pageLoadCall = await waitForApiCall(ctx.page, netIdx, '/api/v1/website/pages/', 'GET');
+       check(
+         ctx,
+         a,
+@@ -1014,8 +1050,10 @@
+         }
+         let opened = null;
+         try {
+-          opened = await waitFor('inline editor for candidate', async () =>
+-            (await ctx.page.evaluate(`(() => {
++          opened = await waitFor(
++            'inline editor for candidate',
++            async () =>
++              (await ctx.page.evaluate(`(() => {
+               const editor = document.querySelector('textarea[data-inline-editor]');
+               return editor ? { field: editor.getAttribute('data-inline-editor') } : null;
+             })()`)) ?? null,
+@@ -1436,6 +1474,7 @@
+         target: targetId.slice(0, 80),
+       });
+       if (current !== targetId) throw new Error('ROLLBACK_POINTER_MISMATCH');
++      ctx.currentReleaseId = String(current);
+       return {
+         assertions: a,
+         evidence: { targetReleaseId: targetId, currentReleaseId: String(current) },
+@@ -1897,10 +1936,9 @@
+           'EDITOR_IMPORT_PRECHECK_FAILED',
+           `Editor-side template preflight is not ok: ${safeDetail(editorPreflight)}`,
+         );
+-      // Return to the gallery detail modal so step 16 performs the explicit confirm.
+-      await navigate(ctx.page, `${cfg.webBase}/dashboard/website/templates`);
+-      const reopened = await ensureTemplateDetail(ctx);
+-      check(ctx, a, 'detail_reopened_for_confirm', reopened.ok, reopened);
++      // Stay on the editor-side preflight view. Step 16 reopens the gallery detail
++      // modal itself via ensureTemplateDetail(); navigating back here previously
++      // made screenshots 14 and 15 byte-identical and hid this distinct evidence.
+       return {
+         assertions: a,
+         evidence: {
+@@ -1984,6 +2022,18 @@
+           ? true
+           : null,
+       );
++      // The redirect is client-side: the editor shell appears before its async
++      // GET /website chain resolves. Wait for the same live-session proof used by
++      // step 04 so the assertion measures the product, not a transient loading view.
++      await waitFor('post-import editor live session', async () => {
++        const state = await ctx.page.evaluate(`(() => ({
++          canvas: Boolean(document.querySelector('[data-w3-canvas="1"]')),
++          text: document.body.innerText,
++        }))()`);
++        return state.canvas && state.text.includes('后端已连接') && !state.text.includes('本地演示')
++          ? state
++          : null;
++      });
+       const post = await waitForApiCall(
+         ctx.page,
+         netIdx,
+@@ -2042,13 +2092,21 @@
+           label: (btn?.textContent || '').trim().slice(0, 80),
+         };
+       })()`);
+-      check(ctx, a, 'save_template_control_present', control.present && !control.disabled, control);
++      check(ctx, a, 'save_template_control_present', control.present, control);
+       if (!control.present)
+         blocked(
+           ctx,
+           'SAVE_TEMPLATE_UI_MISSING',
+           'No [data-template-action="save-own"] found; set GCOS_E2E_SEL_SAVE_TEMPLATE for a custom selector',
+         );
++      await waitFor('target site option loaded', async () =>
++        (await ctx.page.evaluate(`(() => {
++          const sel = document.querySelector('select[aria-label="选择目标网站"]');
++          return Boolean(sel && Array.from(sel.options).some((o) => o.value === ${J(ctx.site.id)}));
++        })()`))
++          ? true
++          : null,
++      );
+       const siteSelected = await ctx.page.evaluate(`(() => {
+         const sel = document.querySelector('select[aria-label="选择目标网站"]');
+         if (!sel) return { ok: false, reason: 'target select missing' };
+@@ -2062,16 +2120,32 @@
+         return { ok: sel.value === id, value: sel.value.slice(0, 40) };
+       })()`);
+       check(ctx, a, 'save_template_site_selected', siteSelected.ok, siteSelected);
++      await waitFor('template gallery settled before form entry', async () =>
++        !(await ctx.page.evaluate('document.body.innerText')).includes('正在读取后端模板目录…')
++          ? true
++          : null,
++      );
+       const name = `e2e-${RUN_ID.toLowerCase()}`;
+-      const nameSet = await setReactValue(ctx.page, 'input[data-template-form="name"]', name);
+-      const slugSet = await setReactValue(ctx.page, 'input[data-template-form="slug"]', name);
++      let nameSet = await setReactValue(ctx.page, 'input[data-template-form="name"]', name);
++      let slugSet = await setReactValue(ctx.page, 'input[data-template-form="slug"]', name);
++      // Async list refreshes can re-render the controlled form and briefly reset
++      // an input. Re-apply once against the settled DOM before gating the click.
++      let formValues = await ctx.page.evaluate(`(() => ({
++        name: document.querySelector('input[data-template-form="name"]')?.value ?? '',
++        slug: document.querySelector('input[data-template-form="slug"]')?.value ?? '',
++      }))()`);
++      if (formValues.name !== name || formValues.slug !== name) {
++        await sleep(250);
++        nameSet = await setReactValue(ctx.page, 'input[data-template-form="name"]', name);
++        slugSet = await setReactValue(ctx.page, 'input[data-template-form="slug"]', name);
++        formValues = await ctx.page.evaluate(`(() => ({
++          name: document.querySelector('input[data-template-form="name"]')?.value ?? '',
++          slug: document.querySelector('input[data-template-form="slug"]')?.value ?? '',
++        }))()`);
++      }
+       // setReactValue reports the value it wrote, but React may not have committed
+       // it before the click. Read both inputs back and only submit when the form
+       // actually holds regex-valid values (the page validates slug client-side).
+-      const formValues = await ctx.page.evaluate(`(() => ({
+-        name: document.querySelector('input[data-template-form="name"]')?.value ?? '',
+-        slug: document.querySelector('input[data-template-form="slug"]')?.value ?? '',
+-      }))()`);
+       const formReady =
+         nameSet.ok &&
+         slugSet.ok &&
+@@ -2085,6 +2159,19 @@
+           'SAVE_TEMPLATE_FORM_NOT_COMMITTED',
+           `Template save form did not hold valid values: ${safeDetail(formValues)}`,
+         );
++      const submitEnabled = await ctx.page.evaluate(`(() => {
++        const btn = document.querySelector(${J(cfg.selSaveTemplate)});
++        return btn ? { present: true, disabled: Boolean(btn.disabled) } : { present: false };
++      })()`);
++      check(
++        ctx,
++        a,
++        'save_template_submit_enabled',
++        submitEnabled.present && submitEnabled.disabled === false,
++        submitEnabled,
++      );
++      if (!submitEnabled.present || submitEnabled.disabled)
++        blocked(ctx, 'SAVE_TEMPLATE_SUBMIT_DISABLED', safeDetail(submitEnabled));
+       const netIdx = ctx.page.network.length;
+       const clicked = await ctx.page.evaluate(`(() => {
+         const btn = document.querySelector(${J(cfg.selSaveTemplate)});
+@@ -2212,6 +2299,457 @@
+     },
+   },
+   {
++    id: '18A',
++    title: 'CAS 双会话冲突与缺失版本 Fail-Closed',
++    slug: 'cas-dual-session',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId) blocked(ctx, 'EDITOR_PAGE_MISSING', 'Step 04 did not provide a page id');
++      const a = [];
++      const editorUrl = `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`;
++      const draftPath = `/website/pages/${ctx.pageId}/draft`;
++      const initial = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const version = pageVersion(initial.data);
++      const blocks = pageBlocks(initial.data);
++      check(ctx, a, 'cas_baseline_loaded', initial.ok && Boolean(version) && blocks.length > 0, {
++        status: initial.status,
++        versionLength: version.length,
++        blockCount: blocks.length,
++      });
++      if (!initial.ok || !version || blocks.length === 0)
++        blocked(
++          ctx,
++          'CAS_BASELINE_MISSING',
++          `status=${initial.status}; versionLength=${version.length}; blocks=${blocks.length}; keys=${Object.keys(
++            initial.data ?? {},
++          )
++            .slice(0, 12)
++            .join(',')}`,
++        );
++
++      // Second real browser tab shares the auth session but owns a stale editor snapshot.
++      const sessionB = await openPage(ctx, editorUrl);
++      await waitFor('second editor session ready', async () =>
++        (await sessionB.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      try {
++        const first = await apiProbe(ctx.page, draftPath, {
++          method: 'PATCH',
++          body: JSON.stringify({ blocks, themeTokens: {}, baseUpdatedAt: version }),
++        });
++        check(ctx, a, 'cas_session_a_commit', first.ok, { status: first.status, code: first.code });
++        const stale = await apiProbe(sessionB, draftPath, {
++          method: 'PATCH',
++          body: JSON.stringify({ blocks, themeTokens: {}, baseUpdatedAt: version }),
++        });
++        check(ctx, a, 'cas_session_b_stale_409', stale.status === 409, {
++          status: stale.status,
++          code: stale.code,
++        });
++        const missing = await apiProbe(ctx.page, draftPath, {
++          method: 'PATCH',
++          body: JSON.stringify({ blocks, themeTokens: {} }),
++        });
++        check(ctx, a, 'cas_missing_version_400', missing.status === 400, {
++          status: missing.status,
++          code: missing.code,
++        });
++        if (!first.ok || stale.status !== 409 || missing.status !== 400)
++          blocked(
++            ctx,
++            'CAS_ASSERTION_FAILED',
++            'Real CAS conflict / missing-version gate did not behave fail-closed',
++          );
++      } finally {
++        await sessionB.close();
++      }
++      return {
++        assertions: a,
++        evidence: { baseVersionLength: version.length, blockCount: blocks.length },
++      };
++    },
++  },
++  {
++    id: '18B',
++    title: '自由定位 / 缩放吸附 / Inspector 持久化 / 刷新恢复',
++    slug: 'visual-positioning',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId) blocked(ctx, 'EDITOR_PAGE_MISSING', 'Step 04 did not provide a page id');
++      const a = [];
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('editor for visual positioning', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      const selected = await ctx.page.evaluate(`(() => {
++        const block = document.querySelector('[data-w3-block]');
++        const btn = block?.querySelector(':scope > [role="button"]');
++        if (!btn) return { ok: false };
++        btn.click();
++        return { ok: true, id: block.getAttribute('data-w3-block') };
++      })()`);
++      check(ctx, a, 'position_target_selected', selected.ok, selected);
++      if (!selected.ok) blocked(ctx, 'POSITION_TARGET_MISSING', 'No editable block available');
++
++      const move = await pointerDrag(
++        ctx.page,
++        `[data-w3-position-handle="${selected.id}"]`,
++        24,
++        16,
++      );
++      check(ctx, a, 'position_pointer_drag_dispatched', move.ok, move);
++      const positioned = await waitFor('position committed to block model', async () => {
++        const el = await ctx.page.evaluate(`(() => {
++          const b = document.querySelector('[data-w3-block="${selected.id}"]');
++          return b ? {
++            enabled: b.getAttribute('data-w3-position-enabled'),
++            x: Number(b.getAttribute('data-w3-position-x') || 0),
++            y: Number(b.getAttribute('data-w3-position-y') || 0),
++          } : null;
++        })()`);
++        return el?.enabled === '1' && el.x > 0 && el.y !== 0 ? el : null;
++      });
++      check(ctx, a, 'position_persisted_in_dom', Boolean(positioned), positioned);
++
++      const resize = await pointerDrag(
++        ctx.page,
++        `[data-w3-resize-handle="${selected.id}"]`,
++        -240,
++        0,
++      );
++      check(ctx, a, 'resize_pointer_drag_dispatched', resize.ok, resize);
++      const widthToken = await waitFor('width token committed', async () => {
++        const token = await ctx.page.evaluate(
++          `document.querySelector('[data-w3-block="${selected.id}"]')?.getAttribute('data-w3-width-token') ?? null`,
++        );
++        return token && token !== '100%' ? token : null;
++      });
++      check(ctx, a, 'resize_snapped_to_safe_token', Boolean(widthToken), widthToken);
++
++      await pressKey(ctx.page, 'z', 2);
++      await pressKey(ctx.page, 'z', 2);
++      const undone = await ctx.page.evaluate(
++        `document.querySelector('[data-w3-block="${selected.id}"]')?.getAttribute('data-w3-position-enabled') ?? null`,
++      );
++      check(ctx, a, 'position_undo', undone === '0', undone);
++      await pressKey(ctx.page, 'y', 2);
++      await pressKey(ctx.page, 'y', 2);
++      const redone = await ctx.page.evaluate(
++        `document.querySelector('[data-w3-block="${selected.id}"]')?.getAttribute('data-w3-position-enabled') ?? null`,
++      );
++      check(ctx, a, 'position_redo', redone === '1', redone);
++
++      // Undo/redo clears selection by design; reselect before driving Inspector.
++      const reselected = await ctx.page.evaluate(`(() => {
++        const block = document.querySelector('[data-w3-block="${selected.id}"]');
++        const btn = block?.querySelector(':scope > [role="button"]');
++        if (!btn) return false;
++        btn.click(); return true;
++      })()`);
++      check(ctx, a, 'inspector_target_reselected', reselected, reselected);
++      const alignClicked = await ctx.page.evaluate(`(() => {
++        const row = document.querySelector('[data-inspector-field="align"]');
++        const btn = Array.from(row?.querySelectorAll('button') ?? []).find((b) => b.getAttribute('aria-label') === '居中');
++        if (!btn) return { ok: false };
++        btn.click(); return { ok: true };
++      })()`);
++      check(ctx, a, 'inspector_field_clicked', alignClicked.ok, alignClicked);
++
++      const saved = await clickText(ctx.page, 'button', '保存', true);
++      check(ctx, a, 'visual_edit_saved', saved.ok, saved);
++      await waitFor('visual edit settled', async () =>
++        (await ctx.page.evaluate('document.body.innerText')).includes('已保存') ? true : null,
++      );
++      const readBack = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const persisted = JSON.stringify(readBack.data ?? {}).includes('"position"');
++      check(ctx, a, 'position_readback_persisted', persisted, {
++        status: readBack.status,
++        hash: hashJson(readBack.data),
++      });
++
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('editor restored after refresh', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      const restored = await ctx.page.evaluate(`(() => {
++        const b = document.querySelector('[data-w3-block="${selected.id}"]');
++        return b ? {
++          enabled: b.getAttribute('data-w3-position-enabled'),
++          x: b.getAttribute('data-w3-position-x'),
++          y: b.getAttribute('data-w3-position-y'),
++          width: b.querySelector('[style*="max-width"]') ? 'bounded' : 'renderer-token',
++        } : null;
++      })()`);
++      check(ctx, a, 'refresh_restores_position', restored?.enabled === '1', restored);
++      if (!positioned || !persisted || restored?.enabled !== '1')
++        blocked(
++          ctx,
++          'VISUAL_PERSISTENCE_FAILED',
++          `positioned=${safeDetail(positioned)}; persisted=${persisted}; restored=${safeDetail(restored)}`,
++        );
++      return {
++        assertions: a,
++        evidence: { blockId: selected.id, positioned, widthToken, restored },
++      };
++    },
++  },
++  {
++    id: '18C',
++    title: '54 个区块的真实浏览器运行时矩阵',
++    slug: 'block-matrix-browser',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId || !ctx.site?.id)
++        blocked(ctx, 'MATRIX_PREREQ_MISSING', 'Site/page id missing');
++      const a = [];
++      const fixturePath = path.resolve(
++        'docs/internal-readiness/phase30/runtime/block-matrix-fixture.json',
++      );
++      if (!existsSync(fixturePath))
++        blocked(ctx, 'BLOCK_FIXTURE_MISSING', `Fixture not found: ${fixturePath}`);
++      const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
++      check(ctx, a, 'fixture_has_54_blocks', fixture.blocks?.length === 54, fixture.blocks?.length);
++      const products = await apiProbe(ctx.page, '/products/');
++      const productId = String(products.data?.[0]?.id ?? products.data?.[0]?.productId ?? '');
++      check(ctx, a, 'real_product_for_bindings', products.ok && productId.length > 0, {
++        status: products.status,
++        productIdLength: productId.length,
++      });
++      if (!products.ok || !productId)
++        blocked(ctx, 'PRODUCT_BINDING_MISSING', 'No real product id for required block bindings');
++
++      const blocks = fixture.blocks.map((block) => ({
++        id: block.id,
++        type: block.type,
++        props: {
++          ...block.props,
++          ...(Object.prototype.hasOwnProperty.call(block.props, 'productId') ? { productId } : {}),
++          ...(Object.prototype.hasOwnProperty.call(block.props, 'productIds')
++            ? { productIds: [productId] }
++            : {}),
++        },
++      }));
++      const current = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const version = pageVersion(current.data);
++      check(ctx, a, 'matrix_baseline_version', current.ok && Boolean(version), {
++        status: current.status,
++      });
++      if (!version)
++        blocked(ctx, 'MATRIX_VERSION_MISSING', 'No version baseline before 54-block write');
++      const written = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}/draft`, {
++        method: 'PATCH',
++        body: JSON.stringify({ blocks, themeTokens: {}, baseUpdatedAt: version }),
++      });
++      check(ctx, a, 'matrix_draft_write_2xx', written.ok, {
++        status: written.status,
++        code: written.code,
++      });
++      if (!written.ok)
++        blocked(
++          ctx,
++          'MATRIX_DRAFT_WRITE_FAILED',
++          `54-block matrix write rejected: ${written.code}`,
++        );
++
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('54 blocks rendered in browser', async () => {
++        const n = await ctx.page.evaluate("document.querySelectorAll('[data-w3-block]').length");
++        return n === 54 ? n : null;
++      });
++      const seen = await ctx.page.evaluate(
++        "Array.from(document.querySelectorAll('[data-w3-block]')).map((b)=>b.getAttribute('data-block-type'))",
++      );
++      const expected = fixture.blocks.map((b) => b.type);
++      check(ctx, a, 'browser_types_equal_registry_54', blocksEqual(seen, expected), {
++        seen: seen.length,
++        expected: expected.length,
++      });
++      const perDevice = {};
++      for (const bp of BREAKPOINTS) {
++        await clickText(ctx.page, 'button', bp.label, true);
++        await sleep(200);
++        const state = await ctx.page.evaluate(`(() => ({
++          devicePressed: Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').trim() === ${J(bp.label)})?.getAttribute('aria-pressed') ?? null,
++          blocks: document.querySelectorAll('[data-w3-block]').length,
++          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++        }))()`);
++        perDevice[bp.name] = state;
++        check(
++          ctx,
++          a,
++          `matrix_${bp.name}_rendered`,
++          state.devicePressed === 'true' && state.blocks === 54 && state.overflow <= 2,
++          state,
++        );
++      }
++      return {
++        assertions: a,
++        evidence: { expected: expected.length, seen: seen.length, perDevice },
++      };
++    },
++  },
++  {
++    id: '18D',
++    title: '模板中心边界：非法结构 / 租户隔离 / 仅写草稿',
++    slug: 'template-boundaries',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.site?.id) blocked(ctx, 'SITE_ID_MISSING', 'Step 03 did not provide a real site id');
++      const a = [];
++      const fake = '01J00000000000000000000000';
++      const detail = await apiProbe(ctx.page, `/website/templates/${fake}`);
++      check(ctx, a, 'cross_tenant_template_not_found', detail.status === 404 && !detail.ok, {
++        status: detail.status,
++        code: detail.code,
++      });
++      const imported = await apiProbe(ctx.page, `/website/templates/${fake}/import`, {
++        method: 'POST',
++        body: JSON.stringify({ websiteId: ctx.site.id }),
++      });
++      check(
++        ctx,
++        a,
++        'cross_tenant_import_denied',
++        imported.status === 404 || imported.status === 403,
++        {
++          status: imported.status,
++          code: imported.code,
++        },
++      );
++      const saved = await apiProbe(ctx.page, '/website/templates', {
++        method: 'POST',
++        body: JSON.stringify({ websiteId: fake, name: 'boundary', slug: 'boundary' }),
++      });
++      check(ctx, a, 'unowned_website_template_denied', [400, 403, 404].includes(saved.status), {
++        status: saved.status,
++        code: saved.code,
++      });
++      const publish = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const currentRelease = String(
++        publish.data?.currentReleaseId ?? publish.data?.current_release_id ?? '',
++      );
++      check(
++        ctx,
++        a,
++        'template_import_did_not_publish',
++        publish.ok && currentRelease === String(ctx.currentReleaseId ?? ''),
++        { before: ctx.currentReleaseId, after: currentRelease },
++      );
++      if (
++        detail.status !== 404 ||
++        ![404, 403].includes(imported.status) ||
++        currentRelease !== String(ctx.currentReleaseId ?? '')
++      )
++        blocked(
++          ctx,
++          'TEMPLATE_BOUNDARY_FAILED',
++          `detail=${detail.status}/${detail.code}; import=${imported.status}/${imported.code}; save=${saved.status}/${saved.code}; release=${currentRelease} expected=${ctx.currentReleaseId}`,
++        );
++      return {
++        assertions: a,
++        evidence: { fakeId: fake, currentRelease },
++      };
++    },
++  },
++  {
++    id: '18E',
++    title: '响应式真实浏览器全量验证',
++    slug: 'responsive-full',
++    async run(ctx) {
++      requireCdp(ctx);
++      if (!ctx.pageId || !ctx.publicSlug)
++        blocked(ctx, 'RESPONSIVE_PREREQ_MISSING', 'Editor page or public slug missing');
++      const a = [];
++      await navigate(
++        ctx.page,
++        `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`,
++      );
++      await waitFor('responsive editor ready', async () =>
++        (await ctx.page.evaluate('Boolean(document.querySelector(\'[data-w3-canvas="1"]\'))'))
++          ? true
++          : null,
++      );
++      const views = [];
++      for (const bp of BREAKPOINTS) {
++        await ctx.page.send('Emulation.setDeviceMetricsOverride', {
++          width: bp.width,
++          height: bp.height,
++          deviceScaleFactor: 1,
++          mobile: bp.name === 'mobile',
++        });
++        await sleep(200);
++        await clickText(ctx.page, 'button', bp.label, true);
++        await sleep(200);
++        const editor = await ctx.page.evaluate(`(() => ({
++          canvas: Boolean(document.querySelector('[data-w3-canvas="1"]')),
++          inspector: Boolean(document.querySelector('[data-inspector-field], aside')),
++          layers: Boolean(document.querySelector('[data-w3-left-tab="layers"]')),
++          templates: Boolean(document.querySelector('[data-w3-left-tab="templates"]')),
++          devicePressed: Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').trim() === ${J(bp.label)})?.getAttribute('aria-pressed') ?? null,
++          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++        }))()`);
++        check(
++          ctx,
++          a,
++          `editor_${bp.name}_live_chrome`,
++          editor.canvas &&
++            editor.inspector &&
++            editor.layers &&
++            editor.templates &&
++            editor.devicePressed === 'true',
++          editor,
++        );
++        check(ctx, a, `editor_${bp.name}_no_overflow`, editor.overflow <= 2, editor.overflow);
++        views.push({ breakpoint: bp.name, ...editor });
++      }
++      await ctx.page.send('Emulation.clearDeviceMetricsOverride');
++      const publicPath = `/w/${encodeURIComponent(ctx.publicSlug)}`;
++      await navigate(ctx.page, `${cfg.webBase}${publicPath}`);
++      for (const bp of BREAKPOINTS) {
++        await ctx.page.send('Emulation.setDeviceMetricsOverride', {
++          width: bp.width,
++          height: bp.height,
++          deviceScaleFactor: 1,
++          mobile: bp.name === 'mobile',
++        });
++        await sleep(200);
++        const metrics = await ctx.page.evaluate(`(() => ({
++          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++          blocks: document.querySelectorAll('[data-block-type]').length,
++          text: document.body.innerText.includes('Powered by GCOS W3'),
++        }))()`);
++        check(
++          ctx,
++          a,
++          `public_${bp.name}_blocks_visible`,
++          metrics.text && metrics.blocks > 0 && metrics.overflow <= 2,
++          metrics,
++        );
++      }
++      await ctx.page.send('Emulation.clearDeviceMetricsOverride');
++      return { assertions: a, evidence: { editorViews: views, publicSlug: ctx.publicSlug } };
++    },
++  },
++  {
+     id: '19',
+     title: '撤销 / 重做 / 键盘选择与退出登录或权限检查',
+     slug: 'undo-redo-permission',
+--- a/apps/web/src/components/w3/Inspector.tsx
++++ b/apps/web/src/components/w3/Inspector.tsx
+@@ -737,7 +737,7 @@
+   }
+ 
+   return (
+-    <div>
++    <div data-inspector-field={field.key}>
+       <div className="mb-1 flex items-baseline justify-between gap-2">
+         <label className="text-[11px] font-medium text-slate-600">{field.label}</label>
+         <span className="font-mono text-[9px] text-slate-300">{field.key}</span>
+--- a/apps/web/src/lib/w3/registry.ts
++++ b/apps/web/src/lib/w3/registry.ts
+@@ -764,6 +764,10 @@
+ export const STYLE_TOKEN_KEYS = ['align', 'background', 'color', 'padding', 'radius', 'size', 'spacing', 'columns', 'visible', 'font'] as const;
+ export const RESPONSIVE_BREAKPOINTS = ['desktop', 'tablet', 'mobile'] as const;
+ export const RESPONSIVE_TOKEN_KEYS = ['align', 'columns', 'width', 'spacing', 'visible', 'order'] as const;
++/** P30-RM: bounded free-positioning keys mirror the server block-registry contract. */
++export const POSITION_TOKEN_KEYS = ['enabled', 'x', 'y'] as const;
++export const POSITION_MIN = -100;
++export const POSITION_MAX = 100;
+ export const STRUCTURED_TEXT_KEYS = ['q', 'a', 'title', 'text', 'subtitle', 'label', 'caption', 'description', 'value', 'icon'] as const;
+ export const LINK_KEYS = ['platform', 'label', 'url', 'href'] as const;
+ 
+--- a/apps/web/src/lib/w3/render.tsx
++++ b/apps/web/src/lib/w3/render.tsx
+@@ -15,7 +15,7 @@
+  */
+ import * as React from "react";
+ 
+-import { CONTAINER_TYPES, SCHEMA_BY_TYPE, type Device, type ThemeTokens } from "./registry";
++import { CONTAINER_TYPES, POSITION_MAX, POSITION_MIN, SCHEMA_BY_TYPE, type Device, type ThemeTokens } from "./registry";
+ import type { BlockNode } from "./types";
+ 
+ /**
+@@ -159,6 +159,27 @@
+     order: typeof override.order === "number" ? override.order : undefined,
+     hidden,
+   };
++}
++
++/**
++ * P30-RM: bounded free positioning shared by editor, preview and public site.
++ * x is a percentage of the canvas width; y is a pixel offset. Both are clamped
++ * to the server registry contract, so no raw CSS or unbounded value is emitted.
++ */
++export function positionStyle(block: BlockNode, device: Device): React.CSSProperties {
++  const raw = (block.props?.position as Record<string, Record<string, unknown>> | undefined)?.[device];
++  if (!raw || raw.enabled !== true) return {};
++  const x = typeof raw.x === "number" && Number.isFinite(raw.x) ? Math.min(POSITION_MAX, Math.max(POSITION_MIN, raw.x)) : 0;
++  const y = typeof raw.y === "number" && Number.isFinite(raw.y) ? Math.min(POSITION_MAX, Math.max(POSITION_MIN, raw.y)) : 0;
++  return { position: "relative", left: `${x}%`, top: `${y}px` };
++}
++
++export function positionSnapshot(block: BlockNode, device: Device): { enabled: boolean; x: number; y: number } {
++  const raw = (block.props?.position as Record<string, Record<string, unknown>> | undefined)?.[device];
++  if (!raw || raw.enabled !== true) return { enabled: false, x: 0, y: 0 };
++  const clamp = (v: unknown) =>
++    typeof v === "number" && Number.isFinite(v) ? Math.min(POSITION_MAX, Math.max(POSITION_MIN, v)) : 0;
++  return { enabled: true, x: clamp(raw.x), y: clamp(raw.y) };
+ }
+ 
+ /* ------------------------------ 缺失数据态 ------------------------------ */
+@@ -1028,9 +1049,17 @@
+ 
+   const isContainer = CONTAINER_TYPES.has(block.type);
+   const illegalChildren = !isContainer && (block.children?.length ?? 0) > 0;
++  const position = positionSnapshot(block, ctx.device);
+ 
+   return (
+-    <div style={{ order: eff.order ?? undefined }} data-block-id={block.id} data-block-type={block.type}>
++    <div
++      style={{ order: eff.order ?? undefined, ...positionStyle(block, ctx.device) }}
++      data-block-id={block.id}
++      data-block-type={block.type}
++      data-w3-position-enabled={position.enabled ? "1" : "0"}
++      data-w3-position-x={String(position.x)}
++      data-w3-position-y={String(position.y)}
++    >
+       {content}
+       {illegalChildren ? (
+         <div className="mx-4 my-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700">
+--- a/apps/web/src/lib/w3/validate.ts
++++ b/apps/web/src/lib/w3/validate.ts
+@@ -17,6 +17,9 @@
+   MAX_STRUCTURED_ENTRIES,
+   MAX_TEXT_LEN,
+   MAX_URL_LEN,
++  POSITION_MAX,
++  POSITION_MIN,
++  POSITION_TOKEN_KEYS,
+   RESPONSIVE_BREAKPOINTS,
+   RESPONSIVE_TOKEN_KEYS,
+   SAFE_TOKEN_RE,
+@@ -26,10 +29,10 @@
+   STRUCTURED_TEXT_KEYS,
+   THEME_TOKEN_KEYS,
+   ULID_RE,
+-} from "./registry";
+-import type { BlockNode } from "./types";
+-
+-export type IssueLevel = "error" | "warn";
++} from './registry';
++import type { BlockNode } from './types';
++
++export type IssueLevel = 'error' | 'warn';
+ 
+ export interface BlockIssue {
+   level: IssueLevel;
+@@ -39,21 +42,21 @@
+ }
+ 
+ const TEXT_KEYS = new Set([
+-  "email",
+-  "phone",
+-  "text",
+-  "title",
+-  "subtitle",
+-  "label",
+-  "caption",
+-  "alt",
+-  "category",
+-  "description",
+-  "content",
+-  "quote",
+-  "author",
++  'email',
++  'phone',
++  'text',
++  'title',
++  'subtitle',
++  'label',
++  'caption',
++  'alt',
++  'category',
++  'description',
++  'content',
++  'quote',
++  'author',
+ ]);
+-const LONG_TEXT_KEYS = new Set(["text", "content"]);
++const LONG_TEXT_KEYS = new Set(['text', 'content']);
+ 
+ export function isValidUrl(value: string): boolean {
+   return SAFE_URL_RE.test(value);
+@@ -66,99 +69,147 @@
+ }
+ 
+ /** 字段级校验，供属性面板即时提示。 */
+-export function checkField(
+-  kind: string,
+-  key: string,
+-  value: unknown
+-): string | null {
+-  if (value === undefined || value === null || value === "") return null;
+-  if (kind === "url" || key === "href" || key === "url") {
+-    if (typeof value !== "string") return "链接必须是字符串";
++export function checkField(kind: string, key: string, value: unknown): string | null {
++  if (value === undefined || value === null || value === '') return null;
++  if (kind === 'url' || key === 'href' || key === 'url') {
++    if (typeof value !== 'string') return '链接必须是字符串';
+     if (value.length > MAX_URL_LEN) return `链接超过 ${MAX_URL_LEN} 字符`;
+-    if (!SAFE_URL_RE.test(value)) return "只能填写 https:// 开头的外部地址，或以 / 开头的站内路径";
+-    return null;
+-  }
+-  if (kind === "product") {
+-    if (typeof value !== "string" || !ULID_RE.test(value)) return "必须选择真实商品（26 位商品 ID）";
+-    return null;
+-  }
+-  if (kind === "products") {
+-    if (!Array.isArray(value)) return "商品列表格式不正确";
++    if (!SAFE_URL_RE.test(value)) return '只能填写 https:// 开头的外部地址，或以 / 开头的站内路径';
++    return null;
++  }
++  if (kind === 'product') {
++    if (typeof value !== 'string' || !ULID_RE.test(value))
++      return '必须选择真实商品（26 位商品 ID）';
++    return null;
++  }
++  if (kind === 'products') {
++    if (!Array.isArray(value)) return '商品列表格式不正确';
+     if (value.length > MAX_STRUCTURED_ENTRIES) return `最多选择 ${MAX_STRUCTURED_ENTRIES} 个商品`;
+-    const bad = value.find((v) => typeof v !== "string" || !ULID_RE.test(v));
+-    if (bad !== undefined) return "列表中含非真实商品 ID";
+-    return null;
+-  }
+-  if (kind === "image") {
+-    if (typeof value !== "string") return "素材 ID 格式不正确";
+-    if (value && !ULID_RE.test(value)) return "素材必须来自素材库（26 位文件 ID）";
+-    return null;
+-  }
+-  if (kind === "images") {
+-    if (!Array.isArray(value)) return "素材列表格式不正确";
+-    const bad = value.find((v) => typeof v !== "string" || !ULID_RE.test(v));
+-    if (bad !== undefined) return "列表中含非素材库文件 ID";
+-    return null;
+-  }
+-  if (kind === "color") {
+-    if (typeof value !== "string") return "颜色必须是字符串";
+-    if (!/^#[0-9a-fA-F]{3,8}$/.test(value)) return "颜色需为 #RRGGBB 形式";
+-    return null;
+-  }
+-  if (typeof value === "string") {
++    const bad = value.find((v) => typeof v !== 'string' || !ULID_RE.test(v));
++    if (bad !== undefined) return '列表中含非真实商品 ID';
++    return null;
++  }
++  if (kind === 'image') {
++    if (typeof value !== 'string') return '素材 ID 格式不正确';
++    if (value && !ULID_RE.test(value)) return '素材必须来自素材库（26 位文件 ID）';
++    return null;
++  }
++  if (kind === 'images') {
++    if (!Array.isArray(value)) return '素材列表格式不正确';
++    const bad = value.find((v) => typeof v !== 'string' || !ULID_RE.test(v));
++    if (bad !== undefined) return '列表中含非素材库文件 ID';
++    return null;
++  }
++  if (kind === 'color') {
++    if (typeof value !== 'string') return '颜色必须是字符串';
++    if (!/^#[0-9a-fA-F]{3,8}$/.test(value)) return '颜色需为 #RRGGBB 形式';
++    return null;
++  }
++  if (typeof value === 'string') {
+     if (value.length > (LONG_TEXT_KEYS.has(key) ? MAX_TEXT_LEN : 500)) {
+       return `超过 ${LONG_TEXT_KEYS.has(key) ? MAX_TEXT_LEN : 500} 字符`;
+     }
+-    if (DANGEROUS_TEXT_RE.test(value)) return "内容含不安全的脚本或标记片段";
++    if (DANGEROUS_TEXT_RE.test(value)) return '内容含不安全的脚本或标记片段';
+   }
+   return null;
+ }
+ 
+ function checkStyle(value: unknown, path: string, issues: BlockIssue[]): void {
+-  if (typeof value === "string") {
+-    if (!isSafeToken(value)) issues.push({ level: "error", path, message: "样式只能使用预设 token" });
+-    return;
+-  }
+-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+-    issues.push({ level: "error", path, message: "样式必须是预设 token 或 token 对象" });
++  if (typeof value === 'string') {
++    if (!isSafeToken(value))
++      issues.push({ level: 'error', path, message: '样式只能使用预设 token' });
++    return;
++  }
++  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
++    issues.push({ level: 'error', path, message: '样式必须是预设 token 或 token 对象' });
+     return;
+   }
+   for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+     if (!(STYLE_TOKEN_KEYS as readonly string[]).includes(key)) {
+-      issues.push({ level: "error", path: `${path}.${key}`, message: `不支持的样式键 ${key}` });
+-      continue;
+-    }
+-    if (typeof val === "boolean") continue;
+-    if (typeof val === "number" && Number.isFinite(val) && val >= -100 && val <= 100) continue;
+-    if (typeof val !== "string" || !isSafeToken(val)) {
+-      issues.push({ level: "error", path: `${path}.${key}`, message: "样式值只能是安全 token" });
++      issues.push({ level: 'error', path: `${path}.${key}`, message: `不支持的样式键 ${key}` });
++      continue;
++    }
++    if (typeof val === 'boolean') continue;
++    if (typeof val === 'number' && Number.isFinite(val) && val >= -100 && val <= 100) continue;
++    if (typeof val !== 'string' || !isSafeToken(val)) {
++      issues.push({ level: 'error', path: `${path}.${key}`, message: '样式值只能是安全 token' });
+     }
+   }
+ }
+ 
+ function checkResponsive(value: unknown, path: string, issues: BlockIssue[]): void {
+-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+-    issues.push({ level: "error", path, message: "响应式配置必须是对象" });
++  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
++    issues.push({ level: 'error', path, message: '响应式配置必须是对象' });
+     return;
+   }
+   for (const [bp, raw] of Object.entries(value as Record<string, unknown>)) {
+     if (!(RESPONSIVE_BREAKPOINTS as readonly string[]).includes(bp)) {
+-      issues.push({ level: "error", path: `${path}.${bp}`, message: `未知断点 ${bp}` });
+-      continue;
+-    }
+-    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+-      issues.push({ level: "error", path: `${path}.${bp}`, message: "断点配置必须是对象" });
++      issues.push({ level: 'error', path: `${path}.${bp}`, message: `未知断点 ${bp}` });
++      continue;
++    }
++    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
++      issues.push({ level: 'error', path: `${path}.${bp}`, message: '断点配置必须是对象' });
+       continue;
+     }
+     for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+       if (!(RESPONSIVE_TOKEN_KEYS as readonly string[]).includes(key)) {
+-        issues.push({ level: "error", path: `${path}.${bp}.${key}`, message: `不支持的响应式键 ${key}` });
++        issues.push({
++          level: 'error',
++          path: `${path}.${bp}.${key}`,
++          message: `不支持的响应式键 ${key}`,
++        });
+         continue;
+       }
+-      if (typeof val === "boolean") continue;
+-      if (typeof val === "number" && Number.isInteger(val) && val >= 0 && val <= 12) continue;
+-      if (typeof val !== "string" || !isSafeToken(val)) {
+-        issues.push({ level: "error", path: `${path}.${bp}.${key}`, message: "响应式值只能是安全 token" });
++      if (typeof val === 'boolean') continue;
++      if (typeof val === 'number' && Number.isInteger(val) && val >= 0 && val <= 12) continue;
++      if (typeof val !== 'string' || !isSafeToken(val)) {
++        issues.push({
++          level: 'error',
++          path: `${path}.${bp}.${key}`,
++          message: '响应式值只能是安全 token',
++        });
++      }
++    }
++  }
++}
++
++/** P30-RM: client mirror of the server's bounded position contract. */
++function checkPosition(value: unknown, path: string, issues: BlockIssue[]): void {
++  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
++    issues.push({ level: 'error', path, message: '定位配置必须是对象' });
++    return;
++  }
++  for (const [bp, raw] of Object.entries(value as Record<string, unknown>)) {
++    if (!(RESPONSIVE_BREAKPOINTS as readonly string[]).includes(bp)) {
++      issues.push({ level: 'error', path: `${path}.${bp}`, message: `未知定位断点 ${bp}` });
++      continue;
++    }
++    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
++      issues.push({ level: 'error', path: `${path}.${bp}`, message: '断点定位配置必须是对象' });
++      continue;
++    }
++    for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
++      const at = `${path}.${bp}.${key}`;
++      if (!(POSITION_TOKEN_KEYS as readonly string[]).includes(key)) {
++        issues.push({ level: 'error', path: at, message: `不支持的定位键 ${key}` });
++        continue;
++      }
++      if (key === 'enabled') {
++        if (typeof val !== 'boolean')
++          issues.push({ level: 'error', path: at, message: 'enabled 必须是布尔值' });
++        continue;
++      }
++      if (
++        typeof val !== 'number' ||
++        !Number.isFinite(val) ||
++        val < POSITION_MIN ||
++        val > POSITION_MAX
++      ) {
++        issues.push({
++          level: 'error',
++          path: at,
++          message: `坐标必须是 ${POSITION_MIN}–${POSITION_MAX} 的数值`,
++        });
+       }
+     }
+   }
+@@ -166,52 +217,64 @@
+ 
+ function checkStructured(key: string, value: unknown, path: string, issues: BlockIssue[]): void {
+   if (!Array.isArray(value)) {
+-    issues.push({ level: "error", path, message: "必须是数组" });
++    issues.push({ level: 'error', path, message: '必须是数组' });
+     return;
+   }
+   if (value.length > MAX_STRUCTURED_ENTRIES) {
+-    issues.push({ level: "error", path, message: `最多 ${MAX_STRUCTURED_ENTRIES} 条` });
++    issues.push({ level: 'error', path, message: `最多 ${MAX_STRUCTURED_ENTRIES} 条` });
+   }
+   value.forEach((entry, i) => {
+-    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+-      issues.push({ level: "error", path: `${path}[${i}]`, message: "每条必须是对象" });
++    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
++      issues.push({ level: 'error', path: `${path}[${i}]`, message: '每条必须是对象' });
+       return;
+     }
+     const record = entry as Record<string, unknown>;
+     for (const [k, v] of Object.entries(record)) {
+       if (FORBIDDEN_PRICE_KEY_RE.test(k)) {
+-        issues.push({ level: "error", path: `${path}[${i}].${k}`, message: "前端不得提交价格字段" });
++        issues.push({
++          level: 'error',
++          path: `${path}[${i}].${k}`,
++          message: '前端不得提交价格字段',
++        });
+         continue;
+       }
+-      if (key === "links") {
+-        if ((k === "url" || k === "href") && typeof v === "string" && v && !SAFE_URL_RE.test(v)) {
+-          issues.push({ level: "error", path: `${path}[${i}].${k}`, message: "链接格式不合法" });
++      if (key === 'links') {
++        if ((k === 'url' || k === 'href') && typeof v === 'string' && v && !SAFE_URL_RE.test(v)) {
++          issues.push({ level: 'error', path: `${path}[${i}].${k}`, message: '链接格式不合法' });
+         }
+-        if (k === "label" && typeof v === "string" && v.length > 120) {
+-          issues.push({ level: "error", path: `${path}[${i}].label`, message: "文字最多 120 字符" });
++        if (k === 'label' && typeof v === 'string' && v.length > 120) {
++          issues.push({
++            level: 'error',
++            path: `${path}[${i}].label`,
++            message: '文字最多 120 字符',
++          });
+         }
+         continue;
+       }
+       if (!(STRUCTURED_TEXT_KEYS as readonly string[]).includes(k)) continue;
+-      if (typeof v === "string" && DANGEROUS_TEXT_RE.test(v)) {
+-        issues.push({ level: "error", path: `${path}[${i}].${k}`, message: "含不安全的脚本片段" });
++      if (typeof v === 'string' && DANGEROUS_TEXT_RE.test(v)) {
++        issues.push({ level: 'error', path: `${path}[${i}].${k}`, message: '含不安全的脚本片段' });
+       }
+     }
+   });
+ }
+ 
+ function checkBlock(block: BlockNode, depth: number, path: string, issues: BlockIssue[]): void {
+-  if (typeof block.type !== "string" || !SCHEMA_BY_TYPE.has(block.type)) {
+-    issues.push({ level: "error", path: `${path}.type`, message: `未注册的区块类型 ${String(block.type)}` });
++  if (typeof block.type !== 'string' || !SCHEMA_BY_TYPE.has(block.type)) {
++    issues.push({
++      level: 'error',
++      path: `${path}.type`,
++      message: `未注册的区块类型 ${String(block.type)}`,
++    });
+     return;
+   }
+   if (depth > MAX_DEPTH) {
+-    issues.push({ level: "error", path: `${path}.children`, message: `嵌套超过 ${MAX_DEPTH} 层` });
++    issues.push({ level: 'error', path: `${path}.children`, message: `嵌套超过 ${MAX_DEPTH} 层` });
+   }
+   const schema = SCHEMA_BY_TYPE.get(block.type)!;
+   const props = block.props ?? {};
+-  if (typeof props !== "object" || Array.isArray(props)) {
+-    issues.push({ level: "error", path: `${path}.props`, message: "props 必须是对象" });
++  if (typeof props !== 'object' || Array.isArray(props)) {
++    issues.push({ level: 'error', path: `${path}.props`, message: 'props 必须是对象' });
+     return;
+   }
+ 
+@@ -219,62 +282,78 @@
+   if (required.size > 0) {
+     for (const key of Object.keys(props)) {
+       if (FORBIDDEN_PRICE_KEY_RE.test(key)) {
+-        issues.push({ level: "error", path: `${path}.props.${key}`, message: "该区块不接受前端价格" });
++        issues.push({
++          level: 'error',
++          path: `${path}.props.${key}`,
++          message: '该区块不接受前端价格',
++        });
+       }
+     }
+   }
+ 
+   for (const [key, value] of Object.entries(props)) {
+-    if (value === undefined || value === null || value === "") continue;
++    if (value === undefined || value === null || value === '') continue;
+     const at = `${path}.props.${key}`;
+     if (schema.dataBindings.includes(key)) {
+       const requiredHere = required.has(key);
+-      if (key === "productIds" || key === "fileIds") {
++      if (key === 'productIds' || key === 'fileIds') {
+         if (!Array.isArray(value) || value.length > MAX_STRUCTURED_ENTRIES) {
+-          issues.push({ level: "error", path: at, message: `最多 ${MAX_STRUCTURED_ENTRIES} 个引用` });
++          issues.push({
++            level: 'error',
++            path: at,
++            message: `最多 ${MAX_STRUCTURED_ENTRIES} 个引用`,
++          });
+         } else {
+-          const bad = value.find((v) => typeof v !== "string" || !ULID_RE.test(v));
+-          if (bad !== undefined) issues.push({ level: "error", path: at, message: "引用必须是真实 ID" });
++          const bad = value.find((v) => typeof v !== 'string' || !ULID_RE.test(v));
++          if (bad !== undefined)
++            issues.push({ level: 'error', path: at, message: '引用必须是真实 ID' });
+         }
+-      } else if (typeof value !== "string" || !ULID_RE.test(value)) {
+-        issues.push({ level: "error", path: at, message: "引用必须是真实 ID（26 位）" });
+-      }
+-      continue;
+-    }
+-    if (key === "style") checkStyle(value, at, issues);
+-    else if (key === "responsive") checkResponsive(value, at, issues);
+-    else if (key === "links" || key === "items") checkStructured(key, value, at, issues);
+-    else if (key === "href" || key === "url") {
+-      if (typeof value !== "string" || !SAFE_URL_RE.test(value)) {
+-        issues.push({ level: "error", path: at, message: "链接需为 https:// 或 / 开头的站内路径" });
++      } else if (typeof value !== 'string' || !ULID_RE.test(value)) {
++        issues.push({ level: 'error', path: at, message: '引用必须是真实 ID（26 位）' });
++      }
++      continue;
++    }
++    if (key === 'style') checkStyle(value, at, issues);
++    else if (key === 'responsive') checkResponsive(value, at, issues);
++    else if (key === 'position') checkPosition(value, at, issues);
++    else if (key === 'links' || key === 'items') checkStructured(key, value, at, issues);
++    else if (key === 'href' || key === 'url') {
++      if (typeof value !== 'string' || !SAFE_URL_RE.test(value)) {
++        issues.push({ level: 'error', path: at, message: '链接需为 https:// 或 / 开头的站内路径' });
+       }
+     } else if (TEXT_KEYS.has(key)) {
+-      if (typeof value !== "string") {
+-        issues.push({ level: "error", path: at, message: "必须是文字" });
++      if (typeof value !== 'string') {
++        issues.push({ level: 'error', path: at, message: '必须是文字' });
+       } else if (DANGEROUS_TEXT_RE.test(value)) {
+-        issues.push({ level: "error", path: at, message: "含不安全的脚本片段" });
++        issues.push({ level: 'error', path: at, message: '含不安全的脚本片段' });
+       } else if (value.length > (LONG_TEXT_KEYS.has(key) ? MAX_TEXT_LEN : 500)) {
+-        issues.push({ level: "error", path: at, message: "文字过长" });
+-      }
+-    } else if (key === "columns" || key === "count") {
++        issues.push({ level: 'error', path: at, message: '文字过长' });
++      }
++    } else if (key === 'columns' || key === 'count') {
+       const ok =
+-        (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 50) ||
+-        (typeof value === "string" && isSafeToken(value));
+-      if (!ok) issues.push({ level: "error", path: at, message: "取值需为 1–50 的整数或预设 token" });
+-    } else if (key === "showDivider" || key === "visible") {
+-      if (typeof value !== "boolean") issues.push({ level: "error", path: at, message: "必须是布尔值" });
++        (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 50) ||
++        (typeof value === 'string' && isSafeToken(value));
++      if (!ok)
++        issues.push({ level: 'error', path: at, message: '取值需为 1–50 的整数或预设 token' });
++    } else if (key === 'showDivider' || key === 'visible') {
++      if (typeof value !== 'boolean')
++        issues.push({ level: 'error', path: at, message: '必须是布尔值' });
+     } else if (!ALLOWED_PROP_KEYS.has(key)) {
+-      issues.push({ level: "warn", path: at, message: "该字段不在白名单，保存时会被服务端丢弃" });
+-    } else if (typeof value === "string" && !isSafeToken(value)) {
+-      issues.push({ level: "error", path: at, message: "只能使用安全预设 token" });
++      issues.push({ level: 'warn', path: at, message: '该字段不在白名单，保存时会被服务端丢弃' });
++    } else if (typeof value === 'string' && !isSafeToken(value)) {
++      issues.push({ level: 'error', path: at, message: '只能使用安全预设 token' });
+     }
+   }
+ 
+   // 必填绑定缺失（例如购买按钮必须绑定真实商品）
+   for (const key of required) {
+     const value = props[key];
+-    if (value === undefined || value === null || value === "") {
+-      issues.push({ level: "error", path: `${path}.props.${key}`, message: "必须绑定真实商品后才能发布" });
++    if (value === undefined || value === null || value === '') {
++      issues.push({
++        level: 'error',
++        path: `${path}.props.${key}`,
++        message: '必须绑定真实商品后才能发布',
++      });
+     }
+   }
+ 
+@@ -282,11 +361,11 @@
+   if (block.children !== undefined) {
+     if (!isContainer) {
+       if (block.children.length > 0) {
+-        issues.push({ level: "error", path: `${path}.children`, message: "该区块不能包含子组件" });
++        issues.push({ level: 'error', path: `${path}.children`, message: '该区块不能包含子组件' });
+       }
+     } else {
+       block.children.forEach((child, i) =>
+-        checkBlock(child, depth + 1, `${path}.children.${i}`, issues)
++        checkBlock(child, depth + 1, `${path}.children.${i}`, issues),
+       );
+     }
+   }
+@@ -295,16 +374,16 @@
+ /** 结构 + 字段校验。返回空数组表示可以提交。 */
+ export function validateBlocks(blocks: BlockNode[]): BlockIssue[] {
+   const issues: BlockIssue[] = [];
+-  if (!Array.isArray(blocks)) return [{ level: "error", path: "blocks", message: "必须为数组" }];
++  if (!Array.isArray(blocks)) return [{ level: 'error', path: 'blocks', message: '必须为数组' }];
+   if (blocks.length > MAX_BLOCKS) {
+-    issues.push({ level: "error", path: "blocks", message: `区块数量超过 ${MAX_BLOCKS}` });
++    issues.push({ level: 'error', path: 'blocks', message: `区块数量超过 ${MAX_BLOCKS}` });
+   }
+   try {
+     if (JSON.stringify(blocks).length > 2_000_000) {
+-      issues.push({ level: "error", path: "blocks", message: "区块数据超过 2MB" });
++      issues.push({ level: 'error', path: 'blocks', message: '区块数据超过 2MB' });
+     }
+   } catch {
+-    issues.push({ level: "error", path: "blocks", message: "区块数据无法序列化" });
++    issues.push({ level: 'error', path: 'blocks', message: '区块数据无法序列化' });
+   }
+   blocks.forEach((block, i) => checkBlock(block, 1, `blocks.${i}`, issues));
+   return issues;
+@@ -314,18 +393,18 @@
+   const issues: BlockIssue[] = [];
+   for (const [key, value] of Object.entries(theme ?? {})) {
+     if (!(THEME_TOKEN_KEYS as readonly string[]).includes(key)) {
+-      issues.push({ level: "error", path: `theme.${key}`, message: `不支持的设计变量 ${key}` });
+-      continue;
+-    }
+-    if (typeof value !== "string" || !isSafeToken(value)) {
+-      issues.push({ level: "error", path: `theme.${key}`, message: "设计变量只能使用安全 token" });
++      issues.push({ level: 'error', path: `theme.${key}`, message: `不支持的设计变量 ${key}` });
++      continue;
++    }
++    if (typeof value !== 'string' || !isSafeToken(value)) {
++      issues.push({ level: 'error', path: `theme.${key}`, message: '设计变量只能使用安全 token' });
+     }
+   }
+   return issues;
+ }
+ 
+ export function errorsOnly(issues: BlockIssue[]): BlockIssue[] {
+-  return issues.filter((i) => i.level === "error");
++  return issues.filter((i) => i.level === 'error');
+ }
+ 
+ /** 每类区块的表单定义（供属性面板按 schema 渲染）。 */

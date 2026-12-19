@@ -2,7 +2,7 @@
 
 > 任务：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`（工作流 6/9）
 > 性质：**只读核验**。未改源码/DB/配置；未做 Git、未写 I 盘、未连生产。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`。
 > 输入：`next-platform-completion-commercial-closure/GCOS_IDENTITY_COMPLIANCE_AUDIT.md`（31 项：10 实/17 部分/2 缺/2 BLOCKED）、`PLATFORM_FUNCTION_PRIVILEGE_AUDIT.csv`、当前源码与 Migration。
 > 状态词：`DONE`（真实验证完成）· `IMPLEMENTED_UNVERIFIED`（源码在、验证不足）· `PARTIAL` · `NOT_IMPLEMENTED` · `BLOCKED_EXTERNAL` · `BLOCKED_AUTH` · `DEFECT`（源码有缺陷）。
 

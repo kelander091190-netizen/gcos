@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
+
+ [32m✓[39m src/platform/platform-org-status.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m src/merchant/merchant.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 4620[2mms[22m[39m
+     [33m[2m✓[22m[39m reads the real profile for the authenticated tenant [33m 629[2mms[22m[39m
+     [33m[2m✓[22m[39m updates display_name only and preserves contact_email (PATCH semantics) [33m 557[2mms[22m[39m
+     [33m[2m✓[22m[39m updates contact_email only and clears it with null [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m returns a distinct updated_at and the latest DB row after update [33m 597[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces tenant isolation: tenant B cannot read or write tenant A profile [33m 635[2mms[22m[39m
+     [33m[2m✓[22m[39m fails closed for a forged / non-member tenant context [33m 538[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects when there is no profile for the tenant [33m 552[2mms[22m[39m
+     [33m[2m✓[22m[39m modules() flags reflect actually delivered modules [33m 549[2mms[22m[39m
+ [32m✓[39m src/auth/auth.service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 4002[2mms[22m[39m
+     [33m[2m✓[22m[39m registers a user and creates tenant + OWNER membership atomically [33m 654[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects duplicate email registration without creating a second tenant [33m 634[2mms[22m[39m
+     [33m[2m✓[22m[39m logs in with correct password and rejects wrong password [33m 723[2mms[22m[39m
+     [33m[2m✓[22m[39m stores only token hash, never the raw token [33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m logout revokes the session [33m 487[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces tenant isolation via RLS: cannot read another tenant profile [33m 547[2mms[22m[39m
+     [33m[2m✓[22m[39m fails closed: no tenant context means gcos_tenant_id() is NULL and no rows visible [33m 433[2mms[22m[39m
+ [32m✓[39m src/platform/category-policy.service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [2m[90m↓[39m[22m src/platform/platform.service.test.ts [2m([22m[2m31 tests[22m[2m | [22m[33m31 skipped[39m[2m)[22m
+ [32m✓[39m src/product/product.service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 4239[2mms[22m[39m
+     [33m[2m✓[22m[39m creates, reads, updates a product with integer minor money (invariant 12) [33m 828[2mms[22m[39m
+     [33m[2m✓[22m[39m P1: product views expose currency_exponent / display_amount / amount_status [33m 525[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects float amount and lowercase currency [33m 527[2mms[22m[39m
+     [33m[2m✓[22m[39m P1: rejects non-ISO currencies on create/update and keeps the stored money intact [33m 540[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a storeId from another tenant (composite FK + RLS) [33m 600[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces tenant isolation on read/update and validates state machine [33m 603[2mms[22m[39m
+     [33m[2m✓[22m[39m P25-FIX-01: create-as-active cannot bypass the publish gate [33m 612[2mms[22m[39m
+ [32m✓[39m src/store/store.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2918[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a store for the authenticated tenant and reads it back [33m 589[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a second active store for the same tenant (STORE_LIMIT_REACHED) [33m 575[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects reserved and malformed slugs [33m 546[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces tenant isolation: tenant B cannot read or update tenant A store [33m 645[2mms[22m[39m
+     [33m[2m✓[22m[39m binds the store to the session-resolved tenant, never a client value [33m 560[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (7)[39m
+[2m      Tests [22m [1m[32m44 passed[39m[22m[2m | [22m[33m31 skipped[39m[90m (75)[39m
+[2m   Start at [22m 06:36:53
+[2m   Duration [22m 23.77s[2m (transform 759ms, setup 0ms, import 6.02s, tests 16.02s, environment 1ms)[22m
+

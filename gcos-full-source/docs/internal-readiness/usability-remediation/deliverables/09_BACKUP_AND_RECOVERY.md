@@ -4,7 +4,7 @@
 
 ```
 backup_id:      GCOS_BACKUP_20261208_151059
-path:           I:\GCOS\GCOS_BACKUP_20261208_151059
+path:           <BACKUP_ROOT>\GCOS_BACKUP_20261208_151059
 trigger:        CODE_CHANGE
 code_change:    Remove demo accounts and preview demo data from authoritative workspace
 non_destructive:true
@@ -23,7 +23,7 @@ current:        GCOS_BACKUP_20261208_151059
 
 ```
 backup_id:      GCOS_BACKUP_20261208_162149
-path:           I:\GCOS\GCOS_BACKUP_20261208_162149
+path:           <BACKUP_ROOT>\GCOS_BACKUP_20261208_162149
 trigger:        CODE_CHANGE
 code_change:    Usability remediation: unified API error layer, async states, dual console IA/RBAC, worker outbox fail-closed, E2E+responsive
 non_destructive:true / PRUNE_SKIPPED
@@ -39,11 +39,11 @@ current:        GCOS_BACKUP_20261208_162149
 
 ## 恢复方式
 
-`I:\GCOS\GCOS_BACKUP_20261208_151059\restore_instructions` 提供恢复步骤；恢复样本已通过确定性等距抽样 + 关键文件逐文件 SHA-256 复核。
+`<BACKUP_ROOT>\GCOS_BACKUP_20261208_151059\restore_instructions` 提供恢复步骤；恢复样本已通过确定性等距抽样 + 关键文件逐文件 SHA-256 复核。
 
 ## 如实披露
 
-`missing_files` 含历史源 `C:\Users\Administrator\Downloads\GCOS-Win11一键启动包`（当前实际参考为桌面同名文件夹），不影响权威工作区恢复。历史备份为不可变快照，其中旧代码含演示账号痕迹；如用户要求彻底清除历史备份中的这些痕迹，需单独授权（备份完整性/恢复能力权衡）。
+`missing_files` 含历史源 `<USER_HOME>\Downloads\GCOS-Win11一键启动包`（当前实际参考为桌面同名文件夹），不影响权威工作区恢复。历史备份为不可变快照，其中旧代码含演示账号痕迹；如用户要求彻底清除历史备份中的这些痕迹，需单独授权（备份完整性/恢复能力权衡）。
 
 ## 约定
 

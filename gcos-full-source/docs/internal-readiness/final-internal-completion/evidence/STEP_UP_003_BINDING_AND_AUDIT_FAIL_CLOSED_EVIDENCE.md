@@ -2,7 +2,7 @@
 
 - Task: `GCOS-POST-PUSH-AUDIT-EVIDENCE-CLOSURE-003` / P0 Step-up security remediation
 - Date: 2026-12-18
-- Workspace: `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` (only writable location)
+- Workspace: `<AUTHORITY_WORKSPACE>` (only writable location)
 - Baseline: delivery `a66bd83024bcc2dec5a9e9608062dec4178f548a`; `main=aeeb3afd` untouched. No Git operations, push, backup sync, production DB, migration, real Provider/OAuth/funds.
 - Frozen files verified by `sha256sum` after all edits: `session.guard.ts` `ae4ce7cd…4d7de`, `platform.guard.ts` `1f2cf6c2…a2b81`, `payment-state-machine.ts` `b2eb4b06…b09b5d9` — all unchanged.
 

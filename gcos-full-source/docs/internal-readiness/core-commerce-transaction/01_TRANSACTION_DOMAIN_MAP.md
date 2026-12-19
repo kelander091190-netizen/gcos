@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-CORE-COMMERCE-TRANSACTION-SYSTEM-COMPLETION`（P0，单一大型工作包）／Task #66
 - 负责人：backend-lead；阶段：只读现状映射，未改任何业务源码
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（无 `.git`，GitHub 副本仅用于最终提交）
+- 工作区：`<AUTHORITY_WORKSPACE>`（无 `.git`，GitHub 副本仅用于最终提交）
 - 远端基线：`delivery/full-source-20261214` HEAD `cb31952c24cb1d11064865a30fb5cb539fafd9d5`（与 00 号文件一致）
 - 核查方式：逐文件读当前源码 + 行号定位；**历史报告 PASS 不计入本文结论**，SKIP 不计 PASS
 - 输出时间：2026-12-15（UTC+8）

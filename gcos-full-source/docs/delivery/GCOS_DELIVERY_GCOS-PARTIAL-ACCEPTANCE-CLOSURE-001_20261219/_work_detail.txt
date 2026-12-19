@@ -1,0 +1,448 @@
+==============================================================================
+AUTH-001 | 分组=账户 | 外部=NO | 决策=NO
+描述: 邮箱注册与唯一身份
+未完成原因: 注册与唯一身份实现；但邮箱验证/滥用防护未落地，非完整账户闭环；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/auth/phase1-cross-module.test.ts:14; apps/api/src/auth/auth.service.test.ts:1
+证据路径: apps/api/src/media/media.constants.ts:7; apps/api/src/buyer/buyer-cart-orchestration.service.ts:31; apps/api/src/auth/account-security.service.ts:945; apps/api/src/auth/auth.controller.ts:1
+==============================================================================
+AUTH-002 | 分组=账户 | 外部=NO | 决策=NO
+描述: 邮箱验证与滥用防护
+未完成原因: 历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 实际提供 email-verification/request(58) 与 confirm(76)，service 含 iss
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/auth/account-security.service.test.ts:2; apps/api/src/auth/phase1-cross-module.test.ts:14; apps/api/src/auth/account-security.service.test.ts:1
+证据路径: apps/api/src/app.module.ts:4; apps/api/src/media/media.constants.ts:7; apps/api/src/main.ts:9; apps/api/src/auth/account-security.controller.ts:9
+==============================================================================
+AUTH-004 | 分组=账户 | 外部=NO | 决策=NO
+描述: 多因素认证
+未完成原因: 历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 提供 mfa/enroll(130)/confirm(138)/unbind(156)/recovery/request(17
+代码存在=4/4 测试存在=4/4 证据存在=4/4
+现有测试: apps/api/src/auth/account-security.service.test.ts:2; apps/api/src/auth/auth.service.test.ts:13; apps/api/src/auth/phase1-cross-module.test.ts:14; apps/api/src/auth/phase1-migration.static.test.ts:15
+证据路径: apps/api/src/app.module.ts:4; apps/api/src/app.module.ts:5; apps/api/src/media/media.constants.ts:7; apps/api/src/main.ts:9
+==============================================================================
+AUTH-006 | 分组=账户 | 外部=NO | 决策=NO
+描述: 账户资料与联系方式变更
+未完成原因: 部分资料可改（商户 profile）；登录邮箱/密码修改未开放（历史 F-14 类）；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/phase20-persistence.test.ts:4
+证据路径: apps/api/src/auth/account-security.controller.ts:9; apps/api/src/app.module.ts:11; apps/api/src/auth/auth.service.ts:195; apps/api/src/media/media-campaigns.service.ts:417
+==============================================================================
+AUTH-007 | 分组=账户 | 外部=NO | 决策=NO
+描述: 账号限制与申诉
+未完成原因: 平台用户限制与身份申诉有内部实现；账户级限制/申诉闭环不完整；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/phase20-persistence.test.ts:4; apps/api/src/auth/merchant-role.guard.test.ts:237; apps/api/src/identity/platform-review.test.ts:1
+证据路径: apps/api/src/app.module.ts:27; apps/api/src/buyer/buyer-cart-orchestration.service.ts:31; apps/api/src/identity/identity-lifecycle.controller.ts:163; apps/api/src/auth/account-security.controller.ts:2
+==============================================================================
+AUTH-008 | 分组=账户 | 外部=NO | 决策=NO
+描述: 数据导出与账户关闭
+未完成原因: account-lifecycle 提供身份导出/删除编排，但 requestIdentityExport 源实现为 NOT_SUPPORTED_IN_SOURCE_IMPL 且仅身份资料；账户关闭与全量数据导出未闭合；后续：按缺口清单补齐
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/app.module.ts:27; apps/api/src/identity/identity-document-store.ts:475; apps/api/src/identity/identity.service.ts:726
+==============================================================================
+TEN-003 | 分组=后台 | 外部=NO | 决策=NO
+描述: 团队邀请
+未完成原因: 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/auth/auth.service.test.ts:15; apps/api/src/ops/tests/platform-admin.test.ts:1
+证据路径: apps/api/src/auth/account-security.controller.ts:211; apps/api/src/auth/account-security.controller.ts:224; apps/api/src/auth/account-security.service.ts:508; apps/api/src/auth/account-security.servic
+==============================================================================
+TEN-004 | 分组=后台 | 外部=NO | 决策=NO
+描述: 角色分配和撤销
+未完成原因: 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/auth/auth.service.test.ts:15; apps/api/src/ops/tests/platform-admin.test.ts:1
+证据路径: apps/api/src/auth/account-security.controller.ts:211; apps/api/src/auth/account-security.controller.ts:224; apps/api/src/auth/account-security.service.ts:508; apps/api/src/auth/account-security.servic
+==============================================================================
+TEN-007 | 分组=后台 | 外部=NO | 决策=NO
+描述: 租户导出与关闭
+未完成原因: Tenant export scope and closure eligibility exist as domain logic; PG repository， API and signed export delivery still r
+代码存在=NONE 测试存在=1/1 证据存在=NONE
+现有测试: apps/api/src/unified/unified-domain.test.ts
+证据路径: apps/api/src/unified/tenant-lifecycle.controller.ts:26-29
+==============================================================================
+ONB-001 | 分组=后台 | 外部=NO | 决策=NO
+描述: 商户资料表单
+未完成原因: 商户资料表单存在，但部分字段/审核联动不完整；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/phase20-persistence.test.ts:4
+证据路径: apps/api/src/app.module.ts:11; apps/api/src/fulfillment/fulfillment.repository.ts:15; apps/api/src/app.module.ts:18; apps/api/src/merchant/merchant.controller.ts:20
+==============================================================================
+ONB-004 | 分组=后台 | 外部=NO | 决策=NO
+描述: 商品类别准入
+未完成原因: 商品类别字段存在，准入政策判定未建模；后续：按缺口清单补齐并复验
+代码存在=1/1 测试存在=1/1 证据存在=1/1
+现有测试: apps/api/src/product/product.service.test.ts:1
+证据路径: apps/api/src/media/media-assets.service.ts:34
+==============================================================================
+ONB-005 | 分组=后台 | 外部=NO | 决策=NO
+描述: 复审与申诉
+未完成原因: 身份申诉有内部实现；商户复审申诉完整流程未闭合；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/auth/merchant-role.guard.test.ts:237; apps/api/src/identity/platform-review.test.ts:1
+证据路径: apps/api/src/app.module.ts:27; apps/api/src/auth/high-risk-operation.registry.ts:115; apps/api/src/identity/identity-lifecycle.controller.ts:152; apps/api/src/auth/account-security.controller.ts:238
+==============================================================================
+STORE-007 | 分组=W3 | 外部=NO | 决策=NO
+描述: 品牌主题
+未完成原因: 主题预设与站点设置实现；深度品牌定制有限；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/common/money-view.test.ts:6
+证据路径: apps/api/src/app.module.ts:19; apps/api/src/website/site-settings.ts:50; apps/api/src/auth/merchant-permissions.ts:53; apps/api/src/website/block-registry.ts:1054
+==============================================================================
+CAT-005 | 分组=交易 | 外部=NO | 决策=NO
+描述: 委托服务需求表单
+未完成原因: 委托需求表单元数据实现；完整委托表单体验有限；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/phase20-http-contracts.test.ts:6; apps/api/src/fulfillment/fulfillment.test.ts:1
+证据路径: apps/api/src/ops/feature-flag/feature-flag.gate.ts:13; apps/api/src/app.module.ts:20; apps/api/src/fulfillment/fulfillment.controller.ts:24; apps/api/src/buyer/buyer-checkout.service.ts:126
+==============================================================================
+BUY-010 | 分组=交易 | 外部=NO | 决策=NO
+描述: 本地化显示
+未完成原因: 官网本地化实现；买家交易链路本地化不完整；后续：按缺口清单补齐并复验
+代码存在=2/2 测试存在=1/1 证据存在=2/2
+现有测试: apps/api/src/media/media-phase2.test.ts:202
+证据路径: apps/api/src/auth/phase1-crypto.ts:9; apps/api/src/buyer/buyer-cart-orchestration.service.ts:31
+==============================================================================
+ORD-005 | 分组=交易 | 外部=NO | 决策=YES
+描述: 委托履约阶段
+未完成原因: 委托履约阶段有源码与测试；完整里程碑为 P0.5 降级且运行态未验证；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/phase20-http-contracts.test.ts:6; apps/api/src/fulfillment/fulfillment.test.ts:1
+证据路径: apps/api/src/fulfillment/fulfillment.controller.ts:24; apps/api/src/financial-ledger/adapters/in-memory-ledger.store.ts:25; apps/api/src/main.ts:34; apps/api/src/fulfillment/fulfillment.module.ts:35
+==============================================================================
+ORD-007 | 分组=交易 | 外部=NO | 决策=NO
+描述: 验收与自动完成
+未完成原因: Auto-accept decision protects open dispute and pending refund; no persistent scheduler/API wiring.
+代码存在=1/1 测试存在=1/1 证据存在=1/1
+现有测试: apps/api/src/unified/unified-http-audit.test.ts
+证据路径: apps/api/src/order/order.service.ts
+==============================================================================
+ORD-009 | 分组=交易 | 外部=YES | 决策=NO
+描述: 退款申请与售后入口
+未完成原因: 退款申请入口实现；真实退款受 Provider 阻断；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/phase20-http-contracts.test.ts:9
+证据路径: apps/api/src/app.module.ts:22; apps/api/src/app.module.ts:26; apps/api/src/auth/account-security.service.ts:856; apps/api/src/refund/refund-buyer.controller.ts:1
+==============================================================================
+ORD-010 | 分组=交易 | 外部=NO | 决策=NO
+描述: 订单沟通与争议
+未完成原因: 订单沟通与争议内部实现；运行态与订单级消息关联未完全验证；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/ops/ops-task.service.test.ts:22; apps/api/src/auth/phase18-step-up.test.ts:38
+证据路径: apps/api/src/ops/buyer-ops.controller.ts:7; apps/api/src/app.module.ts:11; apps/api/src/app.module.ts:22; apps/api/src/auth/account-security.controller.ts:189
+==============================================================================
+FEE-006 | 分组=交易 | 外部=YES | 决策=NO
+描述: 退款、取消与费用冲回
+未完成原因: 退款冲回有源码与测试；真实资金冲回受 Provider 阻断；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=3/3 证据存在=3/3
+现有测试: apps/api/src/phase20-http-contracts.test.ts:9; apps/api/src/auth/phase1-migration.static.test.ts:35; apps/api/src/financial-ledger/observation/financial-observation.test.ts:72
+证据路径: apps/api/src/app.module.ts:24; apps/api/src/app.module.ts:26; apps/api/src/financial-ledger/ports/ledger-posting.port.ts:64
+==============================================================================
+FEE-007 | 分组=交易 | 外部=NO | 决策=NO
+描述: 费率模拟与审计
+未完成原因: Fee simulator is deterministic and explicitly non-monetary; no real Provider quote or settlement.
+代码存在=NONE 测试存在=1/1 证据存在=NONE
+现有测试: apps/api/src/fees/fee-policy.test.ts
+证据路径: apps/api/src/unified/fee-simulation.controller.ts:52-55
+==============================================================================
+PAY-003 | 分组=交易 | 外部=NO | 决策=NO
+描述: 商户支付资格闸门
+未完成原因: 商户支付资格闸门部分实现（环境级）；Provider 能力级资格未建模；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/auth/phase17-security.test.ts:5; apps/api/src/auth/mfa-enforcement.interceptor.test.ts:97; apps/api/src/common/deployment-environment.test.ts:1
+证据路径: apps/api/src/buyer/buyer-order.service.ts:7; apps/api/src/config.ts:14; apps/api/src/auth/account-security.controller.ts:57; apps/api/src/order/order.service.ts:1
+==============================================================================
+PAY-008 | 分组=交易 | 外部=YES | 决策=NO
+描述: 部分退款与全额退款
+未完成原因: 退款源码+隔离 PG16 通过；真实 Provider 退款受阻断；后续：按缺口清单补齐并复验
+代码存在=1/1 测试存在=2/2 证据存在=1/1
+现有测试: apps/api/src/phase20-http-contracts.test.ts:9; apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts:17
+证据路径: apps/api/src/app.module.ts:26
+==============================================================================
+PAY-014 | 分组=交易 | 外部=NO | 决策=NO
+描述: 支付密钥和环境隔离
+未完成原因: 环境隔离与密钥管理边界部分实现；Provider 密钥轮换未闭合；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/auth/phase17-security.test.ts:5; apps/api/src/auth/mfa-enforcement.interceptor.test.ts:97
+证据路径: apps/api/src/config.ts:14; apps/web/src/lib/capability.ts:20; apps/api/src/auth/account-security.controller.ts:57; apps/api/src/cart/cart.postgres.integration.harness.ts:159
+==============================================================================
+FIN-003 | 分组=数据库 | 外部=NO | 决策=NO
+描述: 三方对账
+未完成原因: Three-way diff detection implemented; API and persistent case creation remain unverified.
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/auth/phase1-migration.static.test.ts:15
+证据路径: apps/api/src/app.module.ts:6; apps/api/src/financial-ledger/index.ts:12; apps/api/src/app.module.ts:24; apps/api/src/app.module.ts:31
+==============================================================================
+FIN-004 | 分组=数据库 | 外部=NO | 决策=NO
+描述: 财务审批与职责分离
+未完成原因: 财务审批与职责分离部分实现（平台权限），完整审批流未验证；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/platform/commercial-v1.test.ts:10
+证据路径: apps/api/src/auth/account-security.controller.ts:7; apps/api/src/auth/account-security.controller.ts:11; apps/api/src/app.module.ts:24; apps/api/src/auth/high-risk-operation.registry.ts:84
+==============================================================================
+FIN-006 | 分组=数据库 | 外部=NO | 决策=NO
+描述: 差异工单与升级
+未完成原因: 差异工单有设计；独立升级流程未运营化；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/auth/phase1-migration.static.test.ts:15
+证据路径: apps/api/src/ops/buyer-ops.controller.ts:7; apps/api/src/financial-ledger/index.ts:12; apps/api/src/cart/cart.service.ts:36; apps/api/src/auth/account-security.controller.ts:189
+==============================================================================
+SUB-001 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 套餐与功能 entitlement
+未完成原因: PlanSnapshot and entitlement snapshot exist in domain only; subscription tables and API are not authorized.
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/unified/subscription.ts:2; apps/api/src/media/media.constants.ts:7; apps/api/src/unified/postgres-unified.repository.ts:11; apps/api/src/buyer/buyer-fulfillment.service.ts:65
+==============================================================================
+SUB-002 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 订阅生命周期与账单
+未完成原因: Lifecycle transitions are pure; persistence and billing lifecycle remain blocked by schema gap.
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/unified/subscription.ts:2; apps/api/src/media/media.constants.ts:7; apps/api/src/unified/postgres-unified.repository.ts:11; apps/api/src/buyer/buyer-fulfillment.service.ts:65
+==============================================================================
+SUB-003 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 套餐升级／降级／取消
+未完成原因: Upgrade/downgrade preview marks lost entitlements and INTERNAL_SIMULATION; no commercial price decided.
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/unified/subscription.ts:2; apps/api/src/media/media.constants.ts:7; apps/api/src/unified/postgres-unified.repository.ts:11; apps/api/src/buyer/buyer-fulfillment.service.ts:65
+==============================================================================
+SUB-004 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 套餐权限执行
+未完成原因: Entitlement check implemented; API enforcement and persistence remain gated.
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/unified/subscription.ts:2; apps/api/src/media/media.constants.ts:7; apps/api/src/unified/postgres-unified.repository.ts:11; apps/api/src/buyer/buyer-fulfillment.service.ts:65
+==============================================================================
+USAGE-001 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 资源事件计量
+未完成原因: Event idempotency and validation implemented; durable repository injection is required for production.
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/unified/postgres-unified.repository.ts:5; packages/contracts/node_modules/@types/node/child_process.d.ts:206; apps/api/src/media/media-analytics.logic.ts:296
+==============================================================================
+USAGE-002 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 额度、警告与超额
+未完成原因: Quota evaluation implemented; alert persistence and thresholds are not wired.
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/unified/postgres-unified.repository.ts:5; packages/contracts/node_modules/@types/node/child_process.d.ts:206; apps/api/src/media/media-analytics.logic.ts:296
+==============================================================================
+USAGE-003 | 分组=SaaS | 外部=NO | 决策=NO
+描述: 资源费用账单
+未完成原因: Usage bill is NOT_PRICED and has monetaryEffect NONE; no charge policy invented.
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/unified/postgres-unified.repository.ts:5; packages/contracts/node_modules/@types/node/child_process.d.ts:206; apps/api/src/media/media-analytics.logic.ts:296
+==============================================================================
+FILE-003 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 隔离区与恶意软件扫描
+未完成原因: API 侧隔离与入队实现；最终扫描判定依赖外部 ClamAV Worker 运行态；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/files/clamav-timeout.test.ts:15; apps/api/src/buyer/phase20-buyer-services.test.ts:51
+证据路径: apps/api/src/common/rate-limit/rate-limit.module.ts:2; apps/api/src/files/file.module.ts:4; apps/api/src/db/platform-database.module.ts:6; apps/api/src/app.module.ts:14
+==============================================================================
+FILE-006 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 容量与滥用保护
+未完成原因: P1 容量滥用保护不完整；后续：按缺口清单补齐并复验
+代码存在=NONE 测试存在=1/1 证据存在=NONE
+现有测试: apps/api/src/files/magic.test.ts
+证据路径: apps/api/src/files/magic.ts:50-149
+==============================================================================
+NOT-001 | 分组=运营 | 外部=NO | 决策=NO
+描述: 通知模板和渠道
+未完成原因: 通知模板/outbox 内部实现；真实渠道（邮件/短信）未接；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=2/2 证据存在=4/4
+现有测试: apps/api/src/ops/persistence/phase14-ops-atomic-mutation.test.ts:21; apps/api/src/ops/ops-automation.permissions.test.ts:40
+证据路径: apps/api/src/auth/token-delivery.ts:11; apps/api/src/main.ts:35; apps/api/src/ops/ops.dispute.service.ts:105; apps/api/src/auth/auth.service.ts:161
+==============================================================================
+NOT-002 | 分组=运营 | 外部=NO | 决策=NO
+描述: 通知队列与送达日志
+未完成原因: 通知队列与送达日志（内存 outbox）实现；重启丢失（历史 F-06 类）；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/auth/account-security.service.test.ts:2; apps/api/src/auth/phase1-migration.static.test.ts:15; apps/api/src/ops/ops-automation.permissions.test.ts:40
+证据路径: apps/api/src/main.ts:33; apps/api/src/main.ts:35; apps/api/src/ops/ops.notification.ts:201; apps/api/src/ops/ops.notification.ts:218
+==============================================================================
+NOT-003 | 分组=运营 | 外部=NO | 决策=NO
+描述: 通知偏好与退订
+未完成原因: Preference/unsubscribe domain implemented; template delivery remains NOOP and external channels unauthorized.
+代码存在=NONE 测试存在=1/1 证据存在=NONE
+现有测试: apps/api/src/unified/unified-domain.test.ts
+证据路径: apps/api/src/unified/notification-preferences.controller.ts:113-121
+==============================================================================
+SUP-002 | 分组=运营 | 外部=NO | 决策=NO
+描述: 客服角色和受控访问
+未完成原因: 支持工单与客服受控访问内部实现；SLA 自动升级不完整；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/fulfillment/fulfillment.test.ts:9; apps/api/src/auth/auth.service.test.ts:15; apps/api/src/auth/phase18-step-up.test.ts:38
+证据路径: apps/api/src/app.module.ts:11; apps/api/src/main.ts:17; apps/api/src/app.module.ts:22; apps/api/src/buyer/buyer-fulfillment.service.ts:39
+==============================================================================
+SUP-003 | 分组=运营 | 外部=NO | 决策=NO
+描述: 工单 SLA 与升级
+未完成原因: SLA status calculation implemented; persistent SLA records and API are blocked by schema gap.
+代码存在=4/4 测试存在=3/3 证据存在=4/4
+现有测试: apps/api/src/fulfillment/fulfillment.test.ts:9; apps/api/src/auth/auth.service.test.ts:15; apps/api/src/auth/phase18-step-up.test.ts:38
+证据路径: apps/api/src/app.module.ts:11; apps/api/src/main.ts:17; apps/api/src/app.module.ts:22; apps/api/src/buyer/buyer-fulfillment.service.ts:39
+==============================================================================
+ADM-002 | 分组=后台 | 外部=NO | 决策=NO
+描述: 商户与账户管理
+未完成原因: 商户/账户管理读与状态变更实现；KYB 资料桥接不完整；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/app.module.ts:11; apps/api/src/merchant/merchant-operations.controller.ts:19; apps/api/src/merchant/onboarding.controller.ts:40; apps/api/src/buyer/buyer-scoped-cart.controller.ts:56
+==============================================================================
+ADM-003 | 分组=后台 | 外部=NO | 决策=NO
+描述: 国家与费率政策台
+未完成原因: 费率政策部分实现；国家政策台与 capability registry 缺失；后续：按缺口清单补齐并复验
+代码存在=1/1 测试存在=1/1 证据存在=1/1
+现有测试: apps/api/src/fees/fee-policy.test.ts
+证据路径: apps/api/src/fees/fee-policy.ts:121
+==============================================================================
+ADM-005 | 分组=后台 | 外部=NO | 决策=NO
+描述: 运营看板和风险队列
+未完成原因: 运营看板与风险队列有读面；独立风险规则/评分缺失；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=NONE 证据存在=4/4
+现有测试: NONE
+证据路径: apps/api/src/merchant/merchant.controller.ts:20; apps/api/src/auth/high-risk-operation.registry.ts:23; apps/api/src/app.module.ts:24; apps/api/src/app.module.ts:31
+==============================================================================
+GEO-006 | 分组=后台 | 外部=NO | 决策=NO
+描述: 语言、币种与时间本地化
+未完成原因: 语言/币种本地化部分实现；FX 未实现；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=1/1 证据存在=3/3
+现有测试: apps/api/src/media/media-phase2.test.ts:202
+证据路径: apps/api/src/auth/phase1-crypto.ts:9; apps/api/src/main.ts:46; packages/contracts/node_modules/@types/node/child_process.d.ts:206
+==============================================================================
+SEC-001 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 安全开发生命周期
+未完成原因: 安全开发生命周期部分落地（规则+扫描）；无 S SDL 完整门禁；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: packages/contracts/dist/amount.d.ts:7; apps/api/src/config.ts:14; apps/api/src/auth/account-security.controller.ts:57
+==============================================================================
+SEC-002 | 分组=隐私 | 外部=NO | 决策=YES
+描述: 认证和授权防护
+未完成原因: 认证授权防护部分实现；Provider 权威回查子项缺失；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/auth/auth.service.test.ts:15
+证据路径: apps/api/src/auth/account-security.controller.ts:7; apps/api/src/buyer/buyer-cart.controller.ts:10; apps/api/src/buyer/buyer-cart.controller.ts:22; apps/api/src/app.module.ts:27
+==============================================================================
+SEC-003 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 输入、输出与网络安全
+未完成原因: 输入输出与网络安全部分实现；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/web/src/lib/ops-outbox-view.ts:2; apps/web/src/lib/capability.ts:20; apps/web/src/lib/api-client.ts:42
+==============================================================================
+SEC-004 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 密钥、加密与敏感资料
+未完成原因: 密钥加密部分实现；Provider 状态模型缺失；后续：按缺口清单补齐并复验
+代码存在=1/1 测试存在=3/3 证据存在=1/1
+现有测试: apps/api/src/phase20-persistence.test.ts:4; apps/api/src/auth/merchant-role.guard.test.ts:24; apps/api/src/auth/phase1-cross-module.test.ts:51
+证据路径: apps/api/src/app.module.ts:27
+==============================================================================
+SEC-005 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 审计、防篡改与安全监控
+未完成原因: 审计与监控部分实现；统一日志检索不足；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/app.module.ts:4; apps/api/src/platform/platform-audit-query.service.ts:11; apps/api/src/identity/identity-document-store.ts:578
+==============================================================================
+SEC-006 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 隐私与数据主体权利
+未完成原因: 隐私与数据主体权利部分实现；导出未支持；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/phase20-persistence.test.ts:4
+证据路径: apps/api/src/app.module.ts:27; apps/api/src/common/all-exceptions.filter.ts:62; apps/api/src/identity/identity-lifecycle.controller.ts:93; apps/api/src/website/website.controller.ts:301
+==============================================================================
+SEC-007 | 分组=隐私 | 外部=NO | 决策=NO
+描述: 风险管理与滥用防护
+未完成原因: 风控部分实现（内部模拟）；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=1/1 证据存在=3/3
+现有测试: apps/api/src/platform/commercial-v1.test.ts:10
+证据路径: apps/api/src/app.module.ts:22; apps/api/src/auth/high-risk-operation.registry.ts:23; apps/api/src/buyer/buyer-cart-orchestration.service.ts:155
+==============================================================================
+OPS-001 | 分组=灾备 | 外部=NO | 决策=NO
+描述: 应用与基础设施监控
+未完成原因: 监控与告警基础存在但 ready 探针假阳性；后续：按缺口清单补齐并复验
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/health/health.service.test.ts:2
+证据路径: apps/api/src/buyer/buyer.rate-limit.ts:4; apps/api/src/app.module.ts:7; apps/api/src/auth/account-security.controller.ts:31; apps/api/src/buyer/buyer-scoped-cart.dto.ts:54
+==============================================================================
+OPS-002 | 分组=灾备 | 外部=NO | 决策=NO
+描述: 关键业务告警
+未完成原因: SLA breach and escalation calculation implemented; alert dispatch remains outbox/NOOP only.
+代码存在=4/4 测试存在=1/1 证据存在=4/4
+现有测试: apps/api/src/health/health.service.test.ts:2
+证据路径: apps/api/src/buyer/buyer.rate-limit.ts:4; apps/api/src/app.module.ts:7; apps/api/src/auth/account-security.controller.ts:31; apps/api/src/buyer/buyer-scoped-cart.dto.ts:54
+==============================================================================
+OPS-003 | 分组=灾备 | 外部=NO | 决策=NO
+描述: 事故管理
+未完成原因: Incident domain lifecycle implemented independently of existing Ops Ticket service; PG persistence and API wiring remain
+代码存在=NONE 测试存在=1/1 证据存在=NONE
+现有测试: apps/api/src/unified/unified-domain.test.ts
+证据路径: apps/api/src/unified/incident.controller.ts:37-43
+==============================================================================
+OPS-004 | 分组=灾备 | 外部=NO | 决策=NO
+描述: 备份和恢复演练
+未完成原因: 备份制度与工具实现；恢复演练未执行（历史未演练）；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/web/src/lib/capability.ts:20; apps/api/src/auth/account-security.controller.ts:74; infrastructure/db/0001_auth_tenant.sql:103
+==============================================================================
+OPS-006 | 分组=灾备 | 外部=NO | 决策=NO
+描述: 容量与成本管理
+未完成原因: P1 容量成本未实现；后续：纳入 P16-F 后续实施阶段
+代码存在=1/1 测试存在=1/1 证据存在=1/1
+现有测试: apps/api/src/unified/unified-domain.test.ts
+证据路径: apps/api/src/unified/usage-metering.ts
+==============================================================================
+AN-001 | 分组=运营 | 外部=NO | 决策=NO
+描述: 业务事件分析
+未完成原因: 业务事件分析部分实现；后续：按缺口清单补齐并复验
+代码存在=1/1 测试存在=1/1 证据存在=1/1
+现有测试: apps/api/src/media/media-analytics.logic.test.ts
+证据路径: apps/api/src/media/media-analytics.service.ts
+==============================================================================
+AN-002 | 分组=运营 | 外部=NO | 决策=NO
+描述: 商户经营报表
+未完成原因: 商户经营报表部分实现；后续：按缺口清单补齐并复验
+代码存在=2/2 测试存在=1/1 证据存在=2/2
+现有测试: apps/api/src/phase20-persistence.test.ts:4
+证据路径: apps/api/src/app.module.ts:11; apps/api/src/media/media-analytics.logic.ts:205
+==============================================================================
+AN-003 | 分组=运营 | 外部=NO | 决策=NO
+描述: 平台运营报表
+未完成原因: 平台运营报表部分实现；后续：按缺口清单补齐并复验
+代码存在=3/3 测试存在=NONE 证据存在=3/3
+现有测试: NONE
+证据路径: apps/api/src/merchant/merchant.controller.ts:20; apps/api/src/app.module.ts:24; apps/api/src/buyer/buyer-order-center.dto.ts:1
+==============================================================================
+NEW_GAP-001 | 分组=数据库 | 外部=NO | 决策=YES
+描述: 租户上下文 GUC 可由 gcos_app 伪造（app.tenant_id 非 DB 边界）
+未完成原因: 租户上下文 GUC 可由 gcos_app 伪造（app.tenant_id 非 DB 边界）
+代码存在=NONE 测试存在=NONE 证据存在=NONE
+现有测试: docs/internal-readiness/next-security-boundary-commerce-final/evidence/db_role_rls_audit_post0066.log
+证据路径: docs/internal-readiness/next-security-boundary-commerce-final/DB_ROLE_AND_RLS_AUDIT.md §10.4
+==============================================================================
+NEW_GAP-002 | 分组=数据库 | 外部=NO | 决策=YES
+描述: 16 个 SECURITY DEFINER 函数 owner 仍为超级用户 migadmin
+未完成原因: 16 个 SECURITY DEFINER 函数 owner 仍为超级用户 migadmin
+代码存在=1/1 测试存在=NONE 证据存在=1/1
+现有测试: docs/internal-readiness/next-security-boundary-commerce-final/evidence/db_role_rls_audit_post0066.log
+证据路径: infrastructure/db/0066_phase_platform_security_boundary.sql
+==============================================================================
+NEW_GAP-003 | 分组=数据库 | 外部=NO | 决策=YES
+描述: ops_sla_rule / media_channel_provider 存在 USING true 全域读策略
+未完成原因: ops_sla_rule / media_channel_provider 存在 USING true 全域读策略
+代码存在=NONE 测试存在=NONE 证据存在=NONE
+现有测试: docs/internal-readiness/next-security-boundary-commerce-final/evidence/db_role_rls_audit_post0066.log
+证据路径: infrastructure/db/0058_phase_automation_outbox_sla.sql:239-240
+==============================================================================
+NEW_GAP-004 | 分组=数据库 | 外部=NO | 决策=NO
+描述: gcos_reconciliation_case_list_v2 仍可被 gcos_app EXECUTE 且函数体读平台 GUC
+未完成原因: gcos_reconciliation_case_list_v2 仍可被 gcos_app EXECUTE 且函数体读平台 GUC
+代码存在=NONE 测试存在=NONE 证据存在=NONE
+现有测试: docs/internal-readiness/next-security-boundary-commerce-final/evidence/db_role_rls_audit_post0066.log
+证据路径: apps/api/src/financial-ledger/

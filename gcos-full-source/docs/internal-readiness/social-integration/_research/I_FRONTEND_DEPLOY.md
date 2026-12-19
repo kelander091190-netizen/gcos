@@ -2,7 +2,7 @@
 
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001
 > 角色：social-frontend-researcher（READ_ONLY）
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（bash 用 `E:/...`）
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（bash 用 `E:/...`）
 > 口径：仅静态读取源码与本地制度文件；未连接生产、未启动服务、未部署、未修改任何文件。
 > 状态分类中 `IMPLEMENTED_AND_VERIFIED` 指"能力实现被本盘点的真实源码行直接核实"，**不等于运行态/生产就绪**；凡依赖未运行外部系统者标 `IMPLEMENTED_NOT_VERIFIED`；无证据一律 `UNKNOWN`。
 
@@ -46,8 +46,8 @@
 | 9 | `apps/worker/src/{main.ts,connections.ts,minio.ts}` | Worker / Redis / MinIO |
 | 10 | `scripts/health-check.mjs` | 健康探针脚本 |
 | 11 | `README.md` | 启动方式 |
-| 12 | `I:/GCOS/BACKUP_CONFIG.json`（只读）、`docs/second-unified-implementation/GCOS_BACKUP_AND_RESTORE_VERIFICATION.md` | 备份与恢复制度 |
-| 13 | `E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM`（目录清单，只读） | 备份程序所在 |
+| 12 | `<BACKUP_ROOT>/BACKUP_CONFIG.json`（只读）、`docs/second-unified-implementation/GCOS_BACKUP_AND_RESTORE_VERIFICATION.md` | 备份与恢复制度 |
+| 13 | `<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM`（目录清单，只读） | 备份程序所在 |
 | 14 | Grep：`enableCors`、`API_UPSTREAM|3102`、`process.env.*`、全仓 `social` 关键字、`Dockerfile|compose|k8s|helm|nginx|pm2` | 负向证据核实 |
 
 ---
@@ -92,7 +92,7 @@
 | 日志与关联 ID | IMPLEMENTED_NOT_VERIFIED | `apps/api/src/common/request-id.middleware.ts:31-57`；`all-exceptions.filter.ts:48`；`apps/worker/src/main.ts:5-6` | `x-request-id`、`x-idempotency-key`、`Logger` | 全路由注入关联 ID 并回写响应头；未处理异常记 Logger | 无集中式日志系统；`x-request-id` 明确不作幂等键 |
 | 监控 / 指标 / 告警 | NOT_IMPLEMENTED | `apps/web/src/app/platform/(console)/system/page.tsx:1-40`；各 `package.json` 依赖表 | 无 | 系统运维页明确标注 `NOOP / INTERNAL_SIMULATION`，示例指标"未接真实探针" | 无 Prometheus/Grafana/OpenTelemetry；不可作为健康证明 |
 | 健康检查 | PARTIAL | `apps/api/src/health/health.controller.ts:11-21`；`health.service.ts:13-30`；`scripts/health-check.mjs:6-19`；`api-endpoints.ts:91-94` | `GET /health/live`、`GET /health/ready` | live 恒 `ok:true`；ready 返回 `dependencies:{ database:'skipped', redis:'skipped' }` 且注释 `:4-7` 说明无业务表/迁移时不宣称真实连接 | **ready 未做真实依赖探测**；health-check 脚本仅探测 live |
-| 备份 / 恢复制度 | PARTIAL | `I:/GCOS/BACKUP_CONFIG.json:1-102`；`docs/second-unified-implementation/GCOS_BACKUP_AND_RESTORE_VERIFICATION.md:19-119`；`E:/.../GCOS_BACKUP_SYSTEM`（目录） | `mode=RUNNABLE_RECOVERY_MIRROR`、`retention=1`、`hashAlgorithm=SHA256`、`sourceRoot=E:...`、`backupRoot=I:\GCOS` | 制度文件与备份程序存在；历史记录有 CRC + 12/12 恢复抽样 PASS、非破坏性 | 仅**源码/文档镜像**；`:98-99` 明示不含真实密钥、不含生产数据库数据；`:107` 全量恢复演练 NOT_RUN；本盘点未执行备份/恢复 |
+| 备份 / 恢复制度 | PARTIAL | `<BACKUP_ROOT>/BACKUP_CONFIG.json:1-102`；`docs/second-unified-implementation/GCOS_BACKUP_AND_RESTORE_VERIFICATION.md:19-119`；`E:/.../GCOS_BACKUP_SYSTEM`（目录） | `mode=RUNNABLE_RECOVERY_MIRROR`、`retention=1`、`hashAlgorithm=SHA256`、`sourceRoot=E:...`、`backupRoot=<BACKUP_ROOT>` | 制度文件与备份程序存在；历史记录有 CRC + 12/12 恢复抽样 PASS、非破坏性 | 仅**源码/文档镜像**；`:98-99` 明示不含真实密钥、不含生产数据库数据；`:107` 全量恢复演练 NOT_RUN；本盘点未执行备份/恢复 |
 
 ---
 

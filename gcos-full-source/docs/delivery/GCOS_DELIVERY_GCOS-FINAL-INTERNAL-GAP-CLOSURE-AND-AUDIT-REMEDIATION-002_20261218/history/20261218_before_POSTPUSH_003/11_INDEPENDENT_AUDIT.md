@@ -11,7 +11,7 @@
 | Git 基线 | `git ls-remote` + `rev-parse HEAD` + `status --porcelain` | delivery HEAD = `bc1244df…`，本地 HEAD 一致，clean；main = `aeeb3afd…` 未动 |
 | GitHub 权限 | MCP 认证用户 | `kelander091190-netizen`（仓库 owner），读写正常；未推送 |
 | 冻结三哈希 | 现场 sha256 复算 | `ae4ce7cd…` / `1f2cf6c2…` / `b2eb4b06…` 全部 MATCH |
-| 备份真实性 | 实测文件数/字节数 + keyHash TSV + restore TSV + 同步内置全量校验 + 独立 verify（68,334 最终口径，12:27:53） | 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准；44/44；35/35；manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准；single PASS（最终 12:27:53 权威 verify 完整 PASS，无拦截） |
+| 备份真实性 | 实测文件数/字节数 + keyHash TSV + restore TSV + 同步内置全量校验 + 独立 verify（68,334 最终口径，12:27:53） | 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准；44/44；35/35；manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准；single PASS（最终 12:27:53 权威 verify 完整 PASS，无拦截） |
 | Step-up 修复真实性 | 源码 diff + 聚焦测试 + 全量 API 测试 | 36 项聚焦测试通过；API 全量 206 files / 1871 passed |
 | 账户关闭修复真实性 | 源码 diff + 14 项新单测 + 5 files/32 tests | 通过；卖家侧真实 PG16 HTTP 未做（Fake-Pool 单测），如实标注 |
 | 报告一致性 | 5 项逐份比对表 + SHA256SUMS 286 条 | 286/286 OK；`REPORT_CONSISTENCY_STATUS=PASS_WITH_GAPS` |

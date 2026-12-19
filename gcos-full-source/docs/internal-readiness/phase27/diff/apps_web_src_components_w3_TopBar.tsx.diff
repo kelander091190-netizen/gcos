@@ -1,0 +1,55 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/components/w3/TopBar.tsx	2026-12-11 02:34:13.887209000 +0800
++++ apps/web/src/components/w3/TopBar.tsx	2026-12-11 15:14:29.816782500 +0800
+@@ -232,7 +232,13 @@
+               meta.tone === "err" && "bg-red-50 text-red-700",
+               meta.tone === "neutral" && "bg-slate-100 text-slate-600"
+             )}
+-            title={state.saveError ? `${state.saveError.code} · request_id=${state.saveError.requestId}` : "保存状态来自服务端返回"}
++            title={
++              state.saveError
++                ? `${state.saveError.code} · request_id=${state.saveError.requestId}`
++                : state.lastAutoSavedAt
++                  ? `最近自动保存 ${state.lastAutoSavedAt}；保存状态来自服务端返回`
++                  : "保存状态来自服务端返回"
++            }
+           >
+             <SaveIcon className={cn("h-3 w-3", state.saveState === "saving" && "animate-spin")} />
+             {meta.label}
+@@ -260,6 +266,29 @@
+ 
+           <button
+             type="button"
++            onClick={() => actions.setAutoSave(!state.autoSave)}
++            disabled={state.source !== "live"}
++            aria-pressed={state.autoSave}
++            title={
++              state.source === "live"
++                ? state.autoSave
++                  ? "停止自动保存（仅影响当前编辑会话）"
++                  : "开启自动保存（停止编辑 1.8 秒后写入后端）"
++                : "本地演示会话不会自动保存到后端"
++            }
++            className={cn(
++              "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium disabled:opacity-40",
++              state.autoSave && state.source === "live"
++                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
++                : "border-surface-line text-slate-600 hover:bg-slate-50",
++            )}
++          >
++            <Cloud className="h-3.5 w-3.5" />
++            自动{state.autoSave ? "开" : "关"}
++          </button>
++
++          <button
++            type="button"
+             onClick={() => setPublishOpen(true)}
+             className="flex h-8 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-[11px] font-medium text-white hover:bg-brand-700"
+           >
+@@ -324,6 +353,7 @@
+                 ["⌘/Ctrl + G", "编组为容器"],
+                 ["⌘/Ctrl + ⇧ + G", "解组"],
+                 ["Delete / Backspace", "删除选中（多选一次删除）"],
++                ["Alt + ↑ / ↓", "在同级内上移 / 下移选中组件"],
+                 ["Esc", "关闭预览 / 取消选中"],
+                 ["Shift 或 ⌘/Ctrl + 点击", "多选"],
+                 ["双击文本组件", "在画布上就地改文案"],

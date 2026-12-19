@@ -188,7 +188,7 @@ public.ledger_recovery_task
 2. **未执行任何 Migration**（0043/0044/0045/0046 的 Up 或 Down 均未跑；0046 文件本身不存在）。
 3. **未做写查询**：所有 PG16 交互均为 `SELECT` / `information_schema` 读取；未 INSERT/UPDATE/DELETE/CREATE/ALTER/DROP。
 4. **未切换运行模式**：未设置或改动 `OPS_PERSISTENCE_MODE`，未做 memory→shadow/postgres cutover。
-5. **未跑生产**：未连接生产库，未触碰 `I:\GCOS\CURRENT`（备份 CURRENT 未更新）。
+5. **未跑生产**：未连接生产库，未触碰 `<BACKUP_ROOT>\CURRENT`（备份 CURRENT 未更新）。
 6. **未 git commit / push**：未改动 Git 交付副本，HEAD 仍为 `2c65f7b…`，工作区仍干净。
 7. **未运行 typecheck**：未执行 `pnpm --filter ... typecheck`（未运行）。
 8. **未运行测试**：未执行 vitest / e2e / 任何 test（未运行）。

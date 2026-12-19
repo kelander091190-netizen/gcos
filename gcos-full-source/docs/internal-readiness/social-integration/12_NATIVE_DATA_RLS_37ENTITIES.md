@@ -2,7 +2,7 @@
 
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001 产品约束修正补充核查（任务书第 7 项重点）
 > 性质：**READ_ONLY**。未改源码/Migration/DB/配置；未执行任何 DB 写入或 Migration；未连生产/真实 Provider/资金/中间件；未跑测试；未触碰 phase36-37 目录。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（源码，非 GitHub 副本）。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（源码，非 GitHub 副本）。
 > 产品约束（本轮修正）：**GCOS Social 是 GCOS 原生业务板块，非独立应用/SaaS；独立仓库仅用于开发隔离。**
 > 状态分类：`IMPLEMENTED_AND_VERIFIED` / `IMPLEMENTED_NOT_VERIFIED` / `PARTIAL` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` / `UNKNOWN`；本轮另用 `PROPOSED` 标注架构建议（非既成事实）。
 

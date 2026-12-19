@@ -1,7 +1,7 @@
 # 三端 UI 真实接线与一致性映射（GCOS-AFTERSALES-OPERATIONS-AND-TENANT-SECURITY-CLOSURE-001 · §8）
 
 - 负责人：frontend-lead（Task #79）；基线 HEAD `1ca62e7aebbdae7261c71a1fb2af68eb08621251`（`delivery/full-source-20261214`）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`；GitHub 副本不得反向覆盖；本阶段不改 `apps/api/src`。
+- 权威工作区：`<AUTHORITY_WORKSPACE>`；GitHub 副本不得反向覆盖；本阶段不改 `apps/api/src`。
 - 文档目的：逐页列出「路由 → 组件 → API → 请求/响应字段 → 权限 → 状态」与「页面→API→服务端事实→DB/审计」对照；未落地接口按任务书契约标「待接线 / NOT_IMPLEMENTED」，不自造字段。
 - 本文随实现同步更新；「已接线」只表示前端调用真实契约端点，不代表业务验收 PASS。
 

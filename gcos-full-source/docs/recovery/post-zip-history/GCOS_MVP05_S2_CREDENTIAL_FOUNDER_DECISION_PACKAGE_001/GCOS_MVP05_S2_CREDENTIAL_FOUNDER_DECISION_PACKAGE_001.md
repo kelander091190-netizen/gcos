@@ -61,7 +61,7 @@
 ### 1.1 交付目录
 
 ```
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/recovery/post-zip-history/
+<AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history/
 ```
 
 本决策包新建于其下的独立子目录：
@@ -179,7 +179,7 @@ libpq（PostgreSQL 的 C 客户端库）在发起认证时必须拿到明文口�
 
 | # | 项 | 规定 |
 |---|---|---|
-| 1 | **目录** | 必须与 `.tmp` / `SRC-5` **同目录**（`.gcos_secrets`，同卷）。禁止 `%TEMP%`、`%LOCALAPPDATA%`、项目树、`I:\GCOS`——理由与 `B7-1/B7-2` 相同：跨卷移动不搬安全描述符，同卷则携带源文件 SD |
+| 1 | **目录** | 必须与 `.tmp` / `SRC-5` **同目录**（`.gcos_secrets`，同卷）。禁止 `%TEMP%`、`%LOCALAPPDATA%`、项目树、`<BACKUP_ROOT>`——理由与 `B7-1/B7-2` 相同：跨卷移动不搬安全描述符，同卷则携带源文件 SD |
 | 2 | **ACL** | 创建后立即断言（按 SID 匹配：`S-1-5-18` / `S-1-5-32-544`），要求：无 `(I)`；主体集 ⊆ {`Administrator`, `SYSTEM`}；不含 `Everyone`/`Users`/`Authenticated Users`/`BUILTIN\Administrators`。失败 → **不连接、不删除、`exit 5` 保留现场** |
 | 3 | **文件名** | 必须含 `op`（`app-db-probe.<op>.pgpass`），且**不得**与 `SRC-5`、`.tmp`、`admin.pgpass` 同名或可混淆。理由：归属必须前置到文件名（Rev4 `P2` 原则），否则崩溃后无法判断"这是谁的临时文件" |
 | 4 | **生命周期** | 创建 → ACL 断言 → 预检连接 → 预检结果落地（仅 `auth_ok` 与 `pgcode`）→ `close()` → **立即删除**。窗口内不得存在第二个预检并发 |

@@ -3,15 +3,15 @@
 备份模式：非破坏性永久备份（`--no-prune`）。  
 执行时间：2026-12-02（本地时间）。  
 备份 ID：`GCOS_BACKUP_20261202_232310`。  
-备份路径：`I:/GCOS/GCOS_BACKUP_20261202_232310`。
+备份路径：`<BACKUP_ROOT>/GCOS_BACKUP_20261202_232310`。
 
 ## 执行命令
 
 ```bash
 TMP=I:/.btmp TEMP=I:/.btmp TMPDIR=I:/.btmp \
-python "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/gcos_backup.py" \
+python "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM/gcos_backup.py" \
   backup \
-  --config "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/TEMP_CONFIG_FINANCIAL_LEDGER_FINALIZATION_002.json" \
+  --config "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM/TEMP_CONFIG_FINANCIAL_LEDGER_FINALIZATION_002.json" \
   --no-prune
 ```
 
@@ -54,9 +54,9 @@ python "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/gcos_backup.py" \
 验证命令：
 
 ```bash
-python "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/gcos_backup.py" \
+python "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM/gcos_backup.py" \
   verify \
-  --config "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/TEMP_CONFIG_FINANCIAL_LEDGER_FINALIZATION_002.json" \
+  --config "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM/TEMP_CONFIG_FINANCIAL_LEDGER_FINALIZATION_002.json" \
   --id GCOS_BACKUP_20261202_232310
 ```
 

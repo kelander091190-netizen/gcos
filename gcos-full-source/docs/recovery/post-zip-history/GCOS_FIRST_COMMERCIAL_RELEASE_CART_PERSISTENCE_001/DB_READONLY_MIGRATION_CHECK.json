@@ -1,0 +1,48 @@
+{
+  "identity": {
+    "transaction_read_only": true,
+    "current_database": "gcos_mvp05_s2_test",
+    "current_user": "gcos_test_admin",
+    "server_version": "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit",
+    "in_recovery": false
+  },
+  "objects": {
+    "public.cart": "cart",
+    "public.cart_item": "cart_item",
+    "public.gcos_migration_applied": null,
+    "public.gcos_migration_sha_registry": null,
+    "public.gcos_migration_attempt": null
+  },
+  "ledger_available": false,
+  "applied": [],
+  "registry": [],
+  "attempts": [],
+  "ledger_note": "migration control tables absent; live migration history unavailable",
+  "local_file_sha256": {
+    "0014_cart": "5c8291cb0306d136f3ed08c6e4f344edf120cf3309663e13a487b0b4732bcf97",
+    "0014a_cart_guard_fix": "adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed"
+  },
+  "sha_match": {
+    "0014_cart": {
+      "local": "5c8291cb0306d136f3ed08c6e4f344edf120cf3309663e13a487b0b4732bcf97",
+      "registry_up": null,
+      "applied": null,
+      "match": null
+    },
+    "0014a_cart_guard_fix": {
+      "local": "adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed",
+      "registry_up": null,
+      "applied": null,
+      "match": null
+    }
+  },
+  "stop_condition": {
+    "database_identity_confirmed": true,
+    "cart_tables_present": true,
+    "migration_ledger_available": false,
+    "migration_already_applied_by_live_ledger": false,
+    "any_unknown_attempt": null,
+    "sha_consistent": null,
+    "stop_required": true
+  }
+}

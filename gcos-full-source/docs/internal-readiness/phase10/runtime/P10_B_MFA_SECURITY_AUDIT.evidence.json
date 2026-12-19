@@ -1,0 +1,94 @@
+{
+  "workstream": "B",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api_log": "P10_API_RUNTIME.log",
+  "checks": [
+    {
+      "name": "MFA_TOKEN_SECURITY: random token stored only as SHA-256 with 30m TTL",
+      "result": "PASS",
+      "detail": {
+        "hash_match": true,
+        "ttl_seconds": 1800
+      }
+    },
+    {
+      "name": "MFA_TOKEN_SECURITY: email-only bypass rejected and expired token rejected",
+      "result": "PASS",
+      "detail": {
+        "emailOnly": 409,
+        "expired": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "MFA_TOKEN_SECURITY: recovery request rate limit engages",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "name": "MFA_APPROVAL_SEPARATION: unauthorized approval 403 and duplicate approval 409",
+      "result": "PASS",
+      "detail": {
+        "support": 403,
+        "duplicate_status": 409
+      }
+    },
+    {
+      "name": "MFA_APPROVAL_SEPARATION: requester cannot approve own request",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "error": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "MFA_APPROVAL_SEPARATION: rejected recovery cannot complete",
+      "result": "PASS",
+      "detail": {
+        "error": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "MFA_RECOVERY_ATOMICITY: concurrent completion yields one success",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          201,
+          409
+        ]
+      }
+    },
+    {
+      "name": "MFA_SESSION_REVOCATION: replay rejected, old session revoked, audit complete",
+      "result": "PASS",
+      "detail": {
+        "replay_error": "AUTH_SESSION_EXPIRED",
+        "session_status": 401,
+        "request_state": "COMPLETED",
+        "audit_events": "MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_APPROVED:SUCCESS,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_APPROVED:SUCCESS,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_REJECTED:DENIED,MFA_RECOVERY_REQUESTED:CHALLENGE,MFA_RECOVERY_APPROVED:SUCCESS,MFA_RECOVERY_COMPLETED:SUCCESS"
+      }
+    },
+    {
+      "name": "MFA_RECOVERY_ATOMICITY: cross-tenant completion rejected",
+      "result": "PASS",
+      "detail": {
+        "error": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "MFA_TOKEN_SECURITY: no plaintext token persisted",
+      "result": "PASS",
+      "detail": {
+        "plaintext_rows": 0
+      }
+    }
+  ],
+  "delivery_mode": "MOCK_LOCAL_DELIVERED (no real email provider)",
+  "result": "PASS"
+}

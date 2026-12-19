@@ -1,0 +1,4367 @@
+{
+  "classCount": 132,
+  "classes": [
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/auth/account-security.service.test.ts",
+      "fields": [
+        {
+          "name": "queries",
+          "type": "{ sql: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "responses",
+          "type": "unknown[][]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "(sql: string, p?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "(sql: string, p?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "release",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "AccountSecurityService",
+      "file": "apps/api/src/auth/account-security.service.ts",
+      "fields": [
+        {
+          "name": "userId",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "eventType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "ipHash",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "metadata",
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "env",
+          "type": "NodeJS.ProcessEnv",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "env",
+          "type": "NodeJS.ProcessEnv",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "otpauthUri",
+          "type": "`otpauth://totp/${MFA_ISSUER}:${encodeURIComponent(userId)}?secret",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "recoveryRequestId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "'PENDING_MANUAL_REVIEW'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "delivery",
+          "type": "TokenDeliveryResult",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "eventType",
+          "type": "decision",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result",
+          "type": "decision",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "expires_at",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "email_token_hash",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "RegisterDto",
+      "file": "apps/api/src/auth/auth.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail({}, { message: 'email must be a valid email address' }) @MaxLength(254)"
+        },
+        {
+          "name": "password",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(8, { message: 'password must be at least 8 characters' }) @MaxLength(128)"
+        },
+        {
+          "name": "merchantName",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1, { message: 'merchantName is required' }) @MaxLength(120)"
+        }
+      ]
+    },
+    {
+      "class": "LoginDto",
+      "file": "apps/api/src/auth/auth.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail({}, { message: 'email must be a valid email address' }) @MaxLength(254)"
+        },
+        {
+          "name": "password",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "FakeSecurity",
+      "file": "apps/api/src/auth/mfa-policy.test.ts",
+      "fields": [
+        {
+          "name": "attempts",
+          "type": "string[]",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "RecoveryPool",
+      "file": "apps/api/src/auth/phase17-security.test.ts",
+      "fields": [
+        {
+          "name": "queries",
+          "type": "{ sql: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "(sql: string, p?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "release",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerCartRecoveryService",
+      "file": "apps/api/src/buyer/buyer-cart-recovery.service.ts",
+      "fields": [
+        {
+          "name": "cart_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenant_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "buyer_session_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerCartPrepareDto",
+      "file": "apps/api/src/buyer/buyer-cart.dto.ts",
+      "fields": [
+        {
+          "name": "storeSlug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(40) @SLUG_RULE"
+        },
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ULID_RULE"
+        },
+        {
+          "name": "buyerEmail",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(254)"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(8) @MaxLength(128) @Matches(/^[A-Za-z0-9._:-]+$/, { message: 'idempotencyKey is invalid' })"
+        },
+        {
+          "name": "regionCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[A-Z]{2}$/, { message: 'regionCode must be a 2-letter uppercase region' })"
+        }
+      ]
+    },
+    {
+      "class": "BuyerCheckoutService",
+      "file": "apps/api/src/buyer/buyer-checkout.service.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_no",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result_digest",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "new_status",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "consumed_order_id_out",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_no",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result_digest",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "row.expires_at",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_no",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "amount_minor",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "pricing_currency",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerClaimService",
+      "file": "apps/api/src/buyer/buyer-claim.service.ts",
+      "fields": [
+        {
+          "name": "actorBuyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actionType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "notify",
+          "type": "{ email: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "expires_at",
+          "type": "Date | string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "attempt_count",
+          "type": "number | string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "appUserId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerFulfillmentService",
+      "file": "apps/api/src/buyer/buyer-fulfillment.service.ts",
+      "fields": [
+        {
+          "name": "entitlements",
+          "type": "entitlements.rows.map((row)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerCartAddItemDto",
+      "file": "apps/api/src/buyer/buyer-scoped-cart.dto.ts",
+      "fields": [
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ULID_RULE"
+        },
+        {
+          "name": "quantity",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(99)"
+        },
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "BuyerCartUpdateQuantityDto",
+      "file": "apps/api/src/buyer/buyer-scoped-cart.dto.ts",
+      "fields": [
+        {
+          "name": "quantity",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(99)"
+        },
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "BuyerCartCancelDto",
+      "file": "apps/api/src/buyer/buyer-scoped-cart.dto.ts",
+      "fields": [
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "BuyerScopedCartService",
+      "file": "apps/api/src/buyer/buyer-scoped-cart.service.ts",
+      "fields": [
+        {
+          "name": "amounts",
+          "type": "BuyerCartAmounts | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "pricingCurrency",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "anchorProductId",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerSessionService",
+      "file": "apps/api/src/buyer/buyer-session.service.ts",
+      "fields": [
+        {
+          "name": "actorBuyerRef",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actionType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "targetType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "emailVerified",
+          "type": "row.email_verified_at !",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "appUserId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "verifiedAt",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "verificationMethod",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateBuyerSessionDto",
+      "file": "apps/api/src/buyer/buyer.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsEmail() @MaxLength(320)"
+        }
+      ]
+    },
+    {
+      "class": "ClaimRequestDto",
+      "file": "apps/api/src/buyer/buyer.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(320)"
+        },
+        {
+          "name": "orderNo",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "ClaimConfirmDto",
+      "file": "apps/api/src/buyer/buyer.dto.ts",
+      "fields": [
+        {
+          "name": "code",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[0-9]{6}$/, { message: 'must be a 6-digit verification code' })"
+        }
+      ]
+    },
+    {
+      "class": "CreateBuyerOrderDto",
+      "file": "apps/api/src/buyer/buyer.dto.ts",
+      "fields": [
+        {
+          "name": "storeSlug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(200)"
+        },
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(26)"
+        },
+        {
+          "name": "buyerEmail",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(320)"
+        }
+      ]
+    },
+    {
+      "class": "BuyerCheckoutDto",
+      "file": "apps/api/src/buyer/buyer.dto.ts",
+      "fields": [
+        {
+          "name": "cartId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[0-9A-HJKMNP-TV-Z]{26}$/, { message: 'cartId must be a 26-char ULID' })"
+        },
+        {
+          "name": "quoteId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[0-9A-HJKMNP-TV-Z]{26}$/, { message: 'quoteId must be a 26-char ULID' })"
+        },
+        {
+          "name": "cartVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        },
+        {
+          "name": "termsVersion",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128)"
+        },
+        {
+          "name": "regionCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[A-Z]{2}$/, { message: 'regionCode must be a 2-letter uppercase region' })"
+        }
+      ]
+    },
+    {
+      "class": "GuestOrderTrustAnchorService",
+      "file": "apps/api/src/buyer/guest-order-trust-anchor.service.ts",
+      "fields": [
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "input",
+          "type": "{ buyerRef: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "createdAppUserId",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "sourceChannel",
+          "type": "'QUOTE_CHECKOUT' | 'PUBLIC_BUYER_ORDER'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "quoteId",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "checkoutAttemptId",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "buyerRef",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateCartDto",
+      "file": "apps/api/src/cart/cart.dto.ts",
+      "fields": [
+        {
+          "name": "buyerEmail",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(254)"
+        },
+        {
+          "name": "quoteId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ULID_RULE"
+        }
+      ]
+    },
+    {
+      "class": "AddCartItemDto",
+      "file": "apps/api/src/cart/cart.dto.ts",
+      "fields": [
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ULID_RULE"
+        },
+        {
+          "name": "quantity",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(99)"
+        },
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "UpdateCartItemDto",
+      "file": "apps/api/src/cart/cart.dto.ts",
+      "fields": [
+        {
+          "name": "quantity",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(99)"
+        },
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "CancelCartDto",
+      "file": "apps/api/src/cart/cart.dto.ts",
+      "fields": [
+        {
+          "name": "expectedVersion",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "CreateUploadDto",
+      "file": "apps/api/src/files/file.dto.ts",
+      "fields": [
+        {
+          "name": "filename",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(255)"
+        },
+        {
+          "name": "contentType",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128) @Matches(/^[a-z0-9.+-]+\\/[a-z0-9.+-]+$/, { message: 'contentType must be a valid MIME type', })"
+        },
+        {
+          "name": "sizeBytes",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(MAX_FILE_BYTES)"
+        },
+        {
+          "name": "purpose",
+          "type": ": 'product_cover' | 'digital_delivery'",
+          "optional": false,
+          "decorators": "@IsIn(['product_cover', 'digital_delivery'])"
+        }
+      ]
+    },
+    {
+      "class": "ConfirmUploadDto",
+      "file": "apps/api/src/files/file.dto.ts",
+      "fields": [
+        {
+          "name": "sizeBytes",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(MAX_FILE_BYTES)"
+        },
+        {
+          "name": "contentType",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128)"
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @Matches(/^[a-f0-9]{64}$/, { message: 'sha256 must be 64 lowercase hex chars' })"
+        }
+      ]
+    },
+    {
+      "class": "CreateApprovalDto",
+      "file": "apps/api/src/financial-ledger/governance/finance-governance.dto.ts",
+      "fields": [
+        {
+          "name": "applicationId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @Matches(/^[0-9A-HJKMNP-TV-Z]{26}$/)"
+        },
+        {
+          "name": "period",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @Matches(/^\\d{4}-(0[1-9]|1[0-2])$/)"
+        }
+      ]
+    },
+    {
+      "class": "DecideApprovalDto",
+      "file": "apps/api/src/financial-ledger/governance/finance-governance.dto.ts",
+      "fields": [
+        {
+          "name": "action",
+          "type": ": 'APPROVE' | 'REJECT'",
+          "optional": false,
+          "decorators": "@IsEnum(['APPROVE', 'REJECT'])"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(256)"
+        }
+      ]
+    },
+    {
+      "class": "LockPeriodDto",
+      "file": "apps/api/src/financial-ledger/governance/finance-governance.dto.ts",
+      "fields": [
+        {
+          "name": "target",
+          "type": ": 'LOCKED' | 'CLOSED'",
+          "optional": false,
+          "decorators": "@IsEnum(['LOCKED', 'CLOSED'])"
+        }
+      ]
+    },
+    {
+      "class": "FinanceGovernanceService",
+      "file": "apps/api/src/financial-ledger/governance/finance-governance.service.ts",
+      "fields": [
+        {
+          "name": "applicationId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestedBy",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "applicationId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reviewerId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "action",
+          "type": "ApprovalAction",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "input.action",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "target",
+          "type": "Exclude<PeriodState, 'OPEN'>",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "FinancialObservationReadService",
+      "file": "apps/api/src/financial-ledger/observation/financial-observation-read.service.ts",
+      "fields": [
+        {
+          "name": "factMode",
+          "type": "aggregateFactMode(cases.map((item)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "cases",
+          "type": "cases.map((item)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "LedgerRecoveryRunner",
+      "file": "apps/api/src/financial-ledger/observation/ledger-recovery-runner.ts",
+      "fields": [
+        {
+          "name": "loadPresence",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/financial-ledger/observation/postgres-reconciliation.test.ts",
+      "fields": [
+        {
+          "name": "calls",
+          "type": "{ sql: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "rows",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "LedgerRecoveryWorker",
+      "file": "apps/api/src/financial-ledger/workers/ledger-recovery.worker.ts",
+      "fields": [
+        {
+          "name": "loadPresence",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateServiceProfileDto",
+      "file": "apps/api/src/fulfillment/fulfillment.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(120) @Matches(/\\S/, { message: 'name must not be blank' })"
+        },
+        {
+          "name": "description",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "CreateServiceOrderDto",
+      "file": "apps/api/src/fulfillment/fulfillment.dto.ts",
+      "fields": [
+        {
+          "name": "orderNo",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(64)"
+        },
+        {
+          "name": "serviceProfileId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "title",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(160) @Matches(/\\S/, { message: 'title must not be blank' })"
+        }
+      ]
+    },
+    {
+      "class": "RecordServiceEventDto",
+      "file": "apps/api/src/fulfillment/fulfillment.dto.ts",
+      "fields": [
+        {
+          "name": "type",
+          "type": ": ServiceOrderEventType",
+          "optional": false,
+          "decorators": "@IsEnum(['CREATED', 'START', 'MARK_DELIVERED', 'COMPLETE', 'BLOCK', 'RAISE_EXCEPTION', 'CANCEL'])"
+        },
+        {
+          "name": "note",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "FulfillmentService",
+      "file": "apps/api/src/fulfillment/fulfillment.service.ts",
+      "fields": [
+        {
+          "name": "input",
+          "type": "{ name: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "input",
+          "type": "{ orderNo: string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "AccountLifecycleFacade",
+      "file": "apps/api/src/identity/account-lifecycle.facade.ts",
+      "fields": [
+        {
+          "name": "candidates",
+          "type": "[] as Array<{ tenantId: string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/identity/identity-document-store.test.ts",
+      "fields": [
+        {
+          "name": "rows",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "async (sql: string, params?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "release",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "MerchantKybSubmitDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "legalName",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(160) @Matches(/\\S/, { message: 'legalName must not be blank' })"
+        },
+        {
+          "name": "registrationNumber",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '企业注册号（业务标识，不是身份证件号）' }) @IsOptional() @IsString() @MaxLength(64)"
+        },
+        {
+          "name": "countryCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @Matches(/^[A-Z]{2}$/, { message: 'countryCode must be a two-letter uppercase code' })"
+        },
+        {
+          "name": "registeredAddress",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(300) @Matches(/\\S/, { message: 'registeredAddress must not be blank' })"
+        },
+        {
+          "name": "contactEmail",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '业务联系邮箱，非登录邮箱' }) @IsOptional() @IsString() @MaxLength(254) @Matches(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, { message: 'contactEmail must be a valid email' })"
+        },
+        {
+          "name": "note",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '补充说明 / 补充材料说明' }) @IsOptional() @IsString() @MaxLength(500)"
+        },
+        {
+          "name": "supplement",
+          "type": "boolean",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '标识本次提交为补充或重新提交' }) @IsOptional() @IsBoolean()"
+        },
+        {
+          "name": "subjectType",
+          "type": "'ENTITY' | 'SOLE_PROPRIETOR' | 'INDIVIDUAL_CREATOR'",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '主体类型；默认 ENTITY，不改变收款资格' }) @IsOptional() @IsEnum(['ENTITY', 'SOLE_PROPRIETOR', 'INDIVIDUAL_CREATOR'])"
+        }
+      ]
+    },
+    {
+      "class": "PlatformIdentityDecisionDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "outcome",
+          "type": ": 'APPROVED' | 'REJECTED' | 'NEEDS_INFO' | 'VERIFIED' | 'WITHDRAWN'",
+          "optional": false,
+          "decorators": "@IsEnum(['APPROVED', 'REJECTED', 'NEEDS_INFO', 'VERIFIED', 'WITHDRAWN'])"
+        },
+        {
+          "name": "reasonCode",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '拒绝 / 补充资料原因；REJECTED 与 NEEDS_INFO 必填' }) @IsOptional() @IsString() @MaxLength(200)"
+        },
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(200)"
+        }
+      ]
+    },
+    {
+      "class": "NaturalPersonInputDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "displayName",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(120) @Matches(/\\S/, { message: 'displayName must not be blank' })"
+        },
+        {
+          "name": "nationality",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @Matches(/^[A-Z]{2}$/, { message: 'nationality must be a two-letter uppercase code' })"
+        },
+        {
+          "name": "maskedBirthDate",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(7) @Matches(/^(\\d{4}-\\*\\*|\\*\\*\\*\\*-\\*\\*)$/, { message: 'maskedBirthDate must be masked (YYYY-** or ****-**)', })"
+        },
+        {
+          "name": "externalSubjectRef",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: ' opaque external subject reference; no document number' }) @IsOptional() @IsString() @MaxLength(120)"
+        }
+      ]
+    },
+    {
+      "class": "PersonRelationshipInputDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "entityId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "personId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "scope",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(160)"
+        },
+        {
+          "name": "validFrom",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(10)"
+        },
+        {
+          "name": "validTo",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(10)"
+        }
+      ]
+    },
+    {
+      "class": "KycCaseInputDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "personId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "reasonCode",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200)"
+        }
+      ]
+    },
+    {
+      "class": "IdentityObjectRegisterDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "caseId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "purpose",
+          "type": ": 'KYB_VERIFICATION' | 'KYC_VERIFICATION' | 'RISK_REVIEW'",
+          "optional": false,
+          "decorators": "@IsEnum(['KYB_VERIFICATION', 'KYC_VERIFICATION', 'RISK_REVIEW'])"
+        },
+        {
+          "name": "sha256",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @Matches(/^[a-f0-9]{64}$/i, { message: 'sha256 must be a 64-char hex digest' })"
+        },
+        {
+          "name": "sizeBytes",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1) @Max(10 * 1024 * 1024)"
+        },
+        {
+          "name": "contentType",
+          "type": ": 'application/json' | 'application/pdf' | 'image/png' | 'image/jpeg'",
+          "optional": false,
+          "decorators": "@IsEnum(['application/json', 'application/pdf', 'image/png', 'image/jpeg'])"
+        }
+      ]
+    },
+    {
+      "class": "IdentityObjectAccessDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "objectId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "purpose",
+          "type": ": 'KYB_VERIFICATION' | 'KYC_VERIFICATION' | 'RISK_REVIEW'",
+          "optional": false,
+          "decorators": "@IsEnum(['KYB_VERIFICATION', 'KYC_VERIFICATION', 'RISK_REVIEW'])"
+        },
+        {
+          "name": "caseId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        }
+      ]
+    },
+    {
+      "class": "IdentityAppealDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "reasonCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(200)"
+        }
+      ]
+    },
+    {
+      "class": "KycSubmissionDto",
+      "file": "apps/api/src/identity/identity.dto.ts",
+      "fields": [
+        {
+          "name": "note",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '补充说明（元数据，不是身份证件号）' }) @IsOptional() @IsString() @MaxLength(200)"
+        }
+      ]
+    },
+    {
+      "class": "IdentityService",
+      "file": "apps/api/src/identity/identity.service.ts",
+      "fields": [
+        {
+          "name": "input",
+          "type": "EntityInput & { note?: string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "action",
+          "type": "caseRecord.state",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "{ userId: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "object_ref",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "size_bytes",
+          "type": "number",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "content_type",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "action",
+          "type": "caseRecord.type",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "caseId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "purpose",
+          "type": "IdentityDocumentPurpose",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "sizeBytes",
+          "type": "number",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "contentType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "note",
+          "type": "'Internal simulation KYB submission only. State is non-persistent",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "PostgresAccountLifecycleStore",
+      "file": "apps/api/src/identity/postgres-account-lifecycle.store.ts",
+      "fields": [
+        {
+          "name": "fn",
+          "type": "(client: import('pg').PoolClient)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "audit",
+          "type": "auditRows.map((a)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "a.reason",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "mutate",
+          "type": "(r: AccountLifecycleRecord)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "candidates",
+          "type": "Array<{ tenantId: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "permanentDeleteAllowed",
+          "type": "false",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "candidates",
+          "type": "(r.rows as Row[]).map((row)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/identity/postgres-identity.repository.test.ts",
+      "fields": [
+        {
+          "name": "rows",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "async (sql: string, params?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "release",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "MerchantOperationsService",
+      "file": "apps/api/src/merchant/merchant-operations.service.ts",
+      "fields": [
+        {
+          "name": "input",
+          "type": "{ orderNo: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "payment_intent_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "external_event_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "paymentIntentId",
+          "type": "mapping.rows.find((r)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "MerchantRefundRequestDto",
+      "file": "apps/api/src/merchant/merchant-refund.dto.ts",
+      "fields": [
+        {
+          "name": "orderNo",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(64)"
+        },
+        {
+          "name": "amountMinor",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(256)"
+        }
+      ]
+    },
+    {
+      "class": "InviteTeamMemberDto",
+      "file": "apps/api/src/merchant/merchant-team.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: '被邀请成员邮箱（规范化小写），用于匹配已存在的 app_user' }) @IsEmail({}, { message: 'email must be a valid email address' }) @MaxLength(254, { message: 'email must be at most 254 characters' })"
+        },
+        {
+          "name": "role",
+          "type": ": TeamInvitedRole",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: '受邀角色；OWNER 不可通过邀请授予，仅 STAFF / FINANCE', enum: TEAM_INVITED_ROLES, }) @IsIn([...TEAM_INVITED_ROLES], { message: 'role must be STAFF or FINANCE' })"
+        }
+      ]
+    },
+    {
+      "class": "RespondInvitationDto",
+      "file": "apps/api/src/merchant/merchant-team.dto.ts",
+      "fields": [
+        {
+          "name": "token",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: '邀请令牌（一次性，仅哈希持久化）' }) @IsString() @MinLength(20, { message: 'token must be a valid invitation token' }) @MaxLength(512, { message: 'token must be at most 512 characters' })"
+        }
+      ]
+    },
+    {
+      "class": "UpdateTeamMemberRoleDto",
+      "file": "apps/api/src/merchant/merchant-team.dto.ts",
+      "fields": [
+        {
+          "name": "role",
+          "type": ": TeamInvitedRole",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: '目标成员的新角色；OWNER 不可通过此接口授予' }) @IsIn([...TEAM_INVITED_ROLES], { message: 'role must be STAFF or FINANCE' })"
+        }
+      ]
+    },
+    {
+      "class": "MerchantTeamService",
+      "file": "apps/api/src/merchant/merchant-team.service.ts",
+      "fields": [
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "record",
+          "type": "InvitationRecord",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "event",
+          "type": "InvitationEvent",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "can_manage_members",
+          "type": "viewerRole",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "token",
+          "type": "deliver?.mode",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "UpdateProfileDto",
+      "file": "apps/api/src/merchant/merchant.dto.ts",
+      "fields": [
+        {
+          "name": "displayName",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '商户对外展示名称', minLength: 1, maxLength: 120 }) @IsOptional() @IsString() @MinLength(1, { message: 'displayName must not be empty' }) @MaxLength(120, { message: 'displayName must be at most 120 characters' }) @Matches(/\\S/, { message: 'displayName must not be blank' })"
+        },
+        {
+          "name": "contactEmail",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '商户业务联系邮箱（非登录邮箱）', nullable: true }) @IsOptional() @IsEmail({}, { message: 'contactEmail must be a valid email address' }) @MaxLength(254, { message: 'contactEmail must be at most 254 characters' })"
+        }
+      ]
+    },
+    {
+      "class": "MerchantService",
+      "file": "apps/api/src/merchant/merchant.service.ts",
+      "fields": [
+        {
+          "name": "note",
+          "type": "'Internal simulation only",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "note",
+          "type": "'Internal-only service fulfillment",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "note",
+          "type": "'Owner-managed team members and invitations. Membership is authoritative in PostgreSQL under RLS",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/merchant/onboarding.service.test.ts",
+      "fields": [
+        {
+          "name": "queries",
+          "type": "{ sql: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "responses",
+          "type": "{ rowCount: number",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "query",
+          "type": "(sql: string, params?: unknown[])",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "release",
+          "type": "()",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "OnboardingService",
+      "file": "apps/api/src/merchant/onboarding.service.ts",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "'bad' | 'forbid' | 'notfound' | 'conflict'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "userId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "legalName",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "businessType",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "countryCode",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "publicProfile",
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "sensitiveRef",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "userId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "legalName",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "countryCode",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "toStatus",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "evidenceRef",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "statusSource",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "updatedAt",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerRef",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "allowed",
+          "type": "boolean",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "gcosStatus",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerStatus",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "gcosStatus",
+          "type": "gcos.rowCount",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reviewerId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "originalReviewerId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "BuyerOpsController",
+      "file": "apps/api/src/ops/buyer-ops.controller.ts",
+      "fields": [
+        {
+          "name": "ownerScope",
+          "type": "actor.scope",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "actor.scope",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateDisputeDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "orderNo",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(1000)"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @Matches(/^[A-Za-z0-9._:-]{1,128}$/)"
+        }
+      ]
+    },
+    {
+      "class": "AppendEvidenceDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "content",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(4000)"
+        }
+      ]
+    },
+    {
+      "class": "OpsReasonDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "DisputeLinkTenantDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "tenantId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "DisputeResolveDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "decision",
+          "type": ": 'RESOLVED_BUYER' | 'RESOLVED_MERCHANT'",
+          "optional": false,
+          "decorators": "@IsIn(['RESOLVED_BUYER', 'RESOLVED_MERCHANT'])"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "CreateTicketDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "subject",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(2) @MaxLength(200)"
+        },
+        {
+          "name": "body",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(4000)"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @Matches(/^[A-Za-z0-9._:-]{1,128}$/)"
+        }
+      ]
+    },
+    {
+      "class": "TicketReplyDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "body",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(4000)"
+        }
+      ]
+    },
+    {
+      "class": "TicketAssignDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "assigneeId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformUserStatusDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "status",
+          "type": ": 'ACTIVE' | 'SUSPENDED'",
+          "optional": false,
+          "decorators": "@IsIn(['ACTIVE', 'SUSPENDED'])"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformUserRoleDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "role",
+          "type": ": 'PLATFORM_OWNER' | 'PLATFORM_ADMIN' | 'PLATFORM_SUPPORT' | 'PLATFORM_VIEWER'",
+          "optional": false,
+          "decorators": "@IsIn(['PLATFORM_OWNER', 'PLATFORM_ADMIN', 'PLATFORM_SUPPORT', 'PLATFORM_VIEWER'])"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformSettingDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "value",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(4000)"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "OutboxListQueryDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "status",
+          "type": "(typeof OUTBOX_STATUSES)[number]",
+          "optional": true,
+          "decorators": "@IsOptional() @IsIn(OUTBOX_STATUSES)"
+        }
+      ]
+    },
+    {
+      "class": "OutboxRelayDto",
+      "file": "apps/api/src/ops/dto/ops.dto.ts",
+      "fields": [
+        {
+          "name": "limit",
+          "type": "number",
+          "optional": true,
+          "decorators": "@IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(OUTBOX_RELAY_MAX_BATCH)"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformAdminService",
+      "file": "apps/api/src/ops/ops.admin.service.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": "PlatformRole",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "canManage",
+          "type": "boolean",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "permissions",
+          "type": "readonly string[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "env",
+          "type": "NodeJS.ProcessEnv",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "env",
+          "type": "NodeJS.ProcessEnv",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "env",
+          "type": "NodeJS.ProcessEnv",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "DisputeService",
+      "file": "apps/api/src/ops/ops.dispute.service.ts",
+      "fields": [
+        {
+          "name": "evidence",
+          "type": "dispute.evidence.map((e)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "decision",
+          "type": "'RESOLVED_BUYER' | 'RESOLVED_MERCHANT'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "NotificationCenterService",
+      "file": "apps/api/src/ops/ops.notification.ts",
+      "fields": [
+        {
+          "name": "params",
+          "type": "{ tenantId?: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "fn",
+          "type": "(client: PoolClient)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "result",
+          "type": "`attempted",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "TicketService",
+      "file": "apps/api/src/ops/ops.ticket.service.ts",
+      "fields": [
+        {
+          "name": "replies",
+          "type": "ticket.replies.map((r)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "input.actor.scope",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actor",
+          "type": "OpsActor",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "assigneeId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "PostgresOpsStore",
+      "file": "apps/api/src/ops/persistence/postgres-ops-store.ts",
+      "fields": [
+        {
+          "name": "apply",
+          "type": "(client: PoolClient)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "OrderController",
+      "file": "apps/api/src/order/order.controller.ts",
+      "fields": [
+        {
+          "name": "page",
+          "type": "page",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "pageSize",
+          "type": "pageSize",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateOrderDto",
+      "file": "apps/api/src/order/order.dto.ts",
+      "fields": [
+        {
+          "name": "storeSlug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(40) @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: 'storeSlug is invalid' })"
+        },
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "buyerEmail",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(254)"
+        }
+      ]
+    },
+    {
+      "class": "MockPayDto",
+      "file": "apps/api/src/order/order.dto.ts",
+      "fields": [
+        {
+          "name": "accessToken",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "BuyerOrderQueryDto",
+      "file": "apps/api/src/order/order.dto.ts",
+      "fields": [
+        {
+          "name": "accessToken",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "MerchantOrderListQueryDto",
+      "file": "apps/api/src/order/order.dto.ts",
+      "fields": [
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "paymentStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "pageSize",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "OrderService",
+      "file": "apps/api/src/order/order.service.ts",
+      "fields": [
+        {
+          "name": "filter",
+          "type": "{ q?: string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "created_at",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "paymentStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "paymentStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "orderNo",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "paymentStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "items",
+          "type": "r.rows.map((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "totalPages",
+          "type": "total",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "PaymentIntakeService",
+      "file": "apps/api/src/payment-intake/payment-intake.service.ts",
+      "fields": [
+        {
+          "name": "type",
+          "type": "(result.kind",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "PlatformOperationsService",
+      "file": "apps/api/src/platform/platform-operations.service.ts",
+      "fields": [
+        {
+          "name": "afterEvents",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "afterJournals",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "events",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "journals",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "mode",
+          "type": "'FINANCIAL_EVENT_INDEX'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "raw_journal_access",
+          "type": "'BLOCKED_UNAUTHORIZED_ROLE'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "items",
+          "type": "PlatformLedgerIndexItem[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "journal_id",
+          "type": "view.ledgerStatus",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_no",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "event_id",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "recorded_state",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "amount_minor",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "currency",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "digest",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "policy_version",
+          "type": "number | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "payment_intent_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "external_event_id",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "order_no",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "event_id",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "recorded_state",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "amount_minor",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "currency",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "digest",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "policy_version",
+          "type": "number | null",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "PlatformLoginDto",
+      "file": "apps/api/src/platform/platform.dto.ts",
+      "fields": [
+        {
+          "name": "email",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail({}, { message: 'email must be a valid email address' }) @MaxLength(254)"
+        },
+        {
+          "name": "password",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "MerchantStatusDto",
+      "file": "apps/api/src/platform/platform.dto.ts",
+      "fields": [
+        {
+          "name": "status",
+          "type": ": 'active' | 'suspended'",
+          "optional": false,
+          "decorators": "@IsIn(['active', 'suspended'])"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3, { message: 'a reason of at least 3 characters is required' }) @MaxLength(500)"
+        },
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "FakePool",
+      "file": "apps/api/src/product/category-policy.service.test.ts",
+      "fields": [
+        {
+          "name": "rows",
+          "type": "unknown[]",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CategoryPolicyService",
+      "file": "apps/api/src/product/category-policy.service.ts",
+      "fields": [
+        {
+          "name": "context",
+          "type": "RestrictedPolicyContext",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "ProductController",
+      "file": "apps/api/src/product/product.controller.ts",
+      "fields": [
+        {
+          "name": "includeArchived",
+          "type": "includeArchived",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateProductDto",
+      "file": "apps/api/src/product/product.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(200)"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(4000)"
+        },
+        {
+          "name": "storeId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "coverFileId",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "digitalFileId",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(26)"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "amountMinor",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(0) @Max(MAX_MINOR)"
+        },
+        {
+          "name": "pricingCurrency",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @Matches(CURRENCY_RE, { message: 'pricingCurrency must be 3 uppercase letters' })"
+        },
+        {
+          "name": "type",
+          "type": ": 'digital' | 'physical'",
+          "optional": false,
+          "decorators": "@IsIn(['digital', 'physical'])"
+        },
+        {
+          "name": "status",
+          "type": "'draft' | 'active'",
+          "optional": true,
+          "decorators": "@IsOptional() @IsIn(['draft', 'active'])"
+        }
+      ]
+    },
+    {
+      "class": "UpdateProductDto",
+      "file": "apps/api/src/product/product.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) @MaxLength(200)"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(4000)"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "amountMinor",
+          "type": "number",
+          "optional": true,
+          "decorators": "@IsOptional() @IsInt() @Min(0) @Max(MAX_MINOR)"
+        },
+        {
+          "name": "pricingCurrency",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @Matches(CURRENCY_RE, { message: 'pricingCurrency must be 3 uppercase letters' })"
+        },
+        {
+          "name": "coverFileId",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MinLength(26) @MaxLength(26)"
+        },
+        {
+          "name": "digitalFileId",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MinLength(26) @MaxLength(26)"
+        }
+      ]
+    },
+    {
+      "class": "ProductService",
+      "file": "apps/api/src/product/product.service.ts",
+      "fields": [
+        {
+          "name": "opts",
+          "type": "{ storeId?: string",
+          "optional": true,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "MerchantProviderAccountService",
+      "file": "apps/api/src/providers/merchant-provider-account.service.ts",
+      "fields": [
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerId",
+          "type": "ProviderId",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerAccountId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "gcosMerchantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "legalEntityType",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "countryCode",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "onboardingStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "verificationStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "paymentActivationStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "payoutEligibilityStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "restrictedCapability",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "providerLastVerifiedAt",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "providerStatusSource",
+          "type": "string",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "statusReason",
+          "type": "string | null",
+          "optional": true,
+          "decorators": ""
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerId",
+          "type": "ProviderId",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerAccountId",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "environment",
+          "type": "'SANDBOX' | 'LIVE'",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "evidenceSha256",
+          "type": "string",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "providerId",
+          "type": "ProviderId",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "capabilities",
+          "type": "Readonly<Partial<Record<ProviderCapability, CapabilityDescriptor>>>",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "UpsertProviderAccountDto",
+      "file": "apps/api/src/providers/provider.dto.ts",
+      "fields": [
+        {
+          "name": "providerId",
+          "type": ": 'airwallex'",
+          "optional": false,
+          "decorators": "@ApiProperty({ enum: ['airwallex'] }) @IsIn(['airwallex'])"
+        },
+        {
+          "name": "providerAccountId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty() @IsString() @MinLength(1) @MaxLength(200)"
+        },
+        {
+          "name": "gcosMerchantId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty() @IsString() @MinLength(1) @MaxLength(26)"
+        },
+        {
+          "name": "legalEntityType",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty({ enum: LEGAL_ENTITY_TYPES }) @IsIn(LEGAL_ENTITY_TYPES)"
+        },
+        {
+          "name": "countryCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: 'ISO 3166-1 alpha-2 country code' }) @IsString() @Matches(/^[A-Z]{2}$/)"
+        },
+        {
+          "name": "onboardingStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "verificationStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "paymentActivationStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "payoutEligibilityStatus",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "restrictedCapability",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(160)"
+        },
+        {
+          "name": "providerStatusSource",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)"
+        },
+        {
+          "name": "statusReason",
+          "type": "string | null",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "ActivateProviderBindingDto",
+      "file": "apps/api/src/providers/provider.dto.ts",
+      "fields": [
+        {
+          "name": "providerId",
+          "type": ": 'airwallex'",
+          "optional": false,
+          "decorators": "@ApiProperty({ enum: ['airwallex'] }) @IsIn(['airwallex'])"
+        },
+        {
+          "name": "providerAccountId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty() @IsString() @MinLength(1) @MaxLength(200)"
+        },
+        {
+          "name": "environment",
+          "type": ": 'SANDBOX'",
+          "optional": false,
+          "decorators": "@ApiProperty({ enum: ['SANDBOX'] }) @IsIn(['SANDBOX'])"
+        },
+        {
+          "name": "evidenceSha256",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiProperty({ description: 'Canonical SHA-256 digest of the approval evidence' }) @IsString() @Matches(/^[0-9a-f]{64}$/)"
+        }
+      ]
+    },
+    {
+      "class": "CreateQuoteDto",
+      "file": "apps/api/src/quote/quote.dto.ts",
+      "fields": [
+        {
+          "name": "productId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ULID_RULE"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(255)"
+        },
+        {
+          "name": "regionCode",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MinLength(2) @MaxLength(16) @Matches(/^[A-Za-z0-9_-]+$/, { message: 'regionCode is invalid' })"
+        }
+      ]
+    },
+    {
+      "class": "ConsumeQuoteDto",
+      "file": "apps/api/src/quote/quote.dto.ts",
+      "fields": [
+        {
+          "name": "buyerEmail",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsEmail() @MaxLength(254)"
+        },
+        {
+          "name": "requestId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(255)"
+        },
+        {
+          "name": "accessToken",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(20) @MaxLength(512)"
+        }
+      ]
+    },
+    {
+      "class": "RevokeAccessDto",
+      "file": "apps/api/src/quote/quote.dto.ts",
+      "fields": [
+        {
+          "name": "accessToken",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(20) @MaxLength(512)"
+        }
+      ]
+    },
+    {
+      "class": "MoneyDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "amount_minor",
+          "type": ": number",
+          "optional": false,
+          "decorators": "@IsInt() @Min(1)"
+        },
+        {
+          "name": "currency",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter uppercase code' })"
+        }
+      ]
+    },
+    {
+      "class": "RefundRequestDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(256)"
+        },
+        {
+          "name": "amount",
+          "type": ": MoneyDto",
+          "optional": false,
+          "decorators": "@ValidateNested() @Type(() => MoneyDto)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformRefundReviewDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformRefundDecisionDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "decision",
+          "type": ": 'APPROVED' | 'REJECTED'",
+          "optional": false,
+          "decorators": "@IsEnum(['APPROVED', 'REJECTED'])"
+        },
+        {
+          "name": "reasonCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128)"
+        },
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        },
+        {
+          "name": "expectedGeneration",
+          "type": "number",
+          "optional": true,
+          "decorators": "@IsOptional() @IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformRefundSubmitDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "channel",
+          "type": ": 'MOCK'",
+          "optional": false,
+          "decorators": "@Equals('MOCK')"
+        },
+        {
+          "name": "scenario",
+          "type": ": 'SUCCESS' | 'FAIL' | 'UNKNOWN' | 'DUPLICATE' | 'CONFLICT'",
+          "optional": false,
+          "decorators": "@IsEnum(['SUCCESS', 'FAIL', 'UNKNOWN', 'DUPLICATE', 'CONFLICT'])"
+        },
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        },
+        {
+          "name": "expectedGeneration",
+          "type": "number",
+          "optional": true,
+          "decorators": "@IsOptional() @IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "PlatformUnknownResolutionDto",
+      "file": "apps/api/src/refund/refund.dto.ts",
+      "fields": [
+        {
+          "name": "resolution",
+          "type": ": 'PROCESSING' | 'SUCCEEDED' | 'FAILED'",
+          "optional": false,
+          "decorators": "@IsEnum(['PROCESSING', 'SUCCEEDED', 'FAILED'])"
+        },
+        {
+          "name": "evidenceSha256",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@Matches(/^[a-f0-9]{64}$/, { message: 'evidenceSha256 must be 64 lowercase hex chars' })"
+        },
+        {
+          "name": "reasonCode",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MaxLength(128)"
+        },
+        {
+          "name": "confirmPassword",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(128)"
+        },
+        {
+          "name": "expectedGeneration",
+          "type": "number",
+          "optional": true,
+          "decorators": "@IsOptional() @IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "RefundService",
+      "file": "apps/api/src/refund/refund.service.ts",
+      "fields": [
+        {
+          "name": "providerStatus",
+          "type": "mockResult.providerStatus",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "conflict",
+          "type": "mockResult.providerStatus",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "evidenceDigest",
+          "type": "string | null",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "ReportQueryDto",
+      "file": "apps/api/src/reporting/reporting.dto.ts",
+      "fields": [
+        {
+          "name": "from",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiPropertyOptional({ description: 'UTC 起始时刻（含），ISO-8601 Z', example: '2026-12-01T00:00:00Z', }) @IsISO8601({ strict: true }) @Matches(UTC_INSTANT, { message: 'from must be a UTC ISO-8601 instant ending in Z' })"
+        },
+        {
+          "name": "to",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@ApiPropertyOptional({ description: 'UTC 结束时刻（不含），ISO-8601 Z', example: '2026-12-08T00:00:00Z', }) @IsISO8601({ strict: true }) @Matches(UTC_INSTANT, { message: 'to must be a UTC ISO-8601 instant ending in Z' }) @Validate(ReportUtcRangeConstraint)"
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional({ description: '可选币种白名单；省略时按币种分组返回全部', enum: REPORT_CURRENCIES, }) @IsOptional() @IsIn(REPORT_CURRENCIES, { message: 'currency must be one of USD/CNY/EUR' })"
+        }
+      ]
+    },
+    {
+      "class": "ReportingService",
+      "file": "apps/api/src/reporting/reporting.service.ts",
+      "fields": [
+        {
+          "name": "paidOrderCount",
+          "type": "data.paid.reduce((sum, row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "succeededCount",
+          "type": "data.refunds.reduce((sum, row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "observationCount",
+          "type": "data.observations.reduce((sum, row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "productSales",
+          "type": "data.sales.map((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "total",
+          "type": "Object.values(riskByKind).reduce((sum, n)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "SettlementCenterService",
+      "file": "apps/api/src/settlement/settlement-center.service.ts",
+      "fields": [
+        {
+          "name": "fulfilled",
+          "type": "fulfillmentRows.filter((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "active",
+          "type": "refundRows.filter((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "open",
+          "type": "disputeRows.filter((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "applications",
+          "type": "applicationResult.rows.map((row)",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "status",
+          "type": "status",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "description",
+          "type": "disputeStatus",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateSettlementApplicationDto",
+      "file": "apps/api/src/settlement/settlement.dto.ts",
+      "fields": [
+        {
+          "name": "orderNo",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(6) @MaxLength(64)"
+        },
+        {
+          "name": "reason",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(500)"
+        },
+        {
+          "name": "idempotencyKey",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(26) @MaxLength(128) @Matches(/^[A-Za-z0-9._:-]+$/, { message: 'idempotencyKey has an unsupported format' })"
+        }
+      ]
+    },
+    {
+      "class": "CreateStoreDto",
+      "file": "apps/api/src/store/store.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(40) @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: 'slug must be lowercase ASCII letters/digits with single hyphens', })"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(2000)"
+        },
+        {
+          "name": "logoRef",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MaxLength(500) @Matches(/^(https?:\\/\\/|s3:\\/\\/|minio:\\/\\/|\\/objects\\/)?[^\\s]*$/, { message: 'logoRef has an unsupported format', })"
+        },
+        {
+          "name": "isPublic",
+          "type": "boolean",
+          "optional": true,
+          "decorators": "@IsOptional() @IsBoolean()"
+        }
+      ]
+    },
+    {
+      "class": "UpdateStoreDto",
+      "file": "apps/api/src/store/store.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(3) @MaxLength(40) @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: 'slug must be lowercase ASCII letters/digits with single hyphens', })"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000)"
+        },
+        {
+          "name": "logoRef",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) @Matches(/^(https?:\\/\\/|s3:\\/\\/|minio:\\/\\/|\\/objects\\/)?[^\\s]*$/, { message: 'logoRef has an unsupported format', })"
+        },
+        {
+          "name": "isPublic",
+          "type": "boolean",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsBoolean()"
+        }
+      ]
+    },
+    {
+      "class": "PublicWebsiteService",
+      "file": "apps/api/src/website/public-website.service.ts",
+      "fields": [
+        {
+          "name": "blocks",
+          "type": "BlockNode[]",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "productIds",
+          "type": "Set<string>",
+          "optional": false,
+          "decorators": ""
+        },
+        {
+          "name": "fileIds",
+          "type": "Set<string>",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    },
+    {
+      "class": "CreateWebsiteDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(40) @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })"
+        },
+        {
+          "name": "pageSlug",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) @Matches(SLUG_RE, { message: 'pageSlug must be lowercase ASCII with single hyphens' })"
+        },
+        {
+          "name": "pageTitle",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120)"
+        }
+      ]
+    },
+    {
+      "class": "UpdateWebsiteDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(3) @MaxLength(40) @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })"
+        }
+      ]
+    },
+    {
+      "class": "CreatePageDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "slug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(40) @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120)"
+        },
+        {
+          "name": "isHome",
+          "type": "boolean",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsBoolean()"
+        }
+      ]
+    },
+    {
+      "class": "UpdateDraftDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "blocks",
+          "type": ": unknown[]",
+          "optional": false,
+          "decorators": "@IsArray() @ArrayMaxSize(100)"
+        },
+        {
+          "name": "themeTokens",
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsObject()"
+        }
+      ]
+    },
+    {
+      "class": "PublishDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500)"
+        }
+      ]
+    },
+    {
+      "class": "RenamePageDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })"
+        }
+      ]
+    },
+    {
+      "class": "ReorderPagesDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "pageIds",
+          "type": ": string[]",
+          "optional": false,
+          "decorators": "@IsArray() @ArrayMaxSize(100) @IsString({ each: true })"
+        }
+      ]
+    },
+    {
+      "class": "SocialLinkDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "platform",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(30) @Matches(/^[a-z0-9_-]+$/, { message: 'platform must be lowercase ASCII' })"
+        },
+        {
+          "name": "url",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(2000)"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120)"
+        }
+      ]
+    },
+    {
+      "class": "UpdateSettingsDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "seoTitle",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200)"
+        },
+        {
+          "name": "seoDescription",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500)"
+        },
+        {
+          "name": "ogImage",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40)"
+        },
+        {
+          "name": "favicon",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40)"
+        },
+        {
+          "name": "socialLinks",
+          "type": "SocialLinkDto[]",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsArray() @ArrayMaxSize(12)"
+        },
+        {
+          "name": "themePreset",
+          "type": "string",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40)"
+        }
+      ]
+    },
+    {
+      "class": "ImportTemplateDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "template",
+          "type": ": Record<string, unknown>",
+          "optional": false,
+          "decorators": "@IsObject()"
+        }
+      ]
+    },
+    {
+      "class": "SaveTemplateDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "websiteId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(40)"
+        },
+        {
+          "name": "name",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(120)"
+        },
+        {
+          "name": "slug",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(3) @MaxLength(40) @Matches(SLUG_RE, { message: 'slug must be lowercase ASCII with single hyphens' })"
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "optional": true,
+          "decorators": "@ApiPropertyOptional() @IsOptional() @IsInt() @Min(1)"
+        }
+      ]
+    },
+    {
+      "class": "ImportRegisteredTemplateDto",
+      "file": "apps/api/src/website/website.dto.ts",
+      "fields": [
+        {
+          "name": "templateId",
+          "type": "string",
+          "optional": true,
+          "decorators": "@IsOptional() @IsString() @MinLength(1) @MaxLength(40)"
+        },
+        {
+          "name": "websiteId",
+          "type": ": string",
+          "optional": false,
+          "decorators": "@IsString() @MinLength(1) @MaxLength(40)"
+        }
+      ]
+    },
+    {
+      "class": "WebsiteService",
+      "file": "apps/api/src/website/website.service.ts",
+      "fields": [
+        {
+          "name": "pages",
+          "type": "orderPages(pages.rows, settings.pageOrder).map((p)",
+          "optional": false,
+          "decorators": ""
+        }
+      ]
+    }
+  ]
+}

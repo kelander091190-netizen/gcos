@@ -4,7 +4,7 @@
 - 性质：FOUNDER DIRECTED DEVELOPMENT / 只读核验 + 业务代码设计
 - 优先级：P0
 - 执行时间：2026-11-28（GMT+8）
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`
+- 工作区：`<AUTHORITY_WORKSPACE>\`
 - 接续依据：`14_MVP05_S2_CART_IMPLEMENTATION_REPORT.md`、`14A_MVP05_S2_CART_MIGRATION_DESIGN.md`
 
 ---
@@ -110,7 +110,7 @@
 | `docs/recovery/post-zip-history/15B_MVP05_S2_POSTGRES_REPOSITORY_PLAN.md` | 新增 | `ff91d808add18e24c1441840bcbeff379c7ddc7136fdfac6d8078992b1f2e940` |
 | `docs/recovery/post-zip-history/15_MVP05_S2_PERSISTENCE_AND_QUOTE_INTEGRITY_REPORT.md` | 新增 | 自引用文件：写入本表时哈希会随内容变化，定稿 SHA-256 以本轮备份 `manifests/FILE_MANIFEST.csv` 为准 |
 
-基线文件：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\S2P2_PRE_SHA256.csv`（301 文件）。
+基线文件：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\S2P2_PRE_SHA256.csv`（301 文件）。
 
 ### 3.1 关键冻结文件核验（与本轮开始前基线比对，全部 MATCH）
 

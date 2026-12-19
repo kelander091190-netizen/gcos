@@ -3,7 +3,7 @@
 - 任务：`GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001`
 - 盘点人：qa-lead（独立 QA）
 - 盘点日期：2026-12-15
-- 唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`
 - 声明基线 HEAD：`1d5b58cda4935b05a58b68177f8ff899f2429ff7`
 - HEAD 核验限制：在唯一权威源根目录执行 `git rev-parse HEAD` 返回 `fatal: not a git repository`，工作区本地无 `.git`；本文件只能把该 HEAD 作为 team-lead 声明基线接受，不能声称已独立用 git 复核。
 - 性质：只读盘点；未改业务源码、Migration、DB、配置、测试断言；未连生产 DB / 真实 Provider / 真实资金；未执行 Migration；未提交 GitHub。

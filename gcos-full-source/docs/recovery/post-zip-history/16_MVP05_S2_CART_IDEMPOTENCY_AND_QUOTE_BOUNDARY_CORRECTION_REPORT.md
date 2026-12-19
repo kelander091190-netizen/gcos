@@ -20,9 +20,9 @@
 
 ## 2. 执行前基线与 Git 状态
 
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（已确认存在并解析到绝对路径）。
-- 执行前全量 SHA-256 基线：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\S2C_PRE_SHA256.csv`，共 **304 个文件 / 2,444,395 字节**。
-- 对照原件来源：上一份完整备份 `I:\GCOS\GCOS_BACKUP_20261128_012037` 中 `project_workspace/GCOS_WORKSPACE_20261127/`，与本轮执行前基线逐文件 SHA 一致（已抽查全部本轮修改文件与冻结文件）。
+- 工作区：`<AUTHORITY_WORKSPACE>`（已确认存在并解析到绝对路径）。
+- 执行前全量 SHA-256 基线：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\S2C_PRE_SHA256.csv`，共 **304 个文件 / 2,444,395 字节**。
+- 对照原件来源：上一份完整备份 `<BACKUP_ROOT>\GCOS_BACKUP_20261128_012037` 中 `project_workspace/GCOS_WORKSPACE_20261127/`，与本轮执行前基线逐文件 SHA 一致（已抽查全部本轮修改文件与冻结文件）。
 - **Git 状态**：工作区及其父目录均**不存在 `.git` 目录**，无法提供提交号或 diff-from-HEAD。本报告 diff 以“上一份备份原件 vs 当前磁盘文件”生成；**不伪造 Git 历史**。
 
 ## 3. 修改文件清单与 SHA-256

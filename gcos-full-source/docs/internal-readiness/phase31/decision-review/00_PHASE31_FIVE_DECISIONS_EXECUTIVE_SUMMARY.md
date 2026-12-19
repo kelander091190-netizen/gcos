@@ -49,7 +49,7 @@
 
 | Gate | 结果 |
 |---|---|
-| 只读边界 | `PASS`（无源码/Migration/配置/DB 变更；未执行 Migration；未切模式；未动 `I:\GCOS\CURRENT`） |
+| 只读边界 | `PASS`（无源码/Migration/配置/DB 变更；未执行 Migration；未切模式；未动 `<BACKUP_ROOT>\CURRENT`） |
 | 证据可核 | `PASS_WITH_GAPS`（GitHub main 不含 phase31 文件，全部交付为本地存在；业务树不在 GitHub main） |
 | 五项决策 | 全部 `NOT_READY / BLOCKED / 待裁决` |
 | `PHASE31_FINAL_RESULT` | `NOT_STARTED` |

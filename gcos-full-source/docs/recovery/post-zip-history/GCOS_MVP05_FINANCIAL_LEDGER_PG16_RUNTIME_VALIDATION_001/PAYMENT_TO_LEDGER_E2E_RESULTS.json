@@ -1,0 +1,197 @@
+{
+  "started_at": "2026-12-02T17:50:12.989Z",
+  "database": "gcos_fl_pg16_rt_001",
+  "build": "I:/.gcos_api_nest_build_pg16_e2e_fix",
+  "checks": [
+    {
+      "name": "D01_valid_payment_success",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:12.989Z",
+      "finished_at": "2026-12-02T17:50:13.107Z",
+      "detail": {
+        "kind": "APPLIED",
+        "settlement": "FULFILLED",
+        "order": {
+          "status": "paid",
+          "paid": true
+        },
+        "counts": {
+          "entitlement": 1,
+          "bridge": 1,
+          "events": 1,
+          "audits": 1
+        }
+      }
+    },
+    {
+      "name": "D02_duplicate_payment_event",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.107Z",
+      "finished_at": "2026-12-02T17:50:13.200Z",
+      "detail": {
+        "first": "FULFILLED",
+        "duplicate": "DUPLICATE_NOOP",
+        "counts": {
+          "entitlement": 1,
+          "bridge": 1,
+          "events": 1,
+          "audits": 1
+        }
+      }
+    },
+    {
+      "name": "D03_external_event_id_conflict",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.200Z",
+      "finished_at": "2026-12-02T17:50:13.309Z",
+      "detail": {
+        "kind": "EVENT_ID_CONFLICT",
+        "state": "needs_review",
+        "alert": 1,
+        "firstDigest": "9f82930db1070d9fb30ae3fdc294c27b1592bc1ca90a79119036d25d61184b61"
+      }
+    },
+    {
+      "name": "D04_out_of_order_event_no_fulfillment",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.309Z",
+      "finished_at": "2026-12-02T17:50:13.346Z",
+      "detail": {
+        "kind": "REJECTED_ILLEGAL",
+        "settlement": "NOT_ATTEMPTED",
+        "order": {
+          "status": "pending_payment",
+          "paid": false
+        }
+      }
+    },
+    {
+      "name": "D05_amount_mismatch_quarantine",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.346Z",
+      "finished_at": "2026-12-02T17:50:13.408Z",
+      "detail": {
+        "kind": "EVIDENCE_MISMATCH_QUARANTINE",
+        "state": "unknown_review",
+        "settlement": "NOT_ATTEMPTED"
+      }
+    },
+    {
+      "name": "D06_unknown_no_fulfillment_then_recovery",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.408Z",
+      "finished_at": "2026-12-02T17:50:13.459Z",
+      "detail": {
+        "before": {
+          "status": "pending_payment",
+          "paid": false
+        },
+        "recovered": 1,
+        "after": {
+          "status": "paid",
+          "paid": true
+        },
+        "op": {
+          "status": "CONFIRMED_COMMITTED",
+          "side_effect_status": "FULFILLED"
+        }
+      }
+    },
+    {
+      "name": "D07_already_paid_consistency",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.459Z",
+      "finished_at": "2026-12-02T17:50:13.493Z",
+      "detail": {
+        "first": "FULFILLED",
+        "second": "ALREADY_FULFILLED",
+        "counts": {
+          "entitlement": 1,
+          "bridge": 1,
+          "events": 1,
+          "audits": 1
+        }
+      }
+    },
+    {
+      "name": "D08_already_paid_inconsistency_fails_closed",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.493Z",
+      "finished_at": "2026-12-02T17:50:13.530Z",
+      "detail": {
+        "first": "FULFILLED",
+        "second": "REJECTED",
+        "audit": 1
+      }
+    },
+    {
+      "name": "D09_unconfirmed_event_no_fulfillment",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.530Z",
+      "finished_at": "2026-12-02T17:50:13.591Z",
+      "detail": {
+        "kind": "EVIDENCE_MISMATCH_QUARANTINE",
+        "settlement": "NOT_ATTEMPTED"
+      }
+    },
+    {
+      "name": "D10_refund_unconfirmed_observation_only",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.591Z",
+      "finished_at": "2026-12-02T17:50:13.635Z",
+      "detail": {
+        "kind": "OBSERVED_ONLY",
+        "journals": 0
+      }
+    },
+    {
+      "name": "D11_refund_confirmed_reversal_journal",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.636Z",
+      "finished_at": "2026-12-02T17:50:13.701Z",
+      "detail": {
+        "kind": "POSTED",
+        "journalId": "01M8VY1QNG3ABTCBEQ4BEC129F",
+        "originalJournalId": "ANNJBVWT7PDMSFQG95M2T7FQKX",
+        "lines": [
+          {
+            "direction": "DEBIT",
+            "amount_minor": "60"
+          },
+          {
+            "direction": "CREDIT",
+            "amount_minor": "60"
+          },
+          {
+            "direction": "DEBIT",
+            "amount_minor": "30"
+          },
+          {
+            "direction": "CREDIT",
+            "amount_minor": "30"
+          }
+        ],
+        "debit": 90,
+        "credit": 90
+      }
+    },
+    {
+      "name": "D12_zero_fee_observation_only_no_revenue",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:13.701Z",
+      "finished_at": "2026-12-02T17:50:13.737Z",
+      "detail": {
+        "kind": "OBSERVED_ONLY",
+        "observations": 2,
+        "journals": 0
+      }
+    }
+  ],
+  "finished_at": "2026-12-02T17:50:13.737Z",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  },
+  "status": "PASS"
+}

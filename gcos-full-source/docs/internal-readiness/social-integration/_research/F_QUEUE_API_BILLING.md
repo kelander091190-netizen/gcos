@@ -2,7 +2,7 @@
 
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001 · 领域 F（消息队列与后台任务）/ G（API 规范）/ H（订阅与额度体系）
 > 性质：**READ_ONLY**。未修改任何源码/Migration/DB/配置，未连接生产库/真实 Provider/真实资金/真实消息中间件，未触碰 `phase36-37` 目录。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（源码，非 GitHub 副本）。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（源码，非 GitHub 副本）。
 > 证据口径：区分 **源码存在 / 测试通过 / 实际运行**。本次仅做源码静态阅读，**未运行任何测试、未做运行期 cutover**；凡“测试通过”若为仓库测试文件所称而非本次实跑，标注为“测试文件存在，未实跑”。无证据者标 `UNKNOWN`。
 
 ---

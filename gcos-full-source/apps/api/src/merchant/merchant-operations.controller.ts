@@ -78,6 +78,24 @@ export class MerchantOperationsController {
     );
   }
 
+  /**
+   * ADM-002: read-only KYB data bridge for merchant/account management.
+   * Projects the authoritative identity tables under the tenant's RLS context.
+   */
+  @Get('kyb-bridge')
+  @RequireMerchantPermission(MerchantPermission.READ)
+  @UseGuards(MerchantRoleGuard)
+  @ApiOperation({
+    operationId: 'merchantKybBridge',
+    summary: 'Read-only KYB submission/entity/case bridge (ADM-002)',
+  })
+  async kybBridge(@Req() req: Request) {
+    return ok(
+      await this.operations.kybBridge(req.auth!.userId, req.auth!.tenantId),
+      req.requestId,
+    );
+  }
+
   @Get('review-status')
   @RequireMerchantPermission(MerchantPermission.READ)
   @UseGuards(MerchantRoleGuard)

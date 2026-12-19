@@ -3,41 +3,41 @@
 - 任务编号：`GCOS-MVP05-S2-CREDGEN-PYTHON-ENV-PREP-001`
 - 任务性质：`AUTHORIZED ENVIRONMENT EXECUTION`
 - 授权状态：`APPROVED`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 1. 环境定位
 
 | 项 | 结果 |
 |---|---|
-| 正式开发工作区 | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` |
-| Python 3.12.10 可执行文件 | `C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe` |
+| 正式开发工作区 | `<AUTHORITY_WORKSPACE>` |
+| Python 3.12.10 可执行文件 | `<USER_HOME>/AppData/Local/Programs/Python/Python312/python.exe` |
 | Python 完整版本 | `3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]` |
 | 平台 / 架构 | `Windows-11-10.0.26200-SP0` / `AMD64` / 64-bit |
 | `sysconfig.get_platform()` | `win-amd64` |
 | 原有同名 venv | 未发现，执行前 `VENV_EXISTS=NO` |
-| 备份目录内是否创建环境 | 否；未在 `I:/GCOS` 内创建开发环境 |
+| 备份目录内是否创建环境 | 否；未在 `<BACKUP_ROOT>` 内创建开发环境 |
 
 ## 2. 隔离环境
 
 已创建：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
+<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312
 ```
 
 venv Python：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe
+<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe
 ```
 
 核验结果：
 
 ```text
 venv Python version: 3.12.10
-venv prefix: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
-base executable: C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe
-base prefix: C:/Users/Administrator/AppData/Local/Programs/Python/Python312
+venv prefix: <AUTHORITY_WORKSPACE>/.venvs/credgen-pg312
+base executable: <USER_HOME>/AppData/Local/Programs/Python/Python312/python.exe
+base prefix: <USER_HOME>/AppData/Local/Programs/Python/Python312
 venv pip: 25.0.1
 系统 Python 修改: NO
 ```

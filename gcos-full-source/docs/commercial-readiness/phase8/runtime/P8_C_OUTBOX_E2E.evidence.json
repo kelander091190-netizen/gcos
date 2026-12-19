@@ -1,0 +1,56 @@
+{
+  "workstream": "C",
+  "scenario": "Real API → PostgreSQL → Outbox → real Worker → NOOP SENT",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api_process": {
+    "command": "node apps/api/dist/main.js",
+    "log": "P8_API_RUNTIME_A8.log",
+    "modes": {
+      "OPS_PERSISTENCE_MODE": "postgres",
+      "OPS_OUTBOX_MODE": "postgres",
+      "ACCOUNT_LIFECYCLE_PERSISTENCE_MODE": "postgres"
+    }
+  },
+  "worker_process": {
+    "command": "node apps/worker/dist/main.js",
+    "log": "P8_WORKER_RUNTIME_C2.log",
+    "modes": {
+      "OPS_OUTBOX_PERSISTENCE": "postgres",
+      "NOTIFICATION_RELAY_ENABLED": "true",
+      "WORKER_ID": "p8-worker-runtime-002"
+    }
+  },
+  "business_calls": {
+    "source": "P8_A_OPS_RUNTIME.py via real HTTP API",
+    "orderNo": "GC-20261206-11596DEC",
+    "disputeId": "opsdisp_mxc1w8nc_340d9b7e28ef8033",
+    "ticketId": "opstkt_mxc1w8no_34b0b9beb469398e"
+  },
+  "outbox_rows": [
+    {
+      "id": "01M962NN6AYMQWJDZKPZYSGTN1",
+      "type": "DISPUTE_CREATED",
+      "status_after_api": "PENDING",
+      "status_after_worker": "SENT",
+      "attempts": 0
+    },
+    {
+      "id": "01M962NN6P8DZ8JF53ZNGYKQCF",
+      "type": "TICKET_EVENT",
+      "status_after_api": "PENDING",
+      "status_after_worker": "SENT",
+      "attempts": 0
+    }
+  ],
+  "worker_log_evidence": {
+    "event": "notification_relay",
+    "trigger": "SCHEDULED",
+    "attempted": 2,
+    "sent": 2,
+    "pending": 0,
+    "deadLettered": 0,
+    "sink": "NOOP"
+  },
+  "sql_writes_used_for_business_records": false,
+  "result": "PASS"
+}

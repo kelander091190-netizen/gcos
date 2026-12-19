@@ -179,7 +179,7 @@ VERDICT PASS
 原始短路径证据根目录：
 
 ```text
-C:\Users\ADMINI~1\AppData\Local\Temp\pir005neg_20261130_165344
+<USER_HOME>\AppData\Local\Temp\pir005neg_20261130_165344
 ```
 
 该目录未删除，并位于备份配置已纳入的 `E:/tmp` 临时中间产物范围内。使用短路径的原因是避免 Windows `MAX_PATH=260` 导致证据文件无法写入。

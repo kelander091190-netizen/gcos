@@ -35,8 +35,8 @@
 
 实测：
 ```
-grep -c '`' I:/GCOS/SOURCE_HASH_MANIFEST.tsv        → 0
-grep -c '`' I:/GCOS/CURRENT_HASH_MANIFEST.tsv       → 0
+grep -c '`' <BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv        → 0
+grep -c '`' <BACKUP_ROOT>/CURRENT_HASH_MANIFEST.tsv       → 0
 末行: tsconfig.base.json<TAB>520<TAB>3cab4e45...<CRLF>
 ```
 

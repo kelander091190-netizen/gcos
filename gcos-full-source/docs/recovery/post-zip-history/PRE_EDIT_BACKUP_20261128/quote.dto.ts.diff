@@ -1,0 +1,26 @@
+--- <AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history/PRE_EDIT_BACKUP_20261128/quote.dto.ts.pre_edit	2026-11-28 00:31:07.695391800 +0800
++++ <AUTHORITY_WORKSPACE>/apps/api/src/quote/quote.dto.ts	2026-11-28 00:32:25.562286100 +0800
+@@ -39,14 +39,21 @@
+ 
+ /**
+  * POST /quotes/:quoteId/consume — consume a Quote into an order.
+- * buyerEmail + requestId (idempotency key) are legitimate client business inputs;
+- * amount/snapshot fields are NOT accepted (server derives them from the Quote).
++ * buyerEmail is a legitimate client business input; amount/snapshot fields are
++ * NOT accepted (server derives them from the persisted Quote snapshot).
++ *
++ * F2-CORRECTION (§5.2): requestId is a TRACE identifier ONLY. It is echoed back
++ * for correlation and is NOT part of the consumption identity — it MUST NOT be
++ * hashed into $10 (p_request_hash). Same Quote + same valid Token replays to the
++ * FIRST order regardless of requestId value; the database facade validates the
++ * token's validity/revocation/expiry and uses the trusted q.request_hash.
+  */
+ export class ConsumeQuoteDto {
+   @IsEmail()
+   @MaxLength(254)
+   buyerEmail!: string;
+ 
++  /** Trace/correlation id only — NOT a consumption idempotency key (§5.2). */
+   @IsString()
+   @MinLength(1)
+   @MaxLength(255)

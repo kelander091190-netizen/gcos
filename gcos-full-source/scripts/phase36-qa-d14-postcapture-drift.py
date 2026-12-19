@@ -9,9 +9,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(r"E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127")
-CUR = Path(r"I:\GCOS\CURRENT")
-TSV = Path(r"I:\GCOS\SOURCE_HASH_MANIFEST.tsv")
+SRC = Path(r"<AUTHORITY_WORKSPACE>")
+CUR = Path(r"<BACKUP_ROOT>\CURRENT")
+TSV = Path(r"<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv")
 OUT = SRC / "docs/internal-readiness/phase36-37/F_QA_AUDIT/evidence/41_d14_postcapture_drift_independent.log"
 OUT_JSON = OUT.with_suffix(".json")
 

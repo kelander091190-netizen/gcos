@@ -1,0 +1,46 @@
+{
+  "target_db": "gcos_phase8_e2e_pg16_rt_001",
+  "production_written": false,
+  "context": "Phase 14 P1-D: MFA recovery request tenant isolation negative tests against isolated PG16 as gcos_app.",
+  "tests": [
+    {
+      "id": "XT-01",
+      "description": "gcos_app with no tenant/platform context cannot read any mfa_recovery_request row (RLS default deny).",
+      "expected": 0,
+      "actual": 0,
+      "result": "PASS"
+    },
+    {
+      "id": "XT-02",
+      "description": "gcos_app with server-side app.platform_context=1 (platform review path) reads all rows.",
+      "expected": 53,
+      "actual": 53,
+      "result": "PASS"
+    },
+    {
+      "id": "XT-03",
+      "description": "gcos_app with a wrong tenant context reads 0 rows (no cross-tenant leakage).",
+      "expected": 0,
+      "actual": 0,
+      "result": "PASS"
+    },
+    {
+      "id": "XT-04",
+      "description": "Backfill correctness: every request tenant_id equals gcos_user_primary_tenant_id(user_id); none NULL.",
+      "total": 53,
+      "matched": 53,
+      "null": 0,
+      "result": "PASS"
+    },
+    {
+      "id": "XT-05",
+      "description": "DEFINER helper executable by gcos_app without tenant context; not executable by PUBLIC.",
+      "gcos_app_execute": true,
+      "public_execute": false,
+      "sample_tenant": "2JRHABFJTJHZ5RVECVFFCBP9MR",
+      "unknown_user_returns_null": true,
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}

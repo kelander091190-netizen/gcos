@@ -33,16 +33,16 @@ SHA-256：
 执行命令：
 
 ```bash
-NODE_PATH="E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api/node_modules" \
-node "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/security/p0-a-resolve-unknown-containment/evidence/P0_A_R1_COMPILED_RUNTIME_CHECK.js" \
-"E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api/dist"
+NODE_PATH="<AUTHORITY_WORKSPACE>/apps/api/node_modules" \
+node "<AUTHORITY_WORKSPACE>/docs/security/p0-a-resolve-unknown-containment/evidence/P0_A_R1_COMPILED_RUNTIME_CHECK.js" \
+"<AUTHORITY_WORKSPACE>/apps/api/dist"
 ```
 
 ## 3. 官方构建后结果
 
 ```json
 {
-  "dist": "E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\apps\\api\\dist",
+  "dist": "<AUTHORITY_WORKSPACE>\\apps\\api\\dist",
   "checks": [
     ["default_fail_closed", "PASS"],
     ["arbitrary_64hex_digest_denied", "PASS"],

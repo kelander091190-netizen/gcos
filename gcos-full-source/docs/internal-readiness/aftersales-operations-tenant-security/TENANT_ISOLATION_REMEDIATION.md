@@ -2,7 +2,7 @@
 ## GCOS-AFTERSALES-OPERATIONS-AND-TENANT-SECURITY-CLOSURE-001（P0）
 
 - 角色：db-lead；性质：**只读核查 + 设计**。本文件不改任何源码/Migration/DB/配置，未执行任何 Migration Up/Down/ReUp。
-- 权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`。基线 HEAD `1ca62e7a…21251`（task-lead 已确认；本地无 .git）。
+- 权威源：`<AUTHORITY_WORKSPACE>`。基线 HEAD `1ca62e7a…21251`（task-lead 已确认；本地无 .git）。
 - 目标表：`order_access`、`ops_dispute`、`ops_dispute_evidence`。
 - 证据：隔离 PG16 `gcos-phaseE-remediation-pg16:55435 / gcos_test`（57/57 UP），以 **gcos_app 非 superuser** 实测，原始输出在 `evidence/db/probe_00_catalog.out`、`probe_01_tenant_isolation.out`、`PROBE_RESULTS_SUMMARY.txt`。
 - 判定：三表现存**跨租户读写泄漏已实测确认**；修复需新 Migration，**BLOCKED_AUTH / PENDING**，未授权前不得实施。

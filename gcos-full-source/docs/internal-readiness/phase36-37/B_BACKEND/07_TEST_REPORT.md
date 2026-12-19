@@ -2,7 +2,7 @@
 
 TASK_ID: `GCOS-PHASE36-37-B-TEST-007`
 执行日期: 2026-12-13
-工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区: `<AUTHORITY_WORKSPACE>`
 纪律: 全部真实执行；未删测试、未改断言制造 PASS；8 项 PG 集成测试因无实例如实 skipped。
 
 ## 1. 测试执行汇总

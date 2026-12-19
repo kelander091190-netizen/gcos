@@ -16,7 +16,7 @@ SHA-256：`771f4cd711d13868645b787e0607fc5b5ad3578b93d7c0a130556557c2c132fd`（�
 | L2 冻结项 | `packages/contracts/src/payment-state-machine.ts`；`apps/api/src/auth/session.guard.ts`；`apps/api/src/platform/platform.guard.ts` | 冻结 | 有效，哈希本次核对未变 | PAY-SM `b2eb4b06…`；session.guard `ae4ce7cd…`；platform.guard `1f2cf6c2…`。禁止修改签名、intent 白名单、退款语义。 |
 | L3 阶段交付 | `docs/commercial-readiness/phase5–8/`、`docs/internal-readiness/phase9–15/` | Phase 1–15 | 有效（历史证据） | 阶段性 PASS 只在各自隔离口径内有效，不推导商业发布就绪。 |
 | L3 运行证据 | `docs/internal-readiness/phase15/runtime/`、`browser-smoke-results-20261206.json` 等 | 隔离 PG16 / 虚构账号 / Mock | 有效（限定口径） | 明确区分源码完成、隔离运行完成、生产验证完成、商业运营完成。 |
-| L4 治理规范 | `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`、`RELEASE_ACCEPTANCE_POLICY.md`、`AGENTS.md` | 有效 | 有效 | 唯一权威源 `E:/AI智能/.../GCOS_WORKSPACE_20261127`，`I:/GCOS` 仅备份不得反向覆盖。 |
+| L4 治理规范 | `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`、`RELEASE_ACCEPTANCE_POLICY.md`、`AGENTS.md` | 有效 | 有效 | 唯一权威源 `<AI_ROOT>/.../GCOS_WORKSPACE_20261127`，`<BACKUP_ROOT>` 仅备份不得反向覆盖。 |
 
 ## 2. 业务语义边界（不可变更）
 

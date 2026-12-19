@@ -7,11 +7,11 @@ DESIGN_ID: `GCOS-PHASE33-ARCHITECTURE-DESIGN-001`
 
 ## 0. 本文件的作用与纪律
 
-本文件是 Phase33 六组并行实施的**唯一共享契约**：复用矩阵、模块边界、文件归属、接口契约、冻结边界、实施顺序。任何组不得擅自修改别组核心模型；跨组接口先在此登记。所有判断均由总负责人实读 `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` 得出，不采信历史报告或 GitHub 副本。
+本文件是 Phase33 六组并行实施的**唯一共享契约**：复用矩阵、模块边界、文件归属、接口契约、冻结边界、实施顺序。任何组不得擅自修改别组核心模型；跨组接口先在此登记。所有判断均由总负责人实读 `<AUTHORITY_WORKSPACE>` 得出，不采信历史报告或 GitHub 副本。
 
 ## 1. 权威基线与冻结边界（实读确认）
 
-- 权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（非 git 仓库）。
+- 权威工作区: `<AUTHORITY_WORKSPACE>`（非 git 仓库）。
 - GitHub 交付副本: `kelander091190-netizen/gcos` main，执行前实读 HEAD = `8d896ffa3f289aaf9fe0de1ffe13fc978375ea1a`（Phase32 收尾）。交付副本 ≠ 权威源。
 - Phase32 结论: ENGINEERING_GATE=PASS, PHASE32_FINAL_RESULT=PASS_WITH_GAPS, COMMERCIAL_RELEASE=NOT_READY。
 - 冻结三哈希（本阶段执行前实测，禁止改变）:

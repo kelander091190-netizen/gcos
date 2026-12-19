@@ -2,7 +2,7 @@
 """Phase36 E-group: safe incremental sync of ONE stabilized keyFile (api.ts).
 
 After frontend-lead confirmed #11 complete and apps/web/src/lib/w3/api.ts stable,
-sync E: authority source -> I:\\GCOS\\CURRENT (NEVER reverse), verify byte-identical
+sync E: authority source -> <BACKUP_ROOT>\\CURRENT (NEVER reverse), verify byte-identical
 SHA256, then update the exact-path rows in SOURCE/CURRENT TSV and KEY_HASH TSV.
 
 Targets ONLY the exact relative path "apps\\web\\src\\lib\\w3\\api.ts".
@@ -18,8 +18,8 @@ REL = "apps\\web\\src\\lib\\w3\\api.ts"
 EXPECTED_SHA = "aabd90cd9c3cc721335b4f0f76ec8e95e0e306705459b279f474959529db9316"
 EXPECTED_BYTES = 28119
 
-E_SRC = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web/src/lib/w3/api.ts"
-ROOT = "I:/GCOS"
+E_SRC = "<AUTHORITY_WORKSPACE>/apps/web/src/lib/w3/api.ts"
+ROOT = "<BACKUP_ROOT>"
 C_CURR = os.path.join(ROOT, "CURRENT", REL.replace("\\", "/"))
 SRC_TSV = os.path.join(ROOT, "SOURCE_HASH_MANIFEST.tsv")
 CUR_TSV = os.path.join(ROOT, "CURRENT_HASH_MANIFEST.tsv")

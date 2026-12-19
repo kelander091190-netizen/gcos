@@ -10,7 +10,7 @@
 BACKUP PASS — WITH KNOWN LOG APPEND FAILURE
 ```
 
-正式快照：`I:/GCOS/GCOS_BACKUP_20261201_010824`
+正式快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_010824`
 
 ## 成功快照核验
 
@@ -48,7 +48,7 @@ INDEPENDENT_AUDIT_SHA256_V3.csv         MATCH
 3. 快照发布后，`backup_log.ndjson` 追加再次失败：
    ```text
    PermissionError: [Errno 13] Permission denied:
-   I:\GCOS\_backup_system\backup_log.ndjson
+   <BACKUP_ROOT>\_backup_system\backup_log.ndjson
    ```
    这是历史同型问题。未重试账本追加，未删除旧备份，未修改备份系统。
 
@@ -63,11 +63,11 @@ INDEPENDENT_AUDIT_SHA256_V3.csv         MATCH
 ## 保留与不变量
 
 - 未删除、未移动、未重命名、未覆盖任何历史备份。
-- 特别未触碰 `I:/GCOS/GCOS_BACKUP_20261128_004748`。
-- `I:/GCOS/GCOS_产出物分类打包_20261126.zip` 仍为非托管历史文件，原样保留。
+- 特别未触碰 `<BACKUP_ROOT>/GCOS_BACKUP_20261128_004748`。
+- `<BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip` 仍为非托管历史文件，原样保留。
 - 本次仍为 `--no-prune`：`retention=20` 未触发任何删除。
 - 负向探针原始短路径证据根目录未删除：
-  `C:\Users\ADMINI~1\AppData\Local\Temp\pir005neg_20261130_165344`。
+  `<USER_HOME>\AppData\Local\Temp\pir005neg_20261130_165344`。
 
 ## 当前门禁
 

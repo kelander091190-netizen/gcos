@@ -5,7 +5,7 @@
 - 任务类型：**静态准备 / 实施任务书设计**（可审查、可授权、可安全执行的实施任务书草案）
 - 目标：为隔离 PostgreSQL 16.6 数据库中的 `gcos_app` 凭证同步，准备一份**待创始人书面批准后**方可执行的最小、可审计、fail-closed 实施任务书
 - 报告时间：2026-11-29 20:09:40 +0800
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 本轮最终状态：**PASS — PREPARATION COMPLETE**
 - **实施状态：PENDING — 等待创始人书面批准。本轮不构成任何实施动作授权。**
 
@@ -258,7 +258,7 @@ COMMIT;
 
 ### 6.1 前置备份（实施任务执行）
 
-沿用 002 / CART-T1 003 口径：`pg_dump -Fc` → `C:/Users/Administrator/.gcos_pg16_env/pre_gcos_app_sync_<时间戳>.dump`，`pg_restore -l` 验证 TOC 可读性（EXIT 0）。已知两个历史坑：Git Bash 路径转换需 `export MSYS_NO_PATHCONV=1`；`pg_restore -l -` 不接受 stdin、`/dev/stdin` 不可定位，须把 dump 复制回容器文件路径后再执行。
+沿用 002 / CART-T1 003 口径：`pg_dump -Fc` → `<USER_HOME>/.gcos_pg16_env/pre_gcos_app_sync_<时间戳>.dump`，`pg_restore -l` 验证 TOC 可读性（EXIT 0）。已知两个历史坑：Git Bash 路径转换需 `export MSYS_NO_PATHCONV=1`；`pg_restore -l -` 不接受 stdin、`/dev/stdin` 不可定位，须把 dump 复制回容器文件路径后再执行。
 
 **备份覆盖范围（必须如实声明的不对称）**：
 

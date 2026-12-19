@@ -1,0 +1,130 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "PASS",
+  "generatedAt": "2026-12-12T15:08:11.620Z",
+  "runId": "20261212150750391",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "<AUTHORITY_WORKSPACE>\\docs\\internal-readiness\\phase30-final-closure\\evidence\\e2e-login-probe2",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9412,
+    "stepTimeoutMs": 30000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-50750391",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "01",
+      "title": "公开首页",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_home_h1",
+          "ok": true,
+          "detail": "你的创意，值得一套完整的商业系统"
+        },
+        {
+          "name": "public_home_title_gcos",
+          "ok": true,
+          "detail": "GCOS · 全球创作者商业操作系统"
+        },
+        {
+          "name": "public_home_lang",
+          "ok": true,
+          "detail": "zh-CN"
+        },
+        {
+          "name": "public_home_url",
+          "ok": true,
+          "detail": "http://127.0.0.1:3000/"
+        }
+      ],
+      "evidence": {
+        "title": "GCOS · 全球创作者商业操作系统",
+        "h1": "你的创意，值得一套完整的商业系统",
+        "lang": "zh-CN",
+        "localeSwitcher": false,
+        "pathname": "/"
+      },
+      "screenshot": "screenshots/01-public-home.png",
+      "startedAt": "2026-12-12T15:07:51.453Z",
+      "endedAt": "2026-12-12T15:08:03.975Z",
+      "durationMs": 12522
+    },
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_form_values_committed",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"emailLength\":26,\"passwordLength\":9}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        },
+        {
+          "name": "login_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/auth/login\"}"
+        },
+        {
+          "name": "auth_me_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        }
+      ],
+      "evidence": {
+        "redirect": "/dashboard",
+        "authMeKeys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ]
+      },
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-12T15:08:03.976Z",
+      "endedAt": "2026-12-12T15:08:05.588Z",
+      "durationMs": 1612
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "PASS": 2,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 26,
+    "allStepsPassed": false,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}

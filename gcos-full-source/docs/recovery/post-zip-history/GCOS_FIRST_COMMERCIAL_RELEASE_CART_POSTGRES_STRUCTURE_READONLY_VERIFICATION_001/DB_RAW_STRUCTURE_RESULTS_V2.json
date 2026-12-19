@@ -1,0 +1,991 @@
+{
+  "started": "2026-12-01T13:28:29+08:00",
+  "target_database": "gcos_mvp05_s2_test",
+  "target_host": "127.0.0.1",
+  "target_port": 55432,
+  "target_admin_user": "gcos_test_admin",
+  "application_name": "gcos-cart-structure-readonly",
+  "queries": [
+    {
+      "id": "Q01",
+      "purpose": "Identity, version, recovery state and transaction read-only assertion",
+      "sql_sha_part1": "A4241BF3E44EDED6EFBD8759337A096E",
+      "sql_sha_part2": "ADAA0CFC968F1CBAFE7875BAD9D1EE4C",
+      "columns": [
+        "current_user",
+        "session_user",
+        "current_database",
+        "server_version",
+        "server_version_num",
+        "in_recovery",
+        "server_addr",
+        "server_port",
+        "client_addr",
+        "client_port",
+        "application_name",
+        "transaction_read_only",
+        "ssl_setting"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "gcos_test_admin",
+          "gcos_test_admin",
+          "gcos_mvp05_s2_test",
+          "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit",
+          "160006",
+          "False",
+          "172.17.0.2/32",
+          "5432",
+          "172.17.0.1/32",
+          "37258",
+          "gcos-cart-structure-readonly",
+          "True",
+          "off"
+        ]
+      ]
+    },
+    {
+      "id": "Q02",
+      "purpose": "Target database OID and non-secret database attributes",
+      "sql_sha_part1": "3500B594FCB291984FEDFC19B67F96B3",
+      "sql_sha_part2": "EDBC1027CD7249E7DB228CBE7630EAC1",
+      "columns": [
+        "oid",
+        "datname",
+        "owner",
+        "datallowconn",
+        "datconnlimit"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "16385",
+          "gcos_mvp05_s2_test",
+          "gcos_test_app",
+          "True",
+          "-1"
+        ]
+      ]
+    },
+    {
+      "id": "Q03",
+      "purpose": "public.cart and public.cart_item column shape",
+      "sql_sha_part1": "B3225C6188605BCD60141A76153480AC",
+      "sql_sha_part2": "255B9EF510841FE2BBB2B975DBE36105",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "ordinal_position",
+        "column_name",
+        "formatted_type",
+        "not_null",
+        "has_default",
+        "column_default",
+        "identity",
+        "generated"
+      ],
+      "row_count": 22,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "1",
+          "id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "2",
+          "tenant_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "3",
+          "store_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "4",
+          "buyer_ref",
+          "text",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "5",
+          "quote_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "6",
+          "status",
+          "text",
+          "True",
+          "True",
+          "'active'::text",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "7",
+          "version",
+          "bigint",
+          "True",
+          "True",
+          "1",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "8",
+          "created_at",
+          "timestamp with time zone",
+          "True",
+          "True",
+          "now()",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart",
+          "9",
+          "updated_at",
+          "timestamp with time zone",
+          "True",
+          "True",
+          "now()",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "1",
+          "id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "2",
+          "tenant_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "3",
+          "cart_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "4",
+          "product_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "5",
+          "store_id",
+          "character(26)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "6",
+          "quantity",
+          "integer",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "7",
+          "unit_amount_minor",
+          "bigint",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "8",
+          "pricing_currency",
+          "character(3)",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "9",
+          "name_snapshot",
+          "text",
+          "True",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "10",
+          "description_snapshot",
+          "text",
+          "False",
+          "False",
+          "NULL",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "11",
+          "version",
+          "bigint",
+          "True",
+          "True",
+          "1",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "12",
+          "created_at",
+          "timestamp with time zone",
+          "True",
+          "True",
+          "now()",
+          "",
+          ""
+        ],
+        [
+          "public",
+          "cart_item",
+          "13",
+          "updated_at",
+          "timestamp with time zone",
+          "True",
+          "True",
+          "now()",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "Q04",
+      "purpose": "Constraints on public.cart and public.cart_item",
+      "sql_sha_part1": "A7E3A3A78C3B2465DD98ED717CDF940C",
+      "sql_sha_part2": "B805774FD8FA5D2FE13499FB6C9B8E34",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "constraint_name",
+        "constraint_type",
+        "definition",
+        "validated",
+        "deferrable",
+        "deferred"
+      ],
+      "row_count": 22,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "cart_id_store_tenant_uq",
+          "u",
+          "UNIQUE (id, store_id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_id_tenant_uq",
+          "u",
+          "UNIQUE (id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_pkey",
+          "p",
+          "PRIMARY KEY (id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_quote_tenant_fk",
+          "f",
+          "FOREIGN KEY (quote_id, tenant_id) REFERENCES quote(id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_status_check",
+          "c",
+          "CHECK ((status = ANY (ARRAY['active'::text, 'checked_out'::text, 'cancelled'::text])))",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_store_tenant_fk",
+          "f",
+          "FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_tenant_id_fkey",
+          "f",
+          "FOREIGN KEY (tenant_id) REFERENCES tenant(id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_version_check",
+          "c",
+          "CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_product_tenant_uq",
+          "u",
+          "UNIQUE (cart_id, product_id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_product_uq",
+          "u",
+          "UNIQUE (cart_id, product_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_store_tenant_fk",
+          "f",
+          "FOREIGN KEY (cart_id, store_id, tenant_id) REFERENCES cart(id, store_id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_tenant_fk",
+          "f",
+          "FOREIGN KEY (cart_id, tenant_id) REFERENCES cart(id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_id_tenant_uq",
+          "u",
+          "UNIQUE (id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_pkey",
+          "p",
+          "PRIMARY KEY (id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_pricing_currency_check",
+          "c",
+          "CHECK ((pricing_currency ~ '^[A-Z]{3}$'::text))",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_product_store_tenant_fk",
+          "f",
+          "FOREIGN KEY (product_id, store_id, tenant_id) REFERENCES product(id, store_id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_product_tenant_fk",
+          "f",
+          "FOREIGN KEY (product_id, tenant_id) REFERENCES product(id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_quantity_check",
+          "c",
+          "CHECK (((quantity >= 1) AND (quantity <= 99)))",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_store_tenant_fk",
+          "f",
+          "FOREIGN KEY (store_id, tenant_id) REFERENCES store(id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_tenant_id_fkey",
+          "f",
+          "FOREIGN KEY (tenant_id) REFERENCES tenant(id)",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_unit_amount_minor_check",
+          "c",
+          "CHECK (((unit_amount_minor >= 0) AND (unit_amount_minor <= '9007199254740991'::bigint)))",
+          "True",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_version_check",
+          "c",
+          "CHECK (((version > 0) AND (version <= '9007199254740991'::bigint)))",
+          "True",
+          "False",
+          "False"
+        ]
+      ]
+    },
+    {
+      "id": "Q05",
+      "purpose": "Indexes on public.cart and public.cart_item",
+      "sql_sha_part1": "ED5B0A5008F5B74C3020964473E732B4",
+      "sql_sha_part2": "342CE5D8FB944423741B312FA1137CDE",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "index_name",
+        "is_unique",
+        "is_primary",
+        "is_valid",
+        "is_ready",
+        "definition"
+      ],
+      "row_count": 10,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "cart_active_buyer_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_active_buyer_uq ON public.cart USING btree (tenant_id, store_id, buyer_ref) WHERE (status = 'active'::text)"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_id_store_tenant_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_id_store_tenant_uq ON public.cart USING btree (id, store_id, tenant_id)"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_id_tenant_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_id_tenant_uq ON public.cart USING btree (id, tenant_id)"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_lookup_idx",
+          "False",
+          "False",
+          "True",
+          "True",
+          "CREATE INDEX cart_lookup_idx ON public.cart USING btree (tenant_id, id)"
+        ],
+        [
+          "public",
+          "cart",
+          "cart_pkey",
+          "True",
+          "True",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_pkey ON public.cart USING btree (id)"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_idx",
+          "False",
+          "False",
+          "True",
+          "True",
+          "CREATE INDEX cart_item_cart_idx ON public.cart_item USING btree (tenant_id, cart_id)"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_product_tenant_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_item_cart_product_tenant_uq ON public.cart_item USING btree (cart_id, product_id, tenant_id)"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_cart_product_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_item_cart_product_uq ON public.cart_item USING btree (cart_id, product_id)"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_id_tenant_uq",
+          "True",
+          "False",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_item_id_tenant_uq ON public.cart_item USING btree (id, tenant_id)"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_pkey",
+          "True",
+          "True",
+          "True",
+          "True",
+          "CREATE UNIQUE INDEX cart_item_pkey ON public.cart_item USING btree (id)"
+        ]
+      ]
+    },
+    {
+      "id": "Q06",
+      "purpose": "RLS and FORCE RLS on public.cart and public.cart_item",
+      "sql_sha_part1": "0FC0B2CB24615383D0D24EAD79FFDC7D",
+      "sql_sha_part2": "A1296A69665CBF8FD69AC01C330A1E92",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "row_security",
+        "force_row_security"
+      ],
+      "row_count": 2,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "True",
+          "True"
+        ],
+        [
+          "public",
+          "cart_item",
+          "True",
+          "True"
+        ]
+      ]
+    },
+    {
+      "id": "Q07",
+      "purpose": "RLS policies on public.cart and public.cart_item",
+      "sql_sha_part1": "9ED0A4707B9AEDE876BD609B9F48B4B3",
+      "sql_sha_part2": "924F6F61931D31BEE0E94FE474924C1A",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "policy_name",
+        "command_scope",
+        "policy_roles",
+        "using_expression",
+        "check_expression"
+      ],
+      "row_count": 2,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "cart_isolation",
+          "ALL",
+          "public",
+          "(tenant_id = gcos_tenant_id())",
+          "(tenant_id = gcos_tenant_id())"
+        ],
+        [
+          "public",
+          "cart_item",
+          "cart_item_isolation",
+          "ALL",
+          "public",
+          "(tenant_id = gcos_tenant_id())",
+          "(tenant_id = gcos_tenant_id())"
+        ]
+      ]
+    },
+    {
+      "id": "Q08",
+      "purpose": "gcos_app database and public schema privileges",
+      "sql_sha_part1": "6C69E7DE70596A54C930E8A08CC1E8A9",
+      "sql_sha_part2": "E3F0F250BB71007E4D541CB12427EC97",
+      "columns": [
+        "can_connect",
+        "can_temp",
+        "public_usage",
+        "public_create"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "True",
+          "True",
+          "True",
+          "False"
+        ]
+      ]
+    },
+    {
+      "id": "Q09",
+      "purpose": "gcos_app explicit table privileges on public.cart and public.cart_item",
+      "sql_sha_part1": "B4475D0149D4FCBBF851697A74580A5A",
+      "sql_sha_part2": "A8FAC25CC019FAF0EA6597E9DF41212B",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "select_priv",
+        "insert_priv",
+        "update_priv",
+        "delete_priv",
+        "truncate_priv",
+        "references_priv",
+        "trigger_priv"
+      ],
+      "row_count": 2,
+      "rows": [
+        [
+          "public",
+          "cart",
+          "True",
+          "True",
+          "True",
+          "True",
+          "False",
+          "False",
+          "False"
+        ],
+        [
+          "public",
+          "cart_item",
+          "True",
+          "True",
+          "True",
+          "True",
+          "False",
+          "False",
+          "False"
+        ]
+      ]
+    },
+    {
+      "id": "Q10",
+      "purpose": "Public sequence inventory",
+      "sql_sha_part1": "9EDC1D781CA7CCE44DE85CBB150961E2",
+      "sql_sha_part2": "5C9517B53C6A8340354287E871388C8A",
+      "columns": [
+        "schema_name",
+        "sequence_name",
+        "sequence_owner"
+      ],
+      "row_count": 0,
+      "rows": []
+    },
+    {
+      "id": "Q11",
+      "purpose": "gcos_app privileges on each public sequence",
+      "sql_sha_part1": "54BECA4D814196CB234A4A352350EC27",
+      "sql_sha_part2": "2FB0B74A5A6C9218AFA255A0BE678CE7",
+      "columns": [
+        "schema_name",
+        "sequence_name",
+        "usage_priv",
+        "select_priv",
+        "update_priv"
+      ],
+      "row_count": 0,
+      "rows": []
+    },
+    {
+      "id": "Q12",
+      "purpose": "Current catalog counts for historical comparison",
+      "sql_sha_part1": "4614E9FCB1B466C6ACA90F51B60625D0",
+      "sql_sha_part2": "8EE572EC82256E04DE1FA58737A341C6",
+      "columns": [
+        "table_count",
+        "index_rel_count",
+        "index_count",
+        "constraint_count",
+        "function_count",
+        "trigger_count",
+        "rls_table_count",
+        "policy_count"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "33",
+          "103",
+          "103",
+          "191",
+          "33",
+          "9",
+          "21",
+          "21"
+        ]
+      ]
+    },
+    {
+      "id": "Q13",
+      "purpose": "0014a product unique constraint shape",
+      "sql_sha_part1": "0E3827AA0EF032632E2E6DF9BBDAFA84",
+      "sql_sha_part2": "4FFBF2BCB8B7B1B201BF51D65232D2A9",
+      "columns": [
+        "schema_name",
+        "table_name",
+        "constraint_name",
+        "constraint_type",
+        "definition",
+        "validated",
+        "deferrable",
+        "deferred"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "public",
+          "product",
+          "product_id_store_tenant_uq",
+          "u",
+          "UNIQUE (id, store_id, tenant_id)",
+          "True",
+          "False",
+          "False"
+        ]
+      ]
+    },
+    {
+      "id": "Q14",
+      "purpose": "Non-secret role attributes for gcos_app and gcos_test_admin",
+      "sql_sha_part1": "8CD529CCEA28501F3EC7043AABBE8887",
+      "sql_sha_part2": "8E04EA1FB5A80EB6160178E85C53A6DA",
+      "columns": [
+        "oid",
+        "rolname",
+        "rolsuper",
+        "rolinherit",
+        "rolcreaterole",
+        "rolcreatedb",
+        "rolcanlogin",
+        "rolreplication",
+        "rolbypassrls",
+        "rolconnlimit",
+        "validuntil_is_null"
+      ],
+      "row_count": 2,
+      "rows": [
+        [
+          "16390",
+          "gcos_app",
+          "False",
+          "True",
+          "False",
+          "False",
+          "True",
+          "False",
+          "False",
+          "-1",
+          "True"
+        ],
+        [
+          "10",
+          "gcos_test_admin",
+          "True",
+          "True",
+          "True",
+          "True",
+          "True",
+          "True",
+          "True",
+          "-1",
+          "True"
+        ]
+      ]
+    },
+    {
+      "id": "Q15",
+      "purpose": "GCOS role memberships using pg_roles only",
+      "sql_sha_part1": "00863617A3BFF6984DB3ACE1E195A607",
+      "sql_sha_part2": "B107FA404C641286689937D5F733C4AA",
+      "columns": [
+        "role_name",
+        "member_name",
+        "grantor_name",
+        "admin_option"
+      ],
+      "row_count": 0,
+      "rows": []
+    }
+  ],
+  "database_oid": 16385,
+  "status": "PASS"
+}

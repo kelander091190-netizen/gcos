@@ -18,6 +18,7 @@ import { apiError } from '../common/api-error';
 import { moneyViewFields } from '../common/money-view';
 import { mockPaymentAllowed } from '../common/deployment-environment';
 import { MockPaymentBridgeService } from '../payment-intake/mock-payment-bridge.service';
+import { MerchantPaymentEligibilityGate } from '../payment-intake/eligibility/payment-eligibility.gate';
 import { generateSessionToken, hashToken, normalizeEmail } from '../auth/crypto';
 import {
   CreateOrderDto,
@@ -137,7 +138,21 @@ export class OrderService {
     @Optional()
     @Inject(MockPaymentBridgeService)
     private readonly paymentBridge?: MockPaymentBridgeService,
+    // PAY-003: provider-capability-level gate. Optional only to keep legacy
+    // unit constructions valid; production DI resolves it via OrderModule.
+    @Optional()
+    @Inject(MerchantPaymentEligibilityGate)
+    private readonly paymentEligibility?: MerchantPaymentEligibilityGate,
   ) {}
+
+  /** Single choke point for mock-payment admission. When the capability gate
+   *  is wired it replaces the environment-only check; a default instance keeps
+   *  the same fail-closed semantics for legacy constructions. */
+  private mockPaymentEligible(): boolean {
+    return (this.paymentEligibility ?? new MerchantPaymentEligibilityGate())
+      .assertMockPaymentAllowed()
+      .allowed;
+  }
 
   /* ===================== PUBLIC STOREFRONT ===================== */
 
@@ -608,12 +623,14 @@ export class OrderService {
   /* ===================== MOCK PAYMENT ===================== */
 
   async mockPay(orderNo: string, dto: MockPayDto): Promise<BuyerOrderView> {
-    if (!mockPaymentAllowed()) {
+    // PAY-003: environment gate + local mock/sandbox provider-capability gate.
+    // No real Provider is consulted and no real fund is moved.
+    if (!this.mockPaymentEligible()) {
       throw new ForbiddenException(
         JSON.stringify(
           apiError(
             'ORDER_PAYMENT_DISABLED',
-            'Mock payment is disabled in this environment',
+            'Mock payment is disabled in this environment or provider capability is not eligible',
             'payment',
           ),
         ),

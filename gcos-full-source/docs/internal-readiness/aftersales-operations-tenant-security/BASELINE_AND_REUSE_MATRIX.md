@@ -3,7 +3,7 @@
 - 工作包：`GCOS-AFTERSALES-OPERATIONS-AND-TENANT-SECURITY-CLOSURE-001`（P0，ChatGPT 独立审计）· Task #74
 - 负责人：w3-lead
 - 性质：**只读盘点 + 写本文件**；未改任何业务源码 / Migration / DB / 配置，未连生产
-- 权威开发源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威开发源：`<AUTHORITY_WORKSPACE>`
 - 基线：远端 `delivery/full-source-20261214` HEAD `1ca62e7aebbdae7261c71a1fb2af68eb08621251`；`main` `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未提供合并/强推/PR，本轮不操作 Git）
 - 输入基线：`AGENTS.md`、`docs/MIGRATION_LEDGER_AUTHORITY_STATUS.md`、`docs/MIGRATION_EXECUTION_LEDGER_V2.md`、`docs/internal-readiness/core-commerce-transaction/` 最终报告与 `EVIDENCE_INDEX.md`
 - 证据口径：测试数字引用上一工作包 `evidence/ev_api_default_suite_final.log`（API 1286 passed/215 skipped，178 文件 passed/20 skipped）、`evidence/db/ev_run_db_tests_gcos_test.log`（108 passed/2 skipped，13 文件）等**已归档日志**；本轮未重跑，故凡未经这些日志或源码直接支撑者标 `UNKNOWN`，不猜测。

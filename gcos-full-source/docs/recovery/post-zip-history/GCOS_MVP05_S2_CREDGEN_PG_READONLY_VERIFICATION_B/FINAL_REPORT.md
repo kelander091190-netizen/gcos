@@ -4,7 +4,7 @@
 - 任务性质：`AUTHORIZED READ-ONLY ENVIRONMENT VERIFICATION`
 - 授权人：GCOS 创始人
 - 执行目录：`docs/recovery/post-zip-history/GCOS_MVP05_S2_CREDGEN_PG_READONLY_VERIFICATION_B/`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 当前 HEAD：`UNAVAILABLE — 工作区及上级目录均无 .git，无法提供 commit hash`
 - 工作区版本标识：`gcos-monorepo@0.1.0-m1a1`
 - 最终只读连接时间：`2026-12-01T03:09:45+08:00`
@@ -52,7 +52,7 @@ B PASS 要求所有必要验收项都有当前有效证据。本轮唯一 UNKNOW
 | 项 | 结果 |
 |---|---|
 | Python | 3.12.10（隔离 venv） |
-| venv | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312` |
+| venv | `<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312` |
 | psycopg2 | 2.9.13 (dt dec pq3 ext lo64) |
 | libpq runtime int | 180004 → 18.4 |
 | libpq DLL file/product version | 18.4 / 18.4 |
@@ -84,7 +84,7 @@ B PASS 要求所有必要验收项都有当前有效证据。本轮唯一 UNKNOW
 
 ## 5. 连接安全与异常
 
-- 连接方式：psycopg2.connect 关键字参数；口令来自 `C:/Users/Administrator/.gcos_pg16_env/db.env` 的 `POSTGRES_PASSWORD` 键，仅打印键名，不打印值；未放入命令行、日志或报告。
+- 连接方式：psycopg2.connect 关键字参数；口令来自 `<USER_HOME>/.gcos_pg16_env/db.env` 的 `POSTGRES_PASSWORD` 键，仅打印键名，不打印值；未放入命令行、日志或报告。
 - 启动参数：`default_transaction_read_only=on`、`statement_timeout=15000`、`lock_timeout=5000`；连接后立即验证只读事务与目标库断言。
 - 结束方式：两次连接均 `rollback()` 后 `close()`；最终连接关闭状态为 YES。
 - 异常记录：第 1 次尝试执行 Q05 时因审计脚本列名写错（`user`，实际为 `user_name`）返回 `UndefinedColumn / 42703`；脚本仅输出异常类名与 pgcode，未输出异常文本；该连接已回滚并关闭，随后诊断视图列名并修正 SQL，第 2 次尝试完成全部 10 条查询。
@@ -148,7 +148,7 @@ B PARTIAL 不代表：
 
 ```text
 BACKUP ID: GCOS_BACKUP_20261201_032028
-BACKUP PATH: I:/GCOS/GCOS_BACKUP_20261201_032028
+BACKUP PATH: <BACKUP_ROOT>/GCOS_BACKUP_20261201_032028
 MODE: NON_DESTRUCTIVE (--no-prune; prune skipped)
 FILES: 8509
 TOTAL BYTES: 886683038
@@ -167,6 +167,6 @@ FINAL BACKUP STATUS: BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLE
 
 备份报告按文件名规则把 `CONFIG_NON_SECRET_FIELDS.txt` 标为凭证类 HIGH。该文件内容已脱敏，最终秘密扫描为 20 个目标、0 命中；该标记属于保守的文件名规则，不代表发现明文口令或凭证材料。
 
-备份发布后 `I:\GCOS\_backup_system\backup_log.ndjson` 追加仍因 `PermissionError` 失败。未重试、未删旧备份、未修改账本；`index.json`、快照报告、清单与生成文件 sidecar 均已登记并通过独立 `verify`。
+备份发布后 `<BACKUP_ROOT>\_backup_system\backup_log.ndjson` 追加仍因 `PermissionError` 失败。未重试、未删旧备份、未修改账本；`index.json`、快照报告、清单与生成文件 sidecar 均已登记并通过独立 `verify`。
 
 本节文字、工作日志与长期记忆的 B 阶段收尾记录均在快照发布后追加，因此不在该快照内；B 阶段 44 个既有证据文件已完整入包，并已逐文件核对。

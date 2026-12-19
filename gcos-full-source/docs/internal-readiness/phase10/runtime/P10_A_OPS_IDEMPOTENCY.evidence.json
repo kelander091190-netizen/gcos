@@ -1,0 +1,209 @@
+{
+  "workstream": "A/E",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api_log": "P10_API_RUNTIME.log",
+  "idempotency_scope": "scope + principal_id + tenant_key + operation + idempotency_key",
+  "db_constraint": "ops_idempotency_request_uq UNIQUE(scope, principal_id, tenant_key, operation, idempotency_key)",
+  "transaction": "claim + business row + audit + outbox in one PoolClient transaction",
+  "tests": [
+    {
+      "test": 1,
+      "name": "first create writes business+audit+outbox+idempotency in one transaction",
+      "trigger": "POST /buyer/ops/tickets with explicit key",
+      "before": {},
+      "after": {
+        "tickets": 1,
+        "audit": 1,
+        "outbox": "01M96AN4N8MSWD0DGQFSME5V5Y|PENDING|0",
+        "idem": "opstkt_mxc6vo9x_5fcc56d413a2c8a1|bcaf0256bd914ff332d8a00ccc4da082abc86c708103f3a3f9b4486f11a6a889|TICKET_CREATE"
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 2,
+      "name": "same key + same body returns original result without new side effects",
+      "trigger": "repeat POST with identical body/key",
+      "before": {
+        "tickets": 1,
+        "audit": 1,
+        "outbox": "01M96AN4N8MSWD0DGQFSME5V5Y|PENDING|0",
+        "idem": "opstkt_mxc6vo9x_5fcc56d413a2c8a1|bcaf0256bd914ff332d8a00ccc4da082abc86c708103f3a3f9b4486f11a6a889|TICKET_CREATE"
+      },
+      "after": {
+        "tickets": 1,
+        "audit": 1,
+        "outbox": "01M96AN4N8MSWD0DGQFSME5V5Y|PENDING|0",
+        "idem": "opstkt_mxc6vo9x_5fcc56d413a2c8a1|bcaf0256bd914ff332d8a00ccc4da082abc86c708103f3a3f9b4486f11a6a889|TICKET_CREATE"
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 3,
+      "name": "same key + different body rejected with 409",
+      "trigger": "repeat POST with same key but different body",
+      "before": {},
+      "after": {
+        "error": "OPS_IDEMPOTENCY_CONFLICT",
+        "new_tickets": 0,
+        "idem_unchanged": true
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 4,
+      "name": "concurrent 2 requests produce exactly one result",
+      "trigger": "2 parallel POSTs with one key",
+      "before": {},
+      "after": {
+        "distinct_ids": 1,
+        "tickets": 1,
+        "outbox_events": 1,
+        "idem_rows": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 5,
+      "name": "concurrent 10 requests produce exactly one result",
+      "trigger": "10 parallel POSTs with one key",
+      "before": {},
+      "after": {
+        "distinct_ids": 1,
+        "tickets": 1,
+        "outbox_events": 1,
+        "idem_rows": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 6,
+      "name": "concurrent 50 requests produce exactly one result",
+      "trigger": "50 parallel POSTs with one key",
+      "before": {},
+      "after": {
+        "distinct_ids": 1,
+        "tickets": 1,
+        "outbox_events": 1,
+        "idem_rows": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 7,
+      "name": "pre-commit crash leaves no orphan claim; retry creates exactly one result",
+      "trigger": "SIGKILL at PRE_COMMIT hook on isolated API 3103",
+      "before": {
+        "error": "ConnectionResetError"
+      },
+      "after": {
+        "before_retry": {
+          "tickets": 0,
+          "idem": ""
+        },
+        "after_retry": {
+          "tickets": 1,
+          "idem_rows": 1,
+          "outbox": "01M96AN9KDWQ4SBN121WM5NCR9|PENDING|0"
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 8,
+      "name": "post-commit crash is recovered by idempotent retry returning original result",
+      "trigger": "SIGKILL at POST_COMMIT hook on isolated API 3103",
+      "before": {
+        "error": "ConnectionResetError"
+      },
+      "after": {
+        "committed_ref": "opstkt_mxc6vtuf_70204dfcaa8d5879",
+        "tickets": 1,
+        "idem_rows": 1,
+        "outbox": "01M96ANBPTXZ0BA7EXXZYBH8G9|PENDING|0"
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 9,
+      "name": "database unique constraint rejects duplicate key and rolls back",
+      "trigger": "direct duplicate INSERT in one transaction (test fixture only)",
+      "before": {},
+      "after": {
+        "sql_error": "ops_idempotency_request_uq",
+        "persisted_rows": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 10,
+      "name": "worker restart preserves one SENT event and no duplicate business effect",
+      "trigger": "worker run → restart → observe",
+      "before": {
+        "outbox": "01M96ANDS02CG1H01J7XQM7ZPM|PENDING|0"
+      },
+      "after": {
+        "after_first": "01M96ANDS02CG1H01J7XQM7ZPM|SENT|0",
+        "after_restart": "01M96ANDS02CG1H01J7XQM7ZPM|SENT|0",
+        "tickets": 1,
+        "idem_rows": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 11,
+      "name": "same key across different buyer identities yields isolated results",
+      "trigger": "two buyer sessions, same key",
+      "before": {},
+      "after": {
+        "ids_distinct": true,
+        "tickets": 2,
+        "idem_rows": 2
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 12,
+      "name": "same key across different operations yields isolated results",
+      "trigger": "dispute + ticket with one key",
+      "before": {},
+      "after": {
+        "dispute": "opsdisp_mxc6w43l_b6ca6332ee36b1c6",
+        "ticket": "opstkt_mxc6w44l_dd7bd51886463f87",
+        "operations": "DISPUTE_CREATE,TICKET_CREATE"
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 13,
+      "name": "audit and outbox counts remain exactly one after replay",
+      "trigger": "aggregate SQL read-back",
+      "before": {
+        "tickets": 1,
+        "audit": 1,
+        "outbox": "01M96AN4N8MSWD0DGQFSME5V5Y|PENDING|0",
+        "idem": "opstkt_mxc6vo9x_5fcc56d413a2c8a1|bcaf0256bd914ff332d8a00ccc4da082abc86c708103f3a3f9b4486f11a6a889|TICKET_CREATE"
+      },
+      "after": {
+        "tickets_for_t1": 1,
+        "audit_for_t1": 1,
+        "outbox_for_t1": "01M96AN4N8MSWD0DGQFSME5V5Y|SENT|0",
+        "idem_for_t1": "opstkt_mxc6vo9x_5fcc56d413a2c8a1|bcaf0256bd914ff332d8a00ccc4da082abc86c708103f3a3f9b4486f11a6a889|TICKET_CREATE",
+        "duplicate_business_side_effects": false
+      },
+      "result": "PASS"
+    },
+    {
+      "test": 14,
+      "name": "no duplicate business side effects across all scenarios",
+      "trigger": "aggregate verification",
+      "before": {},
+      "after": {
+        "scenarios": 13,
+        "duplicate_business_side_effects": false
+      },
+      "result": "PASS"
+    }
+  ],
+  "sql_writes_used_for_business_records": false,
+  "result": "PASS"
+}

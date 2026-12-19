@@ -5,10 +5,10 @@
 
 ## 1. 基线与备份
 
-- 正式工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（已确认存在，且为唯一修改对象）。
+- 正式工作区：`<AUTHORITY_WORKSPACE>`（已确认存在，且为唯一修改对象）。
 - 读取基线：Phase24 最终判定/缺口登记册、双后台源码对齐交付索引与映射报告、全量迁移隔离验证库报告。
-- **真实修改前备份**：`I:/GCOS/GCOS_BACKUP_20261211_003438`（53,622 文件 / 9,010,214,922 bytes / CRC PASS / 恢复样本 12/12 PASS），生成于本轮开始前，未包含本轮改动。
-- 本轮开始时另启动备份 `GCOS_BACKUP_20261211_012418`（`--code-change --no-prune`，保留历史备份）：55,292 文件 / 9,477,697,057 bytes / 22 ZIP / CRC PASS / 恢复样本 12/12 PASS；索引中保留 2 份备份（按本轮任务书“保留全部历史备份”，与既有 retention=1 偏好冲突，已如实披露）。该备份遍历跨越了代码修改时刻：抽查 `source_code` 桶含修复标记、`project_workspace` 桶不含，因此**不能作为严格的修改前快照**；严格修改前快照仍是 `003438`。已知缺失源 `C:\Users\Administrator\Downloads\GCOS-Win11一键启动包` 按既有规则如实记录。
+- **真实修改前备份**：`<BACKUP_ROOT>/GCOS_BACKUP_20261211_003438`（53,622 文件 / 9,010,214,922 bytes / CRC PASS / 恢复样本 12/12 PASS），生成于本轮开始前，未包含本轮改动。
+- 本轮开始时另启动备份 `GCOS_BACKUP_20261211_012418`（`--code-change --no-prune`，保留历史备份）：55,292 文件 / 9,477,697,057 bytes / 22 ZIP / CRC PASS / 恢复样本 12/12 PASS；索引中保留 2 份备份（按本轮任务书“保留全部历史备份”，与既有 retention=1 偏好冲突，已如实披露）。该备份遍历跨越了代码修改时刻：抽查 `source_code` 桶含修复标记、`project_workspace` 桶不含，因此**不能作为严格的修改前快照**；严格修改前快照仍是 `003438`。已知缺失源 `<USER_HOME>\Downloads\GCOS-Win11一键启动包` 按既有规则如实记录。
 - 冻结三哈希未变：`session.guard ae4ce7cd…`、`platform.guard 1f2cf6c2…`、`payment-state-machine b2eb4b06…`。未执行 0043/0044/0046，未修改 0014a。
 
 ## 2. 实际代码变更（共 5 个源码文件，其中 1 个功能修复）

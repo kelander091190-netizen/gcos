@@ -169,7 +169,7 @@
 | 验收方法 | `icacls <file>`，断言：**无 `(I)`**、主体集合 ⊆ `{当前用户, NT AUTHORITY\SYSTEM}`、不含 `Everyone` / `Users` / `Authenticated Users` / `NETWORK` |
 | 本机当前是否已验收 | **否**（`.gcos_secrets` 与 `admin.pgpass` 均不存在；`%APPDATA%\postgresql` 与 `~/.pgpass` 亦不存在 —— 已实测） | 
 
-> **反向断言同样重要**：`icacls` 输出中**出现 `(I)` 即判 FAIL**。理由：`(I)` 表示该 ACE 自父目录继承，而父目录 `C:\Users\Administrator` 的 ACL 不在本设计的控制范围内 → "有 `(I)`"等价于"ACL 由我们无法控制的对象决定"。本机 `.gcos_pg16_env` 正是这种状态（三项 ACE 全部带 `(I)`），可作为"未加固"的实物对照。
+> **反向断言同样重要**：`icacls` 输出中**出现 `(I)` 即判 FAIL**。理由：`(I)` 表示该 ACE 自父目录继承，而父目录 `<USER_HOME>` 的 ACL 不在本设计的控制范围内 → "有 `(I)`"等价于"ACL 由我们无法控制的对象决定"。本机 `.gcos_pg16_env` 正是这种状态（三项 ACE 全部带 `(I)`），可作为"未加固"的实物对照。
 
 ### 1.9 四项必须标 UNKNOWN
 

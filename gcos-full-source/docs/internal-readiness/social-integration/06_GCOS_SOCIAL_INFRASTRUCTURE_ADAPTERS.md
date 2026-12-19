@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`
 - 性质：只读盘点产出。描述 Social 可复用/需自建/不可用的文件、队列、数据库、日志、监控、备份适配。
-- 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+- 权威源：`<AUTHORITY_WORKSPACE>`。
 
 ---
 
@@ -19,7 +19,7 @@
 | 日志 | 结构化 + `x-request-id` 贯穿；`AllExceptionsFilter` 统一错误信封 | 约定可复用 | EXISTS_VERIFIED |
 | 监控 | 无指标端点、无 Prometheus/APM | Social 需自建（PROPOSED） | NOT_IMPLEMENTED |
 | 健康检查 | `/health`，ready 中 DB/redis 依赖 `skipped`（health.service.ts:28） | 端点可复用；真实依赖检查缺失 | PARTIAL |
-| 备份/恢复 | 源码镜像 `I:/GCOS`（BACKUP_CONFIG.json，mode=RUNNABLE_RECOVERY_MIRROR，retention=1，44 keyFiles，restore sample 35）；不含生产数据；未做全量恢复演练 | 治理模式可参考；不用于生产数据 | PARTIAL / UNKNOWN（生产数据） |
+| 备份/恢复 | 源码镜像 `<BACKUP_ROOT>`（BACKUP_CONFIG.json，mode=RUNNABLE_RECOVERY_MIRROR，retention=1，44 keyFiles，restore sample 35）；不含生产数据；未做全量恢复演练 | 治理模式可参考；不用于生产数据 | PARTIAL / UNKNOWN（生产数据） |
 
 ---
 
@@ -76,7 +76,7 @@
 
 ## 6. 备份与恢复适配
 
-- 制度：`I:/GCOS/BACKUP_CONFIG.json`，`mode=RUNNABLE_RECOVERY_MIRROR`、`retention=1`、44 keyFiles、restore sample 35、SOURCE/CURRENT HASH MANIFEST、KEY_HASH_VERIFICATION.tsv。
+- 制度：`<BACKUP_ROOT>/BACKUP_CONFIG.json`，`mode=RUNNABLE_RECOVERY_MIRROR`、`retention=1`、44 keyFiles、restore sample 35、SOURCE/CURRENT HASH MANIFEST、KEY_HASH_VERIFICATION.tsv。
 - 备份对象是**源码镜像**，明确不含生产数据库/真实资金/真实身份资料；未做生产数据全量恢复演练。
 - 部署拓扑、生产数据备份策略 `UNKNOWN`。
 - **注意（集成时序）**：当前 Core 正处于 Phase36 全量镜像同步在途（E→CURRENT 646 差异文件）；Social 项目冻结契约前应在该同步完成、D14 终验通过后取最终基线。

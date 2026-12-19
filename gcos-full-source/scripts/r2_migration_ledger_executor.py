@@ -25,7 +25,7 @@ from migration_ledger_successor import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_FILE = Path(r"C:/Users/Administrator/.gcos_pg16_env/db.env")
+ENV_FILE = Path(r"<USER_HOME>/.gcos_pg16_env/db.env")
 ALLOWED_DBS = {"gcos_refund_r2_pg16_rt_001"}
 ADMIN_USER = "gcos_test_admin"
 HOST = "127.0.0.1"

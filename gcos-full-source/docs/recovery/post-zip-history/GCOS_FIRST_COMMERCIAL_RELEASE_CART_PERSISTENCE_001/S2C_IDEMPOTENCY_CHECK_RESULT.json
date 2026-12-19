@@ -1,0 +1,102 @@
+{
+  "system": "GCOS-MVP05-S2-CART-IDEMPOTENCY-AND-QUOTE-BOUNDARY-CORRECTION-001",
+  "runner": "node --experimental-strip-types apps/api/src/cart/cart.domain.check.mjs",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "result": "PASS",
+  "results": [
+    {
+      "name": "01_create_cart",
+      "result": "PASS"
+    },
+    {
+      "name": "02_add_valid_product",
+      "result": "PASS"
+    },
+    {
+      "name": "03_update_quantity",
+      "result": "PASS"
+    },
+    {
+      "name": "04_remove_item",
+      "result": "PASS"
+    },
+    {
+      "name": "05_cross_merchant_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "06_product_missing_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "07_product_not_saleable_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "08_quote_missing_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "09_quote_expired_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "10_quote_consumed_reject",
+      "result": "PASS"
+    },
+    {
+      "name": "11_client_amount_ignored",
+      "result": "PASS"
+    },
+    {
+      "name": "12_no_second_merchant_in_same_cart",
+      "result": "PASS"
+    },
+    {
+      "name": "13_tenant_isolation",
+      "result": "PASS"
+    },
+    {
+      "name": "14_concurrent_modification",
+      "result": "PASS"
+    },
+    {
+      "name": "15_checkout_input_stable",
+      "result": "PASS"
+    },
+    {
+      "name": "16_state_transition_guard",
+      "result": "PASS"
+    },
+    {
+      "name": "17_same_quote_idempotent_guard",
+      "result": "PASS"
+    },
+    {
+      "name": "18_different_quote_conflict",
+      "result": "PASS"
+    },
+    {
+      "name": "19_conflict_preserves_cart_state",
+      "result": "PASS"
+    },
+    {
+      "name": "20_conflict_no_mixed_checkout_ready",
+      "result": "PASS"
+    },
+    {
+      "name": "21_same_quote_idempotency_no_regression",
+      "result": "PASS"
+    },
+    {
+      "name": "22_original_16_scenarios_no_regression",
+      "result": "PASS"
+    },
+    {
+      "name": "23_production_cart_module_uses_postgres_adapters",
+      "result": "PASS"
+    }
+  ]
+}

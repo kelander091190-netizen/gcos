@@ -1,0 +1,127 @@
+{
+  "started": "2026-12-01T03:09:01+08:00",
+  "target_database": "gcos_mvp05_s2_test",
+  "target_host": "127.0.0.1",
+  "target_port": 55432,
+  "queries": [
+    {
+      "id": "Q01",
+      "purpose": "数据库身份、版本、恢复状态、客户端/服务器地址与只读事务属性",
+      "sql_sha_part1": "A4241BF3E44EDED6",
+      "sql_sha_part2": "EFBD8759337A096EADAA0CFC968F1CBAFE7875BAD9D1EE4C",
+      "columns": [
+        "current_user",
+        "session_user",
+        "current_database",
+        "server_version",
+        "server_version_num",
+        "in_recovery",
+        "server_addr",
+        "server_port",
+        "client_addr",
+        "client_port",
+        "application_name",
+        "transaction_read_only",
+        "ssl_setting"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "gcos_test_admin",
+          "gcos_test_admin",
+          "gcos_mvp05_s2_test",
+          "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit",
+          "160006",
+          "False",
+          "172.17.0.2/32",
+          "5432",
+          "172.17.0.1/32",
+          "48582",
+          "gcos-pg-readonly-verify",
+          "True",
+          "off"
+        ]
+      ]
+    },
+    {
+      "id": "Q02",
+      "purpose": "目标数据库存在性、允许连接状态与连接限制",
+      "sql_sha_part1": "3500B594FCB29198",
+      "sql_sha_part2": "4FEDFC19B67F96B3EDBC1027CD7249E7DB228CBE7630EAC1",
+      "columns": [
+        "oid",
+        "datname",
+        "owner",
+        "datallowconn",
+        "datconnlimit"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "16385",
+          "gcos_mvp05_s2_test",
+          "gcos_test_app",
+          "True",
+          "-1"
+        ]
+      ]
+    },
+    {
+      "id": "Q03",
+      "purpose": "gcos_app 角色非秘密属性；不查询 pg_authid、rolpassword 或 verifier",
+      "sql_sha_part1": "2FD7322395D66A04",
+      "sql_sha_part2": "657065E7D3828DFB638F870BFED172609B23979EA2D29C56",
+      "columns": [
+        "oid",
+        "rolname",
+        "rolsuper",
+        "rolinherit",
+        "rolcreaterole",
+        "rolcreatedb",
+        "rolcanlogin",
+        "rolreplication",
+        "rolbypassrls",
+        "rolconnlimit",
+        "rolvaliduntil",
+        "validuntil_is_null"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "16390",
+          "gcos_app",
+          "False",
+          "True",
+          "False",
+          "False",
+          "True",
+          "False",
+          "False",
+          "-1",
+          "NULL",
+          "True"
+        ]
+      ]
+    },
+    {
+      "id": "Q04",
+      "purpose": "应用角色对目标库的 CONNECT/TEMPORARY 与 public schema USAGE 权限",
+      "sql_sha_part1": "AFE4A3D32B9876BB",
+      "sql_sha_part2": "353E041862D0A23B8EB7DC0ACD8DE8FD8048821D9ECA8F49",
+      "columns": [
+        "can_connect",
+        "can_temp",
+        "public_usage"
+      ],
+      "row_count": 1,
+      "rows": [
+        [
+          "True",
+          "True",
+          "True"
+        ]
+      ]
+    }
+  ],
+  "status": "BLOCKED"
+}

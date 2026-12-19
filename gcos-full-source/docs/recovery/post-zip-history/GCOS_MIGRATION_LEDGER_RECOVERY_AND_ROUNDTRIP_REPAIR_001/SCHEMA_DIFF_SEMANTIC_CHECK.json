@@ -1,0 +1,17 @@
+[
+  {
+    "conname": "store_slug_format_chk",
+    "def": "CHECK (((length(slug) >= 3) AND (length(slug) <= 40) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))",
+    "expr": "length(slug) >= 3 AND length(slug) <= 40 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text"
+  },
+  {
+    "conname": "website_page_slug_fmt_chk",
+    "def": "CHECK (((length(slug) >= 1) AND (length(slug) <= 40) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))",
+    "expr": "length(slug) >= 1 AND length(slug) <= 40 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text"
+  },
+  {
+    "conname": "website_slug_fmt_chk",
+    "def": "CHECK (((length(slug) >= 3) AND (length(slug) <= 40) AND (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)))",
+    "expr": "length(slug) >= 3 AND length(slug) <= 40 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text"
+  }
+]

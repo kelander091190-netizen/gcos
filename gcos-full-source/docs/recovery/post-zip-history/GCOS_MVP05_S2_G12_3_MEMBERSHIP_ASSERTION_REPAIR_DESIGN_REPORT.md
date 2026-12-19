@@ -17,13 +17,13 @@
 只读复核命令：
 
 ```bash
-sha256sum "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/postgres_security_acceptance.sql"
+sha256sum "<AUTHORITY_WORKSPACE>/infrastructure/db/postgres_security_acceptance.sql"
 ```
 
 输出：
 
 ```text
-3c40be574510df2f32ec9a28bb3e0cb777f9745ff065eb05641f9aa74a277582 *E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/postgres_security_acceptance.sql
+3c40be574510df2f32ec9a28bb3e0cb777f9745ff065eb05641f9aa74a277582 *<AUTHORITY_WORKSPACE>/infrastructure/db/postgres_security_acceptance.sql
 ```
 
 结论：与任务给定的当前正式基线一致。该文件已包含方案 A 的 `gcos_test_admin` SUPERUSER 属性断言。

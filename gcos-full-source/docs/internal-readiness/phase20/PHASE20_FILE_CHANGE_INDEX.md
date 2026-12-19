@@ -62,5 +62,5 @@
 
 - 实施前正式备份：`GCOS_BACKUP_20261208_232910`，CRC PASS，12/12 恢复样本，NON_DESTRUCTIVE；当前 `show-current` 仍指向该备份。
 - 收尾完整备份尝试：执行 `gcos_backup.py backup --code-change --no-prune` 时因 I 盘剩余空间 90MB 失败（`OSError: [WinError 112] 磁盘空间不足`），未产生可验证的收尾备份。
-- 失败暂存目录 `I:/GCOS/.staging/FAILED_GCOS_BACKUP_20261209_003725`（约 2.6GB）为不完整快照；后续清理被批量删除安全门禁阻挡（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`），未删除。保留现状并如实披露，避免误删备份区内容。
+- 失败暂存目录 `<BACKUP_ROOT>/.staging/FAILED_GCOS_BACKUP_20261209_003725`（约 2.6GB）为不完整快照；后续清理被批量删除安全门禁阻挡（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`），未删除。保留现状并如实披露，避免误删备份区内容。
 - 真实代码与 Phase20 交付物已同步桌面预览副本；抽样 SHA-256 一致。

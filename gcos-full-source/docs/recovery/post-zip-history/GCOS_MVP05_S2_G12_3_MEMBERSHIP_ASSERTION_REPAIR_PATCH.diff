@@ -1,0 +1,294 @@
+--- a/infrastructure/db/postgres_security_acceptance.sql
++++ b/infrastructure/db/postgres_security_acceptance.sql
+@@ -292,17 +292,64 @@
+ DECLARE
+   r RECORD;
+   v_role pg_roles%ROWTYPE;
++
++  v_owner_spec JSONB := jsonb_build_array(
++    jsonb_build_object('name','gcos_platform_definer_rls','expect_bypassrls',true),
++    jsonb_build_object('name','gcos_platform_definer','expect_bypassrls',false),
++    jsonb_build_object('name','gcos_ops_definer','expect_bypassrls',false),
++    jsonb_build_object('name','gcos_public_index_definer','expect_bypassrls',false),
++    jsonb_build_object('name','gcos_s1_owner','expect_bypassrls',false)
++  );
++  v_runtime_roles TEXT[] := ARRAY['gcos_app','gcos_test_app'];
++  v_check_roles   TEXT[] := ARRAY['gcos_app','gcos_test_app','gcos_test_admin'];
++  v_max_depth     INTEGER := 64;
++  v_start_oid     OID;
++  v_audit         JSONB;
++  v_runtime_super BOOLEAN;
++  v_runtime_bypass BOOLEAN;
+ BEGIN
++  -- A. Validate the single authoritative Owner spec.
++  IF jsonb_array_length(v_owner_spec) <> 5 THEN
++    RAISE EXCEPTION 'FAIL: Owner spec must contain exactly 5 entries'
++      USING ERRCODE = '55000';
++  END IF;
++
++  IF EXISTS (
++    SELECT 1
++      FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++     WHERE os.elem->>'name' IS NULL
++        OR os.elem->>'name' = ''
++        OR os.elem->'expect_bypassrls' IS NULL
++        OR jsonb_typeof(os.elem->'expect_bypassrls') <> 'boolean'
++  ) THEN
++    RAISE EXCEPTION 'FAIL: Owner spec has invalid name or expect_bypassrls'
++      USING ERRCODE = '55000';
++  END IF;
++
++  IF (
++    SELECT count(DISTINCT os.elem->>'name')
++      FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++  ) <> 5 THEN
++    RAISE EXCEPTION 'FAIL: Owner spec names are not unique'
++      USING ERRCODE = '55000';
++  END IF;
++
++  IF (
++    SELECT count(*)
++      FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++      JOIN pg_roles rr ON rr.rolname::text = os.elem->>'name'
++  ) <> 5 THEN
++    RAISE EXCEPTION 'FAIL: one or more Owner roles from the authoritative spec are missing'
++      USING ERRCODE = '55000';
++  END IF;
++
++  -- B. Owner attribute matrix, driven by the same authoritative spec.
+   FOR r IN
+-    SELECT * FROM (VALUES
+-      ('gcos_platform_definer_rls', TRUE),
+-      ('gcos_platform_definer', FALSE),
+-      ('gcos_ops_definer', FALSE),
+-      ('gcos_public_index_definer', FALSE),
+-      ('gcos_s1_owner', FALSE)
+-    ) AS v(rolname, expect_bypassrls)
++    SELECT os.elem->>'name' AS rolname,
++           (os.elem->>'expect_bypassrls')::boolean AS expect_bypassrls
++      FROM jsonb_array_elements(v_owner_spec) AS os(elem)
+   LOOP
+-    SELECT * INTO v_role FROM pg_roles WHERE rolname=r.rolname;
++    SELECT * INTO v_role FROM pg_roles WHERE rolname = r.rolname;
+     IF NOT FOUND THEN
+       RAISE EXCEPTION 'FAIL: Owner role % missing', r.rolname USING ERRCODE='55000';
+     END IF;
+@@ -313,7 +360,7 @@
+     END IF;
+   END LOOP;
+ 
+-  -- Minimal migration-admin SUPERUSER assertion for original G12-3 structure.
++  -- C. Applied admin SUPERUSER assertion: unchanged.
+   IF NOT EXISTS (
+     SELECT 1
+       FROM pg_roles pr
+@@ -325,31 +372,187 @@
+       USING ERRCODE = '55000';
+   END IF;
+ 
+-  IF EXISTS (
+-    SELECT 1
+-      FROM pg_auth_members m
+-      JOIN pg_roles member_role ON member_role.oid=m.member
+-      JOIN pg_roles granted_role ON granted_role.oid=m.roleid
+-     WHERE member_role.rolname IN ('gcos_app','gcos_test_app','gcos_test_admin')
+-       AND granted_role.rolname IN ('gcos_platform_definer_rls','gcos_platform_definer',
+-                                   'gcos_ops_definer','gcos_public_index_definer','gcos_s1_owner')
+-  ) THEN
+-    RAISE EXCEPTION 'FAIL: app/test/admin has membership in a high-privilege Owner'
+-      USING ERRCODE = '55000';
+-  END IF;
++  -- D. Runtime security attributes, separate from membership checks.
++  FOR r IN SELECT unnest(v_runtime_roles) AS role_name LOOP
++    SELECT rolsuper, rolbypassrls
++      INTO v_runtime_super, v_runtime_bypass
++      FROM pg_roles
++     WHERE rolname = r.role_name;
+ 
+-  FOR r IN
+-    SELECT * FROM (VALUES
+-      ('gcos_app'),('gcos_test_app'),('gcos_test_admin')
+-    ) AS v(member_name)
+-  LOOP
++    IF NOT FOUND THEN
++      RAISE EXCEPTION 'FAIL: runtime role % missing', r.role_name
++        USING ERRCODE = '55000';
++    END IF;
++
++    IF v_runtime_super IS DISTINCT FROM false
++       OR v_runtime_bypass IS DISTINCT FROM false THEN
++      RAISE EXCEPTION
++        'FAIL: runtime role % must be NOSUPERUSER and NOBYPASSRLS (rolsuper=false rolbypassrls=false)',
++        r.role_name
++        USING ERRCODE = '55000';
++    END IF;
++  END LOOP;
++
++  -- E. Recursive explicit membership path audit for all three identities.
++  --    No pg_has_role is used here; SUPERUSER implicit privilege cannot leak in.
++  FOR r IN SELECT unnest(v_check_roles) AS role_name LOOP
++    BEGIN
++      SELECT oid INTO v_start_oid
++        FROM pg_roles
++       WHERE rolname = r.role_name;
++
++      IF v_start_oid IS NULL THEN
++        RAISE EXCEPTION 'FAIL: identity role % missing', r.role_name
++          USING ERRCODE = '55000';
++      END IF;
++
++      WITH RECURSIVE walk (
++        start_oid,
++        current_oid,
++        depth,
++        oid_path,
++        role_path,
++        edge_evidence,
++        cycle,
++        owner_hit,
++        depth_truncated
++      ) AS (
++        SELECT s.oid,
++               s.oid,
++               0,
++               ARRAY[s.oid]::oid[],
++               ARRAY[s.rolname]::text[],
++               ARRAY[]::jsonb[],
++               false,
++               EXISTS (
++                 SELECT 1
++                   FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++                   JOIN pg_roles rr ON rr.rolname::text = os.elem->>'name'
++                  WHERE rr.oid = s.oid
++               ),
++               (v_max_depth = 0
++                AND EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = s.oid))
++          FROM pg_roles s
++         WHERE s.oid = v_start_oid
++
++        UNION ALL
++
++        SELECT w.start_oid,
++               m.roleid,
++               w.depth + 1,
++               w.oid_path || m.roleid,
++               w.role_path || pg_get_userbyid(m.roleid),
++               w.edge_evidence || jsonb_build_object(
++                 'from_role',      pg_get_userbyid(m.member),
++                 'to_role',        pg_get_userbyid(m.roleid),
++                 'grantor',        pg_get_userbyid(m.grantor),
++                 'admin_option',   m.admin_option,
++                 'inherit_option', m.inherit_option,
++                 'set_option',     m.set_option
++               ),
++               (m.roleid = ANY(w.oid_path)),
++               EXISTS (
++                 SELECT 1
++                   FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++                   JOIN pg_roles rr ON rr.rolname::text = os.elem->>'name'
++                  WHERE rr.oid = m.roleid
++               ),
++               (w.depth + 1 = v_max_depth
++                AND EXISTS (
++                  SELECT 1 FROM pg_auth_members m2
++                   WHERE m2.member = m.roleid
++                ))
++          FROM walk w
++          JOIN pg_auth_members m
++            ON m.member = w.current_oid
++         WHERE NOT w.cycle
++           AND w.depth < v_max_depth
++      ),
++      agg AS (
++        SELECT bool_or(owner_hit) AS owner_hit,
++               bool_or(cycle) AS cycle_detected,
++               bool_or(depth_truncated) AS depth_truncated,
++               count(*) AS path_count,
++               max(depth) AS max_depth,
++               jsonb_agg(
++                 jsonb_build_object(
++                   'depth', depth,
++                   'cycle', cycle,
++                   'owner_hit', owner_hit,
++                   'depth_truncated', depth_truncated,
++                   'role_path', role_path,
++                   'role_path_oids', oid_path,
++                   'edges', to_jsonb(edge_evidence)
++                 )
++                 ORDER BY depth, role_path
++               ) AS path_evidence
++          FROM walk
++      )
++      SELECT jsonb_build_object(
++        'identity', r.role_name,
++        'owner_hit', owner_hit,
++        'cycle_detected', cycle_detected,
++        'depth_limit_truncated', depth_truncated,
++        'traversal_complete',
++          (path_count > 0 AND NOT cycle_detected AND NOT depth_truncated),
++        'max_depth', max_depth,
++        'path_evidence', path_evidence
++      )
++      INTO v_audit
++      FROM agg;
++
++      IF v_audit IS NULL THEN
++        RAISE EXCEPTION 'FAIL: recursive audit result is NULL for %', r.role_name
++          USING ERRCODE = '55000';
++      END IF;
++
++      IF (v_audit -> 'cycle_detected') IS DISTINCT FROM 'false'::jsonb THEN
++        RAISE EXCEPTION 'FAIL: membership cycle detected for %: %',
++          r.role_name, v_audit::text USING ERRCODE = '55000';
++      END IF;
++
++      IF (v_audit -> 'depth_limit_truncated') IS DISTINCT FROM 'false'::jsonb THEN
++        RAISE EXCEPTION 'FAIL: membership depth limit truncated for %: %',
++          r.role_name, v_audit::text USING ERRCODE = '55000';
++      END IF;
++
++      IF (v_audit -> 'traversal_complete') IS DISTINCT FROM 'true'::jsonb THEN
++        RAISE EXCEPTION 'FAIL: membership traversal incomplete for %: %',
++          r.role_name, v_audit::text USING ERRCODE = '55000';
++      END IF;
++
++      IF (v_audit -> 'owner_hit') IS DISTINCT FROM 'false'::jsonb THEN
++        RAISE EXCEPTION 'FAIL: % has explicit membership path to a high-privilege Owner: %',
++          r.role_name, v_audit::text USING ERRCODE = '55000';
++      END IF;
++
++    EXCEPTION
++      WHEN OTHERS THEN
++        IF SQLSTATE = '55000' AND SQLERRM LIKE 'FAIL:%' THEN
++          RAISE;
++        END IF;
++        RAISE EXCEPTION
++          'FAIL: recursive membership audit aborted for %: % (SQLSTATE %)',
++          r.role_name, SQLERRM, SQLSTATE
++          USING ERRCODE = '55000';
++    END;
++  END LOOP;
++
++  -- F. Runtime-only effective privilege assertion; uses the same Owner spec.
++  FOR r IN SELECT unnest(v_runtime_roles) AS role_name LOOP
+     IF EXISTS (
+-      SELECT 1 FROM pg_roles granted
+-       WHERE granted.rolname IN ('gcos_platform_definer_rls','gcos_platform_definer',
+-                                 'gcos_ops_definer','gcos_public_index_definer','gcos_s1_owner')
+-         AND pg_has_role(r.member_name, granted.rolname, 'MEMBER')
++      SELECT 1
++        FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++        JOIN pg_roles rr ON rr.rolname::text = os.elem->>'name'
++       WHERE pg_has_role(r.role_name, rr.rolname, 'MEMBER')
++    ) OR EXISTS (
++      SELECT 1
++        FROM jsonb_array_elements(v_owner_spec) AS os(elem)
++        JOIN pg_roles rr ON rr.rolname::text = os.elem->>'name'
++       WHERE pg_has_role(r.role_name, rr.rolname, 'USAGE')
+     ) THEN
+-      RAISE EXCEPTION 'FAIL: % has MEMBER/USAGE on a high-privilege Owner', r.member_name
++      RAISE EXCEPTION
++        'FAIL: % has MEMBER/USAGE on a high-privilege Owner', r.role_name
+         USING ERRCODE = '55000';
+     END IF;
+   END LOOP;

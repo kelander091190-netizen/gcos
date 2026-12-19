@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-07T10:39:07.014Z",
+  "browser": "Microsoft Edge headless via CDP (page-level WebSocket)",
+  "base_url": "http://127.0.0.1:3000",
+  "dataset": "fictional isolated test accounts only; no real identity data",
+  "checks": [
+    {
+      "name": "merchant-owner-login",
+      "path": "/dashboard",
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-owner-dashboard",
+      "url": "/dashboard",
+      "bodyLength": 666,
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-owner-navigate-products",
+      "path": "/dashboard/products",
+      "hasProducts": true,
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-owner-logout",
+      "button_found": true,
+      "redirected": true,
+      "result": "PASS"
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "status": "PASS"
+}

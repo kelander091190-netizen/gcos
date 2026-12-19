@@ -88,13 +88,13 @@ DEF-30 target:                               DESIGN/SCRIPT ONLY
 
 ## 7. P0 备份记录口径
 
-本交付包定稿后按 P0 永久备份政策执行完整非破坏性备份。备份只写入 `I:/GCOS`，不删除旧备份、不执行 prune。由于当前会话 jsonl 存在竞态，备份前先复制到短路径稳定快照；staging 使用短路径。若备份数据验证通过但审计日志追加因权限失败，统一记录为：
+本交付包定稿后按 P0 永久备份政策执行完整非破坏性备份。备份只写入 `<BACKUP_ROOT>`，不删除旧备份、不执行 prune。由于当前会话 jsonl 存在竞态，备份前先复制到短路径稳定快照；staging 使用短路径。若备份数据验证通过但审计日志追加因权限失败，统一记录为：
 
 ```text
 BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
 ```
 
-具体备份编号与验证结果以本轮最终答复及 `I:/GCOS/_backup_system/index.json` 最新条目为准。
+具体备份编号与验证结果以本轮最终答复及 `<BACKUP_ROOT>/_backup_system/index.json` 最新条目为准。
 
 ---
 

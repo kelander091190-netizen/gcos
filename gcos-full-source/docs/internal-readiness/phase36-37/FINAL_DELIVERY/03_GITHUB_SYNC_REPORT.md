@@ -4,7 +4,7 @@ TASK_ID: `GCOS-PHASE36-37-UNIFIED-FINAL-CONSOLIDATION-001` §8
 角色: security-lead（首次阻塞与报告）/ team-lead（PAT 授权后完成提交与独立核验）
 目标仓库/分支: `kelander091190-netizen/gcos` / `main`
 Commit message（首次）: `Add Phase36/37 unified finalization: engineering gate, product acceptance and delivery package`
-权威源: `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（未反向覆盖）
+权威源: `<AUTHORITY_WORKSPACE>`（未反向覆盖）
 
 ---
 

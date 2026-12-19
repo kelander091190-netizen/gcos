@@ -1,0 +1,43 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-AND-DB-RECOVERY-PREP-001
+STAGE: POST_SOURCE_CHANGE_STATIC_SECURITY_CHECK
+
+CHECK|STATUS|DETAIL
+DB_REPAIR_AUTHORITATIVE_MANIFEST|PASS|21/21 MATCH
+UNCHANGED::package.json|PASS|SAME
+UNCHANGED::pnpm-lock.yaml|PASS|SAME
+UNCHANGED::apps/api/package.json|PASS|SAME
+UNCHANGED::apps/api/src/cart|PASS|files=14
+UNCHANGED::apps/api/src/quote|PASS|files=10
+ENV_MISSING_CLASSIFIED_UNKNOWN|PASS|missing/empty/unrecognised -> unknown
+MOCK_PAYMENT_EXPLICIT_DEV_AND_TRUE_ONLY|PASS|non-development or flag != true -> false
+MOCK_PAYMENT_LOCAL_DEFAULT_REMOVED|PASS|local default removed; shared guard imported
+NODE_ENV_DEFAULT_UNKNOWN|PASS|no generic development default
+MOCK_TEST_COVERAGE::missing|PASS|present
+MOCK_TEST_COVERAGE::invalid|PASS|present
+MOCK_TEST_COVERAGE::explicit|PASS|present
+MOCK_TEST_COVERAGE::production|PASS|present
+COOKIE_SECURITY_SHARED_HELPER|PASS|merchant and platform session cookies use shared helper
+COOKIE_NO_PROD_ONLY_CHECK|PASS|no production-only secure check remains
+COOKIE_FAIL_CLOSED_ATTRIBUTES|PASS|httpOnly=true; sameSite=lax; secure unless explicitly dev
+RATE_LIMIT::auth-register|PASS|failClosed=true
+RATE_LIMIT::auth-login|PASS|failClosed=true
+RATE_LIMIT::platform-login|PASS|failClosed=true
+RATE_LIMIT::public-order-create|PASS|failClosed=true
+RATE_LIMIT::public-order-pay|PASS|failClosed=true
+RATE_LIMIT_MODULE_REGISTERED|PASS|global module imported
+RATE_LIMIT_DIMENSIONS|PASS|ip/principal/endpoint/business
+RATE_LIMIT_NO_RAW_IDENTIFIERS|PASS|raw IP/email/order/slug not placed in key
+RATE_LIMIT_REUSE_IOREDIS|PASS|existing ioredis; lazy; no offline queue
+RATE_LIMIT_ATOMIC_LUA|PASS|INCR + PEXPIRE in one Lua script
+TRUST_PROXY_EXPLICIT|PASS|default false unless explicitly configured
+PASSWORD_RESET_ENDPOINT|SKIPPED|no password-reset endpoint exists in protected controllers
+NO_DB_OR_CREDENTIAL_OPS_IN_NEW_CODE|PASS|hits=0
+REAL_GCOS_APP_AUTHENTICATION|NOT RUN|out of authorized scope
+DATABASE_CONNECTION_OR_SQL|NOT RUN|out of authorized scope
+MIGRATION_UP_DOWN|NOT RUN|out of authorized scope
+REAL_PAYMENT|NOT RUN|out of authorized scope
+CREDGEN_RESUME_T08_CREDENTIAL_PUBLISH|NOT RUN|out of authorized scope
+
+SUMMARY PASS=29 FAIL=0 SKIPPED=1 NOT_RUN=5
+RESULT: PASS
+SECRET_VALUES_READ: NO

@@ -107,7 +107,7 @@
 | `infrastructure/db/postgres_security_acceptance.sql`（:148/:155/:226/:228/:303/:304/:743/:755，以及 :364-373 的 SUPERUSER 断言） | E-04 执行身份、E-05 覆盖清单 |
 | `infrastructure/db/0015_security_definer_owner_hardening.sql`（:63-64、:287-313、:471、:614） | E-05 冻结迁移的引用形态 |
 | `GCOS_MVP05_S2_GUC_MITIGATION_VERIFICATION_REPORT.md`（§3 上下文表、§3 权限路径、§9.4 模板） | E-04 的 `PGC_SUSET` 与源码定位 |
-| `C:/Users/Administrator/.gcos_pg16_env/01-create-test-role-db.sh`（SHA `152bfd5e…`） | E-01 的现存同类缺陷 |
+| `<USER_HOME>/.gcos_pg16_env/01-create-test-role-db.sh`（SHA `152bfd5e…`） | E-01 的现存同类缺陷 |
 | 官方文档：psycopg2 2.9.13 `extensions.html`、PostgreSQL 16 `libpq-misc.html` | E-02 |
 
 ### 2.2 术语与记号（**本文不使用拥有者角色的字面名称**）
@@ -426,7 +426,7 @@ ALTER ROLE <ROLE-A, from APP_DB_USER> WITH PASSWORD '<SCRAM-VERIFIER:SCRAM-SHA-2
 |---|---:|---|---|---|
 | `infrastructure/db/0015_security_definer_owner_hardening.sql` | **35** | ① `:63-64` 前置存在性断言（`RAISE EXCEPTION`）② `:287-313` 34 条 `REVOKE ... FROM PUBLIC, gcos_app, <ROLE-O>` ③ `:471` `test_exec` 列断言 ④ `:614` 成员关系断言 | **否**（冻结 Migration，AC-1 要求 SHA 不变） | **保持原样**。其断言均为 **fail-closed**：名字不存在 → `role does not exist` / `MIGRATION_PRECONDITION_FAILED` → 迁移中止。**方向安全**，无需也无法修改 |
 | `infrastructure/db/postgres_security_acceptance.sql` | **9** | ① `:148/:155/:226/:228/:743/:755` `has_function_privilege('<ROLE-O>', ...)` ② `:303-304` `ARRAY['gcos_app','<ROLE-O>', ...]` ③ `:284` 注释 | **是** | **必改**：改为 `has_function_privilege(<oid 子查询>, ...)`；`ARRAY` 元素改为 `pg_get_userbyid(...)` 的运行时结果 |
-| `C:/Users/Administrator/.gcos_pg16_env/01-create-test-role-db.sh`（仓库外） | 2 | `CREATE ROLE <ROLE-O> ...` + `CREATE DATABASE ... OWNER <ROLE-O>` | **否**（创建时尚无目录可派生） | **豁免**，但必须以**后置谓词**验证（§7.3） |
+| `<USER_HOME>/.gcos_pg16_env/01-create-test-role-db.sh`（仓库外） | 2 | `CREATE ROLE <ROLE-O> ...` + `CREATE DATABASE ... OWNER <ROLE-O>` | **否**（创建时尚无目录可派生） | **豁免**，但必须以**后置谓词**验证（§7.3） |
 | Phase 1 / `credgen` 的 SQL | 0（尚不存在） | — | **是** | 设计为**零字面量**：`ROLE-A` 来自 `APP_DB_USER`；`ROLE-O` 仅在需要时由 `datdba` 派生 |
 | `apps/api/**`（.ts） | **0** | — | — | 无需处理（应用代码从不引用 ROLE-O，VERIFIED） |
 

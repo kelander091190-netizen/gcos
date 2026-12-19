@@ -3,7 +3,7 @@
 TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 责任人: B 组 Provider Integration Lead (`p33-provider`)
 日期: 2026-12-13
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威工作区: `<AUTHORITY_WORKSPACE>`
 
 ## 1. 结论
 

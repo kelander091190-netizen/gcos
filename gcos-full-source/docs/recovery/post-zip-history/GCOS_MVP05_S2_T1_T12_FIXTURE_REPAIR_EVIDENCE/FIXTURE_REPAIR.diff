@@ -1,0 +1,264 @@
+--- a/apps/api/src/cart/cart.postgres.integration.harness.ts
++++ b/apps/api/src/cart/cart.postgres.integration.harness.ts
+@@ -79,6 +79,27 @@
+   };
+ }
+ 
++/** Crockford base32 ULID, identical to @gcos/shared ULID_RE. */
++const FIXTURE_ULID_RE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
++
++/**
++ * Fail closed before any fixture write or cleanup: every id must be a
++ * well-formed 26-char ULID and all ids must be distinct. This prevents a
++ * malformed or partially built id set from turning an exact-ID DELETE into a
++ * broad cleanup, and guarantees cleanup can only target this run's ids.
++ */
++function assertFixtureIds(ids: FixtureIds): void {
++  const values = Object.values(ids);
++  for (const value of values) {
++    if (typeof value !== 'string' || !FIXTURE_ULID_RE.test(value)) {
++      throw new TypeError('cart harness: fixture id set contains a non-ULID value');
++    }
++  }
++  if (new Set(values).size !== values.length) {
++    throw new TypeError('cart harness: fixture ids must be distinct');
++  }
++}
++
+ export function buyerRef(ids: FixtureIds, label: string): string {
+   return `buyer-${label}-${ids.runId.toLowerCase()}@example.com`;
+ }
+@@ -122,10 +143,20 @@
+   };
+ }
+ 
+-async function ensureApprovedCurrency(admin: Pool, createdBy: string): Promise<boolean> {
+-  const found = await admin.query('SELECT 1 FROM approved_currency WHERE code = $1', ['USD']);
++/**
++ * Approved-currency seeding is now part of the caller's transaction (the
++ * supplied client is the same PoolClient that owns BEGIN/COMMIT). Previously
++ * this wrote on the pool outside the fixture transaction, so its INSERT was
++ * auto-committed and survived a later seed failure. Returns true only when
++ * this run inserted the USD row, so cleanup stays run-scoped.
++ */
++async function ensureApprovedCurrency(
++  client: { query: (sql: string, values?: unknown[]) => Promise<{ rowCount?: number | null }> },
++  createdBy: string,
++): Promise<boolean> {
++  const found = await client.query('SELECT 1 FROM approved_currency WHERE code = $1', ['USD']);
+   if ((found.rowCount ?? 0) > 0) return false;
+-  await admin.query('INSERT INTO approved_currency (code, created_by) VALUES ($1, $2)', [
++  await client.query('INSERT INTO approved_currency (code, created_by) VALUES ($1, $2)', [
+     'USD',
+     createdBy,
+   ]);
+@@ -170,12 +201,29 @@
+   );
+ }
+ 
+-/** Creates one fully scoped fixture set. Returns whether USD row was inserted by us. */
++/**
++ * Creates one fully scoped fixture set in a SINGLE atomic transaction.
++ *
++ * Invariants (FIXTURE-REPAIR-002):
++ *  - approved_currency is seeded inside this transaction, never auto-committed
++ *    on the pool beforehand;
++ *  - at most one ACTIVE store exists per tenant. store_tenant_active_uq is a
++ *    partial unique index ON store(tenant_id) WHERE deleted_at IS NULL, so a
++ *    second store for the same tenant is created with deleted_at set (archived).
++ *    CART-T4 uses that archived store's product to exercise the composite FK
++ *    without weakening any frozen constraint;
++ *  - any failure rolls back the whole transaction and rethrows, so the caller
++ *    receives a deterministic zero-residual state.
++ *
++ * Returns whether this run inserted the USD row (for run-scoped cleanup only).
++ */
+ export async function seedFixtures(admin: Pool, ids: FixtureIds): Promise<boolean> {
+-  const currencyInserted = await ensureApprovedCurrency(admin, ids.userA);
++  assertFixtureIds(ids);
+   const client = await admin.connect();
++  let currencyInserted = false;
+   try {
+     await client.query('BEGIN');
++    currencyInserted = await ensureApprovedCurrency(client, ids.userA);
+     await client.query(
+       `INSERT INTO app_user (id, email, password_hash) VALUES ($1,$2,$3), ($4,$5,$3)`,
+       [
+@@ -191,9 +239,14 @@
+       [ids.tenantA, ids.userA, `tenant-a-${ids.runId}`, ids.tenantB, ids.userB, `tenant-b-${ids.runId}`],
+     );
+     const suffix = ids.runId.slice(-12).toLowerCase();
++    // storeA = the single ACTIVE store of tenantA; storeOther = ARCHIVED store
++    // of tenantA (deleted_at set) used by CART-T4; storeB = ACTIVE store of
++    // tenantB. No tenant has two active stores.
+     await client.query(
+-      `INSERT INTO store (id, tenant_id, name, slug)
+-       VALUES ($1,$2,$3,$4), ($5,$6,$7,$8), ($9,$10,$11,$12)`,
++      `INSERT INTO store (id, tenant_id, name, slug, deleted_at)
++       VALUES ($1,$2,$3,$4,NULL),
++              ($5,$6,$7,$8,now()),
++              ($9,$10,$11,$12,NULL)`,
+       [
+         ids.storeA,
+         ids.tenantA,
+@@ -278,7 +331,12 @@
+     await client.query('COMMIT');
+     return currencyInserted;
+   } catch (error) {
+-    await client.query('ROLLBACK');
++    // Deterministic rollback path: the single transaction is always unwound.
++    try {
++      await client.query('ROLLBACK');
++    } catch {
++      // Preserve the original seeding error if the connection is already lost.
++    }
+     throw error;
+   } finally {
+     client.release();
+@@ -286,6 +344,43 @@
+ }
+ 
+ /**
++ * Read-only residual probe for a single fixture set. Used for post-failure
++ * investigation evidence; it never writes and is scoped to this run's exact
++ * ids (or the run's created_by marker for the shared currency row).
++ */
++export async function detectFixtureResidual(
++  admin: Pool,
++  ids: FixtureIds,
++): Promise<Record<string, number>> {
++  assertFixtureIds(ids);
++  const result = await admin.query(
++    `SELECT
++       (SELECT count(*) FROM app_user WHERE id::text = ANY($1::text[]))::int AS app_user,
++       (SELECT count(*) FROM tenant WHERE id::text = ANY($2::text[]))::int AS tenant,
++       (SELECT count(*) FROM store WHERE id::text = ANY($3::text[]))::int AS store,
++       (SELECT count(*) FROM product WHERE id::text = ANY($4::text[]))::int AS product,
++       (SELECT count(*) FROM quote WHERE id::text = ANY($5::text[]))::int AS quote,
++       (SELECT count(*) FROM cart WHERE id::text = ANY($6::text[]))::int AS cart,
++       (SELECT count(*) FROM cart_item WHERE tenant_id::text = ANY($2::text[]))::int AS cart_item,
++       (SELECT count(*) FROM approved_currency
++          WHERE code = 'USD' AND created_by = $7)::int AS currency_by_this_run`,
++    [
++      [ids.userA, ids.userB],
++      [ids.tenantA, ids.tenantB],
++      [ids.storeA, ids.storeOther, ids.storeB],
++      [ids.productA, ids.productOtherStore, ids.productB],
++      [ids.quoteA, ids.quoteB, ids.quoteConsumed, ids.quoteExpired, ids.quoteCancelled],
++      [ids.cartA],
++      ids.userA,
++    ],
++  );
++  const row = result.rows[0] as Record<string, string | number>;
++  const counts: Record<string, number> = {};
++  for (const [key, value] of Object.entries(row)) counts[key] = Number(value);
++  return counts;
++}
++
++/**
+  * Exact-ID cleanup. SET LOCAL session_replication_role=replica is transaction
+  * scoped and only used to remove immutable quote/fee fixtures; it is not used
+  * by any test assertion. No TRUNCATE and no global table reset.
+@@ -295,6 +390,7 @@
+   ids: FixtureIds,
+   currencyInserted: boolean,
+ ): Promise<void> {
++  assertFixtureIds(ids);
+   const client = await admin.connect();
+   try {
+     await client.query('BEGIN');
+@@ -329,11 +425,19 @@
+       [ids.userA, ids.userB],
+     ]);
+     if (currencyInserted) {
+-      await client.query("DELETE FROM approved_currency WHERE code = 'USD'");
++      // Run-scoped currency cleanup: only remove a row created by THIS run.
++      await client.query(
++        "DELETE FROM approved_currency WHERE code = 'USD' AND created_by = $1",
++        [ids.userA],
++      );
+     }
+     await client.query('COMMIT');
+   } catch (error) {
+-    await client.query('ROLLBACK');
++    try {
++      await client.query('ROLLBACK');
++    } catch {
++      // Preserve the original cleanup error.
++    }
+     throw error;
+   } finally {
+     client.release();
+--- a/apps/api/src/cart/cart.postgres.integration.test.ts
++++ b/apps/api/src/cart/cart.postgres.integration.test.ts
+@@ -7,6 +7,7 @@
+ import {
+   cleanupFixtures,
+   createHarnessPools,
++  detectFixtureResidual,
+   makeCartService,
+   newFixtureIds,
+   plaintextToken,
+@@ -100,7 +101,22 @@
+ 
+   beforeEach(async () => {
+     ids = newFixtureIds();
+-    currencyInserted = await seedFixtures(pools.adminPool, ids);
++    currencyInserted = false;
++    try {
++      currencyInserted = await seedFixtures(pools.adminPool, ids);
++    } catch (error) {
++      // FIXTURE-REPAIR-002: on any seed failure, capture a read-only residual
++      // snapshot for this run's exact ids before propagating. Atomic rollback
++      // inside seedFixtures should leave every count at zero.
++      const residual = await detectFixtureResidual(pools.adminPool, ids);
++      const nonzero = Object.entries(residual).filter(([, count]) => count !== 0);
++      // eslint-disable-next-line no-console
++      console.error(
++        `FIXTURE_SEED_FAILURE residual run_id=${ids.runId} ` +
++          `${JSON.stringify(residual)} nonzero=${JSON.stringify(nonzero)}`,
++      );
++      throw error;
++    }
+   });
+ 
+   afterEach(async () => {
+@@ -169,14 +185,36 @@
+     expect(after?.version).toBe(expectedVersion + 1);
+   });
+ 
+-  it('CART-T4 a product of another store is rejected by the composite FK', async () => {
++  it('CART-T4 cross-store product is rejected by cart_item_cart_store_tenant_fk; frozen active-store uniqueness intact', async () => {
++    // FIXTURE-REPAIR-002: store_tenant_active_uq is a PARTIAL unique index
++    // ON store(tenant_id) WHERE deleted_at IS NULL. The second store of
++    // tenantA is therefore created ARCHIVED (deleted_at set), which is legal
++    // without weakening the frozen constraint. Assert exactly one active
++    // store remains for tenantA before exercising the composite FK.
++    const activeStores = await countRows(
++      pools.adminPool,
++      'SELECT count(*)::int AS count FROM store WHERE tenant_id::text = $1 AND deleted_at IS NULL',
++      [ids.tenantA],
++    );
++    expect(activeStores).toBe(1);
++
++    const archived = await pools.adminPool.query(
++      'SELECT deleted_at FROM store WHERE id::text = $1 AND tenant_id::text = $2',
++      [ids.storeOther, ids.tenantA],
++    );
++    expect(archived.rows[0]).toBeDefined();
++    expect(archived.rows[0].deleted_at).not.toBeNull();
++
++    // cartA is anchored to storeA, so a cart_item referencing the archived
++    // storeOther violates cart_item_cart_store_tenant_fk (cart_id,store_id,
++    // tenant_id) -> cart(id,store_id,tenant_id). No frozen constraint changed.
+     await expectSqlRejection(
+       withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
+         await client.query(
+           `INSERT INTO cart_item
+              (id, tenant_id, cart_id, product_id, store_id, quantity,
+               unit_amount_minor, pricing_currency, name_snapshot)
+-           VALUES ($1,$2,$3,$4,$5,1,1000,'USD','other-store-product')`,
++           VALUES ($1,$2,$3,$4,$5,1,1000,'USD','archived-store-product')`,
+           [newUlid(), ids.tenantA, ids.cartA, ids.productOtherStore, ids.storeOther],
+         );
+       }),

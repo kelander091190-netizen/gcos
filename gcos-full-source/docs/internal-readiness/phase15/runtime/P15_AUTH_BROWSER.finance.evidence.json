@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-07T10:39:29.016Z",
+  "browser": "Microsoft Edge headless via CDP (page-level WebSocket)",
+  "base_url": "http://127.0.0.1:3000",
+  "dataset": "fictional isolated test accounts only; no real identity data",
+  "checks": [
+    {
+      "name": "merchant-finance-login",
+      "path": "/dashboard",
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-finance-settlement-read",
+      "path": "/dashboard/settlement",
+      "forbidden": false,
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-finance-logout",
+      "button_found": true,
+      "redirected": true,
+      "result": "PASS"
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "status": "PASS"
+}

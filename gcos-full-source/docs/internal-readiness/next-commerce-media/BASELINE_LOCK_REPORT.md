@@ -1,8 +1,8 @@
 # BASELINE_LOCK_REPORT — GCOS-NEXT-COMMERCE-CLOSURE-AND-MEDIA-NATIVE-IMPLEMENTATION-001
 
 - 记录时间（UTC）：2026-12-16T01:50Z 起
-- 工作区（源码/测试执行）：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
-- Git 交付克隆：`C:\Users\Administrator\gcos_git_work\gcos_remediation_clone\gcos-full-source`
+- 工作区（源码/测试执行）：`<AUTHORITY_WORKSPACE>`
+- Git 交付克隆：`<USER_HOME>\gcos_git_work\gcos_remediation_clone\gcos-full-source`
 - 仓库/分支：`kelander091190-netizen/gcos` → `delivery/full-source-20261214`
 - 本报告全部数据均为本阶段重新实读/实跑所得；上一轮报告仅作对照，不代替本轮基线。
 - 本阶段开始前未修改任何源码、Migration 或数据库。

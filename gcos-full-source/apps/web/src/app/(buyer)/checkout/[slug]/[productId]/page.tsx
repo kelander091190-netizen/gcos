@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { TriangleAlert } from 'lucide-react';
 
 import { getPublicProduct } from '@/lib/w3/api';
 import { CheckoutForm } from '@/components/buyer/CheckoutForm';
+import { buyerCopyFor, resolveBuyerLocale } from '../../../buyer-localization';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +22,9 @@ export default async function CheckoutPage({
   params: Promise<{ slug: string; productId: string }>;
 }) {
   const { slug, productId } = await params;
+  // BUY-010: server-derived locale from the request header; same helper as all
+  // other buyer transaction pages, no client-only navigator dependency.
+  const locale = resolveBuyerLocale((await headers()).get('accept-language'));
   const res = await getPublicProduct(slug, productId);
 
   if (!res.ok || !res.data) {
@@ -57,6 +62,9 @@ export default async function CheckoutPage({
           服务端金额状态为 {amountStatus}，金额不可用。结算页不会显示金额数字；提交后以服务端 Quote 返回为准。
         </div>
       )}
+      <p className="mx-auto mb-2 max-w-5xl text-[11px] text-slate-500" data-testid="checkout-locale-note">
+        {buyerCopyFor(locale).checkout} · {locale}
+      </p>
       <CheckoutForm
         slug={slug}
         productId={res.data.id}

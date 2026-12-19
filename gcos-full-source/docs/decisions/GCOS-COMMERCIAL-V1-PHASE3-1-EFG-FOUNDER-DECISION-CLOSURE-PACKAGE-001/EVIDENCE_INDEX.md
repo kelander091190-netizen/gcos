@@ -2,7 +2,7 @@
 
 任务编号：`GCOS-COMMERCIAL-V1-PHASE3-1-EFG-FOUNDER-DECISION-CLOSURE-PACKAGE-001`
 
-本索引列出本包使用的原始证据与只读核对结果。所有路径均相对 `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`，除非另注。
+本索引列出本包使用的原始证据与只读核对结果。所有路径均相对 `<AUTHORITY_WORKSPACE>`，除非另注。
 
 ---
 
@@ -70,8 +70,8 @@
 
 | 项目 | 证据 | 结论 |
 |---|---|---|
-| 当前正式备份 | `I:/GCOS/_backup_system/CURRENT.json` | `GCOS_BACKUP_20261204_062739` |
-| A-D 实施后备份 | `I:/GCOS/GCOS_BACKUP_20261204_062739/GCOS_BACKUP_REPORT.md` | BACKUP PASS，SHA/CRC PASS，恢复抽样 12/12 |
+| 当前正式备份 | `<BACKUP_ROOT>/_backup_system/CURRENT.json` | `GCOS_BACKUP_20261204_062739` |
+| A-D 实施后备份 | `<BACKUP_ROOT>/GCOS_BACKUP_20261204_062739/GCOS_BACKUP_REPORT.md` | BACKUP PASS，SHA/CRC PASS，恢复抽样 12/12 |
 | POLICY-004 | `docs/recovery/post-zip-history/GCOS_INFRA_DUAL_AREA_BACKUP_POLICY_004/GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004.md` | 普通文档在当前工作区更新，不创建新完整备份包 |
 | 本包 SHA-256 清单 | `SHA256_MANIFEST.txt` | 覆盖本包全部决策文档；不含清单自身 |
 

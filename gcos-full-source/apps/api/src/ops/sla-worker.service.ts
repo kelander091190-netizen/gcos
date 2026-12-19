@@ -1,6 +1,7 @@
 import { Inject, Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PLATFORM_DATABASE_POOL, isPlatformPoolFallback } from '../db/platform-database.module';
+import { SlaAlertService, type SlaAlertTarget } from './alerts/sla-alert.service';
 
 export function readSlaWorkerConfig(env: NodeJS.ProcessEnv = process.env) {
   const int = (key: string, dflt: number, min: number, max: number): number => {
@@ -23,6 +24,8 @@ export interface SlaRunSummary {
   breached: number;
   escalated: number;
   audit_failures: number;
+  /** OPS-002: internal outbox alert enqueue failures are never silent. */
+  alert_failures: number;
 }
 
 /**
@@ -48,9 +51,19 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
   private inFlight = false;
   private lastRunAt: string | null = null;
   private lastError: string | null = null;
-  private readonly metrics = { runs: 0, warned: 0, breached: 0, escalated: 0, audit_failures: 0 };
+  private readonly metrics = {
+    runs: 0,
+    warned: 0,
+    breached: 0,
+    escalated: 0,
+    audit_failures: 0,
+    alert_failures: 0,
+  };
 
-  constructor(@Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool) {}
+  constructor(
+    @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool,
+    @Optional() @Inject(SlaAlertService) private readonly alerts?: SlaAlertService,
+  ) {}
 
   onModuleInit(): void {
     if (!this.config.enabled || !this.pool) return;
@@ -77,6 +90,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       breached: 0,
       escalated: 0,
       audit_failures: 0,
+      alert_failures: 0,
     };
     if (!this.pool || this.inFlight) return summary;
     this.inFlight = true;
@@ -89,7 +103,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       // 1) breach: due_at passed
       const breached = await client.query(
         `WITH due AS (
-           SELECT i.id, i.tenant_id, r.escalation_role, r.priority
+           SELECT i.id, i.tenant_id, i.business_type, i.business_ref, r.escalation_role, r.priority
              FROM public.ops_sla_instance i
              JOIN public.ops_sla_rule r ON r.id = i.rule_id
             WHERE i.status IN ('RUNNING','WARNED')
@@ -101,7 +115,8 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
            UPDATE public.ops_sla_instance i
               SET status='BREACHED', breached_at=$1, updated_at=now()
              FROM due WHERE i.id = due.id
-             RETURNING i.id, i.tenant_id, due.escalation_role, due.priority
+             RETURNING i.id, i.tenant_id, due.business_type, due.business_ref,
+                       due.escalation_role, due.priority
          ), ev AS (
            INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
            SELECT ${EVENT_ID('BREACHED')}, u.id, u.tenant_id, 'BREACHED',
@@ -114,7 +129,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
          SELECT upper(substr(md5(u.id || 'AUDIT_BREACHED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
                 'SLA_BREACHED', 'sla:' || u.id, 'due_at passed', 'SUCCESS', NULL, now()
            FROM upd u
-         RETURNING target`,
+         RETURNING target, u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role`,
         [now.toISOString(), this.config.batch],
       );
       summary.breached = breached.rowCount ?? 0;
@@ -122,7 +137,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       // 1b) escalate breached high/urgent instances not yet escalated
       const escalated = await client.query(
         `WITH esc AS (
-           SELECT i.id, i.tenant_id, r.escalation_role
+           SELECT i.id, i.tenant_id, i.business_type, i.business_ref, r.escalation_role
              FROM public.ops_sla_instance i
              JOIN public.ops_sla_rule r ON r.id = i.rule_id
             WHERE i.status = 'BREACHED' AND i.escalated_at IS NULL
@@ -134,7 +149,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
            UPDATE public.ops_sla_instance i
               SET escalated_at = now(), updated_at = now()
              FROM esc WHERE i.id = esc.id
-             RETURNING i.id, i.tenant_id, esc.escalation_role
+             RETURNING i.id, i.tenant_id, esc.business_type, esc.business_ref, esc.escalation_role
          ), ev AS (
            INSERT INTO public.ops_sla_event (id, instance_id, tenant_id, event_type, detail)
            SELECT ${EVENT_ID('ESCALATED')}, u.id, u.tenant_id, 'ESCALATED',
@@ -148,7 +163,7 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
                 'SLA_ESCALATED', 'sla:' || u.id, 'escalation_role=' || coalesce(u.escalation_role, 'NONE'),
                 'SUCCESS', NULL, now()
            FROM upd u
-         RETURNING target`,
+         RETURNING target, u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role`,
         [this.config.batch],
       );
       summary.escalated = escalated.rowCount ?? 0;
@@ -189,12 +204,45 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
       summary.warned = warned.rowCount ?? 0;
 
       await client.query('COMMIT');
+
+      // OPS-002: after the transactional state transition, enqueue internal
+      // outbox intents. Alerts are outside the DB transaction by design; a
+      // failure is counted and exposed, never silently swallowed.
+      if (this.alerts) {
+        const toTargets = (rows: readonly Record<string, unknown>[]): SlaAlertTarget[] =>
+          rows.map((row) => ({
+            instanceId: String(row.instance_id),
+            escalationRole: row.escalation_role == null ? null : String(row.escalation_role),
+            businessRef: row.business_ref == null ? null : String(row.business_ref),
+          }));
+        try {
+          await this.alerts.enqueueAlerts('SLA_BREACH', toTargets(breached.rows as Record<string, unknown>[]));
+          const escalatedTargets = toTargets(escalated.rows as Record<string, unknown>[]);
+          await this.alerts.enqueueAlerts('SLA_ESCALATED', escalatedTargets);
+          // SUP-002: ticket SLAs assign the ticket through the controlled
+          // TicketService path; non-ticket business types have no ticket to move.
+          for (const row of escalated.rows as Array<Record<string, unknown>>) {
+            if (row.business_type === 'TICKET' && row.business_ref && row.escalation_role) {
+              this.alerts.escalateTicket({
+                ticketId: String(row.business_ref),
+                instanceId: String(row.instance_id),
+                escalationRole: String(row.escalation_role),
+              });
+            }
+          }
+        } catch (err) {
+          summary.alert_failures += 1;
+          this.metrics.alert_failures += 1;
+          this.lastError = `SLA_ALERT_ENQUEUE_FAILED: ${err instanceof Error ? err.message : String(err)}`;
+        }
+      }
+
       this.metrics.runs += 1;
       this.metrics.warned += summary.warned;
       this.metrics.breached += summary.breached;
       this.metrics.escalated += summary.escalated;
       this.lastRunAt = summary.run_at;
-      this.lastError = null;
+      if (summary.alert_failures === 0) this.lastError = null;
       return summary;
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);

@@ -3,7 +3,7 @@
 - 核验任务编号：`GCOS-PHASE21B22-DELIVERY-GAP-AUDIT-001`
 - 被核验任务：`GCOS-PHASE21B-22-UNIFIED-COMMERCE-AND-PLATFORM-CLOSURE-001`
 - 核验日期：2026-12-09
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 核验性质：只读差异核验；未开发新功能、未改业务源码、未执行 Migration/备份/生产操作、未启动 Phase 23
 - 本核验新增文件：`FINAL_DELIVERY_GAP_AUDIT.md`（不计入原任务书 18 份交付）
 - 基准：原始 Phase 21B+22 任务书全文、`docs/internal-readiness/phase21b-22/` 实际交付、工作区源码、前置/收尾完整备份、`PHASE21B22_GATES.log`
@@ -295,7 +295,7 @@ NEXT_PHASE_ENTRY: NOT_ELIGIBLE
 |---|---|
 | 备份 ID | `GCOS_BACKUP_20261209_153815` |
 | 实际创建时间 | `2026-12-09T08:10:04+00:00`（GMT+8 16:10:04）；报告记录 08:10:05Z |
-| 源工作区 | 恢复区 `E:/AI智能/2026-11-27-22-41-29/GCOS_RECOVERY_20261127`；源码副本 `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`；见 `GCOS_BACKUP_REPORT.md` |
+| 源工作区 | 恢复区 `<AUTHORITY_ROOT>/GCOS_RECOVERY`；源码副本 `<AUTHORITY_WORKSPACE>`；见 `GCOS_BACKUP_REPORT.md` |
 | 规模 | 43,656 文件 / 5,981,559,860 bytes / 22 ZIP |
 | 校验 | SHA-256 逐文件复核 PASS；CRC + `testzip()` PASS；恢复样本 12/12 PASS |
 | 模式 | `NON_DESTRUCTIVE`、`--no-prune`、`PRUNE_SKIPPED`；未删除历史备份 |

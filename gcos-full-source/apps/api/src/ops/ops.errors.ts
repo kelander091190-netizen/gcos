@@ -18,6 +18,7 @@ export const OPS_ERROR_CODES = [
   'OPS_NOTIFICATION_NOT_FOUND',
   'OPS_NOTIFICATION_FORBIDDEN',
   'OPS_STATUS_REQUIRED',
+  'OPS_DEPENDENCY_UNAVAILABLE',
   // Phase31 WS-B ADM-006 feature-flag domain.
   'FLAG_PERSISTENCE_UNAVAILABLE',
   'FLAG_NOT_FOUND',
@@ -58,6 +59,9 @@ export const opsTerminal = (): OpsDomainError =>
 
 export const opsInvalidInput = (message: string): OpsDomainError =>
   new OpsDomainError('OPS_INVALID_INPUT', message);
+
+export const opsDependencyUnavailable = (detail: string): OpsDomainError =>
+  new OpsDomainError('OPS_DEPENDENCY_UNAVAILABLE', `依赖不可用：${detail}`);
 
 export const flagInvalid = (message: string): OpsDomainError =>
   new OpsDomainError('FLAG_INVALID_INPUT', message);

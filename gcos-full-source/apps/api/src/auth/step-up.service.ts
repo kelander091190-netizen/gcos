@@ -27,6 +27,90 @@ export interface StepUpChallengeResult {
   readonly expiresAt: string;
 }
 
+/**
+ * AUDIT-5.1: the complete operation target authorized by MFA. A ticket must
+ * bind not just the request body but the exact HTTP operation it may unlock.
+ * All fields are resolved by the SERVER from the live request context at both
+ * challenge and consume time; the client never supplies them. Two handlers of
+ * the same operation, or a swapped method/route/path/query/resource, therefore
+ * cannot share a ticket.
+ */
+export interface StepUpTarget {
+  readonly operation: HighRiskOperation;
+  /** Controller.handler identity of the actual decorated handler. */
+  readonly handler: string;
+  /** Normalized HTTP method, uppercase (e.g. POST). */
+  readonly method: string;
+  /** Normalized route template (e.g. /platform/refunds/:id/decision). */
+  readonly route: string;
+  /** Path parameters, key-order independent. */
+  readonly path?: Readonly<Record<string, string>>;
+  /** Query parameters, key-order independent; array values preserved. */
+  readonly query?: Readonly<Record<string, string | readonly string[]>>;
+  /** Target resource id(s) extracted from path/body, when present. */
+  readonly resourceId?: string;
+}
+
+/**
+ * Deterministic sha256 fingerprint of the full operation target. Field names
+ * are fixed so a caller cannot smuggle an extra key to change the hash without
+ * changing the authorized semantics. Path/query are stably serialized.
+ */
+export function canonicalStepUpTarget(target: StepUpTarget): string {
+  const parts = [
+    `operation=${target.operation}`,
+    `handler=${target.handler}`,
+    `method=${target.method.toUpperCase()}`,
+    `route=${target.route}`,
+    `path=${stableSerialize(target.path ?? {})}`,
+    `query=${stableSerialize(target.query ?? {})}`,
+    `resourceId=${target.resourceId ?? ''}`,
+  ];
+  return createHash('sha256').update(parts.join('|')).digest('hex');
+}
+
+/**
+ * AUDIT-5.1: safely parse a client-declared target at challenge time.
+ * Returns undefined only when NO target was supplied (legacy body-only flow).
+ * A malformed/partial target returns a sentinel that controllers reject with
+ * TARGET_REQUIRED, so a caller cannot downgrade to an unbound ticket by
+ * sending a broken target object.
+ */
+export const STEP_UP_TARGET_INVALID = Symbol('STEP_UP_TARGET_INVALID');
+export function parseStepUpTarget(raw: unknown, operation: HighRiskOperation): StepUpTarget | typeof STEP_UP_TARGET_INVALID | undefined {
+  if (raw === undefined) return undefined;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return STEP_UP_TARGET_INVALID;
+  const o = raw as Record<string, unknown>;
+  const str = (v: unknown): string | undefined => (typeof v === 'string' && v.length > 0 ? v : undefined);
+  const handler = str(o.handler);
+  const method = str(o.method);
+  const route = str(o.route);
+  if (!handler || !method || !route) return STEP_UP_TARGET_INVALID;
+  const asStringMap = (v: unknown): Record<string, string> | undefined => {
+    if (v === null || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const out: Record<string, string> = {};
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      if (typeof val === 'string') out[k] = val;
+      else return undefined;
+    }
+    return out;
+  };
+  const path = o.path === undefined ? undefined : asStringMap(o.path);
+  if (o.path !== undefined && path === undefined) return STEP_UP_TARGET_INVALID;
+  const query = o.query === undefined ? undefined : asStringMap(o.query);
+  if (o.query !== undefined && query === undefined) return STEP_UP_TARGET_INVALID;
+  const resourceId = str(o.resourceId);
+  return {
+    operation,
+    handler,
+    method: method.toUpperCase(),
+    route,
+    ...(path ? { path } : {}),
+    ...(query ? { query } : {}),
+    ...(resourceId ? { resourceId } : {}),
+  };
+}
+
 export type StepUpAuditEventType = 'MFA_STEP_UP_TICKET_ISSUED' | 'MFA_STEP_UP_TICKET_CONSUMED';
 
 /** Real auditable event emitted at both ticket issuance and consumption. */
@@ -55,6 +139,8 @@ interface StepUpTicket {
   readonly expiresAt: number;
   /** sha256 of the canonical critical request-body params authorized by MFA. */
   readonly boundBodyHash?: string;
+  /** AUDIT-5.1: sha256 of the complete operation target authorized by MFA. */
+  readonly boundTargetHash?: string;
   usedAt?: number;
 }
 
@@ -168,6 +254,8 @@ export class StepUpService {
     code: string | undefined,
     requestId?: string,
     requestBody?: unknown,
+    target?: StepUpTarget,
+    requireTarget = false,
   ): Promise<StepUpChallengeResult> {
     if (!context.userId || !context.sessionKey) {
       await this.emitAudit({
@@ -187,6 +275,57 @@ export class StepUpService {
           apiError(
             'MFA_STEP_UP_UNAUTHENTICATED',
             'Step-up requires an authenticated server-resolved session',
+            requestId ?? 'step-up',
+          ),
+        ),
+      );
+    }
+    // AUDIT-5.1: HTTP callers must declare the full operation target so the
+    // ticket is bound to an exact handler/method/route/resource. Direct service
+    // callers (unit tests) keep the legacy body-only behaviour by default.
+    if (requireTarget && target === undefined) {
+      await this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_TARGET_REQUIRED',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: 'UNBOUND',
+      });
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError(
+            'MFA_STEP_UP_TARGET_REQUIRED',
+            `MFA step-up requires the resolved operation target for ${operation}`,
+            requestId ?? 'step-up',
+          ),
+        ),
+      );
+    }
+    // AUDIT-5.1: when a full operation target is supplied it must agree with
+    // the operation being authorized, otherwise no ticket can be minted.
+    if (target !== undefined && target.operation !== operation) {
+      await this.emitAudit({
+        eventType: 'MFA_STEP_UP_TICKET_ISSUED',
+        result: 'DENIED',
+        reason: 'MFA_STEP_UP_TARGET_MISMATCH',
+        userId: context.userId,
+        scope: context.scope,
+        role: context.role,
+        operation,
+        requestId,
+        tenantId: context.tenantId,
+        binding: 'UNBOUND',
+      });
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError(
+            'MFA_STEP_UP_TARGET_MISMATCH',
+            'MFA step-up target does not match the requested operation',
             requestId ?? 'step-up',
           ),
         ),
@@ -251,6 +390,7 @@ export class StepUpService {
     const expiresAt = current + this.ttlMs;
     const boundBodyHash =
       requestBody === undefined ? undefined : canonicalStepUpBinding(requestBody);
+    const boundTargetHash = target === undefined ? undefined : canonicalStepUpTarget(target);
     const ticket: StepUpTicket = {
       hash,
       userId: context.userId,
@@ -261,6 +401,7 @@ export class StepUpService {
       operation,
       expiresAt,
       boundBodyHash,
+      boundTargetHash,
     };
     // Audit BEFORE publishing the ticket into the in-memory map: a failed
     // SUCCESS audit must not leave an issuable ticket behind.
@@ -311,6 +452,7 @@ export class StepUpService {
     operation: HighRiskOperation,
     requestId?: string,
     actualBody?: unknown,
+    target?: StepUpTarget,
   ): Promise<{ operation: HighRiskOperation; consumedAt: string }> {
     let denialReason: string | undefined;
     try {
@@ -423,6 +565,38 @@ export class StepUpService {
             },
           }),
         );
+      }
+
+      // AUDIT-5.1: full operation-target binding. If the ticket was issued
+      // with a target commitment, consume MUST present the server-resolved
+      // target of the actual handler and it must match exactly. A different
+      // handler / method / route / path / query / resource fails closed here.
+      if (ticket.boundTargetHash !== undefined) {
+        if (target === undefined) {
+          denialReason = 'MFA_STEP_UP_TARGET_REQUIRED';
+          throw new ForbiddenException(
+            JSON.stringify(
+              apiError(
+                'MFA_STEP_UP_TARGET_REQUIRED',
+                `MFA step-up requires the resolved operation target for ${operation}`,
+                requestId ?? 'step-up',
+              ),
+            ),
+          );
+        }
+        if (ticket.boundTargetHash !== canonicalStepUpTarget(target)) {
+          denialReason = 'MFA_STEP_UP_TARGET_MISMATCH';
+          throw new ForbiddenException(
+            JSON.stringify({
+              error: {
+                code: 'MFA_STEP_UP_TARGET_MISMATCH',
+                message: 'MFA step-up ticket does not match the authorized operation target',
+                request_id: requestId ?? 'step-up',
+                retryable: false,
+              },
+            }),
+          );
+        }
       }
 
       // ATOMIC CLAIM: Map.delete is the single compare-and-swap point. Only

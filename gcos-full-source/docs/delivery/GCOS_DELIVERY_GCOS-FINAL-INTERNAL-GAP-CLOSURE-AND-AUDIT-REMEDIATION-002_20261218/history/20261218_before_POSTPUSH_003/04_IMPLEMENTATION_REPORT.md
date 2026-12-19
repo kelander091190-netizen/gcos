@@ -29,7 +29,7 @@
 
 - W3 报告：W2 模板复制/兼容矩阵由 PARTIAL 改 DONE，Web 测试 323。
 - 账户生命周期报告：L8 由 DEFECT 改 DONE，原 DEFECT 保留 history。
-- 发布准备报告：区分任务基线/最终交付 HEAD；备份数字 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准 / 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准，旧快照保留。
+- 发布准备报告：区分任务基线/最终交付 HEAD；备份数字 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准，旧快照保留。
 - Step-up HTTP 报告：版本覆盖关系 + §6.1 历史快照 + §6.2 修复后状态。
 - 新建逐份比对证据 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；`REPORT_CONSISTENCY_STATUS=PASS_WITH_GAPS`。
 - 原报告复制到 `history/20261218_before_REMEDIATION_002/`，不删不覆盖。

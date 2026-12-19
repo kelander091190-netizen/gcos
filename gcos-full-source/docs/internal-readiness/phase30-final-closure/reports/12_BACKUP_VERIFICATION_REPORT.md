@@ -1,7 +1,7 @@
 # 滚动备份与恢复抽样报告
 
-- 唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
-- 唯一恢复点：`I:/GCOS/CURRENT`
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`
+- 唯一恢复点：`<BACKUP_ROOT>/CURRENT`
 - 策略：`RUNNABLE_RECOVERY_MIRROR`，`retention=1`，单份滚动备份，不建历史堆栈
 - 更新方式：隐藏 staging + 全量同步 + source/current manifest 比对 + 关键文件 SHA256 校验 + 旧 CURRENT 保护
 - 结果日志：`evidence/backup/BACKUP_UPDATE_LOG.txt`、`evidence/backup/RESTORE_VERIFY_LOG.txt`、`evidence/backup/BACKUP_METADATA.json`
@@ -25,4 +25,4 @@
 
 - 文件数、字节数与关键文件数取自备份日志与 `BACKUP_METADATA.json`，不是报告自指估算。
 - 备份写入后若仅更新本报告文字，恢复点仍以日志与元数据为准；不影响可运行工作区的恢复能力。
-- 备份可用于 E 盘工作区失效时恢复 `I:/GCOS/CURRENT`；不包含生产数据库、真实 Provider 凭据或真实资金状态。
+- 备份可用于 E 盘工作区失效时恢复 `<BACKUP_ROOT>/CURRENT`；不包含生产数据库、真实 Provider 凭据或真实资金状态。

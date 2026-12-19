@@ -1,0 +1,2001 @@
+--- baseline_before_critical_repair/state.py
++++ scripts/credgen/state.py
+@@ -1,52 +1,52 @@
+-"""credgen 状态机与恢复门禁（离线实现）。
+-
+-本模块只实现 D-22 人工恢复、五项一致性、临时文件归属与秘密安全错误输出。
+-不包含任何数据库连接、密码生成或凭证发布行为。
++"""credgen 状态机、恢复门禁与安全原语。
++
++本模块只实现本地状态与安全约束；不包含数据库连接、口令生成或实际认证。
+ """
+ 
+ from __future__ import annotations
+ 
+ import re
+ import sys
+-from dataclasses import asdict, dataclass
++from dataclasses import asdict, dataclass, field
+ from pathlib import Path
+ 
+ 
++GCOS_LOCK_DB = "gcos_mvp05_s2_test"
+ OP_RE = re.compile(r"[0-9a-f]{32}")
+-PHASES = ("S0", "S0.5", "S1", "S2", "S3", "S4", "S5", "S6")
++SQLSTATE_RE = re.compile(r"^[0-9A-Z]{5}$")
++NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
++PHASES = ("S0", "S0.3", "S0.5", "S1", "S2", "S3", "S4", "S5", "S6")
+ SAFE_FALLBACK_PGCODE = "P0001"
+ 
+ 
++def normalize_pgcode(code: object) -> str:
++    if isinstance(code, str) and SQLSTATE_RE.fullmatch(code):
++        return code
++    return SAFE_FALLBACK_PGCODE
++
++
+ class FencingError(Exception):
+-    """只携带 SQLSTATE 的安全异常。
+-
+-    禁止在消息中放入对象表示、堆栈、DSN、口令或 verifier。
+-    """
+-
+-    def __init__(self, pgcode: str | None = None) -> None:
+-        self.pgcode = pgcode or SAFE_FALLBACK_PGCODE
++    """只携带白名单 SQLSTATE 的安全异常。"""
++
++    def __init__(self, pgcode: object = None) -> None:
++        self.pgcode = normalize_pgcode(pgcode)
+         super().__init__(self.pgcode)
+ 
+     def safe_output(self) -> str:
+         return self.pgcode
+ 
+ 
+-def fail(pgcode: str | None = None) -> None:
++def fail(pgcode: object = None) -> None:
+     raise FencingError(pgcode)
+ 
+ 
+ def safe_error_code(exc: BaseException) -> str:
+-    code = getattr(exc, "pgcode", None)
+-    if isinstance(code, str) and code:
+-        return code
+-    return SAFE_FALLBACK_PGCODE
+-
+-
+-def emit_safe_pgcode(code: str, stream=None) -> None:
++    return normalize_pgcode(getattr(exc, "pgcode", None))
++
++
++def emit_safe_pgcode(code: object, stream=None) -> None:
+     target = stream if stream is not None else sys.stderr
+-    if not isinstance(code, str) or not code:
+-        code = SAFE_FALLBACK_PGCODE
+-    target.write(code + "\n")
++    target.write(normalize_pgcode(code) + "\n")
+ 
+ 
+ @dataclass(frozen=True)
+@@ -59,6 +59,8 @@
+     op_db: str
+     role_oid: int
+     expected_generation: int
++    commit_status: str = "NOT_STARTED"
++    failed_phase: str = ""
+ 
+     def to_dict(self) -> dict:
+         return asdict(self)
+@@ -75,14 +77,72 @@
+                 op_db=data["op_db"],
+                 role_oid=int(data["role_oid"]),
+                 expected_generation=int(data["expected_generation"]),
++                commit_status=data.get("commit_status", "NOT_STARTED"),
++                failed_phase=data.get("failed_phase", ""),
+             )
+         except (KeyError, TypeError, ValueError):
+             fail(SAFE_FALLBACK_PGCODE)
+             raise AssertionError("unreachable")
+ 
+ 
+-def validate_op(op: str) -> None:
++@dataclass(frozen=True)
++class RecoveryEvidence:
++    op: str
++    failed_phase: str
++    code: str
++    published: bool
++    target: str
++    note: str = ""
++
++    def to_dict(self) -> dict:
++        return asdict(self)
++
++    @classmethod
++    def from_dict(cls, data: dict) -> "RecoveryEvidence":
++        try:
++            return cls(
++                op=data["op"],
++                failed_phase=data["failed_phase"],
++                code=normalize_pgcode(data["code"]),
++                published=bool(data["published"]),
++                target=data.get("target", ""),
++                note=data.get("note", ""),
++            )
++        except (KeyError, TypeError, ValueError):
++            fail(SAFE_FALLBACK_PGCODE)
++            raise AssertionError("unreachable")
++
++
++def write_recovery_evidence(path: str | Path, evidence: RecoveryEvidence) -> None:
++    target = Path(path)
++    with target.open("x", encoding="utf-8") as handle:
++        handle.write(json_dumps(evidence.to_dict()) + "\n")
++
++
++def read_recovery_evidence(path: str | Path) -> RecoveryEvidence:
++    return RecoveryEvidence.from_dict(json_loads(Path(path).read_text(encoding="utf-8")))
++
++
++def json_dumps(value: dict) -> str:
++    import json
++    return json.dumps(value, sort_keys=True)
++
++
++def json_loads(value: str) -> dict:
++    import json
++    result = json.loads(value)
++    if not isinstance(result, dict):
++        fail(SAFE_FALLBACK_PGCODE)
++    return result
++
++
++def validate_op(op: object) -> None:
+     if not isinstance(op, str) or OP_RE.fullmatch(op) is None:
++        fail(SAFE_FALLBACK_PGCODE)
++
++
++def validate_nonce(nonce: object) -> None:
++    if not isinstance(nonce, str) or NONCE_RE.fullmatch(nonce) is None:
+         fail(SAFE_FALLBACK_PGCODE)
+ 
+ 
+@@ -116,16 +176,9 @@
+     db_generation: int,
+     db_role_oid: int,
+ ) -> bool:
+-    """D-22 / C-6-2 五项全等。
+-
+-    1) --op == journal.op
+-    2) journal.op == .tmp 文件名中的 op
+-    3) --op == DB op_db
+-    4) DB generation == journal.expected_generation == journal.generation + 1
+-    5) DB role OID == 原操作记录 role_oid
+-    """
+-
+     validate_op(requested_op)
++    if journal.op_db != GCOS_LOCK_DB:
++        fail(SAFE_FALLBACK_PGCODE)
+     if requested_op != journal.op:
+         fail(SAFE_FALLBACK_PGCODE)
+     tmp_name = Path(tmp_path).name
+@@ -145,11 +198,9 @@
+ 
+ 
+ def safe_delete_tmp(tmp_path: str | Path, journal: Journal, db_op: str) -> None:
+-    """只删除归属可证且属于当前 op 的 .tmp；其余一律 S6。"""
+-
+     path = Path(tmp_path)
+     tmp_op = parse_op_from_name(path.name)
+-    if tmp_op != journal.op or tmp_op != db_op:
++    if tmp_op != journal.op or tmp_op != db_op or journal.op_db != GCOS_LOCK_DB:
+         fail(SAFE_FALLBACK_PGCODE)
+     if path.exists():
+         path.unlink()
+@@ -163,10 +214,15 @@
+     tmp_name: str,
+     op_db: str,
+     role_oid: int,
++    commit_status: str = "NOT_STARTED",
+ ) -> Journal:
+     validate_op(op)
+     validate_op(base_op)
+     if phase not in PHASES:
++        fail(SAFE_FALLBACK_PGCODE)
++    if op_db != GCOS_LOCK_DB:
++        fail(SAFE_FALLBACK_PGCODE)
++    if commit_status not in ("NOT_STARTED", "COMMITTED", "UNKNOWN"):
+         fail(SAFE_FALLBACK_PGCODE)
+     if parse_op_from_name(tmp_name) != op:
+         fail(SAFE_FALLBACK_PGCODE)
+@@ -179,4 +235,63 @@
+         op_db=op_db,
+         role_oid=role_oid,
+         expected_generation=generation + 1,
++        commit_status=commit_status,
+     )
++
++
++class AuthLedger:
++    """强制认证账本：发布前必须恰好 precheck 一次、t08 一次且顺序正确。"""
++
++    def __init__(self, path: str | Path) -> None:
++        self.path = Path(path)
++        if self.path.exists():
++            fail(SAFE_FALLBACK_PGCODE)
++        self.path.write_text("", encoding="utf-8")
++
++    @classmethod
++    def open_existing(cls, path: str | Path) -> "AuthLedger":
++        obj = cls.__new__(cls)
++        obj.path = Path(path)
++        if not obj.path.is_file():
++            fail(SAFE_FALLBACK_PGCODE)
++        return obj
++
++    def record(self, kind: str, nonce: str) -> None:
++        if kind not in ("precheck", "t08"):
++            fail(SAFE_FALLBACK_PGCODE)
++        validate_nonce(nonce)
++        with self.path.open("a", encoding="utf-8") as handle:
++            handle.write(kind + " " + nonce + "\n")
++
++    def _lines(self) -> list[str]:
++        return [line.strip() for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
++
++    def assert_precheck_once(self, precheck_nonce: str) -> bool:
++        validate_nonce(precheck_nonce)
++        if self._lines() != ["precheck " + precheck_nonce]:
++            fail(SAFE_FALLBACK_PGCODE)
++        return True
++
++    def pending_precheck_nonce(self) -> str:
++        lines = self._lines()
++        if len(lines) != 1:
++            fail(SAFE_FALLBACK_PGCODE)
++        parts = lines[0].split(" ")
++        if len(parts) != 2 or parts[0] != "precheck":
++            fail(SAFE_FALLBACK_PGCODE)
++        validate_nonce(parts[1])
++        return parts[1]
++
++    def record_t08_once(self, nonce: str) -> str:
++        precheck_nonce = self.pending_precheck_nonce()
++        self.record("t08", nonce)
++        self.assert_exactly(precheck_nonce, nonce)
++        return precheck_nonce
++
++    def assert_exactly(self, precheck_nonce: str, t08_nonce: str) -> bool:
++        validate_nonce(precheck_nonce)
++        validate_nonce(t08_nonce)
++        expected = ["precheck " + precheck_nonce, "t08 " + t08_nonce]
++        if self._lines() != expected:
++            fail(SAFE_FALLBACK_PGCODE)
++        return True
+--- baseline_before_critical_repair/credgen.py
++++ scripts/credgen/credgen.py
+@@ -1,46 +1,54 @@
+-"""GCOS credgen 最小离线实现。
+-
+-覆盖 D-21 A、D-22、D-23、D-24 的代码路径，以及 Rev5 21 个源码关闭项。
+-本文件不连接数据库、不生成口令、不输出凭证；数据库通过可注入 adapter 抽象。
++"""GCOS credgen 最小源码实现（关键缺陷修复版）。
++
+ 固定锁常量不接受环境变量、CLI、配置文件覆盖。
++本文件不直接连接数据库；生产 adapter 在 production_adapter.py，离线测试通过内部依赖注入。
+ """
+ 
+ from __future__ import annotations
+ 
+ import argparse
+-import importlib.util
++import ctypes
+ import json
+ import os
+ import subprocess
+ import sys
+-import threading
+ import uuid
++from dataclasses import replace
+ from pathlib import Path
+-from typing import Any
+-
++
++from production_adapter import Adapter as ProductionAdapter
+ from state import (
++    AuthLedger,
+     FencingError,
++    GCOS_LOCK_DB,
+     Journal,
++    RecoveryEvidence,
+     build_journal,
+     check_phase_transition,
+     emit_safe_pgcode,
+     fail,
+     five_way_equal,
++    normalize_pgcode,
+     parse_op_from_name,
++    read_recovery_evidence,
+     safe_delete_tmp,
+     safe_error_code,
++    validate_nonce,
+     validate_op,
++    write_recovery_evidence,
+ )
+ 
+ 
+-GCOS_LOCK_DB = "gcos_mvp05_s2_test"
+ GCOS_LOCK_KEY = 5135035219162842436
+ KEY_HIGH = (GCOS_LOCK_KEY >> 32) & 0xFFFFFFFF
+ KEY_LOW = GCOS_LOCK_KEY & 0xFFFFFFFF
+-
+-L1_LOCK = threading.Lock()
+-FORBIDDEN_CLI_PREFIXES = ("--lock-db", "--lock-key", "--database", "--dsn", "--config")
++TEST_ADAPTER_PATH = Path(__file__).resolve().parents[2] / "tests" / "credgen" / "fake_adapter.py"
++FORBIDDEN_CLI_PREFIXES = (
++    "--lock-db", "--lock-key", "--database", "--dsn", "--config",
++    "--adapter-path", "--counter-path", "--test-adapter",
++)
+ SAFE_OUTPUT_FIELDS = ("auth_ok", "pgcode", "current_user", "transaction_read_only")
++TEST_ADAPTER_ENABLED = False
+ 
+ 
+ class SafeArgumentParser(argparse.ArgumentParser):
+@@ -66,26 +74,8 @@
+         fail("P0001")
+ 
+ 
+-def load_adapter(adapter_path: str | None):
+-    if adapter_path:
+-        path = Path(adapter_path)
+-        if not path.is_file():
+-            fail("08006")
+-        spec = importlib.util.spec_from_file_location("gcos_credgen_adapter", path)
+-        if spec is None or spec.loader is None:
+-            fail("08006")
+-        module = importlib.util.module_from_spec(spec)
+-        spec.loader.exec_module(module)
+-        adapter = getattr(module, "Adapter", None)
+-        if adapter is None:
+-            fail("08006")
+-        return adapter()
+-    try:
+-        import psycopg2  # noqa: F401
+-    except ImportError:
+-        fail("08006")
+-    fail("P0001")
+-    raise AssertionError("unreachable")
++def load_adapter():
++    return ProductionAdapter()
+ 
+ 
+ def connect_direct(adapter, host: str, port: int, role: str, password: str, application_name: str):
+@@ -102,20 +92,55 @@
+     )
+     if getattr(conn, "uses_pool", False):
+         fail("P0001")
++    if getattr(conn, "is_direct", lambda: False)() is not True:
++        fail("P0001")
++    if conn.current_database() != GCOS_LOCK_DB:
++        fail("P0001")
++    oid = conn.database_oid()
++    if isinstance(oid, bool) or not isinstance(oid, int) or oid <= 0:
++        fail("P0001")
+     return conn
++
++
++class WindowsNamedMutex:
++    NAME = "Local\\GCOS_credgen_v1"
++
++    def __enter__(self) -> "WindowsNamedMutex":
++        if os.name != "nt":
++            fail("P0001")
++        kernel32 = ctypes.windll.kernel32
++        kernel32.CreateMutexW.restype = ctypes.c_void_p
++        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
++        kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
++        kernel32.ReleaseMutex.argtypes = [ctypes.c_void_p]
++        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
++        self.handle = kernel32.CreateMutexW(None, False, self.NAME)
++        if not self.handle:
++            fail("P0001")
++        wait = kernel32.WaitForSingleObject(self.handle, 0)
++        if wait not in (0, 0x80):
++            kernel32.CloseHandle(self.handle)
++            self.handle = None
++            fail("55P03")
++        self.acquired = True
++        return self
++
++    def __exit__(self, exc_type, exc, tb) -> None:
++        if getattr(self, "acquired", False) and getattr(self, "handle", None):
++            ctypes.windll.kernel32.ReleaseMutex(self.handle)
++            ctypes.windll.kernel32.CloseHandle(self.handle)
++            self.handle = None
++            self.acquired = False
+ 
+ 
+ class L1Guard:
+     def __enter__(self) -> "L1Guard":
+-        if not L1_LOCK.acquire(blocking=False):
+-            fail("55P03")
+-        self.acquired = True
++        self.mutex = WindowsNamedMutex()
++        self.mutex.__enter__()
+         return self
+ 
+     def __exit__(self, exc_type, exc, tb) -> None:
+-        if getattr(self, "acquired", False):
+-            L1_LOCK.release()
+-            self.acquired = False
++        self.mutex.__exit__(exc_type, exc, tb)
+ 
+ 
+ class LockSession:
+@@ -124,6 +149,7 @@
+         self.acquire_count = 0
+         self.release_count = 0
+         self.held = False
++        self.pid = None
+ 
+     def acquire(self, timeout_seconds: float) -> None:
+         if self.acquire_count != 0 or self.held:
+@@ -137,9 +163,14 @@
+             fail("55P03")
+         self.acquire_count = 1
+         self.held = True
++        self.pid = self.conn.backend_pid()
+ 
+     def assert_held(self) -> None:
+         if self.acquire_count != 1 or not self.held:
++            fail("55P03")
++        if self.conn.current_database() != GCOS_LOCK_DB:
++            fail("P0001")
++        if self.conn.backend_pid() != self.pid:
+             fail("55P03")
+         rows = self.conn.query_pg_locks(GCOS_LOCK_KEY)
+         if not isinstance(rows, list) or len(rows) != 1:
+@@ -148,8 +179,8 @@
+         expected = {
+             "locktype": "advisory",
+             "objsubid": 1,
+-            "database": self.conn.current_database_oid(),
+-            "pid": self.conn.backend_pid(),
++            "database": self.conn.database_oid(),
++            "pid": self.pid,
+             "granted": True,
+             "mode": "ExclusiveLock",
+             "classid": KEY_HIGH,
+@@ -169,8 +200,7 @@
+             raise AssertionError("unreachable")
+         if ok is not True:
+             fail("55P03")
+-        remaining = self.conn.lock_count(GCOS_LOCK_KEY)
+-        if remaining != 0:
++        if self.conn.lock_count(GCOS_LOCK_KEY) != 0:
+             fail("55P03")
+         self.release_count = 1
+         self.held = False
+@@ -196,6 +226,25 @@
+     return generation, base_op, role_oid
+ 
+ 
++def commit_generation(conn, op: str, target_generation: int) -> str:
++    validate_op(op)
++    try:
++        result = conn.commit_generation(op, target_generation)
++    except BaseException as exc:
++        fail(safe_error_code(exc))
++        raise AssertionError("unreachable")
++    if not isinstance(result, dict):
++        fail("P0001")
++    status = result.get("status")
++    if status in ("UNKNOWN", "FAILED"):
++        return status
++    if status != "COMMITTED":
++        fail("P0001")
++    if result.get("op_db") != op or result.get("generation") != target_generation:
++        fail("P0001")
++    return "COMMITTED"
++
++
+ def stage_candidate(tmp_dir: str | Path, op: str, candidate_ref: str) -> Path:
+     validate_op(op)
+     if not isinstance(candidate_ref, str) or not candidate_ref:
+@@ -216,64 +265,66 @@
+     return target
+ 
+ 
+-def record_auth(counter_path: str | Path | None, kind: str) -> None:
+-    if counter_path is None:
+-        return
+-    if kind not in ("precheck", "t08"):
+-        fail("P0001")
+-    with Path(counter_path).open("a", encoding="utf-8") as handle:
+-        handle.write(kind + "\n")
+-
+-
+-def auth_precheck(adapter, host: str, port: int, role: str, candidate_ref: str, l2_conn, counter_path=None) -> dict:
++def auth_precheck(adapter, host: str, port: int, role: str, candidate_ref: str, l2_conn, ledger: AuthLedger, nonce: str) -> dict:
+     validate_four_tuple(host, port, GCOS_LOCK_DB, role)
++    validate_nonce(nonce)
+     new_conn = connect_direct(adapter, host, port, role, candidate_ref, "gcos-credgen-precheck")
+     if new_conn is l2_conn:
+         fail("P0001")
+     try:
+         result = new_conn.auth_probe()
+     except BaseException as exc:
+-        code = safe_error_code(exc)
+-        fail(code)
++        fail(safe_error_code(exc))
+         raise AssertionError("unreachable")
+     finally:
+         new_conn.close()
+     if not isinstance(result, dict) or result.get("auth_ok") is not True:
+         fail("28P01")
+-    record_auth(counter_path, "precheck")
++    ledger.record("precheck", nonce)
+     return {
+         "auth_ok": True,
+-        "pgcode": result.get("pgcode", "00000"),
+-        "current_user": result.get("current_user", ""),
++        "pgcode": normalize_pgcode(result.get("pgcode", "00000")),
++        "current_user": result.get("current_user", "") if isinstance(result.get("current_user", ""), str) else "",
+         "transaction_read_only": bool(result.get("transaction_read_only", False)),
+     }
+ 
+ 
+-def run_t08(adapter_path: str | None, host: str, port: int, role: str, target: Path, counter_path=None) -> dict:
++def run_t08(host: str, port: int, role: str, target: Path, ledger_path: str | Path, nonce: str) -> dict:
+     validate_four_tuple(host, port, GCOS_LOCK_DB, role)
++    validate_nonce(nonce)
+     t08_path = Path(__file__).with_name("t08_auth_gate.py")
+     if not t08_path.is_file():
+         fail("08006")
+     command = [
+-        sys.executable,
+-        str(t08_path),
++        sys.executable, str(t08_path),
+         "--host", host,
+         "--port", str(port),
+         "--role", role,
+         "--target", str(target),
++        "--ledger", str(ledger_path),
++        "--nonce", nonce,
+     ]
+-    if adapter_path:
+-        command.extend(["--adapter-path", adapter_path])
+-    if counter_path:
+-        command.extend(["--counter-path", str(counter_path)])
++    if TEST_ADAPTER_ENABLED:
++        if not TEST_ADAPTER_PATH.is_file():
++            fail("08006")
++        command.extend(["--test-adapter", str(TEST_ADAPTER_PATH)])
+     proc = subprocess.run(command, capture_output=True, text=True, check=False)
+     if proc.returncode != 0:
+-        code = proc.stderr.strip().splitlines()[0] if proc.stderr.strip() else "P0001"
+-        fail(code)
++        lines = [line for line in proc.stderr.strip().splitlines() if line]
++        fail(normalize_pgcode(lines[0] if lines else "P0001"))
+     result = json.loads(proc.stdout)
+     if not isinstance(result, dict):
+         fail("P0001")
+-    return {field: result.get(field) for field in SAFE_OUTPUT_FIELDS}
++    if any(key not in SAFE_OUTPUT_FIELDS for key in result):
++        fail("P0001")
++    if result.get("auth_ok") is not True:
++        fail("28P01")
++    return {
++        "auth_ok": True,
++        "pgcode": normalize_pgcode(result.get("pgcode", "00000")),
++        "current_user": result.get("current_user", "") if isinstance(result.get("current_user", ""), str) else "",
++        "transaction_read_only": bool(result.get("transaction_read_only", False)),
++    }
+ 
+ 
+ def write_journal(path: Path, journal: Journal) -> None:
+@@ -284,39 +335,110 @@
+     return Journal.from_dict(json.loads(path.read_text(encoding="utf-8")))
+ 
+ 
++def record_recovery(path: str | Path, op: str, phase: str, code: object, published: bool, target: str, note: str = "") -> None:
++    target_path = Path(path)
++    if target_path.exists():
++        return
++    write_recovery_evidence(
++        target_path,
++        RecoveryEvidence(
++            op=op,
++            failed_phase=phase,
++            code=normalize_pgcode(code),
++            published=published,
++            target=target,
++            note=note,
++        ),
++    )
++
++
++def enter_recovery(
++    journal_path: str | Path,
++    recovery_path: str | Path,
++    journal: Journal | None,
++    phase: str,
++    code: object,
++    published: bool,
++    target: str,
++    note: str = "",
++) -> None:
++    if journal is None:
++        return
++    try:
++        write_journal(Path(journal_path), replace(journal, phase="S6", failed_phase=phase))
++    except BaseException:
++        pass
++    record_recovery(recovery_path, journal.op, phase, code, published, target, note)
++
++
+ def cmd_rotate(args, adapter) -> dict:
+     validate_four_tuple(args.host, args.port, GCOS_LOCK_DB, args.role)
+-    if args.candidate_ref is None or not args.candidate_ref:
+-        fail("P0001")
++    if not args.candidate_ref:
++        fail("P0001")
++    ledger = AuthLedger(args.auth_ledger)
++    precheck_nonce = uuid.uuid4().hex
++    t08_nonce = uuid.uuid4().hex
+     tmp_dir = Path(args.tmp_dir)
+     target_dir = Path(args.target_dir)
+     tmp_dir.mkdir(parents=True, exist_ok=True)
+     target_dir.mkdir(parents=True, exist_ok=True)
++    journal_path = Path(args.journal_path)
++    op = None
++    journal = None
++    tmp_path = None
++    target = None
++    published = False
++    phase = "S0"
+ 
+     with L1Guard():
+         l2_conn = connect_direct(adapter, args.host, args.port, args.role, args.candidate_ref, "gcos-credgen")
+         session = LockSession(l2_conn)
+         try:
+             session.acquire(args.timeout)
+-            session.assert_held()
++            phase = "LOCK_ACQUIRED"
+             generation, base_op, role_oid = read_baseline_after_lock(session, l2_conn)
++            phase = "BASELINE_PINNED"
+             op = uuid.uuid4().hex
+             tmp_name = "gcos_credgen_" + op + ".tmp"
+-            journal = build_journal(op, generation, base_op, "S0.5", tmp_name, GCOS_LOCK_DB, role_oid)
+-            write_journal(Path(args.journal_path), journal)
++            journal = build_journal(op, generation, base_op, "S0.3", tmp_name, GCOS_LOCK_DB, role_oid)
++            write_journal(journal_path, journal)
++            phase = "COMMIT_PENDING"
++            target_generation = generation + 1
++            if commit_generation(l2_conn, op, target_generation) != "COMMITTED":
++                enter_recovery(
++                    args.journal_path, args.recovery_path, journal,
++                    "COMMIT_RESULT_UNKNOWN", "P0001", False, "",
++                    "target_generation=" + str(target_generation),
++                )
++                fail("P0001")
++            journal = replace(journal, phase="S0.5", commit_status="COMMITTED")
++            write_journal(journal_path, journal)
++            phase = "JOURNAL_COMMITTED"
+             tmp_path = stage_candidate(tmp_dir, op, args.candidate_ref)
+-            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, args.counter_path)
++            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, ledger, precheck_nonce)
++            ledger.assert_precheck_once(precheck_nonce)
+             session.assert_held()
++            phase = "PUBLISH"
+             target = publish_candidate(tmp_path, target_dir, op)
++            published = True
+             session.assert_held()
+-            t08 = run_t08(args.adapter_path, args.host, args.port, args.role, target, args.counter_path)
+-            return {
+-                "op": op,
+-                "generation": generation,
+-                "precheck": precheck,
+-                "t08": t08,
+-                "target": str(target),
+-            }
++            phase = "T08"
++            t08 = run_t08(args.host, args.port, args.role, target, args.auth_ledger, t08_nonce)
++            ledger.assert_exactly(precheck_nonce, t08_nonce)
++            return {"op": op, "generation": generation, "precheck": precheck, "t08": t08, "target": str(target)}
++        except BaseException as exc:
++            code = safe_error_code(exc)
++            if journal is not None:
++                if not published and tmp_path is not None and tmp_path.exists():
++                    try:
++                        safe_delete_tmp(tmp_path, journal, journal.op_db)
++                    except FencingError:
++                        pass
++                enter_recovery(
++                    args.journal_path, args.recovery_path, journal, phase, code,
++                    published, str(target) if target else "",
++                )
++            raise
+         finally:
+             if session.held and not session.released:
+                 session.release()
+@@ -324,45 +446,90 @@
+ 
+ def cmd_resume(args, adapter) -> dict:
+     validate_four_tuple(args.host, args.port, GCOS_LOCK_DB, args.role)
+-    if args.op is None:
+-        fail("P0001")
++    if not args.op:
++        fail("P0001")
++    validate_op(args.op)
++    Path(args.tmp_dir).mkdir(parents=True, exist_ok=True)
++    Path(args.target_dir).mkdir(parents=True, exist_ok=True)
++    ledger = AuthLedger(args.auth_ledger)
++    precheck_nonce = uuid.uuid4().hex
++    t08_nonce = uuid.uuid4().hex
+     journal_path = Path(args.journal_path)
+-    journal_exists = journal_path.is_file()
+-    if not journal_exists:
+-        fail("P0001")
+-    validate_op(args.op)
++    if not journal_path.is_file():
++        fail("P0001")
++    journal = read_journal(journal_path)
+     tmp_path = Path(args.tmp_dir) / ("gcos_credgen_" + args.op + ".tmp")
+-    Path(args.target_dir).mkdir(parents=True, exist_ok=True)
++    target = Path(args.target_dir) / ("src5_" + args.op + ".cred")
++    published = False
++    if target.exists():
++        if not Path(args.recovery_path).is_file():
++            record_recovery(
++                args.recovery_path, args.op, "TARGET_ALREADY_EXISTS", "P0001",
++                True, str(target), "no recovery evidence",
++            )
++            fail("P0001")
++        evidence = read_recovery_evidence(args.recovery_path)
++        if evidence.op != args.op or evidence.published is not True or evidence.target != str(target):
++            fail("P0001")
++        published = True
++    phase = "S6_RESUME_CHECK" if journal.phase == "S6" else "RESUME_CHECK"
+     with L1Guard():
+         l2_conn = connect_direct(adapter, args.host, args.port, args.role, args.candidate_ref, "gcos-credgen-resume")
+         session = LockSession(l2_conn)
+         try:
+             session.acquire(args.timeout)
+-            session.assert_held()
++            phase = "LOCK_ACQUIRED"
+             db_state = l2_conn.read_db_state()
+             if not isinstance(db_state, dict):
+                 fail("P0001")
+             five_way_equal(
+-                args.op,
+-                journal=read_journal(journal_path),
+-                tmp_path=tmp_path,
+-                db_op=db_state.get("op_db"),
+-                db_generation=db_state.get("generation"),
+-                db_role_oid=db_state.get("role_oid"),
++                args.op, journal, tmp_path,
++                db_state.get("op_db"), db_state.get("generation"), db_state.get("role_oid"),
+             )
+-            check_phase_transition(read_journal(journal_path).phase, "S3")
+-            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, args.counter_path)
++            if journal.phase == "S6":
++                if not Path(args.recovery_path).is_file():
++                    fail("P0001")
++                evidence = read_recovery_evidence(args.recovery_path)
++                if evidence.op != args.op:
++                    fail("P0001")
++            else:
++                check_phase_transition(journal.phase, "S3")
++            if journal.commit_status == "UNKNOWN":
++                enter_recovery(
++                    args.journal_path, args.recovery_path, journal,
++                    "COMMIT_RESULT_UNKNOWN", "P0001", published, str(target) if published else "",
++                )
++                fail("P0001")
++            if journal.commit_status == "NOT_STARTED":
++                phase = "COMMIT_PENDING"
++                if commit_generation(l2_conn, args.op, journal.expected_generation) != "COMMITTED":
++                    enter_recovery(
++                        args.journal_path, args.recovery_path, journal,
++                        phase, "P0001", False, "",
++                    )
++                    fail("P0001")
++                journal = replace(journal, phase="S0.5", commit_status="COMMITTED")
++                write_journal(journal_path, journal)
++            phase = "RESUME_PRECHECK"
++            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, ledger, precheck_nonce)
++            ledger.assert_precheck_once(precheck_nonce)
+             session.assert_held()
+-            target = publish_candidate(tmp_path, Path(args.target_dir), args.op)
+-            session.assert_held()
+-            t08 = run_t08(args.adapter_path, args.host, args.port, args.role, target, args.counter_path)
+-            return {
+-                "op": args.op,
+-                "generation": read_journal(journal_path).generation,
+-                "precheck": precheck,
+-                "t08": t08,
+-                "target": str(target),
+-            }
++            if not published:
++                phase = "PUBLISH"
++                target = publish_candidate(tmp_path, Path(args.target_dir), args.op)
++                published = True
++                session.assert_held()
++            phase = "T08"
++            t08 = run_t08(args.host, args.port, args.role, target, args.auth_ledger, t08_nonce)
++            ledger.assert_exactly(precheck_nonce, t08_nonce)
++            return {"op": args.op, "generation": journal.generation, "precheck": precheck, "t08": t08, "target": str(target)}
++        except BaseException as exc:
++            code = safe_error_code(exc)
++            enter_recovery(
++                args.journal_path, args.recovery_path, journal, phase, code,
++                published, str(target) if target else "",
++            )
++            raise
+         finally:
+             if session.held and not session.released:
+                 session.release()
+@@ -379,22 +546,26 @@
+     common.add_argument("--target-dir", required=True)
+     common.add_argument("--journal-path", required=True)
+     common.add_argument("--candidate-ref", required=True)
+-    common.add_argument("--adapter-path", default=None)
+-    common.add_argument("--counter-path", default=None)
++    common.add_argument("--auth-ledger", required=True)
++    common.add_argument("--recovery-path", required=True)
+     common.add_argument("--timeout", type=float, default=5.0)
+-    rotate = sub.add_parser("rotate", parents=[common])
++    sub.add_parser("rotate", parents=[common])
+     resume = sub.add_parser("resume", parents=[common])
+     resume.add_argument("--op", required=True)
+     return parser
+ 
+ 
+ def main(argv: list[str] | None = None, adapter=None) -> int:
++    global TEST_ADAPTER_ENABLED
+     argv = list(sys.argv[1:] if argv is None else argv)
+     try:
+         validate_cli_no_override(argv)
+         args = build_parser().parse_args(argv)
+         if adapter is None:
+-            adapter = load_adapter(args.adapter_path)
++            adapter = load_adapter()
++            TEST_ADAPTER_ENABLED = False
++        else:
++            TEST_ADAPTER_ENABLED = True
+         if args.command == "rotate":
+             result = cmd_rotate(args, adapter)
+         elif args.command == "resume":
+--- baseline_before_critical_repair/t08_auth_gate.py
++++ scripts/credgen/t08_auth_gate.py
+@@ -2,6 +2,7 @@
+ 
+ 本文件必须由独立进程执行；credgen.py 不导入、不内部调用本模块。
+ 只输出 auth_ok / pgcode / current_user / transaction_read_only。
++任何失败仅输出安全 SQLSTATE，不输出 usage、异常文本、DSN 或口令。
+ """
+ 
+ from __future__ import annotations
+@@ -12,6 +13,8 @@
+ import sys
+ from pathlib import Path
+ 
++from state import AuthLedger, FencingError, normalize_pgcode
++
+ 
+ GCOS_LOCK_DB = "gcos_mvp05_s2_test"
+ SAFE_FALLBACK_PGCODE = "P0001"
+@@ -19,33 +22,47 @@
+ 
+ 
+ class GateError(Exception):
+-    def __init__(self, pgcode: str | None = None) -> None:
+-        self.pgcode = pgcode or SAFE_FALLBACK_PGCODE
++    """只携带白名单 SQLSTATE 的安全异常。"""
++
++    def __init__(self, pgcode: object = None) -> None:
++        self.pgcode = normalize_pgcode(pgcode)
+         super().__init__(self.pgcode)
+ 
+ 
+-def fail(pgcode: str | None = None) -> None:
++def fail(pgcode: object = None) -> None:
+     raise GateError(pgcode)
+ 
+ 
+ def safe_error_code(exc: BaseException) -> str:
+-    code = getattr(exc, "pgcode", None)
+-    if isinstance(code, str) and code:
+-        return code
+-    return SAFE_FALLBACK_PGCODE
++    return normalize_pgcode(getattr(exc, "pgcode", None))
+ 
+ 
+-def emit(code: str) -> None:
+-    sys.stderr.write((code or SAFE_FALLBACK_PGCODE) + "\n")
++def emit(code: object) -> None:
++    sys.stderr.write(normalize_pgcode(code) + "\n")
+ 
+ 
+-def load_adapter(adapter_path: str | None):
+-    if not adapter_path:
+-        fail("08006")
+-    path = Path(adapter_path)
+-    if not path.is_file():
+-        fail("08006")
+-    spec = importlib.util.spec_from_file_location("gcos_t08_adapter", path)
++class SafeArgumentParser(argparse.ArgumentParser):
++    def error(self, message: str) -> None:
++        fail(SAFE_FALLBACK_PGCODE)
++
++    def exit(self, status: int = 0, message: str | None = None) -> None:
++        fail(SAFE_FALLBACK_PGCODE)
++
++
++def allowed_test_adapter_path() -> Path:
++    return Path(__file__).resolve().parents[2] / "tests" / "credgen" / "fake_adapter.py"
++
++
++def load_adapter(test_adapter_path: str | None):
++    if test_adapter_path is None:
++        from production_adapter import Adapter as ProductionAdapter
++
++        return ProductionAdapter()
++    path = Path(test_adapter_path).resolve()
++    allowed = allowed_test_adapter_path().resolve()
++    if path != allowed or not path.is_file():
++        fail(SAFE_FALLBACK_PGCODE)
++    spec = importlib.util.spec_from_file_location("gcos_t08_test_adapter", str(path))
+     if spec is None or spec.loader is None:
+         fail("08006")
+     module = importlib.util.module_from_spec(spec)
+@@ -58,11 +75,11 @@
+ 
+ def validate_args(host: str, port: int, role: str) -> None:
+     if not isinstance(host, str) or not host:
+-        fail("P0001")
++        fail(SAFE_FALLBACK_PGCODE)
+     if isinstance(port, bool) or not isinstance(port, int) or port < 1 or port > 65535:
+-        fail("P0001")
++        fail(SAFE_FALLBACK_PGCODE)
+     if not isinstance(role, str) or not role:
+-        fail("P0001")
++        fail(SAFE_FALLBACK_PGCODE)
+ 
+ 
+ def read_credential_ref(target: str) -> str:
+@@ -71,25 +88,31 @@
+         fail("08006")
+     value = path.read_text(encoding="utf-8")
+     if not value:
+-        fail("P0001")
++        fail(SAFE_FALLBACK_PGCODE)
+     return value
+ 
+ 
+-def record_auth(counter_path: str | None) -> None:
+-    if not counter_path:
+-        return
+-    with Path(counter_path).open("a", encoding="utf-8") as handle:
+-        handle.write("t08\n")
++def validate_direct_connection(conn) -> None:
++    if getattr(conn, "uses_pool", False):
++        fail(SAFE_FALLBACK_PGCODE)
++    if getattr(conn, "is_direct", lambda: False)() is not True:
++        fail(SAFE_FALLBACK_PGCODE)
++    if conn.current_database() != GCOS_LOCK_DB:
++        fail(SAFE_FALLBACK_PGCODE)
++    oid = conn.database_oid()
++    if isinstance(oid, bool) or not isinstance(oid, int) or oid <= 0:
++        fail(SAFE_FALLBACK_PGCODE)
+ 
+ 
+ def build_parser() -> argparse.ArgumentParser:
+-    parser = argparse.ArgumentParser(prog="t08_auth_gate")
++    parser = SafeArgumentParser(prog="t08_auth_gate", add_help=False)
+     parser.add_argument("--host", required=True)
+     parser.add_argument("--port", required=True, type=int)
+     parser.add_argument("--role", required=True)
+     parser.add_argument("--target", required=True)
+-    parser.add_argument("--adapter-path", required=True)
+-    parser.add_argument("--counter-path", default=None)
++    parser.add_argument("--ledger", required=True)
++    parser.add_argument("--nonce", required=True)
++    parser.add_argument("--test-adapter", default=None)
+     return parser
+ 
+ 
+@@ -97,8 +120,10 @@
+     argv = list(sys.argv[1:] if argv is None else argv)
+     args = build_parser().parse_args(argv)
+     validate_args(args.host, args.port, args.role)
++    ledger = AuthLedger.open_existing(args.ledger)
++    ledger.pending_precheck_nonce()
+     credential_ref = read_credential_ref(args.target)
+-    adapter = load_adapter(args.adapter_path)
++    adapter = load_adapter(args.test_adapter)
+     conn = adapter.connect(
+         host=args.host,
+         port=args.port,
+@@ -107,8 +132,7 @@
+         password=credential_ref,
+         application_name="gcos-t08-auth-gate",
+     )
+-    if getattr(conn, "uses_pool", False):
+-        fail("P0001")
++    validate_direct_connection(conn)
+     try:
+         result = conn.auth_probe()
+     except BaseException as exc:
+@@ -118,8 +142,13 @@
+         conn.close()
+     if not isinstance(result, dict) or result.get("auth_ok") is not True:
+         fail("28P01")
+-    record_auth(args.counter_path)
+-    return {field: result.get(field) for field in SAFE_OUTPUT_FIELDS}
++    ledger.record_t08_once(args.nonce)
++    return {
++        "auth_ok": True,
++        "pgcode": normalize_pgcode(result.get("pgcode", "00000")),
++        "current_user": result.get("current_user", "") if isinstance(result.get("current_user", ""), str) else "",
++        "transaction_read_only": bool(result.get("transaction_read_only", False)),
++    }
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -127,8 +156,8 @@
+         result = run(argv)
+         sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")
+         return 0
+-    except GateError as exc:
+-        emit(exc.pgcode)
++    except (GateError, FencingError) as exc:
++        emit(getattr(exc, "pgcode", SAFE_FALLBACK_PGCODE))
+         return 6
+     except BaseException as exc:
+         emit(safe_error_code(exc))
+--- /dev/null
++++ scripts/credgen/production_adapter.py
+@@ -0,0 +1,157 @@
++"""生产 psycopg2 Adapter 源码实现。
++
++本任务只提供源码，不安装 psycopg2、不连接数据库、不执行任何 SQL。
++连接与 SQL 只在未来获得明确环境授权后，由 credgen 运行时调用。
++"""
++
++from __future__ import annotations
++
++
++GCOS_LOCK_DB = "gcos_mvp05_s2_test"
++
++
++class ProductionConnection:
++    def __init__(self, conn) -> None:
++        self._conn = conn
++        self.uses_pool = getattr(conn, "pool", None) is not None or "Pool" in type(conn).__name__
++
++    def is_direct(self) -> bool:
++        return not self.uses_pool
++
++    def current_database(self) -> str:
++        return self._scalar("SELECT current_database()")
++
++    def database_oid(self) -> int:
++        return int(self._scalar("SELECT oid FROM pg_database WHERE datname = current_database()"))
++
++    def backend_pid(self) -> int:
++        return int(self._scalar("SELECT pg_backend_pid()"))
++
++    def try_advisory_lock(self, key: int, timeout_seconds: float) -> bool:
++        return bool(self._scalar("SELECT pg_try_advisory_lock(%s)", (key,)))
++
++    def query_pg_locks(self, key: int) -> list[dict]:
++        class_id = (int(key) >> 32) & 0xFFFFFFFF
++        obj_id = int(key) & 0xFFFFFFFF
++        sql = (
++            "SELECT locktype, objsubid, database, pid, granted, mode, classid::bigint AS classid, objid::bigint AS objid "
++            "FROM pg_locks "
++            "WHERE locktype = 'advisory' AND objsubid = 1 "
++            "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
++            "AND pid = pg_backend_pid() AND granted AND mode = 'ExclusiveLock' "
++            "AND classid::bigint = %s AND objid::bigint = %s"
++        )
++        return self._rows(sql, (class_id, obj_id))
++
++    def advisory_unlock(self, key: int) -> bool:
++        return bool(self._scalar("SELECT pg_advisory_unlock(%s)", (key,)))
++
++    def lock_count(self, key: int) -> int:
++        class_id = (int(key) >> 32) & 0xFFFFFFFF
++        obj_id = int(key) & 0xFFFFFFFF
++        sql = (
++            "SELECT count(*)::int FROM pg_locks "
++            "WHERE locktype = 'advisory' AND objsubid = 1 "
++            "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
++            "AND pid = pg_backend_pid() AND granted AND mode = 'ExclusiveLock' "
++            "AND classid::bigint = %s AND objid::bigint = %s"
++        )
++        return int(self._scalar(sql, (class_id, obj_id)))
++
++    def read_baseline(self) -> tuple[int, str, int]:
++        row = self._one(
++            "SELECT generation, op_db, role_oid FROM gcos_credential_state "
++            "WHERE singleton = TRUE"
++        )
++        return int(row[0]), str(row[1]), int(row[2])
++
++    def read_db_state(self) -> dict:
++        row = self._one(
++            "SELECT op_db, generation, role_oid FROM gcos_credential_state "
++            "WHERE singleton = TRUE"
++        )
++        return {"op_db": str(row[0]), "generation": int(row[1]), "role_oid": int(row[2])}
++
++    def commit_generation(self, op: str, generation: int) -> dict:
++        """在同一 L2 会话内原子提交 generation/op；仅在获得授权后执行。"""
++
++        sql = (
++            "UPDATE gcos_credential_state "
++            "SET generation = %s, op_db = %s "
++            "WHERE singleton = TRUE AND generation = %s "
++            "RETURNING generation, op_db, role_oid"
++        )
++        try:
++            self._conn.autocommit = False
++            with self._conn.cursor() as cur:
++                cur.execute(sql, (generation, op, generation - 1))
++                row = cur.fetchone()
++                if row is None:
++                    self._conn.rollback()
++                    return {"status": "FAILED"}
++                self._conn.commit()
++            return {
++                "status": "COMMITTED",
++                "generation": int(row[0]),
++                "op_db": str(row[1]),
++                "role_oid": int(row[2]),
++            }
++        except Exception:
++            try:
++                self._conn.rollback()
++            except Exception:
++                pass
++            return {"status": "UNKNOWN"}
++
++    def auth_probe(self) -> dict:
++        row = self._one(
++            "SELECT current_user, current_setting('transaction_read_only')::boolean"
++        )
++        return {
++            "auth_ok": True,
++            "pgcode": "00000",
++            "current_user": str(row[0]),
++            "transaction_read_only": bool(row[1]),
++        }
++
++    def close(self) -> None:
++        self._conn.close()
++
++    def _cursor(self):
++        return self._conn.cursor()
++
++    def _scalar(self, sql: str, args=None):
++        with self._cursor() as cur:
++            cur.execute(sql, args)
++            row = cur.fetchone()
++        return row[0] if row else None
++
++    def _one(self, sql: str, args=None):
++        with self._cursor() as cur:
++            cur.execute(sql, args)
++            return cur.fetchone()
++
++    def _rows(self, sql: str, args=None) -> list[dict]:
++        with self._cursor() as cur:
++            cur.execute(sql, args)
++            columns = [desc[0] for desc in cur.description]
++            return [dict(zip(columns, row)) for row in cur.fetchall()]
++
++
++class Adapter:
++    """生产 Adapter：只使用固定库名，不接受外部覆盖。"""
++
++    def connect(self, host, port, database, user, password, application_name):
++        if database != GCOS_LOCK_DB:
++            raise RuntimeError("fixed database mismatch")
++        import psycopg2  # 本任务仅保留源码，不安装、不导入执行
++
++        conn = psycopg2.connect(
++            host=host,
++            port=port,
++            dbname=database,
++            user=user,
++            password=password,
++            application_name=application_name,
++        )
++        return ProductionConnection(conn)
+--- baseline_before_critical_repair/fake_adapter.py
++++ tests/credgen/fake_adapter.py
+@@ -12,6 +12,7 @@
+ GCOS_LOCK_KEY = 5135035219162842436
+ KEY_HIGH = (GCOS_LOCK_KEY >> 32) & 0xFFFFFFFF
+ KEY_LOW = GCOS_LOCK_KEY & 0xFFFFFFFF
++DATABASE_OID = 42
+ 
+ 
+ class FakePgError(Exception):
+@@ -34,6 +35,27 @@
+         adapter.next_pid += 1
+         self.info = SimpleNamespace(password=SYNTHETIC_CREDENTIAL)
+         self.adapter.events.append("connect")
++        self.adapter.connection_objects.append(self)
++
++    @property
++    def uses_pool(self) -> bool:
++        return self.adapter.injection.get("uses_pool", self.adapter.uses_pool) is True
++
++    def is_direct(self) -> bool:
++        return self.adapter.injection.get("not_direct", False) is not True and not self.uses_pool
++
++    def current_database(self) -> str:
++        if self.adapter.injection.get("wrong_database"):
++            return "wrong_database"
++        return GCOS_LOCK_DB
++
++    def database_oid(self) -> int:
++        if self.adapter.injection.get("wrong_database_oid"):
++            return 999999
++        return DATABASE_OID
++
++    def current_database_oid(self) -> int:
++        return self.database_oid()
+ 
+     def try_advisory_lock(self, key: int, timeout: float):
+         self.adapter.events.append("lock_acquire")
+@@ -75,7 +97,7 @@
+         return {
+             "locktype": "advisory",
+             "objsubid": 1,
+-            "database": 42,
++            "database": self.database_oid(),
+             "pid": self.pid,
+             "granted": True,
+             "mode": "ExclusiveLock",
+@@ -83,10 +105,9 @@
+             "objid": KEY_LOW,
+         }
+ 
+-    def current_database_oid(self) -> int:
+-        return 42
+-
+     def backend_pid(self) -> int:
++        if self.adapter.injection.get("pid_changed"):
++            return self.pid + 1
+         return self.pid
+ 
+     def advisory_unlock(self, key: int):
+@@ -117,6 +138,27 @@
+ 
+     def read_db_state(self) -> dict:
+         return dict(self.adapter.db_state)
++
++    def commit_generation(self, op: str, generation: int) -> dict:
++        self.adapter.events.append("commit_generation")
++        self.adapter.commit_calls.append({"op": op, "generation": generation})
++        if self.adapter.injection.get("commit_failed"):
++            return {"status": "FAILED"}
++        if self.adapter.injection.get("commit_unknown"):
++            return {"status": "UNKNOWN"}
++        self.adapter.db_state = {
++            "op_db": op,
++            "generation": generation,
++            "role_oid": self.adapter.baseline[2],
++        }
++        if self.adapter.injection.get("commit_disconnect_after_success"):
++            raise FakePgError("08006")
++        return {
++            "status": "COMMITTED",
++            "generation": generation,
++            "op_db": op,
++            "role_oid": self.adapter.baseline[2],
++        }
+ 
+     def auth_probe(self) -> dict:
+         self.adapter.events.append("auth_probe")
+@@ -149,6 +191,7 @@
+ class Adapter:
+     def __init__(self) -> None:
+         self.connect_calls: list[dict] = []
++        self.connection_objects: list[FakeConnection] = []
+         self.events: list[str] = []
+         self.injection: dict[str, str | bool] = {}
+         self.baseline = (10, "0" * 32, 1234)
+@@ -157,6 +200,7 @@
+             "generation": 11,
+             "role_oid": 1234,
+         }
++        self.commit_calls: list[dict] = []
+         self.lock_held_by_other = False
+         self.next_pid = 5000
+         self.uses_pool = False
+--- baseline_before_critical_repair/test_fencing.py
++++ tests/credgen/test_fencing.py
+@@ -1,4 +1,4 @@
+-"""Rev5 源码关闭项的离线单元与负向测试。"""
++"""Rev5 源码关闭项与关键缺陷修复的离线单元、负向测试。"""
+ 
+ from __future__ import annotations
+ 
+@@ -6,23 +6,31 @@
+ import io
+ import json
+ import pathlib
++import re
++import subprocess
+ import sys
+ import tempfile
+ import unittest
++from dataclasses import replace
++from unittest import mock
+ 
+ ROOT = pathlib.Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT / "scripts" / "credgen"))
+ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+ 
+ import credgen  # noqa: E402
++import production_adapter  # noqa: E402
++import t08_auth_gate  # noqa: E402
+ from fake_adapter import Adapter, SYNTHETIC_CREDENTIAL  # noqa: E402
+ from state import (  # noqa: E402
++    AuthLedger,
+     FencingError,
+     build_journal,
+     check_phase_transition,
+     emit_safe_pgcode,
+     five_way_equal,
+     parse_op_from_name,
++    read_recovery_evidence,
+     safe_delete_tmp,
+     validate_op,
+ )
+@@ -31,7 +39,10 @@
+ CREDGEN_SOURCE = (ROOT / "scripts" / "credgen" / "credgen.py").read_text(encoding="utf-8")
+ T08_SOURCE = (ROOT / "scripts" / "credgen" / "t08_auth_gate.py").read_text(encoding="utf-8")
+ STATE_SOURCE = (ROOT / "scripts" / "credgen" / "state.py").read_text(encoding="utf-8")
++PRODUCTION_SOURCE = (ROOT / "scripts" / "credgen" / "production_adapter.py").read_text(encoding="utf-8")
+ BASE_OP = "0" * 32
++NONCE_A = "a" * 32
++NONCE_B = "b" * 32
+ 
+ 
+ def make_paths(root: pathlib.Path) -> dict:
+@@ -39,11 +50,19 @@
+         "tmp": root / "tmp",
+         "target": root / "target",
+         "journal": root / "journal.json",
+-        "counter": root / "auth.counter",
++        "ledger": root / "auth.ledger",
++        "ledger2": root / "auth.resume.ledger",
++        "recovery": root / "recovery.json",
+     }
+ 
+ 
+-def make_argv(paths: dict, command: str = "rotate", op: str | None = None, candidate: str = SYNTHETIC_CREDENTIAL) -> list[str]:
++def make_argv(
++    paths: dict,
++    command: str = "rotate",
++    op: str | None = None,
++    candidate: str = SYNTHETIC_CREDENTIAL,
++    ledger: pathlib.Path | None = None,
++) -> list[str]:
+     argv = [
+         command,
+         "--host", "127.0.0.1",
+@@ -53,8 +72,8 @@
+         "--target-dir", str(paths["target"]),
+         "--journal-path", str(paths["journal"]),
+         "--candidate-ref", candidate,
+-        "--adapter-path", str(ADAPTER_PATH),
+-        "--counter-path", str(paths["counter"]),
++        "--auth-ledger", str(ledger or paths["ledger"]),
++        "--recovery-path", str(paths["recovery"]),
+         "--timeout", "1.0",
+     ]
+     if op is not None:
+@@ -78,7 +97,7 @@
+ 
+ class TestStaticSecurity(unittest.TestCase):
+     def test_no_secret_output_primitives(self):
+-        combined = CREDGEN_SOURCE + T08_SOURCE + STATE_SOURCE
++        combined = CREDGEN_SOURCE + T08_SOURCE + STATE_SOURCE + PRODUCTION_SOURCE
+         for token in (
+             "str(exc)",
+             "repr(exc)",
+@@ -109,46 +128,131 @@
+             ("auth_ok", "pgcode", "current_user", "transaction_read_only"),
+         )
+         self.assertEqual(
+-            credgen.run_t08.__name__,
+-            "run_t08",
++            t08_auth_gate.SAFE_OUTPUT_FIELDS,
++            ("auth_ok", "pgcode", "current_user", "transaction_read_only"),
+         )
+ 
++    def test_cli_adapter_injection_rejected(self):
++        for flag in ("--adapter-path", "--counter-path", "--test-adapter"):
++            with self.subTest(flag=flag):
++                self.assertIn(flag, credgen.FORBIDDEN_CLI_PREFIXES)
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            argv = make_argv(paths) + ["--adapter-path", str(ADAPTER_PATH)]
++            code, out, err = run_main(argv, adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(out, "")
++
++    def test_production_adapter_source_and_wrong_db_fail_before_import(self):
++        self.assertIn("import psycopg2", PRODUCTION_SOURCE)
++        self.assertIsNone(re.search(r"^import psycopg2", PRODUCTION_SOURCE, re.M))
++        self.assertIn("psycopg2.connect(", PRODUCTION_SOURCE)
++        self.assertIn("password=password", PRODUCTION_SOURCE)
++        self.assertIn("commit_generation", PRODUCTION_SOURCE)
++        with self.assertRaises(RuntimeError):
++            production_adapter.Adapter().connect(
++                host="127.0.0.1", port=5432, database="other",
++                user="role_a", password="x", application_name="x",
++            )
++
++
++class TestSec14(unittest.TestCase):
++    def test_pgcode_whitelist_maps_arbitrary_text(self):
++        err = FencingError("LEAK-LIKE-STRING-12345")
++        self.assertEqual(err.safe_output(), "P0001")
++        stream = io.StringIO()
++        emit_safe_pgcode("LEAK-LIKE-STRING-12345", stream)
++        self.assertEqual(stream.getvalue(), "P0001\n")
++        err2 = FencingError("28P01")
++        self.assertEqual(err2.safe_output(), "28P01")
++
++    def test_t08_argparse_failure_has_no_usage_output(self):
++        out, err = io.StringIO(), io.StringIO()
++        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
++            code = t08_auth_gate.main(["--role", "role_a"])
++        self.assertEqual(code, 6)
++        self.assertEqual(err.getvalue(), "P0001\n")
++        self.assertNotIn("usage", err.getvalue().lower())
++        self.assertEqual(out.getvalue(), "")
++
++    def test_subprocess_stderr_arbitrary_text_mapped_to_p0001(self):
++        completed = subprocess.CompletedProcess(
++            args=[], returncode=6,
++            stdout="",
++            stderr="usage: t08_auth_gate LEAK-LIKE-STRING-12345\n",
++        )
++        with mock.patch.object(credgen.subprocess, "run", return_value=completed):
++            with self.assertRaises(FencingError) as ctx:
++                credgen.run_t08(
++                    "127.0.0.1", 5432, "role_a",
++                    pathlib.Path("unused"), pathlib.Path("ledger"), NONCE_A,
++                )
++        self.assertEqual(ctx.exception.pgcode, "P0001")
++
++    def test_t08_rejects_non_whitelisted_adapter_path(self):
++        with self.assertRaises(t08_auth_gate.GateError):
++            t08_auth_gate.load_adapter(str(pathlib.Path("C:/nonexistent/evil_adapter.py")))
++
+ 
+ class TestRotateFlow(unittest.TestCase):
+-    def test_1c_1d_baseline_read_after_lock_and_generation(self):
++    def test_full_rotate_writes_db_target_generation_and_ledger(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             adapter = new_adapter()
+             code, out, err = run_main(make_argv(paths), adapter=adapter)
+             self.assertEqual(code, 0, err)
++            result = json.loads(out)
++            self.assertEqual(adapter.commit_calls, [{"op": result["op"], "generation": 11}])
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.phase, "S0.5")
++            self.assertEqual(journal.commit_status, "COMMITTED")
++            self.assertEqual(journal.expected_generation, 11)
++            lines = paths["ledger"].read_text(encoding="utf-8").splitlines()
++            self.assertEqual(len(lines), 2)
++            self.assertRegex(lines[0], r"^precheck [0-9a-f]{32}$")
++            self.assertRegex(lines[1], r"^t08 [0-9a-f]{32}$")
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            self.assertFalse(paths["recovery"].exists())
++
++    def test_baseline_read_after_lock_and_generation(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 0, err)
+             self.assertLess(adapter.events.index("lock_acquire"), adapter.events.index("baseline_read"))
++            self.assertLess(adapter.events.index("baseline_read"), adapter.events.index("commit_generation"))
++            self.assertLess(adapter.events.index("commit_generation"), adapter.events.index("auth_probe"))
+             journal = credgen.read_journal(paths["journal"])
+             self.assertEqual(journal.generation, 10)
+-            self.assertEqual(journal.expected_generation, 11)
+             self.assertEqual(journal.base_op, BASE_OP)
+             self.assertEqual(json.loads(out)["generation"], 10)
+ 
+-    def test_3a_independent_precheck_connection(self):
++    def test_precheck_connection_objects_are_independent(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             adapter = new_adapter()
+             code, out, err = run_main(make_argv(paths), adapter=adapter)
+             self.assertEqual(code, 0, err)
+-            self.assertEqual(len(adapter.connect_calls), 2)
++            self.assertEqual(len(adapter.connection_objects), 2)
++            self.assertIsNot(adapter.connection_objects[0], adapter.connection_objects[1])
+             self.assertEqual(adapter.connect_calls[0]["application_name"], "gcos-credgen")
+             self.assertEqual(adapter.connect_calls[1]["application_name"], "gcos-credgen-precheck")
+-            self.assertIsNot(adapter.connect_calls[0], adapter.connect_calls[1])
+-
+-    def test_3b_four_tuple_validation(self):
+-        for args in (
+-            ("", 5432, credgen.GCOS_LOCK_DB, "role_a"),
+-            ("127.0.0.1", 5432, "other", "role_a"),
+-            ("127.0.0.1", 5432, credgen.GCOS_LOCK_DB, ""),
+-        ):
+-            with self.subTest(args=args), self.assertRaises(FencingError):
+-                credgen.validate_four_tuple(*args)
+-
+-    def test_3e_precheck_is_mandatory(self):
++
++    def test_password_parameter_and_no_secret_output(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            for call in adapter.connect_calls:
++                self.assertIn("password", call)
++                self.assertNotIn("dsn", call)
++                self.assertEqual(call["password"], SYNTHETIC_CREDENTIAL)
++            self.assertNotIn(SYNTHETIC_CREDENTIAL, out + err)
++
++    def test_precheck_failure_does_not_publish(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             adapter = new_adapter()
+@@ -157,53 +261,67 @@
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "28P01")
+             self.assertEqual(list(paths["target"].glob("*")), [])
+-
+-    def test_3f_7f_password_parameter_and_no_secret_output(self):
+-        with tempfile.TemporaryDirectory() as td:
+-            paths = make_paths(pathlib.Path(td))
+-            adapter = new_adapter()
+-            code, out, err = run_main(make_argv(paths), adapter=adapter)
+-            self.assertEqual(code, 0, err)
+-            for call in adapter.connect_calls:
+-                self.assertIn("password", call)
+-                self.assertNotIn("dsn", call)
+-                self.assertEqual(call["password"], SYNTHETIC_CREDENTIAL)
+-            self.assertNotIn(SYNTHETIC_CREDENTIAL, out)
+-            self.assertNotIn(SYNTHETIC_CREDENTIAL, err)
+-            self.assertNotIn("repr(conn)", CREDGEN_SOURCE)
+-
+-    def test_7h_security_14_only_pgcode(self):
+-        with tempfile.TemporaryDirectory() as td:
+-            paths = make_paths(pathlib.Path(td))
+-            for candidate, expected in ((SYNTHETIC_CREDENTIAL, "28P01"),):
+-                adapter = new_adapter()
+-                adapter.injection["auth_probe"] = "28P01"
+-                code, out, err = run_main(make_argv(paths, candidate=candidate), adapter=adapter)
+-                self.assertEqual(code, 6)
+-                self.assertEqual(err.strip(), expected)
+-                self.assertNotIn(SYNTHETIC_CREDENTIAL, err)
+-
+-    def test_7h_t08_failure_path_only_pgcode(self):
++            self.assertEqual(paths["ledger"].read_text(encoding="utf-8"), "")
++
++    def test_t08_failure_enters_manual_recovery_after_publish(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             adapter = new_adapter()
+             code, out, err = run_main(make_argv(paths, candidate="SYNTHETIC_T08_FAIL"), adapter=adapter)
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "28P01")
+-            self.assertNotIn("SYNTHETIC_T08_FAIL", err)
+-
+-    def test_7j_two_auth_and_t08_boundary(self):
+-        with tempfile.TemporaryDirectory() as td:
+-            paths = make_paths(pathlib.Path(td))
+-            adapter = new_adapter()
+-            code, out, err = run_main(make_argv(paths), adapter=adapter)
+-            self.assertEqual(code, 0, err)
+-            lines = paths["counter"].read_text(encoding="utf-8").splitlines()
+-            self.assertEqual(lines, ["precheck", "t08"])
+-            result = json.loads(out)
+-            self.assertTrue(result["precheck"]["auth_ok"])
+-            self.assertTrue(result["t08"]["auth_ok"])
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.phase, "S6")
++            self.assertEqual(journal.failed_phase, "T08")
++            evidence = read_recovery_evidence(paths["recovery"])
++            self.assertEqual(evidence.code, "28P01")
++            self.assertTrue(evidence.published)
+             self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            lines = paths["ledger"].read_text(encoding="utf-8").splitlines()
++            self.assertEqual(len(lines), 1)
++            self.assertRegex(lines[0], r"^precheck [0-9a-f]{32}$")
++
++    def test_resume_after_published_failure_skips_republish(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            code, out, err = run_main(make_argv(paths, candidate="SYNTHETIC_T08_FAIL"), adapter=adapter)
++            self.assertEqual(code, 6, err)
++            op = credgen.read_journal(paths["journal"]).op
++            target_file = paths["target"] / ("src5_" + op + ".cred")
++            target_file.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++            code, out, err = run_main(
++                make_argv(paths, command="resume", op=op, ledger=paths["ledger2"]),
++                adapter=adapter,
++            )
++            self.assertEqual(code, 0, err)
++            self.assertEqual(json.loads(out)["op"], op)
++            self.assertFalse((paths["tmp"] / ("gcos_credgen_" + op + ".tmp")).exists())
++            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++            lines = paths["ledger2"].read_text(encoding="utf-8").splitlines()
++            self.assertEqual(len(lines), 2)
++            self.assertRegex(lines[1], r"^t08 [0-9a-f]{32}$")
++
++    def test_commit_failures_map_to_recovery_state(self):
++        cases = (
++            ("commit_failed", "P0001", "COMMIT_RESULT_UNKNOWN"),
++            ("commit_unknown", "P0001", "COMMIT_RESULT_UNKNOWN"),
++            ("commit_disconnect_after_success", "08006", "COMMIT_PENDING"),
++        )
++        for injection, expected_code, expected_phase in cases:
++            with self.subTest(injection=injection), tempfile.TemporaryDirectory() as td:
++                paths = make_paths(pathlib.Path(td))
++                adapter = new_adapter()
++                adapter.injection[injection] = True
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++                self.assertEqual(code, 6)
++                self.assertEqual(err.strip(), expected_code)
++                journal = credgen.read_journal(paths["journal"])
++                self.assertEqual(journal.phase, "S6")
++                evidence = read_recovery_evidence(paths["recovery"])
++                self.assertEqual(evidence.failed_phase, expected_phase)
++                self.assertFalse(evidence.published)
++                self.assertEqual(list(paths["target"].glob("*")), [])
+ 
+ 
+ class TestRecoveryFlow(unittest.TestCase):
+@@ -217,9 +335,53 @@
+             op_db=credgen.GCOS_LOCK_DB,
+             role_oid=1234,
+             expected_generation=11,
++            commit_status="COMMITTED",
+         )
+ 
+-    def test_6b_tmp_ownership_rules(self):
++    def test_five_way_equal_wrong_journal_db(self):
++        op = "1" * 32
++        journal = self.make_journal(op)
++        wrong = replace(journal, op_db="other_db")
++        with self.assertRaises(FencingError):
++            five_way_equal(op, wrong, "gcos_credgen_" + op + ".tmp", op, 11, 1234)
++
++    def test_journal_is_read_exactly_once_during_resume(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            journal = self.make_journal(op)
++            credgen.write_journal(paths["journal"], journal)
++            tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
++            tmp.parent.mkdir(parents=True, exist_ok=True)
++            tmp.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++            adapter = new_adapter()
++            adapter.db_state = {"op_db": op, "generation": 11, "role_oid": 1234}
++            original = credgen.read_journal
++            calls = []
++
++            def counting(path):
++                calls.append(path)
++                return original(path)
++
++            with mock.patch.object(credgen, "read_journal", side_effect=counting):
++                code, out, err = run_main(
++                    make_argv(paths, command="resume", op=op), adapter=adapter
++                )
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(calls), 1)
++
++    def test_target_exists_without_recovery_evidence_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            credgen.write_journal(paths["journal"], self.make_journal(op))
++            paths["target"].mkdir(parents=True, exist_ok=True)
++            (paths["target"] / ("src5_" + op + ".cred")).write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, command="resume", op=op), adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_tmp_ownership_rules(self):
+         with tempfile.TemporaryDirectory() as td:
+             root = pathlib.Path(td)
+             op = "1" * 32
+@@ -236,8 +398,9 @@
+             self.assertTrue(foreign.exists())
+             self.assertNotIn(".unlink(", CREDGEN_SOURCE)
+ 
+-    def test_6c_6d_6e_five_way_equal_fail_closed(self):
++    def test_five_way_equal_fail_closed_cases(self):
+         op = "1" * 32
++        journal = self.make_journal(op)
+         cases = [
+             ("wrong_op", "2" * 32, None, {"op_db": op, "generation": 11, "role_oid": 1234}),
+             ("wrong_tmp", op, "gcos_credgen_" + ("3" * 32) + ".tmp", {"op_db": op, "generation": 11, "role_oid": 1234}),
+@@ -246,50 +409,43 @@
+             ("wrong_role_oid", op, None, {"op_db": op, "generation": 11, "role_oid": 9999}),
+         ]
+         for name, requested, tmp_override, db_state in cases:
+-            with self.subTest(case=name), tempfile.TemporaryDirectory() as td:
+-                paths = make_paths(pathlib.Path(td))
+-                journal = self.make_journal(op, tmp_override)
+-                credgen.write_journal(paths["journal"], journal)
+-                actual_tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
+-                actual_tmp.parent.mkdir(parents=True, exist_ok=True)
+-                actual_tmp.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
+-                adapter = new_adapter()
+-                adapter.db_state = db_state
+-                code, out, err = run_main(make_argv(paths, command="resume", op=requested), adapter=adapter)
+-                self.assertEqual(code, 6)
+-                self.assertEqual(err.strip(), "P0001")
+-                self.assertEqual(list(paths["target"].glob("*")), [])
+-
+-    def test_6c_no_op_resume_rejected(self):
+-        with tempfile.TemporaryDirectory() as td:
+-            paths = make_paths(pathlib.Path(td))
+-            journal = self.make_journal("1" * 32)
+-            credgen.write_journal(paths["journal"], journal)
+-            adapter = new_adapter()
+-            code, out, err = run_main(make_argv(paths, command="resume"), adapter=adapter)
++            with self.subTest(case=name):
++                journal_case = replace(journal, tmp_name=tmp_override or journal.tmp_name)
++                with self.assertRaises(FencingError):
++                    five_way_equal(
++                        requested, journal_case, "gcos_credgen_" + requested + ".tmp",
++                        db_state["op_db"], db_state["generation"], db_state["role_oid"],
++                    )
++
++    def test_no_op_resume_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            credgen.write_journal(paths["journal"], self.make_journal("1" * 32))
++            code, out, err = run_main(make_argv(paths, command="resume"), adapter=new_adapter())
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "P0001")
+ 
+-    def test_6d_no_automatic_continuation(self):
+-        from state import assert_no_auto_resume
+-
+-        with self.assertRaises(FencingError):
+-            assert_no_auto_resume(True, None)
+-
+-    def test_6e_resume_valid_five_way_equal(self):
+-        with tempfile.TemporaryDirectory() as td:
+-            paths = make_paths(pathlib.Path(td))
+-            op = "1" * 32
+-            journal = self.make_journal(op)
+-            credgen.write_journal(paths["journal"], journal)
+-            tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
+-            tmp.parent.mkdir(parents=True, exist_ok=True)
+-            tmp.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
+-            adapter = new_adapter()
+-            adapter.db_state = {"op_db": op, "generation": 11, "role_oid": 1234}
+-            code, out, err = run_main(make_argv(paths, command="resume", op=op), adapter=adapter)
+-            self.assertEqual(code, 0, err)
+-            self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
++    def test_auth_ledger_exact_counts_and_order(self):
++        with tempfile.TemporaryDirectory() as td:
++            path = pathlib.Path(td) / "ledger"
++            ledger = AuthLedger(path)
++            ledger.record("precheck", NONCE_A)
++            self.assertTrue(ledger.assert_precheck_once(NONCE_A))
++            with self.assertRaises(FencingError):
++                ledger.assert_exactly(NONCE_A, NONCE_B)
++            self.assertEqual(ledger.pending_precheck_nonce(), NONCE_A)
++            self.assertEqual(ledger.record_t08_once(NONCE_B), NONCE_A)
++            self.assertTrue(ledger.assert_exactly(NONCE_A, NONCE_B))
++            with self.assertRaises(FencingError):
++                ledger.record_t08_once(NONCE_B)
++
++        with tempfile.TemporaryDirectory() as td:
++            path = pathlib.Path(td) / "ledger"
++            ledger = AuthLedger(path)
++            ledger.record("t08", NONCE_B)
++            ledger.record("precheck", NONCE_A)
++            with self.assertRaises(FencingError):
++                ledger.assert_exactly(NONCE_A, NONCE_B)
+ 
+ 
+ class TestKCases(unittest.TestCase):
+--- baseline_before_critical_repair/test_lock_semantics.py
++++ tests/credgen/test_lock_semantics.py
+@@ -1,7 +1,8 @@
+-"""D-23 锁协议与 D-21 固定常量的离线单元测试。"""
++"""D-23 锁协议、固定常量与跨进程 L1 的离线单元测试。"""
+ 
+ from __future__ import annotations
+ 
++import multiprocessing as mp
+ import pathlib
+ import sys
+ import unittest
+@@ -33,6 +34,25 @@
+     return adapter, conn, credgen.LockSession(conn)
+ 
+ 
++def _hold_named_mutex(acquired, release, result_queue):
++    try:
++        with credgen.L1Guard():
++            acquired.set()
++            if not release.wait(10):
++                raise RuntimeError("release timeout")
++        result_queue.put("ok")
++    except BaseException as exc:
++        result_queue.put(("error", credgen.safe_error_code(exc)))
++
++
++def _contend_named_mutex(result_queue):
++    try:
++        with credgen.L1Guard():
++            result_queue.put("acquired")
++    except BaseException as exc:
++        result_queue.put(("error", credgen.safe_error_code(exc)))
++
++
+ class TestFixedConstants(unittest.TestCase):
+     def test_lock_constants_are_compile_time_values(self):
+         self.assertEqual(credgen.GCOS_LOCK_DB, "gcos_mvp05_s2_test")
+@@ -47,6 +67,9 @@
+             ["--database", "other"],
+             ["--dsn", "x"],
+             ["--config", "x"],
++            ["--adapter-path", "x"],
++            ["--counter-path", "x"],
++            ["--test-adapter", "x"],
+         ):
+             with self.subTest(argv=argv), self.assertRaises(FencingError):
+                 credgen.validate_cli_no_override(argv)
+@@ -62,6 +85,14 @@
+             with self.subTest(args=args), self.assertRaises(FencingError):
+                 credgen.validate_four_tuple(*args)
+ 
++    def test_l1_uses_named_os_mutex_not_process_local_lock(self):
++        self.assertIn("class WindowsNamedMutex", SOURCE)
++        self.assertIn("class L1Guard", SOURCE)
++        self.assertIn("WaitForSingleObject", SOURCE)
++        self.assertNotIn("threading.Lock", SOURCE)
++
++
++class TestDirectConnection(unittest.TestCase):
+     def test_connect_direct_does_not_pass_pool_options(self):
+         adapter = Adapter()
+         conn = credgen.connect_direct(
+@@ -73,6 +104,31 @@
+             self.assertNotIn(key, call)
+         self.assertEqual(call["database"], credgen.GCOS_LOCK_DB)
+ 
++    def test_wrong_current_database_rejected(self):
++        adapter = Adapter()
++        adapter.injection["wrong_database"] = True
++        with self.assertRaises(FencingError) as ctx:
++            credgen.connect_direct(
++                adapter, "127.0.0.1", 5432, "role_a", "SYNTHETIC_CREDENTIAL", "gcos-credgen"
++            )
++        self.assertEqual(ctx.exception.pgcode, "P0001")
++
++    def test_pooled_connection_rejected(self):
++        adapter = Adapter()
++        adapter.injection["uses_pool"] = True
++        with self.assertRaises(FencingError):
++            credgen.connect_direct(
++                adapter, "127.0.0.1", 5432, "role_a", "SYNTHETIC_CREDENTIAL", "gcos-credgen"
++            )
++
++    def test_not_direct_connection_rejected(self):
++        adapter = Adapter()
++        adapter.injection["not_direct"] = True
++        with self.assertRaises(FencingError):
++            credgen.connect_direct(
++                adapter, "127.0.0.1", 5432, "role_a", "SYNTHETIC_CREDENTIAL", "gcos-credgen"
++            )
++
+ 
+ class TestLockProtocol(unittest.TestCase):
+     def test_bounded_wait_rejects_unbounded_and_timeout(self):
+@@ -81,20 +137,22 @@
+         with self.assertRaises(FencingError):
+             session.acquire(1.0)
+         self.assertEqual(session.acquire_count, 0)
+-        self.assertEqual(session.held, False)
++        self.assertFalse(session.held)
+         self.assertEqual(conn.acquire_calls, 0)
++
++    def test_l2_contention_returns_false_and_no_lock(self):
++        adapter, conn, session = make_session()
++        adapter.lock_held_by_other = True
++        with self.assertRaises(FencingError) as ctx:
++            session.acquire(1.0)
++        self.assertEqual(ctx.exception.pgcode, "55P03")
++        self.assertEqual(session.acquire_count, 0)
++        self.assertEqual(conn.held, 0)
+ 
+     def test_pg_locks_full_assertion_all_fields(self):
+         modes = [
+-            "missing",
+-            "two_rows",
+-            "wrong_mode",
+-            "wrong_subid",
+-            "wrong_db",
+-            "wrong_pid",
+-            "wrong_classid",
+-            "wrong_objid",
+-            "not_granted",
++            "missing", "two_rows", "wrong_mode", "wrong_subid", "wrong_db",
++            "wrong_pid", "wrong_classid", "wrong_objid", "not_granted",
+         ]
+         for mode in modes:
+             with self.subTest(mode=mode):
+@@ -111,6 +169,16 @@
+         session.assert_held()
+         self.assertEqual(conn.acquire_calls, 1)
+ 
++    def test_pid_change_after_acquire_fails_closed(self):
++        adapter, conn, session = make_session()
++        session.acquire(1.0)
++        pinned_pid = session.pid
++        adapter.injection["pid_changed"] = True
++        with self.assertRaises(FencingError) as ctx:
++            session.assert_held()
++        self.assertEqual(ctx.exception.pgcode, "55P03")
++        self.assertEqual(session.pid, pinned_pid)
++
+     def test_acquire_exactly_once(self):
+         adapter, conn, session = make_session()
+         session.acquire(1.0)
+@@ -154,5 +222,32 @@
+         self.assertEqual(len(adapter.connect_calls), 1)
+ 
+ 
++class TestCrossProcessL1(unittest.TestCase):
++    def test_two_processes_cannot_both_enter_l1(self):
++        if __import__("os").name != "nt":
++            self.skipTest("Windows named mutex test only runs on Windows")
++        ctx = mp.get_context("spawn")
++        acquired = ctx.Event()
++        release = ctx.Event()
++        first_queue = ctx.Queue()
++        second_queue = ctx.Queue()
++        first = ctx.Process(target=_hold_named_mutex, args=(acquired, release, first_queue))
++        second = ctx.Process(target=_contend_named_mutex, args=(second_queue,))
++        first.start()
++        try:
++            self.assertTrue(acquired.wait(10), "first process did not enter L1")
++            second.start()
++            second.join(10)
++            self.assertFalse(second.is_alive())
++            self.assertEqual(second_queue.get(timeout=2), ("error", "55P03"))
++        finally:
++            release.set()
++            first.join(10)
++        if first.is_alive():
++            first.terminate()
++            first.join(5)
++        self.assertEqual(first_queue.get(timeout=2), "ok")
++
++
+ if __name__ == "__main__":
+     unittest.main()

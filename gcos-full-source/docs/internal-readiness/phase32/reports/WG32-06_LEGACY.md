@@ -1,7 +1,7 @@
 # WG32-06 交付报告：Phase31 遗留修复（GAP-OPS-01 / GAP-ADM-006 / GAP-LEDGER-01）
 
 > 角色：impl-ops（Agent 2+4 / WG32-06）　日期：2026-12-13
-> 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+> 工作区：`<AUTHORITY_WORKSPACE>`
 > 边界遵守：未改冻结 guard/PAY-SM/payment.ts/webhook.ts/amount.ts；未改权威账本；未连接生产库；未执行 0043/0044；未伪造测试通过。
 
 ## A. Ops 六 Port PG Durable Adapter（GAP-OPS-01）

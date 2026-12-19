@@ -6,7 +6,7 @@
 
 | 证据 | 路径 / 值 | 结论 |
 |---|---|---|
-| PRIMARY WORKSPACE | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` | 存在且为唯一权威工作区 |
+| PRIMARY WORKSPACE | `<AUTHORITY_WORKSPACE>` | 存在且为唯一权威工作区 |
 | `E:/GCOS_WORKSPACE_20261127` | 不存在 | 未认定为等价路径 |
 | Git HEAD / status | `NOT_A_GIT_REPOSITORY` | 如实记录，未伪造 HEAD |
 | I 盘可用空间 | 约 157 GB | 足够创建实施前备份 |

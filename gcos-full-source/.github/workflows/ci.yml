@@ -1,0 +1,34 @@
+name: GCOS M1-A.1 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify:baseline
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - name: OpenAPI 3.1 lint + $ref bundle (contracts, @redocly/cli 2.82.0 pinned)
+        run: pnpm --filter @gcos/contracts validate:openapi
+      - run: pnpm build
+      - name: Nightly secret scan
+        run: |
+          if git grep -nE 'AKIA[0-9A-Z]{16}|sk_live_|whsec_|-----BEGIN (RSA |EC )?PRIVATE KEY'; then
+            echo 'Secret-like content detected'; exit 1
+          fi
+          echo 'No secret-like content detected'

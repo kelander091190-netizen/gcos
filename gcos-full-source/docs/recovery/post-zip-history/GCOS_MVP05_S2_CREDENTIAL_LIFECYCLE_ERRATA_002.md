@@ -22,7 +22,7 @@
 
 ### 0.1 四项结论（各一句）
 
-1. **E-06｜SRC-5 的位置选错了。** 第 2 轮沿用的 `C:/Users/Administrator/.gcos_pg16_env/app-db.env` 正是备份源 `pg_env_and_dumps` 的扫描根 → SRC-5 会被**每轮复制进 `I:\GCOS`**，并写入 ZIP 与 manifest。改用 `C:/Users/Administrator/.gcos_secrets/`（经 34 个目录型源实测，**不被任何源覆盖**），并配一条"源清单变更即复检"的强制控制。
+1. **E-06｜SRC-5 的位置选错了。** 第 2 轮沿用的 `<USER_HOME>/.gcos_pg16_env/app-db.env` 正是备份源 `pg_env_and_dumps` 的扫描根 → SRC-5 会被**每轮复制进 `<BACKUP_ROOT>`**，并写入 ZIP 与 manifest。改用 `<USER_HOME>/.gcos_secrets/`（经 34 个目录型源实测，**不被任何源覆盖**），并配一条"源清单变更即复检"的强制控制。
 2. **E-07｜存在可证明的运行时路径，不判 BLOCKED。** 用 libpq 的 `passfile` 连接参数：秘密由 **libpq C 层**读取，不进入 argv、环境变量、SQL、日志、`conn.dsn`、也不进入 Python 堆。代价是**一次性 staging**（把管理员口令物化为 `admin.pgpass`）会短暂驻留内存 → 登记为 R-21，绑定 D-14。
 3. **E-08｜第 2 轮的崩溃分析漏了最危险的一格。** 它只覆盖了 5 个窗口，且**刻意拒绝 `.tmp`**；而"COMMIT 应答丢失"（in-doubt，客户端不知是否已提交）完全没有出现。本轮补全 14 个场景，并改为 journal + `.tmp` + **明文级幂等重放**来收敛 in-doubt——不用回滚，用重放。
 4. **E-09｜AC-26 的结论强度被高估了。** "扫描零命中"是**必要条件**而非充分条件。REV2 把主判据换成生命周期审计，扫描降为辅助；并把"对秘密做内容哈希"从"允许"改为**禁止**（它构成确认 oracle）。**AC-26 当前整体状态 = `UNKNOWN`，不是 `PASS`。**
@@ -37,7 +37,7 @@
 | `db.env` 是否已在备份仓库内 | **是**：`GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DUMPS/db.env` | VERIFIED |
 | 备份程序的排除粒度 | 仅**目录名**，且集合为 `{node_modules, __pycache__, .git}` | VERIFIED（`gcos_backup.py:207-208`） |
 | 备份程序是否跳过隐藏文件 | **否**（无 `.` 前缀过滤；`db.env` 进备份即为证据） | VERIFIED |
-| ZIP 打包对象 | **staging 目录**（`gcos_backup.py:91`），而 staging 位于 `I:/GCOS/.staging` | VERIFIED |
+| ZIP 打包对象 | **staging 目录**（`gcos_backup.py:91`），而 staging 位于 `<BACKUP_ROOT>/.staging` | VERIFIED |
 | `.gcos_pg16_env` 的 ACL | 3 项，**全部为继承 `(I)`**，含 `BUILTIN\Administrators` | VERIFIED（`icacls`） |
 | 既有 pgpass 文件 | **不存在**（`%APPDATA%\postgresql` 与 `~/.pgpass` 均无） | VERIFIED |
 | 本轮新增裁决 / 新增任务 / 新增风险 | **4 / 5 / 7**（R-18..R-24） | — |
@@ -52,7 +52,7 @@
 
 | # | 第 2 轮原文位置 | 原文要点 | 问题 | 本轮修订 |
 |---|---|---|---|---|
-| 1 | 第 1 轮 §4.3「SRC-5 定义」+ 第 2 轮 §5.2 I-E3 | SRC-5 = `.gcos_pg16_env/app-db.env`，理由"与凭证目录同级，便于整体隔离" | **该目录是备份源扫描根** → SRC-5 每轮进 `I:\GCOS` | 迁至 `.gcos_secrets/`；见 `ERRATA_SRC5_LIFECYCLE_DESIGN.md` |
+| 1 | 第 1 轮 §4.3「SRC-5 定义」+ 第 2 轮 §5.2 I-E3 | SRC-5 = `.gcos_pg16_env/app-db.env`，理由"与凭证目录同级，便于整体隔离" | **该目录是备份源扫描根** → SRC-5 每轮进 `<BACKUP_ROOT>` | 迁至 `.gcos_secrets/`；见 `ERRATA_SRC5_LIFECYCLE_DESIGN.md` |
 | 2 | 第 2 轮 §6.1「E-04-S1」 | "`credgen` 必须持有 ROLE-M 的超级用户凭据" | **只承认了权限集中，未给出传输路径** → 实施时必然回落到 argv/env | 用 libpq `passfile`；见 `ERRATA_ROLE_M_SECRET_TRANSPORT_DESIGN.md` |
 | 3 | 第 2 轮设计 §6「崩溃窗口与恢复」 | 5 行表格；**明确拒绝** `.tmp`（"会让明文落盘两份"） | ① 未覆盖 in-doubt（COMMIT 应答丢失）② 拒绝 `.tmp` 反而丧失原子替换能力 ③ 未区分 DB 回滚与 FS 回滚 | 改为 journal + `.tmp` + 幂等重放，14 场景；见 `ERRATA_CREDGEN_CRASH_RECOVERY_MATRIX.csv` |
 | 4 | 第 2 轮 §10 AC-26 + §10.1 自校准 | "不出现长度 ≥40 的连续 base64 且含大写与数字"；`TOTAL_HITS=0` ⇒ PASS | 把**必要条件**当**充分条件**；且"只登记内容哈希"本身是确认 oracle | 主判据改为生命周期审计；扫描降为 AC-26f；见 `ERRATA_AC26_SECURITY_ACCEPTANCE_REV2.md` |
@@ -68,14 +68,14 @@
 
 | 子问题 | 结论 |
 |---|---|
-| 存放位置 | `C:/Users/Administrator/.gcos_secrets/app-db.env`（实测不被 34 个源覆盖） |
+| 存放位置 | `<USER_HOME>/.gcos_secrets/app-db.env`（实测不被 34 个源覆盖） |
 | Windows ACL | 现状 3 项**全部继承**；目标：断继承 + 仅 `Administrator` 与 `SYSTEM`，移除 `Administrators` 继承项 |
-| 防进 `I:\GCOS` | **靠位置**（程序层无文件名黑名单）；配控制 **B-1**：源清单变更即复检包含性，FAIL 则阻断备份发布 |
+| 防进 `<BACKUP_ROOT>` | **靠位置**（程序层无文件名黑名单）；配控制 **B-1**：源清单变更即复检包含性，FAIL 则阻断备份发布 |
 | 备份/发现/ZIP 是否会收 | **会**——`os.walk` 递归、仅排除 3 个目录名、不跳隐藏文件、ZIP 打 staging。故位置是唯一控制 |
 | 排除结果如何留痕 | 只登记：时间、目录路径、**文件名集合哈希**、文件数、源清单指纹、`covered_by=none`、仓库侧命中数=0 |
 | 如何恢复 | **不做文件级恢复**（不进备份域）。恢复 = 重新供给（rotate `--new`）+ T-08 认证门验证 |
 | 如何验证可用而不输出秘密 | 唯一合法方式：一次认证，输出布尔 + SQLSTATE 类；禁止打印长度/前缀/哈希 |
-| 临时文件与残留 | 白名单仅 `.gcos_secrets/*.tmp`；启动即无条件删除；禁 `E:/tmp`（是源）、`%TEMP%`、项目树、`I:/GCOS`；不进回收站 |
+| 临时文件与残留 | 白名单仅 `.gcos_secrets/*.tmp`；启动即无条件删除；禁 `E:/tmp`（是源）、`%TEMP%`、项目树、`<BACKUP_ROOT>`；不进回收站 |
 
 **为什么要专门写"不进回收站"**：`send2trash` 类语义会把文件移到 `$Recycle.Bin`——那是一个**用户可枚举、清理策略不同、且不受我们的 ACL 控制**的位置。删除必须是 `os.remove`/`os.unlink`。
 
@@ -222,7 +222,7 @@ P0 IDLE（无 journal）
 
 | 编号 | 事项 | 建议 | 不批的后果 | 阻塞范围 |
 |---|---|---|---|---|
-| **D-12** | 是否批准建立 `.gcos_secrets` 目录并**断 ACL 继承**（系统级变更） | 批准；先干跑并保存 `icacls /save` 回滚点 | SRC-5 只能放回被备份的目录 → 每轮进 `I:\GCOS` | T-16、T-03、T-15 |
+| **D-12** | 是否批准建立 `.gcos_secrets` 目录并**断 ACL 继承**（系统级变更） | 批准；先干跑并保存 `icacls /save` 回滚点 | SRC-5 只能放回被备份的目录 → 每轮进 `<BACKUP_ROOT>` | T-16、T-03、T-15 |
 | **D-13** | 是否批准控制 **B-1**（源清单变更即复检备份边界，FAIL 阻断发布） | 批准；检查脚本只读、无秘密 | 位置安全性无法维持，"一次检查"会随源清单变化失效 | T-17 |
 | **D-14** | 是否批准 `credgen stage-admin`（一次性把管理员口令物化为 `admin.pgpass`） | 批准，但须同时接受 R-21（staging 期内存驻留） | 无 ROLE-M 凭据传输路径 → E-07 退化为 BLOCKED | T-15、T-07 |
 | **D-15** | 是否引入专用非管理员 OS 账户 `gcos_credgen` 运行 `credgen` | 可选强化：批准前先评估其自身凭据的生命周期成本 | 权限集中维持"OS 高 + DB 高"双重形态 | 不阻塞（净改善项） |
@@ -235,7 +235,7 @@ P0 IDLE（无 journal）
 
 | 编号 | 风险 | 等级 | 能否消除 |
 |---|---|---|---|
-| **R-18** | `db.env` 明文已在 `I:\GCOS` 多份历史备份中（`managed_count=80 > retention=20`） | **高** | **不能**（历史备份不可删；只能靠轮换使其失效） |
+| **R-18** | `db.env` 明文已在 `<BACKUP_ROOT>` 多份历史备份中（`managed_count=80 > retention=20`） | **高** | **不能**（历史备份不可删；只能靠轮换使其失效） |
 | **R-19** | SRC-5 位置安全性依赖源清单不变 | 中 | 靠 B-1 复检兜住 |
 | **R-20** | ACL 断继承可能影响以 Administrators 身份运行的备份/同步工具 | 中 | 实施期干跑 + `icacls /save` 回滚 |
 | **R-21** | `stage-admin` 期间明文驻留进程内存（core dump / 页面文件） | 中 | **不能**（不可静态排除） |

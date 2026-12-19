@@ -1,0 +1,67 @@
+--- <AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history/PRE_EDIT_BACKUP_20261128/quote.service.ts.pre_edit	2026-11-28 00:31:07.602219100 +0800
++++ <AUTHORITY_WORKSPACE>/apps/api/src/quote/quote.service.ts	2026-11-28 00:32:20.694593300 +0800
+@@ -316,8 +316,13 @@
+     if (!isQuoteUlid(quoteId)) throw this.badRequest('invalid quoteId', requestId);
+     if (!EMAIL_RE.test(dto.buyerEmail)) throw this.badRequest('invalid buyerEmail', requestId);
+     if (!isQuoteUlid(auth.tenantId)) throw this.badRequest('invalid tenant context', requestId);
++
++    // F2-CORRECTION §5.2: requestId is a TRACE identifier ONLY. It MUST NOT be
++    // hashed into the consumption identity. The ONLY token-side value that
++    // reaches the database is hashToken(dto.accessToken) as $9 (p_token_hash).
++    // The $10 (p_request_hash) is the TRUSTED q.request_hash read from the
++    // persisted Quote snapshot below — NOT hashToken(dto.requestId).
+     const tokenHash = hashToken(dto.accessToken);
+-    const requestHash = hashToken(dto.requestId);
+ 
+     try {
+       return await withTenant(
+@@ -338,19 +343,18 @@
+           const q = quoteRes.rows[0];
+           if (!q) throw this.notFound(requestId);
+ 
+-          // 2) Legal replay: consumed + same request_hash => return original order.
+-          if (q.status === 'consumed') {
+-            if (q.request_hash !== requestHash) throw this.conflict(requestId);
+-            return {
+-              quoteId,
+-              newStatus: 'consumed',
+-              consumedOrderId: q.consumed_order_id,
+-              requestHash: q.request_hash,
+-              requestId,
+-            };
++          // 2) §5.2: consumed replay is NOT short-circuited here. Every consume
++          //    (first or replay) goes through gcos_quote_order_finalize so the
++          //    SECURITY DEFINER facade alone validates token/revocation/credential
++          //    expiry/tenant binding and returns the FIRST consumed_order_id.
++          //    The facade's status='consumed' branch returns the original order
++          //    when v_q.request_hash = p_request_hash ($10) and creates no 2nd order.
++          //    active + expired (Quote TTL) is still rejected in the app layer;
++          //    consumed + expired enters the facade (token TTL is checked there).
++          if (q.status === 'active' && new Date(q.expires_at).getTime() <= Date.now()) {
++            throw this.quoteExpired(requestId);
+           }
+           if (q.status === 'expired' || q.status === 'cancelled') throw this.notFound(requestId);
+-          if (new Date(q.expires_at).getTime() <= Date.now()) throw this.quoteExpired(requestId);
+ 
+           // 3) OPEN-2 / D3: authoritative amount = Quote product principal.
+           //    Any client-supplied amount is impossible here (DTO gate rejects it).
+@@ -362,7 +366,9 @@
+           if (!ORDER_NO_RE.test(orderNo)) throw this.internal(requestId);
+ 
+           // 4) Call the frozen finalize facade. It internally does access lookup,
+-          //    tenant check, order INSERT, bind, consume, history window.
++          //    tenant check, FOR UPDATE, consumed replay / order INSERT, bind,
++          //    consume and history window. $9 = token hash; $10 = q.request_hash
++          //    (trusted snapshot), NEVER hashToken(dto.requestId).
+           const finalizeRes = await client.query(
+             `SELECT new_status, consumed_order_id_out, request_hash_out
+                FROM gcos_quote_order_finalize($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+@@ -376,7 +382,7 @@
+               q.product_name_snapshot,
+               q.product_desc_snapshot,
+               tokenHash,
+-              requestHash,
++              q.request_hash,
+             ],
+           );
+           const f = finalizeRes.rows[0];

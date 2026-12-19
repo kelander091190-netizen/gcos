@@ -10,7 +10,7 @@
 BACKUP PASS — WITH KNOWN LOG APPEND FAILURE
 ```
 
-正式快照：`I:/GCOS/GCOS_BACKUP_20261201_003336`
+正式快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_003336`
 
 ## 成功快照核验
 
@@ -56,12 +56,12 @@ tests/credgen/test_independent_process_hard_crash.py
    ```text
    python gcos_backup.py backup --config E:/tmp/GCOS_BACKUP_CONFIG_SHORT_STAGE_20261201.json --no-prune
    ```
-   临时配置仅把 `staging_root` 从 `I:/GCOS/.staging` 改为 `I:/.stg`，其余字段完全继承官方 `config.json`；官方配置未修改。快照成功发布至 `I:/GCOS/GCOS_BACKUP_20261201_003336`。
+   临时配置仅把 `staging_root` 从 `<BACKUP_ROOT>/.staging` 改为 `I:/.stg`，其余字段完全继承官方 `config.json`；官方配置未修改。快照成功发布至 `<BACKUP_ROOT>/GCOS_BACKUP_20261201_003336`。
 
 4. 成功发布后，账本追加阶段失败：
    ```text
    PermissionError: [Errno 13] Permission denied:
-   I:\GCOS\_backup_system\backup_log.ndjson
+   <BACKUP_ROOT>\_backup_system\backup_log.ndjson
    ```
    这是历史同型问题。未重试该账本追加，未删除旧备份，未改动任何历史快照。
 
@@ -76,8 +76,8 @@ tests/credgen/test_independent_process_hard_crash.py
 ## 保留与不变量
 
 - 未删除、未移动、未重命名、未覆盖任何历史备份。
-- 特别未触碰 `I:/GCOS/GCOS_BACKUP_20261128_004748`。
-- `I:/GCOS/GCOS_产出物分类打包_20261126.zip` 仍为非托管历史文件，原样保留。
+- 特别未触碰 `<BACKUP_ROOT>/GCOS_BACKUP_20261128_004748`。
+- `<BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip` 仍为非托管历史文件，原样保留。
 - 本次仍为 `--no-prune`：`retention=20` 未触发任何删除。
 
 ## 后续门禁

@@ -3,7 +3,7 @@
 - 任务：`GCOS-PHASE-E-INTEGRATION-REGRESSION-AND-DELIVERY-001`（承接 `GCOS-POST-DELIVERY-INDEPENDENT-AUDIT-REMEDIATION-001`）
 - 仓库：`kelander091190-netizen/gcos`，分支 `delivery/full-source-20261214`
 - 父提交（基线 HEAD）：`b3de84451e2d5c69f6b665894684191bfc887bcf`
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（无 `.git`；本轮以 `git` 命令行浅克隆远端分支至工作区外临时目录，将工作区文件复制入 `gcos-full-source/` 后提交并 `git push`，路径前缀 `gcos-full-source/`）
+- 工作区：`<AUTHORITY_WORKSPACE>`（无 `.git`；本轮以 `git` 命令行浅克隆远端分支至工作区外临时目录，将工作区文件复制入 `gcos-full-source/` 后提交并 `git push`，路径前缀 `gcos-full-source/`）
 - 证据索引：`evidence/ev_INDEX.md`
 
 ---

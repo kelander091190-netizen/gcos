@@ -22,7 +22,7 @@ TARGET_DB = "gcos_mvp05_rt_down_test"
 ADMIN_USER = "gcos_test_admin"
 HOST = "127.0.0.1"
 PORT = 55432
-ENV_FILE = Path(r"C:/Users/Administrator/.gcos_pg16_env/db.env")
+ENV_FILE = Path(r"<USER_HOME>/.gcos_pg16_env/db.env")
 
 SCHEMA_OBJECTS = (
     "public.buyer_session",

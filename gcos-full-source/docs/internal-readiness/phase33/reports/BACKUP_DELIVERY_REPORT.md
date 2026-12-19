@@ -5,11 +5,11 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 日期: 2026-12-13
 
 ## 1. 权威源与备份区
-- PRIMARY（唯一权威开发源）: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`。
-- BACKUP AREA（仅备份、禁止开发）: `I:/GCOS`，本阶段使用 `CURRENT` 单一滚动备份。
+- PRIMARY（唯一权威开发源）: `<AUTHORITY_WORKSPACE>`。
+- BACKUP AREA（仅备份、禁止开发）: `<BACKUP_ROOT>`，本阶段使用 `CURRENT` 单一滚动备份。
 
 ## 2. 更新前预检（任务书 16.1）
-- `I:/GCOS/CURRENT` 目录存在、含项目文件；`I:/GCOS/RESTORE_VERIFICATION.json` 实测 sampleCount=35 / restored=35 / passCount=35 / failCount=0（2026-12-13T21:18:42+08:00）→ CURRENT 可恢复，允许更新。
+- `<BACKUP_ROOT>/CURRENT` 目录存在、含项目文件；`<BACKUP_ROOT>/RESTORE_VERIFICATION.json` 实测 sampleCount=35 / restored=35 / passCount=35 / failCount=0（2026-12-13T21:18:42+08:00）→ CURRENT 可恢复，允许更新。
 - 备份脚本 `scripts/phase33_sync_current.ps1` 在 STEP 0 再次 fail-closed 校验 failCount=0 才继续。
 
 ## 3. 增量同步（真实执行）

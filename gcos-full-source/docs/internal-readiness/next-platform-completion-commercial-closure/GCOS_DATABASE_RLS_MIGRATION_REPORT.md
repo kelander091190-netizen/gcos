@@ -2,7 +2,7 @@
 
 > 任务：`GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001` §9
 > 性质：**READ_ONLY**。未修改任何业务源码/Migration/配置（本报告为唯一新增交付物）；未做 Git、未写 I 盘、未连生产、未执行任何写操作；仅对隔离 PG16  scratch 库做 `SELECT` 只读查询。
-> 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+> 权威源：`<AUTHORITY_WORKSPACE>`。
 > 隔离验证环境：容器 `gcos-phaseE-remediation-pg16`（postgres:16.6，Up 47h）、库 `gcos_lead_0066b`、`psql -U migadmin` trust。所有 DB 计数为本次对该库的**实时只读查询**结果（查询时间：本轮执行时点）。
 > 状态分类：`IMPLEMENTED_AND_VERIFIED`（源码/DDL/隔离库实证）/ `IMPLEMENTED_NOT_VERIFIED`（源码存在但隔离库或生产未逐项实证）/ `PARTIAL` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` / `UNKNOWN`（生产态/未连项）。
 > 口径纪律：**表存在 ≠ DONE**；新增/未验证缺口一律降为 `PARTIAL`/`NOT_IMPLEMENTED`，不因 DDL 存在就标完成。权威 Ledger 检查由 db-lead 另做，本文只作只读交叉提示。

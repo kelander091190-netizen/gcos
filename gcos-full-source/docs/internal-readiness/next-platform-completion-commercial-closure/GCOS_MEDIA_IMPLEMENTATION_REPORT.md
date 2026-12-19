@@ -3,7 +3,7 @@
 - 任务：`GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCE-CLOSURE-001`（Media 模块只读核验）
 - 核验人：media-frontend；日期：2026-12-17（+08）
 - 基线 HEAD：`cc74e17b`（按 team-lead 任务书；本角色**未执行任何 Git 操作**）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 核验方式：**只读源码/迁移/既有证据核验**。本轮未改源码、Migration、配置；未连生产；未跑浏览器 E2E。
 - 状态定义：`IMPLEMENTED`=权威源码含完整契约且已有静态证据；`PARTIALLY_IMPLEMENTED`=核心能力在源码中存在但有明确未决项/待验证闭环；`NOT_IMPLEMENTED`=无实现；`BLOCKED_EXTERNAL`=依赖外部真实 Provider/OAuth 等本任务不可完成；`BLOCKED_AUTH`=因授权/权限授权流程阻塞。
 

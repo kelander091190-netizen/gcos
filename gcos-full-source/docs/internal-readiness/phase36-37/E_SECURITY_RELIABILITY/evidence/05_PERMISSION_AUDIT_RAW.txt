@@ -1,0 +1,120 @@
+=== PHASE36 PERMISSION AUDIT EVIDENCE ===
+captured_at: 2026-12-13T23:29:55+08:00
+
+--- role matrix (merchant-permissions.ts) ---
+export const MerchantPermission = {
+  READ: 'READ',
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  DELETE: 'DELETE',
+  PUBLISH: 'PUBLISH',
+  REVIEW: 'REVIEW',
+  REFUND: 'REFUND',
+  SETTLEMENT_READ: 'SETTLEMENT_READ',
+  SETTLEMENT_REQUEST: 'SETTLEMENT_REQUEST',
+  MEMBER_MANAGE: 'MEMBER_MANAGE',
+  SETTINGS_MANAGE: 'SETTINGS_MANAGE',
+} as const;
+
+export type MerchantPermissionValue = (typeof MerchantPermission)[keyof typeof MerchantPermission];
+
+export const MERCHANT_ROLE = {
+  OWNER: 'MERCHANT_OWNER',
+  STAFF: 'MERCHANT_STAFF',
+  FINANCE: 'MERCHANT_FINANCE',
+} as const;
+
+export type MerchantRoleValue = (typeof MERCHANT_ROLE)[keyof typeof MERCHANT_ROLE];
+
+const ALL_MERCHANT_PERMISSIONS: readonly MerchantPermissionValue[] =
+  Object.values(MerchantPermission);
+
+const STAFF_PERMISSIONS: readonly MerchantPermissionValue[] = [
+  MerchantPermission.READ,
+  MerchantPermission.CREATE,
+  MerchantPermission.UPDATE,
+  MerchantPermission.PUBLISH,
+  MerchantPermission.REVIEW,
+];
+
+const FINANCE_PERMISSIONS: readonly MerchantPermissionValue[] = [
+  MerchantPermission.READ,
+  MerchantPermission.SETTLEMENT_READ,
+  MerchantPermission.SETTLEMENT_REQUEST,
+];
+
+/**
+ * Least-privilege merchant matrix. Owner is the only role allowed to delete,
+ * refund, manage members, or change merchant settings. Finance can read and
+ * request settlement but cannot execute any money movement.
+ */
+export const MERCHANT_ROLE_PERMISSIONS: Readonly<
+  Record<MerchantRoleValue, readonly MerchantPermissionValue[]>
+> = {
+  [MERCHANT_ROLE.OWNER]: ALL_MERCHANT_PERMISSIONS,
+  [MERCHANT_ROLE.STAFF]: STAFF_PERMISSIONS,
+  [MERCHANT_ROLE.FINANCE]: FINANCE_PERMISSIONS,
+};
+
+--- forced MFA roles + high-risk ops (mfa-policy.ts) ---
+const MERCHANT_FORCED_ROLES = new Set(['MERCHANT_OWNER']);
+const PLATFORM_FORCED_ROLES = new Set(['PLATFORM_OWNER', 'PLATFORM_ADMIN']);
+
+export const HIGH_RISK_OPERATIONS = [
+  'fee_policy_publish',
+  'corridor_open',
+  'provider_live_switch',
+  'large_refund',
+  'privilege_elevation',
+  'bulk_export',
+  'permanent_delete',
+  'identity_document_access',
+  'key_rotation',
+  'account_closure',
+  'legal_hold_release',
+  // Phase31 WS-B Fix #7: platform incident state mutation is high-risk.
+  'incident_mutation',
+  // Phase31 WS-B ADM-006: feature flag change / kill switch is high-risk.
+  'feature_flag_change',
+] as const;
+
+export type HighRiskOperation = (typeof HIGH_RISK_OPERATIONS)[number];
+
+--- MFA enforcement mode default ---
+17:export const MFA_ENFORCEMENT_MODES = ['off', 'shadow', 'enforce'] as const;
+18:export type MfaEnforcementMode = (typeof MFA_ENFORCEMENT_MODES)[number];
+25:    if ((MFA_ENFORCEMENT_MODES as readonly string[]).includes(raw)) {
+28:    throw new Error('MFA_ENFORCEMENT_MODE_INVALID');
+31:  return deployment === 'production' || deployment === 'preproduction' ? 'enforce' : 'shadow';
+
+--- security test names (subset) ---
+it('owner has every merchant capability', () => {
+it('staff has only READ/CREATE/UPDATE/PUBLISH/REVIEW', () => {
+it('finance has only READ/SETTLEMENT_READ/SETTLEMENT_REQUEST', () => {
+it('staff and finance never receive owner-only or money capabilities', () => {
+it('merchant capabilities are not platform permissions', () => {
+it('allows each role exactly according to the DB-derived matrix', async () => {
+it('ignores a forged client tenant field and uses the session tenant only', async () => {
+it('denies a session whose tenant differs from the live membership', async () => {
+it('denies when tenant or session principal is missing', async () => {
+it('denies non-active tenants and unknown roles', async () => {
+it('denies an unreadable membership and an illegal permission metadata', async () => {
+it('denies finance even with SETTLEMENT_REQUEST when owner-only is required', async () => {
+it('attaches permission and owner-only metadata to the required routes', () => {
+it('decorators write the same metadata keys the guard reads', () => {
+it('issues a ticket only after real MFA verification and consumes it once', async () => {
+it('fails closed for missing, wrong-operation, expired, session and tenant contexts', async () => {
+it('invalidates outstanding tickets on session change', async () => {
+it('global interceptor enforces tickets even when MFA mode is off', async () => {
+it('interceptor rejects unauthenticated high-risk access without a ticket', async () => {
+it('covers all 13 declared operations with explicit bindings', () => {
+it('attaches the fail-closed decorator to every ENFORCED real handler', () => {
+it('does not fabricate decorators for operations without real handlers', () => {
+it('uses only roles present in membership_role / platform_role_name', () => {
+it('source no longer references non-existent legacy roles', () => {
+it('overwrites client-supplied verification/payment/payout status with fail-closed defaults', async () => {
+it('provider account write routes are OWNER-only', () => {
+it('onboarding routes use permission bits that exist in the frozen DB matrix', () => {
+it('platform refund list rejects tenantId outside visible merchant scope', () => {
+it('step-up is attached to a real handler', () => {
+it('0045 grants gcos_ops_definer column-level SELECT on platform_session', () => {

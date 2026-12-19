@@ -1,0 +1,261 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/app/dashboard/website/templates/page.tsx	2026-12-11 02:34:06.109031600 +0800
++++ apps/web/src/app/dashboard/website/templates/page.tsx	2026-12-11 17:21:15.217120700 +0800
+@@ -1,46 +1,109 @@
+ "use client";
+ 
+-import { useMemo, useState } from "react";
++import { useEffect, useMemo, useState } from "react";
+ import Link from "next/link";
+-import { LayoutTemplate, Search, ArrowRight } from "lucide-react";
++import { useRouter } from "next/navigation";
++import { ArrowRight, LayoutTemplate, Loader2, Search, TriangleAlert } from "lucide-react";
++
+ import { PageHeader } from "@/components/layout/PageHeader";
+ import { Card, CardBody, Badge } from "@/components/ui/primitives";
+ import { CapabilityBanner } from "@/components/ui/Capability";
++import * as api from "@/lib/w3/api";
+ 
+-const templates = [
+-  { name: "作品集 Pro", cat: "作品集", uses: "1,240", color: "from-brand-500 to-slate-900", desc: "大图作品展示 + 关于 + 联系" },
+-  { name: "数字商店", cat: "电商", uses: "984", color: "from-slate-800 to-brand-600", desc: "商品网格 + 购物车入口 + 评价" },
+-  { name: "服务专家", cat: "服务", uses: "762", color: "from-emerald-500 to-slate-800", desc: "服务介绍 + 案例 + 预约表单" },
+-  { name: "极简留白", cat: "简约", uses: "651", color: "from-slate-100 to-slate-300", desc: "纯文字排版 + 克制的视觉" },
+-  { name: "创意画廊", cat: "创意", uses: "428", color: "from-fuchsia-500 to-indigo-700", desc: "瀑布流 + 视频 + 社交聚合" },
+-  { name: "课程主页", cat: "教育", uses: "312", color: "from-blue-500 to-cyan-600", desc: "课程列表 + 讲师介绍 + 报名" },
+-];
+-
+-const CATS = ["全部", "作品集", "电商", "服务", "创意", "教育", "简约"];
+-
+-/** 模板中心：搜索与分类筛选为真实前端交互（数据为示例）。 */
++/**
++ * 模板中心：数据只来自 GET /website/templates/gallery。
++ * 后端没有模板时显示空状态，不生成示例模板；应用模板必须选择真实网站。
++ */
+ export default function TemplatesPage() {
++  const router = useRouter();
+   const [q, setQ] = useState("");
+   const [cat, setCat] = useState("全部");
++  const [templates, setTemplates] = useState<api.TemplateSummary[]>([]);
++  const [sites, setSites] = useState<api.SiteSummary[]>([]);
++  const [siteId, setSiteId] = useState("");
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState<string | null>(null);
++  const [busy, setBusy] = useState<string | null>(null);
++
++  useEffect(() => {
++    let alive = true;
++    void (async () => {
++      setLoading(true);
++      const [galleryRes, sitesRes] = await Promise.all([api.templateGallery(), api.listSites()]);
++      if (!alive) return;
++      if (!galleryRes.ok) {
++        setError(`读取模板失败：${galleryRes.error.code} · request_id=${galleryRes.error.request_id}`);
++      } else {
++        setTemplates(galleryRes.data);
++      }
++      if (!sitesRes.ok) {
++        setError((prev) => prev ?? `读取网站失败：${sitesRes.error.code} · request_id=${sitesRes.error.request_id}`);
++      } else {
++        setSites(sitesRes.data);
++        setSiteId((prev) => prev || sitesRes.data[0]?.id || "");
++      }
++      setLoading(false);
++    })();
++    return () => {
++      alive = false;
++    };
++  }, []);
++
++  const categories = useMemo(
++    () => ["全部", ...Array.from(new Set(templates.map((t) => t.category || "未分类")))],
++    [templates]
++  );
+ 
+   const list = useMemo(() => {
+     const k = q.trim().toLowerCase();
+-    return templates.filter(
+-      (t) =>
+-        (cat === "全部" || t.cat === cat) &&
+-        (!k || t.name.toLowerCase().includes(k) || t.cat.includes(k) || t.desc.includes(k))
+-    );
+-  }, [q, cat]);
++    return templates.filter((t) => {
++      const category = t.category || "未分类";
++      return (
++        (cat === "全部" || category === cat) &&
++        (!k || t.name.toLowerCase().includes(k) || category.includes(k) || (t.description ?? "").includes(k))
++      );
++    });
++  }, [q, cat, templates]);
++
++  const applyTemplate = async (t: api.TemplateSummary) => {
++    if (!siteId) {
++      setError("请先创建一个网站，再套用模板。模板不会凭空创建网站。");
++      return;
++    }
++    setBusy(t.id);
++    setError(null);
++    const res = await api.importTemplate(t.id, siteId);
++    setBusy(null);
++    if (!res.ok) {
++      setError(`套用模板失败：${res.error.code} · request_id=${res.error.request_id}`);
++      return;
++    }
++    const target = sites.find((s) => s.id === siteId);
++    router.push(`/dashboard/website/editor/${encodeURIComponent(target?.id ?? siteId)}`);
++  };
+ 
+   return (
+     <>
+       <PageHeader
+         title="模板中心"
+-        desc="浏览可用模板与组件库。模板由平台统一管理，商户可基于模板创建站点。"
++        desc="仅展示后端真实返回的已精选模板；套用模板会写入当前网站草稿，不会创建新站点。"
+         breadcrumb={["建站中心", "模板中心"]}
+         cap="WEB_BUILD"
+       />
+-      <CapabilityBanner cap="WEB_BUILD" detail="模板与组件数据依赖统一建站内核（GET /website/templates/gallery），当前为示例数据。" />
++      <CapabilityBanner
++        cap="WEB_BUILD"
++        detail="数据来源：GET /website/templates/gallery；套用：POST /website/templates/:templateId/import。无数据时显示空状态，不填充示例模板。"
++      />
++
++      {error ? (
++        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
++          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-up" />
++          <div className="min-w-0 flex-1 text-[11px] leading-5 text-red-700">{error}</div>
++          <button type="button" onClick={() => setError(null)} className="text-[11px] text-red-700 underline">
++            关闭
++          </button>
++        </div>
++      ) : null}
+ 
+       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-surface-line bg-white p-3">
+         <div className="relative max-w-sm flex-1">
+@@ -48,13 +111,13 @@
+           <input
+             value={q}
+             onChange={(e) => setQ(e.target.value)}
+-            placeholder="搜索模板名称或分类…"
++            placeholder="搜索模板名称、分类或说明…"
+             aria-label="搜索模板"
+             className="h-9 w-full rounded-lg border border-surface-line bg-slate-50 pl-9 pr-3 text-sm outline-none focus:border-brand-400 focus:bg-white"
+           />
+         </div>
+         <div className="flex flex-wrap gap-1.5">
+-          {CATS.map((c) => (
++          {categories.map((c) => (
+             <button
+               key={c}
+               onClick={() => setCat(c)}
+@@ -67,43 +130,88 @@
+             </button>
+           ))}
+         </div>
+-        <span className="ml-auto text-[11px] text-slate-400">{list.length} 个模板</span>
++        <label className="ml-auto flex items-center gap-2 text-[11px] text-slate-600">
++          套用到
++          <select
++            value={siteId}
++            onChange={(e) => setSiteId(e.target.value)}
++            aria-label="选择目标网站"
++            className="h-8 rounded-lg border border-surface-line bg-white px-2 text-[11px] outline-none focus:border-brand-400"
++          >
++            <option value="">选择网站</option>
++            {sites.map((s) => (
++              <option key={s.id} value={s.id}>
++                {s.name}（/w/{s.slug}）
++              </option>
++            ))}
++          </select>
++        </label>
++        <span className="text-[11px] text-slate-400">{list.length} 个真实模板</span>
+       </div>
+ 
+-      {list.length === 0 ? (
++      {loading ? (
++        <div className="flex items-center gap-2 rounded-xl border border-surface-line bg-white px-4 py-10 text-[12px] text-slate-500">
++          <Loader2 className="h-4 w-4 animate-spin" /> 正在读取后端模板目录…
++        </div>
++      ) : list.length === 0 ? (
+         <div className="rounded-2xl border border-dashed border-surface-line bg-white p-12 text-center">
+           <LayoutTemplate className="mx-auto h-8 w-8 text-slate-200" />
+           <p className="mt-3 text-[13px] text-slate-500">
+-            没有匹配「{q}」{cat !== "全部" && ` · ${cat}`} 的模板
++            {templates.length === 0 ? "后端没有可用的精选模板" : `没有匹配「${q}」${cat !== "全部" && ` · ${cat}`} 的模板`}
+           </p>
+-          <button
+-            onClick={() => { setQ(""); setCat("全部"); }}
+-            className="mt-3 text-[12px] font-medium text-brand-600 hover:underline"
+-          >
+-            清除筛选条件
+-          </button>
++          <p className="mt-1 text-[11px] text-slate-400">
++            这里不会用本地示例冒充平台模板；可先用空白站点开始搭建。
++          </p>
++          <div className="mt-4 flex items-center justify-center gap-3">
++            <button
++              onClick={() => {
++                setQ("");
++                setCat("全部");
++              }}
++              className="text-[12px] font-medium text-brand-600 hover:underline"
++            >
++              清除筛选条件
++            </button>
++            <Link href="/dashboard/website" className="text-[12px] font-medium text-slate-500 hover:underline">
++              返回建站中心
++            </Link>
++          </div>
+         </div>
+       ) : (
+         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+           {list.map((t) => (
+-            <Card key={t.name} className="group overflow-hidden transition hover:-translate-y-1 hover:shadow-pop">
+-              <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${t.color}`}>
+-                <LayoutTemplate className="h-10 w-10 text-white/70" />
++            <Card key={t.id} className="group overflow-hidden transition hover:-translate-y-1 hover:shadow-pop">
++              <div className="flex h-32 items-center justify-center bg-slate-100">
++                {t.coverUrl ? (
++                  <img src={t.coverUrl} alt="" className="h-full w-full object-cover" />
++                ) : (
++                  <LayoutTemplate className="h-10 w-10 text-slate-300" />
++                )}
+               </div>
+               <CardBody className="py-4">
+-                <div className="flex items-center justify-between">
+-                  <span className="text-[14px] font-semibold text-ink">{t.name}</span>
+-                  <Badge tone="slate">{t.cat}</Badge>
++                <div className="flex items-center justify-between gap-2">
++                  <span className="truncate text-[14px] font-semibold text-ink">{t.name}</span>
++                  <Badge tone="slate">{t.category || "未分类"}</Badge>
+                 </div>
+-                <p className="mt-1 text-[11.5px] leading-5 text-slate-500">{t.desc}</p>
++                <p className="mt-1 min-h-[36px] text-[11.5px] leading-5 text-slate-500">
++                  {t.description || "后端未提供模板说明。"}
++                </p>
+                 <div className="mt-2 flex items-center justify-between">
+-                  <span className="text-[11px] text-slate-400">{t.uses} 次使用</span>
+-                  <Link
+-                    href={`/dashboard/website/editor/${encodeURIComponent(t.name)}`}
+-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-600 hover:underline"
++                  <span className="text-[11px] text-slate-400">
++                    {t.pageCount !== undefined ? `${t.pageCount} 个页面` : "页面数未返回"}
++                  </span>
++                  <button
++                    type="button"
++                    onClick={() => void applyTemplate(t)}
++                    disabled={busy !== null || loading}
++                    className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-600 hover:underline disabled:opacity-40"
+                   >
+-                    使用模板 <ArrowRight className="h-3 w-3" />
+-                  </Link>
++                    {busy === t.id ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
++                    套用模板 <ArrowRight className="h-3 w-3" />
++                  </button>
++                </div>
++                <div className="mt-2 truncate font-mono text-[9px] text-slate-300" title={t.id}>
++                  template_id={t.id}
+                 </div>
+               </CardBody>
+             </Card>

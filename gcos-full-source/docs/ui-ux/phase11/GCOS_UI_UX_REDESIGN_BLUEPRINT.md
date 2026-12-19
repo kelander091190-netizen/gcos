@@ -2,7 +2,7 @@
 
 > 文档性质：设计准备蓝图（Design Blueprint）  
 > 产出日期：2026-12-07  
-> 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`  
+> 工作区：`<AUTHORITY_WORKSPACE>`  
 > 适用栈：Next.js 15 / React 19 / App Router / NestJS / PostgreSQL（正式项目现状）
 
 ---
@@ -25,7 +25,7 @@
 
 | 项 | 值 |
 |---|---|
-| 路径 | `C:/Users/Administrator/Downloads/GCOS-Win11一键启动包.zip` |
+| 路径 | `<USER_HOME>/Downloads/GCOS-Win11一键启动包.zip` |
 | 检查方式 | Python `zipfile` 只读列目录与读取指定文件，未解压到个人目录 |
 | 条目数 | 1,676（含 `node_modules` / `dist`） |
 | 关键 UI 文件 | `gcos/src/styles.css`、`gcos/tailwind.config.js`、`gcos/src/components/Shell.tsx`、`gcos/src/components/ui.tsx`、`gcos/src/pages/storefront/Storefront.tsx`、平台/商户页面、`gcos/site/**`（57 个多语言静态 HTML）、6 张 PNG 截图 |
@@ -35,7 +35,7 @@
 
 | 证据 | 路径 | 用途 |
 |---|---|---|
-| 旧版 UI 取证报告（实存 652 行 / 13 章） | `E:/AI智能/2026-11-27-22-41-29/GCOS_RECOVERY_20261127/02_DOCUMENTATION_BACKUP_20261126/02_设计文档及其他产出/根目录报告与归档/GCOS_OLD_UI_FORENSIC_REPORT.md` | 旧版设计 token、布局语言、页面交互、可迁移/禁迁移清单 |
+| 旧版 UI 取证报告（实存 652 行 / 13 章） | `<AUTHORITY_ROOT>/GCOS_RECOVERY/02_DOCUMENTATION_BACKUP_20261126/02_设计文档及其他产出/根目录报告与归档/GCOS_OLD_UI_FORENSIC_REPORT.md` | 旧版设计 token、布局语言、页面交互、可迁移/禁迁移清单 |
 | UI 迁移矩阵 | `GCOS_WORKSPACE_20261127/baseline/m0/docs/GCOS_UI_MIGRATION_MATRIX.md` | 53 条后台路由映射、组件复用方案、BLOCKED 清单 |
 | 商户核心页迁移交付报告 | `GCOS_WORKSPACE_20261127/baseline/m0/docs/GCOS_MVP042A_B1_DELIVERY_REPORT.md` | 旧/新视觉差异、未伪造资金字段的约束 |
 | 资金架构边界 | `GCOS_WORKSPACE_20261127/docs/phase5-commercial-readiness/GCOS-PHASE5-FUNDS-FLOW-AND-ACCOUNT-ARCHITECTURE-001.md` | 不建钱包、不建可提现余额、Provider 事实只读镜像 |

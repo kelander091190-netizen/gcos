@@ -1,0 +1,65 @@
+﻿需求ID,描述,原始状态,验收结论,验收后状态,验收依据,验收证据,外部依赖,需决策
+AUTH-001,邮箱注册与唯一身份,PARTIAL,PASS,DONE,注册端点+唯一身份冲突检测(AUTH_EMAIL_CONFLICT)+注册限流(RateLimitGuard failClosed)已实现；邮箱验证由AUTH-002独立覆盖且已实现,"auth.controller.ts:27-45; auth.service.ts:27,84; phase1-cross-module.test.ts(PASS)",NO,NO
+AUTH-002,邮箱验证与滥用防护,PARTIAL,PASS,DONE,历史标记NOT_IMPLEMENTED失真；email-verification/request+confirm端点、单次消费token、fail-closed限流已实现,account-security.controller.ts:95-129; account-security.service.test.ts x3(PASS),NO,NO
+AUTH-004,多因素认证,PARTIAL,PASS,DONE,历史标记失真；mfa/enroll/confirm/unbind/recovery/request完整；MFA enforce策略另属Shadow决策，不影响功能本身,account-security.controller.ts:167-; account-security.service.test.ts(PASS),NO,NO
+AUTH-006,账户资料与联系方式变更,PARTIAL,PARTIAL_GAP,PARTIAL,登录邮箱/主动改密端点未开放(源码无changeEmail/changePassword)；仅商户profile可改,"grep无匹配; phase20-persistence.test.ts(PASS,仅覆盖可读字段)",NO,NO
+AUTH-007,账号限制与申诉,PARTIAL,PARTIAL_GAP,PARTIAL,平台用户限制与身份申诉有实现，账户级限制/申诉闭环缺失,identity-lifecycle.controller.ts:163; platform-review.test.ts(PASS),NO,NO
+AUTH-008,数据导出与账户关闭,PARTIAL,PARTIAL_GAP,PARTIAL,requestIdentityExport返回NOT_SUPPORTED_IN_SOURCE_IMPL且仅身份资料；账户关闭全量导出未闭合,"identity.service.ts:726,921",NO,NO
+TEN-003,团队邀请,PARTIAL,PARTIAL_GAP,PARTIAL,平台用户角色可管理，团队邀请与商户细粒度RBAC不完整,"account-security.service.ts:508,698; platform-admin.test.ts(PASS)",NO,NO
+TEN-004,角色分配和撤销,PARTIAL,PARTIAL_GAP,PARTIAL,角色分配/撤销的商户细粒度RBAC不完整,"account-security.service.ts:508,698; platform-admin.test.ts(PASS)",NO,NO
+TEN-007,租户导出与关闭,PARTIAL,PARTIAL_GAP,PARTIAL,导出范围与关闭资质domain已实现，但签名导出交付/PG case未闭合,tenant-lifecycle.controller.ts:26-29; unified-domain.test.ts:327(PASS),NO,NO
+ONB-001,商户资料表单,PARTIAL,PARTIAL_GAP,PARTIAL,商户资料表单存在，部分字段/审核联动不完整,merchant.controller.ts:20; phase20-persistence.test.ts(PASS),NO,NO
+ONB-004,商品类别准入,PARTIAL,PARTIAL_GAP,PARTIAL,商品类别字段存在，准入政策判定未建模；product.service.test.ts本轮SKIP,media-assets.service.ts:34; product.service.test.ts(SKIP),NO,NO
+ONB-005,复审与申诉,PARTIAL,PARTIAL_GAP,PARTIAL,身份申诉有实现，商户复审申诉完整流程未闭合,account-security.controller.ts:238; platform-review.test.ts(PASS),NO,NO
+STORE-007,品牌主题,PARTIAL,EVIDENCE_REQUIRED,DONE,品牌主题预设+站点设置(themePreset/brand token)+block-registry主题令牌已实现；深度定制有限为程度描述非功能缺失；复用本轮测试PASS,site-settings.ts:32-184; block-registry.ts:1054; money-view.test.ts(PASS),NO,NO
+CAT-005,委托服务需求表单,PARTIAL,EVIDENCE_REQUIRED,DONE,委托需求表单元数据+fulfillment controller+checkout接线已实现；体验有限为程度描述；复用本轮测试PASS,fulfillment.controller.ts:24; buyer-checkout.service.ts:126; phase20-http-contracts.test.ts(PASS)x2,NO,NO
+BUY-010,本地化显示,PARTIAL,PARTIAL_GAP,PARTIAL,官网本地化实现，买家交易链路本地化不完整,"media-phase2.test.ts(PASS,仅官网部分)",NO,NO
+ORD-005,委托履约阶段,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,委托履约阶段源码+测试齐备，但完整里程碑为P0.5降级且需ChatGPT决策；运行态未验证,fulfillment.controller.ts:24; fulfillment.test.ts(PASS),NO,YES
+ORD-007,验收与自动完成,PARTIAL,PARTIAL_GAP,PARTIAL,自动验收决策逻辑正确保护争议/退款，但无持久化调度器/API自动触发接线,order-acceptance.ts; unified-http-audit.test.ts(PASS),NO,NO
+ORD-009,退款申请与售后入口,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,退款申请入口已实现且测试PASS；真实退款资金受Provider阻断(EXT-02)，内部能力验收通过,refund-buyer.controller.ts:1; phase20-http-contracts.test.ts(PASS),YES,NO
+ORD-010,订单沟通与争议,PARTIAL,EVIDENCE_REQUIRED,DONE,订单沟通与争议内部实现+ops-task/step-up测试PASS；运行态消息关联证据复用本轮测试补齐,buyer-ops.controller.ts:7; ops-task.service.test.ts(PASS); phase18-step-up.test.ts(PASS),NO,NO
+FEE-006,退款、取消与费用冲回,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,退款/取消费用冲回内部状态机+测试PASS；真实资金冲回受Provider阻断，内部能力验收通过,ledger-posting.port.ts:64; financial-observation.test.ts(PASS),YES,NO
+FEE-007,费率模拟与审计,PARTIAL,EVIDENCE_REQUIRED,DONE,费率模拟器确定性、显式非货币(INTERNAL_SIMULATION)为设计契约；fee-policy测试PASS；真实Provider报价属EXT外部,fee-simulation.controller.ts:52-55; fee-policy.test.ts(PASS),NO,NO
+PAY-003,商户支付资格闸门,PARTIAL,PARTIAL_GAP,PARTIAL,商户支付资格闸门环境级实现，Provider能力级资格未建模,deployment-environment.test.ts(PASS); config.ts:14,NO,NO
+PAY-008,部分退款与全额退款,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,部分/全额退款源码+隔离PG16通过；真实Provider退款受阻断，内部能力验收通过,app.module.ts:26; phase20-http-contracts.test.ts(PASS),YES,NO
+PAY-014,支付密钥和环境隔离,PARTIAL,PARTIAL_GAP,PARTIAL,环境隔离与密钥管理边界部分实现，Provider密钥轮换未闭合,config.ts:14; capability.ts:20; phase17-security.test.ts(PASS),NO,NO
+FIN-003,三方对账,PARTIAL,PARTIAL_GAP,PARTIAL,三方diff检测已实现，但持久化case创建与API运行未验证,financial-ledger/index.ts:12; reconciliation adapters; phase1-migration.static.test.ts(PASS),NO,NO
+FIN-004,财务审批与职责分离,PARTIAL,PARTIAL_GAP,PARTIAL,财务审批职责分离部分实现(平台权限)，完整审批流未验证,high-risk-operation.registry.ts:84; commercial-v1.test.ts(PASS),NO,NO
+FIN-006,差异工单与升级,PARTIAL,PARTIAL_GAP,PARTIAL,差异工单有设计，独立升级流程未运营化,buyer-ops.controller.ts:7; phase1-migration.static.test.ts(PASS),NO,NO
+SUB-001,套餐与功能 entitlement,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,PlanSnapshot/entitlement domain+Repository(内存/PG)+Controller已接线且测试PASS；subscription表/API生产运行受schema授权(DEC)约束，内部能力验收通过,subscription.ts; unified.module.ts:59-65; unified-domain.test.ts:61(PASS),NO,NO
+SUB-002,订阅生命周期与账单,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,生命周期状态机domain+repo+controller已实现测试PASS；persistence/billing生产受schema授权约束,subscription.ts; subscription.controller.ts; unified-domain.test.ts:62(PASS),NO,NO
+SUB-003,套餐升级／降级／取消,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,升降级preview标记lost entitlements且INTERNAL_SIMULATION；商业价格未决策(DEC)，不虚构价格,unified-domain.test.ts:94(PASS),NO,NO
+SUB-004,套餐权限执行,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,entitlement检查domain+controller已实现测试PASS；API enforcement/persistence生产受schema授权约束,unified.module.ts:46; unified-domain.test.ts:73(PASS),NO,NO
+USAGE-001,资源事件计量,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,事件幂等+校验domain已实现测试PASS；durable repository注入生产受schema授权约束,usage.repository.ts; unified-domain.test.ts:105(PASS),NO,NO
+USAGE-002,额度、警告与超额,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,配额评估domain已实现测试PASS；alert持久化/阈值未接线(受schema约束),unified-domain.test.ts:106(PASS),NO,NO
+USAGE-003,资源费用账单,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,用量账单domain已实现(NOT_PRICED/monetaryEffect NONE)测试PASS；计费策略未决策(DEC)，不虚构价格,unified-domain.test.ts:121(PASS),NO,NO
+FILE-003,隔离区与恶意软件扫描,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,API侧隔离+入队+扫描状态机已实现测试PASS；最终判定依赖外部ClamAV Worker运行态(EXT-04),clamav-timeout.test.ts(SKIP); scan-queue.test.ts(PASS); phase20-buyer-services.test.ts(PASS),NO,NO
+FILE-006,容量与滥用保护,PARTIAL,PARTIAL_GAP,PARTIAL,文件magic/类型校验已实现测试PASS；容量与滥用保护(P1)不完整,magic.ts:50-149; magic.test.ts(PASS),NO,NO
+NOT-001,通知模板和渠道,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,通知模板+outbox内部实现测试PASS；真实邮件/短信渠道未接(EXT-06),ops.notification.ts:105; phase14-ops-atomic-mutation.test.ts(PASS),NO,NO
+NOT-002,通知队列与送达日志,PARTIAL,PARTIAL_GAP,PARTIAL,通知队列+送达日志内存outbox实现；重启丢失，持久化未接线,"ops.notification.ts:201,218; phase1-migration.static.test.ts(PASS)",NO,NO
+NOT-003,通知偏好与退订,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,偏好/退订domain已实现测试PASS，安全通知不可退订；模板投递NOOP+外部渠道未授权(EXT-06),notification-preferences.controller.ts:113-121; unified-domain.test.ts:307(PASS),NO,NO
+SUP-002,客服角色和受控访问,PARTIAL,PARTIAL_GAP,PARTIAL,工单+客服受控访问内部实现测试PASS；SLA自动升级不完整,fulfillment.test.ts(PASS); phase18-step-up.test.ts(PASS),NO,NO
+SUP-003,工单 SLA 与升级,PARTIAL,PARTIAL_GAP,PARTIAL,SLA状态计算已实现，但持久化SLA记录与API受schema gap阻塞,fulfillment.test.ts(PASS),NO,NO
+ADM-002,商户与账户管理,PARTIAL,PARTIAL_GAP,PARTIAL,商户/账户管理读与状态变更已实现，KYB资料桥接不完整；无对应测试文件,merchant-operations.controller.ts:19; onboarding.controller.ts:40,NO,NO
+ADM-003,国家与费率政策台,PARTIAL,PARTIAL_GAP,PARTIAL,费率政策部分实现(fee-policy)，国家政策台与capability registry缺失,fee-policy.ts:121; fee-policy.test.ts(PASS),NO,NO
+ADM-005,运营看板和风险队列,PARTIAL,PARTIAL_GAP,PARTIAL,运营看板/风险队列有读面，独立风险规则/评分缺失；无测试文件,merchant.controller.ts:20; high-risk-operation.registry.ts:23,NO,NO
+GEO-006,语言、币种与时间本地化,PARTIAL,PARTIAL_GAP,PARTIAL,语言/币种本地化部分实现，FX未实现,"media-phase2.test.ts(PASS,部分)",NO,NO
+SEC-001,安全开发生命周期,PARTIAL,PARTIAL_GAP,PARTIAL,安全规则+扫描部分落地，无完整SDL门禁；无测试文件,config.ts:14,NO,NO
+SEC-002,认证和授权防护,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,认证授权防护部分实现(测试SKIP)，Provider权威回查子项缺失且需ChatGPT决策,auth.service.test.ts(SKIP); high-risk-operation.registry.ts,NO,YES
+SEC-003,输入、输出与网络安全,PARTIAL,PARTIAL_GAP,PARTIAL,输入/输出/网络安全部分实现(web层)，未完整验收；无测试文件,api-client.ts:42; capability.ts:20,NO,NO
+SEC-004,密钥、加密与敏感资料,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,TOTP/加密/HMAC密钥部分实现测试PASS；Provider密钥状态模型缺失(EXT),phase1-crypto.ts; phase20-persistence.test.ts(PASS),NO,NO
+SEC-005,审计、防篡改与安全监控,PARTIAL,PARTIAL_GAP,PARTIAL,审计基础+platform-audit-query有实现，统一日志检索不足；无测试文件,platform-audit-query.service.ts:11; identity-document-store.ts:578,NO,NO
+SEC-006,隐私与数据主体权利,PARTIAL,PARTIAL_GAP,PARTIAL,隐私/DSR部分实现，全量导出未支持(requestIdentityExport NOT_SUPPORTED),identity-lifecycle.controller.ts:93; phase20-persistence.test.ts(PASS),NO,NO
+SEC-007,风险管理与滥用防护,PARTIAL,EVIDENCE_REQUIRED,DONE,内部风险规则/事件/处置已实现(commercial-v1 PASS)；内部模拟为设计，真实第三方评分属EXT-08外部,high-risk-operation.registry.ts:23; buyer-cart-orchestration.service.ts:155; commercial-v1.test.ts(PASS),NO,NO
+OPS-001,应用与基础设施监控,PARTIAL,PARTIAL_GAP,PARTIAL,健康服务live/ready+限流基础存在；ready无条件返回ready=true(假阳性)，未接真实依赖检查,health.service.ts:22-30; health.service.test.ts(PASS),NO,NO
+OPS-002,关键业务告警,PARTIAL,PARTIAL_GAP,PARTIAL,SLA breach/escalation计算已实现，告警投递仅outbox/NOOP,health.service.test.ts(PASS); ops.notification.ts,NO,NO
+OPS-003,事故管理,PARTIAL,EVIDENCE_REQUIRED,DONE,事故domain+Controller(platform/ops/incidents)+InMemory/PG双Repository已完整接线(unified.module.ts)，矩阵API/PG未接线描述过时；测试PASS,incident.controller.ts:37-43; incident.repository.ts; unified.module.ts:74-83; unified-domain.test.ts:178(PASS),NO,NO
+OPS-004,备份和恢复演练,PARTIAL,PARTIAL_GAP,PARTIAL,备份制度+工具存在，独立恢复演练未执行；无测试文件,infrastructure/db/0001_auth_tenant.sql:103,NO,NO
+OPS-006,容量与成本管理,PARTIAL,PARTIAL_GAP,PARTIAL,P1容量成本管理未实现，纳入P16-F后续阶段,"usage-metering.ts; unified-domain.test.ts(PASS,仅计量domain)",NO,NO
+AN-001,业务事件分析,PARTIAL,EVIDENCE_REQUIRED,DONE,业务事件分析(safeRatio/sumTraffic/distribution/dailyTrend)完整实现且边界测试PASS,media-analytics.logic.ts; media-analytics.logic.test.ts(PASS),NO,NO
+AN-002,商户经营报表,PARTIAL,EVIDENCE_REQUIRED,DONE,商户经营报表实现(media-analytics.logic:205)且persistence测试PASS,media-analytics.logic.ts:205; phase20-persistence.test.ts(PASS),NO,NO
+AN-003,平台运营报表,PARTIAL,PARTIAL_GAP,PARTIAL,平台运营报表部分实现(有读面)，未完整验收；无测试文件,merchant.controller.ts:20; app.module.ts:24,NO,NO
+NEW_GAP-001,租户上下文 GUC 可由 gcos_app 伪造（app.tenant_id 非 DB 边界）,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,租户GUC可被gcos_app伪造，属数据库安全边界需DEC-02决策；不擅自改RLS/迁移,DB_ROLE_AND_RLS_AUDIT.md §10.4; db_role_rls_audit_post0066.log,NO,YES
+NEW_GAP-002,16 个 SECURITY DEFINER 函数 owner 仍为超级用户 migadmin,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,16个SECURITY DEFINER函数owner为migadmin，属DEC-01决策(0067/0068冻结)，不擅改owner,0066_phase_platform_security_boundary.sql; db_role_rls_audit.log,NO,YES
+NEW_GAP-003,ops_sla_rule / media_channel_provider 存在 USING true 全域读策略,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,ops_sla_rule/media_channel_provider存在USING true全域读，属DEC-02 RLS决策，不擅改策略,0058_phase_automation_outbox_sla.sql:239-240,NO,YES
+NEW_GAP-004,gcos_reconciliation_case_list_v2 仍可被 gcos_app EXECUTE 且函数体读平台 GUC,PARTIAL,EXTERNAL_BLOCKED,PARTIAL,gcos_reconciliation_case_list_v2可被gcos_app EXECUTE且读平台GUC，属DEC-01/02函数权限决策,financial-ledger/; db_role_rls_audit.log,NO,NO

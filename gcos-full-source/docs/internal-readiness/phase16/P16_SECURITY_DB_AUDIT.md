@@ -2,7 +2,7 @@
 
 审计角色：独立只读审计（未修改任何源码、配置、数据库、迁移控制表）
 审计日期：2026-12-07
-审计范围：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+审计范围：`<AUTHORITY_WORKSPACE>`
 权威 PRD：`baseline/m0/01_PRD/GCOS_Core_Product_Production_PRD_v2.2.docx`，实测 SHA-256 `771f4cd711d13868645b787e0607fc5b5ad3578b93d7c0a130556557c2c132fd`，与任务书一致。
 
 **总体结论：`COMMERCIAL_RELEASE: NOT_READY`。**

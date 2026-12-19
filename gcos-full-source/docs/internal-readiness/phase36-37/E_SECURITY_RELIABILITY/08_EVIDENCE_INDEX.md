@@ -78,7 +78,7 @@ TASK_ID: `GCOS-P36P37-E-SEC-01`
 - 最终状态：9 个 W3 文件已按 team-lead 授权同步（06 §8）；其后 Task #20 完成 **E→CURRENT 全量镜像同步**（06 §9），CURRENT 58331→58885 文件、969813449→1162517685 字节，权威清单 58866 路径逐项复扫 **0 漂移**，KEY_HASH 44/44、RESTORE 35/35、DELTA=0/0、TSV byte-identical。
 - `evidence/phase36_fullsync_pre/`：全量同步前回滚快照（8 件产物副本 + `keyfiles_flat/k001..k044` 44 个 keyFiles CURRENT 原件 + `KEYFILES_CURRENT_PRE_SHA256.tsv` + `PRE_SNAPSHOT_SUMMARY.json` + `E_VS_CURRENT_DIFF.tsv`），可回滚。
 - `evidence/phase36_fullsync_post/`：权威复扫结果 `AUTHORITATIVE_COMPARE.json` + `POST_RESCAN_DIFF.tsv`（27 项非权威差异明细）。
-- 逐文件 SHA256 对照见 06 报告 §3、§8、§9；所有回滚只需用对应 pre 副本覆盖 I:\GCOS 文件。
+- 逐文件 SHA256 对照见 06 报告 §3、§8、§9；所有回滚只需用对应 pre 副本覆盖 <BACKUP_ROOT> 文件。
 
 ## 5. 冻结文件哈希（本组未触碰）
 

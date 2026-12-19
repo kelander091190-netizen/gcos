@@ -7,7 +7,7 @@
 
 ```text
 backup_id: GCOS_BACKUP_20261203_005341
-path: I:\GCOS\GCOS_BACKUP_20261203_005341
+path: <BACKUP_ROOT>\GCOS_BACKUP_20261203_005341
 file_count: 11,495
 total_bytes: 1,581,637,464
 zip_count: 22

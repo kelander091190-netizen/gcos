@@ -4,7 +4,7 @@
 - 负责人：w3-lead
 - 性质：**只读源码核查**，未修改任何源码 / Migration / DB / 配置
 - 基线：`delivery/full-source-20261214` HEAD `cb31952c24cb1d11064865a30fb5cb539fafd9d5`（team-lead 提供口径；本轮只读未提交）
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 结论摘要
 

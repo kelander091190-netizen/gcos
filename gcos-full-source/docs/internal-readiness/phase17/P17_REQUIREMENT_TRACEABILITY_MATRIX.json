@@ -1,0 +1,3850 @@
+[
+  {
+    "id": "AUTH-001",
+    "requirement": "邮箱注册与唯一身份",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1105；docs/prd-audit/PRD_V22_SOURCE.md L1105）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "apps/api/src/auth/auth.controller.ts:27 POST /auth/register; auth.service.ts register()",
+    "test": "apps/api/src/auth/auth.service.test.ts",
+    "evidence": "internal-platform-completion REGRESSION_TEST.log (887 PASS)",
+    "status": "PARTIAL",
+    "gap": "注册与唯一身份实现；但邮箱验证/滥用防护未落地，非完整账户闭环",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AUTH-002",
+    "requirement": "邮箱验证与滥用防护",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1127；docs/prd-audit/PRD_V22_SOURCE.md L1127）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "apps/api/src/auth/account-security.controller.ts:58/76 email-verification/request|confirm；account-security.service.ts issueEmailVerification/verifyEmail",
+    "test": "apps/api/src/auth/account-security.service.test.ts",
+    "evidence": "无；P17: docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/runtime/P17_GATE_TEST.log: phase17-security.test.ts 9/9",
+    "status": "PARTIAL",
+    "gap": "历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 实际提供 email-verification/request(58) 与 confirm(76)，service 含 issueEmailVerification/verifyEmail；但滥用防护限流覆盖与生产邮件投递未授权，故 PARTIAL",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/runtime/P17_GATE_TEST.log: phase17-security.test.ts 9/9",
+      "note": "Token delivery is now fail-closed (development + explicit literal flag only); production HTTP response never carries a usable token. 生产邮件投递仍未授权，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "AUTH-003",
+    "requirement": "登录、会话和登出",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1145；docs/prd-audit/PRD_V22_SOURCE.md L1145）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "auth.controller.ts:47/67 POST login/logout, :76 GET me；platform-auth.controller.ts 独立平台会话",
+    "test": "auth.service.test.ts、session 相关测试",
+    "evidence": "Buyer/Guest 授权 D-1~D-13、平台会话测试 PASS",
+    "status": "DONE",
+    "gap": "登录/会话/登出有真实 API 与测试",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AUTH-004",
+    "requirement": "多因素认证",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1163；docs/prd-audit/PRD_V22_SOURCE.md L1163）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "apps/api/src/auth/account-security.controller.ts:130/138/156/179/201 mfa enroll|confirm|unbind|recovery/request|recovery/complete；mfa-policy.ts；mfa-enforcement.interceptor.ts",
+    "test": "apps/api/src/auth/account-security.service.test.ts；mfa-real-flow.runtime.integration.test.ts；phase9-mfa-recovery.static.test.ts",
+    "evidence": "无；P17: docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; phase17-security.test.ts",
+    "status": "PARTIAL",
+    "gap": "历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 提供 mfa/enroll(130)/confirm(138)/unbind(156)/recovery/request(179)/recovery/complete(201)，并有 mfa-policy.ts、mfa-enforcement.interceptor.ts 与 recovery 测试；商业 MFA enforce=shadow 未授权上线，故 PARTIAL",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; phase17-security.test.ts",
+      "note": "MFA 恢复邮件令牌哈希校验、真实角色枚举与 legal_hold_release step-up 声明已修复并有负向测试；商业 enforce 未授权，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "AUTH-005",
+    "requirement": "密码重置与账户恢复",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1181；docs/prd-audit/PRD_V22_SOURCE.md L1181）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "apps/api/src/auth/account-security.controller.ts:94/112 password-reset/request|confirm；account-security.service.ts issuePasswordReset/resetPassword",
+    "test": "apps/api/src/auth/account-security.service.test.ts",
+    "evidence": "无；P17: docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; phase17-security.test.ts",
+    "status": "PARTIAL",
+    "gap": "历史矩阵标 NOT_IMPLEMENTED 系失真：password-reset/request(94)/confirm(112) 与 issuePasswordReset/resetPassword 已实现；生产邮件送达链路未授权，故 PARTIAL",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 4
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; phase17-security.test.ts",
+      "note": "密码重置令牌仅在显式开发模拟下本地交付，生产 fail-closed；生产邮件链路未授权，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "AUTH-006",
+    "requirement": "账户资料与联系方式变更",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1197；docs/prd-audit/PRD_V22_SOURCE.md L1197）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "auth.controller.ts GET me；merchant.controller.ts PATCH profile；account 页面存在",
+    "test": "merchant controller 测试",
+    "evidence": "website-remediation 报告 §1",
+    "status": "PARTIAL",
+    "gap": "部分资料可改（商户 profile）；登录邮箱/密码修改未开放（历史 F-14 类）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AUTH-007",
+    "requirement": "账号限制与申诉",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1213；docs/prd-audit/PRD_V22_SOURCE.md L1213）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "platform-ops.controller.ts:457 POST users/:id/status（平台侧）；identity appealDecision",
+    "test": "identity/platform-review.test.ts",
+    "evidence": "internal-platform-completion B 工作包",
+    "status": "PARTIAL",
+    "gap": "平台用户限制与身份申诉有内部实现；账户级限制/申诉闭环不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AUTH-008",
+    "requirement": "数据导出与账户关闭",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1231；docs/prd-audit/PRD_V22_SOURCE.md L1231）",
+    "module": "身份认证与账户安全",
+    "client": "三端",
+    "code": "无账户关闭/数据导出 API（identity requestIdentityExport 为 NOT_SUPPORTED_IN_SOURCE_IMPL 且仅身份资料）",
+    "test": "无",
+    "evidence": "无",
+    "status": "PARTIAL",
+    "gap": "account-lifecycle 提供身份导出/删除编排，但 requestIdentityExport 源实现为 NOT_SUPPORTED_IN_SOURCE_IMPL 且仅身份资料；账户关闭与全量数据导出未闭合",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-001",
+    "requirement": "Tenant 创建",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1251；docs/prd-audit/PRD_V22_SOURCE.md L1251）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "0001_auth_tenant.sql；db/database.module.ts withTenant/withAuthenticatedTenant；auth register 建 tenant",
+    "test": "db/database.module.test、auth 测试",
+    "evidence": "credgen 安全测试、PG16 迁移 0001 PASS（历史）",
+    "status": "DONE",
+    "gap": "Tenant 创建与上下文解析有真实持久化与安全门禁",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-002",
+    "requirement": "Tenant 上下文解析",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1269；docs/prd-audit/PRD_V22_SOURCE.md L1269）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "0001_auth_tenant.sql；db/database.module.ts withTenant/withAuthenticatedTenant；auth register 建 tenant",
+    "test": "db/database.module.test、auth 测试",
+    "evidence": "credgen 安全测试、PG16 迁移 0001 PASS（历史）",
+    "status": "DONE",
+    "gap": "Tenant 创建与上下文解析有真实持久化与安全门禁",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-003",
+    "requirement": "团队邀请",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1287；docs/prd-audit/PRD_V22_SOURCE.md L1287）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "0001 membership 表；platform-ops users/:id/role；商户侧仅 owner 断言",
+    "test": "platform-admin.test.ts",
+    "evidence": "internal-platform-completion B 工作包",
+    "status": "PARTIAL",
+    "gap": "平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-004",
+    "requirement": "角色分配和撤销",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1305；docs/prd-audit/PRD_V22_SOURCE.md L1305）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "0001 membership 表；platform-ops users/:id/role；商户侧仅 owner 断言",
+    "test": "platform-admin.test.ts",
+    "evidence": "internal-platform-completion B 工作包；P17: docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; phase1-cross-module.test.ts / provider-foundation.test.ts",
+    "status": "PARTIAL",
+    "gap": "平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; phase1-cross-module.test.ts / provider-foundation.test.ts",
+      "note": "onboarding 权限位映射到 DB 矩阵已有角色、跨租户负向测试通过；团队细粒度 RBAC 仍未完整，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "TEN-005",
+    "requirement": "组织状态",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1323；docs/prd-audit/PRD_V22_SOURCE.md L1323）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "0001 tenant.status + 0009 lifecycle；platform.controller.ts:47 POST merchants/:id/status",
+    "test": "platform 测试",
+    "evidence": "PG16 0009 lifecycle PASS（历史）",
+    "status": "DONE",
+    "gap": "组织状态机完整",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-006",
+    "requirement": "多租户隔离",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1339；docs/prd-audit/PRD_V22_SOURCE.md L1339）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "db/database.module.ts SET LOCAL + ULID 校验；RLS/FORCE RLS 全表；跨租户负向测试",
+    "test": "order-settlement-transaction.test、credgen 安全测试",
+    "evidence": "K4 隔离 + credgen A 118 PASS、PAY-EI 34/34",
+    "status": "DONE",
+    "gap": "多租户隔离有源码、测试与 PG16 证据",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "TEN-007",
+    "requirement": "租户导出与关闭",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1359；docs/prd-audit/PRD_V22_SOURCE.md L1359）",
+    "module": "多租户与团队",
+    "client": "平台/商户",
+    "code": "无租户导出/关闭 API",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "全库无 tenant export/close API；account-lifecycle 仅限个人账户生命周期",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 7
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ONB-001",
+    "requirement": "商户资料表单",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1377；docs/prd-audit/PRD_V22_SOURCE.md L1377）",
+    "module": "商户准入",
+    "client": "商户/平台",
+    "code": "merchant-operations.service.ts getProfile/patchProfile；dashboard/settings 表单",
+    "test": "merchant 测试",
+    "evidence": "website-remediation 报告",
+    "status": "PARTIAL",
+    "gap": "商户资料表单存在，但部分字段/审核联动不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ONB-002",
+    "requirement": "平台审核工作流",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1395；docs/prd-audit/PRD_V22_SOURCE.md L1395）",
+    "module": "商户准入",
+    "client": "商户/平台",
+    "code": "platform/platform-operations.service.ts merchant-reviews/decide；0007/0026 merchant_review 表；merchant-kyb.controller",
+    "test": "platform-review.test.ts、identity 测试",
+    "evidence": "internal-platform-completion C/D 工作包（源码+离线测试 PASS）",
+    "status": "PARTIAL",
+    "gap": "平台审核工作流有源码与测试；运行态 PG16 与真实审核数据未验证",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ONB-003",
+    "requirement": "Provider onboarding 独立状态",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1413；docs/prd-audit/PRD_V22_SOURCE.md L1413）",
+    "module": "商户准入",
+    "client": "商户/平台",
+    "code": "identity/merchant-kyb.controller.ts:20 GET status；identity.types.ts provider_verification=NOT_PERFORMED",
+    "test": "identity/internal-simulation.test.ts",
+    "evidence": "POST_E SEC-04 PARTIAL；P17: docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; provider-foundation.test.ts",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "Provider onboarding 真实状态依赖 Provider 合同与 Sandbox；当前仅独立状态字段与内部模拟",
+    "dependency": "Provider onboarding 真实状态依赖 Provider 合同与 Sandbox；当前仅独立状态字段与内部模拟",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusBefore": "BLOCKED_EXTERNAL",
+      "statusAfter": "BLOCKED_EXTERNAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; provider-foundation.test.ts",
+      "note": "客户端提交的 Provider 权威状态被服务端覆盖为未验证值；真实 Provider/Sandbox 仍为阻塞项，维持 BLOCKED_EXTERNAL。"
+    }
+  },
+  {
+    "id": "ONB-004",
+    "requirement": "商品类别准入",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1431；docs/prd-audit/PRD_V22_SOURCE.md L1431）",
+    "module": "商户准入",
+    "client": "商户/平台",
+    "code": "product 分类字段 category；无独立准入规则引擎",
+    "test": "product.service.test.ts",
+    "evidence": "无",
+    "status": "PARTIAL",
+    "gap": "商品类别字段存在，准入政策判定未建模",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ONB-005",
+    "requirement": "复审与申诉",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1449；docs/prd-audit/PRD_V22_SOURCE.md L1449）",
+    "module": "商户准入",
+    "client": "商户/平台",
+    "code": "identity-lifecycle.controller.ts:152 appeal；platform review decision",
+    "test": "platform-review.test.ts",
+    "evidence": "internal-platform-completion C",
+    "status": "PARTIAL",
+    "gap": "身份申诉有内部实现；商户复审申诉完整流程未闭合",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-001",
+    "requirement": "店铺创建和标识",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1467；docs/prd-audit/PRD_V22_SOURCE.md L1467）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "store.controller.ts POST/GET/PATCH/:id/publish/:id/pause/:id/resume；0002_store.sql",
+    "test": "store 相关测试",
+    "evidence": "功能完整性审计 COMPLETE + PG16 0002 历史 PASS",
+    "status": "DONE",
+    "gap": "店铺创建/暂停/恢复有真实 API 与持久化",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-002",
+    "requirement": "GCOS 子域名",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1483；docs/prd-audit/PRD_V22_SOURCE.md L1483）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "store 子域名 slug 字段；public-store controller；s/[slug] 路由",
+    "test": "public-order 测试",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "GCOS 子域名与公开店铺已实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-003",
+    "requirement": "自定义域名",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1501；docs/prd-audit/PRD_V22_SOURCE.md L1501）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "store.controller.ts 无自定义域名路由；PRD 0.3 明确降级 P0.5；C2 域名降级规则在补充规格",
+    "test": "无",
+    "evidence": "PRD 0.3 降级决策、v2.1 补充 C2",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "自定义域名 PRD 0.3 明确降级 P0.5；C2 降级规则已在补充规格，工程实现待授权",
+    "dependency": "自定义域名 PRD 0.3 明确降级 P0.5；C2 降级规则已在补充规格，工程实现待授权",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-004",
+    "requirement": "模板和区块编辑",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1521；docs/prd-audit/PRD_V22_SOURCE.md L1521）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "website.controller.ts pages CRUD/draft/publish/rollback；website-editor 组件",
+    "test": "website-api.w2.test.ts、website-w2.service.test.ts",
+    "evidence": "website-remediation 报告 E 域 PASS；P17: docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md; phase17-responsive.test.ts",
+    "status": "DONE",
+    "gap": "模板与区块编辑（2 套 starter）完整实现并测试",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md; phase17-responsive.test.ts",
+      "note": "props.responsive 已参与唯一 renderer 输出，多断点与键盘/Modal a11y 有回归；多选/组合/自由定位仍 PARTIAL。"
+    }
+  },
+  {
+    "id": "STORE-005",
+    "requirement": "页面发布和回滚",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1539；docs/prd-audit/PRD_V22_SOURCE.md L1539）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "website.controller.ts publish/unpublish/rollback/releases；0011/0012",
+    "test": "website 测试",
+    "evidence": "website-remediation E 域 PASS；P17: docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md; docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json",
+    "status": "DONE",
+    "gap": "页面发布与回滚实现并接线",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md; docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json",
+      "note": "保存/预览/公开发布链路在隔离环境经浏览器验证；生产发布未授权，状态不变。"
+    }
+  },
+  {
+    "id": "STORE-006",
+    "requirement": "SEO 与搜索",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1557；docs/prd-audit/PRD_V22_SOURCE.md L1557）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "website SEO generateMetadata；sitemap.ts/robots.ts 未生成",
+    "test": "website 静态测试",
+    "evidence": "website-remediation §2 未完成项 2",
+    "status": "PARTIAL",
+    "gap": "generateMetadata SEO 已实现；robots 有 2 文件命中，sitemap 全库 0 命中，SEO/search 未闭合",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-007",
+    "requirement": "品牌主题",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1575；docs/prd-audit/PRD_V22_SOURCE.md L1575）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "website theme-presets 路由 + settings；品牌主题字段",
+    "test": "website-api.w2.test.ts",
+    "evidence": "website-remediation E",
+    "status": "PARTIAL",
+    "gap": "主题预设与站点设置实现；深度品牌定制有限",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "STORE-008",
+    "requirement": "店铺暂停",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1591；docs/prd-audit/PRD_V22_SOURCE.md L1591）",
+    "module": "店铺与建站",
+    "client": "商户",
+    "code": "store.controller.ts POST/GET/PATCH/:id/publish/:id/pause/:id/resume；0002_store.sql",
+    "test": "store 相关测试",
+    "evidence": "功能完整性审计 COMPLETE + PG16 0002 历史 PASS",
+    "status": "DONE",
+    "gap": "店铺创建/暂停/恢复有真实 API 与持久化",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-001",
+    "requirement": "商品类型与分类",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1611；docs/prd-audit/PRD_V22_SOURCE.md L1611）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段",
+    "test": "product.service.test.ts",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "商品类型/草稿发布/版本审计实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-002",
+    "requirement": "商品草稿与发布",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1629；docs/prd-audit/PRD_V22_SOURCE.md L1629）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段",
+    "test": "product.service.test.ts",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "商品类型/草稿发布/版本审计实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-003",
+    "requirement": "价格与可售范围",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1649；docs/prd-audit/PRD_V22_SOURCE.md L1649）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "product 价格最小货币单位字段；quote snapshot 定价",
+    "test": "product/quote 测试",
+    "evidence": "金额一致 P0 门禁",
+    "status": "DONE",
+    "gap": "价格与可售范围实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-004",
+    "requirement": "数字商品文件关联",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1669；docs/prd-audit/PRD_V22_SOURCE.md L1669）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "file.assertAttachable；product 文件关联；0003/0005",
+    "test": "file 测试",
+    "evidence": "功能完整性审计",
+    "status": "PARTIAL",
+    "gap": "数字商品文件关联有实现；深层授权校验依赖文件模块",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-005",
+    "requirement": "委托服务需求表单",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1687；docs/prd-audit/PRD_V22_SOURCE.md L1687）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "fulfillment.service-profiles；quote 委托报价；product form",
+    "test": "fulfillment.test.ts",
+    "evidence": "internal-platform-completion C",
+    "status": "PARTIAL",
+    "gap": "委托需求表单元数据实现；完整委托表单体验有限",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-006",
+    "requirement": "委托套餐与加购项",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1705；docs/prd-audit/PRD_V22_SOURCE.md L1705）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "P1；PRD 0.3 明确降级 P0.5",
+    "test": "无",
+    "evidence": "PRD 0.3 降级决策",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "PRD 0.3 明确 P1 降级 P0.5",
+    "dependency": "PRD 0.3 明确 P1 降级 P0.5",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-007",
+    "requirement": "商品库存与购买限制",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1723；docs/prd-audit/PRD_V22_SOURCE.md L1723）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "P1；PRD 0.3 明确降级 P0.5",
+    "test": "无",
+    "evidence": "PRD 0.3 降级决策",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "PRD 0.3 明确 P1 降级 P0.5",
+    "dependency": "PRD 0.3 明确 P1 降级 P0.5",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-008",
+    "requirement": "折扣与优惠码",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1741；docs/prd-audit/PRD_V22_SOURCE.md L1741）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "无优惠码 API；DEC-006 MVP 不做优惠券；PRD P1",
+    "test": "无",
+    "evidence": "DEC-006 创始人默认值",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "DEC-006 MVP 不做优惠券；PRD P1",
+    "dependency": "DEC-006 MVP 不做优惠券；PRD P1",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CAT-009",
+    "requirement": "商品版本与审计",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1759；docs/prd-audit/PRD_V22_SOURCE.md L1759）",
+    "module": "商品目录",
+    "client": "商户/买家",
+    "code": "product.controller.ts GET/POST/PATCH/:id/:id/status；0004_product.sql；版本/审计字段",
+    "test": "product.service.test.ts",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "商品类型/草稿发布/版本审计实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-001",
+    "requirement": "公开店铺浏览",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1777；docs/prd-audit/PRD_V22_SOURCE.md L1777）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "public-order.controller.ts GET stores/:slug/products；buyer/session + claim request/confirm；0020 trust anchor",
+    "test": "buyer 测试、public-order 测试",
+    "evidence": "Buyer/Guest D-1~D-13 全批准 + PG16 D-7 PASS；P17: P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+    "status": "DONE",
+    "gap": "公开浏览与买家归属/认领实现并冻结",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+      "note": "公开店铺访问在真实 Edge 通过浏览器操作验证；不改变既有 DONE 判定，不扩展到生产验证。"
+    }
+  },
+  {
+    "id": "BUY-002",
+    "requirement": "买家账户与订单归属",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1795；docs/prd-audit/PRD_V22_SOURCE.md L1795）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "public-order.controller.ts GET stores/:slug/products；buyer/session + claim request/confirm；0020 trust anchor",
+    "test": "buyer 测试、public-order 测试",
+    "evidence": "Buyer/Guest D-1~D-13 全批准 + PG16 D-7 PASS",
+    "status": "DONE",
+    "gap": "公开浏览与买家归属/认领实现并冻结",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-003",
+    "requirement": "购物车范围",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1813；docs/prd-audit/PRD_V22_SOURCE.md L1813）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "cart.controller.ts + buyer-scoped-cart.controller.ts CRUD/cancel；0014/0014a",
+    "test": "cart 测试 8、buyer-scoped-cart.test",
+    "evidence": "隔离 PG 4/4、0016–0022 83/83（历史）；P17: P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+    "status": "DONE",
+    "gap": "单商户购物车实现（跨商户按 PRD 排除）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+      "note": "Cart/Quote/Checkout 与 Mock 支付在隔离环境浏览器 E2E PASS；状态维持 DONE。"
+    }
+  },
+  {
+    "id": "BUY-004",
+    "requirement": "结账前报价",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1831；docs/prd-audit/PRD_V22_SOURCE.md L1831）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge",
+    "test": "quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test",
+    "evidence": "Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7；P17: P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+    "status": "DONE",
+    "gap": "报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+      "note": "报价与费用主价展示在真实浏览器 E2E 覆盖；状态维持 DONE。"
+    }
+  },
+  {
+    "id": "BUY-005",
+    "requirement": "强制费用主价展示",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1849；docs/prd-audit/PRD_V22_SOURCE.md L1849）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge",
+    "test": "quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test",
+    "evidence": "Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7",
+    "status": "DONE",
+    "gap": "报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-006",
+    "requirement": "结账身份、条款与确认",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1869；docs/prd-audit/PRD_V22_SOURCE.md L1869）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge",
+    "test": "quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test",
+    "evidence": "Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7",
+    "status": "DONE",
+    "gap": "报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-007",
+    "requirement": "订单创建与防重复提交",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1887；docs/prd-audit/PRD_V22_SOURCE.md L1887）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge",
+    "test": "quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test",
+    "evidence": "Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7；P17: P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+    "status": "DONE",
+    "gap": "报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+      "note": "订单创建与防重复提交在隔离环境浏览器 E2E 覆盖；状态维持 DONE。"
+    }
+  },
+  {
+    "id": "BUY-008",
+    "requirement": "结账异常及过期",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1905；docs/prd-audit/PRD_V22_SOURCE.md L1905）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "quote.controller.ts create/consume；buyer-checkout.service.ts checkout；feePolicy/feeLine 计算；0021 bridge",
+    "test": "quote 测试 6、checkout 测试 4、buyer-checkout.runtime.integration.test",
+    "evidence": "Buyer Checkout 隔离 PG/Redis/HTTP 4/4、DEF-30 30/30、冻结 D-7",
+    "status": "DONE",
+    "gap": "报价/费用主价/结账确认/防重复/异常过期在冻结链路完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-009",
+    "requirement": "买家订单中心",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1921；docs/prd-audit/PRD_V22_SOURCE.md L1921）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "buyer-order-center.controller.ts GET /buyer/orders；0029_buyer_order_list.sql；orders 页面",
+    "test": "buyer-order-center.test.ts、buyer-order-page.static.test.ts",
+    "evidence": "website-remediation A 域本轮实现 + 全量测试 PASS",
+    "status": "DONE",
+    "gap": "买家订单中心本轮新增并测试",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "BUY-010",
+    "requirement": "本地化显示",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 1939；docs/prd-audit/PRD_V22_SOURCE.md L1939）",
+    "module": "买家结账",
+    "client": "买家",
+    "code": "site-i18n 五语言官网；checkout 本地化显示有限",
+    "test": "site-i18n.test.ts",
+    "evidence": "website-remediation E 域 PASS",
+    "status": "PARTIAL",
+    "gap": "官网本地化实现；买家交易链路本地化不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-001",
+    "requirement": "订单主数据与快照",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1959；docs/prd-audit/PRD_V22_SOURCE.md L1959）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离",
+    "test": "order.service.test.ts、order-cancel.unit.test.ts",
+    "evidence": "Commerce Lifecycle 20/20、功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "订单主数据/状态分离/状态机/取消过期实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-002",
+    "requirement": "订单与付款状态分离",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1977；docs/prd-audit/PRD_V22_SOURCE.md L1977）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离",
+    "test": "order.service.test.ts、order-cancel.unit.test.ts",
+    "evidence": "Commerce Lifecycle 20/20、功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "订单主数据/状态分离/状态机/取消过期实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-003",
+    "requirement": "订单状态机",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 1995；docs/prd-audit/PRD_V22_SOURCE.md L1995）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离",
+    "test": "order.service.test.ts、order-cancel.unit.test.ts",
+    "evidence": "Commerce Lifecycle 20/20、功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "订单主数据/状态分离/状态机/取消过期实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-004",
+    "requirement": "商户工作队列",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2013；docs/prd-audit/PRD_V22_SOURCE.md L2013）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.controller.ts listMerchantOrdersPage；merchant dashboard/orders",
+    "test": "order 测试",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "商户工作队列实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-005",
+    "requirement": "委托履约阶段",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2031；docs/prd-audit/PRD_V22_SOURCE.md L2031）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "fulfillment.controller.ts service-profiles/orders/events；FulfillmentModule；0021 bridge",
+    "test": "fulfillment.test.ts",
+    "evidence": "internal-platform-completion C 源码 + 离线测试 PASS",
+    "status": "PARTIAL",
+    "gap": "委托履约阶段有源码与测试；完整里程碑为 P0.5 降级且运行态未验证",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-006",
+    "requirement": "数字交付",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2049；docs/prd-audit/PRD_V22_SOURCE.md L2049）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.service.ts getBuyerDownload + entitlement；file download-url；0006",
+    "test": "entitlement 测试、order 测试",
+    "evidence": "功能完整性审计 COMPLETE；P17: P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+    "status": "DONE",
+    "gap": "数字交付实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusBefore": "DONE",
+      "statusAfter": "DONE",
+      "statusChange": "NONE",
+      "evidence": "P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx)",
+      "note": "数字权益交付在买家浏览器 E2E 中可见；状态维持 DONE。"
+    }
+  },
+  {
+    "id": "ORD-007",
+    "requirement": "验收与自动完成",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2067；docs/prd-audit/PRD_V22_SOURCE.md L2067）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "无验收自动完成定时器/规则",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 自动完成未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 17
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-008",
+    "requirement": "取消与过期",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2085；docs/prd-audit/PRD_V22_SOURCE.md L2085）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "order.service.ts create/mockPay/cancel/get；0006 + 0021/0022；订单与支付状态分离",
+    "test": "order.service.test.ts、order-cancel.unit.test.ts",
+    "evidence": "Commerce Lifecycle 20/20、功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "订单主数据/状态分离/状态机/取消过期实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 2,
+      "testPathsResolved": 2,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ORD-009",
+    "requirement": "退款申请与售后入口",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2103；docs/prd-audit/PRD_V22_SOURCE.md L2103）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "refund-buyer.controller.ts refund-requests；订单详情退款入口",
+    "test": "refund 测试 7",
+    "evidence": "R2 REFUND PASS（源码+PG16 隔离）；P17: docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json; docs/internal-readiness/phase17/evidence/P17_BROWSER_buyer.evidence.json",
+    "status": "PARTIAL",
+    "gap": "退款申请入口实现；真实退款受 Provider 阻断",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json; docs/internal-readiness/phase17/evidence/P17_BROWSER_buyer.evidence.json",
+      "note": "Buyer 退款入口在真实 Edge 通过浏览器操作验证（Mock/隔离 PG16）；真实 Provider 售后未闭合，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "ORD-010",
+    "requirement": "订单沟通与争议",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2121；docs/prd-audit/PRD_V22_SOURCE.md L2121）",
+    "module": "订单履约",
+    "client": "商户/买家",
+    "code": "ops dispute + ticket API（buyer/merchant/platform）；OrderMessage 部分",
+    "test": "dispute/ticket 测试 2+1",
+    "evidence": "internal-platform-completion B",
+    "status": "PARTIAL",
+    "gap": "订单沟通与争议内部实现；运行态与订单级消息关联未完全验证",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-001",
+    "requirement": "四类收入独立建模",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2143；docs/prd-audit/PRD_V22_SOURCE.md L2143）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中",
+    "test": "quote 测试、financial-ledger domain.test",
+    "evidence": "冻结费率语义 + 金额一致门禁",
+    "status": "DONE",
+    "gap": "四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 3,
+      "codePathsResolved": 3,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-002",
+    "requirement": "买家端平台服务费",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2161；docs/prd-audit/PRD_V22_SOURCE.md L2161）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中",
+    "test": "quote 测试、financial-ledger domain.test",
+    "evidence": "冻结费率语义 + 金额一致门禁",
+    "status": "DONE",
+    "gap": "四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 3,
+      "codePathsResolved": 3,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-003",
+    "requirement": "商户订单抽成",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2181；docs/prd-audit/PRD_V22_SOURCE.md L2181）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中",
+    "test": "quote 测试、financial-ledger domain.test",
+    "evidence": "冻结费率语义 + 金额一致门禁",
+    "status": "DONE",
+    "gap": "四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 3,
+      "codePathsResolved": 3,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-004",
+    "requirement": "计价与精度",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2201；docs/prd-audit/PRD_V22_SOURCE.md L2201）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中",
+    "test": "quote 测试、financial-ledger domain.test",
+    "evidence": "冻结费率语义 + 金额一致门禁",
+    "status": "DONE",
+    "gap": "四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 3,
+      "codePathsResolved": 3,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-005",
+    "requirement": "费率优先级与政策命中",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2221；docs/prd-audit/PRD_V22_SOURCE.md L2221）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "financial-ledger/domain/policy.ts、quote-snapshot-v2.ts；quote.dto.ts feeLine；platformFee/commission 符号 16/24 命中",
+    "test": "quote 测试、financial-ledger domain.test",
+    "evidence": "冻结费率语义 + 金额一致门禁",
+    "status": "DONE",
+    "gap": "四类收入/买家服务费/抽成/精度/政策命中实现（observation-only 账本）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 3,
+      "codePathsResolved": 3,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-006",
+    "requirement": "退款、取消与费用冲回",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2239；docs/prd-audit/PRD_V22_SOURCE.md L2239）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "refund 费用冲回矩阵；financial-ledger postRefundSucceeded",
+    "test": "refund 测试、posting-services.test",
+    "evidence": "R2 REFUND PASS（隔离）",
+    "status": "PARTIAL",
+    "gap": "退款冲回有源码与测试；真实资金冲回受 Provider 阻断",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FEE-007",
+    "requirement": "费率模拟与审计",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2259；docs/prd-audit/PRD_V22_SOURCE.md L2259）",
+    "module": "费率引擎",
+    "client": "平台",
+    "code": "无费率模拟与审计 API",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 费率模拟审计未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 1
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-001",
+    "requirement": "Provider Adapter 标准接口",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2282；docs/prd-audit/PRD_V22_SOURCE.md L2282）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-002",
+    "requirement": "Mock Provider",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2300；docs/prd-audit/PRD_V22_SOURCE.md L2300）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-003",
+    "requirement": "商户支付资格闸门",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2318；docs/prd-audit/PRD_V22_SOURCE.md L2318）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "order.service.ts mockPaymentAllowed；deployment-environment.ts 环境闸门",
+    "test": "deployment-environment.test.ts",
+    "evidence": "SEC-05 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "商户支付资格闸门部分实现（环境级）；Provider 能力级资格未建模",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-004",
+    "requirement": "Payment Intent 生命周期",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2336；docs/prd-audit/PRD_V22_SOURCE.md L2336）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-005",
+    "requirement": "支付创建幂等与金额校验",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2354；docs/prd-audit/PRD_V22_SOURCE.md L2354）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-006",
+    "requirement": "Webhook 验签与重放保护",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2372；docs/prd-audit/PRD_V22_SOURCE.md L2372）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-internal.controller.ts:10-13 明确无 Provider 验签；仅内部 token SHA-256 常量比较",
+    "test": "contracts webhook types（CANDIDATE）",
+    "evidence": "POST_E SEC-07 FAIL",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "Webhook 真实验签依赖 Provider signing secret 与 Sandbox；当前仅内部 token SHA-256，不可冒充商业验签",
+    "dependency": "Webhook 真实验签依赖 Provider signing secret 与 Sandbox；当前仅内部 token SHA-256，不可冒充商业验签",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "F",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-007",
+    "requirement": "买家支付返回页",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2394；docs/prd-audit/PRD_V22_SOURCE.md L2394）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "app/pay/[orderNo]/page.tsx、pay/[orderNo]/dispute",
+    "test": "web 静态测试",
+    "evidence": "功能完整性审计",
+    "status": "DONE",
+    "gap": "买家支付返回页实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-008",
+    "requirement": "部分退款与全额退款",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2412；docs/prd-audit/PRD_V22_SOURCE.md L2412）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "refund 模块全额/部分退款状态机 + 0025",
+    "test": "refund 测试 7、PG16 102/102（历史）",
+    "evidence": "R2 REFUND PASS（隔离 PG16）；P17: docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json; refund-legacy-snapshot.test.ts",
+    "status": "PARTIAL",
+    "gap": "退款源码+隔离 PG16 通过；真实 Provider 退款受阻断",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_BROWSER_E2E_SUMMARY.json; refund-legacy-snapshot.test.ts",
+      "note": "平台退款 tenant 归属校验、历史退款快照安全降级与三端浏览器 E2E 通过；真实 Provider 退款未授权，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "PAY-009",
+    "requirement": "拒付／争议",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2432；docs/prd-audit/PRD_V22_SOURCE.md L2432）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "ops dispute 状态机（内部）；PAY-009 拒付为 P1",
+    "test": "dispute-state-machine.test",
+    "evidence": "POST_E 记录拒付为外部依赖",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "真实拒付/争议依赖 Provider dispute Webhook 与合同；当前仅内部 ops dispute 状态机",
+    "dependency": "真实拒付/争议依赖 Provider dispute Webhook 与合同；当前仅内部 ops dispute 状态机",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "F",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-010",
+    "requirement": "Provider settlement 状态展示",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2452；docs/prd-audit/PRD_V22_SOURCE.md L2452）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-011",
+    "requirement": "付款方式开关",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2470；docs/prd-audit/PRD_V22_SOURCE.md L2470）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-012",
+    "requirement": "支付超时与迟到结果",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2488；docs/prd-audit/PRD_V22_SOURCE.md L2488）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "payment-intake 模块 + 冻结 PAY-SM(payment-state-machine.ts)；Mock Provider；order mockPay",
+    "test": "contracts 76/76、payment-intake 测试",
+    "evidence": "PAY-EI Mock/Sandbox PASS；PAY-SM 冻结；PAYMENT-EVENT-PERSISTENCE 34/34",
+    "status": "DONE",
+    "gap": "Provider Adapter 接口/Mock/Intent 生命周期/幂等/金额校验/settlement 展示/方式开关/超时迟到在 Mock+冻结范围完整实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-013",
+    "requirement": "真实 Provider 上线审批",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2506；docs/prd-audit/PRD_V22_SOURCE.md L2506）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": ".env.example PROVIDER_MODE=mock/B_PATH_ENABLED=false 仅配置；无真实 Provider adapter",
+    "test": "deployment-environment.test",
+    "evidence": "POST_E SEC-05/06 PARTIAL",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "真实 Provider 上线需创始人另行授权 + 合同/Sandbox/KYB 闭合，明确未授权",
+    "dependency": "真实 Provider 上线需创始人另行授权 + 合同/Sandbox/KYB 闭合，明确未授权",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "F",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "PAY-014",
+    "requirement": "支付密钥和环境隔离",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2524；docs/prd-audit/PRD_V22_SOURCE.md L2524）",
+    "module": "支付退款",
+    "client": "买家/平台",
+    "code": "deployment-environment.ts；.env.example 密钥配置边界；无硬编码密钥（安全扫描 PASS）",
+    "test": "deployment-environment.test",
+    "evidence": "website-remediation 安全扫描 PASS",
+    "status": "PARTIAL",
+    "gap": "环境隔离与密钥管理边界部分实现；Provider 密钥轮换未闭合",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-001",
+    "requirement": "不可变事件账本",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2547；docs/prd-audit/PRD_V22_SOURCE.md L2547）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "financial-ledger 0024 + append-only + 幂等；posting services",
+    "test": "financial-ledger tests 7",
+    "evidence": "FINAL SOURCE GATE PASS + PG16 Runtime PASS",
+    "status": "DONE",
+    "gap": "不可变账本与收入确认 records 实现并验收（observation-only）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-002",
+    "requirement": "GCOS 收入确认记录",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2567；docs/prd-audit/PRD_V22_SOURCE.md L2567）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "financial-ledger 0024 + append-only + 幂等；posting services",
+    "test": "financial-ledger tests 7",
+    "evidence": "FINAL SOURCE GATE PASS + PG16 Runtime PASS",
+    "status": "DONE",
+    "gap": "不可变账本与收入确认 records 实现并验收（observation-only）",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-003",
+    "requirement": "三方对账",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2585；docs/prd-audit/PRD_V22_SOURCE.md L2585）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "reconciliation.service.ts（未注册 module）；financial-observation.controller.ts GET reconciliation",
+    "test": "migration-0024.static.test",
+    "evidence": "POST_E SEC-08 PARTIAL（服务未注册）",
+    "status": "PARTIAL",
+    "gap": "reconciliation 相关实现 28 文件命中，但 reconciliation.service.ts 未注册 module，仅 financial-observation 读面，三方对账未形成完整闭环",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-004",
+    "requirement": "财务审批与职责分离",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2605；docs/prd-audit/PRD_V22_SOURCE.md L2605）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "platform guard step-up；financial approval 职责分离语义",
+    "test": "commercial-platform 测试",
+    "evidence": "POST_E FIN 相关",
+    "status": "PARTIAL",
+    "gap": "财务审批与职责分离部分实现（平台权限），完整审批流未验证",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-005",
+    "requirement": "财务导出与期间锁定",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2623；docs/prd-audit/PRD_V22_SOURCE.md L2623）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "无财务导出与期间锁定 API",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 财务导出期间锁定未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FIN-006",
+    "requirement": "差异工单与升级",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2641；docs/prd-audit/PRD_V22_SOURCE.md L2641）",
+    "module": "财务账本",
+    "client": "平台",
+    "code": "reconciliation case 设计（0024）；ops 差异工单可能为 dispute/ticket 复用",
+    "test": "migration static test",
+    "evidence": "POST_E SEC-08 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "差异工单有设计；独立升级流程未运营化",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUB-001",
+    "requirement": "套餐与功能 entitlement",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2659；docs/prd-audit/PRD_V22_SOURCE.md L2659）",
+    "module": "订阅套餐",
+    "client": "平台",
+    "code": "apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐）",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUB-002",
+    "requirement": "订阅生命周期与账单",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2677；docs/prd-audit/PRD_V22_SOURCE.md L2677）",
+    "module": "订阅套餐",
+    "client": "平台",
+    "code": "apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐）",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 1
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUB-003",
+    "requirement": "套餐升级／降级／取消",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2695；docs/prd-audit/PRD_V22_SOURCE.md L2695）",
+    "module": "订阅套餐",
+    "client": "平台",
+    "code": "apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐）",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 2
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUB-004",
+    "requirement": "套餐权限执行",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2713；docs/prd-audit/PRD_V22_SOURCE.md L2713）",
+    "module": "订阅套餐",
+    "client": "平台",
+    "code": "apps/api/src 无 subscription 模块/符号（全局 grep subscription=0）；entitlement 仅为订单交付权益，非 SaaS 订阅",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "SaaS 订阅与 entitlement 未实现（entitlement 符号属数字交付，非套餐）",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "USAGE-001",
+    "requirement": "资源事件计量",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2729；docs/prd-audit/PRD_V22_SOURCE.md L2729）",
+    "module": "用量计量",
+    "client": "平台",
+    "code": "无 usageEvent/metering/quota 符号（全局 grep=0）",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "资源事件计量/额度/账单未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 13
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "USAGE-002",
+    "requirement": "额度、警告与超额",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2747；docs/prd-audit/PRD_V22_SOURCE.md L2747）",
+    "module": "用量计量",
+    "client": "平台",
+    "code": "无 usageEvent/metering/quota 符号（全局 grep=0）",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "资源事件计量/额度/账单未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 18
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "USAGE-003",
+    "requirement": "资源费用账单",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2765；docs/prd-audit/PRD_V22_SOURCE.md L2765）",
+    "module": "用量计量",
+    "client": "平台",
+    "code": "无 usageEvent/metering/quota 符号（全局 grep=0）",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "资源事件计量/额度/账单未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 13
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-001",
+    "requirement": "私有对象存储",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2783；docs/prd-audit/PRD_V22_SOURCE.md L2783）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement",
+    "test": "file 测试 6、scan-queue.test",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "私有存储/上传授权/安全下载/版本固定/保留删除实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-002",
+    "requirement": "上传授权与预签名",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2801；docs/prd-audit/PRD_V22_SOURCE.md L2801）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement",
+    "test": "file 测试 6、scan-queue.test",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "私有存储/上传授权/安全下载/版本固定/保留删除实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-003",
+    "requirement": "隔离区与恶意软件扫描",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2819；docs/prd-audit/PRD_V22_SOURCE.md L2819）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.service.ts QUARANTINED + scan-queue.enqueue（ioredis 加固）；外部 Worker 写 PG",
+    "test": "scan-queue.test 3",
+    "evidence": "F-16 外部 Worker 运行态 NEEDS_VERIFICATION",
+    "status": "PARTIAL",
+    "gap": "API 侧隔离与入队实现；最终扫描判定依赖外部 ClamAV Worker 运行态",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-004",
+    "requirement": "安全下载授权",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2839；docs/prd-audit/PRD_V22_SOURCE.md L2839）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement",
+    "test": "file 测试 6、scan-queue.test",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "私有存储/上传授权/安全下载/版本固定/保留删除实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-005",
+    "requirement": "文件版本与交付固定",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2857；docs/prd-audit/PRD_V22_SOURCE.md L2857）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement",
+    "test": "file 测试 6、scan-queue.test",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "私有存储/上传授权/安全下载/版本固定/保留删除实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-006",
+    "requirement": "容量与滥用保护",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2875；docs/prd-audit/PRD_V22_SOURCE.md L2875）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "容量字段存在；滥用保护部分",
+    "test": "无专门测试",
+    "evidence": "无",
+    "status": "PARTIAL",
+    "gap": "P1 容量滥用保护不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "FILE-007",
+    "requirement": "保留、删除与法律保全",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2891；docs/prd-audit/PRD_V22_SOURCE.md L2891）",
+    "module": "文件与数字交付",
+    "client": "商户/买家",
+    "code": "file.controller.ts upload-intent/confirm/download-url；0003/0005；MinIO 预签名 + entitlement",
+    "test": "file 测试 6、scan-queue.test",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "私有存储/上传授权/安全下载/版本固定/保留删除实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "NOT-001",
+    "requirement": "通知模板和渠道",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2911；docs/prd-audit/PRD_V22_SOURCE.md L2911）",
+    "module": "通知消息",
+    "client": "三端",
+    "code": "ops/ops.notification.ts enqueueAndDeliver/deliver/retryOutbox；Noop sink",
+    "test": "notification-outbox.test 3",
+    "evidence": "internal-platform-completion B（LOCAL_DELIVERED）",
+    "status": "PARTIAL",
+    "gap": "通知模板/outbox 内部实现；真实渠道（邮件/短信）未接",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "NOT-002",
+    "requirement": "通知队列与送达日志",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2929；docs/prd-audit/PRD_V22_SOURCE.md L2929）",
+    "module": "通知消息",
+    "client": "三端",
+    "code": "ops.notification.ts enqueue/listOutbox/retryOutbox/relayOutbox；platform outbox 端点",
+    "test": "outbox-platform.test 8、outbox-security-static.test",
+    "evidence": "internal-platform-completion B",
+    "status": "PARTIAL",
+    "gap": "通知队列与送达日志（内存 outbox）实现；重启丢失（历史 F-06 类）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "NOT-003",
+    "requirement": "通知偏好与退订",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2947；docs/prd-audit/PRD_V22_SOURCE.md L2947）",
+    "module": "通知消息",
+    "client": "三端",
+    "code": "无通知偏好/退订 API",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 通知偏好退订未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 1
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUP-001",
+    "requirement": "支持工单",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2963；docs/prd-audit/PRD_V22_SOURCE.md L2963）",
+    "module": "客服支持",
+    "client": "三端",
+    "code": "ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机",
+    "test": "ticket-state-machine.test、platform-admin.test",
+    "evidence": "internal-platform-completion B",
+    "status": "PARTIAL",
+    "gap": "支持工单与客服受控访问内部实现；SLA 自动升级不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUP-002",
+    "requirement": "客服角色和受控访问",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 2981；docs/prd-audit/PRD_V22_SOURCE.md L2981）",
+    "module": "客服支持",
+    "client": "三端",
+    "code": "ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机",
+    "test": "ticket-state-machine.test、platform-admin.test",
+    "evidence": "internal-platform-completion B",
+    "status": "PARTIAL",
+    "gap": "支持工单与客服受控访问内部实现；SLA 自动升级不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SUP-003",
+    "requirement": "工单 SLA 与升级",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 2999；docs/prd-audit/PRD_V22_SOURCE.md L2999）",
+    "module": "客服支持",
+    "client": "三端",
+    "code": "ops ticket API 三端（buyer/merchant/platform create/list/reply/close/reopen）+ ticket 状态机",
+    "test": "ticket-state-machine.test、platform-admin.test",
+    "evidence": "internal-platform-completion B",
+    "status": "PARTIAL",
+    "gap": "支持工单与客服受控访问内部实现；SLA 自动升级不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "CMS-001",
+    "requirement": "官方内容管理",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3017；docs/prd-audit/PRD_V22_SOURCE.md L3017）",
+    "module": "官方内容",
+    "client": "平台",
+    "code": "无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态",
+    "test": "site-i18n.test（官网内容）",
+    "evidence": "PRD 0.3 降级决策；P17: docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "PRD 0.3 明确 CMS 高级工作流降级 P0.5，官网内容为代码静态",
+    "dependency": "PRD 0.3 明确 CMS 高级工作流降级 P0.5，官网内容为代码静态",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusBefore": "BLOCKED_AUTHORIZATION",
+      "statusAfter": "BLOCKED_AUTHORIZATION",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+      "note": "W3 静态站点视觉与可访问性缺口已补；PRD 0.3 高级 CMS 工作流仍为 P0.5 授权降级，维持 BLOCKED_AUTHORIZATION。"
+    }
+  },
+  {
+    "id": "CMS-002",
+    "requirement": "多语言内容回退",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3035；docs/prd-audit/PRD_V22_SOURCE.md L3035）",
+    "module": "官方内容",
+    "client": "平台",
+    "code": "无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态",
+    "test": "site-i18n.test（官网内容）",
+    "evidence": "PRD 0.3 降级决策；P17: docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "PRD 0.3 明确 CMS 高级工作流降级 P0.5",
+    "dependency": "PRD 0.3 明确 CMS 高级工作流降级 P0.5",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusBefore": "BLOCKED_AUTHORIZATION",
+      "statusAfter": "BLOCKED_AUTHORIZATION",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+      "note": "多语言静态页面回归通过；CMS 高级工作流未授权，维持 BLOCKED_AUTHORIZATION。"
+    }
+  },
+  {
+    "id": "CMS-003",
+    "requirement": "公告与维护页面",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3051；docs/prd-audit/PRD_V22_SOURCE.md L3051）",
+    "module": "官方内容",
+    "client": "平台",
+    "code": "无独立 CMS 模块；PRD 0.3 明确 CMS-001~003 高级工作流降级 P0.5；官网内容为代码静态",
+    "test": "site-i18n.test（官网内容）",
+    "evidence": "PRD 0.3 降级决策；P17: docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "PRD 0.3 明确 CMS 高级工作流降级 P0.5",
+    "dependency": "PRD 0.3 明确 CMS 高级工作流降级 P0.5",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusBefore": "BLOCKED_AUTHORIZATION",
+      "statusAfter": "BLOCKED_AUTHORIZATION",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_W3_RESPONSIVE_A11Y_REPORT.md",
+      "note": "公告/维护页面静态渲染回归通过；CMS 高级工作流未授权，维持 BLOCKED_AUTHORIZATION。"
+    }
+  },
+  {
+    "id": "ADM-001",
+    "requirement": "平台管理权限",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3067；docs/prd-audit/PRD_V22_SOURCE.md L3067）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "platform.guard.ts、commercial-platform.guard.ts、权限位 step-up",
+    "test": "platform-admin.test.ts",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "平台管理权限实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 1,
+      "testPathsResolved": 1,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ADM-002",
+    "requirement": "商户与账户管理",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3085；docs/prd-audit/PRD_V22_SOURCE.md L3085）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "platform.controller.ts merchants CRUD/status；merchant-reviews；0026",
+    "test": "platform 测试",
+    "evidence": "功能完整性审计 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "商户/账户管理读与状态变更实现；KYB 资料桥接不完整",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ADM-003",
+    "requirement": "国家与费率政策台",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3103；docs/prd-audit/PRD_V22_SOURCE.md L3103）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "国家与费率政策台：feePolicy 有实现；国家政策台缺独立界面（GEO 符号 0）",
+    "test": "quote 测试",
+    "evidence": "POST_E SEC-03 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "费率政策部分实现；国家政策台与 capability registry 缺失",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ADM-004",
+    "requirement": "Provider Capability 管理",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3121；docs/prd-audit/PRD_V22_SOURCE.md L3121）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "无 capability registry（grep=0）；.env 仅配置声明",
+    "test": "无",
+    "evidence": "POST_E SEC-03 FAIL",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "Provider Capability Registry 十项 PENDING_PROVIDER_CONFIRMATION（Phase 11），依赖真实 Provider 合同与 Sandbox 确认",
+    "dependency": "Provider Capability Registry 十项 PENDING_PROVIDER_CONFIRMATION（Phase 11），依赖真实 Provider 合同与 Sandbox 确认",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "D",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ADM-005",
+    "requirement": "运营看板和风险队列",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3139；docs/prd-audit/PRD_V22_SOURCE.md L3139）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "platform.controller.ts dashboard/orders/risk；financial-observation；ops 风险队列",
+    "test": "platform 测试",
+    "evidence": "internal-platform-completion D；P17: docs/internal-readiness/phase17/evidence/P17_BROWSER_platform.evidence.json; docs/internal-readiness/phase17/evidence/P17_MIGRATION_0042.evidence.log",
+    "status": "PARTIAL",
+    "gap": "运营看板与风险队列有读面；独立风险规则/评分缺失",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_BROWSER_platform.evidence.json; docs/internal-readiness/phase17/evidence/P17_MIGRATION_0042.evidence.log",
+      "note": "平台 risk/ledger/reconciliation 500 已通过 DEFINER 只读 reader 与退款历史数据兼容修复；运营看板完整度仍 PARTIAL。"
+    }
+  },
+  {
+    "id": "ADM-006",
+    "requirement": "功能开关与紧急关闭",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3155；docs/prd-audit/PRD_V22_SOURCE.md L3155）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "deployment-environment gate；平台设置 platform-ops PUT settings/:key",
+    "test": "deployment-environment.test、platform-admin.test",
+    "evidence": "website-remediation 安全扫描",
+    "status": "PARTIAL",
+    "gap": "功能开关与紧急关闭部分实现；无统一开关中心",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "ADM-007",
+    "requirement": "审计搜索与导出",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3173；docs/prd-audit/PRD_V22_SOURCE.md L3173）",
+    "module": "平台管理",
+    "client": "平台",
+    "code": "platform.controller.ts audit；platform_audit_log；platform-ops GET audit",
+    "test": "platform 测试",
+    "evidence": "功能完整性审计 COMPLETE",
+    "status": "DONE",
+    "gap": "审计搜索与导出实现",
+    "dependency": "",
+    "next": "已交付，维持",
+    "verification": {
+      "codePathsReferenced": 1,
+      "codePathsResolved": 1,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "A",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-001",
+    "requirement": "国家／地区准入对象",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3193；docs/prd-audit/PRD_V22_SOURCE.md L3193）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案）",
+    "test": "无",
+    "evidence": "无",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "国家准入/corridor policy 依赖 Corridor 决策与法律税务确认，全库 countryPolicy/geoPolicy 0 命中",
+    "dependency": "国家准入/corridor policy 依赖 Corridor 决策与法律税务确认，全库 countryPolicy/geoPolicy 0 命中",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-002",
+    "requirement": "亚洲优先扩张计划",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3211；docs/prd-audit/PRD_V22_SOURCE.md L3211）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "亚洲优先扩张计划为规划项；PRD P1",
+    "test": "无",
+    "evidence": "PRD 0.5/GEO-002",
+    "status": "BLOCKED_AUTHORIZATION",
+    "gap": "亚洲优先扩张为规划项 P1，待商业决策",
+    "dependency": "亚洲优先扩张为规划项 P1，待商业决策",
+    "next": "等待创始人授权或 PRD 降级解锁",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "G",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-003",
+    "requirement": "商户准入与市场资格",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3229；docs/prd-audit/PRD_V22_SOURCE.md L3229）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案）",
+    "test": "无",
+    "evidence": "无",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "商户市场资格依赖 Corridor/KYB/法律决策，非纯工程可闭合",
+    "dependency": "商户市场资格依赖 Corridor/KYB/法律决策，非纯工程可闭合",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 1
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-004",
+    "requirement": "价格展示与费用披露政策",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3247；docs/prd-audit/PRD_V22_SOURCE.md L3247）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案）",
+    "test": "无",
+    "evidence": "无",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "价格展示与费用披露政策依赖 Corridor 决策与当地法规",
+    "dependency": "价格展示与费用披露政策依赖 Corridor 决策与当地法规",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 4
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-005",
+    "requirement": "税费与税务职责",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3267；docs/prd-audit/PRD_V22_SOURCE.md L3267）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "无国家准入对象/corridor policy 实现（grep countryPolicy/geoPolicy=0；taxPolicy 仅静态文案）",
+    "test": "无",
+    "evidence": "无",
+    "status": "BLOCKED_EXTERNAL",
+    "gap": "税费与税务职责依赖法律税务决策；taxPolicy 仅静态文案",
+    "dependency": "税费与税务职责依赖法律税务决策；taxPolicy 仅静态文案",
+    "next": "等待外部依赖（Provider/Corridor/KYC/法律）",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 9
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "GEO-006",
+    "requirement": "语言、币种与时间本地化",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3285；docs/prd-audit/PRD_V22_SOURCE.md L3285）",
+    "module": "地区与合规",
+    "client": "平台",
+    "code": "site-i18n 五语言官网；多币种字段；无汇率/FX Quote 实现（grep fxQuote=0）",
+    "test": "site-i18n.test",
+    "evidence": "website-remediation E",
+    "status": "PARTIAL",
+    "gap": "语言/币种本地化部分实现；FX 未实现",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SEC-001",
+    "requirement": "安全开发生命周期",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3452；docs/prd-audit/PRD_V22_SOURCE.md L3452）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "AGENTS.md 安全规则；deployment-environment；静态扫描；安全测试资产",
+    "test": "安全静态扫描 log",
+    "evidence": "POST_E SEC 审计",
+    "status": "PARTIAL",
+    "gap": "安全开发生命周期部分落地（规则+扫描）；无 S SDL 完整门禁",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SEC-002",
+    "requirement": "认证和授权防护",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3472；docs/prd-audit/PRD_V22_SOURCE.md L3472）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "platform guard + BuyerSessionGuard + CSRF；identity 权限",
+    "test": "platform-admin.test、安全测试",
+    "evidence": "POST_E SEC-02 PARTIAL；P17: docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; docs/internal-readiness/phase17/runtime/P17_GATE_TEST.log (RBAC/跨租户负向)",
+    "status": "PARTIAL",
+    "gap": "认证授权防护部分实现；Provider 权威回查子项缺失",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P1_SECURITY_REPORT.md; docs/internal-readiness/phase17/runtime/P17_GATE_TEST.log (RBAC/跨租户负向)",
+      "note": "Provider 权威状态服务端覆盖、onboarding 权限位与退款 tenant 校验已修复；Provider 权威回查仍依赖外部，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "SEC-003",
+    "requirement": "输入、输出与网络安全",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3492；docs/prd-audit/PRD_V22_SOURCE.md L3492）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "DTO 校验、React 转义、全局异常过滤器；无跨源 fetch（安全扫描 PASS）",
+    "test": "安全静态扫描 log",
+    "evidence": "website-remediation 安全扫描",
+    "status": "PARTIAL",
+    "gap": "输入输出与网络安全部分实现",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SEC-004",
+    "requirement": "密钥、加密与敏感资料",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3512；docs/prd-audit/PRD_V22_SOURCE.md L3512）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "env 配置、无硬编码密钥、identity 加密文档存储",
+    "test": "安全扫描、identity-document-store.test",
+    "evidence": "POST_E SEC-04 PARTIAL；P17: docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_SENSITIVE_SCAN.log",
+    "status": "PARTIAL",
+    "gap": "密钥加密部分实现；Provider 状态模型缺失",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusBefore": "PARTIAL",
+      "statusAfter": "PARTIAL",
+      "statusChange": "NONE",
+      "evidence": "docs/internal-readiness/phase17/evidence/P17_P0_ACCOUNT_SECURITY_REPORT.md; docs/internal-readiness/phase17/evidence/P17_SENSITIVE_SCAN.log",
+      "note": "一次性令牌仅存摘要且实例化交付边界，敏感扫描 0 hit；Provider 状态模型仍待外部确认，维持 PARTIAL。"
+    }
+  },
+  {
+    "id": "SEC-005",
+    "requirement": "审计、防篡改与安全监控",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3532；docs/prd-audit/PRD_V22_SOURCE.md L3532）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "platform_audit_log、request-id、异常过滤器；identity_access_audit 表",
+    "test": "platform 测试",
+    "evidence": "POST_E SEC-05 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "审计与监控部分实现；统一日志检索不足",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SEC-006",
+    "requirement": "隐私与数据主体权利",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3550；docs/prd-audit/PRD_V22_SOURCE.md L3550）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "identity requestIdentityDelete/Export（导出 NOT_SUPPORTED）；数据留存表",
+    "test": "identity 测试",
+    "evidence": "功能完整性审计 F-07",
+    "status": "PARTIAL",
+    "gap": "隐私与数据主体权利部分实现；导出未支持",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "SEC-007",
+    "requirement": "风险管理与滥用防护",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3570；docs/prd-audit/PRD_V22_SOURCE.md L3570）",
+    "module": "安全隐私",
+    "client": "三端",
+    "code": "buyer risk_state、platform risk 读面、退款索引；无独立评分引擎",
+    "test": "commercial-v1.test",
+    "evidence": "功能完整性审计 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "风控部分实现（内部模拟）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-001",
+    "requirement": "应用与基础设施监控",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3656；docs/prd-audit/PRD_V22_SOURCE.md L3656）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "health.controller.ts live/ready；health.service.ts DB/Redis 恒 skipped",
+    "test": "health 测试",
+    "evidence": "F-20 Health ready 假阳性",
+    "status": "PARTIAL",
+    "gap": "监控与告警基础存在但 ready 探针假阳性",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-002",
+    "requirement": "关键业务告警",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3674；docs/prd-audit/PRD_V22_SOURCE.md L3674）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "health.controller.ts live/ready；health.service.ts DB/Redis 恒 skipped",
+    "test": "health 测试",
+    "evidence": "F-20 Health ready 假阳性",
+    "status": "PARTIAL",
+    "gap": "监控与告警基础存在但 ready 探针假阳性",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 2,
+      "codePathsResolved": 2,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-003",
+    "requirement": "事故管理",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3690；docs/prd-audit/PRD_V22_SOURCE.md L3690）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "无事故管理流程/工具",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "事故管理未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-004",
+    "requirement": "备份和恢复演练",
+    "priority": "P0",
+    "source": "PRD v2.2（权威 docx 行 3708；docs/prd-audit/PRD_V22_SOURCE.md L3708）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "POLICY-004 备份制度 + gcos_backup.py（verify PASS 30521 文件）",
+    "test": "gcos_backup.py selftest",
+    "evidence": "POLICY-004 制度 + 本轮备份验证 PASS",
+    "status": "PARTIAL",
+    "gap": "备份制度与工具实现；恢复演练未执行（历史未演练）",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-005",
+    "requirement": "灾备与服务连续性",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3728；docs/prd-audit/PRD_V22_SOURCE.md L3728）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "无灾备服务连续性实现",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 灾备未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 30
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "OPS-006",
+    "requirement": "容量与成本管理",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3746；docs/prd-audit/PRD_V22_SOURCE.md L3746）",
+    "module": "运维可靠性",
+    "client": "平台",
+    "code": "无容量成本管理工具",
+    "test": "无",
+    "evidence": "无",
+    "status": "NOT_IMPLEMENTED",
+    "gap": "P1 容量成本未实现",
+    "dependency": "",
+    "next": "纳入 P16-F 后续实施阶段",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "E",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AN-001",
+    "requirement": "业务事件分析",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3764；docs/prd-audit/PRD_V22_SOURCE.md L3764）",
+    "module": "分析报表",
+    "client": "商户/平台",
+    "code": "业务事件概念 + ops 读面；无完整分析模型",
+    "test": "commercial-v1.test",
+    "evidence": "功能完整性审计 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "业务事件分析部分实现",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "B",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AN-002",
+    "requirement": "商户经营报表",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3782；docs/prd-audit/PRD_V22_SOURCE.md L3782）",
+    "module": "分析报表",
+    "client": "商户/平台",
+    "code": "merchant overview 数据来自订单（曾虚报模块）",
+    "test": "merchant 测试",
+    "evidence": "F-19 已整改（website-remediation）",
+    "status": "PARTIAL",
+    "gap": "商户经营报表部分实现",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  },
+  {
+    "id": "AN-003",
+    "requirement": "平台运营报表",
+    "priority": "P1",
+    "source": "PRD v2.2（权威 docx 行 3800；docs/prd-audit/PRD_V22_SOURCE.md L3800）",
+    "module": "分析报表",
+    "client": "商户/平台",
+    "code": "platform dashboard + financial projection；无配置报表",
+    "test": "platform 测试",
+    "evidence": "功能完整性审计 PARTIAL",
+    "status": "PARTIAL",
+    "gap": "平台运营报表部分实现",
+    "dependency": "",
+    "next": "按缺口清单补齐并复验",
+    "verification": {
+      "codePathsReferenced": 0,
+      "codePathsResolved": 0,
+      "testPathsReferenced": 0,
+      "testPathsResolved": 0,
+      "rescanSourceHits": 0
+    },
+    "historicalStatus": "C",
+    "phase17": {
+      "statusChange": "NONE",
+      "evidence": "P17_GATE_TEST.log (946 passed/171 skipped), P17_GATE_STATIC.log, P17_GATE_BUILD.log; P17_BROWSER_E2E_SUMMARY.json PASS (buyer 11, merchant 14, platform 16; 0 5xx); docs/internal-readiness/phase17/evidence/P17_BASELINE_LEDGER_FROZEN.log",
+      "note": "本阶段未改变该条状态；全局门禁用以复核未回归。"
+    }
+  }
+]

@@ -2,7 +2,7 @@
 
 - 任务书：`GCOS-POST-DELIVERY-INDEPENDENT-AUDIT-REMEDIATION-001`
 - 执行时间（本地）：2026-12-15 16:47 – 18:29（UTC+8）
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 权威远端：`kelander091190-netizen/gcos`，分支 `delivery/full-source-20261214`
 
 ---
@@ -39,7 +39,7 @@
 | 项目 | 值 |
 |---|---|
 | 备份编号 | `GCOS_BACKUP_20261215_164701` |
-| 路径 | `I:/GCOS/GCOS_BACKUP_20261215_164701` |
+| 路径 | `<BACKUP_ROOT>/GCOS_BACKUP_20261215_164701` |
 | 创建时间（UTC） | 2026-12-15T10:19:11Z |
 | 触发 | `CODE_CHANGE` — `GCOS-POST-DELIVERY-INDEPENDENT-AUDIT-REMEDIATION-001: baseline full backup before P1/P2 remediation code changes` |
 | 文件数 | 103,747 |

@@ -1,0 +1,59 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
+
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22mreturns valid App/Admin config for a correct TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22mkeeps a legal query parameter (sslmode=disable) without breaking db-name matching
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22maccepts the postgres: scheme alias
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — happy path[2m > [22maccepts the frozen isolated database gcos_mvp05_s2_test without renaming it
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a missing TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects an empty TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a whitespace-only TEST_DATABASE_URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects a missing APP_DB_PASSWORD
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects an empty APP_DB_PASSWORD
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects when only POSTGRES_DB=gcos_test is set but TEST_DATABASE_URL is absent
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — required variables[2m > [22mrejects when POSTGRES_PASSWORD exists but APP_DB_PASSWORD is absent (no fallback)
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a malformed URL
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing hostname
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing port
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing username
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL missing password
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — connection string validity[2m > [22mrejects a URL with a non-PostgreSQL protocol
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name gcos_dev
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name staging
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects database name production
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects uppercase dangerous marker in hostname
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects a percent-encoded dangerous marker (gcos%5Fdev)
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — dangerous targets (case-insensitive, decoded)[2m > [22mrejects any other non-allowed database name via TEST_DB_NAME_NOT_ALLOWED
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — role boundary[2m > [22mrejects an Admin user equal to gcos_app
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — role boundary[2m > [22mnever lets the App pool inherit the Admin password
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — App/Admin target consistency[2m > [22mderives App and Admin from one URL so database/host/port always match
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — error hygiene[2m > [22mdoes not leak the password or connection URL in any error message
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — gate decoupling[2m > [22mis a pure function: RUN_DB_TESTS does not affect configuration values
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mloadTestDbConfig — gate decoupling[2m > [22mdoes not mutate the injected env object
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mtreats LF and CRLF files identically without trimming password characters
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mmaps historical APP_PASSWORD but lets canonical APP_DB_PASSWORD win
+ [32m✓[39m src/db/test-db.config.test.ts[2m > [22mtest db env-file loader — CRLF/LF safety[2m > [22mfails closed with a secret-free error when the env file is unreadable
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mbuilds a production connection string with explicit non-secret parameters
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mexposes the same fail-closed path through buildConnectionString
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mfails closed when the profile is missing
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mfails closed when the profile is unknown
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mfails closed when the canonical password key is absent
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mdoes not treat process APP_PASSWORD as an implicit application password
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mfails closed when a non-secret parameter is absent
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mrejects a malformed port
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mrejects an unknown sslmode
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mforbids isolated test databases in the production profile
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mforbids isolated test databases in the development profile
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mrejects isolated-test profile in the runtime pool entry point
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mruntime database configuration[2m > [22mnever includes a password value in a configuration error message
+ [32m✓[39m src/db/database.config.test.ts[2m > [22misolated test database configuration[2m > [22mreturns only validated non-secret target facts plus controlled connection strings
+ [32m✓[39m src/db/database.config.test.ts[2m > [22misolated test database configuration[2m > [22mrejects a database outside the explicit test allowlist
+ [32m✓[39m src/db/database.config.test.ts[2m > [22misolated test database configuration[2m > [22mdoes not treat process APP_PASSWORD as a test database entry point
+ [32m✓[39m src/db/database.config.test.ts[2m > [22mcentral password key mapping[2m > [22mmaps only the declared historical alias and canonical key
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m49 passed[39m[22m[90m (49)[39m
+[2m   Start at [22m 15:35:49
+[2m   Duration [22m 3.59s[2m (transform 262ms, setup 0ms, collect 2.58s, tests 92ms, environment 0ms, prepare 401ms)[22m
+

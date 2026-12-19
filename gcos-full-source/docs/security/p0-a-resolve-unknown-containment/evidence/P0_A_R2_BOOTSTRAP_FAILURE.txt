@@ -1,0 +1,56 @@
+P0-A-R2 ISOLATED BOOTSTRAP FAILURE EVIDENCE
+Generated: 2026-12-05T18:01:16+08:00 (observed console timestamp)
+Task: GCOS-POST-E-P0-A-R2-RUNTIME-SECURITY-VERIFICATION-001
+
+Command shape (executed from apps/api working directory):
+  NODE_PATH=<apps/api/node_modules>
+  NODE_OPTIONS=--require=<docs/.../evidence/P0_A_R2_ISOLATED_BOOTSTRAP_PROBE.js>
+  GCOS_R2_PROBE_OUTPUT=<docs/.../evidence/P0_A_R2_RUNTIME_PROBE.json>
+  API_PORT=43901
+  GCOS_DB_PROFILE=development
+  POSTGRES_HOST=127.0.0.1
+  POSTGRES_PORT=65432
+  POSTGRES_DB=gcos_r2_noop
+  APP_DB_USER=gcos_app
+  APP_DB_PASSWORD=<isolated dummy value>
+  RATE_LIMIT_KEY_SECRET=<isolated dummy value>
+  REDIS_HOST=127.0.0.1
+  REDIS_PORT=6399
+  node dist/main.js
+
+Isolation preload stubbed only pg / ioredis / bullmq network clients.
+No production DB, production Redis, real Provider, real funds or Migration was used.
+
+Observed outcome:
+  [Nest] LOG [NestFactory] Starting Nest application...
+  ... multiple modules reported dependencies initialized ...
+  [Nest] ERROR [ExceptionHandler] Nest can't resolve dependencies of the
+  PaymentInternalController (?, PAYMENT_RECOVERY_WORKER). Please make sure that
+  the argument Function at index [0] is available in the PaymentIntakeModule
+  context.
+
+Key stack line:
+  at Injector.lookupComponentInParentModules (.../node_modules/@nestjs/core/injector/injector.js:262:19)
+
+Exit code: 1
+Probe output file: NOT CREATED (NestFactory.create did not resolve an application instance).
+
+Compiled artifact evidence:
+apps/api/dist/payment-intake/payment-internal.controller.js lines 82-86:
+  __param(1, Inject(PAYMENT_RECOVERY_WORKER))
+  __metadata("design:paramtypes", [Function, Function])
+
+Source evidence:
+apps/api/src/payment-intake/payment-internal.controller.ts lines 6-19:
+  import type { PaymentIntakeService } from './payment-intake.service';
+  constructor(
+    private readonly intake: PaymentIntakeService,
+    @Inject(PAYMENT_RECOVERY_WORKER) private readonly worker: PaymentRecoveryWorker,
+  ) {}
+
+Assessment:
+The first constructor parameter is a type-only import. TypeScript emits Function as its
+DI metadata token instead of the PaymentIntakeService class token. Nest therefore cannot
+resolve it from PaymentIntakeModule even though PaymentIntakeModule registers
+PaymentIntakeService via useFactory. This blocks full Nest bootstrap before R2 can obtain
+runtime DI evidence for RefundService. Not caused by network stubs; not fixed in this task.

@@ -1,8 +1,8 @@
 # GCOS Credgen 离线测试报告
 
 - 任务编号：`GCOS-MVP05-S2-CREDGEN-PYTHON-ENV-PREP-001`
-- 测试解释器：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe`
-- 测试工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 测试解释器：`<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe`
+- 测试工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 1. 测试前静态数据库连接入口审查
 

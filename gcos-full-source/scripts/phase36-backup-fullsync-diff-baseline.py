@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""READ-ONLY independent verification of E source vs I:/GCOS/CURRENT.
+"""READ-ONLY independent verification of E source vs <BACKUP_ROOT>/CURRENT.
 
 Applies the exact exclusion rules from BACKUP_CONFIG.json. Streams file hashing
 in chunks so large trees do not trigger MemoryError. Produces a per-file diff
@@ -12,8 +12,8 @@ import os
 import sys
 from pathlib import Path
 
-CONFIG = Path(r"I:\GCOS\BACKUP_CONFIG.json")
-WS = Path(r"E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127")
+CONFIG = Path(r"<BACKUP_ROOT>\BACKUP_CONFIG.json")
+WS = Path(r"<AUTHORITY_WORKSPACE>")
 EVIDENCE = WS / "docs" / "internal-readiness" / "phase36-37" / "E_SECURITY_RELIABILITY" / "evidence" / "phase36_fullsync_pre"
 
 CHUNK = 1 << 20

@@ -2,7 +2,7 @@
 
 TASK_ID: `GCOS-PHASE36-37-B-BACKEND-DISCOVERY-001`（对应 TaskList #3）
 负责人: backend-lead（Backend Domain Architect）
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威工作区: `<AUTHORITY_WORKSPACE>`
 调查日期: 2026-12-13
 性质: **只读现状调查**；未修改任何源码、Migration、冻结文件、测试或其他组文档。所有结论可追溯到实读源码路径与实测 `sha256sum`。
 

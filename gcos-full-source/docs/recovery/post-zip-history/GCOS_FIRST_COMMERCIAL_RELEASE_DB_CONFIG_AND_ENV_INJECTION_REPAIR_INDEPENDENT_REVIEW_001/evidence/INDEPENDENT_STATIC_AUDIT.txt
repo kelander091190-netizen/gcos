@@ -1,0 +1,93 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-DB-CONFIG-AND-ENV-INJECTION-REPAIR-INDEPENDENT-REVIEW-001
+STAGE: INDEPENDENT_STATIC_AUDIT
+SECRET_VALUES_READ: NO
+DATABASE_CONNECTION_ATTEMPTED: NO
+MANIFEST_ENTRIES: 21
+MANIFEST_ENTRIES_PRESENT_AND_MATCHING: 16
+REPAIR_DIR_FILES_NOT_IN_MANIFEST: 27
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/SHA256SUMS.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/SHA256SUMS_V2.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/SHA256SUMS_V3.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/SHA256SUMS_V4.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/BASELINE.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/BASELINE_AFTER.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/BASELINE_AFTER.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/BASELINE_BEFORE.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/BUILD_BACKUP_CONFIG.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/CONVERSATION_SNAPSHOT_MANIFEST.json
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/GENERATE_DIFF.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/GENERATE_SHA.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SCOPE_GATE.md
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SECRET_SCAN.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SECRET_SCAN_RESULT.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SHA_VERIFY_RESULT.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SHA_VERIFY_RESULT_V2.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SHA_VERIFY_RESULT_V3.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SNAPSHOT_CONVERSATIONS.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/SOURCE_DIFF.diff
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/STATIC_VALIDATION.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/TESTS_BEFORE.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/TYPECHECK_AFTER.txt
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/VERIFY_SHA.py
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/before/database.module.ts
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/before/test-db.config.test.ts
+NOT_IN_MANIFEST|docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_DB_CONFIG_AND_ENV_INJECTION_REPAIR_001/evidence/before/test-db.config.ts
+
+MANIFEST_ENTRIES_PRESENT_AND_MATCHING: FAIL
+FROZEN_FILES_UNCHANGED: PASS
+AUTHORIZED_MODIFIED_FILES_DIFFER: PASS
+AUTHORIZED_NEW_FILES_REGISTERED: PASS
+NO_HARDCODED_DEV_PASSWORD: PASS
+NO_NULLISH_PASSWORD_FALLBACK: PASS
+NO_PROCESS_ENV_APP_PASSWORD_READ: PASS
+NO_CONSOLE_LOGGING_IN_CONFIG: PASS
+RUNTIME_ENTRY_HAS_NO_TEST_DB_CONFIG_CALL: PASS
+DATABASE_CONFIG_IMPORTS_TEST_CONFIG: PASS
+
+APP_PASSWORD_OCCURRENCES_IN_APPS_API_SRC:
+apps/api/src/db/database.config.test.ts:4: APP_PASSWORD_ENV_KEY,
+apps/api/src/db/database.config.test.ts:14: const FAKE_APP_PASSWORD = 'UNIT_TEST_APP_PLACEHOLDER_NOT_A_SECRET';
+apps/api/src/db/database.config.test.ts:21: [APP_DB_PASSWORD_ENV_KEY]: FAKE_APP_PASSWORD,
+apps/api/src/db/database.config.test.ts:32: [APP_DB_PASSWORD_ENV_KEY]: FAKE_APP_PASSWORD,
+apps/api/src/db/database.config.test.ts:88: it('does not treat process APP_PASSWORD as an implicit application password', () => {
+apps/api/src/db/database.config.test.ts:94: [APP_PASSWORD_ENV_KEY]: FAKE_APP_PASSWORD,
+apps/api/src/db/database.config.test.ts:153: expect(message).not.toContain(FAKE_APP_PASSWORD);
+apps/api/src/db/database.config.test.ts:168: expect(config.appConnectionString.includes(FAKE_APP_PASSWORD)).toBe(true);
+apps/api/src/db/database.config.test.ts:181: it('does not treat process APP_PASSWORD as a test database entry point', () => {
+apps/api/src/db/database.config.test.ts:185: [APP_PASSWORD_ENV_KEY]: FAKE_APP_PASSWORD,
+apps/api/src/db/database.config.test.ts:194: expect(mapAppPasswordEnvKey(APP_PASSWORD_ENV_KEY)).toBe(APP_DB_PASSWORD_ENV_KEY);
+apps/api/src/db/database.config.ts:220: * APP_PASSWORD from process.env.
+apps/api/src/db/db-env-keys.ts:6: *  - APP_PASSWORD is a historical env-file alias only; it is never read from
+apps/api/src/db/db-env-keys.ts:12: export const APP_PASSWORD_ENV_KEY = 'APP_PASSWORD' as const;
+apps/api/src/db/db-env-keys.ts:23: | 'env-file:APP_PASSWORD';
+apps/api/src/db/db-env-keys.ts:52: * Central APP_PASSWORD -> APP_DB_PASSWORD mapping.
+apps/api/src/db/db-env-keys.ts:57: if (key === APP_DB_PASSWORD_ENV_KEY || key === APP_PASSWORD_ENV_KEY) {
+apps/api/src/db/db-env-keys.ts:70: * APP_PASSWORD is deliberately not consulted here: seeing it in process.env
+apps/api/src/db/test-db.config.test.ts:24: const APP_PASSWORD = 'app-secret-not-a-real-credential';
+apps/api/src/db/test-db.config.test.ts:31: APP_DB_PASSWORD: APP_PASSWORD,
+apps/api/src/db/test-db.config.test.ts:57: expect(app.password).toBe(APP_PASSWORD);
+apps/api/src/db/test-db.config.test.ts:105: () => loadTestDbConfig({ APP_DB_PASSWORD: APP_PASSWORD }),
+apps/api/src/db/test-db.config.test.ts:143: () => loadTestDbConfig({ POSTGRES_DB: TEST_DB_NAME, APP_DB_PASSWORD: APP_PASSWORD }),
+apps/api/src/db/test-db.config.test.ts:319: expect(app.password).toBe(APP_PASSWORD);
+apps/api/src/db/test-db.config.test.ts:353: expect(message).not.toContain(APP_PASSWORD);
+apps/api/src/db/test-db.config.test.ts:422: it('maps historical APP_PASSWORD but lets canonical APP_DB_PASSWORD win', () => {
+apps/api/src/db/test-db.config.test.ts:425: 'APP_PASSWORD=fallback-secret\r\n' +
+apps/api/src/db/test-db.config.test.ts:429: const parsed = parseTestDbEnvFile('APP_PASSWORD=fallback-secret\r\n');
+apps/api/src/db/test-db.config.ts:115: // A canonical key always wins; APP_PASSWORD is only a fallback alias.
+
+FROZEN_FILE_SHA_RELATIONS:
+MATCH|apps/api/src/db/test-db.config.test.ts
+MATCH|apps/api/src/app.module.ts
+MATCH|apps/api/src/main.ts
+MATCH|apps/api/src/config.ts
+MATCH|apps/api/src/cart/cart.module.ts
+MATCH|apps/api/src/cart/cart.postgres.ts
+MATCH|apps/api/src/cart/cart.postgres.integration.harness.ts
+MATCH|apps/api/package.json
+
+AUTHORIZED_CHANGE_SHA_RELATIONS:
+CHANGED|apps/api/src/db/database.module.ts
+CHANGED|apps/api/src/db/test-db.config.ts
+NEW|apps/api/src/db/db-env-keys.ts
+NEW|apps/api/src/db/database.config.ts
+NEW|apps/api/src/db/database.config.test.ts

@@ -1,0 +1,56 @@
+{
+  "evidence_type": "PRE_RECOVERY_LIVE_VERIFICATION",
+  "target_database": "gcos_mvp05_rt_down_test",
+  "identity": {
+    "current_database": "gcos_mvp05_rt_down_test",
+    "current_user": "gcos_test_admin",
+    "session_user": "gcos_test_admin",
+    "version": "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit"
+  },
+  "container_image": null,
+  "target_owner": "gcos_test_admin",
+  "active_connections": [
+    {
+      "pid": 1290,
+      "usename": "gcos_test_admin",
+      "application_name": "gcos_recovery_precheck",
+      "state": "active"
+    }
+  ],
+  "tables": {
+    "public.gcos_migration_registry_v2": true,
+    "public.gcos_migration_current_v2": true,
+    "public.gcos_migration_applied_v2": true,
+    "public.gcos_migration_attempt_v2": true,
+    "public.gcos_migration_applied": true
+  },
+  "counts": {
+    "gcos_migration_registry_v2": 48,
+    "gcos_migration_current_v2": 9,
+    "gcos_migration_applied_v2": 9,
+    "gcos_migration_attempt_v2": 10,
+    "gcos_migration_applied": 24
+  },
+  "attempt_status_counts": [
+    {
+      "attempt_status": "ATTEMPTING",
+      "n": 1
+    },
+    {
+      "attempt_status": "SUCCEEDED",
+      "n": 9
+    }
+  ],
+  "open_attempt": [
+    {
+      "attempt_id": 10,
+      "migration_id": "0010_platform_owner_audit_identity",
+      "direction": "UP",
+      "generation": 1,
+      "attempt_status": "ATTEMPTING",
+      "transaction_result": "UNKNOWN",
+      "started_at": "2026-12-02 08:38:23.280932+00:00",
+      "finished_at": null
+    }
+  ]
+}

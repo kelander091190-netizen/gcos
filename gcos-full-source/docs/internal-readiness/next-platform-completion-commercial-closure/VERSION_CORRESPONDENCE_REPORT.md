@@ -5,7 +5,7 @@
 - 作者：security-lead｜任务：`GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001`（最终版重核）
 - 性质：**只读**核验（Git 仓库仅在交付克隆做 `rev-parse/log/status/ls-remote` 等只读查询；无任何 Git 写操作、无源码/Migration/配置改动、未写 I 盘）
 - 核验基线：**`b162f789c9c59a6c0962287c8935187f163ddcca`**（team-lead 给定；本地实测一致）
-- 仓库：交付克隆 `C:\Users\Administrator\gcos_git_work\gcos_remediation_clone\gcos-full-source`，分支 `delivery/full-source-20261214`；E 工作区 `GCOS_WORKSPACE_20261127`（**无 `.git`**，SHA256/日志均在 E 盘实测）
+- 仓库：交付克隆 `<USER_HOME>\gcos_git_work\gcos_remediation_clone\gcos-full-source`，分支 `delivery/full-source-20261214`；E 工作区 `GCOS_WORKSPACE_20261127`（**无 `.git`**，SHA256/日志均在 E 盘实测）
 
 ## 1. Git HEAD 对应关系（测试前 / 测试后）
 

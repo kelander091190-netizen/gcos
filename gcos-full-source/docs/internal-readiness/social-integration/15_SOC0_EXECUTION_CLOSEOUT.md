@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`
 - 性质：只读盘点（baseline only）。不改 GCOS 业务源码 / Migration / 配置 / 菜单 / 页面；不执行 DB 写入、生产操作、部署；不启动 SOC-1；不合并任何 PR；不改变两个项目的工作区或仓库结构。
-- 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威源：`<AUTHORITY_WORKSPACE>`
 - OWNER：`team-lead`
 - CLOSED_AT：`2026-12-14T11:18:07+08:00`
 - 最终判定：**本地盘点交付完成（SOC0_LOCAL_BASELINE=COMPLETE）；GitHub 目标仓库交付 BLOCKED_EXTERNAL + BLOCKED_AUTH；COMMERCIAL_RELEASE=NOT_READY。**

@@ -20,6 +20,7 @@ import { IDENTITY_PLATFORM_STEP_UP, PlatformServiceStepUpAdapter } from './ident
 import { IdentityService } from './identity.service';
 import { AccountLifecycleService } from './account-lifecycle';
 import { AccountLifecycleFacade } from './account-lifecycle.facade';
+import { AccountDataExportService } from './account-data-export.service';
 import { PostgresAccountLifecycleStore } from './postgres-account-lifecycle.store';
 import {
   MerchantAccountLifecycleController,
@@ -56,6 +57,7 @@ import { FulfillmentModule } from '../fulfillment/fulfillment.module';
     AccountLifecycleService,
     PostgresAccountLifecycleStore,
     AccountLifecycleFacade,
+    AccountDataExportService,
     PlatformGuard,
     MerchantRoleGuard,
     { provide: IDENTITY_REPOSITORY, useClass: PostgresIdentityRepository },
@@ -78,6 +80,7 @@ import { FulfillmentModule } from '../fulfillment/fulfillment.module';
     IdentityService,
     AccountLifecycleService,
     AccountLifecycleFacade,
+    AccountDataExportService,
     IDENTITY_REPOSITORY,
     IDENTITY_STORAGE,
     IDENTITY_PERSISTENCE,

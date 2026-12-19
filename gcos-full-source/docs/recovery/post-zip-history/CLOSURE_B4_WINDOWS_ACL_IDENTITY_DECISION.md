@@ -90,13 +90,13 @@ D-15 不应被判为"否决"，而应被判为**"暂不适用，满足下列任�
 ```
 DESIGN-COMMANDS  ——  形状说明，本轮未执行、禁止执行
 ────────────────────────────────────────────────────────
-icacls "C:\Users\Administrator\.gcos_secrets" /save  "%TEMP%\gcos_secrets_acl_backup.txt" /t
+icacls "<USER_HOME>\.gcos_secrets" /save  "%TEMP%\gcos_secrets_acl_backup.txt" /t
     ↑ 先留回滚点（注意：该备份文件本身在 %TEMP%，不是秘密，但含 ACL 结构，用完即删）
 
-icacls "C:\Users\Administrator\.gcos_secrets" /inheritance:r
-icacls "C:\Users\Administrator\.gcos_secrets" /grant:r "Administrator:(OI)(CI)F"
-icacls "C:\Users\Administrator\.gcos_secrets" /grant:r "NT AUTHORITY\SYSTEM:(OI)(CI)F"
-icacls "C:\Users\Administrator\.gcos_secrets" /remove:g "BUILTIN\Administrators" "Users" "Everyone" "Authenticated Users"
+icacls "<USER_HOME>\.gcos_secrets" /inheritance:r
+icacls "<USER_HOME>\.gcos_secrets" /grant:r "Administrator:(OI)(CI)F"
+icacls "<USER_HOME>\.gcos_secrets" /grant:r "NT AUTHORITY\SYSTEM:(OI)(CI)F"
+icacls "<USER_HOME>\.gcos_secrets" /remove:g "BUILTIN\Administrators" "Users" "Everyone" "Authenticated Users"
 ────────────────────────────────────────────────────────
 ```
 
@@ -104,7 +104,7 @@ icacls "C:\Users\Administrator\.gcos_secrets" /remove:g "BUILTIN\Administrators"
 
 | 命令 | 为什么必须 | 不做会怎样 |
 |---|---|---|
-| `/inheritance:r` | 切断来自 `C:\Users\Administrator` 的继承 | 上游 ACL 一改，这里静默跟随（本机 `.gcos_pg16_env` 正是此状态：三项 ACE 全带 `(I)`） |
+| `/inheritance:r` | 切断来自 `<USER_HOME>` 的继承 | 上游 ACL 一改，这里静默跟随（本机 `.gcos_pg16_env` 正是此状态：三项 ACE 全带 `(I)`） |
 | `/grant:r "Administrator:…F"` | 唯一业务主体；`(OI)(CI)` 让新建的子文件/子目录继承同一 ACL | 新建的 `.tmp` 会退回默认 ACL |
 | `/grant:r "SYSTEM:…F"` | 备份/服务账户需要 | 以 SYSTEM 运行的备份会失败（R-20） |
 | `/remove:g BUILTIN\Administrators` | **这是方案 A 的关键一步**：去掉"组"授权，只留"用户"授权 | 任何本地管理员组的成员（可能包含非预期账户）都能读 |

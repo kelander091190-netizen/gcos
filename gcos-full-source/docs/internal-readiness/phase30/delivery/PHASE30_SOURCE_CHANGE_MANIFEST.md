@@ -53,6 +53,6 @@
 
 ## D. 构建副作用清理
 
-`apps/web/tsconfig.json` 与 `apps/web/next-env.d.ts` 曾因 next dev/build 被自动写入临时 distDir 引用，已从 `I:\GCOS\CURRENT` 恢复基线：
+`apps/web/tsconfig.json` 与 `apps/web/next-env.d.ts` 曾因 next dev/build 被自动写入临时 distDir 引用，已从 `<BACKUP_ROOT>\CURRENT` 恢复基线：
 - `tsconfig.json` = `da35e9251e71115888c0a9b93e85c055466b8988a70243780018730e2001e3bf`
 - `next-env.d.ts` = `85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6`

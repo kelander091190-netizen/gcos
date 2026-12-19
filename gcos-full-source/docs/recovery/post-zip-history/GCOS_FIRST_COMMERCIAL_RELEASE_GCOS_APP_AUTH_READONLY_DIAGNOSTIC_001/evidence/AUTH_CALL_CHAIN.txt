@@ -1,0 +1,40 @@
+AUTHENTICATION CALL CHAIN - READ ONLY ANALYSIS
+
+CHAIN A: NODE TEST HARNESS (historical CART-T1 003)
+  1. cart.postgres.integration.test.ts beforeAll
+  2. optional TEST_DB_ENV_FILE -> loadTestDbEnvFile()
+  3. loadTestDbConfig():
+       - requires TEST_DATABASE_URL
+       - requires APP_DB_PASSWORD (canonical) or APP_PASSWORD alias via env file loader
+       - appUrl.username = gcos_app
+       - appUrl.password = APP_DB_PASSWORD
+  4. createHarnessPools(): new Pool({ connectionString: appConnectionString })
+  5. CartService -> withTenant(appPool, ...)
+  6. withTenant() -> pool.connect()
+  7. pg driver -> PostgreSQL SCRAM authentication for gcos_app
+  OBSERVED: authentication failure before any SQL in withTenant; historical report recorded SQLSTATE 28P01.
+
+CHAIN B: PYTHON/PSYCOPG2 PRECHECK (integration 002)
+  1. PREFLIGHT.py app_auth_check()
+  2. read db.env key APP_PASSWORD only (value not printed)
+  3. psycopg2.connect(host=127.0.0.1, port=55432, dbname=gcos_mvp05_s2_test, user=gcos_app, sslmode=prefer)
+  4. libpq -> PostgreSQL SCRAM authentication for gcos_app
+  OBSERVED: OperationalError classified AUTH_FAIL; pgcode None in psycopg2 connect path.
+
+CHAIN C: PRODUCTION CartModule (static only)
+  1. main.ts -> loadConfig() (API_PORT/PREFIX/VERSION/NODE_ENV only)
+  2. AppModule -> ConfigModule.forRoot() + DatabaseModule + CartModule
+  3. DatabaseModule provider -> buildConnectionString():
+       user APP_DB_USER default gcos_app
+       password APP_DB_PASSWORD with hardcoded dev fallback
+       host POSTGRES_HOST default 127.0.0.1
+       port POSTGRES_PORT default 5432
+       database POSTGRES_DB default gcos_dev
+  4. CartModule injects DATABASE_POOL into PostgresCartCatalog/Quotes/Repository
+  STATUS: NOT EXECUTED in this diagnostic.
+
+FAILURE LAYER CLASSIFICATION:
+  VERIFIED: failure occurs at PostgreSQL authentication handshake / connection acquisition, before RLS, SQL, permissions, or business assertions.
+  UNKNOWN: whether the immediate cause is (a) APP_PASSWORD value drift from gcos_app verifier, (b) APP_DB_PASSWORD alias/temp-env injection mismatch, or (c) both chains using different sources that happen to be stale. Comparing secret values is prohibited.
+
+NO RETRY, NO SECRET COMPARISON, NO ROLE CHANGE, NO SQL WRITE WAS PERFORMED IN THIS DIAGNOSTIC.

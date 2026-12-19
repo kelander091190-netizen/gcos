@@ -41,14 +41,14 @@ COMMERCIAL_RELEASE = NOT_READY
 | 4.5 身份/权限/安全 | PASS | 冻结三哈希现场复算全匹配（见 §4）；Step-up/MFA D9 7/7；越权负向 404/403；KYC/KYB 保持 INTERNAL_SIMULATION/NOT_PERFORMED | 生产 MFA enforce、真实身份文件处理未授权 |
 | 4.6 前端/W3 | PASS | W3 `_SINGLE_ENGINE`：1 registry/1 renderer/1 保存链/1 Page Schema；BLOCK_SCHEMAS↔Renderer 54=54=54；W3 单测 **82/82**；浏览器 E2E **13/13**（`32_…independent.log`，pageErrors=0）；2×400 修复哈希 E=CURRENT MATCH；favicon 8/8 | 无大数据量 soak（D13 如实标注） |
 | 4.7 性能/可靠性 | PASS_WITH_GAPS | `28_crypto_bench_independent.log`、`29_db_explain_independent.log`、`23_db_verify_independent.log`；加密基准 + 索引路径实测 | 未做大数据量/长时 soak；Redis/DB 中断演练为隔离断言非混沌实测 |
-| 4.8 监控/日志/备份恢复 | PASS_WITH_GAPS | D14：KEY_HASH 44/44、RESTORE 35/35、TSV byte-identical 58866 行、metadata DELTA=0、关键文件 8/8、抽样 29/29、失败历史完整；E 源权威、I:\GCOS\CURRENT 滚动备份、retention=1 | 捕获点后 3 份安全组文档 E≠CURRENT（时效 gap，见 §5） |
+| 4.8 监控/日志/备份恢复 | PASS_WITH_GAPS | D14：KEY_HASH 44/44、RESTORE 35/35、TSV byte-identical 58866 行、metadata DELTA=0、关键文件 8/8、抽样 29/29、失败历史完整；E 源权威、<BACKUP_ROOT>\CURRENT 滚动备份、retention=1 | 捕获点后 3 份安全组文档 E≠CURRENT（时效 gap，见 §5） |
 
 ---
 
 ## 4. 冻结边界与最终门禁数字（team-lead 现场核实）
 
 ```
-冻结三文件（E 源与 I:/GCOS/CURRENT 逐项 MATCH，且与基线一致）：
+冻结三文件（E 源与 <BACKUP_ROOT>/CURRENT 逐项 MATCH，且与基线一致）：
   session.guard.ts                    ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de
   platform.guard.ts                   1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81
   packages/contracts/payment-state-machine.ts

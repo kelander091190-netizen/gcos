@@ -13,8 +13,8 @@
 | `main`（未改动） | `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` |
 | 历史核验提交（仅历史） | `e66b531e13974f7ac88c7fb7e36dc86f598f5e2b` |
 | 起始工作区状态 | `git status --porcelain` 为空（干净） |
-| 代码根 | `gcos-full-source/`（克隆 `C:\Users\Administrator\gcos_git_work\gcos_remediation_clone`） |
-| 权威工作区 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` |
+| 代码根 | `gcos-full-source/`（克隆 `<USER_HOME>\gcos_git_work\gcos_remediation_clone`） |
+| 权威工作区 | `<AUTHORITY_WORKSPACE>` |
 | Migration 文件基线 | `infrastructure/db/` 原 119 个 SQL（含 ledger/security 非编号文件），冻结聚合 `e288d18af1e249502d86df1dbb426d1ff1d5f0075905e1135fa224e20e754f16` |
 
 环境：Docker `gcos-phaseE-remediation-pg16`（PostgreSQL 16.6，127.0.0.1:55435）、`gcos-phaseE-remediation-redis`（16381）运行中；API 3103 / Web 3104 起始为停止状态。

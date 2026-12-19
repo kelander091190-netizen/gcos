@@ -1,0 +1,79 @@
+# GCOS F-QA 15 skipped test files — classification (static source inspection)
+# UTC=2026-12-13T15:25:25Z
+# METHOD: grep for describe.skip / it.skip / skipIf / RUN_* gate in each historical-skip file
+
+=== platform.service.test.ts (apps/api/src/platform/platform.service.test.ts)
+29: * Requires RUN_DB_TESTS=1 RUN_S3_TESTS=1 RUN_SCAN_TESTS=1.
+33:  process.env.RUN_DB_TESTS === '1' &&
+34:  process.env.RUN_S3_TESTS === '1' &&
+35:  process.env.RUN_SCAN_TESTS === '1';
+36:const describeP = gate ? describe : describe.skip;
+
+=== order.service.test.ts (apps/api/src/order/order.service.test.ts)
+25: * Requires RUN_DB_TESTS=1 RUN_S3_TESTS=1 RUN_SCAN_TESTS=1.
+30:  process.env.RUN_DB_TESTS === '1' &&
+31:  process.env.RUN_S3_TESTS === '1' &&
+32:  process.env.RUN_SCAN_TESTS === '1';
+33:const describeOrder = gate ? describe : describe.skip;
+
+=== platform-owner-bootstrap.test.ts (apps/api/src/platform/platform-owner-bootstrap.test.ts)
+11: * permission probes. Requires RUN_DB_TESTS=1.
+13:const gate = process.env.RUN_DB_TESTS === '1';
+14:const describeP = gate ? describe : describe.skip;
+
+=== file.service.test.ts (apps/api/src/files/file.service.test.ts)
+33: * Requires: RUN_DB_TESTS=1 RUN_S3_TESTS=1 RUN_SCAN_TESTS=1
+38:  process.env.RUN_DB_TESTS === '1' &&
+39:  process.env.RUN_S3_TESTS === '1' &&
+40:  process.env.RUN_SCAN_TESTS === '1';
+41:const describeScan = gate ? describe : describe.skip;
+
+=== public-website.service.test.ts (apps/api/src/website/public-website.service.test.ts)
+11: * REAL PostgreSQL (RLS FORCE), gated by RUN_DB_TESTS=1. The S3 client is stubbed
+16:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== website.service.test.ts (apps/api/src/website/website.service.test.ts)
+10: * FORCE. Gated by RUN_DB_TESTS=1. The service runs as gcos_app (same grants as
+13:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== cart.postgres.integration.test.ts (apps/api/src/cart/cart.postgres.integration.test.ts)
+25: * HARNESS REPAIR COMPLETE (static only). This file is gated by RUN_DB_TESTS=1
+37:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+96:describeDb('CART-T1..T12 PostgreSQL integration (RUN_DB_TESTS=1 only)', () => {
+349:  it.skip('CART-T8 NOT APPLICABLE (DB): frozen 0014 has no cancelled->active guard trigger; no DB write is performed', () => {
+353:  it.skip('CART-T9 NOT APPLICABLE (DB): frozen 0014 has no updated_at trigger; no DB write is performed', () => {
+
+=== buyer-checkout.runtime.integration.test.ts (apps/api/src/buyer/buyer-checkout.runtime.integration.test.ts)
+33:  process.env.GCOS_RT_INTEGRATION === '1' && process.env.GCOS_BUYER_SESSION_SCHEMA === '1';
+68:describe.skipIf(!run)('D-7 Buyer Checkout runtime integration', () => {
+
+=== website-w2.service.test.ts (apps/api/src/website/website-w2.service.test.ts)
+12: * Gated by RUN_DB_TESTS=1 (same convention as the W1 website tests).
+17:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== clamav-timeout.test.ts (apps/api/src/files/clamav-timeout.test.ts)
+33:  process.env.RUN_DB_TESTS === '1' &&
+34:  process.env.RUN_S3_TESTS === '1' &&
+35:  process.env.RUN_SCAN_TESTS === '1';
+36:const describeTimeout = gate ? describe : describe.skip;
+
+=== mfa-real-flow.runtime.integration.test.ts (apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts)
+10:/** Gated: GCOS_MFA_RUNTIME=1 + TEST_DATABASE_URL + APP_DB_PASSWORD must be set. */
+11:const run = process.env.GCOS_MFA_RUNTIME === '1';
+17:describe.skipIf(!run)('Phase 7 Workstream C — MFA real-factor flow (PG16)', () => {
+
+=== auth.service.test.ts (apps/api/src/auth/auth.service.test.ts)
+11:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== product.service.test.ts (apps/api/src/product/product.service.test.ts)
+10: * with RLS ENFORCED under gcos_app. Gated by RUN_DB_TESTS=1.
+12:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== store.service.test.ts (apps/api/src/store/store.service.test.ts)
+10: * Gated by RUN_DB_TESTS=1 (same as auth.service.test.ts).
+12:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+
+=== merchant.service.test.ts (apps/api/src/merchant/merchant.service.test.ts)
+110: * Gated by RUN_DB_TESTS=1.
+112:const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
+

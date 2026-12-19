@@ -2,7 +2,7 @@
 
 - 任务编号：`GCOS-MVP05-S2-CREDGEN-POSTGRES-READINESS-ASSESSMENT-001`
 - 备份制度：`GCOS-PERMANENT-BACKUP-POLICY-001`（P0 / PERMANENT / MANDATORY）
-- 最终快照：`I:/GCOS/GCOS_BACKUP_20261201_014147`
+- 最终快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_014147`
 - 最终结论：
 
 ```text
@@ -73,11 +73,11 @@ non_destructive_mode=true
 
 ## 4. 已知账本追加失败
 
-快照本体已发布且 `BACKUP_META.json` 状态为 `PASS`，但最后追加 `I:/GCOS/_backup_system/backup_log.ndjson` 时失败：
+快照本体已发布且 `BACKUP_META.json` 状态为 `PASS`，但最后追加 `<BACKUP_ROOT>/_backup_system/backup_log.ndjson` 时失败：
 
 ```text
 PermissionError: [Errno 13] Permission denied:
-I:\GCOS\_backup_system\backup_log.ndjson
+<BACKUP_ROOT>\_backup_system\backup_log.ndjson
 ```
 
 复核：`backup_log.ndjson` 中未出现 `GCOS_BACKUP_20261201_014147` 记录。按既有处置规则，未重试、未删除旧备份、未修改账本文件。结论为：
@@ -92,8 +92,8 @@ SNAPSHOT PASS — LOG APPEND FAILED
 
 失败的官方包装脚本在原 staging 根目录下留下多个未发布 staging 目录；其中本轮相关的是：
 
-- `I:/GCOS/.staging/GCOS_BACKUP_20261201_013955`
-- `I:/GCOS/.staging/GCOS_BACKUP_20261201_014100`
+- `<BACKUP_ROOT>/.staging/GCOS_BACKUP_20261201_013955`
+- `<BACKUP_ROOT>/.staging/GCOS_BACKUP_20261201_014100`
 
 由于 safe-delete 批量确认拦截，本轮**未执行删除**。这些目录不是发布快照，不作为恢复目标；清理须创始人逐项授权。
 

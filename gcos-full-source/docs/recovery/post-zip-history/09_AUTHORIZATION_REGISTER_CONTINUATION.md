@@ -42,7 +42,7 @@
 ## 2. 第十四节第二步：当前源码实际状态（只读核验）
 
 ### 2.1 目录与基线
-- 路径：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`（实际存在）。`[E3·C]`
+- 路径：`<AUTHORITY_WORKSPACE>\`（实际存在）。`[E3·C]`
 - 文件数：源码 270（与恢复源逐文件一致）；`docs/recovery/` 新增文档 9；合计 279。`.git` 0 个、真实 `.env` 0 个。历史 HEAD `41f7abec…cfa62` 仅见于 ZIP 内文档声明，**不代表当前副本 Git 状态**。〔§1.2 边界：不把历史 HEAD 当当前 HEAD〕`[E3·C]+[E2·H]`
 - 架构：Monorepo（apps/api NestJS 10.4、apps/web Next.js 15.1.3/React 19、apps/worker、packages/shared/contracts/scan-core）、PostgreSQL 16 / Redis 7.4 / MinIO / ClamAV / BullMQ，与历史架构一致。`[E3·C]+[E2·F]`
 

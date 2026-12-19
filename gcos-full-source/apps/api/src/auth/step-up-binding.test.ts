@@ -11,9 +11,13 @@ import {
 import type { HighRiskOperation } from './mfa-policy';
 import {
   canonicalStepUpBinding,
+  canonicalStepUpTarget,
+  parseStepUpTarget,
+  STEP_UP_TARGET_INVALID,
   StepUpService,
   type StepUpAuditEvent,
   type StepUpContext,
+  type StepUpTarget,
 } from './step-up.service';
 
 /** Security fake that captures the real audit-sink callback contract. */
@@ -345,5 +349,102 @@ describe('STEP_UP_003 audit fail-closed', () => {
     await expect(local.challenge(CTX, OP, '123456', 'no-sink', BODY)).rejects.toSatisfy(
       (err: unknown) => errorCode(err) === 'MFA_STEP_UP_AUDIT_FAILED',
     );
+  });
+});
+
+describe('AUDIT-5.1 full operation-target binding', () => {
+  const T: StepUpTarget = {
+    operation: OP,
+    handler: 'PlatformRefundController.decision',
+    method: 'POST',
+    route: '/platform/refunds/:id/decision',
+    path: { id: '01JREFUND00000000000000001' },
+    query: { source: 'platform' },
+    resourceId: '01JREFUND00000000000000001',
+  };
+
+  // Tickets live in a service instance's memory: challenge and consume MUST
+  // share the same instance. Return both from the helper.
+  const issue = async (target: StepUpTarget = T, requireTarget = true) => {
+    const instance = service().svc;
+    const result = await instance.challenge(CTX, OP, '123456', 't-issue', BODY, target, requireTarget);
+    return { instance, token: result.token };
+  };
+
+  it('canonical target hash is key-order independent but field-sensitive', () => {
+    expect(
+      canonicalStepUpTarget({ ...T, path: { b: '2', a: '1' }, query: { z: '9', a: '1' } }),
+    ).toBe(
+      canonicalStepUpTarget({ ...T, path: { a: '1', b: '2' }, query: { a: '1', z: '9' } }),
+    );
+    expect(canonicalStepUpTarget({ ...T, handler: 'Other.handler' })).not.toBe(
+      canonicalStepUpTarget(T),
+    );
+  });
+
+  it('parseStepUpTarget rejects malformed input and accepts a valid declaration', () => {
+    expect(parseStepUpTarget(undefined, OP)).toBeUndefined();
+    expect(parseStepUpTarget({ handler: 'X.y' }, OP)).toBe(STEP_UP_TARGET_INVALID);
+    expect(parseStepUpTarget({ handler: 'X.y', method: 'POST', route: '/r', path: { id: 5 } }, OP)).toBe(STEP_UP_TARGET_INVALID);
+    const parsed = parseStepUpTarget(
+      { handler: 'X.y', method: 'post', route: '/r/:id', path: { id: 'I' }, resourceId: 'I' },
+      OP,
+    );
+    expect(parsed).toMatchObject({ handler: 'X.y', method: 'POST', route: '/r/:id', resourceId: 'I' });
+  });
+
+  it('different handler for the SAME operation cannot consume the ticket', async () => {
+    const { instance, token } = await issue();
+    await expect(
+      instance.consume(token, CTX, OP, 't-handler', BODY, {
+        ...T,
+        handler: 'PlatformRefundController.submit',
+      }),
+    ).rejects.toSatisfy((e: unknown) => errorCode(e) === 'MFA_STEP_UP_TARGET_MISMATCH');
+  });
+
+  it('swapped path / query / method / route / resourceId are all rejected', async () => {
+    const swaps: Array<[string, StepUpTarget]> = [
+      ['path', { ...T, path: { id: 'ANOTHER-REFUND' } }],
+      ['query', { ...T, query: { source: 'merchant' } }],
+      ['method', { ...T, method: 'DELETE' }],
+      ['route', { ...T, route: '/platform/refunds/:id/submit' }],
+      ['resourceId', { ...T, resourceId: 'OTHER-RESOURCE' }],
+    ];
+    for (const [label, target] of swaps) {
+      const { instance, token } = await issue();
+      await expect(
+        instance.consume(token, CTX, OP, `t-swap-${label}`, BODY, target),
+      ).rejects.toSatisfy((e: unknown) => errorCode(e) === 'MFA_STEP_UP_TARGET_MISMATCH');
+    }
+  });
+
+  it('consume without a target rejects a target-bound ticket', async () => {
+    const { instance, token } = await issue();
+    await expect(
+      instance.consume(token, CTX, OP, 't-no-target', BODY),
+    ).rejects.toSatisfy((e: unknown) => errorCode(e) === 'MFA_STEP_UP_TARGET_REQUIRED');
+  });
+
+  it('an exact matching target consumes successfully', async () => {
+    const { instance, token } = await issue();
+    await expect(
+      instance.consume(token, CTX, OP, 't-ok', BODY, T),
+    ).resolves.toMatchObject({ operation: OP });
+  });
+
+  it('challenge with requireTarget but no target fails closed', async () => {
+    await expect(
+      service().svc.challenge(CTX, OP, '123456', 't-required', BODY, undefined, true),
+    ).rejects.toSatisfy((e: unknown) => errorCode(e) === 'MFA_STEP_UP_TARGET_REQUIRED');
+  });
+
+  it('target operation must match the requested operation', async () => {
+    await expect(
+      service().svc.challenge(CTX, OP, '123456', 't-op', BODY, {
+        ...T,
+        operation: 'account_closure',
+      }),
+    ).rejects.toSatisfy((e: unknown) => errorCode(e) === 'MFA_STEP_UP_TARGET_MISMATCH');
   });
 });

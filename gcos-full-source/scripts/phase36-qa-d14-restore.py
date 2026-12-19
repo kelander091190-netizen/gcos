@@ -2,16 +2,16 @@
 """QA-lead INDEPENDENT D14 restore-sample verification (3.2).
 
 Reads the 35 sample paths from RESTORE_VERIFICATION.tsv, for each:
-  - verifies E source and I:/GCOS/CURRENT file both exist;
+  - verifies E source and <BACKUP_ROOT>/CURRENT file both exist;
   - recomputes SHA-256 of E source and CURRENT independently;
   - copies CURRENT file into QA's OWN fresh temp dir (simulated restore);
   - recomputes restored copy SHA-256;
   - checks all three hashes equal and match the recorded values.
-Does NOT write to I:/GCOS. Temp dir is created and removed by this script.
+Does NOT write to <BACKUP_ROOT>. Temp dir is created and removed by this script.
 """
 import hashlib, json, os, shutil, sys, tempfile, time
 
-BACKUP_ROOT = "I:/GCOS"
+BACKUP_ROOT = "<BACKUP_ROOT>"
 CFG = os.path.join(BACKUP_ROOT, "BACKUP_CONFIG.json")
 RESTORE_TSV = os.path.join(BACKUP_ROOT, "RESTORE_VERIFICATION.tsv")
 

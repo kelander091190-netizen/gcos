@@ -2,7 +2,7 @@
 
 - 任务编号：`GCOS-FIRST-COMMERCIAL-RELEASE-GAP-AUDIT-001`
 - 任务性质：`AUTHORIZED READ-ONLY CODE AUDIT / REPORT GENERATION`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 当前 HEAD：`UNAVAILABLE — 工作区及上级目录均无 .git，无法提供 commit hash`
 - 工作区版本标识：`gcos-monorepo@0.1.0-m1a1`（`package.json`）
 - 审计目录：`docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_GAP_AUDIT_001/`
@@ -182,7 +182,7 @@ UNKNOWN 不得写成 PASS。
 按 `GCOS-PERMANENT-BACKUP-POLICY-001` 执行 `NON_DESTRUCTIVE (--no-prune)` 完整备份。
 
 - 为避免当前会话 JSONL / tool-results 竞态，固定四个会话源目录的稳定快照（898 / 1 / 19 / 1 files，0 skipped），仅用临时配置替换 conversation `path` 与 `staging_root`；官方 `config.json` 与备份脚本未修改。
-- 新快照：`I:/GCOS/GCOS_BACKUP_20261201_025536`
+- 新快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_025536`
 - 快照统计：8,399 文件、633,067,435 字节、22 ZIP。
 - 备份报告：状态 `BACKUP PASS`；逐文件 SHA 8,399/8,399 PASS；ZIP CRC/testzip 22/22 PASS；恢复抽样 12/12 PASS；关键文件齐备。
 - 本审计目录 6 个文件源端/快照端 SHA 全部 MATCH；工作区记忆目录 32 个文件源端/快照端 SHA 全部 MATCH。

@@ -2,7 +2,7 @@
 
 - 任务：新总任务工作流 3 · w3-lead（W3 Product Architect）
 - 性质：**只读核验**。未改源码 / DB / 配置；未做 Git；未写 I 盘；未连生产。
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 输入：`docs/internal-readiness/next-platform-completion-commercial-closure/GCOS_W1_W2_W3_IMPLEMENTATION_REPORT.md`（内核 4/4、W1 9/9、W2 7 IMPL+2 PARTIAL、W3 20/20、横切 7）+ 当前源码。
 - 本轮测试证据：`evidence/vitest_web.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 322 tests 全过、0 failed**（首次运行出现 1 例文件系统扫描超时，单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
 - 状态口径：`DONE`=源码+端点+测试齐备且已实证；`IMPLEMENTED_UNVERIFIED`=源码/单测齐备但缺真实浏览器交互证据；`PARTIAL`=源码存在但有功能缺口/仅替代路径；`NOT_IMPLEMENTED`=全库无实现；`BLOCKED`=本轮工具/环境阻断。

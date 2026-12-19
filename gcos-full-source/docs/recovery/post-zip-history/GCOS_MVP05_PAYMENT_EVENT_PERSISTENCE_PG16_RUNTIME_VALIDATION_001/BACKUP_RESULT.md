@@ -8,7 +8,7 @@
   - conversation sources copied to stable short snapshots `I:/.cs_pg16_01` … `I:/.cs_pg16_04`;
   - `staging_root = I:/.s9`;
   - `TMP/TEMP/TMPDIR = I:/.btmp`;
-  - `backup_root` unchanged at `I:/GCOS`;
+  - `backup_root` unchanged at `<BACKUP_ROOT>`;
   - no prune, no deletion of old backups.
 - Config: `P0_BACKUP_CONFIG_SHORT.json`
 - Log: `P0_BACKUP_EXECUTION.log`
@@ -18,7 +18,7 @@
 ```json
 {
   "backup_id": "GCOS_BACKUP_20261202_201536",
-  "path": "I:\\GCOS\\GCOS_BACKUP_20261202_201536",
+  "path": "<BACKUP_ROOT>\\GCOS_BACKUP_20261202_201536",
   "non_destructive": true,
   "file_count": 11144,
   "total_bytes": 1135715070,

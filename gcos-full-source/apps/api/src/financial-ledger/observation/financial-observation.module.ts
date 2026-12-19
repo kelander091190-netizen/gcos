@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { DATABASE_POOL } from '../../db/database.module';
 import { PlatformGuard } from '../../platform/platform.guard';
+import { CommercialPlatformGuard } from '../../platform/commercial-platform.guard';
 import { ReconciliationService } from '../services/reconciliation.service';
 import { FinancialObservationController } from './financial-observation.controller';
 import { ReconciliationDifferencesController } from './reconciliation-differences.controller';
@@ -15,6 +16,13 @@ import {
   FINANCIAL_OBSERVATION_PORT,
   FINANCIAL_RECONCILIATION_READ_PORT,
 } from './observation.tokens';
+import {
+  ESCALATION_STORE,
+  InMemoryEscalationStore,
+  PostgresEscalationStore,
+  ReconciliationCaseCommandService,
+} from './reconciliation-case-commands';
+import { ReconciliationCaseCommandsController } from './reconciliation-case-commands.controller';
 
 /**
  * Phase-2 P1: the reconciliation read port is backed by the 0024
@@ -24,9 +32,14 @@ import {
  * no external provider/settlement feed exists in INTERNAL_SIMULATION.
  */
 @Module({
-  controllers: [FinancialObservationController, ReconciliationDifferencesController],
+  controllers: [
+    FinancialObservationController,
+    ReconciliationDifferencesController,
+    ReconciliationCaseCommandsController,
+  ],
   providers: [
     PlatformGuard,
+    CommercialPlatformGuard,
     { provide: FINANCIAL_OBSERVATION_PORT, useClass: InMemoryFinancialObservationAdapter },
     {
       provide: FINANCIAL_RECONCILIATION_READ_PORT,
@@ -45,11 +58,19 @@ import {
     },
     ReconciliationDifferenceService,
     FinancialObservationReadService,
+    InMemoryEscalationStore,
+    {
+      provide: ESCALATION_STORE,
+      inject: [DATABASE_POOL],
+      useFactory: (pool: Pool) => new PostgresEscalationStore(pool),
+    },
+    ReconciliationCaseCommandService,
   ],
   exports: [
     FinancialObservationReadService,
     ReconciliationService,
     ReconciliationDifferenceService,
+    ReconciliationCaseCommandService,
   ],
 })
 export class FinancialObservationModule {}

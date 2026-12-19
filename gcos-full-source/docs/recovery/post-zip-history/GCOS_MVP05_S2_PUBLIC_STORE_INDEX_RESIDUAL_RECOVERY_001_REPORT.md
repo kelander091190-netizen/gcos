@@ -84,7 +84,7 @@
 
 | 项目 | 结果 |
 |---|---|
-| 备份文件 | `C:/Users/Administrator/.gcos_pg16_env/pre_public_store_index_recovery_20261129_182940.dump` |
+| 备份文件 | `<USER_HOME>/.gcos_pg16_env/pre_public_store_index_recovery_20261129_182940.dump` |
 | 生成时间 | `2026-11-29 18:29:41 +0800` |
 | 大小 | `203,550` 字节 |
 | SHA-256 | `d6c0f020786c48eab2bc3d6b769497f2c25a41a48768f5bdd9be982dac5608aa` |

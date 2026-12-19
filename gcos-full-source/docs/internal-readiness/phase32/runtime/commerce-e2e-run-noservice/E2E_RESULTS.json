@@ -1,0 +1,112 @@
+{
+  "schema": "gcos.phase32.commerce-e2e.results.v1",
+  "status": "BLOCKED",
+  "generatedAt": "2026-12-13T11:01:23.538Z",
+  "runId": "20261213110123494",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "<AUTHORITY_WORKSPACE>\\docs\\internal-readiness\\phase32\\runtime\\commerce-e2e-run-noservice",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 10169,
+    "stepTimeoutMs": 30000,
+    "regionCode": "JP",
+    "storeSlugSupplied": false,
+    "productIdSupplied": false,
+    "buyerCredentialsSupplied": false,
+    "merchantCredentialsSupplied": false,
+    "platformCredentialsSupplied": false,
+    "otherTenantCredentialsSupplied": false,
+    "internalTokenSupplied": false,
+    "tenantIdSupplied": false,
+    "note": "Secrets are never stored. Browser fetch goes through the web /api/v1 rewrite; mutations stay in the real browser cookie context."
+  },
+  "preflight": {
+    "apiReachable": false,
+    "apiHealth": {
+      "error": "{}"
+    },
+    "webReachable": false,
+    "webHealth": {
+      "error": "{}"
+    },
+    "edgeAvailable": true
+  },
+  "scenarios": [
+    {
+      "id": "A",
+      "slug": "digital-product-purchase",
+      "title": "数字商品购买：checkout → mock 支付 → 订单 → download 授权",
+      "status": "BLOCKED",
+      "reason": "CDP_UNAVAILABLE: preflight web=false edge=true",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": null,
+      "startedAt": "2026-12-13T11:01:23.536Z",
+      "endedAt": "2026-12-13T11:01:23.537Z",
+      "durationMs": 1
+    },
+    {
+      "id": "B",
+      "slug": "digital-service-fulfillment",
+      "title": "数字服务履约：真实履约读取或 BLOCKED_MIGRATION_0043",
+      "status": "BLOCKED",
+      "reason": "CDP_UNAVAILABLE: preflight web=false edge=true",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": null,
+      "startedAt": "2026-12-13T11:01:23.537Z",
+      "endedAt": "2026-12-13T11:01:23.537Z",
+      "durationMs": 0
+    },
+    {
+      "id": "C",
+      "slug": "refund-request-review",
+      "title": "退款申请与平台审核：buyer request → platform review/decision",
+      "status": "BLOCKED",
+      "reason": "CDP_UNAVAILABLE: preflight web=false edge=true",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": null,
+      "startedAt": "2026-12-13T11:01:23.537Z",
+      "endedAt": "2026-12-13T11:01:23.538Z",
+      "durationMs": 1
+    },
+    {
+      "id": "D",
+      "slug": "payment-event-idempotency",
+      "title": "支付事件幂等乱序：ingest → duplicate → out-of-order → worker → ledger DOM",
+      "status": "BLOCKED",
+      "reason": "CDP_UNAVAILABLE: preflight web=false edge=true",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": null,
+      "startedAt": "2026-12-13T11:01:23.538Z",
+      "endedAt": "2026-12-13T11:01:23.538Z",
+      "durationMs": 0
+    },
+    {
+      "id": "E",
+      "slug": "cross-tenant-denied",
+      "title": "跨租户越权拒绝：第二租户商户读取第一租户订单",
+      "status": "BLOCKED",
+      "reason": "CDP_UNAVAILABLE: preflight web=false edge=true",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": null,
+      "startedAt": "2026-12-13T11:01:23.538Z",
+      "endedAt": "2026-12-13T11:01:23.538Z",
+      "durationMs": 0
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 5,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 0,
+    "allScenariosPassed": false,
+    "note": "BLOCKED means a real prerequisite was unavailable; BLOCKED is never counted as PASS."
+  }
+}

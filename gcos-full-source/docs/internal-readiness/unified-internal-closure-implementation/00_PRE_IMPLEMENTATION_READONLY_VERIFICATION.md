@@ -3,7 +3,7 @@
 - 任务：`GCOS-UNIFIED-INTERNAL-CAPABILITY-CLOSURE-IMPLEMENTATION-001`
 - 阶段：**实施前置（只读）**，依据任务书 §2.1 允许范围
 - 执行时间：2026-12-15（本地）
-- 唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`
 - 本阶段**未修改任何业务源码、配置、数据库结构或 Migration**
 - 本阶段**未创建备份**（无真实代码变更，按既有工作约定）
 
@@ -67,7 +67,7 @@ b272dc5f489b  2026-12-14T16:35:33Z  Sync unified-internal-closure revised report
 
 - 远端：GitHub REST API `git/trees/ef14b8b7…?recursive=1`，`truncated=false`，共 **3149 blob / 25,384,258 B**
 - 交付目录前缀：`gcos-full-source/`
-- 本地：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 本地：`<AUTHORITY_WORKSPACE>`
 - 比对口径：**Git blob SHA**（`sha1("blob <len>\0" + content)`）逐文件计算，与远端 tree 中记录的 blob SHA 比对
 
 ### 2.2 代码区比对结果
@@ -219,7 +219,7 @@ ef14b8b7313c -> size=4052 sha=d7b8ea1bafcc
 | `TZ` | `UTC` |
 | Entrypoint / Cmd | `docker-entrypoint.sh` / `postgres`（**标准官方入口，未被篡改**） |
 | 数据卷 | `gcos-mvp05-s2-pg16-test-data`（named volume，非宿主绑定） |
-| 初始化挂载 | `C:/Users/Administrator/.gcos_pg16_env` → `/docker-entrypoint-initdb.d` |
+| 初始化挂载 | `<USER_HOME>/.gcos_pg16_env` → `/docker-entrypoint-initdb.d` |
 
 ### 5.3 容器初始化一致性
 
@@ -261,7 +261,7 @@ CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app;
 
 **根因（最终口径）**：
 
-> `gcos_app` 角色的正确密码 = 容器环境变量 `APP_PASSWORD`（与 `C:/Users/Administrator/.gcos_pg16_env/db.env` 中 `APP_PASSWORD` 为同一值，43 字符）。
+> `gcos_app` 角色的正确密码 = 容器环境变量 `APP_PASSWORD`（与 `<USER_HOME>/.gcos_pg16_env/db.env` 中 `APP_PASSWORD` 为同一值，43 字符）。
 >
 > QA 在上一轮执行 `unified-postgres.integration.test.ts` 时提供的 `APP_DB_PASSWORD` **与该值不匹配**，导致 `password authentication failed for user "gcos_app"`（SQLSTATE `28P01`），8 项集成测试全部 FAIL。
 
@@ -332,9 +332,9 @@ CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app;
 | 项 | 值 |
 |---|---|
 | 策略 | `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004` |
-| 备份根 | `I:/GCOS`（仅备份，禁反向覆盖 E 盘权威源） |
-| `CURRENT` 路径 | `I:\GCOS\CURRENT` |
-| `sourceRoot` | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` |
+| 备份根 | `<BACKUP_ROOT>`（仅备份，禁反向覆盖 E 盘权威源） |
+| `CURRENT` 路径 | `<BACKUP_ROOT>\CURRENT` |
+| `sourceRoot` | `<AUTHORITY_WORKSPACE>` |
 | `includedFiles` | 58,885 |
 | `includedBytes` | 1,162,517,685 |
 | `excludedFiles` | 20,173 |
@@ -355,7 +355,7 @@ CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app;
 
 ### 6.3 备份程序与参数（已核实可用）
 
-程序：`E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM/gcos_backup.py`
+程序：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM/gcos_backup.py`
 
 子命令：`backup | list | verify | restore | prune | update-current | init-current | show-current | finalize | selftest`
 
@@ -377,13 +377,13 @@ CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app;
 1. **触发条件**：仅在**真实代码变更**发生后执行
 2. **命令**：
    ```bash
-   cd "E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM"
+   cd "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM"
    python gcos_backup.py backup --code-change \
      --code-change-summary "GCOS-UNIFIED-INTERNAL-CAPABILITY-CLOSURE-IMPLEMENTATION-001: <实际变更摘要>" \
      --no-prune
    ```
 3. **`--no-prune` 理由**：与 Phase25 任务书一致（"保留全部历史备份，不删除不覆盖"），不执行 retention 轮转
-4. **前置条件**：`I:/GCOS` 根目录须已存在（**已确认存在**）
+4. **前置条件**：`<BACKUP_ROOT>` 根目录须已存在（**已确认存在**）
 5. **完成后必须记录**：备份路径、备份时间、文件数量、总大小、SHA-256 清单、CRC 校验结果、恢复样本验证结果
 6. **必须单独记录哈希的对象**：关键配置（见 §4.2）、冻结文件（见 §4.1）、Migration（见 §4.3）
 7. **备份完成后才允许进入代码修改**（任务书 §2.3 原文要求）
@@ -453,7 +453,7 @@ CREATE DATABASE gcos_mvp05_s2_test OWNER gcos_test_app;
 | PG 库/角色/权限/表 | 容器内 `psql` 只读查询（`pg_database` / `pg_roles` / `pg_authid` / `information_schema.tables` / `has_*_privilege`） |
 | 凭据可用性 | 容器内 `PGPASSWORD` 环境变量方式登录验证，**值未打印、未落盘** |
 | 测试连接参数 | 源码 `apps/api/src/unified/unified-postgres.integration.test.ts` 行号级读取 |
-| 备份基线 | `I:/GCOS/BACKUP_METADATA.json` / `CURRENT` / `gcos_backup.py --help` |
+| 备份基线 | `<BACKUP_ROOT>/BACKUP_METADATA.json` / `CURRENT` / `gcos_backup.py --help` |
 
 **敏感信息处理**：全部密码值仅在容器内以环境变量传递使用，未在任何命令输出、日志或本报告中打印；`db.env` 与 `pg_authid` 查询均做脱敏处理。
 

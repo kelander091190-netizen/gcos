@@ -10,8 +10,8 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-WS = Path("E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127")
-DESK = Path("C:/Users/Administrator/Desktop")
+WS = Path("<AUTHORITY_WORKSPACE>")
+DESK = Path("<USER_HOME>/Desktop")
 ZIP = DESK / "GCOS_全部源码_审阅包_20261211.zip"
 MANIFEST = DESK / "GCOS_全部源码_审阅包_20261211_清单.txt"
 
@@ -75,7 +75,7 @@ def main():
     lines = [
         "GCOS 全部源码审阅包 — 清单",
         f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        "唯一权威源: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127",
+        "唯一权威源: <AUTHORITY_WORKSPACE>",
         f"打包文件数: {n}",
         f"源文件总字节: {total_bytes}",
         f"ZIP: {ZIP.name}",

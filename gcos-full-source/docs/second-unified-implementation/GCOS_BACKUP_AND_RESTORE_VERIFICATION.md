@@ -9,7 +9,7 @@
 ## 一、执行命令
 
 ```bash
-cd E:/AI智能/2026-11-27-22-41-29/GCOS_BACKUP_SYSTEM
+cd <AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM
 python gcos_backup.py backup --config config.json \
   --code-change \
   --code-change-summary "Second unified remaining implementation: subscription/usage/incident persistence (Migration 0044), 10 new API routes, 2 new Web pages, 43 new tests" \
@@ -45,7 +45,7 @@ free_bytes_after     146,455,248,896
 }
 ```
 
-`I:\GCOS` 现有托管备份 4 份：
+`<BACKUP_ROOT>` 现有托管备份 4 份：
 
 ```text
 GCOS_BACKUP_20261209_153815
@@ -77,7 +77,7 @@ sampled = 12, verified = 12, mismatches = [] → PASS
 
 ```text
 missing_files:
-  C:\Users\Administrator\Downloads\GCOS-Win11一键启动包
+  <USER_HOME>\Downloads\GCOS-Win11一键启动包
 ```
 
 该历史源在 `Downloads` 中确已不存在，**未伪造其内容**。此项不影响本轮源码与文档备份完整性，
@@ -103,7 +103,7 @@ missing_files:
 ## 六、未执行 / 不做的事
 
 - 未删除任何历史备份（`deleted = []`、`PRUNE_SKIPPED`）。
-- 未做 I 盘反向覆盖（`I:\GCOS` 仅备份，权威源仍是 E 盘工作区）。
+- 未做 I 盘反向覆盖（`<BACKUP_ROOT>` 仅备份，权威源仍是 E 盘工作区）。
 - 未做完整恢复演练到独立目录（本轮为程序内 12/12 抽样复核，不等于全量恢复演练）。
 - 未将 `.next_verify` 纳入版本控制（已加入 `.gitignore`）。
 

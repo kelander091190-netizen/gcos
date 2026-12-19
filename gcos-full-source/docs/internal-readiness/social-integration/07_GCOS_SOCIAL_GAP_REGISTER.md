@@ -3,7 +3,7 @@
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`
 - 性质：只读盘点产出。列出**阻碍 Social 与 Core 集成**的全部问题，含状态、证据、影响与解决路径。
 - 状态词：`BLOCKED_AUTH`（缺授权）/ `BLOCKED_EXTERNAL`（依赖外部）/ `NOT_IMPLEMENTED`（未实现）/ `PARTIAL` / `UNKNOWN` / `PROPOSED`（建议未实现）。
-- 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+- 权威源：`<AUTHORITY_WORKSPACE>`。
 
 ---
 

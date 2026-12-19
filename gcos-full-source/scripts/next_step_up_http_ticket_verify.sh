@@ -5,7 +5,7 @@
 # Read-only regarding source/migrations; fixtures only in isolated scratch DB gcos_lead_0066b.
 set +e
 WS="/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
-CLONE="C:/Users/Administrator/gcos_git_work/gcos_remediation_clone/gcos-full-source"
+CLONE="<USER_HOME>/gcos_git_work/gcos_remediation_clone/gcos-full-source"
 C="${PGCONTAINER:-gcos-phaseE-remediation-pg16}"
 DB="${VERIFY_DB:-gcos_lead_0066b}"
 PORT="${STEP_UP_PORT:-3137}"

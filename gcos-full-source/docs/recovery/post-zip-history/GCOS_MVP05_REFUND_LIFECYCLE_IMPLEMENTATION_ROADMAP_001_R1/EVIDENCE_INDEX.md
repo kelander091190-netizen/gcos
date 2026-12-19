@@ -26,7 +26,7 @@ docs/recovery/post-zip-history/GCOS_MVP05_REFUND_LIFECYCLE_IMPLEMENTATION_ROADMA
 
 | 参照 | 用途 |
 | --- | --- |
-| `I:/GCOS/GCOS_BACKUP_20261203_151400` | G0 最终非破坏备份；作为 R1 修改前基线，用于确认冻结文件未变、授权文件确实变更、退款源码为新增 |
+| `<BACKUP_ROOT>/GCOS_BACKUP_20261203_151400` | G0 最终非破坏备份；作为 R1 修改前基线，用于确认冻结文件未变、授权文件确实变更、退款源码为新增 |
 | `docs/recovery/post-zip-history/GCOS_MVP05_FINANCIAL_LEDGER_SOURCE_IMPLEMENTATION_001/FROZEN_SHA_COMPARE_FINAL_GATE.log` | 59 项冻结 SHA 基线来源 |
 | `docs/recovery/post-zip-history/GCOS_MVP05_REFUND_LIFECYCLE_IMPLEMENTATION_ROADMAP_001_G0/SHA256_MANIFEST.txt` | G0 9 份签署/治理文档 SHA 基线 |
 | `I:/.gcos_api_nest_build_refund_r1_20261203` | R1 隔离 NestJS 构建输出；不覆盖既有 `apps/api/dist` |

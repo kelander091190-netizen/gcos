@@ -1,0 +1,346 @@
+=== scripts/credgen/state.py ===
+--- BEFORE/state.py
+
++++ AFTER/scripts/credgen/state.py
+
+@@ -12,7 +12,7 @@
+
+ import re
+
+ import sys
+
+ import uuid
+
+-from dataclasses import asdict, dataclass
+
++from dataclasses import asdict, dataclass, replace
+
+ from pathlib import Path
+
+ 
+
+ 
+
+@@ -235,7 +235,12 @@
+
+             if Path(obj.target).name and parse_op_from_name(Path(obj.target).name) != obj.op:
+
+                 fail(SAFE_FALLBACK_PGCODE)
+
+             if obj.publish_state == "PUBLISHED" and not obj.published:
+
+-                fail(SAFE_FALLBACK_PGCODE)
+
++                # 合法待重建态（A-P4-02）：Journal 已持久化 S0.7/PUBLISHED，
+
++                # Evidence 尚未重绑定完成时，published=false 是合法硬崩溃现场。
+
++                # 必须携带完整 PIR 绑定字段；缺任一字段仍 Fail-Closed。
+
++                # 数据自校验（content_sha256）与身份绑定校验在下方照常执行。
+
++                if not obj.publish_intent_sha256 or not obj.publish_receipt_sha256:
+
++                    fail(SAFE_FALLBACK_PGCODE)
+
+             if obj.publish_state in ("PUBLISH_INTENT", "PUBLISH_RECEIPT") and obj.published:
+
+                 fail(SAFE_FALLBACK_PGCODE)
+
+         if evidence_binding_digest(obj) != obj.content_sha256:
+
+@@ -423,6 +428,30 @@
+
+     for field in ("publish_intent_sha256", "publish_receipt_path", "publish_receipt_sha256"):
+
+         data.pop(field, None)
+
+     return canonical_digest(data)
+
++
+
++
+
++def rebuild_intent_journal(journal: Journal) -> Journal:
+
++    """从 PUBLISHED Journal 确定性重建其 PUBLISH_INTENT 前驱（A-P4-01）。
+
++
+
++    只允许 phase=S0.7、publish_state=PUBLISHED 的 Journal 参与重建；
+
++    任何其它状态或缺少 intent 绑定字段时 Fail-Closed。
+
++    重建结果用于验证落后 Evidence 的 journal_sha256，而不是放宽校验。
+
++    """
+
++    if journal.publish_state != "PUBLISHED" or journal.phase != "S0.7":
+
++        fail(SAFE_FALLBACK_PGCODE)
+
++    if not journal.publish_intent_sha256 or not journal.target_sha256:
+
++        fail(SAFE_FALLBACK_PGCODE)
+
++    if HASH_RE.fullmatch(journal.publish_intent_sha256) is None:
+
++        fail(SAFE_FALLBACK_PGCODE)
+
++    if HASH_RE.fullmatch(journal.publish_receipt_sha256 or "") is None:
+
++        fail(SAFE_FALLBACK_PGCODE)
+
++    return replace(
+
++        journal,
+
++        phase="S0.6",
+
++        publish_state="PUBLISH_INTENT",
+
++        publish_receipt_path="",
+
++        publish_receipt_sha256="",
+
++    )
+
+ 
+
+ 
+
+ def evidence_binding_digest(evidence: RecoveryEvidence) -> str:
+
+=== scripts/credgen/credgen.py ===
+--- BEFORE/credgen.py
+
++++ AFTER/scripts/credgen/credgen.py
+
+@@ -40,6 +40,7 @@
+
+     publish_intent_digest,
+
+     publish_receipt_path,
+
+     publish_target_path,
+
++    rebuild_intent_journal,
+
+     read_publish_receipt,
+
+     read_recovery_evidence,
+
+     safe_delete_tmp,
+
+@@ -348,12 +349,51 @@
+
+     target: Path,
+
+     published: bool,
+
+     receipt_exists: bool = False,
+
++    receipt_match: bool | None = None,
+
++    target_match: bool | None = None,
+
+ ) -> None:
+
++    """恢复入口证据门禁。
+
++
+
++    正常态：Evidence 与 Journal 完全同步，沿用原有严格校验。
+
++    合法落后态（A-P4-01）：Journal 已 S0.7/PUBLISHED、Receipt 与 Target 均通过验证，
+
++    但 Evidence 仍停在 PUBLISH_INTENT/published=false（进程在重绑前被杀）。
+
++    该状态只有在 receipt_match/target_match 均为 True 且绑定字段全部一致时
+
++    才被放行进入重建分支；其它任何不一致一律 Fail-Closed。
+
++    """
+
+     if evidence.op != journal.op:
+
+         fail("P0001")
+
++    if evidence.recovery_id != journal.recovery_id:
+
++        fail("P0001")
+
++
+
++    # ---- 合法落后态判定（严格限定，不得放宽其它组合）----
+
++    if (
+
++        journal.publish_state == "PUBLISHED"
+
++        and journal.phase == "S0.7"
+
++        and evidence.publish_state == "PUBLISH_INTENT"
+
++        and evidence.published is False
+
++    ):
+
++        # 前置硬证据：receipt 与 target 必须由调用方实际读取并验证通过。
+
++        if not receipt_exists or not published:
+
++            fail("P0001")
+
++        if receipt_match is not True or target_match is not True:
+
++            fail("P0001")
+
++        # 身份与绑定字段必须完全一致。
+
++        if evidence.target_sha256 != journal.target_sha256:
+
++            fail("P0001")
+
++        if evidence.publish_nonce != journal.publish_nonce:
+
++            fail("P0001")
+
++        if evidence.publish_intent_sha256 != journal.publish_intent_sha256:
+
++            fail("P0001")
+
++        if Path(evidence.target) != target:
+
++            fail("P0001")
+
++        # Evidence 的 journal_sha256 必须绑定 intent 前驱 journal，
+
++        # 而不是放宽为跳过校验。
+
++        if evidence.journal_sha256 != journal_binding_digest(rebuild_intent_journal(journal)):
+
++            fail("P0001")
+
++        return
+
++
+
++    # ---- 正常态：原有严格校验 ----
+
+     if evidence.journal_sha256 != journal_binding_digest(journal):
+
+-        fail("P0001")
+
+-    if evidence.recovery_id != journal.recovery_id:
+
+         fail("P0001")
+
+     if journal.publish_state == "NONE":
+
+         if journal.phase in ("S0.6", "S0.7"):
+
+@@ -914,7 +954,23 @@
+
+     if evidence is None and journal.commit_status in ("UNKNOWN", "FAILED"):
+
+         fail("P0001")
+
+     if evidence is not None:
+
+-        validate_recovery_evidence(journal, evidence, target, published, receipt_exists)
+
++        # 重建前必须先实际读取并验证 Receipt 与 Target 的硬证据。
+
++        # 合法落后态只有在这些证据全部通过时才被允许进入重建分支。
+
++        receipt_match = False
+
++        if receipt_exists:
+
++            try:
+
++                receipt_obj = read_publish_receipt(receipt_path)
+
++                validate_publish_receipt_binding(receipt_obj, journal, target, evidence)
+
++                receipt_match = True
+
++            except FencingError:
+
++                receipt_match = False
+
++        target_match = bool(
+
++            published and target.is_file() and file_sha256(target) == journal.target_sha256
+
++        )
+
++        validate_recovery_evidence(
+
++            journal, evidence, target, published, receipt_exists,
+
++            receipt_match, target_match,
+
++        )
+
+     elif published:
+
+         fail("P0001")
+
+     ledger = AuthLedger.open_existing(ledger_path, args.op)
+
+@@ -1031,6 +1087,26 @@
+
+             published = target.is_file()
+
+             if not published:
+
+                 fail("08006")
+
++            # 最终一致性复核（保持 A-21：Journal/Evidence 只读一次）：
+
++            # 验证 recover_publish_state 返回的、已由 write_journal /
+
++            # write_recovery_evidence_atomic 原子持久化的对象间一致性，
+
++            # 不再次调用 read_journal/read_recovery_evidence。
+
++            if journal.publish_state != "PUBLISHED" or journal.phase != "S0.7":
+
++                fail("P0001")
+
++            if evidence is None:
+
++                fail("P0001")
+
++            if evidence.publish_state != "PUBLISHED" or evidence.published is not True:
+
++                fail("P0001")
+
++            if evidence.op != journal.op:
+
++                fail("P0001")
+
++            if evidence.recovery_id != journal.recovery_id:
+
++                fail("P0001")
+
++            if evidence.journal_sha256 != journal_binding_digest(journal):
+
++                fail("P0001")
+
++            if evidence.target_sha256 != journal.target_sha256:
+
++                fail("P0001")
+
++            if file_sha256(target) != journal.target_sha256:
+
++                fail("P0001")
+
+             session.assert_held()
+
+             phase = "T08"
+
+             t08_state = ledger.t08_state()
+

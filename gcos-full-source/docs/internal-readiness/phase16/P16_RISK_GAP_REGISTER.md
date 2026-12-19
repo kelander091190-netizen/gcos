@@ -61,7 +61,7 @@
 - GCOS 不做 MoR、不托管本金、不建钱包、不二次清算；资金状态三分离。
 - `fact.to` 唯一履约出口；CANDIDATE 非授权。
 - 冻结文件（PAY-SM、session.guard、platform.guard）哈希本次复核未变，后续禁改。
-- 备份制度 `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`：`I:/GCOS` 仅备份不得反向覆盖；无真实代码变更禁建备份。
+- 备份制度 `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`：`<BACKUP_ROOT>` 仅备份不得反向覆盖；无真实代码变更禁建备份。
 
 ## 7. 汇总
 

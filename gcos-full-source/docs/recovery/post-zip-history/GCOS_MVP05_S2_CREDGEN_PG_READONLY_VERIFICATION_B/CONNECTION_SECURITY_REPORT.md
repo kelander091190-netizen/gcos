@@ -7,7 +7,7 @@
 
 - 使用隔离 venv 的 Python 3.12.10 与 psycopg2 2.9.13。
 - 使用 `psycopg2.connect(host=..., port=..., dbname=..., user=..., password=..., application_name=...)` 关键字参数。
-- 口令源：`C:/Users/Administrator/.gcos_pg16_env/db.env` 的 `POSTGRES_PASSWORD` 键；仅读取键名与值用于连接，不打印值。
+- 口令源：`<USER_HOME>/.gcos_pg16_env/db.env` 的 `POSTGRES_PASSWORD` 键；仅读取键名与值用于连接，不打印值。
 - 未使用 DSN 字符串、命令行口令、环境变量值输出或进程列表可见口令。
 - 连接超时 10 秒；启动参数包含 `default_transaction_read_only=on`、`statement_timeout=15000`、`lock_timeout=5000`。
 - `sslmode=prefer`；实际 SSL 状态为 off（见数据库身份报告）。

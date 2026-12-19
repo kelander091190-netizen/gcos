@@ -2,7 +2,7 @@
 
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001 · 领域 D（数据库体系）+ E（文件和媒体基础设施）
 > 性质：**READ_ONLY**。未修改任何源码/Migration/DB/配置；未连接生产库、真实 Provider、真实 MinIO/ClamAV；未读取任何 phase36-37 目录内容。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（源码，非 GitHub 副本）。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（源码，非 GitHub 副本）。
 > 状态分类枚举：`IMPLEMENTED_AND_VERIFIED` / `IMPLEMENTED_NOT_VERIFIED` / `PARTIAL` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` / `UNKNOWN`。
 > 判定口径：**源码级确认**记为 `IMPLEMENTED_AND_VERIFIED`（表示代码/SQL 真实存在且内部自洽）；需要运行中真实环境才能证明生产行为的一律 `IMPLEMENTED_NOT_VERIFIED` 或 `BLOCKED_EXTERNAL`；无证据即 `UNKNOWN`。测试通过 ≠ 生产就绪；Mock/Sandbox/InMemory ≠ 真实能力。
 

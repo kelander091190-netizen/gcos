@@ -1,0 +1,7629 @@
+{
+  "generatedFrom": "apps/api/src/**/*.controller.ts",
+  "apiPrefix": "api/v1",
+  "endpointCount": 276,
+  "endpoints": [
+    {
+      "name": "beginMfa",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/enroll"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "challengeStepUp",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/step-up/challenge"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "StepUpChallengeDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "completeMfaRecovery",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/recovery/complete"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MfaRecoveryCompleteDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirmEmailVerification",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/email-verification/confirm"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "VerifyEmailDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirmMfa",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/confirm"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MfaCodeDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirmPasswordReset",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/password-reset/confirm"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PasswordResetConfirmDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestEmailVerification",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/email-verification/request"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "EmailDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestMfaRecovery",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/recovery/request"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MfaRecoveryEmailDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestPasswordReset",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/password-reset/request"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PasswordResetRequestDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "revokeAll",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/sessions/revoke-all"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "unbindMfa",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/mfa/unbind"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MfaStepUpDto"
+      ],
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "login",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/login"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "LoginDto"
+      ],
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "logout",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/logout"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "me",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/auth/me"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "register",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/auth/register"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "RegisterDto"
+      ],
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "prepare",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/carts/prepare"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerCartPrepareDto"
+      ],
+      "source": "apps/api/src/buyer/buyer-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/orders/:orderNo/fulfillment"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "list",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/orders"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "add",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/carts/:cartId/items"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerCartAddItemDto"
+      ],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cancel",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/carts/:cartId/cancel"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerCartCancelDto"
+      ],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "claim",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/carts/recover/:cartId/claim"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/carts/:cartId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "recover",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/carts/recover"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "remove",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "DELETE",
+          "path": "/buyer/carts/:cartId/items/:productId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ],
+        [
+          "productId",
+          "string"
+        ]
+      ],
+      "queryParams": [
+        [
+          "expectedVersion",
+          "string"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "setQuantity",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/buyer/carts/:cartId/items/:productId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ],
+        [
+          "productId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerCartUpdateQuantityDto"
+      ],
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "checkoutQuote",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/checkout"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerCheckoutDto"
+      ],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirmClaim",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/claim/:orderNo/confirm"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, SessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ClaimConfirmDto"
+      ],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createOrder",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/orders"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "201"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateBuyerOrderDto"
+      ],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createSession",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/session"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateBuyerSessionDto"
+      ],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "current",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/session"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "identityLinks",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/identity-links"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "logout",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/session/logout"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestClaim",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/claim/request"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "ClaimRequestDto"
+      ],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "rotate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/session/rotate"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "add",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/carts/:cartId/items"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "AddCartItemDto"
+      ],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cancel",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/carts/:cartId/cancel"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "CancelCartDto"
+      ],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "checkoutInput",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/carts/:cartId/checkout-input"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/carts/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.CREATED"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateCartDto"
+      ],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/carts/:cartId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "remove",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "DELETE",
+          "path": "/carts/:cartId/items/:productId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ],
+        [
+          "productId",
+          "string"
+        ]
+      ],
+      "queryParams": [
+        [
+          "expectedVersion",
+          "string"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "setQuantity",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/carts/:cartId/items/:productId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "cartId",
+          "string"
+        ],
+        [
+          "productId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateCartItemDto"
+      ],
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirm",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/files/:id/confirm"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ConfirmUploadDto"
+      ],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "downloadUrl",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/files/:id/download-url"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/files/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "list",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/files/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "rescan",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/files/:id/rescan"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "uploadIntent",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/files/upload-intent"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateUploadDto"
+      ],
+      "source": "apps/api/src/files/file.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createRequest",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/finance/approval-requests"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard, MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTLEMENT_REQUEST"
+      ],
+      "bearer": false,
+      "httpCode": [
+        "201"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateApprovalDto"
+      ],
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "decide",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/finance/approvals/:applicationId/decide"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [
+        [
+          "applicationId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "DecideApprovalDto"
+      ],
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "platformPermissions": [
+        "platform:account:recovery-approve"
+      ]
+    },
+    {
+      "name": "getApproval",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/finance/approvals/:applicationId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "applicationId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "platformPermissions": [
+        "platform:account:recovery-approve",
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "getPeriod",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/finance/periods/:period"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "period",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "platformPermissions": [
+        "platform:ledger:read",
+        "platform:account:recovery-approve",
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "lockPeriod",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/finance/periods/:period/lock"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [
+        [
+          "period",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "LockPeriodDto"
+      ],
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "platformPermissions": [
+        "platform:ledger:read",
+        "platform:account:recovery-approve"
+      ]
+    },
+    {
+      "name": "observation",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/financial-observation"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/financial-ledger/observation/financial-observation.controller.ts",
+      "platformPermissions": [
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "reconciliation",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/reconciliation"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/financial-ledger/observation/financial-observation.controller.ts",
+      "platformPermissions": [
+        "platform:ledger:read",
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "createOrder",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/fulfillment/orders"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateServiceOrderDto"
+      ],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createProfile",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/fulfillment/service-profiles"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateServiceProfileDto"
+      ],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "events",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/fulfillment/orders/:orderNo/events"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "order",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/fulfillment/orders/:orderNo"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "orders",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/fulfillment/orders"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "profiles",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/fulfillment/service-profiles"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "recordEvent",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/fulfillment/orders/:orderNo/events"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "RecordServiceEventDto"
+      ],
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "live",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/health/live"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/health/health.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "ready",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/health/ready"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/health/health.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "applyLegalHold",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/:tenantId/:userId/legal-hold"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "tenantId",
+          "string"
+        ],
+        [
+          "userId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "LegalHoldDto"
+      ],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": [
+        "platform:account:legal-hold"
+      ]
+    },
+    {
+      "name": "close",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/close"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "current",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/account-lifecycle/current"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "grace",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/grace"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "releaseLegalHold",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/:tenantId/:userId/legal-hold/release"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "tenantId",
+          "string"
+        ],
+        [
+          "userId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "LegalHoldReleaseDto"
+      ],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": [
+        "platform:account:legal-hold",
+        "platform:account:legal-hold"
+      ]
+    },
+    {
+      "name": "requestClosure",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/closure-request"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "ClosureRequestDto"
+      ],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestExport",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/export-request"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "LifecycleReasonDto"
+      ],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "verify",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/account-lifecycle/verify"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "appeal",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/cases/:caseId/appeal"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "caseId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "IdentityAppealDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "payoutEligibility",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/lifecycle/payout-eligibility"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "registerObject",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/objects"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "IdentityObjectRegisterDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestDelete",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/objects/delete-request"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "IdentityObjectAccessDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestDownload",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/objects/download-request"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "IdentityObjectAccessDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reviewPolicy",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/lifecycle/review-policy"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "subjects",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/lifecycle/subjects"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "submitKyc",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/cases/:caseId/kyc-submission"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "caseId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "KycSubmissionDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "upsertSubject",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/lifecycle/subjects"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantSubjectProfileDto"
+      ],
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "accessAudit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/access-audit"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "binding",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/binding"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "caseHistory",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/cases/:caseId/history"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "caseId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cases",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/cases"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createPerson",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/persons"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "NaturalPersonInputDto"
+      ],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createRelationship",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/relationships"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PersonRelationshipInputDto"
+      ],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "openKycCase",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/identity/cases"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "KycCaseInputDto"
+      ],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "relationships",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/identity/relationships"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "history",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/kyb/history"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "resubmit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/kyb/resubmit"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantKybSupplementDto"
+      ],
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "status",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/kyb/status"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "submit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/kyb/submissions"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantKybSubmitDto"
+      ],
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "supplement",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/kyb/supplement"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantKybSupplementDto"
+      ],
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "caseHistory",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/identity/cases/:caseId/history"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "caseId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read",
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "cases",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/identity/cases"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "decision",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/identity/cases/:caseId/decision"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "caseId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformIdentityDecisionDto"
+      ],
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read",
+        "platform:merchant:suspend"
+      ]
+    },
+    {
+      "name": "refund",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/refunds/:refundId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "refunds",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/refunds"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestRefund",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/refunds"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.REFUND"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantRefundRequestDto"
+      ],
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reviewStatus",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/review-status"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "transactions",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/transactions"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "accept",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/team/invitations/accept"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "RespondInvitationDto"
+      ],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cancel",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/merchant/team/invitations/:invitationId/cancel"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.MEMBER_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "invitationId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "invitations",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/team/invitations"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "invite",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/team/invitations"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.MEMBER_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "InviteTeamMemberDto"
+      ],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "members",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/team/members"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "permissions",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/team/permissions"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "remove",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/merchant/team/members/:userId/remove"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.MEMBER_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "userId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "resend",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/team/invitations/:invitationId/resend"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.MEMBER_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "invitationId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "updateRole",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/merchant/team/members/:userId/role"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.MEMBER_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "userId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateTeamMemberRoleDto"
+      ],
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "customers",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/customers"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getProfile",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/profile"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "overview",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/overview"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "updateProfile",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/merchant/profile"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateProfileDto"
+      ],
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "appeal",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/onboarding/appeal"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "CsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "AppealDto"
+      ],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "capability",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/onboarding/capability"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "csrfToken",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/onboarding/csrf-token"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "providerStatus",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/onboarding/provider-status"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "recordProvider",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/onboarding/provider-status/:tenantId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "PlatformGuard, CsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "ProviderStatusDto"
+      ],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": [
+        "platform:audit:read"
+      ]
+    },
+    {
+      "name": "review",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/onboarding/review/:tenantId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "PlatformGuard, CsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "ReviewDto"
+      ],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:suspend"
+      ]
+    },
+    {
+      "name": "saveDraft",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/merchant/onboarding/draft"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "CsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "SaveDraftDto"
+      ],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "submit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/onboarding/submit"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "CsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "SubmitDto"
+      ],
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "appendEvidence",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/disputes/:id/evidence"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "AppendEvidenceDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cancelDispute",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/disputes/:id/cancel"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createDispute",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/disputes"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateDisputeDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/tickets"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateTicketDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getDispute",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/disputes/:id"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/tickets/:id"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listDisputes",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/disputes"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listNotifications",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/notifications"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listTickets",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/tickets"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "markRead",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/notifications/:id/read"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reopenTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/tickets/:id/reopen"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "replyTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/ops/tickets/:id/reply"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "TicketReplyDto"
+      ],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "unread",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/ops/notifications/unread"
+        }
+      ],
+      "classGuards": [
+        "BuyerSessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/ops/tickets"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateTicketDto"
+      ],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getDispute",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/disputes/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/tickets/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listDisputes",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/disputes"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listNotifications",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/notifications"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listTickets",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/tickets"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "markRead",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/ops/notifications/:id/read"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reopenTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/ops/tickets/:id/reopen"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "replyTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/ops/tickets/:id/reply"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "TicketReplyDto"
+      ],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "respond",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/ops/disputes/:id/respond"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "AppendEvidenceDto"
+      ],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "unread",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/ops/notifications/unread"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "assign",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/assign"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "TicketAssignDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "auditList",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/audit"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "close",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/disputes/:id/close"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "closeTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/close"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getDispute",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/disputes/:id"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/tickets/:id"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "linkTenant",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/disputes/:id/link-tenant"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "DisputeLinkTenantDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listDisputes",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/disputes"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listNotifications",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/notifications"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listOutbox",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/outbox"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "",
+          "OutboxListQueryDto"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listTickets",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/tickets"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "markRead",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/notifications/:id/read"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "putSetting",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PUT",
+          "path": "/platform/ops/settings/:key"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "key",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformSettingDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "relayOutbox",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/outbox/relay"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "OutboxRelayDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reopenTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/reopen"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reply",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/reply"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "TicketReplyDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "requestEvidence",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/disputes/:id/request-evidence"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "resolve",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/disputes/:id/resolve"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "DisputeResolveDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "resolveTicket",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/resolve"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "retryOutbox",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/outbox/:id/retry"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "roles",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/roles"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "settings",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/settings"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "start",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/tickets/:id/start"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "underReview",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/disputes/:id/under-review"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "OpsReasonDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "unread",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/notifications/unread"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "userRole",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/users/:id/role"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformUserRoleDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "userStatus",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/ops/users/:id/status"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformUserStatusDto"
+      ],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "users",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ops/users"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/orders/:orderNo"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "list",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/orders/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listPage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/orders/page"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "cancel",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/public/orders/:orderNo/cancel"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerOrderQueryDto"
+      ],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/public/orders"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateOrderDto"
+      ],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "downloadUrl",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/public/orders/:orderNo/download-url"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerOrderQueryDto"
+      ],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "pay",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/public/orders/:orderNo/pay"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "MockPayDto"
+      ],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "product",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/stores/:slug/products/:id"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "slug",
+          "string"
+        ],
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "products",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/stores/:slug/products"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "slug",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "query",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/public/orders/:orderNo/query"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "BuyerOrderQueryDto"
+      ],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "store",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/stores/:slug"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "slug",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "ingest",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/internal/payment-events/"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "Record<string"
+      ],
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "tick",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/internal/payment-events/worker/tick"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "treap",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/internal/payment-events/worker/treap"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "runOnce",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/internal/payment-events/worker/run-once"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/payment-intake/runtime/recovery-runtime.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "beginPlatformMfa",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/mfa/enroll"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "challengeStepUp",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/mfa/step-up/challenge"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformStepUpChallengeDto"
+      ],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "confirmPlatformMfa",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/mfa/confirm"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformMfaCodeDto"
+      ],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "login",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/login"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformLoginDto"
+      ],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "logout",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/logout"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "me",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/auth/me"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reviewMfaRecovery",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/auth/mfa/recovery/:requestId/review"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "PlatformGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "requestId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "MfaRecoveryReviewDto"
+      ],
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "platformPermissions": [
+        "platform:account:recovery-approve"
+      ]
+    },
+    {
+      "name": "decideMerchantReview",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/merchant-reviews/:tenantId/decide"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "tenantId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read",
+        "platform:merchant:suspend"
+      ]
+    },
+    {
+      "name": "ledger",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ledger"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:order:read",
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "ledgerProjection",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/ledger/projection"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:order:read",
+        "platform:ledger:read",
+        "platform:risk:read",
+        "platform:ledger:read"
+      ]
+    },
+    {
+      "name": "merchantReviews",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/merchant-reviews"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:risk:read",
+        "platform:ledger:read",
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "orderDetail",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/orders/:orderNo/detail"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:order:read"
+      ]
+    },
+    {
+      "name": "risk",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/risk"
+        }
+      ],
+      "classGuards": [
+        "CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "platformPermissions": [
+        "platform:order:read",
+        "platform:ledger:read",
+        "platform:risk:read"
+      ]
+    },
+    {
+      "name": "audit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/audit"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "limit",
+          "string"
+        ],
+        [
+          "offset",
+          "string"
+        ],
+        [
+          "sort",
+          "string"
+        ],
+        [
+          "actionType",
+          "string"
+        ],
+        [
+          "targetType",
+          "string"
+        ],
+        [
+          "actorRole",
+          "string"
+        ],
+        [
+          "result",
+          "string"
+        ],
+        [
+          "targetId",
+          "string"
+        ],
+        [
+          "from",
+          "string"
+        ],
+        [
+          "to",
+          "string"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:store:read",
+        "platform:product:read",
+        "platform:order:read",
+        "platform:audit:read"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/dashboard"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:dashboard:read"
+      ]
+    },
+    {
+      "name": "merchantDetail",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/merchants/:id"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:dashboard:read",
+        "platform:merchant:read",
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "merchants",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/merchants"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "search",
+          "string"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:dashboard:read",
+        "platform:merchant:read"
+      ]
+    },
+    {
+      "name": "orders",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/orders"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "status",
+          "string"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:suspend",
+        "platform:store:read",
+        "platform:product:read",
+        "platform:order:read"
+      ]
+    },
+    {
+      "name": "products",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/products"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:suspend",
+        "platform:store:read",
+        "platform:product:read"
+      ]
+    },
+    {
+      "name": "setStatus",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/merchants/:id/status"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "MerchantStatusDto"
+      ],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:dashboard:read",
+        "platform:merchant:read",
+        "platform:merchant:read",
+        "platform:merchant:suspend"
+      ]
+    },
+    {
+      "name": "stores",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/stores"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "platformPermissions": [
+        "platform:merchant:read",
+        "platform:merchant:suspend",
+        "platform:store:read"
+      ]
+    },
+    {
+      "name": "changeStatus",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/products/:id/status"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.PUBLISH"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/products/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.CREATE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateProductDto"
+      ],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/products/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "list",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/products/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "remove",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "DELETE",
+          "path": "/products/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.DELETE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "update",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/products/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.UPDATE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateProductDto"
+      ],
+      "source": "apps/api/src/product/product.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "activate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/provider-account/binding/activate"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "ActivateProviderBindingDto"
+      ],
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "binding",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/provider-account/binding"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "capabilities",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/provider-account/capabilities"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/provider-account/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "upsert",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/provider-account/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpsertProviderAccountDto"
+      ],
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "ingest",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/provider-webhooks/:providerId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "providerId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/providers/provider-webhook.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "consume",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/quotes/:quoteId/consume"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "quoteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ConsumeQuoteDto"
+      ],
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/quotes/"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.CREATED"
+      ],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateQuoteDto"
+      ],
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "history",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/quotes/:quoteId/history"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": true,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "quoteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "revoke",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/quotes/:quoteId/access/revoke"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "SessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "HttpStatus.OK"
+      ],
+      "pathParams": [
+        [
+          "quoteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "RevokeAccessDto"
+      ],
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "decision",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/refunds/:refundId/decision"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformRefundDecisionDto"
+      ],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:decide",
+        "platform:refund:decide"
+      ]
+    },
+    {
+      "name": "list",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/refunds/"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:read"
+      ]
+    },
+    {
+      "name": "resolveUnknown",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/refunds/:refundId/resolve-unknown"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformUnknownResolutionDto"
+      ],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:submit",
+        "platform:refund:resolve"
+      ]
+    },
+    {
+      "name": "result",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/platform/refunds/:refundId/result"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:read"
+      ]
+    },
+    {
+      "name": "review",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/refunds/:refundId/review"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformRefundReviewDto"
+      ],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:read",
+        "platform:refund:decide"
+      ]
+    },
+    {
+      "name": "submit",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/platform/refunds/:refundId/submit"
+        }
+      ],
+      "classGuards": [
+        "PlatformGuard, CommercialPlatformGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PlatformRefundSubmitDto"
+      ],
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "platformPermissions": [
+        "platform:refund:decide",
+        "platform:refund:submit"
+      ]
+    },
+    {
+      "name": "cancelRefund",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/refunds/:refundId/cancel"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "200"
+      ],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createRefundRequest",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/orders/:orderId/refund-requests"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "202"
+      ],
+      "pathParams": [
+        [
+          "orderId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "RefundRequestDto"
+      ],
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createRefundRequestByOrderNo",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/buyer/orders/:orderNo/refund-requests"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard, BuyerCsrfGuard, RateLimitGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [
+        "202"
+      ],
+      "pathParams": [
+        [
+          "orderNo",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "RefundRequestDto"
+      ],
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getRefund",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/buyer/refunds/:refundId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "refundId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "governance",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/reports/ops/governance"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "platformPermissions": [
+        "platform:dashboard:read",
+        "platform:dashboard:read"
+      ]
+    },
+    {
+      "name": "overview",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/reports/overview"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "",
+          "ReportQueryDto"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "overview",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/reports/reports/overview"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [
+        [
+          "",
+          "ReportQueryDto"
+        ]
+      ],
+      "bodyTypes": [],
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "applications",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/settlement/applications"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTLEMENT_READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "center",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/merchant/settlement/center"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTLEMENT_READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createApplication",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/merchant/settlement/applications"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "CsrfGuard, MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTLEMENT_REQUEST"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateSettlementApplicationDto"
+      ],
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/store/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateStoreDto"
+      ],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "mine",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/store/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.READ"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "pause",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/store/:id/pause"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "publish",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/store/:id/publish"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "resume",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/store/:id/resume"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "update",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/store/:id"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "permissions": [
+        "MerchantPermission.SETTINGS_MANAGE"
+      ],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "id",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateStoreDto"
+      ],
+      "source": "apps/api/src/store/store.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "get",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/websites/:slug"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "slug",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/public-website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "image",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/websites/:slug/images/:fileId"
+        }
+      ],
+      "classGuards": [],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "slug",
+          "string"
+        ],
+        [
+          "fileId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/public-website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "create",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreateWebsiteDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "createPage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/pages"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "CreatePageDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "deletePage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "DELETE",
+          "path": "/website/pages/:pageId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "pageId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "exportTemplate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/:websiteId/template/export"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getPage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/pages/:pageId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "pageId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getPublish",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/:websiteId/publish"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getSettings",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/:websiteId/settings"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "getTemplate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/templates/:templateId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "templateId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "importRegisteredTemplate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/templates/:templateId/import"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "templateId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ImportRegisteredTemplateDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "importTemplate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/template/import"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ImportTemplateDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listPages",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/:websiteId/pages"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listReleases",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/:websiteId/releases"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listTemplateGallery",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/templates/gallery"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "listTemplates",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/templates"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "mine",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "publish",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/publish"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "PublishDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "renamePage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/website/pages/:pageId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "pageId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "RenamePageDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "reorderPages",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/pages/reorder"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "ReorderPagesDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "rollback",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/rollback"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "saveDraft",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/website/pages/:pageId/draft"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "pageId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateDraftDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "saveTemplate",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/templates"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [
+        "SaveTemplateDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "setHomePage",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/pages/:pageId/home"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "pageId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "themePresets",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/website/theme-presets"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "unpublish",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/website/:websiteId/unpublish"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "update",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/website/:websiteId"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateWebsiteDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    },
+    {
+      "name": "updateSettings",
+      "operationId": null,
+      "summary": null,
+      "routes": [
+        {
+          "method": "PATCH",
+          "path": "/website/:websiteId/settings"
+        }
+      ],
+      "classGuards": [
+        "SessionGuard"
+      ],
+      "guards": [],
+      "permissions": [],
+      "bearer": false,
+      "httpCode": [],
+      "pathParams": [
+        [
+          "websiteId",
+          "string"
+        ]
+      ],
+      "queryParams": [],
+      "bodyTypes": [
+        "UpdateSettingsDto"
+      ],
+      "source": "apps/api/src/website/website.controller.ts",
+      "platformPermissions": []
+    }
+  ]
+}

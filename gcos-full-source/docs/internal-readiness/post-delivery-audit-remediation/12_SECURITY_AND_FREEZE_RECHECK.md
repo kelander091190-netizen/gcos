@@ -1,7 +1,7 @@
 # 12_SECURITY_AND_FREEZE_RECHECK.md
 
 - 任务：`GCOS-PHASE-E-INTEGRATION-REGRESSION-AND-DELIVERY-001`
-- 复核时点：2026-12-15 19:19（UTC+8）/ 11:19Z，工作区 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 复核时点：2026-12-15 19:19（UTC+8）/ 11:19Z，工作区 `<AUTHORITY_WORKSPACE>`
 - 证据：`evidence/ev_regression_previous_delivery.log`（R4c/R6/R7 段）、`evidence/ev_pg16_catalog.log`、`evidence/ev_cleanup.log`、`evidence/ev_chains_result.json`、`01_PRE_EXECUTION_BASELINE.md`
 - 原命令输出同时保存在 `/e/tmp/phaseE_regression_check.sh` 生成的日志中（已随提交）
 

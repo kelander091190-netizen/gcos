@@ -13,6 +13,7 @@ import { MerchantPermission } from '../auth/merchant-permissions';
 import { RequireHighRiskStepUp, RequireMfaStepUp } from '../auth/mfa-enforcement.interceptor';
 import { PlatformGuard, RequirePlatform } from '../platform/platform.guard';
 import { AccountLifecycleFacade } from './account-lifecycle.facade';
+import { AccountDataExportService } from './account-data-export.service';
 
 class LifecycleReasonDto {
   @IsString() @MaxLength(500) reason!: string;
@@ -34,7 +35,10 @@ class LegalHoldReleaseDto {
 @Controller('merchant/account-lifecycle')
 @UseGuards(SessionGuard)
 export class MerchantAccountLifecycleController {
-  constructor(private readonly lifecycle: AccountLifecycleFacade) {}
+  constructor(
+    private readonly lifecycle: AccountLifecycleFacade,
+    private readonly dataExports: AccountDataExportService,
+  ) {}
 
   @Get('current')
   @ApiOperation({
@@ -51,6 +55,32 @@ export class MerchantAccountLifecycleController {
       ),
       req.requestId,
     );
+  }
+
+  /**
+   * AUTH-008 / SEC-006 / TEN-007: signed full account data export.
+   * OWNER-only, step-up protected. Returns the complete structured payload
+   * (identity + account + onboarding + lifecycle + audit) with a sha256 digest
+   * and an HMAC-SHA256 signature that can be verified offline. No migration is
+   * introduced; every read is tenant-scoped via RLS and the export is audited.
+   */
+  @Post('data-export')
+  @RequireMerchantPermission(MerchantPermission.MEMBER_MANAGE)
+  @MerchantOwnerOnly()
+  @UseGuards(MerchantRoleGuard)
+  @RequireHighRiskStepUp('bulk_export')
+  @ApiOperation({
+    operationId: 'merchantAccountDataExport',
+    summary: 'Signed full account data export (DSR; AUTH-008/SEC-006/TEN-007)',
+  })
+  async dataExport(@Req() req: Request) {
+    const data = await this.dataExports.exportAccountData(
+      req.auth!.tenantId,
+      req.auth!.userId,
+      req.auth!.role,
+      req.requestId,
+    );
+    return ok(data, req.requestId);
   }
 
   @Post('export-request')

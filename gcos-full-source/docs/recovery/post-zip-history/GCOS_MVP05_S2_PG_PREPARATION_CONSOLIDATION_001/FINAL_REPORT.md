@@ -141,7 +141,7 @@ FINAL_REPORT.md
 
 - 官方包装脚本首次尝试失败：会话 tool-results/jsonl 瞬时竞态触发异常，异常清理又被 safe-delete 批量确认拦截；未删除旧备份。
 - 随后固定四个会话源目录的稳定快照（807 / 1 / 19 / 1 files，0 skipped），仅以临时配置替换 conversation `path` 与 `staging_root`，官方 `config.json` 与备份脚本未修改；再用官方 `gcos_backup.py backup --no-prune` 发布快照。
-- 发布快照：`I:/GCOS/GCOS_BACKUP_20261201_020008`
+- 发布快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_020008`
 - 快照统计：7,780 文件、593,280,797 字节、22 个 ZIP。
 - 核验：`GCOS_BACKUP_REPORT.md` 状态 `BACKUP PASS`；逐文件 SHA 7,780/7,780；ZIP CRC/testzip 22/22 PASS；恢复抽样 12/12 PASS；关键文件齐备。
 - 本任务 7 个在备份前存在的文件源端/快照端 SHA 全部 MATCH。

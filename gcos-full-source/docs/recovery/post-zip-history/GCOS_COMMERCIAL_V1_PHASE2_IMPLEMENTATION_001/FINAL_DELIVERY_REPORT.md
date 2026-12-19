@@ -19,14 +19,14 @@
 
 | 项目 | 结果 |
 |---|---|
-| PRIMARY WORKSPACE | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` |
-| BACKUP AREA | `I:/GCOS` |
+| PRIMARY WORKSPACE | `<AUTHORITY_WORKSPACE>` |
+| BACKUP AREA | `<BACKUP_ROOT>` |
 | 变更前正式完整备份 | `GCOS_BACKUP_20261204_011116` |
 | 备份验证 | file_count 15,550；total_bytes 1,986,412,018；zip_count 18；CRC PASS；restore_sample 12/12 PASS；missing_files 0 |
 | CURRENT | `GCOS_BACKUP_20261204_011116` |
 | 本轮是否再建完整备份 | 否。POLICY-004：同一连续代码任务原则上只创建一份完整备份；前置备份已覆盖本轮全部源码/Migration 变更前基线 |
 
-证据：`evidence/PHASE2_PREIMPL_BACKUP_STDOUT.json`、`evidence/PHASE2_PREIMPL_BACKUP_STDERR.log`、`I:/GCOS/_backup_system/CURRENT.json`。
+证据：`evidence/PHASE2_PREIMPL_BACKUP_STDOUT.json`、`evidence/PHASE2_PREIMPL_BACKUP_STDERR.log`、`<BACKUP_ROOT>/_backup_system/CURRENT.json`。
 
 ## 3. 决策落地
 

@@ -1,7 +1,7 @@
 # GCOS 身份/合规/安全只读审计（GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001）
 
 > 性质：**只读审计**。除本交付报告外未修改任何文件；未做 Git 操作、未写 I 盘、未连生产库/真实身份数据。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`。
 > 口径：`IMPLEMENTED`（源码+测试证据）/ `PARTIALLY_IMPLEMENTED`（源码在但无充分验证或范围不全）/ `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL`（外部平台/审核）/ `BLOCKED_AUTH`（需授权核验）。**源码存在≠功能完成；无真实验证一律 PARTIAL。**
 
 ---

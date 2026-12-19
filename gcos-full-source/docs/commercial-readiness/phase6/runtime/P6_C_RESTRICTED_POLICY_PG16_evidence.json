@@ -1,0 +1,93 @@
+{
+  "verdict": "PASS",
+  "db": "gcos_phase6_c_restricted_pg16_rt_001",
+  "db_state": "CREATED",
+  "steps": [
+    {
+      "step": "C-allowed-live",
+      "expected": "allowed",
+      "got": "allowed"
+    },
+    {
+      "step": "C-restricted-live",
+      "expected": "restricted",
+      "got": "restricted"
+    },
+    {
+      "step": "C-review_required-live",
+      "expected": "review_required",
+      "got": "review_required"
+    },
+    {
+      "step": "C-prohibited-live",
+      "expected": "prohibited",
+      "got": "prohibited"
+    },
+    {
+      "step": "C-missing-category",
+      "rows": "0"
+    },
+    {
+      "step": "C-kill-switch",
+      "decisions": {
+        "publish": "DENY",
+        "public": "DENY",
+        "quote": "DENY",
+        "checkout": "DENY",
+        "fulfill": "DENY"
+      },
+      "paid_fulfill": "ALLOW"
+    },
+    {
+      "step": "C-review-past",
+      "decisions": {
+        "publish": "DENY",
+        "public": "DENY",
+        "quote": "DENY",
+        "checkout": "DENY",
+        "fulfill": "DENY"
+      }
+    },
+    {
+      "step": "C-paid-carveout",
+      "decisions": {
+        "allowed": "ALLOW",
+        "restricted": "ALLOW",
+        "review_required": "ALLOW",
+        "prohibited": "ALLOW"
+      }
+    },
+    {
+      "step": "C-no-tenant-column",
+      "count": "0"
+    }
+  ],
+  "results": {
+    "normal_decisions": {
+      "allowed:publish": "ALLOW",
+      "allowed:public": "ALLOW",
+      "allowed:quote": "ALLOW",
+      "allowed:checkout": "ALLOW",
+      "allowed:fulfill": "ALLOW",
+      "restricted:publish": "DENY",
+      "restricted:public": "ALLOW",
+      "restricted:quote": "ALLOW",
+      "restricted:checkout": "ALLOW",
+      "restricted:fulfill": "DENY",
+      "review_required:publish": "DENY",
+      "review_required:public": "DENY",
+      "review_required:quote": "DENY",
+      "review_required:checkout": "DENY",
+      "review_required:fulfill": "DENY",
+      "prohibited:publish": "DENY",
+      "prohibited:public": "DENY",
+      "prohibited:quote": "DENY",
+      "prohibited:checkout": "DENY",
+      "prohibited:fulfill": "DENY"
+    }
+  },
+  "sha256": {
+    "category-policy.service.ts": "15285bd6bae9f81619d706223e84de636e8052dc5824abee4626c90a4361acbb"
+  },
+  "scope_note": "Decision table verified against real PG16 category rows; HTTP/browser bypass and multi-tenant catalog isolation are covered by Phase 4 P0-C static + source evidence, not re-run here."
+}

@@ -1,0 +1,29 @@
+--- docs/internal-readiness/phase28/before_snapshot/apps/web/src/lib/w3/api.ts	2026-12-11 20:55:05.855814400 +0800
++++ apps/web/src/lib/w3/api.ts	2026-12-11 20:57:29.918029300 +0800
+@@ -230,13 +230,24 @@
+   };
+ }
+ 
++export interface SavedDraftResult {
++  updated_at?: string;
++  [key: string]: unknown;
++}
++
+ export async function saveDraft(
+   pageId: string,
+   blocks: BlockNode[],
+   themeTokens: Record<string, string>,
+-): Promise<ApiResult<unknown>> {
++  baseUpdatedAt?: string,
++): Promise<ApiResult<SavedDraftResult>> {
+   const path = fillPath(API_PATHS.website.website_pages_pageId_draft_patch, { pageId });
+-  return apiPatch<unknown>(path, { blocks, themeTokens });
++  // P28-A2: carry the optimistic-concurrency base version when known.
++  return apiPatch<SavedDraftResult>(path, {
++    blocks,
++    themeTokens,
++    ...(baseUpdatedAt ? { baseUpdatedAt } : {}),
++  });
+ }
+ 
+ export async function createPage(

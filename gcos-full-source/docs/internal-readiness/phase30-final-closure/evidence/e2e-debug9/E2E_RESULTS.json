@@ -1,0 +1,822 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "FAIL",
+  "generatedAt": "2026-12-12T11:16:06.209Z",
+  "runId": "20261212111436650",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "<AUTHORITY_WORKSPACE>\\docs\\internal-readiness\\phase30-final-closure\\evidence\\e2e-debug9",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9523,
+    "stepTimeoutMs": 60000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-11436650",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "01",
+      "title": "公开首页",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_home_h1",
+          "ok": true,
+          "detail": "你的创意，值得一套完整的商业系统"
+        },
+        {
+          "name": "public_home_title_gcos",
+          "ok": true,
+          "detail": "GCOS · 全球创作者商业操作系统"
+        },
+        {
+          "name": "public_home_lang",
+          "ok": true,
+          "detail": "zh-CN"
+        },
+        {
+          "name": "public_home_url",
+          "ok": true,
+          "detail": "http://127.0.0.1:3000/"
+        }
+      ],
+      "evidence": {
+        "title": "GCOS · 全球创作者商业操作系统",
+        "h1": "你的创意，值得一套完整的商业系统",
+        "lang": "zh-CN",
+        "localeSwitcher": false,
+        "pathname": "/"
+      },
+      "screenshot": "screenshots/01-public-home.png",
+      "startedAt": "2026-12-12T11:14:37.386Z",
+      "endedAt": "2026-12-12T11:14:38.499Z",
+      "durationMs": 1113
+    },
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        },
+        {
+          "name": "login_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/auth/login\"}"
+        },
+        {
+          "name": "auth_me_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        }
+      ],
+      "evidence": {
+        "redirect": "/dashboard",
+        "authMeKeys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ]
+      },
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-12T11:14:38.499Z",
+      "endedAt": "2026-12-12T11:14:39.516Z",
+      "durationMs": 1017
+    },
+    {
+      "id": "03",
+      "title": "建站中心 / 网站列表",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "site_hub_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "site_hub_w1_w2_w3",
+          "ok": true,
+          "detail": "[\"/dashboard/website/quick\",\"/dashboard/website/template\",\"/dashboard/website/editor\",\"/dashboard/website/editor\"]"
+        },
+        {
+          "name": "website_list_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "website_id_present",
+          "ok": true,
+          "detail": "01M9D8S88NTGS95GS9TQYTAT74"
+        }
+      ],
+      "evidence": {
+        "siteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "siteSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/03-site-list.png",
+      "startedAt": "2026-12-12T11:14:39.516Z",
+      "endedAt": "2026-12-12T11:14:40.430Z",
+      "durationMs": 914
+    },
+    {
+      "id": "04",
+      "title": "进入编辑器（真实 live 会话）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "pages_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_canvas_present",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 F"
+        },
+        {
+          "name": "editor_live_not_demo",
+          "ok": true,
+          "detail": "者\n秀作品\n7\n营销\n促转化\n8\n商品数据：已连接\n\nanchor VISDIM-20261212110618097\n\nVISDIM-20261212110618097\n100%\n适应\n桌面 · 1240px\n2 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 2 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        },
+        {
+          "name": "editor_load_api_calls",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+        }
+      ],
+      "evidence": {
+        "pageId": "01M9D8S88Y25Q9THQ7K9S0TTAZ",
+        "blockCount": "12"
+      },
+      "screenshot": "screenshots/04-editor-live.png",
+      "startedAt": "2026-12-12T11:14:40.430Z",
+      "endedAt": "2026-12-12T11:14:41.489Z",
+      "durationMs": 1059
+    },
+    {
+      "id": "18B",
+      "title": "自由定位 / 缩放吸附 / Inspector 持久化 / 刷新恢复",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "position_target_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"id\":\"p30fc_visual_anchor\"}"
+        },
+        {
+          "name": "position_pointer_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-position-handle=\\\"p30fc_visual_anchor\\\"]\",\"dx\":24,\"dy\":16}"
+        },
+        {
+          "name": "position_persisted_in_dom",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":3.2,\"y\":24}"
+        },
+        {
+          "name": "resize_pointer_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"selector\":\"[data-w3-resize-handle=\\\"p30fc_visual_anchor\\\"]\",\"dx\":-240,\"dy\":0}"
+        },
+        {
+          "name": "resize_snapped_to_safe_token",
+          "ok": true,
+          "detail": "70%"
+        },
+        {
+          "name": "position_undo",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "position_redo",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "inspector_target_reselected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_field_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "visual_edit_saved",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":111}"
+        },
+        {
+          "name": "position_readback_persisted",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"810e877656ca7c52\"}"
+        },
+        {
+          "name": "refresh_restores_position",
+          "ok": true,
+          "detail": "{\"enabled\":\"1\",\"x\":\"3.2\",\"y\":\"24\",\"width\":\"bounded\"}"
+        }
+      ],
+      "evidence": {
+        "blockId": "p30fc_visual_anchor",
+        "positioned": {
+          "enabled": "1",
+          "x": 3.2,
+          "y": 24
+        },
+        "widthToken": "70%",
+        "restored": {
+          "enabled": "1",
+          "x": "3.2",
+          "y": "24",
+          "width": "bounded"
+        }
+      },
+      "screenshot": "screenshots/18B-visual-positioning.png",
+      "startedAt": "2026-12-12T11:14:41.489Z",
+      "endedAt": "2026-12-12T11:14:43.779Z",
+      "durationMs": 2290
+    },
+    {
+      "id": "18C",
+      "title": "54 个区块的真实浏览器运行时矩阵",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "fixture_has_54_blocks",
+          "ok": true,
+          "detail": "54"
+        },
+        {
+          "name": "real_product_for_bindings",
+          "ok": true,
+          "detail": "{\"status\":200,\"productIdLength\":26}"
+        },
+        {
+          "name": "matrix_baseline_version",
+          "ok": true,
+          "detail": "{\"status\":200}"
+        },
+        {
+          "name": "matrix_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "browser_types_equal_registry_54",
+          "ok": true,
+          "detail": "{\"seen\":54,\"expected\":54}"
+        },
+        {
+          "name": "matrix_desktop_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        },
+        {
+          "name": "matrix_tablet_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        },
+        {
+          "name": "matrix_mobile_rendered",
+          "ok": true,
+          "detail": "{\"devicePressed\":\"true\",\"blocks\":54,\"overflow\":0}"
+        }
+      ],
+      "evidence": {
+        "expected": 54,
+        "seen": 54,
+        "perDevice": {
+          "desktop": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          },
+          "tablet": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          },
+          "mobile": {
+            "devicePressed": "true",
+            "blocks": 54,
+            "overflow": 0
+          }
+        }
+      },
+      "screenshot": "screenshots/18C-block-matrix-browser.png",
+      "startedAt": "2026-12-12T11:14:43.779Z",
+      "endedAt": "2026-12-12T11:14:45.516Z",
+      "durationMs": 1737
+    },
+    {
+      "id": "20",
+      "title": "54 Block Editor / Preview / Published 三环境全量矩阵",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "three_env_real_product",
+          "ok": true,
+          "detail": "{\"status\":200,\"productIdLength\":26}"
+        },
+        {
+          "name": "three_env_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54,\"expected\":54}"
+        },
+        {
+          "name": "three_env_editor_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_editor_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_editor_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "editor_reload_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "preview_overlay_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "preview_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54}"
+        },
+        {
+          "name": "three_env_preview_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_preview_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_preview_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "preview_reopen_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "three_env_release_published",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseId\":\"01M9MZCWXK612C5BAW8KNQ005N\"}"
+        },
+        {
+          "name": "published_54_types_exact",
+          "ok": true,
+          "detail": "{\"seen\":54}"
+        },
+        {
+          "name": "three_env_published_desktop_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_published_tablet_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "three_env_published_mobile_54",
+          "ok": true,
+          "detail": "{\"count\":54,\"overflow\":true}"
+        },
+        {
+          "name": "published_reload_54_and_markers",
+          "ok": true,
+          "detail": "{\"count\":54,\"apiMarkers\":28}"
+        },
+        {
+          "name": "published_snapshot_matches_draft",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseBlocks\":54,\"markers\":28,\"expectedMarkers\":28}"
+        },
+        {
+          "name": "three_env_matrix_rows_162",
+          "ok": true,
+          "detail": "162"
+        }
+      ],
+      "evidence": {
+        "environments": [
+          "Editor",
+          "Preview",
+          "Published"
+        ],
+        "blocksPerEnvironment": 54,
+        "rows": 162,
+        "releaseId": "01M9MZCWXK612C5BAW8KNQ005N",
+        "markerSample": [
+          "P30FC00",
+          "P30FC01",
+          "P30FC02"
+        ]
+      },
+      "screenshot": "screenshots/20-block-three-environment-matrix.png",
+      "startedAt": "2026-12-12T11:14:45.516Z",
+      "endedAt": "2026-12-12T11:14:52.008Z",
+      "durationMs": 6492
+    },
+    {
+      "id": "22",
+      "title": "Inspector 属性修改、保存、刷新与发布一致性",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "inspector_draft_write_2xx",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "inspector_block_selected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_initial_left",
+          "ok": true,
+          "detail": "false"
+        },
+        {
+          "name": "inspector_center_clicked",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_control_state_changed",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "inspector_save_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":111}"
+        },
+        {
+          "name": "inspector_api_align_center",
+          "ok": true,
+          "detail": "{\"text\":\"INSPECTOR-20261212111436650\",\"align\":\"center\",\"title\":\"Inspector target\"}"
+        },
+        {
+          "name": "inspector_refresh_canvas_align",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":8}"
+        },
+        {
+          "name": "inspector_release_published",
+          "ok": true,
+          "detail": "{\"releaseId\":\"01M9MZD1Y24JRW66JCM9PNQ3K9\"}"
+        },
+        {
+          "name": "inspector_preview_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "inspector_preview_align_center",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":3}"
+        },
+        {
+          "name": "inspector_published_align_center",
+          "ok": true,
+          "detail": "{\"found\":true,\"count\":3}"
+        }
+      ],
+      "evidence": {
+        "before": "false",
+        "after": "true",
+        "persistedAlign": "center",
+        "previewAlign": {
+          "found": true,
+          "count": 3
+        },
+        "publicAlign": {
+          "found": true,
+          "count": 3
+        }
+      },
+      "screenshot": "screenshots/22-inspector-persistence.png",
+      "startedAt": "2026-12-12T11:14:52.008Z",
+      "endedAt": "2026-12-12T11:14:55.016Z",
+      "durationMs": 3008
+    },
+    {
+      "id": "23",
+      "title": "图层树真实拖放排序、保存、刷新与撤销重做",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "layer_dnd_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "layer_initial_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_a\",\"p30fc_layer_b\",\"p30fc_layer_c\"]"
+        },
+        {
+          "name": "layer_cdp_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"types\":[\"application/x-gcos-move\",\"text/plain\"],\"y\":174.125}"
+        },
+        {
+          "name": "layer_order_changed",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_undo_restores_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_a\",\"p30fc_layer_b\",\"p30fc_layer_c\"]"
+        },
+        {
+          "name": "layer_redo_restores_dragged_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_draft_saved",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"保存\",\"count\":38}"
+        },
+        {
+          "name": "layer_api_order_matches_drag",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_refresh_persists_order",
+          "ok": true,
+          "detail": "[\"p30fc_layer_c\",\"p30fc_layer_a\",\"p30fc_layer_b\"]"
+        },
+        {
+          "name": "layer_release_published",
+          "ok": true,
+          "detail": "{\"status\":200}"
+        },
+        {
+          "name": "layer_preview_opened",
+          "ok": true,
+          "detail": "{\"ok\":true}"
+        },
+        {
+          "name": "layer_preview_order_matches",
+          "ok": true,
+          "detail": "[3,1,2]"
+        },
+        {
+          "name": "layer_published_order_matches",
+          "ok": true,
+          "detail": "[3,1,2]"
+        }
+      ],
+      "evidence": {
+        "initial": [
+          "p30fc_layer_a",
+          "p30fc_layer_b",
+          "p30fc_layer_c"
+        ],
+        "afterDrag": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "afterUndo": [
+          "p30fc_layer_a",
+          "p30fc_layer_b",
+          "p30fc_layer_c"
+        ],
+        "afterRedo": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "apiOrder": [
+          "p30fc_layer_c",
+          "p30fc_layer_a",
+          "p30fc_layer_b"
+        ],
+        "publicOrder": [
+          3,
+          1,
+          2
+        ]
+      },
+      "screenshot": "screenshots/23-layer-tree-drag-drop.png",
+      "startedAt": "2026-12-12T11:14:55.016Z",
+      "endedAt": "2026-12-12T11:14:57.738Z",
+      "durationMs": 2722
+    },
+    {
+      "id": "24",
+      "title": "Release A/B 独立快照、历史不可变与回滚",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "release_a_present",
+          "ok": true,
+          "detail": "{\"status\":200,\"releaseA\":\"01M9MZD4PZ06MGDNNNFYV9M2CR\"}"
+        },
+        {
+          "name": "release_a_snapshot_hash",
+          "ok": true,
+          "detail": "{\"status\":200,\"blocks\":3,\"hash\":\"917b34e780ce92c0\"}"
+        },
+        {
+          "name": "release_b_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "release_b_published",
+          "ok": true,
+          "detail": "{\"releaseA\":\"01M9MZD4PZ06MGDNNNFYV9M2CR\",\"releaseB\":\"01M9MZD6DJ4KTCB2QRDP9H8D2R\"}"
+        },
+        {
+          "name": "public_pointer_to_release_b",
+          "ok": true,
+          "detail": "{\"current\":\"01M9MZD6DJ4KTCB2QRDP9H8D2R\",\"expected\":\"01M9MZD6DJ4KTCB2QRDP9H8D2R\"}"
+        },
+        {
+          "name": "release_ids_and_hashes_independent",
+          "ok": true,
+          "detail": "{\"a\":\"01M9MZD4PZ06MGDNNNFYV9M2CR\",\"b\":\"01M9MZD6DJ4KTCB2QRDP9H8D2R\",\"hashA\":\"917b34e780ce92c0\",\"hashB\":\"947883908082cfe8\"}"
+        },
+        {
+          "name": "release_a_snapshot_unchanged_after_b",
+          "ok": true,
+          "detail": "{\"before\":\"917b34e780ce92c0\",\"after\":\"917b34e780ce92c0\"}"
+        },
+        {
+          "name": "historical_release_mutation_rejected",
+          "ok": true,
+          "detail": "[{\"method\":\"PATCH\",\"path\":\"/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR\",\"status\":404},{\"method\":\"DELETE\",\"path\":\"/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR\",\"status\":404},{\"method\":\"POST\",\"path\":\"/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR/edit\",\"status\":404}]"
+        },
+        {
+          "name": "historical_snapshot_hash_unchanged",
+          "ok": true,
+          "detail": "{\"status\":200,\"hash\":\"917b34e780ce92c0\"}"
+        },
+        {
+          "name": "rollback_to_a_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"code\":null}"
+        },
+        {
+          "name": "public_pointer_equals_release_a",
+          "ok": true,
+          "detail": "{\"pointer\":\"01M9MZD4PZ06MGDNNNFYV9M2CR\",\"releaseA\":\"01M9MZD4PZ06MGDNNNFYV9M2CR\"}"
+        },
+        {
+          "name": "public_content_equals_release_a_snapshot",
+          "ok": true,
+          "detail": "{\"markerCount\":3,\"totalMarkers\":3}"
+        }
+      ],
+      "evidence": {
+        "releaseA": "01M9MZD4PZ06MGDNNNFYV9M2CR",
+        "releaseB": "01M9MZD6DJ4KTCB2QRDP9H8D2R",
+        "hashA": "917b34e780ce92c0",
+        "hashB": "947883908082cfe8",
+        "mutationAttempts": [
+          {
+            "method": "PATCH",
+            "path": "/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR",
+            "status": 404
+          },
+          {
+            "method": "DELETE",
+            "path": "/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR",
+            "status": 404
+          },
+          {
+            "method": "POST",
+            "path": "/website/releases/01M9MZD4PZ06MGDNNNFYV9M2CR/edit",
+            "status": 404
+          }
+        ],
+        "pointerAfterRollback": "01M9MZD4PZ06MGDNNNFYV9M2CR"
+      },
+      "screenshot": "screenshots/24-release-ab-immutability.png",
+      "startedAt": "2026-12-12T11:14:57.738Z",
+      "endedAt": "2026-12-12T11:15:00.239Z",
+      "durationMs": 2501
+    },
+    {
+      "id": "25",
+      "title": "视觉编辑边界、吸附、参考线、设备独立与一致性",
+      "status": "FAIL",
+      "reason": "TIMEOUT: insertion guide active; last=null | STACK Error: TIMEOUT: insertion guide active; last=null     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:244:9)     at async Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3834:27)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4281:17)",
+      "assertions": [
+        {
+          "name": "position_out_of_range_fail_closed",
+          "ok": true,
+          "detail": "{\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+        },
+        {
+          "name": "visual_boundary_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "visual_desktop_device_ready",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"桌面\",\"count\":100}"
+        },
+        {
+          "name": "visual_canvas_unique_visible",
+          "ok": true,
+          "detail": "[{\"w\":767.56005859375,\"h\":35.959999084472656,\"state\":\"idle\"}]"
+        },
+        {
+          "name": "visual_block_selected",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "insertion_guide_drag_dispatched",
+          "ok": true,
+          "detail": "{\"ok\":true,\"types\":[\"application/x-gcos-move\",\"text/plain\"],\"canvas\":\"idle\"}"
+        }
+      ],
+      "evidence": {},
+      "screenshot": "screenshots/25-visual-editing-boundaries.png",
+      "startedAt": "2026-12-12T11:15:00.239Z",
+      "endedAt": "2026-12-12T11:16:01.410Z",
+      "durationMs": 61171
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "PASS": 10,
+    "FAIL": 1,
+    "BLOCKED": 0,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 314,
+    "allStepsPassed": false,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}

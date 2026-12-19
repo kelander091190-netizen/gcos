@@ -2,7 +2,7 @@
 ## GCOS-CORE-COMMERCE-TRANSACTION-SYSTEM-COMPLETION — Task #67（db-lead，只读）
 
 - 阶段：调查阶段，**只读**。未改任何源码/Migration/配置/账本；未连生产 DB；未执行任何 Migration Up/Down/ReUp。
-- 权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（GitHub 副本禁反向覆盖）。
+- 权威源：`<AUTHORITY_WORKSPACE>`（GitHub 副本禁反向覆盖）。
 - 任务书基线 HEAD：`cb31952c24cb1d11064865a30fb5cb539fafd9d5`（`delivery/full-source-20261214`）；本地工作区无 `.git`，HEAD 按 team-lead / 00 基线记录，未本地核验。
 - 证据等级定义（全文统一）：
   - **L1 隔离库实测**：在隔离 PG16 scratch DB 上真实执行/查询所得原始输出（本轮实查 `gcos-phaseE-remediation-pg16:55435 / gcos_test`，57/57 UP，PASS 证据）。

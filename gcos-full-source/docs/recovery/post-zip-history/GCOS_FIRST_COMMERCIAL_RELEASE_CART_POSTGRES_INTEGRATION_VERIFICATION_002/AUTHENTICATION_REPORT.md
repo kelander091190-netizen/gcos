@@ -21,7 +21,7 @@ RETRY AFTER DIAGNOSIS: 0
 | 应用用户 | `gcos_app` |
 | 管理用户 | `gcos_test_admin` |
 | sslmode | `prefer` |
-| 凭证来源 | `C:/Users/Administrator/.gcos_pg16_env/db.env` 键 `POSTGRES_PASSWORD` / `APP_PASSWORD` |
+| 凭证来源 | `<USER_HOME>/.gcos_pg16_env/db.env` 键 `POSTGRES_PASSWORD` / `APP_PASSWORD` |
 | 明文输出 | 无 |
 | 连接串输出 | 无 |
 

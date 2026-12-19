@@ -1,0 +1,268 @@
+{
+  "task_id": "GCOS-PHASE8-INTERNAL-RUNTIME-ACTIVATION-001",
+  "task_nature": "internal runtime activation and E2E acceptance; NOT a commercial release authorization",
+  "scope": {
+    "api_process": "node apps/api/dist/main.js at http://127.0.0.1:3101",
+    "worker_process": "node apps/worker/dist/main.js",
+    "pg16_container": "gcos-mvp05-s2-pg16-test",
+    "e2e_database": "gcos_phase8_e2e_pg16_rt_001",
+    "migration_safety_database": "gcos_phase8_migration32_safety_001",
+    "modes": {
+      "OPS_PERSISTENCE_MODE": "postgres",
+      "OPS_OUTBOX_MODE": "postgres",
+      "ACCOUNT_LIFECYCLE_PERSISTENCE_MODE": "postgres",
+      "OPS_OUTBOX_PERSISTENCE": "postgres",
+      "NOTIFICATION_RELAY_ENABLED": "true",
+      "MFA_ENFORCEMENT_MODE": "shadow"
+    }
+  },
+  "status": {
+    "OPS_POSTGRES_RUNTIME": "PASS",
+    "LIFECYCLE_POSTGRES_RUNTIME": "PASS_WITH_GAP",
+    "OUTBOX_API_TO_WORKER_E2E": "PASS",
+    "OUTBOX_ATOMICITY": "PASS",
+    "OUTBOX_FAULT_RECOVERY": "PASS_WITH_GAPS",
+    "MIGRATION_0032_DATA_SAFETY": "PASS",
+    "MFA_RECOVERY_READINESS": "NOT_READY",
+    "SECURITY": "PASS_WITH_GAPS",
+    "PERFORMANCE": "PASS",
+    "FULL_REGRESSION": "PASS_WITH_GAP",
+    "PHASE8_IMPLEMENTATION": "PASS_WITH_GAPS",
+    "INTERNAL_RUNTIME_READINESS": "PASS_WITH_GAPS",
+    "COMMERCIAL_RELEASE": "NOT_READY"
+  },
+  "final_backup": {
+    "backup_id": "GCOS_BACKUP_20261207_004533",
+    "mode": "CODE_CHANGE / FULL_BACKUP_NO_PRUNE",
+    "path": "<BACKUP_ROOT>/GCOS_BACKUP_20261207_004533",
+    "file_count": 34284,
+    "total_bytes": 3439107452,
+    "zip_count": 20,
+    "crc": "PASS",
+    "restore_sample": "12/12 PASS",
+    "prune": "PRUNE_SKIPPED / NON_DESTRUCTIVE",
+    "verification": "PASS",
+    "execution_log": "runtime/P8_FINAL_BACKUP.log"
+  },
+  "deliverables": [
+    {
+      "path": "PHASE8-IMPLEMENTATION-REPORT.md",
+      "bytes": 8227,
+      "sha256": "f7df1eed2c741b51403a419d3fcf02f0171c55ac6d0d0ac74dd54aa5250259e6"
+    },
+    {
+      "path": "OPS-POSTGRES-RUNTIME-ACCEPTANCE.md",
+      "bytes": 2910,
+      "sha256": "0ab2bcaacd6242b1b7af8d37989f3a02516ae3eff9b2202d775dc89563022102"
+    },
+    {
+      "path": "LIFECYCLE-POSTGRES-RUNTIME-ACCEPTANCE.md",
+      "bytes": 3669,
+      "sha256": "3ed3b34760ebdfa1fb78741b06e2f9726eed0aa876da971447dd778e7e933b21"
+    },
+    {
+      "path": "OUTBOX-END-TO-END-ACCEPTANCE.md",
+      "bytes": 3165,
+      "sha256": "2e8927213d2e2b9a263c5a1f9ff5ed70309039030f9d1084e977617981ab396e"
+    },
+    {
+      "path": "OUTBOX-FAULT-INJECTION-REPORT.md",
+      "bytes": 3088,
+      "sha256": "5f638e070a922961270be4f0bc506831d915d109a19da8f9cefddfa09e91d9ae"
+    },
+    {
+      "path": "MIGRATION-0032-DATA-SAFETY-REPORT.md",
+      "bytes": 2227,
+      "sha256": "ece48c812edfb56ca237d8aa3d0e186330190635bc51316f2ad3d9c475bdf976"
+    },
+    {
+      "path": "MFA-RECOVERY-SOP.md",
+      "bytes": 3271,
+      "sha256": "65c1a43b6f2c95f964555179140f34d34ae7e5515209f2cde7625c56dc60c86c"
+    },
+    {
+      "path": "MFA-COMMERCIAL-ENFORCEMENT-READINESS.md",
+      "bytes": 1469,
+      "sha256": "1376944bf8706cc1c58dd082e7ff2878619210daa3a354fb58612a7bf06ef16a"
+    },
+    {
+      "path": "SECURITY-AND-TENANT-ISOLATION-REPORT.md",
+      "bytes": 3427,
+      "sha256": "7f636dc91a5096309a0ee400cd9e9384c6a294cd2de588e57850b34abe69ba4f"
+    },
+    {
+      "path": "PHASE8-PERFORMANCE-AND-STABILITY-REPORT.md",
+      "bytes": 2630,
+      "sha256": "204a365e9f5a146d128175818944ad4417850cf1eb524147b5142cbf587ee3b9"
+    },
+    {
+      "path": "PHASE8-REMAINING-WORK-REGISTER.md",
+      "bytes": 3562,
+      "sha256": "0620ed65191071b6d38093a0736ededf2bc8401ae71ac01ed8252a88b3b3b784"
+    },
+    {
+      "path": "PHASE8-EVIDENCE-INDEX.json",
+      "status": "SELF_REFERENCE_HASH_OMITTED"
+    }
+  ],
+  "supplementary_documents": [
+    {
+      "path": "SOURCE-RECONCILIATION.md",
+      "bytes": 5203,
+      "sha256": "6d7b1c87ee402c32de09a81e4a5ed5569d8f588ab53a5e5991e171738960deb9"
+    }
+  ],
+  "runtime_evidence": [
+    {
+      "path": "runtime/P8_API_RUNTIME_A.log",
+      "bytes": 3481,
+      "sha256": "c34d5b7e5e366960c21623f638d6627d63a2440d360e3c1ec051997032546d04"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A2.log",
+      "bytes": 3481,
+      "sha256": "da1423954a93ca2dab0f22f855d003626762a1b07ae9ef785d6414ff2958760a"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A3.log",
+      "bytes": 3668,
+      "sha256": "51fe33eb90c57a6214e784d5d133792d7a2dbb94e0336f55fbbce0739904395c"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A4.log",
+      "bytes": 54244,
+      "sha256": "f12a281aff18766ef7d3c4e1695ab95688fb0ec73b631c52d6ddced254d34d49"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A5.log",
+      "bytes": 54244,
+      "sha256": "bfafaa8f44a8475b3493e64a80efeab405168a367aaccda60ecbf7d725ccc73f"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A6.log",
+      "bytes": 54244,
+      "sha256": "01553434cce865ca970f486626e2ca6780652885f95c6c8b9fd78b8b107f9fa1"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A7.log",
+      "bytes": 54244,
+      "sha256": "66fe6cc2626196f43d3142fa82f06c69459cbb755b098159e739603aea2ebc39"
+    },
+    {
+      "path": "runtime/P8_API_RUNTIME_A8.log",
+      "bytes": 54244,
+      "sha256": "a487ed3ed9b00aacd193e91a80f8224ab4ecf237b483082cd50802042e0687a2"
+    },
+    {
+      "path": "runtime/P8_A_OPS_RUNTIME.evidence.json",
+      "bytes": 3999,
+      "sha256": "c7e0d6614799efa0d2d30d0ad0d9ce1f71162dfd6197f5a21febff7da5ec7ad8"
+    },
+    {
+      "path": "runtime/P8_A_OPS_RUNTIME.py",
+      "bytes": 7219,
+      "sha256": "fa74000c6825338e36e4c9944b0ebdc8ab6c3be58f96c6e42d99a9ade942e8e7"
+    },
+    {
+      "path": "runtime/P8_B_LIFECYCLE_RUNTIME.evidence.json",
+      "bytes": 15837,
+      "sha256": "62b0e6088d289743a0c230a0f2a4343011492e23880809eb4e2d037c239dfac3"
+    },
+    {
+      "path": "runtime/P8_B_LIFECYCLE_RUNTIME.py",
+      "bytes": 10394,
+      "sha256": "19b2615a4a1e9a048476bf5e30621883b44182e9ab1b1d08997d2c2d92aa0692"
+    },
+    {
+      "path": "runtime/P8_C_FAULT_INJECTION.evidence.json",
+      "bytes": 4280,
+      "sha256": "f45a2c45aa7fad296942833ef568032f64965b5710ac5ede2bc15077b5fe6d06"
+    },
+    {
+      "path": "runtime/P8_C_OUTBOX_E2E.evidence.json",
+      "bytes": 1546,
+      "sha256": "ce19037c058e2f47a5a8d91359964c787b2063cd9227379e4d5102d846b17426"
+    },
+    {
+      "path": "runtime/P8_D_MIGRATION32.evidence.json",
+      "bytes": 1466,
+      "sha256": "d2f759eb428a8a200b9c6bbed1494a68963537cda6fcbd370149bdac256a9b32"
+    },
+    {
+      "path": "runtime/P8_D_MIGRATION32_PRE_DOWN.dump",
+      "bytes": 714947,
+      "sha256": "159026b305ec8ae5336f57647613cce50419924d77a3afa7f3915e0c6f696899"
+    },
+    {
+      "path": "runtime/P8_FINAL_BACKUP.log",
+      "bytes": 1117,
+      "sha256": "9a5b5067e66e625da7bdcb3a59bdbe2ca033846ce6fcf55c46c4cbae2a7aa8ae"
+    },
+    {
+      "path": "runtime/P8_WORKER_CONCURRENT_A.log",
+      "bytes": 324,
+      "sha256": "c6e5379d99a2f24fff765b9c2fcd9fe5752b2352509ef3dfb8a8e8979f4829c1"
+    },
+    {
+      "path": "runtime/P8_WORKER_CONCURRENT_B.log",
+      "bytes": 81,
+      "sha256": "ec1ead216364847e645e7326a5df062dea391c73ecda7425b19cfe4b44a5d0a9"
+    },
+    {
+      "path": "runtime/P8_WORKER_RUNTIME_C.log",
+      "bytes": 324,
+      "sha256": "8d2085a31c2964485b20f885ca9dbf6acd797c40ff0e03bf58574900d6d47ae5"
+    },
+    {
+      "path": "runtime/P8_WORKER_RUNTIME_C2.log",
+      "bytes": 324,
+      "sha256": "a18df97cc7250d9683cf97949b83d4d322d118da2537eb5cba5a160b29210e69"
+    },
+    {
+      "path": "runtime/P8_WORKER_RUNTIME_C3.log",
+      "bytes": 324,
+      "sha256": "a2a91c63bfe070aae10e863cdf23ab3df0cdb6ccc06d440fc4549be9f0493aec"
+    },
+    {
+      "path": "runtime/regression/01-typecheck.log",
+      "bytes": 1240,
+      "sha256": "6e69f64285169a25b52dfe9b418bcd7188cb26e535c7c682a1732ddf7fca9b90"
+    },
+    {
+      "path": "runtime/regression/02-lint.log",
+      "bytes": 331,
+      "sha256": "5e3815652b4fb61046e6bda4c1bc59b057e47c906cf3cfdd67246c61fade0b3e"
+    },
+    {
+      "path": "runtime/regression/03-test.log",
+      "bytes": 28291,
+      "sha256": "1d162b593563c71f50d2bf790f9957647e8a0ba7533a8e990f57f237cc21b196"
+    },
+    {
+      "path": "runtime/regression/04-build.log",
+      "bytes": 9200,
+      "sha256": "34777262a2e278917d62e100a221513232f7e6490f9ab41de98eadcc59c9e3ff"
+    },
+    {
+      "path": "runtime/regression/05-migration-ledger.log",
+      "bytes": 9010,
+      "sha256": "571580a8fa44b6a8355e216d26820bfcd1eb8228b0eeb18dc37ea11cbd6e6a85"
+    },
+    {
+      "path": "runtime/regression/06-baseline.log",
+      "bytes": 221,
+      "sha256": "55e086c525d122c87eba8e04e0441a6ee759564b450c56f0a5edcad518e5c996"
+    }
+  ],
+  "evidence_principles": [
+    "business writes used real HTTP API entry points",
+    "SQL was used for read-only verification or isolated fixtures only",
+    "Worker claim/deliver/mark was executed by a real worker process",
+    "unexecuted fault cases are registered as gaps, not marked PASS"
+  ],
+  "process_cleanup": {
+    "api_worker_remaining": 0,
+    "pg16_redis_containers": "retained",
+    "historical_test_databases": "retained"
+  }
+}

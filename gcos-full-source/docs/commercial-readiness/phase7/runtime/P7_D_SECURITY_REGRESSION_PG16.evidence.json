@@ -1,0 +1,129 @@
+{
+  "task": "GCOS-PHASE7-INTERNAL-PLATFORM-CLOSURE-001",
+  "workstream": "D - cross-module security & tenant isolation",
+  "database": "gcos_phase7_b_lifecycle_pg16_rt_001",
+  "sha256": {
+    "0032_up": "ba3877d8141e8782b2622f2c2b347ad695507fad1e6cc992cf419596e7b9fab7"
+  },
+  "steps": [
+    {
+      "step": "S1 lifecycle FORCE RLS",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "S1 ops tables no RLS (buyer rows tenantless)",
+      "rc": 0,
+      "stdout": "false\n",
+      "stderr": "",
+      "expected": "false"
+    },
+    {
+      "step": "S2 no DELETE/TRUNCATE grants",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "S2 DELETE ops_dispute denied",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  permission denied for table ops_dispute\n",
+      "needle": "permission denied"
+    },
+    {
+      "step": "S3 no elevated role attributes",
+      "rc": 0,
+      "stdout": "false\n",
+      "stderr": "",
+      "expected": "false"
+    },
+    {
+      "step": "S4 no direct UPDATE on outbox",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "S5 cross-tenant lifecycle read blocked",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "S6 audit UPDATE denied",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  permission denied for table account_lifecycle_audit\n",
+      "needle": "permission denied"
+    },
+    {
+      "step": "S6 audit INSERT allowed",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "S7 inert payload stored as data",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "S7 payload stored verbatim as data",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "S7 dispute table intact",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "S8 platform context requires explicit GUC",
+      "rc": 0,
+      "stdout": "2\n",
+      "stderr": ""
+    },
+    {
+      "step": "S8 no request-header GUC dependence",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "S9 0030 mfa_enrollment intact",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "S9 0031 claim function intact",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "S10 0032 adds no SECURITY DEFINER",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    }
+  ],
+  "result": "PASS",
+  "step_count": 17
+}

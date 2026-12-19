@@ -26,7 +26,7 @@
 
 | 项 | 实测 |
 |---|---|
-| 权威工作区 | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` |
+| 权威工作区 | `<AUTHORITY_WORKSPACE>` |
 | 后端模块 | 53 controller 文件，279 唯一 method+path，313 路由装饰器（Get138/Post155/Patch15/Put1/Delete4） |
 | 前端页面 | 89 个 page.tsx（merchant 38 / platform 28 / buyer 15 / marketing+portal 另计），API_PATHS 268 条 |
 | 数据库 | 119 SQL 文件，35 个主线迁移含 FORCE RLS |

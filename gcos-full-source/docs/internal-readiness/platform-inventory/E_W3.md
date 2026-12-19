@@ -3,7 +3,7 @@
 - 任务：`GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` 全平台盘点 · W1/W2/W3 统一建站系统板块
 - 负责人：w3-lead（Architecture / W3 Product Architect）
 - 性质：**只读盘点**，未修改任何源码 / Migration / DB / 配置
-- 唯一权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`
 - 基线 HEAD：`1d5b58cda4935b05a58b68177f8ff899f2429ff7`（team-lead 提供；E 盘工作区非 git 仓库，`git rev-parse` 不可用，按 team-lead 基线口径引用，本轮未做任何提交）
 - 状态口径：**已实现**＝源码路径+行为完整；**部分**＝源码存在但有明确缺口/降级/未接线；**缺失**＝全库 0 命中或仅静态占位。SKIP / Mock / InMemory / INTERNAL_SIMULATION / NOT_LIVE 不计"已实现"。
 

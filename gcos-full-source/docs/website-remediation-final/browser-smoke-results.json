@@ -1,0 +1,41 @@
+{
+  "base_url": "http://127.0.0.1:3000",
+  "browser": "Microsoft Edge headless via CDP (page-level WebSocket)",
+  "checks": [
+    {
+      "name": "official-site-zh",
+      "path": "/zh",
+      "result": {
+        "title": "GCOS 全球创作者商业作业系统",
+        "lang": "zh-CN",
+        "h1": "GCOS 全球创作者商业作业系统",
+        "hasLocaleSwitcher": true
+      }
+    },
+    {
+      "name": "language-switch",
+      "path": "/en",
+      "result": {
+        "path": "/en"
+      }
+    },
+    {
+      "name": "privacy-policy",
+      "path": "/zh/legal/privacy",
+      "result": {
+        "h1": "隐私政策",
+        "sections": 4
+      }
+    },
+    {
+      "name": "help-center",
+      "path": "/zh/help",
+      "result": {
+        "h1": "帮助中心",
+        "sections": 5
+      }
+    }
+  ],
+  "console_errors": [],
+  "status": "PASS"
+}

@@ -1,0 +1,926 @@
+{
+  "schema": "gcos.phase30.browser-e2e.trace.v1",
+  "kind": "simplified-event-log",
+  "note": "Ordered CDP/DOM/API/screenshot events with ISO timestamps. This is NOT a CDP Tracing domain capture; no such claim is made.",
+  "generatedAt": "2026-12-12T14:31:14.048Z",
+  "events": [
+    {
+      "at": "2026-12-12T14:30:34.573Z",
+      "step": null,
+      "type": "preflight",
+      "detail": "{\"apiReachable\":true,\"apiHealth\":{\"status\":200,\"ok\":true,\"code\":null},\"webReachable\":true,\"webHealth\":{\"status\":200,\"path\":\"/\"},\"edgeAvailable\":true}"
+    },
+    {
+      "at": "2026-12-12T14:30:35.081Z",
+      "step": "01",
+      "type": "step_start",
+      "detail": "{\"id\":\"01\",\"title\":\"公开首页\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:35.447Z",
+      "step": "01",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:35.836Z",
+      "step": "01",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.160Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_h1\",\"ok\":true,\"detail\":\"你的创意，值得一套完整的商业系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.160Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_title_gcos\",\"ok\":true,\"detail\":\"GCOS · 全球创作者商业操作系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.160Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_lang\",\"ok\":true,\"detail\":\"zh-CN\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.160Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_url\",\"ok\":true,\"detail\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.160Z",
+      "step": "01",
+      "type": "step_pass",
+      "detail": "{\"id\":\"01\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.255Z",
+      "step": "01",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/01-public-home.png\",\"bytes\":218119,\"sha256\":\"99afd2e5c7a20a70256cb098b1956270c5bbd3957053182e37a623d9d8a7c281\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.255Z",
+      "step": "02",
+      "type": "step_start",
+      "detail": "{\"id\":\"02\",\"title\":\"登录商户后台\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.375Z",
+      "step": "02",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/login\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.677Z",
+      "step": "02",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.816Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_form_present\",\"ok\":true,\"detail\":\"{\\\"email\\\":true,\\\"password\\\":true,\\\"submit\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.832Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_submit_clicked\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"登录\\\",\\\"count\\\":1}\"}"
+    },
+    {
+      "at": "2026-12-12T14:30:36.838Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/v1/auth/login\",\"status\":429}"
+    },
+    {
+      "at": "2026-12-12T14:31:06.963Z",
+      "step": "02",
+      "type": "step_fail",
+      "detail": "{\"id\":\"02\",\"reason\":\"TIMEOUT: login redirect to /dashboard; last=false | STACK Error: TIMEOUT: login redirect to /dashboard; last=false     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:244:9)     at async Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1135:7)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:17)\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.008Z",
+      "step": "02",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/02-login.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.008Z",
+      "step": "03",
+      "type": "step_start",
+      "detail": "{\"id\":\"03\",\"title\":\"建站中心 / 网站列表\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.009Z",
+      "step": "03",
+      "type": "blocked",
+      "detail": "{\"code\":\"LOGIN_REQUIRED\",\"reason\":\"Step 02 did not establish an authenticated session\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.009Z",
+      "step": "03",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"03\",\"code\":\"LOGIN_REQUIRED\",\"reason\":\"LOGIN_REQUIRED: Step 02 did not establish an authenticated session | STACK Error: LOGIN_REQUIRED: Step 02 did not establish an authenticated session     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1174:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-fi"
+    },
+    {
+      "at": "2026-12-12T14:31:07.053Z",
+      "step": "03",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/03-site-list.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.054Z",
+      "step": "04",
+      "type": "step_start",
+      "detail": "{\"id\":\"04\",\"title\":\"进入编辑器（真实 live 会话）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.054Z",
+      "step": "04",
+      "type": "blocked",
+      "detail": "{\"code\":\"SITE_ID_MISSING\",\"reason\":\"Step 03 did not provide a real site id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.054Z",
+      "step": "04",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"04\",\"code\":\"SITE_ID_MISSING\",\"reason\":\"SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1216:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure"
+    },
+    {
+      "at": "2026-12-12T14:31:07.100Z",
+      "step": "04",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/04-editor-live.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.101Z",
+      "step": "05",
+      "type": "step_start",
+      "detail": "{\"id\":\"05\",\"title\":\"插入区块\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.101Z",
+      "step": "05",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.101Z",
+      "step": "05",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"05\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1277:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closu"
+    },
+    {
+      "at": "2026-12-12T14:31:07.150Z",
+      "step": "05",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/05-insert-block.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.150Z",
+      "step": "06",
+      "type": "step_start",
+      "detail": "{\"id\":\"06\",\"title\":\"就地编辑文本\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.152Z",
+      "step": "06",
+      "type": "assertion",
+      "detail": "{\"name\":\"inline_candidates_present\",\"ok\":false,\"detail\":\"0\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.152Z",
+      "step": "06",
+      "type": "assertion",
+      "detail": "{\"name\":\"inline_editor_opened\",\"ok\":false,\"detail\":\"{\\\"target\\\":null,\\\"attempted\\\":[],\\\"candidateCount\\\":0}\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.152Z",
+      "step": "06",
+      "type": "step_fail",
+      "detail": "{\"id\":\"06\",\"reason\":\"INLINE_EDITOR_NOT_AVAILABLE | STACK Error: INLINE_EDITOR_NOT_AVAILABLE     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1372:26)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:17)     at async file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4843:42\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.200Z",
+      "step": "06",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/06-inline-edit.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.201Z",
+      "step": "07",
+      "type": "step_start",
+      "detail": "{\"id\":\"07\",\"title\":\"保存草稿（服务端 2xx + 回读）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.201Z",
+      "step": "07",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.201Z",
+      "step": "07",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"07\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1406:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closu"
+    },
+    {
+      "at": "2026-12-12T14:31:07.255Z",
+      "step": "07",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/07-save-draft.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.255Z",
+      "step": "08",
+      "type": "step_start",
+      "detail": "{\"id\":\"08\",\"title\":\"发布（生成不可变 Release）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.255Z",
+      "step": "08",
+      "type": "blocked",
+      "detail": "{\"code\":\"SITE_ID_MISSING\",\"reason\":\"Step 03 did not provide a real site id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.255Z",
+      "step": "08",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"08\",\"code\":\"SITE_ID_MISSING\",\"reason\":\"SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1457:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure"
+    },
+    {
+      "at": "2026-12-12T14:31:07.303Z",
+      "step": "08",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/08-publish.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.303Z",
+      "step": "09",
+      "type": "step_start",
+      "detail": "{\"id\":\"09\",\"title\":\"版本历史中心\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.304Z",
+      "step": "09",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_CONTEXT_MISSING\",\"reason\":\"Steps 03/04 did not provide site/page ids\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.304Z",
+      "step": "09",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"09\",\"code\":\"EDITOR_CONTEXT_MISSING\",\"reason\":\"EDITOR_CONTEXT_MISSING: Steps 03/04 did not provide site/page ids | STACK Error: EDITOR_CONTEXT_MISSING: Steps 03/04 did not provide site/page ids     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1533:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phas"
+    },
+    {
+      "at": "2026-12-12T14:31:07.350Z",
+      "step": "09",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/09-versions.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.350Z",
+      "step": "10",
+      "type": "step_start",
+      "detail": "{\"id\":\"10\",\"title\":\"指定 Release 预览（不可变快照）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.351Z",
+      "step": "10",
+      "type": "blocked",
+      "detail": "{\"code\":\"ROLLBACK_TARGET_MISSING\",\"reason\":\"No non-current release available for immutable preview\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.351Z",
+      "step": "10",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"10\",\"code\":\"ROLLBACK_TARGET_MISSING\",\"reason\":\"ROLLBACK_TARGET_MISSING: No non-current release available for immutable preview | STACK Error: ROLLBACK_TARGET_MISSING: No non-current release available for immutable preview     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1610:9)     at runStep (file:///<AUTHORITY_ROOT>/GCOS_WO"
+    },
+    {
+      "at": "2026-12-12T14:31:07.399Z",
+      "step": "10",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/10-release-preview.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.399Z",
+      "step": "11",
+      "type": "step_start",
+      "detail": "{\"id\":\"11\",\"title\":\"回滚到指定 Release\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.400Z",
+      "step": "11",
+      "type": "blocked",
+      "detail": "{\"code\":\"ROLLBACK_TARGET_MISSING\",\"reason\":\"No validated rollback target from step 09/10\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.400Z",
+      "step": "11",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"11\",\"code\":\"ROLLBACK_TARGET_MISSING\",\"reason\":\"ROLLBACK_TARGET_MISSING: No validated rollback target from step 09/10 | STACK Error: ROLLBACK_TARGET_MISSING: No validated rollback target from step 09/10     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1697:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scr"
+    },
+    {
+      "at": "2026-12-12T14:31:07.452Z",
+      "step": "11",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/11-rollback.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.452Z",
+      "step": "12",
+      "type": "step_start",
+      "detail": "{\"id\":\"12\",\"title\":\"公开站快照验证\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.452Z",
+      "step": "12",
+      "type": "blocked",
+      "detail": "{\"code\":\"PUBLIC_SNAPSHOT_PREREQ_MISSING\",\"reason\":\"Steps 08/10 did not provide slug and immutable snapshot\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.452Z",
+      "step": "12",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"12\",\"code\":\"PUBLIC_SNAPSHOT_PREREQ_MISSING\",\"reason\":\"PUBLIC_SNAPSHOT_PREREQ_MISSING: Steps 08/10 did not provide slug and immutable snapshot | STACK Error: PUBLIC_SNAPSHOT_PREREQ_MISSING: Steps 08/10 did not provide slug and immutable snapshot     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1788:9)     at runStep (file:///<AI_ROOT>/2026"
+    },
+    {
+      "at": "2026-12-12T14:31:07.502Z",
+      "step": "12",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/12-public-snapshot.png\",\"bytes\":65073,\"sha256\":\"d459ad735b6685dbd7645d101821f1025c1262d93dcf09b9587cdd797da57d1f\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.502Z",
+      "step": "13",
+      "type": "step_start",
+      "detail": "{\"id\":\"13\",\"title\":\"模板中心列表（真实 gallery）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:07.747Z",
+      "step": "13",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/templates\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.069Z",
+      "step": "13",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.213Z",
+      "step": "13",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/templates/gallery\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.214Z",
+      "step": "13",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/templates\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.216Z",
+      "step": "13",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.272Z",
+      "step": "13",
+      "type": "assertion",
+      "detail": "{\"name\":\"template_scope_gallery_selected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"pressed\\\":\\\"true\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.273Z",
+      "step": "13",
+      "type": "assertion",
+      "detail": "{\"name\":\"template_center_header\",\"ok\":true,\"detail\":\"演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\\nCOMMERCIAL_RELEASE: NOT_READY\\nGCOS\\n商户后台\\nStudi\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.273Z",
+      "step": "13",
+      "type": "assertion",
+      "detail": "{\"name\":\"template_gallery_scope_tab\",\"ok\":true,\"detail\":\"true\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/templates/gallery\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/templates/gallery\",\"status\":401,\"ok\":false,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "assertion",
+      "detail": "{\"name\":\"gallery_api_ok\",\"ok\":false,\"detail\":\"{\\\"status\\\":401,\\\"code\\\":\\\"AUTH_UNAUTHENTICATED\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "assertion",
+      "detail": "{\"name\":\"gallery_has_real_templates\",\"ok\":false,\"detail\":\"{\\\"apiCount\\\":0,\\\"domCards\\\":0}\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "blocked",
+      "detail": "{\"code\":\"TEMPLATE_GALLERY_EMPTY\",\"reason\":\"GET /website/templates/gallery returned no template; harness will not fabricate a template\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.279Z",
+      "step": "13",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"13\",\"code\":\"TEMPLATE_GALLERY_EMPTY\",\"reason\":\"TEMPLATE_GALLERY_EMPTY: GET /website/templates/gallery returned no template; harness will not fabricate a template | STACK Error: TEMPLATE_GALLERY_EMPTY: GET /website/templates/gallery returned no template; harness will not fabricate a template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1912:9)     at"
+    },
+    {
+      "at": "2026-12-12T14:31:08.339Z",
+      "step": "13",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/13-template-gallery.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.340Z",
+      "step": "14",
+      "type": "step_start",
+      "detail": "{\"id\":\"14\",\"title\":\"模板详情 / 预览\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.340Z",
+      "step": "14",
+      "type": "blocked",
+      "detail": "{\"code\":\"TEMPLATE_ID_MISSING\",\"reason\":\"Step 13 did not select a real template\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.340Z",
+      "step": "14",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"14\",\"code\":\"TEMPLATE_ID_MISSING\",\"reason\":\"TEMPLATE_ID_MISSING: Step 13 did not select a real template | STACK Error: TEMPLATE_ID_MISSING: Step 13 did not select a real template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1946:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evide"
+    },
+    {
+      "at": "2026-12-12T14:31:08.395Z",
+      "step": "14",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/14-template-detail.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.395Z",
+      "step": "15",
+      "type": "step_start",
+      "detail": "{\"id\":\"15\",\"title\":\"导入前校验（不写库）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.396Z",
+      "step": "15",
+      "type": "blocked",
+      "detail": "{\"code\":\"TEMPLATE_ID_MISSING\",\"reason\":\"Step 13 did not select a real template\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.396Z",
+      "step": "15",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"15\",\"code\":\"TEMPLATE_ID_MISSING\",\"reason\":\"TEMPLATE_ID_MISSING: Step 13 did not select a real template | STACK Error: TEMPLATE_ID_MISSING: Step 13 did not select a real template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2026:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evide"
+    },
+    {
+      "at": "2026-12-12T14:31:08.454Z",
+      "step": "15",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/15-import-precheck.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.454Z",
+      "step": "16",
+      "type": "step_start",
+      "detail": "{\"id\":\"16\",\"title\":\"模板导入（仅写草稿）\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.454Z",
+      "step": "16",
+      "type": "blocked",
+      "detail": "{\"code\":\"IMPORT_PREREQ_MISSING\",\"reason\":\"Template id or site id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.455Z",
+      "step": "16",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"16\",\"code\":\"IMPORT_PREREQ_MISSING\",\"reason\":\"IMPORT_PREREQ_MISSING: Template id or site id missing | STACK Error: IMPORT_PREREQ_MISSING: Template id or site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2257:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closur"
+    },
+    {
+      "at": "2026-12-12T14:31:08.512Z",
+      "step": "16",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/16-template-import.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.512Z",
+      "step": "17",
+      "type": "step_start",
+      "detail": "{\"id\":\"17\",\"title\":\"保存自有模板\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:08.702Z",
+      "step": "17",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/templates\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.020Z",
+      "step": "17",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.141Z",
+      "step": "17",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/templates/gallery\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.143Z",
+      "step": "17",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/templates\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.146Z",
+      "step": "17",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.152Z",
+      "step": "17",
+      "type": "assertion",
+      "detail": "{\"name\":\"save_template_control_present\",\"ok\":true,\"detail\":\"{\\\"present\\\":true,\\\"disabled\\\":true,\\\"label\\\":\\\"保存为自有模板\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.153Z",
+      "step": "17",
+      "type": "step_fail",
+      "detail": "{\"id\":\"17\",\"reason\":\"Cannot read properties of null (reading 'id') | STACK TypeError: Cannot read properties of null (reading 'id')     at file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2401:94     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:240:18)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2398:13)\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.253Z",
+      "step": "17",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/17-save-own-template.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.253Z",
+      "step": "18",
+      "type": "step_start",
+      "detail": "{\"id\":\"18\",\"title\":\"桌面 / 平板 / 手机三断点视觉检查\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.253Z",
+      "step": "18",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.253Z",
+      "step": "18",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2531:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closu"
+    },
+    {
+      "at": "2026-12-12T14:31:09.314Z",
+      "step": "18",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18-breakpoints.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.314Z",
+      "step": "18A",
+      "type": "step_start",
+      "detail": "{\"id\":\"18A\",\"title\":\"CAS 双会话冲突与缺失版本 Fail-Closed\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.315Z",
+      "step": "18A",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.315Z",
+      "step": "18A",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18A\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2616:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-clos"
+    },
+    {
+      "at": "2026-12-12T14:31:09.379Z",
+      "step": "18A",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18A-cas-dual-session.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.379Z",
+      "step": "18B",
+      "type": "step_start",
+      "detail": "{\"id\":\"18B\",\"title\":\"自由定位 / 缩放吸附 / Inspector 持久化 / 刷新恢复\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.379Z",
+      "step": "18B",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.379Z",
+      "step": "18B",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18B\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2699:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-clos"
+    },
+    {
+      "at": "2026-12-12T14:31:09.434Z",
+      "step": "18B",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18B-visual-positioning.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.434Z",
+      "step": "18C",
+      "type": "step_start",
+      "detail": "{\"id\":\"18C\",\"title\":\"54 个区块的真实浏览器运行时矩阵\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.434Z",
+      "step": "18C",
+      "type": "blocked",
+      "detail": "{\"code\":\"MATRIX_PREREQ_MISSING\",\"reason\":\"Site/page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.434Z",
+      "step": "18C",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18C\",\"code\":\"MATRIX_PREREQ_MISSING\",\"reason\":\"MATRIX_PREREQ_MISSING: Site/page id missing | STACK Error: MATRIX_PREREQ_MISSING: Site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2835:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)\""
+    },
+    {
+      "at": "2026-12-12T14:31:09.495Z",
+      "step": "18C",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18C-block-matrix-browser.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.495Z",
+      "step": "18D",
+      "type": "step_start",
+      "detail": "{\"id\":\"18D\",\"title\":\"模板中心边界：非法结构 / 租户隔离 / 仅写草稿\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.495Z",
+      "step": "18D",
+      "type": "blocked",
+      "detail": "{\"code\":\"SITE_ID_MISSING\",\"reason\":\"Step 03 did not provide a real site id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.495Z",
+      "step": "18D",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18D\",\"code\":\"SITE_ID_MISSING\",\"reason\":\"SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2933:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closur"
+    },
+    {
+      "at": "2026-12-12T14:31:09.546Z",
+      "step": "18D",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18D-template-boundaries.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.546Z",
+      "step": "18E",
+      "type": "step_start",
+      "detail": "{\"id\":\"18E\",\"title\":\"响应式真实浏览器全量验证\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.546Z",
+      "step": "18E",
+      "type": "blocked",
+      "detail": "{\"code\":\"RESPONSIVE_PREREQ_MISSING\",\"reason\":\"Editor page or public slug missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.546Z",
+      "step": "18E",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"18E\",\"code\":\"RESPONSIVE_PREREQ_MISSING\",\"reason\":\"RESPONSIVE_PREREQ_MISSING: Editor page or public slug missing | STACK Error: RESPONSIVE_PREREQ_MISSING: Editor page or public slug missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3004:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-"
+    },
+    {
+      "at": "2026-12-12T14:31:09.612Z",
+      "step": "18E",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/18E-responsive-full.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.612Z",
+      "step": "20",
+      "type": "step_start",
+      "detail": "{\"id\":\"20\",\"title\":\"54 Block Editor / Preview / Published 三环境全量矩阵\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.613Z",
+      "step": "20",
+      "type": "blocked",
+      "detail": "{\"code\":\"THREE_ENV_PREREQ_MISSING\",\"reason\":\"Site/page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.613Z",
+      "step": "20",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"20\",\"code\":\"THREE_ENV_PREREQ_MISSING\",\"reason\":\"THREE_ENV_PREREQ_MISSING: Site/page id missing | STACK Error: THREE_ENV_PREREQ_MISSING: Site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3084:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4"
+    },
+    {
+      "at": "2026-12-12T14:31:09.672Z",
+      "step": "20",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/20-block-three-environment-matrix.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.672Z",
+      "step": "21",
+      "type": "step_start",
+      "detail": "{\"id\":\"21\",\"title\":\"CAS 两个独立认证上下文与跨租户拒绝\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.673Z",
+      "step": "21",
+      "type": "blocked",
+      "detail": "{\"code\":\"CAS_INDEP_PREREQ_MISSING\",\"reason\":\"page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.673Z",
+      "step": "21",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"21\",\"code\":\"CAS_INDEP_PREREQ_MISSING\",\"reason\":\"CAS_INDEP_PREREQ_MISSING: page id missing | STACK Error: CAS_INDEP_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3429:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.728Z",
+      "step": "21",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/21-cas-independent-contexts.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.728Z",
+      "step": "22",
+      "type": "step_start",
+      "detail": "{\"id\":\"22\",\"title\":\"Inspector 属性修改、保存、刷新与发布一致性\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.729Z",
+      "step": "22",
+      "type": "blocked",
+      "detail": "{\"code\":\"INSPECTOR_PREREQ_MISSING\",\"reason\":\"page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.729Z",
+      "step": "22",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"22\",\"code\":\"INSPECTOR_PREREQ_MISSING\",\"reason\":\"INSPECTOR_PREREQ_MISSING: page id missing | STACK Error: INSPECTOR_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3562:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.788Z",
+      "step": "22",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/22-inspector-persistence.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.788Z",
+      "step": "23",
+      "type": "step_start",
+      "detail": "{\"id\":\"23\",\"title\":\"图层树真实拖放排序、保存、刷新与撤销重做\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.788Z",
+      "step": "23",
+      "type": "blocked",
+      "detail": "{\"code\":\"LAYER_DND_PREREQ_MISSING\",\"reason\":\"site/page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.788Z",
+      "step": "23",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"23\",\"code\":\"LAYER_DND_PREREQ_MISSING\",\"reason\":\"LAYER_DND_PREREQ_MISSING: site/page id missing | STACK Error: LAYER_DND_PREREQ_MISSING: site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3690:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4"
+    },
+    {
+      "at": "2026-12-12T14:31:09.843Z",
+      "step": "23",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/23-layer-tree-drag-drop.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.843Z",
+      "step": "24",
+      "type": "step_start",
+      "detail": "{\"id\":\"24\",\"title\":\"Release A/B 独立快照、历史不可变与回滚\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.844Z",
+      "step": "24",
+      "type": "blocked",
+      "detail": "{\"code\":\"RELEASE_AB_PREREQ_MISSING\",\"reason\":\"site id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.844Z",
+      "step": "24",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"24\",\"code\":\"RELEASE_AB_PREREQ_MISSING\",\"reason\":\"RELEASE_AB_PREREQ_MISSING: site id missing | STACK Error: RELEASE_AB_PREREQ_MISSING: site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3827:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28"
+    },
+    {
+      "at": "2026-12-12T14:31:09.897Z",
+      "step": "24",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/24-release-ab-immutability.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.897Z",
+      "step": "25",
+      "type": "step_start",
+      "detail": "{\"id\":\"25\",\"title\":\"视觉编辑边界、吸附、参考线、设备独立与一致性\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.898Z",
+      "step": "25",
+      "type": "blocked",
+      "detail": "{\"code\":\"VISUAL_BOUNDARY_PREREQ_MISSING\",\"reason\":\"page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.898Z",
+      "step": "25",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"25\",\"code\":\"VISUAL_BOUNDARY_PREREQ_MISSING\",\"reason\":\"VISUAL_BOUNDARY_PREREQ_MISSING: page id missing | STACK Error: VISUAL_BOUNDARY_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3987:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-"
+    },
+    {
+      "at": "2026-12-12T14:31:09.966Z",
+      "step": "25",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/25-visual-editing-boundaries.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.966Z",
+      "step": "26",
+      "type": "step_start",
+      "detail": "{\"id\":\"26\",\"title\":\"模板中心非法结构 API 与浏览器边界\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.967Z",
+      "step": "26",
+      "type": "blocked",
+      "detail": "{\"code\":\"TEMPLATE_API_PREREQ_MISSING\",\"reason\":\"site id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:09.967Z",
+      "step": "26",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"26\",\"code\":\"TEMPLATE_API_PREREQ_MISSING\",\"reason\":\"TEMPLATE_API_PREREQ_MISSING: site id missing | STACK Error: TEMPLATE_API_PREREQ_MISSING: site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4355:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4"
+    },
+    {
+      "at": "2026-12-12T14:31:10.044Z",
+      "step": "26",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/26-template-api-boundaries.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:10.044Z",
+      "step": "19",
+      "type": "step_start",
+      "detail": "{\"id\":\"19\",\"title\":\"撤销 / 重做 / 键盘选择与退出登录或权限检查\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:10.044Z",
+      "step": "19",
+      "type": "blocked",
+      "detail": "{\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"Step 04 did not provide a page id\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:10.044Z",
+      "step": "19",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"19\",\"code\":\"EDITOR_PAGE_MISSING\",\"reason\":\"EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4480:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closu"
+    },
+    {
+      "at": "2026-12-12T14:31:10.099Z",
+      "step": "19",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/19-undo-redo-permission.png\",\"bytes\":152736,\"sha256\":\"579a1f4e6cb95569f451554ef68c4cf8743866445a041d5600e000246d0dce19\"}"
+    },
+    {
+      "at": "2026-12-12T14:31:10.099Z",
+      "step": null,
+      "type": "cleanup",
+      "detail": "{\"targets\":1}"
+    }
+  ]
+}

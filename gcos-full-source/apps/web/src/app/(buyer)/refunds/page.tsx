@@ -15,6 +15,8 @@ import { API_PATHS, fillPath } from '@/lib/api-endpoints';
 import { describeError } from '@/lib/errors';
 import { Badge, Button, Card, CardBody } from '@/components/ui/primitives';
 import { EmptyHint } from '@/components/ui/Capability';
+import { buyerCopyFor, formatBuyerTime, resolveBuyerLocale } from '../buyer-localization';
+import { formatBuyerStatus } from '../buyer-status-locale';
 
 interface RefundView {
   refundId: string;
@@ -67,6 +69,7 @@ function newIdempotencyKey(): string {
 }
 
 export default function BuyerRefundsPage() {
+  const locale = resolveBuyerLocale(typeof navigator !== 'undefined' ? navigator.language : 'zh-CN');
   const [listState, setListState] = useState<LoadState>('loading');
   const [list, setList] = useState<RefundView[]>([]);
   const [listError, setListError] = useState<Failure | null>(null);
@@ -156,6 +159,9 @@ export default function BuyerRefundsPage() {
       <h1 className="text-xl font-bold tracking-tight text-ink">退款案件</h1>
       <p className="mt-1 text-[12px] text-slate-500">
         申请、进度与结果均来自服务端；案件按买家身份隔离，不展示任何示例记录。
+      </p>
+      <p className="mt-1 text-[11px] text-slate-400" data-testid="refund-locale-note">
+        {buyerCopyFor(locale).refund} · {locale}
       </p>
 
       <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4">
@@ -268,7 +274,7 @@ export default function BuyerRefundsPage() {
                   >
                     {r.refundId}
                   </button>
-                  <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                  <Badge tone={statusTone(r.status)}>{formatBuyerStatus(r.status, locale, 'refund')}</Badge>
                   <span className="tabular-nums text-ink">{moneyLabel(r.amountMinor, r.currency)}</span>
                 </li>
               ))}
@@ -311,13 +317,13 @@ export default function BuyerRefundsPage() {
             <div className="mt-4" data-testid="refund-detail">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[12px] text-ink">{refund.refundId}</span>
-                <Badge tone={statusTone(refund.status)}>{refund.status}</Badge>
+                <Badge tone={statusTone(refund.status)}>{formatBuyerStatus(refund.status, locale, 'refund')}</Badge>
               </div>
               <div className="mt-3 grid gap-3 text-[12px] sm:grid-cols-2">
                 <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">申请金额</div><div className="mt-0.5 font-semibold tabular-nums text-ink">{moneyLabel(refund.amountMinor, refund.currency)}</div></div>
                 <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">累计退款</div><div className="mt-0.5 font-semibold tabular-nums text-ink">{moneyLabel(refund.cumulativeRefundMinor, refund.currency)}</div></div>
-                <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">Provider 状态</div><div className="mt-0.5 text-ink">{refund.providerStatus}</div></div>
-                <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">账本状态</div><div className="mt-0.5 text-ink">{refund.ledgerStatus}</div></div>
+                <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">Provider 状态</div><div className="mt-0.5 text-ink">{formatBuyerStatus(refund.providerStatus, locale, 'refund')}</div></div>
+                <div className="rounded-lg bg-slate-50 p-3"><div className="text-[10.5px] text-slate-400">账本状态</div><div className="mt-0.5 text-ink">{formatBuyerStatus(refund.ledgerStatus, locale, 'refund')}</div></div>
               </div>
               <div className="mt-4">
                 <div className="text-[12px] font-semibold text-ink">进度 / 状态历史（服务端审计）</div>
@@ -325,8 +331,8 @@ export default function BuyerRefundsPage() {
                   <ul className="mt-2 space-y-1.5 text-[11px] text-slate-600">
                     {refund.statusHistory.map((h, i) => (
                       <li key={i} className="flex flex-wrap gap-2 rounded-lg bg-slate-50 p-2">
-                        <span className="font-medium text-ink">{h.status ?? '—'}</span>
-                        <span className="text-slate-400">{h.createdAt ?? '—'}</span>
+                        <span className="font-medium text-ink">{formatBuyerStatus(h.status, locale, 'refund')}</span>
+                        <span className="text-slate-400">{formatBuyerTime(h.createdAt, locale)}</span>
                         {h.reason && <span className="text-slate-500">{h.reason}</span>}
                       </li>
                     ))}

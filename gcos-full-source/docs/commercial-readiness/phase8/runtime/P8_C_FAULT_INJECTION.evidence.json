@@ -1,0 +1,96 @@
+{
+  "workstream": "C",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api_log": "P8_API_RUNTIME_A8.log",
+  "worker_logs": [
+    "P8_WORKER_RUNTIME_C2.log",
+    "P8_WORKER_RUNTIME_C3.log",
+    "P8_WORKER_CONCURRENT_A.log",
+    "P8_WORKER_CONCURRENT_B.log"
+  ],
+  "executed": [
+    {
+      "id": "F-01",
+      "name": "API commit before process crash",
+      "method": "Real API created dispute/ticket; API process killed after HTTP success before worker claim",
+      "expected": "Committed business rows and PENDING outbox rows survive",
+      "actual": "Rows persisted; API restart succeeded; outbox rows remained PENDING",
+      "evidence": "P8_API_RUNTIME_A8.log; source_id opsdisp_mxc1wvpb_87c144ef5198a5fb / opstkt_mxc1wvpl_e189f76b1ef111f0",
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "F-02",
+      "name": "Worker absent, then restart recovery",
+      "method": "Worker stopped while events were PENDING; API restarted; Worker restarted",
+      "expected": "Restarted Worker claims/marks the pre-crash events exactly once",
+      "actual": "notification_relay attempted=2 sent=2 pending=0 deadLettered=0; both outbox rows SENT",
+      "evidence": "P8_WORKER_RUNTIME_C3.log",
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "F-03",
+      "name": "Worker NOOP sink correctness",
+      "method": "Real Worker processed PostgreSQL entries through PostgresNoopDelivery",
+      "expected": "NOOP delivery marks SENT without external delivery",
+      "actual": "sent=2, sink=NOOP, no email/SMS/HTTP/provider call",
+      "evidence": "P8_WORKER_RUNTIME_C2.log",
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "F-04",
+      "name": "Two concurrent Worker processes",
+      "method": "Two independent Worker processes with distinct WORKER_ID values; one API-created event batch",
+      "expected": "Only one worker claims the batch; no duplicate effect",
+      "actual": "p8-worker-concurrent-a attempted=2 sent=2; p8-worker-concurrent-b produced no relay result; rows SENT",
+      "evidence": "P8_WORKER_CONCURRENT_A.log / P8_WORKER_CONCURRENT_B.log",
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "F-05",
+      "name": "Database restart",
+      "method": "docker restart gcos-mvp05-s2-pg16-test; then API docs and buyer session write",
+      "expected": "No data loss; API recovers write path",
+      "actual": "docs_status=200; buyer_session_after_db_restart=200; outbox aggregates intact",
+      "evidence": "runtime command output; P8_API_RUNTIME_A8.log",
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G-F-06",
+      "name": "Duplicate Ops API request idempotency",
+      "status": "NOT_EXECUTED_AS_PASS",
+      "reason": "Ops create endpoints do not expose an idempotency key; repeated calls create distinct disputes/tickets and distinct outbox dedupe keys. No claim of idempotency is made."
+    },
+    {
+      "id": "G-F-07",
+      "name": "Worker crash after claim, before mark",
+      "status": "NOT_EXECUTED",
+      "reason": "Requires controlled process termination inside the claim→deliver→mark window; current Worker exposes only a whole-batch entry point. Lease/fencing semantics were verified in Phase 7 PG16 tests but not by Phase 8 process-level fault injection."
+    },
+    {
+      "id": "G-F-08",
+      "name": "Lease expiry and re-claim by a second worker",
+      "status": "NOT_EXECUTED",
+      "reason": "No process-level lease-expiry injection was executed in Phase 8; 0031 lease/fencing remains covered by Phase 7 PG16 evidence only."
+    },
+    {
+      "id": "G-F-09",
+      "name": "Database temporarily unavailable to API",
+      "status": "NOT_EXECUTED",
+      "reason": "Database restart was executed, but API behavior during an injected connection outage window was not measured separately."
+    },
+    {
+      "id": "G-F-10",
+      "name": "API crash before business commit",
+      "status": "NOT_EXECUTED",
+      "reason": "No controlled kill inside the API transaction before COMMIT; rollback semantics remain covered by unit/PG16 atomicity evidence, not a Phase 8 process crash."
+    }
+  ],
+  "result": "PASS_WITH_GAPS"
+}

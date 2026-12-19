@@ -3,8 +3,8 @@
 TASK_ID: `GCOS-P36P37-E-SEC-01` / 子项 #12
 角色: security-lead
 日期: 2026-12-13
-策略: `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`；权威源 E 盘、备份区 `I:\GCOS`
-硬边界遵守: **未删除旧 CURRENT、未破坏 CURRENT 目录任何文件、未新建完整备份包、未改冻结文件、未删测试/改断言**。本次仅修改 `I:\GCOS` 根目录的 3 个元数据文件（2×TSV + 1×JSON），且修改前后证据均归档。
+策略: `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`；权威源 E 盘、备份区 `<BACKUP_ROOT>`
+硬边界遵守: **未删除旧 CURRENT、未破坏 CURRENT 目录任何文件、未新建完整备份包、未改冻结文件、未删测试/改断言**。本次仅修改 `<BACKUP_ROOT>` 根目录的 3 个元数据文件（2×TSV + 1×JSON），且修改前后证据均归档。
 
 ---
 
@@ -20,7 +20,7 @@ TASK_ID: `GCOS-P36P37-E-SEC-01` / 子项 #12
 | KEY_HASH_VERIFICATION | 44/44（静态） | **44/44**（W3 9 文件终同步后，见 §8） | 通过 |
 | RESTORE_SAMPLE | 35/35 @21:18 | **35/35 @00:09** 重跑 PASS | 通过 |
 
-恢复点 `I:\GCOS\CURRENT` 可恢复性经重新抽样验证通过；§0 修复阶段未触碰 CURRENT 目录，§8 为 team-lead 明确授权的 9 个稳定 W3 文件增量同步。
+恢复点 `<BACKUP_ROOT>\CURRENT` 可恢复性经重新抽样验证通过；§0 修复阶段未触碰 CURRENT 目录，§8 为 team-lead 明确授权的 9 个稳定 W3 文件增量同步。
 
 ---
 
@@ -75,14 +75,14 @@ TASK_ID: `GCOS-P36P37-E-SEC-01` / 子项 #12
 
 ## 5. 恢复验证（RESTORE_SAMPLE）
 
-`I:\GCOS\RESTORE_VERIFY.ps1` 重跑：`RESTORE_RESULT: PASS samples=35/35 temp_cleanup=PASS`。35 个样本覆盖冻结三文件、会话守卫、迁移账本控制、W3 渲染/测试、Phase30-32 交付物；source/CURRENT/restored 三方 SHA256 一致，failCount=0。临时恢复目录 `I:\GCOS_RESTORE_VERIFY_20261213_232851` 已自动清理。`RESTORE_VERIFICATION.json` verifiedAt 刷新为 `2026-12-13T23:28:52+08:00`。
+`<BACKUP_ROOT>\RESTORE_VERIFY.ps1` 重跑：`RESTORE_RESULT: PASS samples=35/35 temp_cleanup=PASS`。35 个样本覆盖冻结三文件、会话守卫、迁移账本控制、W3 渲染/测试、Phase30-32 交付物；source/CURRENT/restored 三方 SHA256 一致，failCount=0。临时恢复目录 `<BACKUP_ROOT>_RESTORE_VERIFY_20261213_232851` 已自动清理。`RESTORE_VERIFICATION.json` verifiedAt 刷新为 `2026-12-13T23:28:52+08:00`。
 
 ---
 
 ## 6. 残留事项
 
 1. 清单数据行 58311 vs CURRENT 实测 58331 的时点口径差——如需严格相等，需在源码稳定后按 POLICY-004 重新生成完整清单（本次不在途改动期间执行）。
-2. `phase33_sync_current.ps1` 的 `` `t `` 写出 bug 是历史脚本；E 组已用独立修复脚本规避，建议最终交付前修正该历史脚本的分隔符写法（写入 I:\GCOS 脚本属 E 组权限，可作为后续加固项）。
+2. `phase33_sync_current.ps1` 的 `` `t `` 写出 bug 是历史脚本；E 组已用独立修复脚本规避，建议最终交付前修正该历史脚本的分隔符写法（写入 <BACKUP_ROOT> 脚本属 E 组权限，可作为后续加固项）。
 
 ---
 
@@ -143,8 +143,8 @@ team-lead 明确重新授权：w3-lead 报告 #10 收口、W3 lint 9 项全清�
 
 **执行与失败证据（如实登记）**：
 - ATTEMPT1 失败：运行日志 `Tee-Object` 写入 E 源工作区内 `evidence/24_FULLSYNC_RUN.log`，UPDATE_CURRENT.ps1:143 的 `Get-FileHash` 遍历 E 源时该文件正被写锁占用（"正由另一进程使用"），在原子交换前中止；CURRENT 未改动、metadata 未落盘。证据保留为 `evidence/24_FULLSYNC_ATTEMPT1_TEELOCK_FAIL.log`。
-- ATTEMPT2 日志改到 E 源外（`I:\GCOS`）后重试，但后台任务在 robocopy 阶段被中断，未完成交换；CURRENT 仍完好。
-- ATTEMPT3 成功：日志全程写 E 源外 `I:\GCOS\FULLSYNC_ATTEMPT3.log`，完成后才归档到 `evidence/24_FULLSYNC_RUN.log`。使用 canonical `I:\GCOS\UPDATE_CURRENT.ps1`（robocopy `/MIR` + BACKUP_CONFIG 排除规则，E→staging→CURRENT 单向；staging 原子交换；`.CURRENT_OLD` 交换前确认空闲）。
+- ATTEMPT2 日志改到 E 源外（`<BACKUP_ROOT>`）后重试，但后台任务在 robocopy 阶段被中断，未完成交换；CURRENT 仍完好。
+- ATTEMPT3 成功：日志全程写 E 源外 `<BACKUP_ROOT>\FULLSYNC_ATTEMPT3.log`，完成后才归档到 `evidence/24_FULLSYNC_RUN.log`。使用 canonical `<BACKUP_ROOT>\UPDATE_CURRENT.ps1`（robocopy `/MIR` + BACKUP_CONFIG 排除规则，E→staging→CURRENT 单向；staging 原子交换；`.CURRENT_OLD` 交换前确认空闲）。
 
 **同步结果（全部 PASS）**：
 | 项 | 同步前 | 同步后 | 证据 |
@@ -159,7 +159,7 @@ team-lead 明确重新授权：w3-lead 报告 #10 收口、W3 lint 9 项全清�
 **终验（全部 PASS）**：
 - **MEASURE_CURRENT_TRUTH**：includedFiles=58885 / includedBytes=1162517685，DELTA includedFiles=0、includedBytes=0（`25_POST_MEASURE.log`）。CURRENT 侧 excludedFiles=13085 / excludedBytes=5044630120；metadata 保留源侧排除口径 20173 / 7610979003，二者口径不同不可混算。
 - **KEY_HASH 独立复验**：`python scripts/phase36-backup-verify-keyhash.py` → pass=44/44 fail=0（`26_POST_KEYHASH.log`）。
-- **RESTORE_SAMPLE**：`RESTORE_RESULT: PASS samples=35/35`，failCount=0，临时目录 `I:\GCOS_RESTORE_VERIFY_20261214_052632` 已清理（`27_POST_RESTORE.log`）。
+- **RESTORE_SAMPLE**：`RESTORE_RESULT: PASS samples=35/35`，failCount=0，临时目录 `<BACKUP_ROOT>_RESTORE_VERIFY_20261214_052632` 已清理（`27_POST_RESTORE.log`）。
 - **TSV 完整性**（`28_POST_TSV_CHECK.log`）：SOURCE/CURRENT 清单各 58866 数据行，全部 3 字段、字面反引号=0、两文件 **byte-identical**（SHA256 `dff52bf4…`）；`PHASE33_SOURCE_MANIFEST.sha256` 权威行单例 `0a5357c8…`；KEY_HASH 44 行 4 字段合法；EXCLUSION 20173 行 4 字段合法。
 - **逐文件哈希复扫（authoritative）**：对 58866 权威清单路径逐项实时重算 E 源与 CURRENT SHA256 → `contentDriftCount=0`、两侧 missing=0、结果 **PASS**（`30_AUTHORITATIVE_COMPARE.log`、`evidence/phase36_fullsync_post/AUTHORITATIVE_COMPARE.json`）。
 - **复扫 27 项非权威差异已定性**（`29_POST_RESCAN.log`）：modified=0；ADDED_IN_E 8 项均为捕获时点（05:25）后本组验证自己新建的产物（日志 24–29、脚本 tsv-check/rescan）；REMOVED_IN_E 19 项均为 E 源中悬空 junction 的 `node_modules/.pnpm` 路径（pre-diff 阶段 WinError 3），即 canonical 脚本报告的 19 transient 跳过项，属可再生依赖树、非源码。均不影响权威清单 0 漂移结论。

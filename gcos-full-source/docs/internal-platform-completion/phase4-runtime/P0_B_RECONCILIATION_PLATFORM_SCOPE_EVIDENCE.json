@@ -1,0 +1,104 @@
+{
+  "task": "GCOS-PHASE4-INTERNAL-P0-READINESS-CLOSURE-IMPLEMENTATION-001",
+  "workstream": "P0-B",
+  "status": "PASS",
+  "database": "gcos_phase4_p0_b_reconciliation_pg16_rt_001",
+  "template_database": "gcos_phase3_runtime_integration_001",
+  "isolated_grant": "GRANT gcos_financial_platform_reader TO gcos_app",
+  "tenant_id": "01M95CTFV0N9QYNKY7V5Z5AQ4Q",
+  "platform_case_id": "VHN4RYMQ2AAMYGZ4P5B6H63XVW",
+  "tenant_case_id": "1RCAFCQ13M6NTMAJ97QRZZXPCE",
+  "platform_case_row": "PLATFORM|NULL|OPEN|300|06VCM2M60NJ6H85BCD3VD1XJX4",
+  "steps": [
+    {
+      "step": "P0B-00 isolated revoke inherited platform grant for fail-closed baseline",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-01 platform context before grant",
+      "returncode": 0,
+      "stdout_tail": "f\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-02a select isolated financial event",
+      "returncode": 0,
+      "stdout_tail": "06VCM2M60NJ6H85BCD3VD1XJX4\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-02 select isolated tenant",
+      "returncode": 0,
+      "stdout_tail": "01M95CTFV0N9QYNKY7V5Z5AQ4Q\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-03 malformed platform case fail-closed before grant",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  FINANCIAL_PLATFORM_CONTEXT_REQUIRED\nCONTEXT:  PL/pgSQL function gcos_financial_assert_owner_scope(text,text) line 10 at RAISE\nSQL statement \"SELECT public.gcos_financial_assert_owner_scope(v_owner, v_tenant)\"\nPL/pgSQL function gcos_financial_open_reconciliation(jsonb) line 7 at PERFORM\n",
+      "expected_needle": "FINANCIAL_PLATFORM_CONTEXT_REQUIRED"
+    },
+    {
+      "step": "P0B-04 platform open fail-closed before grant",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  FINANCIAL_PLATFORM_CONTEXT_REQUIRED\nCONTEXT:  PL/pgSQL function gcos_financial_assert_owner_scope(text,text) line 10 at RAISE\nSQL statement \"SELECT public.gcos_financial_assert_owner_scope(v_owner, v_tenant)\"\nPL/pgSQL function gcos_financial_open_reconciliation(jsonb) line 7 at PERFORM\n",
+      "expected_needle": "FINANCIAL_PLATFORM_CONTEXT_REQUIRED"
+    },
+    {
+      "step": "P0B-05 isolated grant platform reader to app",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-06 platform context after grant",
+      "returncode": 0,
+      "stdout_tail": "t\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-07 platform scope open case",
+      "returncode": 0,
+      "stdout_tail": "VHN4RYMQ2AAMYGZ4P5B6H63XVW\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-08 platform case row",
+      "returncode": 0,
+      "stdout_tail": "PLATFORM|NULL|OPEN|300|06VCM2M60NJ6H85BCD3VD1XJX4\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0B-09 platform case with tenantId rejected",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  FINANCIAL_PLATFORM_TENANT_NOT_NULL\nCONTEXT:  PL/pgSQL function gcos_financial_assert_owner_scope(text,text) line 7 at RAISE\nSQL statement \"SELECT public.gcos_financial_assert_owner_scope(v_owner, v_tenant)\"\nPL/pgSQL function gcos_financial_open_reconciliation(jsonb) line 7 at PERFORM\n",
+      "expected_needle": "FINANCIAL_PLATFORM_TENANT_NOT_NULL"
+    },
+    {
+      "step": "P0B-10 app direct reconciliation read denied",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  permission denied for table reconciliation_case\n",
+      "expected_needle": "permission denied"
+    },
+    {
+      "step": "P0B-11 tenant scope without context rejected",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  FINANCIAL_TENANT_MISMATCH\nCONTEXT:  PL/pgSQL function gcos_financial_assert_tenant(text) line 7 at RAISE\nSQL statement \"SELECT public.gcos_financial_assert_tenant(p_tenant_id)\"\nPL/pgSQL function gcos_financial_assert_owner_scope(text,text) line 4 at PERFORM\nSQL statement \"SELECT public.gcos_financial_assert_owner_scope(v_owner, v_tenant)\"\nPL/pgSQL function gcos_financial_open_reconciliation(jsonb) line 7 at PERFORM\n",
+      "expected_needle": "FINANCIAL_TENANT_MISMATCH"
+    },
+    {
+      "step": "P0B-12 tenant scope open case",
+      "returncode": 0,
+      "stdout_tail": "1RCAFCQ13M6NTMAJ97QRZZXPCE\n",
+      "stderr_tail": ""
+    }
+  ],
+  "boundary": "Isolated PG16 only; no historical ledger mutation; no production role grant"
+}

@@ -4,7 +4,7 @@
 
 包编号：`GCOS-COMMERCIAL-V1-PHASE3-1-E-FINANCIAL-POLICY-AND-IMPLEMENTATION-AUTHORIZATION-PACKAGE-001`
 
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 文档性质：
 
@@ -466,7 +466,7 @@ LIMIT: 1..500，超限 fail-closed
 
 - A-D 最终证据审计：`AD_SHA256.txt` 23/23 OK；`AD_SOURCE_BOUNDARY.log` frozen_checked=132、frozen_pass=132、failures=0。
 - Phase 3 最终报告：`PHASE3_SHA256.txt` files 100 / ok 100 / fail 0 / unexpected 0；`PHASE3_FROZEN_BOUNDARY.log` checked=123、pass=123、intentional=13、no_path=1、failures=0。
-- 当前备份：`I:/GCOS/_backup_system/CURRENT.json` 指向 `GCOS_BACKUP_20261204_062739`。
+- 当前备份：`<BACKUP_ROOT>/_backup_system/CURRENT.json` 指向 `GCOS_BACKUP_20261204_062739`。
 - 当前备份报告：SHA PASS、CRC PASS、恢复抽样 12/12 PASS。
 - 当前包不创建新正式完整备份，不更新 CURRENT，不删除旧备份。
 

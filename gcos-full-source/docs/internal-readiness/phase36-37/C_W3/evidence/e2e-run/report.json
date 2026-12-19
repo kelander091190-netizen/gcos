@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-13T16:06:36.948Z",
+  "web": "http://127.0.0.1:3057",
+  "api": "/api/v1",
+  "steps": [
+    {
+      "n": 1,
+      "name": "真实登录：POST /auth/login + /auth/me",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:36.948Z",
+      "detail": {
+        "email": "w3-p36-isolated@example.test",
+        "role": "MERCHANT_OWNER"
+      }
+    },
+    {
+      "n": 2,
+      "name": "编辑器使用真实后端会话（非 demo）",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:41.777Z",
+      "detail": {
+        "blocks": 6,
+        "types": [
+          "header",
+          "hero",
+          "heading",
+          "text",
+          "call_to_action",
+          "footer"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "name": "单选 / Ctrl 多选 / Shift 连续选择",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:47.705Z",
+      "detail": {
+        "totalBlocks": 6,
+        "ctrlSelected": 2,
+        "rangeSelected": 6
+      }
+    },
+    {
+      "n": 4,
+      "name": "撤销/重做（Ctrl+Z / Ctrl+Shift+Z）",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:48.549Z",
+      "detail": {
+        "before": 6,
+        "afterDel": 5,
+        "afterUndo": 6,
+        "afterRedo": 5,
+        "restored": 6
+      }
+    },
+    {
+      "n": 5,
+      "name": "拖放目标与插入提示线（data-drop-line 激活）",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:50.001Z",
+      "detail": {
+        "dropLines": 1,
+        "activeHint": 1
+      }
+    },
+    {
+      "n": 6,
+      "name": "编组（Ctrl+G）：同父级两区块包进 container",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:50.350Z",
+      "detail": {
+        "before": 6,
+        "after": 7,
+        "containers": 2
+      }
+    },
+    {
+      "n": 7,
+      "name": "响应式三档（TopBar device 切换）",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:51.039Z",
+      "detail": {
+        "deviceButtons": 3,
+        "widths": [
+          1238,
+          832,
+          388
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "name": "自由定位与对齐辅助线属性存在",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:51.918Z",
+      "detail": {
+        "posAttrs": 14,
+        "guideState": 1,
+        "posGuideState": 1
+      }
+    },
+    {
+      "n": 9,
+      "name": "Tab 顺序审计（发布面板内离屏同渲染器扫描）",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:52.030Z",
+      "detail": {
+        "scanned": 3,
+        "stops": 3,
+        "renderedStops": 3
+      }
+    },
+    {
+      "n": 10,
+      "name": "自动保存：真实会话内联编辑后约 1.8s 自动写后端",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:52.447Z",
+      "detail": {
+        "marker": "AUTOSAVE_1797178012447",
+        "targetId": "head_1",
+        "autosavedToBackend": true
+      }
+    },
+    {
+      "n": 11,
+      "name": "公开站=发布快照：真实后端显示已发布 blocks",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:54.620Z",
+      "detail": {
+        "mode": "public",
+        "blocks": [
+          "header",
+          "hero",
+          "heading",
+          "text",
+          "call_to_action",
+          "footer"
+        ],
+        "h1": "真实后端渲染验收"
+      }
+    },
+    {
+      "n": 12,
+      "name": "版本回滚：create 2nd release → rollback → 公开站验证",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:58.540Z",
+      "detail": {
+        "release2": "01M9R2GJR6ZP0PHTGH6VB5GM9G",
+        "rollbackTo": "01M9R2EY1SQ1B6J542JXR1MVF5",
+        "currentNow": "01M9R2EY1SQ1B6J542JXR1MVF5"
+      }
+    },
+    {
+      "n": 13,
+      "name": "模板导出 UI：GET /website/:id/template/export 真实返回",
+      "status": "PASS",
+      "at": "2026-12-13T16:06:58.682Z",
+      "detail": {
+        "version": 1,
+        "pages": 1,
+        "name": "GCOS 网站模板"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-login-ok.png",
+      "sha256": "1e6ae9d19810cc5217b7cfe2d5ddc1de07e9126a16883e523e3b35f207adee35"
+    },
+    {
+      "file": "02-editor-live.png",
+      "sha256": "d3ea35801e21f5b562806b2ffec9d53a48a59b2e104521e96bc43c2ac973b3fd"
+    },
+    {
+      "file": "03-multi-range-select.png",
+      "sha256": "feaa3ddcf4f1f7ae3382101327747f629328c1831757825d5c014a2f55e21a3b"
+    },
+    {
+      "file": "05-drop-hint.png",
+      "sha256": "3601a4feb9569e0e14c59f8b6894a60cabbd44a20aa54d33595019822443bc88"
+    },
+    {
+      "file": "06-grouping.png",
+      "sha256": "d0b671a42dbaa21d3a5564f6c819a645a3a96d8eb59359af2c8b6061cecfcb26"
+    },
+    {
+      "file": "07-responsive.png",
+      "sha256": "92c665b4d158428d75d6bf3b056b45496d8b7db81ef4bb90621b4ae65604c1c2"
+    },
+    {
+      "file": "08-positioning.png",
+      "sha256": "6759fb512dd47d1c46f885b63436b80fe5823d2665b5a7b52358a89f868a5022"
+    },
+    {
+      "file": "09-tab-order.png",
+      "sha256": "66352a401feb9d955278ee650ddb5bd2c8bb6162472edc2e06c6113ec3d7a889"
+    },
+    {
+      "file": "10-autosave.png",
+      "sha256": "b561568e90b7ca3fa2fede04d02165ecae8f4dae2e8cb78bb2828b680409e4f8"
+    },
+    {
+      "file": "public-site-published.png",
+      "sha256": "6764919d472371174edb3b44b2d106144ad3ee52728c27370faf0cb7aa443c7e"
+    },
+    {
+      "file": "12-rollback-state.png",
+      "sha256": "8eec8183effdd42475f932bdc4d59ceb470e47e72ca725aa3cb990e09af567ab"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "pageErrors": [],
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "consoleErrors": 2,
+    "pageErrors": 0
+  }
+}

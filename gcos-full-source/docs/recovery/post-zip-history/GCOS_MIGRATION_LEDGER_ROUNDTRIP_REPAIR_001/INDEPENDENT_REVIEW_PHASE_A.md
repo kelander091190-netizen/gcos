@@ -37,7 +37,7 @@
 
 1. **静态语义审查**：逐行阅读 V2 控制 SQL 的 11 个函数与 4 张表，核对方向化身份、代次、转移门禁、全局 UNKNOWN 阻断、UNKNOWN 终态化、证据与 SHA 校验、权限边界、命名版本化；用正则独立扫描 `SECURITY DEFINER` 与未版本化函数名。
 2. **脚本审查**：确认执行器只读 successor registry、无旧控制文件路径、Phase B apply 被双门禁禁用；确认测试为真实可执行的 `unittest`，覆盖正向与负向路径。
-3. **独立离线运行**：在**工作区外**创建隔离沙箱 `e:/AI智能/2026-11-27-22-41-29/_MLR_REVIEW_SANDBOX_PHASE_A`，复制 4 个脚本、全部 `infrastructure/db/*.sql`、两份权威文档；先用 `sha256sum` 确认副本与工作区原文件逐字节一致，再在沙箱运行四条指定命令。  
+3. **独立离线运行**：在**工作区外**创建隔离沙箱 `<AUTHORITY_ROOT>/_MLR_REVIEW_SANDBOX_PHASE_A`，复制 4 个脚本、全部 `infrastructure/db/*.sql`、两份权威文档；先用 `sha256sum` 确认副本与工作区原文件逐字节一致，再在沙箱运行四条指定命令。  
    **隔离原因：** `scripts/verify-migration-ledger-v2.py:113-117` 会写入 `PHASE_A_VERIFY.log`。为满足“仅允许写入本报告”的约束，将该写入重定向到沙箱副本，避免触碰工作区任何既有文件。副本与原件 SHA 全部 MATCH，因此运行结果与在工作区直接运行等价。
 4. **独立数字复核**：不复用被测脚本逻辑，自行用 Python 正则解析 V2 SQL 的 `VALUES` seed，重新统计行数、唯一 id、UP/DOWN 顺序和逐文件 SHA。
 5. **冻结完整性复核**：用 `sha256sum` 实测冻结工件与冻结 Migration，与 `FROZEN_ARTIFACT_SHA256.txt`、authority status、V2 registry seed 中记录值逐一比对。

@@ -37,7 +37,7 @@ I: Free 142159994880 bytes
 
 ```text
 backup_id: GCOS_BACKUP_20261205_160933
-path:      I:\GCOS\GCOS_BACKUP_20261205_160933
+path:      <BACKUP_ROOT>\GCOS_BACKUP_20261205_160933
 trigger:   CODE_CHANGE
 mode:      FULL_BACKUP_NO_PRUNE
 note:      P0-A resolveUnknown safety containment source changes
@@ -46,7 +46,7 @@ note:      P0-A resolveUnknown safety containment source changes
 备份报告：
 
 ```text
-I:/GCOS/GCOS_BACKUP_20261205_160933/GCOS_BACKUP_REPORT.md
+<BACKUP_ROOT>/GCOS_BACKUP_20261205_160933/GCOS_BACKUP_REPORT.md
 bytes:   10623
 SHA-256: 4c854ad771b5ab309a8de329a1c252cb94e8a9eb94dcec4fc22fd2e60b49048e
 ```
@@ -60,7 +60,7 @@ SHA-256: 4c854ad771b5ab309a8de329a1c252cb94e8a9eb94dcec4fc22fd2e60b49048e
 ```json
 {
   "backup_id": "GCOS_BACKUP_20261205_160933",
-  "path": "I:\\GCOS\\GCOS_BACKUP_20261205_160933",
+  "path": "<BACKUP_ROOT>\\GCOS_BACKUP_20261205_160933",
   "non_destructive": true,
   "trigger": "CODE_CHANGE",
   "code_change_summary": "P0-A resolveUnknown safety containment source changes",
@@ -97,7 +97,7 @@ non-destructive: true
 
 ## 5. CURRENT 指针
 
-`I:/GCOS/_backup_system/CURRENT.json` 当前内容：
+`<BACKUP_ROOT>/_backup_system/CURRENT.json` 当前内容：
 
 ```json
 {

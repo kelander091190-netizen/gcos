@@ -1,0 +1,17 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-DB-CONFIG-AND-ENV-INJECTION-REPAIR-INDEPENDENT-REVIEW-001
+STAGE: INDEPENDENT_DYNAMIC_PROBE
+DATABASE_CONNECTION_ATTEMPTED: NO
+SECRET_VALUES_READ: NO
+NOTE: loaded TypeScript modules in memory via TypeScript compiler API; no application source modified.
+
+P1|FINDING|expected=conflicting process APP_PASSWORD should fail closed per task C|actual=no error; canonical key selected; legacy_absent=true
+P2|FINDING|expected=conflicting env-file keys should fail closed per task C|actual=no error; canonical_wins=true
+P3|FINDING|expected=malformed env-file line should fail closed per task C|actual=no error; key_still_loaded=true
+P4|PASS|expected=APP_DB_PASSWORD missing -> explicit error|actual=threw=true code=APP_DB_PASSWORD_REQUIRED
+P5|PASS|expected=POSTGRES_HOST missing -> explicit error|actual=threw=true code=DB_ENV_VALUE_REQUIRED
+P6|PASS|expected=POSTGRES_DB missing -> explicit error|actual=threw=true code=DB_ENV_VALUE_REQUIRED
+P7|PASS|expected=APP_DB_USER missing -> explicit error|actual=threw=true code=DB_ENV_VALUE_REQUIRED
+P8|PASS|expected=invalid profile -> explicit error|actual=threw=true code=DB_PROFILE_INVALID
+P9|PASS|expected=isolated-test in runtime pool -> explicit error|actual=threw=true code=ISOLATED_TEST_PROFILE_NOT_SUPPORTED_BY_RUNTIME_POOL
+P10|PASS|expected=non-allowlisted test DB -> explicit error|actual=threw=true code=TEST_DB_NAME_NOT_ALLOWED
+P11|PASS|expected=missing env file -> explicit error|actual=threw=true code=TEST_DB_ENV_FILE_UNREADABLE

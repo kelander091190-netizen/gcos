@@ -11,7 +11,7 @@
 
 | 证据 ID | 类型 | 证据 | 观察 | 用途 |
 |---|---|---|---|---|
-| BASE-01 | PROCESS | `I:/GCOS/_backup_system/CURRENT.json` | `backup_id=GCOS_BACKUP_20261204_170702`，`mode=INCREMENTAL_UPDATE`，`updated_at=2026-12-04T09:21:20Z`。 | 锁定审计基线。 |
+| BASE-01 | PROCESS | `<BACKUP_ROOT>/_backup_system/CURRENT.json` | `backup_id=GCOS_BACKUP_20261204_170702`，`mode=INCREMENTAL_UPDATE`，`updated_at=2026-12-04T09:21:20Z`。 | 锁定审计基线。 |
 | BASE-02 | TEST | 工作区 vs CURRENT 19 个关键文件 SHA-256 比对 | `OK=19 / DIFF=0 / TOTAL=19`。 | 证明审计对象与 CURRENT 对应版本一致。 |
 | BASE-03 | TEST | `docs/recovery/post-zip-history/GCOS_COMMERCIAL_V1_PHASE3_1_E_SOURCE_MIGRATION_PG16_ACCEPTANCE_001/FINAL_DELIVERY_REPORT.md:8-18,58-77,107-129` | E SOURCE PASS，PG16 PASS_WITH_DISCLOSED_HARNESS_ERROR；仓库级 lint/format、verify:baseline、Git 证据仍有缺口；`COMMERCIAL RELEASE STATUS: NOT READY`。 | 承接 E 阶段证据，并防止扩大结论。 |
 | BASE-04 | PROCESS | `AGENTS.md:12-36,38-68` | 产品不变量、工程规则、任务流程、POLICY-004 固化。 | 冻结要求与治理规则来源。 |

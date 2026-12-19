@@ -35,4 +35,4 @@
 "34","冻结 SQL","infrastructure/db/0013_quote_access_write.patch.sql","finalize 只写 customer_order；签名与 intent 白名单冻结","不修改；S1 不调用 Checkout 编排","D-7","YES","S1","NO","SHA 不变"
 "35","冻结 SQL","infrastructure/db/0014_cart.sql","cart_active_buyer_uq；cart/cart_item RLS ENABLE FORCE","不修改；S2 才接入 Cart","D-1;D-5","YES","S1","NO","SHA 不变"
 "36","配置-运行态","apps/api/src/common/config/*","真实 PG/Redis 配置边界现有状态不改","Buyer S1 复用；不连接真实服务","D-9","PARTIAL","S1","NO","静态检查；运行态 NOT RUN"
-"37","备份","备份仓库与历史证据","I:/GCOS 仅备份仓库；不删旧备份","本任务不删除备份；实施阶段需另按 P0 政策执行","D-9","YES","S1","NO","备份索引核对"
+"37","备份","备份仓库与历史证据","<BACKUP_ROOT> 仅备份仓库；不删旧备份","本任务不删除备份；实施阶段需另按 P0 政策执行","D-9","YES","S1","NO","备份索引核对"

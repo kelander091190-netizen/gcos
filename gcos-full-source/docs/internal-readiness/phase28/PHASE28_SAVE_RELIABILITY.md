@@ -1,6 +1,6 @@
 > 阶段：**GCOS-PHASE28-W3-CREATOR-EXPERIENCE-AND-PUBLIC-SITE-CLOSURE-001**
 > PRD：GCOS_Core_Product_Production_PRD_v2.2（baseline/m0/01_PRD）
-> 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+> 权威工作区：`<AUTHORITY_WORKSPACE>`
 > 审查方：ChatGPT（本文件不得自行宣布审计通过）
 >
 # 工作流 A：保存可靠性与并发保护

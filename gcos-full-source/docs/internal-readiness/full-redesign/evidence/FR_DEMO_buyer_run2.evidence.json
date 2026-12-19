@@ -1,0 +1,490 @@
+{
+  "generated_at": "2026-12-07T20:27:29.784Z",
+  "scenario": "buyer",
+  "browser": "Microsoft Edge headless via CDP; real page navigation and UI clicks",
+  "dataset": "fictional isolated test accounts only; no real identity data",
+  "fixture": {
+    "store": "gcos-demo-store",
+    "product": "01M98TQFMWKFFFJVKTK4E31R5E",
+    "product_name": "GCOS 数字设计素材包",
+    "cart_guest_email": "p17-buyer-1796675239652@example.test",
+    "checkout_guest_email": "p17-checkout-1796675239652@example.test"
+  },
+  "checks": [
+    {
+      "name": "buyer-public-home",
+      "mode": "BROWSER_UI",
+      "route": "/zh",
+      "body_length": 1000,
+      "screenshot": "P17_buyer_01_home.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-store-browse",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store",
+      "product_visible": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "screenshot": "P17_buyer_02_store.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-product-search",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store",
+      "search_input": true,
+      "found": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-product-detail",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "has_price": true,
+      "screenshot": "P17_buyer_03_product.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-cart-prepare",
+      "mode": "BROWSER_UI",
+      "diag": {
+        "cart_get_status": 200
+      },
+      "route": "/cart/01M993140HQKPG4P1SDABKMH6W",
+      "email_filled": true,
+      "clicked": true,
+      "redirected": true,
+      "product_in_cart": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/prepare",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/01M993140HQKPG4P1SDABKMH6W",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "appUserId",
+              "emailVerified",
+              "riskState"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/01M993140HQKPG4P1SDABKMH6W",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "screenshot": "P17_buyer_04_cart.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-quote-checkout",
+      "mode": "BROWSER_UI",
+      "route": "/checkout/gcos-demo-store/01M98TQFMWKFFFJVKTK4E31R5E",
+      "email_filled": true,
+      "submit_clicked": true,
+      "redirected": true,
+      "reconfirmed": false,
+      "created_order_no": "GC-20261207-FF0CDAC0",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "appUserId",
+              "emailVerified",
+              "riskState"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/checkout",
+          "status": 200,
+          "body": {
+            "keys": [
+              "orderNo",
+              "orderId",
+              "paymentIntentId",
+              "status",
+              "amountMinor",
+              "pricingCurrency",
+              "accessToken",
+              "accessTokenReturned",
+              "idempotent",
+              "requestHashV2",
+              "resultDigest"
+            ]
+          }
+        }
+      ],
+      "screenshot": "P17_buyer_05_checkout.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-mock-payment",
+      "mode": "BROWSER_UI",
+      "route": "/pay/GC-20261207-FF0CDAC0",
+      "button_clicked": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/orders/GC-20261207-FF0CDAC0/pay",
+          "status": 201,
+          "body": {
+            "ok": true,
+            "keys": [
+              "order_no",
+              "status",
+              "buyer_email",
+              "amount_minor",
+              "pricing_currency",
+              "product_name",
+              "product_description",
+              "is_mock_payment",
+              "can_download",
+              "entitlement_status",
+              "refund_state",
+              "refund_eligibility",
+              "paid_at",
+              "created_at"
+            ],
+            "scalars": {
+              "order_no": "GC-20261207-FF0CDAC0",
+              "status": "paid",
+              "amount_minor": "9900",
+              "pricing_currency": "USD",
+              "product_name": "GCOS 数字设计素材包",
+              "product_description": "可直接用于创作的纹理与排版素材",
+              "is_mock_payment": "true",
+              "can_download": "true",
+              "entitlement_status": "active",
+              "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+              "paid_at": "2026-12-07T20:27:26.274Z",
+              "created_at": "2026-12-07T20:27:25.810Z"
+            }
+          }
+        }
+      ],
+      "screenshot": "P17_buyer_06_paid.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-order-delivery",
+      "mode": "BROWSER_UI",
+      "route": "/order/GC-20261207-FF0CDAC0",
+      "order_no": "GC-20261207-FF0CDAC0",
+      "shows_product": true,
+      "has_download_button": true,
+      "body": "GCOS\n订单交付\n我的订单\n退款申请\n消息通知\n客服支持\n我的工单\n订单与数字交付\nGCOS 数字设计素材包\npaid\n订单号\nGC-20261207-FF0CDAC0\n金额\nUSD 99.00\n买家邮箱\np17-checkout-1796675239652@example.test\n支付时间\n2026/12/8 04:27:26\n交付状态\n已授权下载\n履约状态（展示派生）\n可下载\n退款资格\n历史订单未产生可验证的结算凭证，暂不支持退款。\n数字商品下载\n\n下载链接为私有对象存储的限时授权预签名地址，仅您凭凭证可获得。\n\n下载数字商品（授权预签名）\n由 GCOS 提供支持 · 数字商品演示店铺 · 支付为模拟支付（Mock）",
+      "screenshot": "P17_buyer_07_order.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-notifications",
+      "mode": "BROWSER_UI",
+      "route": "/notifications",
+      "path": "/notifications",
+      "body_length": 194,
+      "body_match": true,
+      "screenshot": "P17_buyer_08_notifications.png",
+      "api_calls": [],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-refund-entry",
+      "mode": "BROWSER_UI",
+      "route": "/refunds",
+      "path": "/refunds",
+      "body_length": 211,
+      "body_match": true,
+      "screenshot": "P17_buyer_09_refund-entry.png",
+      "api_calls": [],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-order-list-from-browser",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/buyer/orders",
+      "status": 200,
+      "result": "PASS"
+    }
+  ],
+  "api_calls": [
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "sessionId",
+          "expiresAt",
+          "csrfToken"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/prepare",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/01M993140HQKPG4P1SDABKMH6W",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "appUserId",
+          "emailVerified",
+          "riskState"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/01M993140HQKPG4P1SDABKMH6W",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "sessionId",
+          "expiresAt",
+          "csrfToken"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/prepare",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/checkout",
+      "status": 200,
+      "body": {
+        "keys": [
+          "orderNo",
+          "orderId",
+          "paymentIntentId",
+          "status",
+          "amountMinor",
+          "pricingCurrency",
+          "accessToken",
+          "accessTokenReturned",
+          "idempotent",
+          "requestHashV2",
+          "resultDigest"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/orders/GC-20261207-FF0CDAC0/query",
+      "status": 201,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/orders/GC-20261207-FF0CDAC0/pay",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "keys": [
+          "order_no",
+          "status",
+          "buyer_email",
+          "amount_minor",
+          "pricing_currency",
+          "product_name",
+          "product_description",
+          "is_mock_payment",
+          "can_download",
+          "entitlement_status",
+          "refund_state",
+          "refund_eligibility",
+          "paid_at",
+          "created_at"
+        ],
+        "scalars": {
+          "order_no": "GC-20261207-FF0CDAC0",
+          "status": "paid",
+          "amount_minor": "9900",
+          "pricing_currency": "USD",
+          "product_name": "GCOS 数字设计素材包",
+          "product_description": "可直接用于创作的纹理与排版素材",
+          "is_mock_payment": "true",
+          "can_download": "true",
+          "entitlement_status": "active",
+          "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+          "paid_at": "2026-12-07T20:27:26.274Z",
+          "created_at": "2026-12-07T20:27:25.810Z"
+        }
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/orders/GC-20261207-FF0CDAC0/query",
+      "status": 201,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/orders",
+      "status": 200,
+      "body": null
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "status": "PASS"
+}

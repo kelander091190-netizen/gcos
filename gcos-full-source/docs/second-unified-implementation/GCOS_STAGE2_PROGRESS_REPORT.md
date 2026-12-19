@@ -171,11 +171,11 @@ zip_count            22
 crc                  PASS
 restore_sample       12 / 12 verified, 0 mismatch → PASS
 prune                NON_DESTRUCTIVE / deleted = [] / managed_count 5
-missing_files        C:/Users/Administrator/Downloads/GCOS-Win11一键启动包（历史源缺失，如实披露）
+missing_files        <USER_HOME>/Downloads/GCOS-Win11一键启动包（历史源缺失，如实披露）
 CURRENT.json         backup_id = GCOS_BACKUP_20261210_025549（已更新）
 ```
 
-非破坏性：历史 5 份备份零删除；`I:/GCOS` 仅作备份，权威源仍是 E 盘工作区。
+非破坏性：历史 5 份备份零删除；`<BACKUP_ROOT>` 仅作备份，权威源仍是 E 盘工作区。
 
 ---
 

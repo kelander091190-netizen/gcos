@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-WS = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
+WS = "<AUTHORITY_WORKSPACE>"
 OWNER = "kelander091190-netizen"
 REPO = "gcos"
 BRANCH = "main"

@@ -5,7 +5,7 @@
 # account deletion. Fixtures only in scratch DB gcos_closure003_http.
 set +e
 WS="/e/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
-CLONE="C:/Users/Administrator/gcos_git_work/gcos_remediation_clone"
+CLONE="<USER_HOME>/gcos_git_work/gcos_remediation_clone"
 C="${PGCONTAINER:-gcos-phaseE-remediation-pg16}"
 DB="${VERIFY_DB:-gcos_closure003_http}"
 PORT="${CLOSURE003_PORT:-3191}"
@@ -212,3 +212,18 @@ b_after=$(grep '^B_open_orders_after|' "$EV/${EVPREFIX}cross_tenant_after.txt" |
 echo "--- [6] summary ---"
 printf '%-24s %s\n' "PASS" "$PASS" "FAIL" "$FAIL" > "$EV/${EVPREFIX}summary.txt"
 echo "END $(date -u +%FT%TZ) PASS=$PASS FAIL=$FAIL" | tee -a "$EV/${EVPREFIX}summary.txt"
+# AUDIT-5.3: a verification script MUST return non-zero when any check failed.
+# `exec > >(tee ...)` makes tee run in a process substitution whose status is
+# not the script status, so the previous trailing `echo|tee` always exited 0
+# even with FAIL>0. Exit explicitly on the authoritative counters; SKIP is
+# never counted as PASS (ok/bad are the only increments).
+if [ "$FAIL" -gt 0 ]; then
+  echo "VERIFY_RESULT=FAIL PASS=$PASS FAIL=$FAIL"
+  exit 1
+fi
+if [ "$PASS" -le 0 ]; then
+  echo "VERIFY_RESULT=FAIL no checks executed (PASS=0 FAIL=0)"
+  exit 2
+fi
+echo "VERIFY_RESULT=PASS PASS=$PASS FAIL=$FAIL"
+exit 0

@@ -14,6 +14,8 @@ import { apiGet, DEMO_MODE } from '@/lib/api-client';
 import { API_PATHS } from '@/lib/api-endpoints';
 import { describeError } from '@/lib/errors';
 import { formatMoney } from '@/lib/utils';
+import { formatBuyerDate, resolveBuyerLocale, type BuyerLocale } from '../buyer-localization';
+import { formatBuyerStatus } from '../buyer-status-locale';
 
 interface BuyerOrder {
   order_no: string;
@@ -29,25 +31,26 @@ interface BuyerOrder {
 
 type Status = 'loading' | 'ready' | 'error' | 'auth_required';
 
-function statusView(status: string): {
+function statusView(status: string, locale: BuyerLocale): {
   label: string;
   tone: 'slate' | 'brand' | 'green' | 'amber' | 'red' | 'blue';
 } {
   switch (status) {
     case 'paid':
-      return { label: '已支付', tone: 'green' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'green' };
     case 'pending_payment':
-      return { label: '待支付', tone: 'amber' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'amber' };
     case 'payment_failed':
-      return { label: '支付失败', tone: 'red' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'red' };
     case 'cancelled':
-      return { label: '已取消', tone: 'slate' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'slate' };
     default:
       return { label: status, tone: 'slate' };
   }
 }
 
 export default function BuyerOrdersPage() {
+  const locale = resolveBuyerLocale(typeof navigator !== 'undefined' ? navigator.language : 'zh-CN');
   const [state, setState] = useState<Status>('loading');
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [error, setError] = useState<{ code: string; message: string; requestId: string } | null>(
@@ -177,7 +180,7 @@ export default function BuyerOrdersPage() {
       {state === 'ready' && orders.length > 0 && (
         <div className="mt-5 space-y-3" data-testid="orders-list">
           {orders.map((o) => {
-            const v = statusView(o.status);
+            const v = statusView(o.status, locale);
             return (
               <Link
                 key={o.order_no}
@@ -195,7 +198,7 @@ export default function BuyerOrdersPage() {
                     <Badge tone={v.tone}>{v.label}</Badge>
                   </div>
                   <div className="mt-0.5 font-mono text-[10.5px] text-slate-400">
-                    {o.order_no} · {new Date(o.created_at).toISOString().slice(0, 10)}
+                    {o.order_no} · {formatBuyerDate(o.created_at, locale)}
                   </div>
                 </div>
                 <div className="text-right">

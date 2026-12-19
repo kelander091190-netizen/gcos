@@ -11,8 +11,8 @@
 
 | 环境 | 解释器 | Python | pip | psycopg2 | 本轮动作 |
 |---|---|---|---|---|---|
-| 当前工作区 Python | `C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe` | `3.13.14` | `26.1.2` | MISSING | 不修改 |
-| 备用 Python | `C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe` | `3.12.10` | `25.0.1` | MISSING | 作为优先隔离环境基座 |
+| 当前工作区 Python | `<USER_HOME>\.workbuddy\binaries\python\versions\3.13.12\python.exe` | `3.13.14` | `26.1.2` | MISSING | 不修改 |
+| 备用 Python | `<USER_HOME>\AppData\Local\Programs\Python\Python312\python.exe` | `3.12.10` | `25.0.1` | MISSING | 作为优先隔离环境基座 |
 
 证据来源：
 
@@ -92,7 +92,7 @@ I:/.gcos_venvs/credgen_py312
 
 该目录：
 
-- 不在 `I:/GCOS` 备份仓库内；
+- 不在 `<BACKUP_ROOT>` 备份仓库内；
 - 不在现有 Python 安装目录内；
 - 不修改现有环境变量；
 - 后续 A 任务授权后才创建；
@@ -148,7 +148,7 @@ psycopg2-binary==2.9.13 --hash=sha256:376ebf7d8aee4b7386b2bac31fdc27911e7e57cd0a
 源码兼容性验证：
 
 ```bash
-"I:/.gcos_venvs/credgen_py312/Scripts/python.exe" -c "import importlib.util; spec=importlib.util.spec_from_file_location('pa', r'E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/scripts/credgen/production_adapter.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); print('GCOS_LOCK_DB=' + m.GCOS_LOCK_DB)"
+"I:/.gcos_venvs/credgen_py312/Scripts/python.exe" -c "import importlib.util; spec=importlib.util.spec_from_file_location('pa', r'<AUTHORITY_WORKSPACE>/scripts/credgen/production_adapter.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); print('GCOS_LOCK_DB=' + m.GCOS_LOCK_DB)"
 ```
 
 预期：`GCOS_LOCK_DB=gcos_mvp05_s2_test`；不调用 `Adapter.connect()`。
@@ -156,7 +156,7 @@ psycopg2-binary==2.9.13 --hash=sha256:376ebf7d8aee4b7386b2bac31fdc27911e7e57cd0a
 离线测试建议在同一隔离环境重跑：
 
 ```bash
-"I:/.gcos_venvs/credgen_py312/Scripts/python.exe" -m unittest discover -s "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/tests/credgen" -p "test_*.py" -v
+"I:/.gcos_venvs/credgen_py312/Scripts/python.exe" -m unittest discover -s "<AUTHORITY_WORKSPACE>/tests/credgen" -p "test_*.py" -v
 ```
 
 预期：与 PIR005 基线一致 `118/118 OK`；如数量变化，必须先解释来源，不得直接判 PASS。

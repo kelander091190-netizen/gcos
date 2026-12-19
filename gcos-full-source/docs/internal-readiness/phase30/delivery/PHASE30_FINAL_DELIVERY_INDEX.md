@@ -2,7 +2,7 @@
 
 - TASK_ID: `GCOS-PHASE30-W3-CREATOR-BUILDER-FULL-PRODUCTIZATION-001`
 - 交付范围: W3 Creator Builder 完整产品化 30.1–30.6
-- 唯一权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 唯一权威源: `<AUTHORITY_WORKSPACE>`
 - 本地交付目录: `docs/internal-readiness/phase30/delivery/`
 - GitHub 交付: `https://github.com/kelander091190-netizen/gcos/tree/main/phase30`（**已推送**，commit `ee251449741a53fc1cbfda1de1c76663690cf2c2`，见 J）
 

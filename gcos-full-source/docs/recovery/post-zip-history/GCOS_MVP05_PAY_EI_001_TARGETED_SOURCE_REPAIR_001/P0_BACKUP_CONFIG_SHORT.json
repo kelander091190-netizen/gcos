@@ -1,0 +1,478 @@
+{
+  "system_id": "GCOS_BACKUP_SYSTEM_V1",
+  "policy_id": "GCOS-PERMANENT-BACKUP-POLICY-001",
+  "retention": 20,
+  "backup_root": "<BACKUP_ROOT>",
+  "staging_root": "I:/.s11",
+  "system_state_dir": "<BACKUP_ROOT>/_backup_system",
+  "exclude_dirs": [
+    "node_modules",
+    "__pycache__",
+    ".git"
+  ],
+  "sources": [
+    {
+      "id": "conversation_current",
+      "type": "dir",
+      "path": "I:/.cs_pg16_01",
+      "bucket": "conversations",
+      "subdir": "WORKBUDDY_CURRENT",
+      "description": "当前 GCOS 会话逐字记录（jsonl）、文件回滚记录、tool-results 附件"
+    },
+    {
+      "id": "conversation_related",
+      "type": "dir",
+      "path": "I:/.cs_pg16_02",
+      "bucket": "conversations",
+      "subdir": "WORKBUDDY_RELATED",
+      "description": "相邻会话中提及 GCOS 的对话记录（逐字）；改为整目录纳入以覆盖该会话后续新增文件"
+    },
+    {
+      "id": "workspace_memory",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/.workbuddy",
+      "bucket": "project_workspace",
+      "subdir": "WORKSPACE_MEMORY",
+      "description": "工作区记忆与日志"
+    },
+    {
+      "id": "workspace_full",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>",
+      "bucket": "project_workspace",
+      "subdir": "GCOS_WORKSPACE_20261127",
+      "description": "桌面源码副本完整镜像（排除 node_modules）"
+    },
+    {
+      "id": "source_apps",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/apps",
+      "bucket": "source_code",
+      "subdir": "apps",
+      "description": "后端/前端/worker 源码"
+    },
+    {
+      "id": "source_packages",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/packages",
+      "bucket": "source_code",
+      "subdir": "packages",
+      "description": "shared/contracts/scan-core 等包"
+    },
+    {
+      "id": "source_infrastructure",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/infrastructure",
+      "bucket": "source_code",
+      "subdir": "infrastructure",
+      "description": "SQL、Migration、Patch、Docker、部署配置"
+    },
+    {
+      "id": "source_scripts",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/scripts",
+      "bucket": "source_code",
+      "subdir": "scripts",
+      "description": "工程脚本"
+    },
+    {
+      "id": "source_tests",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/tests",
+      "bucket": "source_code",
+      "subdir": "tests",
+      "description": "测试代码"
+    },
+    {
+      "id": "source_github",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/.github",
+      "bucket": "source_code",
+      "subdir": ".github",
+      "description": "CI 配置"
+    },
+    {
+      "id": "source_root_files",
+      "type": "files",
+      "path": "<AUTHORITY_WORKSPACE>",
+      "files": [
+        ".env.example",
+        ".gitignore",
+        ".prettierignore",
+        ".prettierrc.json",
+        "AGENTS.md",
+        "MANIFEST.txt",
+        "README.md",
+        "README_START_HERE.md",
+        "RELEASE_ACCEPTANCE_POLICY.md",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tsconfig.base.json"
+      ],
+      "bucket": "source_code",
+      "subdir": "root",
+      "description": "根目录配置与锁文件"
+    },
+    {
+      "id": "website_next",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/apps/web",
+      "bucket": "website",
+      "subdir": "apps_web",
+      "description": "Next.js 网站本体源码"
+    },
+    {
+      "id": "website_runnable",
+      "type": "files",
+      "path": "<AUTHORITY_WORKSPACE>",
+      "files": [
+        "GCOS_Website_Runnable_20261125.zip",
+        "GCOS_Website_Runnable_20261125_CONTENTS.txt"
+      ],
+      "bucket": "website",
+      "subdir": "",
+      "description": "历史可运行网站压缩包与清单"
+    },
+    {
+      "id": "recovery_full",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/GCOS_RECOVERY_20261127",
+      "bucket": "implementation_reports",
+      "subdir": "RECOVERY_20261127",
+      "description": "R0-R4 恢复报告、证据、SHA 清单、历史 ZIP、文档备份完整镜像"
+    },
+    {
+      "id": "postzip_history",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history",
+      "bucket": "implementation_reports",
+      "subdir": "POST_ZIP_HISTORY",
+      "description": "00-13 号 POST-ZIP 接续与实施报告"
+    },
+    {
+      "id": "design_archive",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/GCOS_RECOVERY_20261127/02_DOCUMENTATION_BACKUP_20261126/02_设计文档及其他产出",
+      "bucket": "design_documents",
+      "subdir": "DESIGN_ARCHIVE_20261126",
+      "description": "历史设计档案、PRD、架构、工程文档"
+    },
+    {
+      "id": "founder_desktop_docs",
+      "type": "files",
+      "path": "<USER_HOME>/Desktop",
+      "files": [
+        "GCOS_全球創作者商業作業系統_完整整合版生產級PRD_v2.2.docx"
+      ],
+      "bucket": "design_documents",
+      "subdir": "FOUNDER_DESKTOP",
+      "description": "创始人桌面 PRD 原件"
+    },
+    {
+      "id": "founder_desktop_edits",
+      "type": "files",
+      "path": "<USER_HOME>/Desktop/公司資料",
+      "files": [
+        "GCOS修改檔案.docx"
+      ],
+      "bucket": "design_documents",
+      "subdir": "FOUNDER_DESKTOP",
+      "description": "创始人桌面修改档案"
+    },
+    {
+      "id": "decisions_recovery",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/GCOS_RECOVERY_20261127/03_RECOVERY_EVIDENCE_20261127",
+      "include_globs": [
+        "*DECISION*",
+        "*AUTHORIZATION*",
+        "*RECONCILIATION*",
+        "*REGISTER*",
+        "*STATUS_INDEX*"
+      ],
+      "bucket": "decisions_and_authorizations",
+      "subdir": "RECOVERY_EVIDENCE",
+      "description": "恢复期决策、授权、冲突裁决档案"
+    },
+    {
+      "id": "decisions_postzip",
+      "type": "dir",
+      "path": "<AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history",
+      "include_globs": [
+        "09_*",
+        "10_*",
+        "11_*",
+        "12_*",
+        "13_*"
+      ],
+      "bucket": "decisions_and_authorizations",
+      "subdir": "POST_ZIP",
+      "description": "授权登记册、WP-3 原件核验、S1/PAY-SM 核验、Manifest、S1-B 修复报告"
+    },
+    {
+      "id": "test_acceptance",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/GCOS_RECOVERY_20261127/03_RECOVERY_EVIDENCE_20261127",
+      "include_globs": [
+        "*R4*",
+        "*ACCEPTANCE*",
+        "*TEST*",
+        "*VERIFICATION*",
+        "*MANIFEST*",
+        "*INTEGRITY*"
+      ],
+      "bucket": "test_and_acceptance",
+      "subdir": "RECOVERY_20261127",
+      "description": "独立验收、完整性验证、测试与 Manifest"
+    },
+    {
+      "id": "archive_all_outputs",
+      "type": "file",
+      "path": "<AUTHORITY_ROOT>/GCOS_ALL_OUTPUTS_20261128.zip",
+      "bucket": "archives",
+      "subdir": "",
+      "description": "全部网站产出物总打包"
+    },
+    {
+      "id": "archive_recovery_control",
+      "type": "file",
+      "path": "<AUTHORITY_ROOT>/GCOS_RECOVERY_20261127/00_RECOVERY_CONTROL/GCOS_产出物分类打包_20261126.zip",
+      "bucket": "archives",
+      "subdir": "RECOVERY_CONTROL",
+      "description": "历史分类打包 ZIP"
+    },
+    {
+      "id": "archive_website_runnable",
+      "type": "file",
+      "path": "<AUTHORITY_WORKSPACE>/GCOS_Website_Runnable_20261125.zip",
+      "bucket": "archives",
+      "subdir": "WEBSITE_RUNNABLE",
+      "description": "历史可运行网站 ZIP（与 website 桶互为独立副本）"
+    },
+    {
+      "id": "archive_desktop_site",
+      "type": "file",
+      "path": "<USER_HOME>/Desktop/公司資料/GCOS-site-static.zip",
+      "bucket": "archives",
+      "subdir": "FOUNDER_DESKTOP",
+      "description": "创始人桌面静态站点 ZIP"
+    },
+    {
+      "id": "archive_preexisting_unmanaged",
+      "type": "file",
+      "path": "<BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip",
+      "bucket": "archives",
+      "subdir": "PREEXISTING_UNMANAGED",
+      "description": "<BACKUP_ROOT> 中已存在的非本系统创建 ZIP，仅复制纳入，不修改原件"
+    },
+    {
+      "id": "backup_program",
+      "type": "dir",
+      "path": "<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM",
+      "bucket": "restore_instructions",
+      "subdir": "BACKUP_PROGRAM",
+      "description": "备份程序、配置、恢复说明与自检脚本，随备份独立保存"
+    },
+    {
+      "id": "conversation_automation",
+      "type": "dir",
+      "path": "I:/.cs_pg16_03",
+      "bucket": "conversations",
+      "subdir": "WORKBUDDY_AUTOMATION",
+      "description": "自动化任务触发的会话逐字记录（两个会话均大量引用 GCOS，含 tool-results 附件）"
+    },
+    {
+      "id": "conversation_other_sessions",
+      "type": "dir",
+      "path": "I:/.cs_pg16_04",
+      "bucket": "conversations",
+      "subdir": "WORKBUDDY_OTHER_NON_GCOS",
+      "description": "本机其余历史会话（经核验 0 处 GCOS 命中，非 GCOS 工程；为满足“所有对话”完整性一并归档）"
+    },
+    {
+      "id": "workbuddy_user_memory",
+      "type": "dir",
+      "path": "<USER_HOME>/.workbuddy/user-64f06475-40d9-4159-970b-eb78138398ad-personal",
+      "bucket": "project_workspace",
+      "subdir": "WORKBUDDY_USER_MEMORY",
+      "description": "用户级长期记忆、身份与工作区状态文档"
+    },
+    {
+      "id": "automation_workspace_memory",
+      "type": "dir",
+      "path": "<AI_ROOT>/automation-2026-11-28-00-50-26",
+      "bucket": "project_workspace",
+      "subdir": "AUTOMATION_WORKSPACE",
+      "description": "自动化工作区记忆与自动化任务定义"
+    },
+    {
+      "id": "workbuddy_audit_log",
+      "type": "dir",
+      "path": "<USER_HOME>/.workbuddy/audit-log",
+      "bucket": "project_workspace",
+      "subdir": "AUDIT_TRAIL/audit-log",
+      "description": "工具调用审计日志（操作可追溯性）"
+    },
+    {
+      "id": "workbuddy_changes_index",
+      "type": "dir",
+      "path": "<USER_HOME>/.workbuddy/changes-index",
+      "bucket": "project_workspace",
+      "subdir": "AUDIT_TRAIL/changes-index",
+      "description": "文件变更索引"
+    },
+    {
+      "id": "workbuddy_changes_detail",
+      "type": "dir",
+      "path": "<USER_HOME>/.workbuddy/changes-detail",
+      "bucket": "project_workspace",
+      "subdir": "AUDIT_TRAIL/changes-detail",
+      "description": "逐次文件编辑明细（约 69 MB，体积较大但为最细粒度变更留痕）"
+    },
+    {
+      "id": "workbuddy_artifact_index",
+      "type": "dir",
+      "path": "<USER_HOME>/.workbuddy/artifact-index",
+      "bucket": "project_workspace",
+      "subdir": "AUDIT_TRAIL/artifact-index",
+      "description": "产出物索引"
+    },
+    {
+      "id": "tmp_intermediates",
+      "type": "dir",
+      "path": "E:/tmp",
+      "bucket": "project_workspace",
+      "subdir": "TMP_INTERMEDIATES",
+      "description": "26G 差异清单与前置换库快照等中间产物"
+    },
+    {
+      "id": "pg_env_and_dumps",
+      "type": "dir",
+      "path": "<USER_HOME>/.gcos_pg16_env",
+      "bucket": "database_backups",
+      "subdir": "PG_ENV_AND_PRE_MIGRATION_DUMPS",
+      "description": "PG 环境脚本与 db.env（含真实 APP_PASSWORD/POSTGRES_PASSWORD）以及 4 份迁移前 pg_dump 自定义格式备份（PGDMP）。敏感度等同数据库本体，备份介质须同级保密。"
+    },
+    {
+      "id": "website_oneclick_win_dir",
+      "type": "dir",
+      "path": "<BACKUP_ROOT>網站_Windows一鍵啟動版",
+      "bucket": "website",
+      "subdir": "ONE_CLICK_WINDOWS",
+      "description": "Windows 一键启动版网站目录（node_modules 按全局策略排除）"
+    },
+    {
+      "id": "website_oneclick_win_zip",
+      "type": "file",
+      "path": "<BACKUP_ROOT>網站_Windows一鍵啟動版.zip",
+      "bucket": "website",
+      "subdir": "ONE_CLICK_WINDOWS",
+      "description": "Windows 一键启动版 ZIP（源码级，不含 node_modules）"
+    },
+    {
+      "id": "website_mvp_m7_dir",
+      "type": "dir",
+      "path": "<BACKUP_ROOT>-MVP-M7-完整可用版-端到端44測試全過",
+      "bucket": "website",
+      "subdir": "MVP_M7_E2E44",
+      "description": "M7 完整可用版（端到端 44 测试全过）"
+    },
+    {
+      "id": "website_mvp_m7_zip",
+      "type": "file",
+      "path": "<BACKUP_ROOT>-MVP-M7-完整可用版-端到端44測試全過.zip",
+      "bucket": "website",
+      "subdir": "MVP_M7_E2E44",
+      "description": "M7 完整可用版 ZIP"
+    },
+    {
+      "id": "website_source_i_zip",
+      "type": "file",
+      "path": "<BACKUP_ROOT>网站源码.zip",
+      "bucket": "website",
+      "subdir": "SOURCE_ZIPS",
+      "description": "网站源码 ZIP（I 盘历史版本，与工作区源码互为独立副本）"
+    },
+    {
+      "id": "dl_gcos_dir",
+      "type": "dir",
+      "path": "<USER_HOME>/Downloads/GCOS",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/GCOS",
+      "description": "下载目录历史交付包：GCOS"
+    },
+    {
+      "id": "dl_gcos_2_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS (2).zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS (2).zip"
+    },
+    {
+      "id": "dl_gcos_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS.zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS.zip"
+    },
+    {
+      "id": "dl_local_v5_deploy_dir",
+      "type": "dir",
+      "path": "<USER_HOME>/Downloads/GCOS-Local-v5-Deploy",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/GCOS_LOCAL_V5_DEPLOY",
+      "description": "下载目录历史交付包：GCOS-Local-v5-Deploy"
+    },
+    {
+      "id": "dl_local_v5_deploy_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS-Local-v5-Deploy.zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS-Local-v5-Deploy.zip"
+    },
+    {
+      "id": "dl_local_windows_dir",
+      "type": "dir",
+      "path": "<USER_HOME>/Downloads/GCOS-Local-Windows",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/GCOS_LOCAL_WINDOWS",
+      "description": "下载目录历史交付包：GCOS-Local-Windows"
+    },
+    {
+      "id": "dl_local_windows_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS-Local-Windows.zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS-Local-Windows.zip"
+    },
+    {
+      "id": "dl_win11_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS-Win11.zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS-Win11.zip"
+    },
+    {
+      "id": "dl_win11_oneclick_dir",
+      "type": "dir",
+      "path": "<USER_HOME>/Downloads/GCOS-Win11一键启动包",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/GCOS_WIN11_ONECLICK",
+      "description": "下载目录历史交付包：GCOS-Win11一键启动包（含 GCOS-生产化差距清单.md）"
+    },
+    {
+      "id": "dl_win11_oneclick_zip",
+      "type": "file",
+      "path": "<USER_HOME>/Downloads/GCOS-Win11一键启动包.zip",
+      "bucket": "website",
+      "subdir": "DOWNLOADS_DELIVERABLES/ZIPS",
+      "description": "下载目录历史交付包：GCOS-Win11一键启动包.zip"
+    }
+  ]
+}

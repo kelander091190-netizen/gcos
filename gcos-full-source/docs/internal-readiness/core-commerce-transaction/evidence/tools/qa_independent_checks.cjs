@@ -1,7 +1,7 @@
 /* eslint-disable */
 // 独立补充探针（不依赖下单成功）：XHR upstream、无 token fail-closed、移动端 viewport
 const fs=require('node:fs'), path=require('node:path'), {createRequire}=require('node:module');
-const WS='E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127';
+const WS='<AUTHORITY_WORKSPACE>';
 const OUT='E:/tmp/core_commerce_qa';
 const WEB='http://127.0.0.1:3104';
 const {chromium}=createRequire(path.join(WS,'package.json'))('playwright-core');

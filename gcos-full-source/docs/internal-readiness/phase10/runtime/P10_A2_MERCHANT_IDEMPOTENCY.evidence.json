@@ -1,0 +1,375 @@
+{
+  "workstream": "A2",
+  "result": "PASS",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api": "http://127.0.0.1:3102/api/v1",
+  "fixtures": {
+    "tenant1": "CMEBR72M97HKFGHB1DT8CY4BJ1",
+    "user1": "S6K4MNEYG4ZA4FWRE26TZ0G3QX",
+    "tenant2": "HAXDT99KHPFGBRJA4FH124TCQQ",
+    "user2": "GFCDC0F1BK8N83AWE600P81P3Z"
+  },
+  "checks": [
+    {
+      "name": "MERCHANT_IDEMPOTENCY: first create writes ticket+audit+outbox+claim",
+      "result": "PASS",
+      "detail": {
+        "ticket_id": "opstkt_mxc7kaj5_a6ec5fe9d332cb14",
+        "counts": "1:1:1:1"
+      }
+    },
+    {
+      "name": "MERCHANT_IDEMPOTENCY: same key/body replays original id without new side effects",
+      "result": "PASS",
+      "detail": {
+        "ticket_id": "opstkt_mxc7kaj5_a6ec5fe9d332cb14",
+        "counts": "1:1:1:1"
+      }
+    },
+    {
+      "name": "MERCHANT_IDEMPOTENCY: same key/different body rejected with 409",
+      "result": "PASS",
+      "detail": {
+        "error": "OPS_IDEMPOTENCY_CONFLICT",
+        "counts": "1:1:1:1"
+      }
+    },
+    {
+      "name": "MERCHANT_TENANT_ISOLATION: same key in another tenant yields isolated result",
+      "result": "PASS",
+      "detail": {
+        "tenant1_id": "opstkt_mxc7kaj5_a6ec5fe9d332cb14",
+        "tenant2_id": "opstkt_mxc7kb3v_118918c0f24624e5",
+        "tenant1_counts": "1:1:1:1",
+        "tenant2_counts": "1:1:1:1"
+      }
+    },
+    {
+      "name": "MERCHANT_IDEMPOTENCY: 10 concurrent requests produce one business result",
+      "result": "PASS",
+      "detail": {
+        "distinct_ids": 1,
+        "ticket_id": "opstkt_mxc7kblt_44d53973bb3cd909",
+        "aggregate_counts": "2:2:2:1"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 merchant ticket",
+        "body": "first body",
+        "idempotencyKey": "p10m-merchant-key-1796583725361534"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kaj5_a6ec5fe9d332cb14",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 merchant ticket",
+          "body": "first body",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:05.394Z",
+          "updatedAt": "2026-12-06T19:02:05.394Z"
+        },
+        "request_id": "p10m-req-1796583725380601"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 merchant ticket",
+        "body": "first body",
+        "idempotencyKey": "p10m-merchant-key-1796583725361534"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kaj5_a6ec5fe9d332cb14",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 merchant ticket",
+          "body": "first body",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:05.394Z",
+          "updatedAt": "2026-12-06T19:02:05.394Z"
+        },
+        "request_id": "p10m-req-1796583725543864"
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "subject": "P10A2 merchant ticket",
+        "body": "different body",
+        "idempotencyKey": "p10m-merchant-key-1796583725361534"
+      },
+      "response": {
+        "error": {
+          "code": "OPS_IDEMPOTENCY_CONFLICT",
+          "message": "Idempotency key was already used with a different request body",
+          "request_id": "p10m-req-1796583725846062",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 cross tenant",
+        "body": "tenant2 body",
+        "idempotencyKey": "p10m-merchant-key-1796583725361534"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kb3v_118918c0f24624e5",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 cross tenant",
+          "body": "tenant2 body",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.141Z",
+          "updatedAt": "2026-12-06T19:02:06.141Z"
+        },
+        "request_id": "p10m-req-1796583726130683"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726739383"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726738982"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726727081"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726752098"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726776310"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726817401"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726776626"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726817158"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726831131"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "subject": "P10A2 concurrent",
+        "body": "one winner",
+        "idempotencyKey": "p10m-merchant-concurrent-1796583726695144"
+      },
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc7kblt_44d53973bb3cd909",
+          "ownerScope": "MERCHANT",
+          "subject": "P10A2 concurrent",
+          "body": "one winner",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T19:02:06.787Z",
+          "updatedAt": "2026-12-06T19:02:06.787Z"
+        },
+        "request_id": "p10m-req-1796583726817652"
+      }
+    }
+  ],
+  "fixture_note": "Merchant identity/session fixtures were created by SQL only; all ticket writes and idempotency decisions were made through the real API."
+}

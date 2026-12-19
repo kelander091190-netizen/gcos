@@ -1,7 +1,7 @@
 # Phase 26 核心商业闭环缺陷收敛 — 实施总报告
 
 任务：`GCOS-PHASE26-COMMERCE-CLOSURE-REMEDIATION-001`
-正式工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+正式工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 1. 备份与基线
 

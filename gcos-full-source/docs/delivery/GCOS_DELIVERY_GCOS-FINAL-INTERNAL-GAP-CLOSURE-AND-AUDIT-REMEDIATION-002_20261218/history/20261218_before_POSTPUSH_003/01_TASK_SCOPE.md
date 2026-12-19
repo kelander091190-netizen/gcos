@@ -2,7 +2,7 @@
 
 ## 1. 任务性质
 
-本轮是**最终内部开发收敛 + 独立审计整改 + 全量回归 + 交付**，不是新项目、不是重设计、不是小阶段拆分。权威工作区沿用 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`，未创建、未复制、未覆盖。
+本轮是**最终内部开发收敛 + 独立审计整改 + 全量回归 + 交付**，不是新项目、不是重设计、不是小阶段拆分。权威工作区沿用 `<AUTHORITY_WORKSPACE>`，未创建、未复制、未覆盖。
 
 ## 2. 基线
 
@@ -35,7 +35,7 @@
 
 ## 5. 备份纪律
 
-- 唯一备份：`I:\GCOS\CURRENT`，retention=1，no-prune。
+- 唯一备份：`<BACKUP_ROOT>\CURRENT`，retention=1，no-prune。
 - 动工前已执行 `gcos_rolling_sync.py sync --config rolling_config.json`：2026-12-18T10:49:57+08:00 PASS，68,283 文件 / 2,688,472,296 字节，new 12 / modified 1，keyHash 44/44，restore 35/35，manifestHash `8f1f7a0c…`。
-- 任务结束前已再执行最终同步与 verify：2026-12-18T12:27:53+08:00 独立 verify PASS，68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准，keyHash 44/44，restore 35/35，manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准，single backup audit PASS。
+- 任务结束前已再执行最终同步与 verify：2026-12-18T12:27:53+08:00 独立 verify PASS，68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准，keyHash 44/44，restore 35/35，manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准，single backup audit PASS。
 - 本轮结束前须再次执行增量同步与 verify，更新备份验证报告。

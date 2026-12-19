@@ -78,7 +78,7 @@ KEYFILES pass=44 bad=0 total=44
 ## 5. 恢复抽样原始结果
 
 ```
-RESTORE_RESULT: PASS samples=35/35 temp_cleanup=PASS temp=I:\GCOS_RESTORE_VERIFY_20261213_210423
+RESTORE_RESULT: PASS samples=35/35 temp_cleanup=PASS temp=<BACKUP_ROOT>_RESTORE_VERIFY_20261213_210423
 ```
 - `RESTORE_VERIFICATION.json`: `sampleCount=35 / passCount=35 / failCount=0`
 - `RESTORE_VERIFICATION.tsv`: 35 条数据行，结果分布 `PASS=35`、FAIL 0
@@ -123,12 +123,12 @@ E 盘权威工作区（4 个交付文件，本轮一致性审计修复）：
 4. `docs/internal-readiness/phase32/reports/GCOS_PHASE32_FINAL_DELIVERY_CLOSURE_REPORT.md`（本收尾报告，HEAD 链补 `f3025a4`、备份统计按实测纠正）
 
 I 盘备份侧（元数据与校验清单，非业务源码）：
-5. `I:\GCOS\BACKUP_METADATA.json`（includedFiles/includedBytes/lastUpdatedAt 按实测刷新）
-6. `I:\GCOS\SOURCE_HASH_MANIFEST.tsv`、`I:\GCOS\CURRENT_HASH_MANIFEST.tsv`（三行 bytes+sha 同步）
-7. `I:\GCOS\KEY_HASH_VERIFICATION.tsv`（两行 sha 同步）
-8. `I:\GCOS\CURRENT\` 下四个交付文件（E→CURRENT 单向同步）
+5. `<BACKUP_ROOT>\BACKUP_METADATA.json`（includedFiles/includedBytes/lastUpdatedAt 按实测刷新）
+6. `<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv`、`<BACKUP_ROOT>\CURRENT_HASH_MANIFEST.tsv`（三行 bytes+sha 同步）
+7. `<BACKUP_ROOT>\KEY_HASH_VERIFICATION.tsv`（两行 sha 同步）
+8. `<BACKUP_ROOT>\CURRENT\` 下四个交付文件（E→CURRENT 单向同步）
 
-工具脚本（只读实测/同步，非业务源码）：`I:\GCOS\MEASURE_CURRENT_TRUTH.ps1`、`I:\GCOS\INCREMENTAL_SYNC_PHASE32_TRUTH.ps1`。
+工具脚本（只读实测/同步，非业务源码）：`<BACKUP_ROOT>\MEASURE_CURRENT_TRUTH.ps1`、`<BACKUP_ROOT>\INCREMENTAL_SYNC_PHASE32_TRUTH.ps1`。
 
 GitHub main：本轮审计修复的同步 commit 推送上述 4 个交付文件；commit SHA 以 GitHub main 实读为准（不写死以避自引用）。修复前两笔历史提交为 `6e40888`（三交付文件真值修正）、`f3025a4`（收尾报告新增）。
 

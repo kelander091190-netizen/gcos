@@ -1,0 +1,154 @@
+{
+  "taskId": "GCOS-PHASE6-COMMERCIAL-DECISION-IMPLEMENTATION-001",
+  "generatedAt": "2026-12-06",
+  "workspace": "<AUTHORITY_WORKSPACE>",
+  "finalStatus": {
+    "PHASE6_IMPLEMENTATION": "PASS_WITH_GAPS",
+    "OUTBOX": "PARTIAL",
+    "MFA": "PASS",
+    "RESTRICTED_POLICY": "PASS",
+    "DATA_LIFECYCLE": "PASS",
+    "COMMERCIAL_RELEASE": "NOT_READY"
+  },
+  "backup": {
+    "name": "GCOS_BACKUP_20261206_213630",
+    "mode": "--code-change --no-prune",
+    "sha256Pass": true,
+    "crcPass": true,
+    "recoverySample": "12/12 PASS"
+  },
+  "verification": {
+    "apiTests": "106 passed / 13 skipped files; 799 passed / 164 skipped tests",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build": "PASS",
+    "frozenGuards": "2/2 baseline match"
+  },
+  "deliverables": [
+    {
+      "file": "PHASE6-IMPLEMENTATION-REPORT.md",
+      "sha256": "d8cf00f4c804f9d612524ebc898dc28b846a6b335b5a3612f3c246be40a8f51e",
+      "bytes": 8260,
+      "nonEmpty": true,
+      "status": "PHASE6_IMPLEMENTATION: PASS_WITH_GAPS",
+      "workIds": [
+        "W-P5-001",
+        "W-P5-004",
+        "W-P5-005",
+        "W-P5-006",
+        "W-P5-007",
+        "W-P5-008"
+      ]
+    },
+    {
+      "file": "OUTBOX-IMPLEMENTATION-AND-ACCEPTANCE.md",
+      "sha256": "16b660c872d250328c5ccc7b10ce5a1435194132d93adc057162e4bc4d912358",
+      "bytes": 6189,
+      "nonEmpty": true,
+      "status": "OUTBOX: PARTIAL",
+      "workIds": [
+        "W-P5-006"
+      ]
+    },
+    {
+      "file": "MFA-ENFORCEMENT-AND-ACCEPTANCE.md",
+      "sha256": "6bdd60ac5a2b54e05fca404e6bc64e3560fc645632c313dcf5a3da8b51ab2b5b",
+      "bytes": 5749,
+      "nonEmpty": true,
+      "status": "MFA: PASS",
+      "workIds": [
+        "W-P5-004"
+      ]
+    },
+    {
+      "file": "RESTRICTED-POLICY-IMPLEMENTATION-AND-ACCEPTANCE.md",
+      "sha256": "b372ee4087c4ab814590734c9151142dce15ebd255ff0606823cd4f65d6c3a19",
+      "bytes": 4718,
+      "nonEmpty": true,
+      "status": "RESTRICTED_POLICY: PASS",
+      "workIds": [
+        "W-P5-007"
+      ]
+    },
+    {
+      "file": "DATA-LIFECYCLE-IMPLEMENTATION-AND-ACCEPTANCE.md",
+      "sha256": "90535de7f666740a9b8775de34f992732ce6cdfba41853f013e112ce1238890f",
+      "bytes": 4366,
+      "nonEmpty": true,
+      "status": "DATA_LIFECYCLE: PASS",
+      "workIds": [
+        "W-P5-005"
+      ]
+    },
+    {
+      "file": "EXTERNAL-COMMERCIAL-PREPARATION.md",
+      "sha256": "ace96752bb8ab6c6c5c9880e982db7f46b78430c8adae9fb6a940befb1c52bd2",
+      "bytes": 4048,
+      "nonEmpty": true,
+      "status": "EXTERNAL_PREPARATION: MATERIALS_ONLY",
+      "workIds": [
+        "W-P5-001",
+        "W-P5-002",
+        "W-P5-003",
+        "W-P5-008",
+        "W-P5-010",
+        "W-P5-011",
+        "W-P5-012",
+        "W-P5-013"
+      ]
+    },
+    {
+      "file": "PHASE6-REMAINING-WORK-REGISTER.md",
+      "sha256": "790a11db6315db37f4aebec824521c0bb2f01db7232f181ad67522f316cb477c",
+      "bytes": 4188,
+      "nonEmpty": true,
+      "status": "REMAINING_WORK_REGISTER: CURRENT",
+      "workIds": [
+        "W-P6-001",
+        "W-P6-002",
+        "W-P6-003",
+        "W-P6-004",
+        "W-P6-005",
+        "W-P6-006",
+        "W-P5-010",
+        "W-P5-011",
+        "W-P5-012",
+        "W-P5-013"
+      ]
+    }
+  ],
+  "supplementaryEvidence": [
+    {
+      "file": "runtime/P6_A_OUTBOX_SAME_TX_PG16.py",
+      "sha256": "f4f8f61aeb3f9ebe77ad37d945531e261f04664869e4a5dfea417903156fd049",
+      "bytes": 13763
+    },
+    {
+      "file": "runtime/P6_A_OUTBOX_SAME_TX_PG16_evidence.json",
+      "sha256": "0a99c6cc307bde81ee7cfb1b11edd92e2e7e32ad95b60d13b2fb8d8b755d2dc0",
+      "bytes": 5437
+    },
+    {
+      "file": "runtime/P6_C_RESTRICTED_POLICY_PG16.py",
+      "sha256": "e1ee4ef20078f09b223b772f6594f1bd466c6dd445861ef6693617bbc7e4855f",
+      "bytes": 7699
+    },
+    {
+      "file": "runtime/P6_C_RESTRICTED_POLICY_PG16_evidence.json",
+      "sha256": "27819b1557e1ea44b2924ec245ba24af8daec09254bb37757cac87cba00cd786",
+      "bytes": 2514
+    }
+  ],
+  "selfCheck": {
+    "requiredDeliverables": 8,
+    "present": 8,
+    "jsonValid": true,
+    "allNonEmpty": true,
+    "forbiddenClaimPatterns": [
+      "COMMERCIAL RELEASE: READY",
+      "PRODUCTION READY",
+      "LTP PASS"
+    ]
+  },
+  "boundary": "Internal Mock / isolated PG16 only. No production DB, no real Provider, no real funds, no real identity data, no production deployment."
+}

@@ -1,9 +1,9 @@
 "use client";
 
-/** 账户安全：GET /auth/me + 真实 MFA/会话端点；邮箱变更与 Owner 交接无后端端点，明确 BLOCKED。 */
+/** 账户安全：GET /auth/me + 真实 MFA/会话/邮箱变更/改密/限制申诉端点（AUTH-006/007）。 */
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardHeader, CardBody, Badge } from "@/components/ui/primitives";
+import { Card, CardHeader, CardBody } from "@/components/ui/primitives";
 import { ResourceState } from "@/components/ui/ResourceState";
 import { AsyncButton } from "@/components/ui/AsyncButton";
 import { Tabs } from "@/components/ui/Tabs";
@@ -12,7 +12,13 @@ import { useApiDetail } from "@/lib/use-api-list";
 
 export default function AccountPage() {
   const me = useApiDetail<Record<string, unknown>>(API_PATHS.auth.auth_me_get);
+  const restriction = useApiDetail<Record<string, unknown>>("/auth/account/restriction/status");
   const [code, setCode] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [appealReason, setAppealReason] = useState("");
   return (
     <>
       <PageHeader title="账户安全" desc="MFA 与会话由真实 auth 端点管理；高风险操作需 step-up。" breadcrumb={["商户后台", "管理", "账户安全"]} />
@@ -47,15 +53,48 @@ export default function AccountPage() {
           ),
         },
         {
-          id: "blocked", label: "邮箱 / Owner 交接", content: (
-            <Card className="border-amber-200">
-              <CardHeader title="BLOCKED：无对应真实后端端点" desc="不提供假保存按钮" action={<Badge tone="amber">BLOCKED</Badge>} />
-              <CardBody className="space-y-2 text-[12px] leading-6 text-amber-800">
-                <p>邮箱变更：当前 auth 契约仅提供 email-verification/request 与 confirm，未提供已登录用户的换绑端点。</p>
-                <p>Owner 交接：团队契约仅支持 STAFF / FINANCE 改角色与移除，OWNER 不可通过接口授予。</p>
-                <p>上述能力在后端补齐并经权限矩阵验证前，本页不提供可点击的模拟操作。</p>
-              </CardBody>
-            </Card>
+          id: "credentials", label: "邮箱 / 密码", content: (
+            <div className="space-y-5">
+              <Card>
+                <CardHeader title="变更登录邮箱" desc="POST /auth/email/change · 需当前密码，成功后撤销全部会话" />
+                <CardBody className="space-y-3">
+                  <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="新邮箱" className="h-10 w-full max-w-sm rounded-lg border border-surface-line px-3 text-sm" />
+                  <input type="password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} placeholder="当前密码" className="h-10 w-full max-w-sm rounded-lg border border-surface-line px-3 text-sm" />
+                  <AsyncButton action={() => apiPost("/auth/email/change", { newEmail, currentPassword: emailPassword })} onSuccess={() => { setNewEmail(""); setEmailPassword(""); me.reload(); }}>确认换绑</AsyncButton>
+                </CardBody>
+              </Card>
+              <Card>
+                <CardHeader title="主动修改密码" desc="POST /auth/password/change · 需当前密码，成功后撤销全部会话" />
+                <CardBody className="space-y-3">
+                  <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="当前密码" className="h-10 w-full max-w-sm rounded-lg border border-surface-line px-3 text-sm" />
+                  <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="新密码（至少 8 位）" className="h-10 w-full max-w-sm rounded-lg border border-surface-line px-3 text-sm" />
+                  <AsyncButton variant="danger" confirmText="改密后将退出所有设备，确认？" action={() => apiPost("/auth/password/change", { currentPassword, newPassword })} onSuccess={() => { setCurrentPassword(""); setNewPassword(""); me.reload(); }}>修改密码</AsyncButton>
+                </CardBody>
+              </Card>
+            </div>
+          ),
+        },
+        {
+          id: "restriction", label: "账户限制 / 申诉", content: (
+            <div className="space-y-5">
+              <Card>
+                <CardHeader title="当前限制状态" desc="POST /auth/account/restriction/status" />
+                <ResourceState status={restriction.status} error={restriction.error} requestId={restriction.requestId ?? undefined} onRetry={restriction.reload}>
+                  <CardBody className="space-y-2">
+                    {Object.entries(restriction.data ?? {}).filter(([, v]) => v === null || ["string", "number", "boolean"].includes(typeof v)).map(([k, v]) => (
+                      <div key={k} className="flex justify-between border-b border-surface-line/60 pb-2 last:border-0"><span className="font-mono text-[11px] text-slate-500">{k}</span><span className="text-[12px] text-ink">{String(v)}</span></div>
+                    ))}
+                  </CardBody>
+                </ResourceState>
+              </Card>
+              <Card>
+                <CardHeader title="提交限制申诉" desc="POST /auth/account/restriction/appeal · 由平台复核（职责分离）" />
+                <CardBody className="space-y-3">
+                  <input value={appealReason} onChange={(e) => setAppealReason(e.target.value)} placeholder="申诉理由" className="h-10 w-full max-w-sm rounded-lg border border-surface-line px-3 text-sm" />
+                  <AsyncButton action={() => apiPost("/auth/account/restriction/appeal", { reason: appealReason })} onSuccess={() => { setAppealReason(""); restriction.reload(); }}>提交申诉</AsyncButton>
+                </CardBody>
+              </Card>
+            </div>
           ),
         },
       ]} />

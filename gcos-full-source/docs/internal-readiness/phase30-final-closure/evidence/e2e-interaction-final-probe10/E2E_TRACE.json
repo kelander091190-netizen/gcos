@@ -1,0 +1,3872 @@
+{
+  "schema": "gcos.phase30.browser-e2e.trace.v1",
+  "kind": "simplified-event-log",
+  "note": "Ordered CDP/DOM/API/screenshot events with ISO timestamps. This is NOT a CDP Tracing domain capture; no such claim is made.",
+  "generatedAt": "2026-12-12T18:15:25.934Z",
+  "events": [
+    {
+      "at": "2026-12-12T18:11:42.328Z",
+      "step": null,
+      "type": "preflight",
+      "detail": "{\"apiReachable\":true,\"apiHealth\":{\"status\":200,\"ok\":true,\"code\":null},\"webReachable\":true,\"webHealth\":{\"status\":200,\"path\":\"/\"},\"edgeAvailable\":true}"
+    },
+    {
+      "at": "2026-12-12T18:11:42.829Z",
+      "step": "02",
+      "type": "step_start",
+      "detail": "{\"id\":\"02\",\"title\":\"登录商户后台\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.149Z",
+      "step": "02",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/login\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.465Z",
+      "step": "02",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.585Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_form_present\",\"ok\":true,\"detail\":\"{\\\"email\\\":true,\\\"password\\\":true,\\\"submit\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.594Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_form_values_committed\",\"ok\":true,\"detail\":\"{\\\"email\\\":true,\\\"password\\\":true,\\\"emailLength\\\":26,\\\"passwordLength\\\":9}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.601Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_submit_clicked\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"登录\\\",\\\"count\\\":1}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.689Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/v1/auth/login\",\"status\":201}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.920Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_api_2xx\",\"ok\":true,\"detail\":\"{\\\"status\\\":201,\\\"path\\\":\\\"/api/v1/auth/login\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.944Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/auth/me\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.944Z",
+      "step": "02",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/auth/me\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.944Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"auth_me_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:43.945Z",
+      "step": "02",
+      "type": "step_pass",
+      "detail": "{\"id\":\"02\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.054Z",
+      "step": "02",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/02-login.png\",\"bytes\":160348,\"sha256\":\"42d5fb2355b6fe21711867c32cc9703da8f9f5dfd76f76648ccc6db617eec4d9\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.054Z",
+      "step": "03",
+      "type": "step_start",
+      "detail": "{\"id\":\"03\",\"title\":\"建站中心 / 网站列表\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.295Z",
+      "step": "03",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.599Z",
+      "step": "03",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.720Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"site_hub_header\",\"ok\":true,\"detail\":\"演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\\nCOMMERCIAL_RELEASE: NOT_READY\\nGCOS\\n商户后台\\nStudi\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.720Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"site_hub_w1_w2_w3\",\"ok\":true,\"detail\":\"[\\\"/dashboard/website/quick\\\",\\\"/dashboard/website/template\\\",\\\"/dashboard/website/editor\\\",\\\"/dashboard/website/editor\\\"]\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.741Z",
+      "step": "03",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.742Z",
+      "step": "03",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.742Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"website_list_api_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.742Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"website_id_present\",\"ok\":true,\"detail\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.742Z",
+      "step": "03",
+      "type": "step_pass",
+      "detail": "{\"id\":\"03\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.842Z",
+      "step": "03",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/03-site-list.png\",\"bytes\":217267,\"sha256\":\"700b81d57bfdd94fb4ea95afdc9d872eea1f1f5147f90ea32de41e7d6287ab11\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.842Z",
+      "step": "04",
+      "type": "step_start",
+      "detail": "{\"id\":\"04\",\"title\":\"进入编辑器（真实 live 会话）\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.862Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.862Z",
+      "step": "04",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:44.863Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"pages_api_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.107Z",
+      "step": "04",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.453Z",
+      "step": "04",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.584Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.596Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.608Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.609Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.625Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.807Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_canvas_present\",\"ok\":true,\"detail\":\"演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\\nCOMMERCIAL_RELEASE: NOT_READY\\nPhase23 Fictional Site\\n/w/p23-site-1796815495\\nPhase23 F\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.820Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_live_not_demo\",\"ok\":true,\"detail\":\"ictional Digital Guide\\n前往结算\\nPhase23 Fictional Digital Guide\\n问题\\n\\n答案\\n\\n常见问题\\n\\n在这里填写答案\\n\\n100%\\n适应\\n桌面 · 1240px\\n58 个区块\\n商品：真实接口\\n后端已连接\\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\\n属性设置\\nPhase23 Fictional Home · 58 个区块\\n\\n选中画布里的组件\\n\\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.820Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_load_api_calls\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"path\\\":\\\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.820Z",
+      "step": "04",
+      "type": "step_pass",
+      "detail": "{\"id\":\"04\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.981Z",
+      "step": "04",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/04-editor-live.png\",\"bytes\":151345,\"sha256\":\"cc9c4e6d9ed74b47640064fef9df67700279f00492c6562374756448a10712a2\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:45.981Z",
+      "step": "27",
+      "type": "step_start",
+      "detail": "{\"id\":\"27\",\"title\":\"23 个交互型 Block 真实交互闭环\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.006Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.007Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/products/\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.007Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_real_product\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null,\\\"productIdLength\\\":26}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.024Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.025Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.025Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_baseline_captured\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"blocks\\\":58}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.041Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.041Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.057Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.058Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.094Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.095Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.095Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_variant_draft_write\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null,\\\"message\\\":null,\\\"blocks\\\":58}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.304Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.653Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.789Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.793Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.801Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.811Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:46.827Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:47.072Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_preview_ready\",\"ok\":true,\"detail\":\"{\\\"blocks\\\":58,\\\"previewSelector\\\":\\\"[data-w3-preview=\\\\\\\"1\\\\\\\"] [data-block-type]\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.358Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.719Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.803Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_header_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.872Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.872Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:51.881Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.041Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.401Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.547Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.549Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.562Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.570Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:52.590Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:57.142Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:57.494Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:57.536Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_header_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:57.778Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.135Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.276Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.276Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.284Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.295Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:11:58.310Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:02.847Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.181Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.278Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_header_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.316Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.320Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.328Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.340Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.529Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:03.867Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.007Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.008Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.020Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.028Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.043Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.296Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.297Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.314Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.314Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.332Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.333Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:04.333Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_header_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:08.627Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.036Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.059Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_footer_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.262Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.588Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.710Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.710Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.719Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.726Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:09.741Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:14.277Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:14.612Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:14.650Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_footer_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:14.881Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.232Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.368Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.368Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.378Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.386Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:15.402Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:19.876Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.221Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.313Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_footer_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.354Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.358Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.366Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.377Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.535Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:20.906Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.044Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.045Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.055Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.065Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.081Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.345Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.346Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.363Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.363Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.381Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.382Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:21.382Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_footer_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:25.693Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.054Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.140Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_hero_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.206Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.207Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.215Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.364Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.705Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.854Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.854Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.867Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.880Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:26.902Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.425Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.764Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.884Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_hero_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.905Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.905Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.917Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:31.927Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.128Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.469Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.605Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.607Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.617Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.625Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:32.641Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:37.152Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:37.439Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_hero_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:37.500Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:37.749Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.087Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.218Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.219Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.228Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.235Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.250Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.477Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.478Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.491Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.491Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.511Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.511Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:38.511Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_hero_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:42.819Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.092Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_video_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.165Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.477Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.835Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.972Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.972Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.981Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:43.991Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:44.007Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:48.573Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:48.904Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:48.948Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_video_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.170Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.505Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.644Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.647Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.654Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.664Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:49.680Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.181Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.504Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.608Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_video_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.645Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.646Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.663Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.667Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:54.857Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.202Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.348Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.359Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.371Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.376Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.397Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.646Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.647Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.661Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.661Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.679Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.680Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:12:55.680Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_video_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:12:59.963Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.292Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.388Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_navbar_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.430Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.431Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.442Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.454Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:00.642Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.036Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.168Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.169Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.179Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.187Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:01.205Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:05.727Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.085Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.128Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_navbar_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.361Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.703Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.843Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.846Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.855Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.862Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:06.877Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:11.433Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:11.790Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:11.866Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_navbar_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:11.928Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:11.936Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.089Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.438Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.566Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.569Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.577Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.586Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.602Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.847Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.848Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.860Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.861Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.878Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.879Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:12.879Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_navbar_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.198Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.544Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.644Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_breadcrumb_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.685Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.687Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.705Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.709Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.727Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:17.935Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.286Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.419Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.419Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.429Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.437Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:18.453Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:22.979Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.345Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.424Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_breadcrumb_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.647Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.647Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.655Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:23.968Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:24.110Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:24.111Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:24.125Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:24.135Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:24.154Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:28.696Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.056Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.133Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_breadcrumb_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.409Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.806Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.946Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.947Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.958Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.968Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:29.989Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.242Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.243Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.257Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.258Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.277Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.278Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:30.278Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_breadcrumb_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:34.560Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:34.839Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_menu_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:34.928Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.172Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.529Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.659Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.660Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.668Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.679Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:35.694Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.182Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.506Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.546Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_menu_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.654Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.860Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:40.868Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.219Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.352Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.354Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.361Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.370Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:41.385Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:45.902Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.175Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_menu_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.245Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.498Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.833Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.962Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.962Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.971Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.982Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:46.997Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.242Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.243Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.255Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.255Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.272Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.273Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:13:47.273Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_menu_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:51.579Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:51.937Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.024Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_social_links_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.238Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.239Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.248Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.602Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.742Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.750Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.764Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.772Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:52.787Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:57.301Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:57.641Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:57.689Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_social_links_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:57.924Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.263Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.391Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.392Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.402Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.412Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:13:58.427Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:02.945Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.310Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.395Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_social_links_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.471Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.474Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.480Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.625Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:03.964Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.097Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.097Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.107Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.116Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.130Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.373Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.374Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.386Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.386Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.405Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.406Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:04.406Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_social_links_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:08.703Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.053Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.127Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_contact_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.374Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.375Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.382Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.744Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.878Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.879Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.889Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.898Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:09.920Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:14.457Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:14.817Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:14.891Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_contact_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.148Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.148Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.149Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.159Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.516Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.661Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.662Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.672Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.682Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:15.701Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:20.239Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:20.521Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_contact_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:20.593Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:20.864Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.231Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.376Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.376Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.385Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.394Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.411Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.666Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.667Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.679Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.680Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.701Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.702Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:21.702Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_contact_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:25.979Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.260Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.297Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.529Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.862Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.991Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:26.991Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:27.000Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:27.009Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:27.023Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:31.711Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.104Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.148Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.383Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.739Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.881Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.881Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.891Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.900Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:32.915Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:37.421Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:37.696Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:37.777Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:37.994Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.332Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.452Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.453Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.461Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.470Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.484Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.735Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.736Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.750Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.751Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.768Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.770Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:38.770Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:43.064Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:43.343Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_banner_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:43.418Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:43.669Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.027Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.168Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.168Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.176Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.185Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:44.201Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:48.716Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.067Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.159Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_banner_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.217Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.217Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.228Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.394Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.403Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.771Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.924Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.925Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.938Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.949Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:49.970Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:54.485Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:54.829Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:54.906Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_banner_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.150Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.150Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.158Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.500Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.640Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.640Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.651Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.659Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.677Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.943Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.944Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.964Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.967Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.989Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.990Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.990Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_announcement_banner_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:55.991Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_card_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"无商品主图\\\\nPhase23 Fictional Digital Guide\\\\n在售\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.007Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.007Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.020Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.020Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.037Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.038Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.039Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_card_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.039Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_card_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"无商品主图\\\\nPhase23 Fictional Digital Guide\\\\n在售\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.055Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.056Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.071Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.072Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.089Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.089Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.090Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_card_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.090Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_grid_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"无商品主图\\\\nPhase23 Fictional Digital Guide\\\\n在售\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.107Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.108Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.120Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.120Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.137Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.138Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.138Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_grid_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.138Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_list_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"无商品主图\\\\nPhase23 Fictional Digital Guide\\\\n在售\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.155Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.157Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.175Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.175Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.193Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.195Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.195Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_list_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.195Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_list_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"Phase23 Fictional Digital Guide\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.213Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.214Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.227Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.228Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.245Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.246Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.246Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_list_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.247Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_package_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"Phase23 Fictional Digital Guide\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.265Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.266Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.278Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.278Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.296Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.297Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.297Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_service_package_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.298Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_category_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"精选\\\\n无商品主图\\\\nPhase23 Fictional Digital Guide\\\\n在售\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.315Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.316Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.331Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.331Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.349Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.350Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.350Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_category_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.351Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_detail_bound_render\",\"ok\":true,\"detail\":\"{\\\"found\\\":true,\\\"visible\\\":true,\\\"anchors\\\":0,\\\"text\\\":\\\"未选择图片\\\\nPhase23 Fictional Digital Guide\\\\n\\\\nIsolated E2E digital product\\\\n\\\\n价格待商品系统返回\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.369Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.370Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.381Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.382Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.398Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.399Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:14:56.399Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_product_detail_missing_product_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:00.702Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:00.985Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_call_to_action_internal_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.033Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.284Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.612Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.747Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.749Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.760Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.766Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:01.780Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:06.289Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:06.723Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:06.770Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_call_to_action_external_blocked\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"blockedRequest\\\":{\\\"url\\\":null,\\\"failureText\\\":null},\\\"pageStayedOnIsolatedOrigin\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:06.959Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.292Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.429Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.432Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.440Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.448Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:07.463Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:11.986Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:12.335Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:12.416Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_call_to_action_anchor_route\",\"ok\":false,\"detail\":\"{\\\"ok\\\":false,\\\"before\\\":{\\\"found\\\":false,\\\"href\\\":\\\"\\\",\\\"target\\\":\\\"\\\",\\\"rel\\\":\\\"\\\",\\\"text\\\":\\\"\\\",\\\"visible\\\":false},\\\"clicked\\\":false,\\\"nav\\\":null,\\\"finalState\\\":{\\\"path\\\":\\\"/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\",\\\"hash\\\":\\\"\\\",\\\"href\\\":\\\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:12.651Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:12.651Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:12.658Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.006Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.156Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.157Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.167Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.173Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.187Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.449Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.450Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.472Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.473Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.496Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.497Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:15:13.497Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_call_to_action_invalid_url_rejected\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\",\\\"versionUnchanged\\\":true,\\\"note\\\":\\\"API fail-closed; unsafe URL never persisted\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:17.776Z",
+      "step": "27",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.094Z",
+      "step": "27",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.162Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.174Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.230Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.232Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.232Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_baseline_restored\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null,\\\"blocks\\\":58}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.239Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.244Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.253Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.257Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.257Z",
+      "step": "27",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.257Z",
+      "step": "27",
+      "type": "assertion",
+      "detail": "{\"name\":\"final_interaction_release_pointer_unchanged\",\"ok\":true,\"detail\":\"{\\\"before\\\":\\\"01M9ND8HXQZ725B19E38Q3NDC1\\\",\\\"after\\\":\\\"01M9ND8HXQZ725B19E38Q3NDC1\\\",\\\"status\\\":200}\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.257Z",
+      "step": "27",
+      "type": "step_fail",
+      "detail": "{\"id\":\"27\",\"reason\":\"TIMEOUT: mock request success p30fi_button_success; last=null | STACK Error: TIMEOUT: mock request success p30fi_button_success; last=null     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:244:9)     at async finalMockClick (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1320:20)     at async Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-c"
+    },
+    {
+      "at": "2026-12-12T18:15:18.263Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.281Z",
+      "step": "27",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.413Z",
+      "step": "27",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/27-block-interaction-final.png\",\"bytes\":25712,\"sha256\":\"b85fb250654aef6be8ff958520d745a7118aef4cf49814f8c50cb73bf5812c73\"}"
+    },
+    {
+      "at": "2026-12-12T18:15:18.413Z",
+      "step": null,
+      "type": "cleanup",
+      "detail": "{\"targets\":1}"
+    }
+  ]
+}

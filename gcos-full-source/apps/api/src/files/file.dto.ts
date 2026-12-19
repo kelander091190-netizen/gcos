@@ -94,6 +94,14 @@ export class RescanDto {
   // No client-controlled security fields; tenant + file id come from session + path.
 }
 
+/** FILE-006 / OPS-006: capacity view query. Tenant is server-derived for merchants. */
+export class FileQuotaQueryDto {
+  @IsOptional()
+  @IsString()
+  @Matches(/^[0-9A-HJKMNP-TV-Z]{26}$/, { message: 'tenant_id must be a ULID' })
+  tenant_id?: string;
+}
+
 export interface UploadIntent {
   file: FileView;
   upload_url: string;

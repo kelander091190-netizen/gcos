@@ -1,7 +1,7 @@
 # Step-up source verification — final HEAD
 
 Work package: `GCOS-PHASE-EVIDENCE-CLOSURE-AND-FINAL-VERIFICATION-001`
-Declared test HEAD: `86b9750189a289ece6a569eb26e77f22946ae837` (task statement; local authoritative workspace has **no `.git` metadata**, `git rev-parse HEAD` → `NO_GIT_METADATA`). Verification therefore covers the current on-disk source in `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`.
+Declared test HEAD: `86b9750189a289ece6a569eb26e77f22946ae837` (task statement; local authoritative workspace has **no `.git` metadata**, `git rev-parse HEAD` → `NO_GIT_METADATA`). Verification therefore covers the current on-disk source in `<AUTHORITY_WORKSPACE>`.
 
 ## 1. Three decorators — verified in source
 

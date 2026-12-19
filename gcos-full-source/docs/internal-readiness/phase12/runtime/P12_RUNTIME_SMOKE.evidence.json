@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api_prefix": "/api/v1",
+  "mode": "isolated PG16 + OPS_PERSISTENCE_MODE=postgres + lifecycle=postgres",
+  "checks": {
+    "health_live": {
+      "status": 200,
+      "ok": true
+    },
+    "health_ready": {
+      "status": 200,
+      "ok": true
+    },
+    "public_store": {
+      "status": 200,
+      "ok": true,
+      "slug": "phase3-runtime-store"
+    },
+    "public_products_all": {
+      "status": 200,
+      "ok": true,
+      "count": 2
+    },
+    "public_products_category": {
+      "status": 200,
+      "ok": true,
+      "count": 1,
+      "categories": [
+        "phase3-restricted"
+      ]
+    },
+    "public_products_query": {
+      "status": 200,
+      "ok": true,
+      "count": 1,
+      "names": [
+        "Phase3 phase3-restricted product"
+      ]
+    }
+  },
+  "failed": {},
+  "note": "No real Provider, real funds, production DB or production credentials used."
+}

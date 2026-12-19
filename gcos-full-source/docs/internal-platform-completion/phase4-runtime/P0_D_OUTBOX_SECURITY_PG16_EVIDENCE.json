@@ -1,0 +1,160 @@
+{
+  "task": "GCOS-PHASE4-INTERNAL-P0-READINESS-CLOSURE-IMPLEMENTATION-001",
+  "workstream": "P0-D",
+  "status": "PASS",
+  "database": "gcos_phase4_p0_d_outbox_security_pg16_rt_001",
+  "database_state": "CREATED",
+  "template_database": "gcos_phase3_runtime_integration_001",
+  "container": "gcos-mvp05-s2-pg16-test",
+  "boundary": "isolated PG16 only; NOOP delivery; no real external send; no fabricated tenant_id; no production role grant",
+  "rls_state": "false|false",
+  "privilege_matrix": "true|true|false|false",
+  "definer_functions": [
+    "gcos_ops_outbox_claim|true",
+    "gcos_ops_outbox_mark|true"
+  ],
+  "source_sha256": {
+    "0031_ops_outbox_persistence.sql": "aea89889aa0991bf6bfbec813f4158815fa63178d17bead6b456ae9400004785",
+    "postgres-outbox-source.ts": "46bd93d4daabb10806ac02ce17a7747f48179e96fbaf817a0ada364dcd84c2ae"
+  },
+  "conclusion": "Least-privilege application identity + SECURITY DEFINER lifecycle functions + lease_owner fencing are sufficient for the internal NOOP notification outbox. FORCE RLS is intentionally NOT enabled: the table has no tenant_id, and adding a synthetic tenant ownership would be false. Future multi-principal reads should go through a scoped DEFINER read function keyed by scope/principal_id.",
+  "steps": [
+    {
+      "step": "P0D-00 reset dedicated proof rows",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-01 table RLS state",
+      "returncode": 0,
+      "stdout_tail": "false|false\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-02 app table and function privileges",
+      "returncode": 0,
+      "stdout_tail": "true|true|false|false\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-03 app DEFINER function EXECUTE privileges",
+      "returncode": 0,
+      "stdout_tail": "gcos_ops_outbox_claim|true\ngcos_ops_outbox_mark|true\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-04 no PUBLIC table grants",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-05 app direct UPDATE denied",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  permission denied for table ops_outbox_entry\n",
+      "expected_needle": "permission denied"
+    },
+    {
+      "step": "P0D-06 app inserts dedicated proof entries",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-07 deterministic claim ordering setup",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-08 worker-A claims via DEFINER",
+      "returncode": 0,
+      "stdout_tail": "01M95P4D000000000000000001\n",
+      "stderr_tail": "",
+      "expected_stdout": "01M95P4D000000000000000001"
+    },
+    {
+      "step": "P0D-09 claim sets owner and increments generation",
+      "returncode": 0,
+      "stdout_tail": "PENDING|worker-A-p0d|2\n",
+      "stderr_tail": "",
+      "expected_stdout": "PENDING|worker-A-p0d|2"
+    },
+    {
+      "step": "P0D-10 worker-A marks SENT via DEFINER",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-11 SENT clears lease and preserves attempts",
+      "returncode": 0,
+      "stdout_tail": "SENT|0|NULL\n",
+      "stderr_tail": "",
+      "expected_stdout": "SENT|0|NULL"
+    },
+    {
+      "step": "P0D-12 worker-B claims next entry",
+      "returncode": 0,
+      "stdout_tail": "01M95P4D000000000000000002\n",
+      "stderr_tail": "",
+      "expected_stdout": "01M95P4D000000000000000002"
+    },
+    {
+      "step": "P0D-13 stale worker mark rejected by fencing",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  OPS_OUTBOX_MARK_FENCED\nCONTEXT:  PL/pgSQL function gcos_ops_outbox_mark(character,text,text,integer,text) line 13 at RAISE\n",
+      "expected_needle": "OPS_OUTBOX_MARK_FENCED"
+    },
+    {
+      "step": "P0D-14 fenced attempt leaves row unchanged",
+      "returncode": 0,
+      "stdout_tail": "PENDING|worker-B-p0d\n",
+      "stderr_tail": "",
+      "expected_stdout": "PENDING|worker-B-p0d"
+    },
+    {
+      "step": "P0D-15 current worker mark succeeds",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-16 worker-C claims retry-test entry",
+      "returncode": 0,
+      "stdout_tail": "01M95P4D000000000000000003\n",
+      "stderr_tail": "",
+      "expected_stdout": "01M95P4D000000000000000003"
+    },
+    {
+      "step": "P0D-17 bounded retry dead-letters via DEFINER",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0D-18 dead-letter state and attempts",
+      "returncode": 0,
+      "stdout_tail": "DEAD_LETTER|1\n",
+      "stderr_tail": "",
+      "expected_stdout": "DEAD_LETTER|1"
+    },
+    {
+      "step": "P0D-19 invalid mark status rejected",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  OPS_OUTBOX_MARK_INVALID\nCONTEXT:  PL/pgSQL function gcos_ops_outbox_mark(character,text,text,integer,text) line 5 at RAISE\n",
+      "expected_needle": "OPS_OUTBOX_MARK_INVALID"
+    },
+    {
+      "step": "P0D-20 no fabricated tenant_id column",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": "",
+      "expected_stdout": "0"
+    }
+  ]
+}

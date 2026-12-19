@@ -1,0 +1,206 @@
+{
+  "task": "GCOS-PHASE13-CORE-COMMERCIAL-OPERATIONS-COMPLETION-001",
+  "scope": "isolated_pg16_migration_0037_0038_0039_lifecycle",
+  "source_db": "gcos_phase8_e2e_pg16_rt_001",
+  "target_db": "gcos_phase13_migration_safety_001",
+  "source_written": false,
+  "steps": [
+    {
+      "step": "snapshot_and_restore",
+      "result": "PASS",
+      "source": "gcos_phase8_e2e_pg16_rt_001",
+      "target": "gcos_phase13_migration_safety_001"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0037_phase13_merchant_rbac_settlement.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0038_phase13_reporting_governance.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0039_phase13_w3_template_registry.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "up_probe",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0039_phase13_w3_template_registry.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0038_phase13_reporting_governance.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0037_phase13_merchant_rbac_settlement.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "down_probe",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0037_phase13_merchant_rbac_settlement.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0038_phase13_reporting_governance.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0039_phase13_w3_template_registry.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "up_again_probe",
+      "result": "PASS"
+    },
+    {
+      "step": "unrelated_tables_unchanged",
+      "result": "PASS",
+      "counts": "53:58:66:0:126"
+    }
+  ],
+  "baseline": {
+    "merchant_permission_audit_exists": "false",
+    "merchant_permission_audit_rls": "NA",
+    "merchant_permission_audit_force": "NA",
+    "merchant_permission_audit_select": "NA",
+    "merchant_permission_audit_insert": "NA",
+    "merchant_permission_audit_update": "NA",
+    "merchant_permission_audit_delete": "NA",
+    "settlement_application_exists": "false",
+    "settlement_application_rls": "NA",
+    "settlement_application_force": "NA",
+    "settlement_application_select": "NA",
+    "settlement_application_insert": "NA",
+    "settlement_application_update": "NA",
+    "settlement_application_delete": "NA",
+    "reporting_metric_snapshot_exists": "false",
+    "reporting_metric_snapshot_rls": "NA",
+    "reporting_metric_snapshot_force": "NA",
+    "reporting_metric_snapshot_select": "NA",
+    "reporting_metric_snapshot_insert": "NA",
+    "reporting_metric_snapshot_update": "NA",
+    "reporting_metric_snapshot_delete": "NA",
+    "website_template_exists": "false",
+    "website_template_rls": "NA",
+    "website_template_force": "NA",
+    "website_template_select": "NA",
+    "website_template_insert": "NA",
+    "website_template_update": "NA",
+    "website_template_delete": "NA",
+    "gcos_app": "false:false",
+    "unrelated_counts": "53:58:66:0:126"
+  },
+  "up1": {
+    "merchant_permission_audit_exists": "true",
+    "merchant_permission_audit_rls": "true",
+    "merchant_permission_audit_force": "true",
+    "merchant_permission_audit_select": "true",
+    "merchant_permission_audit_insert": "true",
+    "merchant_permission_audit_update": "false",
+    "merchant_permission_audit_delete": "false",
+    "settlement_application_exists": "true",
+    "settlement_application_rls": "true",
+    "settlement_application_force": "true",
+    "settlement_application_select": "true",
+    "settlement_application_insert": "true",
+    "settlement_application_update": "false",
+    "settlement_application_delete": "false",
+    "reporting_metric_snapshot_exists": "true",
+    "reporting_metric_snapshot_rls": "true",
+    "reporting_metric_snapshot_force": "true",
+    "reporting_metric_snapshot_select": "true",
+    "reporting_metric_snapshot_insert": "true",
+    "reporting_metric_snapshot_update": "false",
+    "reporting_metric_snapshot_delete": "false",
+    "website_template_exists": "true",
+    "website_template_rls": "true",
+    "website_template_force": "true",
+    "website_template_select": "true",
+    "website_template_insert": "true",
+    "website_template_update": "false",
+    "website_template_delete": "false",
+    "gcos_app": "false:false",
+    "unrelated_counts": "53:58:66:0:126"
+  },
+  "down": {
+    "merchant_permission_audit_exists": "false",
+    "merchant_permission_audit_rls": "NA",
+    "merchant_permission_audit_force": "NA",
+    "merchant_permission_audit_select": "NA",
+    "merchant_permission_audit_insert": "NA",
+    "merchant_permission_audit_update": "NA",
+    "merchant_permission_audit_delete": "NA",
+    "settlement_application_exists": "false",
+    "settlement_application_rls": "NA",
+    "settlement_application_force": "NA",
+    "settlement_application_select": "NA",
+    "settlement_application_insert": "NA",
+    "settlement_application_update": "NA",
+    "settlement_application_delete": "NA",
+    "reporting_metric_snapshot_exists": "false",
+    "reporting_metric_snapshot_rls": "NA",
+    "reporting_metric_snapshot_force": "NA",
+    "reporting_metric_snapshot_select": "NA",
+    "reporting_metric_snapshot_insert": "NA",
+    "reporting_metric_snapshot_update": "NA",
+    "reporting_metric_snapshot_delete": "NA",
+    "website_template_exists": "false",
+    "website_template_rls": "NA",
+    "website_template_force": "NA",
+    "website_template_select": "NA",
+    "website_template_insert": "NA",
+    "website_template_update": "NA",
+    "website_template_delete": "NA",
+    "gcos_app": "false:false",
+    "unrelated_counts": "53:58:66:0:126"
+  },
+  "up2": {
+    "merchant_permission_audit_exists": "true",
+    "merchant_permission_audit_rls": "true",
+    "merchant_permission_audit_force": "true",
+    "merchant_permission_audit_select": "true",
+    "merchant_permission_audit_insert": "true",
+    "merchant_permission_audit_update": "false",
+    "merchant_permission_audit_delete": "false",
+    "settlement_application_exists": "true",
+    "settlement_application_rls": "true",
+    "settlement_application_force": "true",
+    "settlement_application_select": "true",
+    "settlement_application_insert": "true",
+    "settlement_application_update": "false",
+    "settlement_application_delete": "false",
+    "reporting_metric_snapshot_exists": "true",
+    "reporting_metric_snapshot_rls": "true",
+    "reporting_metric_snapshot_force": "true",
+    "reporting_metric_snapshot_select": "true",
+    "reporting_metric_snapshot_insert": "true",
+    "reporting_metric_snapshot_update": "false",
+    "reporting_metric_snapshot_delete": "false",
+    "website_template_exists": "true",
+    "website_template_rls": "true",
+    "website_template_force": "true",
+    "website_template_select": "true",
+    "website_template_insert": "true",
+    "website_template_update": "false",
+    "website_template_delete": "false",
+    "gcos_app": "false:false",
+    "unrelated_counts": "53:58:66:0:126"
+  },
+  "result": "PASS"
+}

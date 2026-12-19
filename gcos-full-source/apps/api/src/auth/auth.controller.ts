@@ -6,7 +6,7 @@ import { sessionCookieSecurity } from '../common/deployment-environment';
 import { RateLimit } from '../common/rate-limit/rate-limit-rule';
 import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { ChangeEmailDto, ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { SessionGuard, SESSION_COOKIE } from './session.guard';
 
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
@@ -79,5 +79,59 @@ export class AuthController {
   async me(@Req() req: Request) {
     const view = await this.auth.me(req.auth!.userId, req.auth!.tenantId);
     return ok(view, req.requestId);
+  }
+
+  /**
+   * AUTH-006: change login email. Requires an authenticated session and the
+   * current password; all existing sessions are revoked on success.
+   */
+  @Post('email/change')
+  @UseGuards(SessionGuard, RateLimitGuard)
+  @RateLimit({
+    name: 'auth-email-change',
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    dimensions: ['principal', 'endpoint'],
+    failClosed: true,
+  })
+  @ApiOperation({
+    operationId: 'authChangeEmail',
+    summary: 'Change login email with current-password verification (AUTH-006)',
+  })
+  async changeEmail(@Body() dto: ChangeEmailDto, @Req() req: Request) {
+    const result = await this.auth.changeEmail(
+      req.auth!.userId,
+      dto.newEmail,
+      dto.currentPassword,
+      req.requestId,
+    );
+    return ok(result, req.requestId);
+  }
+
+  /**
+   * AUTH-006: voluntarily change password. Requires an authenticated session
+   * and the current password; all sessions are revoked on success.
+   */
+  @Post('password/change')
+  @UseGuards(SessionGuard, RateLimitGuard)
+  @RateLimit({
+    name: 'auth-password-change',
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    dimensions: ['principal', 'endpoint'],
+    failClosed: true,
+  })
+  @ApiOperation({
+    operationId: 'authChangePassword',
+    summary: 'Change password with current-password verification (AUTH-006)',
+  })
+  async changePassword(@Body() dto: ChangePasswordDto, @Req() req: Request) {
+    const result = await this.auth.changePassword(
+      req.auth!.userId,
+      dto.currentPassword,
+      dto.newPassword,
+      req.requestId,
+    );
+    return ok(result, req.requestId);
   }
 }

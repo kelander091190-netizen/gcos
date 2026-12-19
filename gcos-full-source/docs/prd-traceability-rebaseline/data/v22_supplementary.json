@@ -1,0 +1,245 @@
+[
+  {
+    "id": "V22-0.1",
+    "source": "控制章0.1",
+    "name": "版本唯一基线规则",
+    "status": "A",
+    "code": "v2.2 FULL为唯一当前基线; v2.1详细继承, 旧版仅档案",
+    "evidence": "本任务即以v2.2为唯一基线核对; 未发现冲突项",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-0.2",
+    "source": "控制章0.2",
+    "name": "七领域修订覆盖(Provider B/商业闭环/MVP/币种FX/增长/内容信任/AI治理)",
+    "status": "B",
+    "code": "部分落地: Provider B骨架+零Fee冻结+五语言官网+AI任务追踪; LTP/Commercial Pilot/FX真实换汇未做",
+    "evidence": "Phase1/2/3覆盖账户/类别/对账/outbox, 商业闭环与FX仍缺",
+    "gap": "需LTP+FX+内容信任SOP"
+  },
+  {
+    "id": "V22-0.3",
+    "source": "控制章0.3",
+    "name": "P0/P0.5/P1/P2优先级覆盖矩阵(降级不删ID)",
+    "status": "A",
+    "code": "0.3矩阵已应用; 降级项(CMS-001~003/STORE-003/CAT-006~007/USAGE)保留ID与验收定义",
+    "evidence": "本矩阵current_priority列已按0.3重映射",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-0.4",
+    "source": "控制章0.4",
+    "name": "成功指标分层: Mock E2E / LTP / Commercial Pilot Exit",
+    "status": "B",
+    "code": "Mock E2E有CI与浏览器E2E证据; LTP与Pilot Exit未启动(Provider资金归属证据缺失)",
+    "evidence": "Phase3浏览器E2E六场景属Mock层, 非LTP",
+    "gap": "LTP需真实Provider corridor"
+  },
+  {
+    "id": "V22-0.5",
+    "source": "控制章0.5",
+    "name": "首发Corridor七字段必须先决策",
+    "status": "E",
+    "code": "corridor表空白; GCOS/Provider签约实体、merchant/buyer corridor、垂直、币种、费率均未决",
+    "evidence": "Phase1/2/3均未代决, 保持fail-closed",
+    "gap": "创始人决策(硬Gate)"
+  },
+  {
+    "id": "V22-0.6",
+    "source": "控制章0.6",
+    "name": "完整阅读方式与Provider字段不得虚构",
+    "status": "A",
+    "code": "本任务按0.1→01-30章→附录F-N顺序核对; 未虚构任何Airwallex字段/endpoint",
+    "evidence": "冻结边界要求已遵守",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-B1-M",
+    "source": "补充B1",
+    "name": "访客下单Guest Principal+Secure/HttpOnly/SameSite Cookie+不得仅凭订单号认领",
+    "status": "A",
+    "code": "0020 guest_order_trust_anchor + Buyer/Guest D-1~D13全批准 + PG16 D-7 PASS + 浏览器认领路径",
+    "evidence": "Buyer链路已冻结验收",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-B1-D",
+    "source": "补充B1",
+    "name": "认领链接30min/验证码10min/最多5次(DEFAULT)",
+    "status": "B",
+    "code": "要点存在但参数需与安全配置对齐核实; 认领流程有实现, 精确TTL默认值未独立验收",
+    "evidence": "Phase1账户令牌30min/5次同形实现",
+    "gap": "核实并冻结参数"
+  },
+  {
+    "id": "V22-B2-1",
+    "source": "补充B2",
+    "name": "邮箱修改须验证当前身份+MFA, 高风险冻结24h通知旧邮箱",
+    "status": "E",
+    "code": "auth模块无邮箱变更验证流程(AUTH-006=C)",
+    "evidence": "Phase1明确: 邮箱变更验证未实现",
+    "gap": "P1账户安全"
+  },
+  {
+    "id": "V22-B2-2",
+    "source": "补充B2",
+    "name": "账户合并须双方证明控制权+合并预览+二次确认",
+    "status": "E",
+    "code": "无账户合并API",
+    "evidence": "Phase1/2/3未涉及",
+    "gap": "P1账户安全"
+  },
+  {
+    "id": "V22-B2-3",
+    "source": "补充B2",
+    "name": "Owner转移须现任发起+接收接受+再认证+审计+检查未完成事项",
+    "status": "E",
+    "code": "无Owner转移工作流(TEN-003/004仍C)",
+    "evidence": "Phase1/2/3未涉及",
+    "gap": "P1租户治理"
+  },
+  {
+    "id": "V22-B2-4",
+    "source": "补充B2",
+    "name": "Owner灾难场景人工恢复: 证据+两名审核员maker-checker+冷静期+审计",
+    "status": "E",
+    "code": "无灾难恢复流程",
+    "evidence": "Phase1/2/3未涉及",
+    "gap": "P1租户治理"
+  },
+  {
+    "id": "V22-B2-5",
+    "source": "补充B2",
+    "name": "平台支持不能绕过双人审批直接更换Owner",
+    "status": "E",
+    "code": "无双人审批机制",
+    "evidence": "Phase1/2/3未涉及",
+    "gap": "P1租户治理"
+  },
+  {
+    "id": "V22-C1-M",
+    "source": "补充C1",
+    "name": "slug规范化: 小写ASCII/3-40/单连字符/禁保留词",
+    "status": "A",
+    "code": "store.dto.ts @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/); 浏览器E2E公开店铺slug可用",
+    "evidence": "Phase3 HTTP+浏览器验证slug路径",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-C1-D",
+    "source": "补充C1",
+    "name": "软删除后slug 90天冷却, 涉欠款/欺诈不自动释放(DEFAULT)",
+    "status": "E",
+    "code": "无冷却期实现",
+    "evidence": "Phase1/2/3未涉及",
+    "gap": "P0.5治理"
+  },
+  {
+    "id": "V22-C2-M",
+    "source": "补充C2",
+    "name": "自定义域名不得作登录信任依据; Cookie/CORS/OAuth用平台白名单",
+    "status": "A",
+    "code": "商户gcos_session与平台gcos_platform_session独立cookie域; 浏览器E2E验证平台401隔离",
+    "evidence": "Phase3浏览器E2E边界验证",
+    "gap": "保持; 自定义域名功能本身降级P0.5"
+  },
+  {
+    "id": "V22-C3-M",
+    "source": "补充C3",
+    "name": "委托表单字段限定9类, 禁任意HTML/脚本/iframe/表达式",
+    "status": "C",
+    "code": "fulfillment service-profiles有元数据, 但未强制字段类型白名单与禁HTML断言",
+    "evidence": "内部平台C工作包部分覆盖",
+    "gap": "补Schema校验"
+  },
+  {
+    "id": "V22-D1-1",
+    "source": "补充D1",
+    "name": "Draft与Published Version分离, 发布创建不可变版本号",
+    "status": "C",
+    "code": "product有status/version审计字段; 不可变版本快照与草稿隔离未完全建模",
+    "evidence": "Phase3验证发布闸门但未验证版本不可变",
+    "gap": "补version快照"
+  },
+  {
+    "id": "V22-D1-2",
+    "source": "补充D1",
+    "name": "订单引用product_version_id与报价快照, 禁止当前商品表反算",
+    "status": "B",
+    "code": "quote-request-hash-v2含productVersionId/feePolicyVersion; 订单引用链部分实现",
+    "evidence": "Phase3 Checkout生成requestHashV2/resultDigest",
+    "gap": "完成订单→版本引用运行态"
+  },
+  {
+    "id": "V22-D1-3",
+    "source": "补充D1",
+    "name": "待付款Quote到期不沿用旧价, 返回须重新报价+展示差异+再确认",
+    "status": "A",
+    "code": "QUOTE_TTL_MS=30min(BASE-002); PRICE_CHANGED拒绝; D-7冻结; 浏览器/HTTP验证",
+    "evidence": "Phase3 Checkout运行态+幂等重放",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-D1-4",
+    "source": "补充D1",
+    "name": "有支付Intent的订单不因改价变更金额; Intent失效须重新Quote",
+    "status": "A",
+    "code": "D-7冻结request_hash+PRICE_CHANGED; Phase3幂等重放同digest不重复建单",
+    "evidence": "Phase3运行态确认",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-D1-5",
+    "source": "补充D1",
+    "name": "下架阻止新购物车/Quote, 不自动取消已付款订单",
+    "status": "B",
+    "code": "有状态检查, 完整运行态未验证",
+    "evidence": "Phase1/2/3无专项验证",
+    "gap": "补负向测试"
+  },
+  {
+    "id": "V22-D3-D",
+    "source": "补充D3",
+    "name": "Quote TTL 15min/72h DEFAULT + 服务端冻结字段(hash/expires_at/版本)",
+    "status": "B",
+    "code": "实际冻结30min(D-3批准值, 与DEFAULT 15min不同); quote snapshot字段齐; 定制委托72h未实现",
+    "evidence": "D-3已批准30min冻结; Phase3运行态确认TTL生效",
+    "gap": "创始人已定30min; 72h委托TTL待决"
+  },
+  {
+    "id": "V22-E2-M",
+    "source": "补充E2",
+    "name": "退款原币种原渠道发起, 禁静默换汇; Provider不支持则人工流程",
+    "status": "B",
+    "code": "R2 refund_request有currency/principal_minor原币种字段; 真实Provider退款阻断",
+    "evidence": "Phase3确认历史14单原币种, 新数据端到端未做",
+    "gap": "Provider授权后验证"
+  },
+  {
+    "id": "V22-E3-D",
+    "source": "补充E3",
+    "name": "百分比费用用基点整数, 每项独立half-up舍入到最小单位(DEFAULT)",
+    "status": "A",
+    "code": "金额一致P0门禁 + basis points实现 + 零费用ZERO_HASH冻结语义",
+    "evidence": "Phase3 Quote金额1000/0/1000一致",
+    "gap": "保持"
+  },
+  {
+    "id": "V22-F1-D",
+    "source": "补充F1",
+    "name": "普通站内通知180天归档; 财务/安全/争议按法定保留; 已读仅改read_at(DEFAULT)",
+    "status": "C",
+    "code": "ops.notification无归档/保留实现; NOT-002仍C",
+    "evidence": "Phase3 outbox跨进程验收但无保留策略",
+    "gap": "补保留策略"
+  },
+  {
+    "id": "V22-H4-M",
+    "source": "补充H4",
+    "name": "OpenAPI 3.1 YAML纳入Git, 前后端以契约为准",
+    "status": "B",
+    "code": "SwaggerModule生成OpenAPI, 但YAML落库/Git契约门禁未验证",
+    "evidence": "Phase1/2/3无契约治理专项",
+    "gap": "补契约门禁"
+  }
+]

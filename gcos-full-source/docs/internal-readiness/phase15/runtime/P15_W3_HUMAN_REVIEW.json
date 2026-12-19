@@ -1,0 +1,50 @@
+{
+  "reviewed_at": "2026-12-07T18:20:00+08:00",
+  "method": "Actual PNG inspection via image viewer after the W3 renderer fix; not inferred from screenshot capture success alone.",
+  "reviewed_samples": [
+    {
+      "file": "w3-12-baseline/portfolio-desktop.png",
+      "result": "PASS",
+      "notes": "Header P15 虚构品牌, hero 创作者作品集 with subtitle and 查看作品 button, 作品 section heading with body text, footer. No '未知区块类型', no overlap, no horizontal overflow."
+    },
+    {
+      "file": "w3-12-baseline/digital_store-mobile.png",
+      "result": "PASS",
+      "notes": "390px viewport: header, hero 数字商品商店, 浏览商品 button, 商品 section, footer all readable; no horizontal overflow, no clipped text."
+    },
+    {
+      "file": "w3-12-baseline/service_studio-tablet.png",
+      "result": "PASS",
+      "notes": "768px viewport: hero 数字服务工作室 and CTA, 服务 section and footer render with correct spacing; no masking or overlap."
+    },
+    {
+      "file": "w3-12-baseline/brand_landing-desktop.png",
+      "result": "PASS",
+      "notes": "Hero, subtitle, 立即联系 CTA, 关于 section, 开始合作 CTA banner and footer render correctly; no overflow."
+    }
+  ],
+  "coverage_note": "One representative per template was visually inspected; all 12 captures were machine-checked for block count, horizontal overflow and console errors.",
+  "issue_found_and_fixed": {
+    "issue": "Initial capture showed '未知区块类型' for W3 registry block types (section/grid/call_to_action etc.) because the shared renderer only implemented legacy block cases.",
+    "fix": "Extended the single shared block-renderer.tsx with concrete safe cases for all registered block types, added CSS and a static coverage regression test; recaptured all 12 baselines.",
+    "post_fix_review": "PASS"
+  },
+  "keyboard_and_a11y_note": "Interactive element counts recorded per capture; navigation links and CTA anchors are real DOM <a>/<button> elements. Full keyboard tab-order audit remains a documented gap for this phase.",
+  "final_rebuild_recheck": {
+    "reason": "Full monorepo build and Web server restart were repeated as part of the Phase 15 final Gate; the 12 captures were regenerated from the final build.",
+    "spot_checks": [
+      {
+        "file": "w3-12-baseline/portfolio-desktop.png",
+        "result": "PASS",
+        "notes": "Header, hero, CTA, works section and footer render; no unknown block marker, overlap or clipping."
+      },
+      {
+        "file": "w3-12-baseline/digital_store-mobile.png",
+        "result": "PASS",
+        "notes": "390px layout renders header, hero, CTA, product section and footer without overflow or clipped text."
+      }
+    ],
+    "machine_result": "12/12 captures PASS, 0 horizontal overflow, 0 console errors"
+  },
+  "result": "PASS_WITH_GAPS"
+}

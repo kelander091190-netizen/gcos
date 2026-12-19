@@ -76,7 +76,7 @@
 命令：
 
 ```bash
-pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" --filter @gcos/api typecheck
+pnpm --dir "<AUTHORITY_WORKSPACE>" --filter @gcos/api typecheck
 ```
 
 结果：`EXIT=0`，日志 `TYPECHECK_R1.log`。
@@ -86,7 +86,7 @@ pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" --filter @g
 命令：
 
 ```bash
-pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" \
+pnpm --dir "<AUTHORITY_WORKSPACE>" \
   --filter @gcos/api exec vitest run \
   src/refund/tests src/financial-ledger/tests/posting-services.test.ts
 ```
@@ -106,7 +106,7 @@ EXIT        0
 命令：
 
 ```bash
-pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" --filter @gcos/api test
+pnpm --dir "<AUTHORITY_WORKSPACE>" --filter @gcos/api test
 ```
 
 结果：
@@ -126,7 +126,7 @@ EXIT        0
 命令：
 
 ```bash
-pnpm --dir "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" \
+pnpm --dir "<AUTHORITY_WORKSPACE>" \
   --filter @gcos/api exec nest build --tsc \
   -p tsconfig.refund-r1-build.json
 ```

@@ -3,7 +3,7 @@
 TASK: `GCOS-CORE-COMMERCE-TRANSACTION-SYSTEM-COMPLETION` · 阶段 E · Task #69
 角色: security-lead
 基线: `delivery/full-source-20261214` HEAD `cb31952c24cb1d11064865a30fb5cb539fafd9d5`（工作区无 .git，无法本地 rev-parse 复核；按任务书记录）
-权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威源: `<AUTHORITY_WORKSPACE>`
 性质: 只读核查 + 本报告文件输出。未改源码/配置/测试；未连生产/真实资金/真实 Provider；未改冻结 Guard/MFA shadow；未绕过 RLS；未升级任何依赖。未做渗透测试，不声称通过。
 
 ---

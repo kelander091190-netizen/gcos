@@ -2,7 +2,7 @@
 
 TASK_ID: `GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001`
 性质：**只读审计** — 未修改任何业务源码/配置/Migration，未做 Git、未写 I 盘、未连生产/真实 Provider/真实资金，未运行测试或构建（测试/构建数字引用仓库既有证据报告，均注明来源与日期）。唯一新增文件为本报告。
-唯一权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+唯一权威源: `<AUTHORITY_WORKSPACE>`
 审计人: social-runtime-researcher
 
 ## 0. 口径

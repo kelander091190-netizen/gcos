@@ -2,7 +2,7 @@
 
 TASK_ID: `GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` / B_API
 性质: **只读盘点**。未改任何源码/配置/Migration，未连生产 DB、未连真实 Provider、未跑测试。
-唯一权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+唯一权威源: `<AUTHORITY_WORKSPACE>`
 team-lead 提供基线 HEAD: `1d5b58cda4935b05a58b68177f8ff899f2429ff7`（工作区无 `.git` 元数据，`git rev-parse` 不可用，HEAD 未能本地复核；本盘点全部结论基于当前磁盘源码实读）。
 
 ## 0. 口径与方法

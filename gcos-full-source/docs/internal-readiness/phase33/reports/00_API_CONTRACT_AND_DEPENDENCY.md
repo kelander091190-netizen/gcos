@@ -109,7 +109,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 - [ ] 备份 CURRENT + GitHub 交付
 
 ## 5. 备份机制发现（总负责人预检 2026-12-13）
-- `I:/GCOS/CURRENT` 目录实际存在且含项目文件；Phase32 用它沿用的 PowerShell 增量脚本（`INCREMENTAL_SYNC_PHASE32_*.ps1`）+ `BACKUP_METADATA.json` + `SOURCE/SOURCE_HASH_MANIFEST`（各 9,947,532 bytes）维护。
-- Python 备份工具 `gcos_backup.py show-current` 返回 `pointer missing`（`I:/GCOS/_backup_system/CURRENT.json` 未初始化）——两套机制并存，实际 CURRENT 由 PowerShell 维护。
-- config.json: policy_id=POLICY-004, retention=1, backup_root=I:/GCOS。
+- `<BACKUP_ROOT>/CURRENT` 目录实际存在且含项目文件；Phase32 用它沿用的 PowerShell 增量脚本（`INCREMENTAL_SYNC_PHASE32_*.ps1`）+ `BACKUP_METADATA.json` + `SOURCE/SOURCE_HASH_MANIFEST`（各 9,947,532 bytes）维护。
+- Python 备份工具 `gcos_backup.py show-current` 返回 `pointer missing`（`<BACKUP_ROOT>/_backup_system/CURRENT.json` 未初始化）——两套机制并存，实际 CURRENT 由 PowerShell 维护。
+- config.json: policy_id=POLICY-004, retention=1, backup_root=<BACKUP_ROOT>。
 - 交付阶段决策：沿用 Phase32 PowerShell 增量机制维护 CURRENT（保持历史一致性），不擅自 init-current 改变指针语义；备份前核对 CURRENT 可恢复。真实代码变更本阶段已发生（C/D/A/B/F 组），按 POLICY-004 §5 需在交付阶段新建一次完整备份（--code-change），但需与 retention=1 与"仅保留 CURRENT"约束协调——以用户历史决策（I 盘只留 1 份）与任务书 16.1（滚动更新 CURRENT）为准，采用增量同步 + 完整校验，不堆积历史备份。

@@ -23,6 +23,8 @@ export const OPS_PERMISSIONS = Object.freeze({
   OUTBOX_MUTATE: 'platform:ops:outbox:manage',
   SLA_READ: 'platform:ops:sla:read',
   SLA_MUTATE: 'platform:ops:sla:manage',
+  /** Frozen 0026 bit; read-only internal risk queue (no enforcement). */
+  RISK_READ: 'platform:risk:read',
   /**
    * Media read bit (migration 0062). The constant lives here so every platform
    * automation bit has one source of truth; the media routes themselves are

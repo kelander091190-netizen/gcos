@@ -1,0 +1,627 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "PASS",
+  "generatedAt": "2026-12-12T18:36:31.168Z",
+  "runId": "20261212183413651",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "<AUTHORITY_WORKSPACE>\\docs\\internal-readiness\\phase30-final-closure\\evidence\\e2e-interaction-final-probe16",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9473,
+    "stepTimeoutMs": 30000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-83413651",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_form_values_committed",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"emailLength\":26,\"passwordLength\":9}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        },
+        {
+          "name": "login_api_2xx",
+          "ok": true,
+          "detail": "{\"status\":201,\"path\":\"/api/v1/auth/login\"}"
+        },
+        {
+          "name": "auth_me_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        }
+      ],
+      "evidence": {
+        "redirect": "/dashboard",
+        "authMeKeys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ]
+      },
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-12T18:34:14.356Z",
+      "endedAt": "2026-12-12T18:34:15.891Z",
+      "durationMs": 1535
+    },
+    {
+      "id": "03",
+      "title": "建站中心 / 网站列表",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "site_hub_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "site_hub_w1_w2_w3",
+          "ok": true,
+          "detail": "[\"/dashboard/website/quick\",\"/dashboard/website/template\",\"/dashboard/website/editor\",\"/dashboard/website/editor\"]"
+        },
+        {
+          "name": "website_list_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "website_id_present",
+          "ok": true,
+          "detail": "01M9D8S88NTGS95GS9TQYTAT74"
+        }
+      ],
+      "evidence": {
+        "siteId": "01M9D8S88NTGS95GS9TQYTAT74",
+        "siteSlug": "p23-site-1796815495"
+      },
+      "screenshot": "screenshots/03-site-list.png",
+      "startedAt": "2026-12-12T18:34:15.891Z",
+      "endedAt": "2026-12-12T18:34:16.709Z",
+      "durationMs": 818
+    },
+    {
+      "id": "04",
+      "title": "进入编辑器（真实 live 会话）",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "pages_api_ok",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null}"
+        },
+        {
+          "name": "editor_canvas_present",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nPhase23 Fictional Site\n/w/p23-site-1796815495\nPhase23 F"
+        },
+        {
+          "name": "editor_live_not_demo",
+          "ok": true,
+          "detail": "ictional Digital Guide\n前往结算\nPhase23 Fictional Digital Guide\n问题\n\n答案\n\n常见问题\n\n在这里填写答案\n\n100%\n适应\n桌面 · 1240px\n58 个区块\n商品：真实接口\n后端已连接\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\n属性设置\nPhase23 Fictional Home · 58 个区块\n\n选中画布里的组件\n\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。"
+        },
+        {
+          "name": "editor_load_api_calls",
+          "ok": true,
+          "detail": "{\"status\":200,\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+        }
+      ],
+      "evidence": {
+        "pageId": "01M9D8S88Y25Q9THQ7K9S0TTAZ",
+        "blockCount": "12"
+      },
+      "screenshot": "screenshots/04-editor-live.png",
+      "startedAt": "2026-12-12T18:34:16.709Z",
+      "endedAt": "2026-12-12T18:34:17.804Z",
+      "durationMs": 1095
+    },
+    {
+      "id": "27",
+      "title": "23 个交互型 Block 真实交互闭环",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "final_interaction_real_product",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null,\"productIdLength\":26}"
+        },
+        {
+          "name": "final_interaction_baseline_captured",
+          "ok": true,
+          "detail": "{\"status\":200,\"blocks\":58}"
+        },
+        {
+          "name": "final_interaction_variant_draft_write",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null,\"message\":null,\"blocks\":58}"
+        },
+        {
+          "name": "final_interaction_preview_ready",
+          "ok": true,
+          "detail": "{\"blocks\":58,\"previewSelector\":\"[data-w3-preview=\\\"1\\\"] [data-block-type]\"}"
+        },
+        {
+          "name": "final_interaction_header_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_header_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_header_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_header_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_footer_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-internal\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_footer_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"interaction-external\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_footer_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-anchor\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_footer_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_hero_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_hero_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_hero_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_hero_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_video_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"打开视频链接\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_video_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"打开视频链接\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_video_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"打开视频链接\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_video_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_navbar_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_navbar_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_navbar_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"我的品牌\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_navbar_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_breadcrumb_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-internal\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_breadcrumb_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"interaction-external\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_breadcrumb_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-anchor\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_breadcrumb_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_menu_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-internal\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_menu_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"interaction-external\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_menu_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-anchor\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_menu_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_social_links_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-internal\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_social_links_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"interaction-external\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_social_links_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-anchor\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_social_links_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_contact_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-internal\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_contact_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"interaction-external\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_contact_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"interaction-anchor\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_contact_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_announcement_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_announcement_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_announcement_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_announcement_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_announcement_banner_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_announcement_banner_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_announcement_banner_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解详情 →\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_announcement_banner_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_product_card_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"无商品主图\\nPhase23 Fictional Digital Guide\\n在售\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_product_card_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_service_card_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"无商品主图\\nPhase23 Fictional Digital Guide\\n在售\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_service_card_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_product_grid_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"无商品主图\\nPhase23 Fictional Digital Guide\\n在售\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_product_grid_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_product_list_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"无商品主图\\nPhase23 Fictional Digital Guide\\n在售\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_product_list_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_service_list_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"Phase23 Fictional Digital Guide\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_service_list_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_service_package_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"Phase23 Fictional Digital Guide\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_service_package_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_product_category_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"精选\\n无商品主图\\nPhase23 Fictional Digital Guide\\n在售\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_product_category_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_product_detail_bound_render",
+          "ok": true,
+          "detail": "{\"found\":true,\"visible\":true,\"anchors\":0,\"text\":\"未选择图片\\nPhase23 Fictional Digital Guide\\n\\nIsolated E2E digital product\\n\\n价格待商品系统返回\"}"
+        },
+        {
+          "name": "final_interaction_product_detail_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_call_to_action_internal_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"},\"finalState\":{\"path\":\"/\",\"hash\":\"\",\"href\":\"http://127.0.0.1:3000/\"}}"
+        },
+        {
+          "name": "final_interaction_call_to_action_external_blocked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"https://example.invalid/final-link\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"blockedRequest\":{\"url\":\"https://example.invalid/final-link\",\"failureText\":\"net::ERR_NAME_NOT_RESOLVED\"},\"externalContentLoaded\":false,\"finalBrowserUrl\":\"chrome-error://chromewebdata/\",\"note\":\"外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容\"}"
+        },
+        {
+          "name": "final_interaction_call_to_action_anchor_route",
+          "ok": true,
+          "detail": "{\"ok\":true,\"before\":{\"found\":true,\"href\":\"/#interaction-section\",\"target\":\"\",\"rel\":\"\",\"text\":\"了解更多\",\"visible\":true},\"clicked\":true,\"nav\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"},\"finalState\":{\"path\":\"/\",\"hash\":\"#interaction-section\",\"href\":\"http://127.0.0.1:3000/#interaction-section\"}}"
+        },
+        {
+          "name": "final_interaction_call_to_action_invalid_url_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_button_mock_200",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"success\",\"responseCode\":200,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=success&marker=P30FC_MOCK_success_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":true}"
+        },
+        {
+          "name": "final_interaction_button_mock_500",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"error\",\"responseCode\":500,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=error&marker=P30FC_MOCK_error_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_button_mock_403",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"forbidden\",\"responseCode\":403,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=forbidden&marker=P30FC_MOCK_forbidden_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_button_repeat_click",
+          "ok": true,
+          "detail": "{\"first\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"},\"second\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"}}"
+        },
+        {
+          "name": "final_interaction_button_invalid_href_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_purchase_button_mock_200",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"success\",\"responseCode\":200,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=success&marker=P30FC_MOCK_success_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":true}"
+        },
+        {
+          "name": "final_interaction_purchase_button_mock_500",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"error\",\"responseCode\":500,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=error&marker=P30FC_MOCK_error_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_purchase_button_mock_403",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"forbidden\",\"responseCode\":403,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=forbidden&marker=P30FC_MOCK_forbidden_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_purchase_button_repeat_click",
+          "ok": true,
+          "detail": "{\"first\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"},\"second\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"}}"
+        },
+        {
+          "name": "final_interaction_purchase_button_invalid_href_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_purchase_button_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_mock_200",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"success\",\"responseCode\":200,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=success&marker=P30FC_MOCK_success_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":true}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_mock_500",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"error\",\"responseCode\":500,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=error&marker=P30FC_MOCK_error_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_mock_403",
+          "ok": true,
+          "detail": "{\"ok\":true,\"scenario\":\"forbidden\",\"responseCode\":403,\"request\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=forbidden&marker=P30FC_MOCK_forbidden_20261212183413651\"},\"markerVisible\":true,\"successMarkerVisible\":false}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_repeat_click",
+          "ok": true,
+          "detail": "{\"first\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"},\"second\":{\"method\":\"GET\",\"url\":\"http://127.0.0.1:3000/mock-checkout?scenario=repeat&marker=P30FC_MOCK_repeat_20261212183413651\"}}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_invalid_href_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_checkout_entry_missing_product_rejected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"status\":400,\"code\":\"WEBSITE_BLOCK_INVALID\",\"versionUnchanged\":true,\"note\":\"API fail-closed; unsafe URL never persisted\"}"
+        },
+        {
+          "name": "final_interaction_accordion_keyboard_details",
+          "ok": true,
+          "detail": "{\"ok\":true,\"focused\":true,\"focusInfo\":{\"found\":true,\"active\":true},\"previewReopened\":true,\"before\":true,\"after\":false,\"restored\":true,\"refreshed\":true,\"note\":\"Space 键聚焦切换；刷新并重新打开预览后恢复到服务端默认展开状态\"}"
+        },
+        {
+          "name": "final_interaction_faq_keyboard_details",
+          "ok": true,
+          "detail": "{\"ok\":true,\"focused\":true,\"focusInfo\":{\"found\":true,\"active\":true},\"previewReopened\":true,\"before\":true,\"after\":false,\"restored\":true,\"refreshed\":true,\"note\":\"Space 键聚焦切换；刷新并重新打开预览后恢复到服务端默认展开状态\"}"
+        },
+        {
+          "name": "final_interaction_baseline_restored",
+          "ok": true,
+          "detail": "{\"status\":200,\"code\":null,\"blocks\":58}"
+        },
+        {
+          "name": "final_interaction_release_pointer_unchanged",
+          "ok": true,
+          "detail": "{\"before\":\"01M9ND8HXQZ725B19E38Q3NDC1\",\"after\":\"01M9ND8HXQZ725B19E38Q3NDC1\",\"status\":200}"
+        }
+      ],
+      "evidence": {
+        "rows": 25,
+        "variantBlocks": 58,
+        "releasePointer": "01M9ND8HXQZ725B19E38Q3NDC1",
+        "baselineBlocksRestored": 58,
+        "note": "商品类 Block 无 productHref，外链/锚点按设计 N/A；其余均真实点击或真实 Mock 请求。"
+      },
+      "screenshot": "screenshots/27-block-interaction-final.png",
+      "startedAt": "2026-12-12T18:34:17.804Z",
+      "endedAt": "2026-12-12T18:36:25.484Z",
+      "durationMs": 127680
+    }
+  ],
+  "summary": {
+    "total": 32,
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 1802,
+    "allStepsPassed": false,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}

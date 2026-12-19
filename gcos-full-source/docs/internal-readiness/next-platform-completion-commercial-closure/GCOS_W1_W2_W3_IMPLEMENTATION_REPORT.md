@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001` · w3-lead 负责 W1/W2/W3 统一建站体系独立核验与报告
 - 基线 HEAD：`cc74e17b`（team-lead 提供口径；本轮只读，未做 Git 操作）
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 性质：**只读核验**。未改源码 / Migration / 配置 / DB；未做 Git；未写 I 盘；未连生产。
 - 状态口径：`IMPLEMENTED`=源码+端点+单测/集成证据齐备；`PARTIALLY_IMPLEMENTED`=源码存在但缺本轮浏览器真实交互证据或有明确缺口；`NOT_IMPLEMENTED`=全库无实现；`BLOCKED_EXTERNAL`=外部依赖阻断；`BLOCKED_AUTH`=需创始人授权。
 - **浏览器 E2E 说明（重要）**：本轮执行时 API(3102/3122) 与 Web(3057/3104) 端口**均无 LISTENING**，无可连运行态；启动服务 + 隔离 DB seed 属写操作，超出本轮只读边界。因此**本轮未执行任何新浏览器 E2E**。报告中所有能力仅以源码/单测/集成测试为证据；凡"只有源码+单测、无本轮浏览器交互"一律标 `PARTIALLY_IMPLEMENTED`，不以静态阅读冒充浏览器验收。历史浏览器证据（2026-12-13 13/13）仅作引用，**不计本轮浏览器验收**。

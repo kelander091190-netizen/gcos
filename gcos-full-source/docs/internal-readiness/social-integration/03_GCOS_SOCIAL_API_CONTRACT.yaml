@@ -1,0 +1,248 @@
+# GCOS Core → Social API 契约（源码核验版）
+# 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001
+# 说明：
+#  - status=exists_verified  表示 controller/@ApiOperation 在权威源码中真实存在并经核验；
+#  - status=proposed         表示建议接口，Core 侧 0 实现，严禁当作已实现；
+#  - status=not_implemented  表示当前完全不存在；
+#  - 本文件不含任何 PRODUCTION/LIVE 承诺；所有 Core 端点默认 memory 持久化、INTERNAL_SIMULATION 语义。
+openapi: 3.0.3
+info:
+  title: GCOS Core API surfaces relevant to Social integration
+  version: "0.1.0-m1a1"
+  description: >
+    仅收录 Social 集成相关的 Core 真实接口与建议接口。真实接口的 operationId 来自源码 @ApiOperation；
+    PROPOSED 接口为设计建议，Core 未实现。前缀 api/v1（config.ts:24）。注意：Core 全量 OpenAPI
+    生成物 docs/unified-completion/contracts/openapi.json 中 merchantSubscription* 命中 0，疑滞后，
+    以源码 @ApiOperation 为准。
+servers:
+  - url: /api/v1
+    description: 同源相对路径（apps/web/next.config.mjs rewrite → API_UPSTREAM，默认 http://127.0.0.1:3102）
+components:
+  securitySchemes:
+    gcosSessionCookie:
+      type: apiKey
+      in: cookie
+      name: gcos_session
+      description: 商户会话 httpOnly Cookie（session.guard.ts:15；非 JWT，7 天 TTL）
+    platformSessionCookie:
+      type: apiKey
+      in: cookie
+      name: gcos_platform_session
+      description: 平台会话 httpOnly Cookie（platform.service.ts / platform.guard.ts）
+    idempotencyKey:
+      type: apiKey
+      in: header
+      name: Idempotency-Key
+      description: 与 x-request-id 分离（request-id.middleware.ts:24-27）
+  schemas:
+    OkEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean, enum: [true] }
+        data: { description: 成功数据（packages/shared/src/response.ts ok()） }
+        request_id: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, description: "错误码（apps/api/src/common/api-error.ts ApiErrorCode）" }
+            message: { type: string }
+            request_id: { type: string }
+            retryable: { type: boolean }
+
+# ============================================================
+# 一、已存在且可复用（exists_verified）
+# ============================================================
+paths:
+  /auth/me:
+    get:
+      operationId: authMeGet
+      status: exists_verified
+      summary: 返回当前商户身份（userId/tenantId/role 等）
+      security: [{ gcosSessionCookie: [] }]
+      source: "apps/api/src/auth/auth.controller.ts:76-82"
+      responses:
+        "200": { description: OkEnvelope }
+        "401": { description: ErrorEnvelope UNAUTHENTICATED }
+
+  /merchant/subscription:
+    get:
+      operationId: merchantSubscriptionCurrent
+      status: exists_verified
+      summary: 读取当前套餐快照（plan.features/entitlements/usageLimits）
+      security: [{ gcosSessionCookie: [] }]
+      source: "apps/api/src/unified/subscription.controller.ts:37-51"
+      caveats:
+        - 默认 SUBSCRIPTION_PERSISTENCE_MODE=memory
+        - 响应含 SUBSCRIPTION_SIMULATION={chargeStatus:NOT_PRICED,monetaryEffect:NONE}（subscription.service.ts:35-39）
+        - feature 值来自 createTrial DTO，非服务端 PLAN_CATALOG（PLAN_CATALOG 全仓 0 命中）
+      responses:
+        "200": { description: OkEnvelope }
+    # 写端点存在但仅供商户自助 intent，无扣费；Social 变更套餐应走平台治理（PROPOSED）
+    post:
+      operationId: merchantSubscriptionCreateTrial
+      status: exists_verified
+      summary: 创建试用（INTERNAL_SIMULATION）
+      security: [{ gcosSessionCookie: [] }, { idempotencyKey: [] }]
+      source: "apps/api/src/unified/subscription.controller.ts:58"
+      caveats: ["需 SETTINGS_MANAGE + MerchantOwnerOnly + CSRF", "NOT_PRICED，无真实扣费"]
+
+  /merchant/subscription/entitlement:
+    get:
+      operationId: merchantSubscriptionEntitlement
+      status: exists_verified
+      summary: 权益判定（?feature=...）
+      security: [{ gcosSessionCookie: [] }]
+      source: "apps/api/src/unified/subscription.controller.ts:130-146"
+      caveats: ["需先由平台把 social feature 写入套餐快照（当前无服务端目录）", "后端 evaluateEntitlement() 权威"]
+      parameters:
+        - { name: feature, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "OkEnvelope，code∈ALLOWED/NOT_ENTITLED/PAST_DUE/GRACE_PERIOD/RENEWING" }
+
+  /merchant/usage/events:
+    post:
+      operationId: merchantUsageRecordEvent
+      status: exists_verified
+      summary: 上报用量（带 eventId 幂等）
+      security: [{ gcosSessionCookie: [] }, { idempotencyKey: [] }]
+      source: "apps/api/src/unified/usage.controller.ts:23-36"
+      caveats:
+        - "内存版按 eventId 去重；PG 版 UNIQUE(tenant_id,event_id) ON CONFLICT DO NOTHING（postgres-unified.repository.ts:272-285）"
+        - 默认 memory，未 cutover
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, metric, quantity, occurredAt]
+              properties:
+                eventId: { type: string, description: 幂等键 }
+                metric: { type: string }
+                quantity: { type: integer }
+                occurredAt: { type: string, format: date-time }
+      responses:
+        "200": { description: "OkEnvelope，result∈RECORDED/DUPLICATE_IGNORED/REJECTED" }
+
+  /merchant/usage/quota:
+    get:
+      operationId: merchantUsageQuota
+      status: exists_verified
+      summary: 读取配额用量（state∈OK/WARNING/EXCEEDED）
+      security: [{ gcosSessionCookie: [] }]
+      source: "apps/api/src/unified/usage.controller.ts:38-56"
+      caveats: ["limit 由请求方传入，非服务端套餐快照", "仅读数，不自动阻断，无原子扣减"]
+
+  /merchant/reports/overview:
+    get:
+      operationId: merchantReportsOverview
+      status: exists_verified
+      summary: 交易/财务观察报表（非 Social 数据）
+      security: [{ gcosSessionCookie: [] }]
+      source: "apps/api/src/reporting/reporting.controller.ts:18-26"
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$" } }
+        - { name: to, in: query, required: true, schema: { type: string } }
+        - { name: currency, in: query, required: false, schema: { type: string, enum: [USD, CNY, EUR] } }
+      caveats: ["from/to 必填且 from<to（reporting.dto.ts ReportUtcRangeConstraint）", "语义为经营概览，不宜当 Social 数据源"]
+
+  /provider-webhooks:
+    post:
+      operationId: providerWebhookIntake
+      status: exists_verified
+      summary: Provider webhook 接收（审计 append-only）
+      source: "apps/api/src/providers/provider-webhook.controller.ts:8"
+      caveats: ["PROVIDER_NOT_CONFIGURED 默认", "WEBHOOK_AUDIT_PERSISTENCE_MODE 默认 memory", "真实 Provider 未配置"]
+
+# 全局可复用约定（非独立端点）
+x-core-conventions:
+  request_id_header: "x-request-id"
+  idempotency_header: "Idempotency-Key（8-128 字符 [A-Za-z0-9._:-]，request-id.middleware.ts）"
+  error_codes_source: "apps/api/src/common/api-error.ts ApiErrorCode"
+  success_envelope: "packages/shared/src/response.ts ok()"
+  prefix: "api/v1"
+  version: "0.1.0-m1a1"
+  cors: "NOT_IMPLEMENTED（全 src grep enableCors=0）"
+  pagination: "PARTIAL：无统一 page/limit/offset；按域自定义 from/to/limit"
+
+# ============================================================
+# 二、已存在但不适合 Social 直接复用（exists_verified_not_suitable）
+# ============================================================
+x-exists-not-suitable:
+  - operationId: platformReportsOverview
+    source: "apps/api/src/reporting/reporting.controller.ts:51-60"
+    reason: 平台运维视图，非 Social 业务 API
+  - operationId: platformOpsGovernance
+    source: "apps/api/src/ops/platform-ops.controller.ts:47"
+    reason: 平台治理，权限语义不同
+  - path: "/merchant/subscription/{transitions,renewals,plan-change}"
+    reason: 商户自助 intent、无扣费；Social 套餐变更应走平台治理
+  - path: "/merchant/usage/bill"
+    reason: chargeStatus 固定 NOT_PRICED，不可当真实账单
+  - component: "ScanQueueService (files/scan-queue.ts)"
+    reason: 文件扫描专用队列，不宜塞入 Social 任务
+
+# ============================================================
+# 三、需未来扩展（PROPOSED：Core 侧 0 实现，严禁冒充已实现）
+# ============================================================
+x-proposed:
+  - operationId: socialPostsCreate
+    method: POST
+    path: /social/posts
+    status: proposed
+    note: Social 内容 CRUD，Core 无实现
+  - operationId: socialPostsGet
+    method: GET
+    path: /social/posts/{id}
+    status: proposed
+  - operationId: socialPostsUpdate
+    method: PATCH
+    path: /social/posts/{id}
+    status: proposed
+  - operationId: socialPostsDelete
+    method: DELETE
+    path: /social/posts/{id}
+    status: proposed
+  - operationId: socialFeedList
+    method: GET
+    path: /social/feed
+    status: proposed
+    note: 依赖统一分页规范（page/limit 或 cursor），当前 PARTIAL
+  - operationId: socialModerationDecision
+    method: POST
+    path: /social/moderation/{id}/decision
+    status: proposed
+    note: 可复用 platform/ops 权限位风格
+  - operationId: socialScheduleCreate
+    method: POST
+    path: /social/schedule
+    status: proposed
+    note: 依赖常驻调度器（@nestjs schedule/cron，当前无）
+  - endpoint: "POST /internal/auth/verify（身份桥接）"
+    status: proposed
+    note: 跨进程身份校验；当前无 M2M/Token 验证 API
+  - capability: "服务端 PLAN_CATALOG + social feature 注册"
+    status: proposed
+    note: 使“是否购买 Social”由平台权威裁决，而非 DTO 传入
+  - capability: "CORS 显式配置"
+    status: proposed
+    note: main.ts 当前无 enableCors
+  - capability: "独立 BullMQ Queue gcos-social-* + 常驻 Worker"
+    status: proposed
+    note: 复用 ScanQueueService 的 attempts/backoff/jobId 幂等模式
+  - capability: "统一分页/筛选约定 + OpenAPI 生成物刷新"
+    status: proposed
+    note: openapi.json merchantSubscription* 命中 0
+
+# ============================================================
+# 四、目前完全不存在（not_implemented）
+# ============================================================
+x-not-implemented:
+  - 任何 social 业务 controller/service/repository（全仓 social 命中仅 social_links/socialLinks，属 W3 区块与站点设置）
+  - 服务端 PLAN_CATALOG、BILLING_HISTORY、FEE_RULES 规则管理表/API
+  - 独立模块套餐、商户购买校验、Social 计费/扣款、订阅退款、真实账单/发票
+  - 常驻定时任务调度器、通用任务队列工厂、Social 专属 Worker
+  - CORS 配置、服务间认证（M2M）、正式 Token 验证 API、跨租户切换 API

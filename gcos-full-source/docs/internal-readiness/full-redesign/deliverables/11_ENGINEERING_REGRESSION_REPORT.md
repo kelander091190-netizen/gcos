@@ -1,7 +1,7 @@
 # GCOS 全量工程回归报告
 
 - 交付物：11 / 13
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 证据目录：`docs/internal-readiness/full-redesign/audit/GATE_*.log`
 
 ---

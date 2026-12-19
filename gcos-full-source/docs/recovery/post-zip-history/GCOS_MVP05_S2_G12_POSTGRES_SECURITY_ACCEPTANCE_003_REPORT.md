@@ -187,7 +187,7 @@ Bash 在启动 `docker exec` / `psql` 之前即因无法打开输入文件而失
 | 项目 | 结果 |
 |---|---|
 | Backup ID | `GCOS_BACKUP_20261129_163807` |
-| 路径 | `I:\GCOS\GCOS_BACKUP_20261129_163807` |
+| 路径 | `<BACKUP_ROOT>\GCOS_BACKUP_20261129_163807` |
 | 文件数 | 3,591 |
 | 总字节 | 250,045,314 |
 | ZIP 数 | 13 |
@@ -197,7 +197,7 @@ Bash 在启动 `docker exec` / `psql` 之前即因无法打开输入文件而失
 | Prune | SKIPPED / NON_DESTRUCTIVE，deleted 0 |
 | 备份后 verify | PASS — checked 3,591，mismatches 0，generated_checked 7，generated_mismatches 0，关键文件全部存在 |
 
-未删除任何历史备份；`I:\GCOS` 中非本备份系统创建的文件未改动。
+未删除任何历史备份；`<BACKUP_ROOT>` 中非本备份系统创建的文件未改动。
 
 ---
 

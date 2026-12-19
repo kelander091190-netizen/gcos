@@ -1,0 +1,109 @@
+{
+  "schema": "gcos.phase32.commerce-e2e.trace.v1",
+  "kind": "simplified-event-log",
+  "generatedAt": "2026-12-13T11:01:23.538Z",
+  "events": [
+    {
+      "at": "2026-12-13T11:01:23.535Z",
+      "scenario": null,
+      "type": "preflight",
+      "detail": "{\"apiReachable\":false,\"apiHealth\":{\"error\":\"{}\"},\"webReachable\":false,\"webHealth\":{\"error\":\"{}\"},\"edgeAvailable\":true}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.536Z",
+      "scenario": "A",
+      "type": "scenario_start",
+      "detail": "{\"id\":\"A\",\"title\":\"数字商品购买：checkout → mock 支付 → 订单 → download 授权\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.536Z",
+      "scenario": "A",
+      "type": "blocked",
+      "detail": "{\"code\":\"CDP_UNAVAILABLE\",\"reason\":\"preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.536Z",
+      "scenario": "A",
+      "type": "scenario_blocked",
+      "detail": "{\"id\":\"A\",\"reason\":\"CDP_UNAVAILABLE: preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.537Z",
+      "scenario": "B",
+      "type": "scenario_start",
+      "detail": "{\"id\":\"B\",\"title\":\"数字服务履约：真实履约读取或 BLOCKED_MIGRATION_0043\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.537Z",
+      "scenario": "B",
+      "type": "blocked",
+      "detail": "{\"code\":\"CDP_UNAVAILABLE\",\"reason\":\"preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.537Z",
+      "scenario": "B",
+      "type": "scenario_blocked",
+      "detail": "{\"id\":\"B\",\"reason\":\"CDP_UNAVAILABLE: preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.537Z",
+      "scenario": "C",
+      "type": "scenario_start",
+      "detail": "{\"id\":\"C\",\"title\":\"退款申请与平台审核：buyer request → platform review/decision\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "C",
+      "type": "blocked",
+      "detail": "{\"code\":\"CDP_UNAVAILABLE\",\"reason\":\"preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "C",
+      "type": "scenario_blocked",
+      "detail": "{\"id\":\"C\",\"reason\":\"CDP_UNAVAILABLE: preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "D",
+      "type": "scenario_start",
+      "detail": "{\"id\":\"D\",\"title\":\"支付事件幂等乱序：ingest → duplicate → out-of-order → worker → ledger DOM\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "D",
+      "type": "blocked",
+      "detail": "{\"code\":\"CDP_UNAVAILABLE\",\"reason\":\"preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "D",
+      "type": "scenario_blocked",
+      "detail": "{\"id\":\"D\",\"reason\":\"CDP_UNAVAILABLE: preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "E",
+      "type": "scenario_start",
+      "detail": "{\"id\":\"E\",\"title\":\"跨租户越权拒绝：第二租户商户读取第一租户订单\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "E",
+      "type": "blocked",
+      "detail": "{\"code\":\"CDP_UNAVAILABLE\",\"reason\":\"preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": "E",
+      "type": "scenario_blocked",
+      "detail": "{\"id\":\"E\",\"reason\":\"CDP_UNAVAILABLE: preflight web=false edge=true\"}"
+    },
+    {
+      "at": "2026-12-13T11:01:23.538Z",
+      "scenario": null,
+      "type": "cleanup",
+      "detail": "{\"targets\":0}"
+    }
+  ]
+}

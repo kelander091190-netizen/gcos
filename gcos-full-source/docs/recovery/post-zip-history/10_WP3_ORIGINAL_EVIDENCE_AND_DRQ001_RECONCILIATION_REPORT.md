@@ -3,8 +3,8 @@
 - 任务编号：GCOS-POST-RECOVERY-READONLY-VERIFICATION-001 / 提案 A
 - 性质：FOUNDER AUTHORIZED / READ ONLY（不得修改源码、SQL、Migration、数据库、权限）
 - 执行时间：2026-11-28（GMT+8）
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`
-- 恢复档案：`E:\AI智能\2026-11-27-22-41-29\GCOS_RECOVERY_20261127\`
+- 工作区：`<AUTHORITY_WORKSPACE>\`
+- 恢复档案：`<AUTHORITY_ROOT>/GCOS_RECOVERY\`
 - 证据等级：E1 逐字对话 / E2 摘要 / E3 WorkBuddy 报告 / E4 创始人批准 / E5 缺失未确认
 - 来源类别：Z=ZIP 直接证明 / F=创始人当前上下文 / H=历史报告声明 / C=当前工作区核验 / U=未验证
 

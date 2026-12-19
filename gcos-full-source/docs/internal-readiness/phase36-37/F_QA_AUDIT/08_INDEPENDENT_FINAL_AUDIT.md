@@ -57,7 +57,7 @@
 | 项 | 结果 | 证据 |
 |---|---|---|
 | KEY_HASH | 44/44 PASS，fail=0；逐项 E/CURRENT/TSV 三方一致 | `33_d14_keyhash_independent.log` |
-| RESTORE_SAMPLE | 35/35 PASS，failCount=0；QA 自建临时目录，验证后清理，未写 `I:/GCOS` | `34_d14_restore_independent.log` |
+| RESTORE_SAMPLE | 35/35 PASS，failCount=0；QA 自建临时目录，验证后清理，未写 `<BACKUP_ROOT>` | `34_d14_restore_independent.log` |
 | SOURCE/CURRENT TSV | byte-identical，SHA256 `dff52bf4…5a956`；58866 数据行、58866 distinct paths、dup=0、empty=0、invalid_sha=0、invalid_bytes=0、literal_backticks=0 | `35_d14_tsv_independent.log`（首次列映射失败保留，retry PASS） |
 | metadata / 五种口径 | physical=71970；excluded=13085 / 5044630120B；included=58885 / 1162517685B；metadata DELTA=0；TSV=58866 | `36_d14_diff19_counts_independent.log` |
 | 关键文件现场哈希 | 5 个 team-lead 点名文件 + 冻结三文件 = 8/8 E=CURRENT MATCH | `37_d14_keyfiles_independent.log` |

@@ -9,7 +9,7 @@
 ## 0. 为什么这件事比 SRC-5 更难
 
 SRC-5 是"我们要创建的新秘密"，可以从产生那一刻起就按规矩来。
-ROLE-M 的凭据（`db.env:POSTGRES_PASSWORD`）是**已经存在**的：它已经以明文躺在 `db.env` 里，**已经在 `I:\GCOS` 的历史备份里**（R-18）。所以 E-07 要解决的不是"如何安全地产生它"，而是"如何让 `credgen` 使用它，而不新增任何一条泄露通道"。
+ROLE-M 的凭据（`db.env:POSTGRES_PASSWORD`）是**已经存在**的：它已经以明文躺在 `db.env` 里，**已经在 `<BACKUP_ROOT>` 的历史备份里**（R-18）。所以 E-07 要解决的不是"如何安全地产生它"，而是"如何让 `credgen` 使用它，而不新增任何一条泄露通道"。
 
 这两件事的难度不同：前者可以设计，后者只能"不再扩大"。
 
@@ -122,7 +122,7 @@ ROLE-M 的凭据（`db.env:POSTGRES_PASSWORD`）是**已经存在**的：它已�
 DESIGN-PSEUDOCODE
 ─────────────────────────────────────────────
 dsn = "host=127.0.0.1 port=55432 dbname=gcos_dev user=<ROLE-M> "
-      "passfile=C:/Users/Administrator/.gcos_secrets/admin.pgpass "
+      "passfile=<USER_HOME>/.gcos_secrets/admin.pgpass "
       "connect_timeout=5 application_name=credgen"
 conn = psycopg2.connect(dsn)      # ← DSN 中无口令
 ─────────────────────────────────────────────

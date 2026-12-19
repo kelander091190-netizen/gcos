@@ -1,0 +1,132 @@
+{
+  "started_at": "2026-12-02T17:18:02.532Z",
+  "host": "127.0.0.1",
+  "port": 55432,
+  "admin_user": "gcos_test_admin",
+  "checks": {
+    "instance_identity": {
+      "db": "postgres",
+      "db_user": "gcos_test_admin",
+      "session_user": "gcos_test_admin",
+      "server_version": "16.6 (Debian 16.6-1.pgdg120+1)",
+      "server_version_num": 160006,
+      "server_addr": "172.17.0.2/32",
+      "server_port": 5432
+    },
+    "databases": [
+      {
+        "datname": "gcos_mvp05_rt_down_test",
+        "datallowconn": true,
+        "datistemplate": false,
+        "owner": "gcos_test_admin"
+      },
+      {
+        "datname": "gcos_mvp05_rt_test",
+        "datallowconn": true,
+        "datistemplate": false,
+        "owner": "gcos_test_app"
+      },
+      {
+        "datname": "gcos_mvp05_s2_test",
+        "datallowconn": true,
+        "datistemplate": false,
+        "owner": "gcos_test_app"
+      },
+      {
+        "datname": "postgres",
+        "datallowconn": true,
+        "datistemplate": false,
+        "owner": "gcos_test_admin"
+      }
+    ],
+    "roles": [
+      {
+        "rolname": "gcos_app",
+        "rolsuper": false,
+        "rolcanlogin": true,
+        "rolbypassrls": false,
+        "members": "{}"
+      },
+      {
+        "rolname": "gcos_test_admin",
+        "rolsuper": true,
+        "rolcanlogin": true,
+        "rolbypassrls": true,
+        "members": "{}"
+      },
+      {
+        "rolname": "gcos_test_app",
+        "rolsuper": false,
+        "rolcanlogin": true,
+        "rolbypassrls": false,
+        "members": "{}"
+      }
+    ]
+  },
+  "databases": {
+    "gcos_mvp05_rt_down_test": {
+      "owner": "gcos_test_admin",
+      "allow_conn": true,
+      "objects": {
+        "has_registry": true,
+        "has_0023": true,
+        "has_checkout_attempt": false,
+        "has_trust_anchor": false,
+        "has_fulfillment_bridge": false,
+        "has_tenant_fn": true,
+        "has_0024": false
+      },
+      "ledger": {
+        "registry": 50,
+        "current": 18,
+        "applied": 52,
+        "attempts": 38,
+        "blocking_attempts": 0
+      },
+      "extension_rows": [
+        {
+          "migration_key": "0023_payment_event_intake:DOWN",
+          "direction": "DOWN",
+          "file_rel": "infrastructure/db/0023_payment_event_intake.down.sql",
+          "expected_sha256": "82bdc0a91a0b931f61fd5c052ab2aba0e24aa67924b22cc783b96e373e217de4",
+          "step_order": 25
+        },
+        {
+          "migration_key": "0023_payment_event_intake:UP",
+          "direction": "UP",
+          "file_rel": "infrastructure/db/0023_payment_event_intake.sql",
+          "expected_sha256": "7aee7f8f390eb80668e1665af984c4fe87978f95474cecfc62b0877d75268ee8",
+          "step_order": 25
+        }
+      ]
+    },
+    "gcos_mvp05_rt_test": {
+      "owner": "gcos_test_app",
+      "allow_conn": true,
+      "objects": {
+        "has_registry": false,
+        "has_0023": false,
+        "has_checkout_attempt": true,
+        "has_trust_anchor": true,
+        "has_fulfillment_bridge": true,
+        "has_tenant_fn": true,
+        "has_0024": false
+      }
+    },
+    "gcos_mvp05_s2_test": {
+      "owner": "gcos_test_app",
+      "allow_conn": true,
+      "objects": {
+        "has_registry": false,
+        "has_0023": false,
+        "has_checkout_attempt": false,
+        "has_trust_anchor": false,
+        "has_fulfillment_bridge": false,
+        "has_tenant_fn": true,
+        "has_0024": false
+      }
+    }
+  },
+  "status": "PASS",
+  "finished_at": "2026-12-02T17:18:02.635Z"
+}

@@ -19,12 +19,12 @@
 
 | source id | 原路径 | 状态 | 处理 |
 |---|---|---|---|
-| website_oneclick_win_dir | I:/GCOS网站_Windows一鍵啟動版 | LOST | 移出 sources，记入 excluded_sources；Downloads 仅 GCOS-Win11一键启动包（名称不同，不冒充） |
-| website_oneclick_win_zip | I:/GCOS网站_Windows一鍵啟動版.zip | LOST | 同上，无精确同名 ZIP |
-| website_mvp_m7_dir | I:/GCOS-MVP-M7-完整可用版-端到端44測試全過 | LOST | 移出 sources，无同名目录副本 |
-| website_mvp_m7_zip | I:/GCOS-MVP-M7-完整可用版-端到端44測試全過.zip | LOST | 移出 sources，无同名 ZIP 副本 |
-| website_source_i_zip | I:/GCOS网站源码.zip | LOST | 移出 sources；GCOS.zip 等名称不同不冒充 |
-| archive_preexisting_unmanaged | I:/GCOS/GCOS_产出物分类打包_20261126.zip | EXCLUDED | 同名同 SHA 副本（c8eee09a…2c5b5c2）已由 archive_recovery_control 完整覆盖；不重定向制造重复，记 covered_by_source_id |
+| website_oneclick_win_dir | <BACKUP_ROOT>网站_Windows一鍵啟動版 | LOST | 移出 sources，记入 excluded_sources；Downloads 仅 GCOS-Win11一键启动包（名称不同，不冒充） |
+| website_oneclick_win_zip | <BACKUP_ROOT>网站_Windows一鍵啟動版.zip | LOST | 同上，无精确同名 ZIP |
+| website_mvp_m7_dir | <BACKUP_ROOT>-MVP-M7-完整可用版-端到端44測試全過 | LOST | 移出 sources，无同名目录副本 |
+| website_mvp_m7_zip | <BACKUP_ROOT>-MVP-M7-完整可用版-端到端44測試全過.zip | LOST | 移出 sources，无同名 ZIP 副本 |
+| website_source_i_zip | <BACKUP_ROOT>网站源码.zip | LOST | 移出 sources；GCOS.zip 等名称不同不冒充 |
+| archive_preexisting_unmanaged | <BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip | EXCLUDED | 同名同 SHA 副本（c8eee09a…2c5b5c2）已由 archive_recovery_control 完整覆盖；不重定向制造重复，记 covered_by_source_id |
 
 - 处理结果：5 项 LOST（不可恢复）+ 1 项 EXCLUDED（可恢复、已被覆盖）。
 - 防虚假成功：`sources` 由 52 降至 46，missing 由 6 降为 0；备份系统不会因这些已丢失资源产生虚假成功结果。
@@ -76,13 +76,13 @@
 ## 八、I 盘容量与文件系统
 
 - 文件系统：NTFS（卷标「文檔」）。
-- 容量：总 157.74 GiB，可用 157.64 GiB（已用 99 MB），当前 `I:/GCOS` 为空、备份目录 0 个。
-- 建议：格式化后可继续作为独立 BACKUP AREA；单次 payload 约 2.6 GiB，20 份轮换约需 53–70 GiB，157 GiB 充足；保持 `backup_root=I:/GCOS` 与 `staging_root` 同盘、NTFS、独占备份用途。
+- 容量：总 157.74 GiB，可用 157.64 GiB（已用 99 MB），当前 `<BACKUP_ROOT>` 为空、备份目录 0 个。
+- 建议：格式化后可继续作为独立 BACKUP AREA；单次 payload 约 2.6 GiB，20 份轮换约需 53–70 GiB，157 GiB 充足；保持 `backup_root=<BACKUP_ROOT>` 与 `staging_root` 同盘、NTFS、独占备份用途。
 
 ## 九、是否具备创建首份正式完整备份的条件
 
 - 判定：**具备（READY）**。
-- 依据：I 盘 157.64 GiB 可用且 NTFS；`I:/GCOS` 存在；46 个 source 全部有效、missing=0；脚本门禁与 POLICY-004 一致；CURRENT 指针可由首份备份的 set_current 初始化。
+- 依据：I 盘 157.64 GiB 可用且 NTFS；`<BACKUP_ROOT>` 存在；46 个 source 全部有效、missing=0；脚本门禁与 POLICY-004 一致；CURRENT 指针可由首份备份的 set_current 初始化。
 - 但按任务边界：本任务只改 AGENTS.md 与 config（脚本未改），按 POLICY-004 §3 与任务第四节，**不创建新的完整备份包**。首份正式完整备份应在首次真实代码变更后、以 `--code-change --code-change-summary` 触发创建。
 
 ## 十、最终状态

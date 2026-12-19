@@ -36,7 +36,7 @@
 - `STEP_UP_STATUS: PASS_WITH_GAPS`（Ticket body 绑定、审计 sink、多实例存储、服务不可用开关需 ChatGPT 决策 DEC-04/05）。
 - `HTTP_TICKET_STATUS: PASS_WITH_GAPS`（6 BLOCKED 已如实标注）。
 - `REPORT_CONSISTENCY_STATUS: PASS_WITH_GAPS`（REMEDIATION-002 逐份比对完成：HEAD/W3 模板复制/账户 L8/备份数字/一致性状态 5 项已修正，见 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；DEC-04/05 等 OPEN 项不计 PASS；原始失败保留）。
-- `BACKUP_STATUS: PASS`（最终实测 68,334 文件 / 以 `I:/GCOS/BACKUP_METADATA.json` 为准 / 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准，keyHash 44/44、restore 35/35；旧快照保留；未写入新备份）。
+- `BACKUP_STATUS: PASS`（最终实测 68,334 文件 / 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准，keyHash 44/44、restore 35/35；旧快照保留；未写入新备份）。
 - `SHA256_STATUS: PASS`（见 `SHA256SUMS` 与验证日志）。
 - `TEST_STATUS: PASS_WITH_GAPS`（I/K/L 正向、真实 MinIO、20 项浏览器全集未跑）。
 - `COMMERCIAL_RELEASE_STATUS: NOT_READY`。

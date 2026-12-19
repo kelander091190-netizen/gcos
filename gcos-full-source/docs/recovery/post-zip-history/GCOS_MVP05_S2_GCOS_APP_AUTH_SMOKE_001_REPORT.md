@@ -32,7 +32,7 @@
 
 | 要求 | 执行情况 |
 |---|---|
-| 仅使用既有 `db.env` 中的 `APP_PASSWORD` | ✅ 唯一口令来源为 `C:\Users\Administrator\.gcos_pg16_env\db.env` |
+| 仅使用既有 `db.env` 中的 `APP_PASSWORD` | ✅ 唯一口令来源为 `<USER_HOME>\.gcos_pg16_env\db.env` |
 | 对 `gcos_mvp05_s2_test` 执行**一次** `gcos_app` 认证探测 | ✅ 一次，失败，未重试 |
 | 核对目标容器、数据库、端口和冻结身份 | ✅ 见 §2 |
 | 用既有 `test-db.config.ts` 的解析逻辑读取，**不得 shell source** | ✅ 调用其导出的 `loadTestDbEnvFile()`；未使用 `source`/`. ` 等 shell 内建 |

@@ -1,0 +1,480 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/lib/w3/api.ts	2026-12-11 02:34:24.978339300 +0800
++++ apps/web/src/lib/w3/api.ts	2026-12-11 18:12:45.199905100 +0800
+@@ -9,16 +9,24 @@
+  *   字段缺失时保留空值并在 UI 上呈现为「未知」，绝不编造状态或数值。
+  *   一旦真实后端返回字段与猜测不同，只需要改这里的 normalize 函数。
+  */
+-import { API_PATHS, fillPath } from "@/lib/api-endpoints";
+-import { apiDelete, apiGet, apiPatch, apiPost, type ApiResult } from "@/lib/api-client";
++import { API_PATHS, fillPath } from '@/lib/api-endpoints';
++import { apiDelete, apiGet, apiPatch, apiPost, type ApiResult } from '@/lib/api-client';
+ 
+-import { SCHEMA_BY_TYPE } from "./registry";
+-import type { BlockNode, PageDoc, PageStatus, SiteDoc } from "./types";
++import {
++  parsePublishState,
++  parseReleaseSummaries,
++  type PublishState,
++  type ReleaseSummary,
++} from './release-view';
++import { SCHEMA_BY_TYPE } from './registry';
++import type { BlockNode, PageDoc, PageStatus, SiteDoc } from './types';
++
++export type { PublishState, ReleaseSummary } from './release-view';
+ 
+ /* ------------------------------ 通用解析 ------------------------------ */
+ 
+ function asRecord(value: unknown): Record<string, unknown> | null {
+-  return value && typeof value === "object" && !Array.isArray(value)
++  return value && typeof value === 'object' && !Array.isArray(value)
+     ? (value as Record<string, unknown>)
+     : null;
+ }
+@@ -28,16 +36,16 @@
+   if (Array.isArray(data)) return data;
+   const record = asRecord(data);
+   if (!record) return [];
+-  for (const key of ["items", "pages", "websites", "list", "results", "rows", "data"]) {
++  for (const key of ['items', 'pages', 'websites', 'list', 'results', 'rows', 'data']) {
+     if (Array.isArray(record[key])) return record[key] as unknown[];
+   }
+   return [];
+ }
+ 
+-function pickString(record: Record<string, unknown>, keys: string[], fallback = ""): string {
++function pickString(record: Record<string, unknown>, keys: string[], fallback = ''): string {
+   for (const key of keys) {
+     const value = record[key];
+-    if (typeof value === "string" && value) return value;
++    if (typeof value === 'string' && value) return value;
+   }
+   return fallback;
+ }
+@@ -45,7 +53,7 @@
+ function pickBool(record: Record<string, unknown>, keys: string[], fallback = false): boolean {
+   for (const key of keys) {
+     const value = record[key];
+-    if (typeof value === "boolean") return value;
++    if (typeof value === 'boolean') return value;
+   }
+   return fallback;
+ }
+@@ -53,7 +61,7 @@
+ /** blocks 可能是数组、也可能是 JSON 字符串（不同实现都见过），两种都接受。 */
+ export function parseBlocks(input: unknown): BlockNode[] {
+   let value = input;
+-  if (typeof value === "string") {
++  if (typeof value === 'string') {
+     try {
+       value = JSON.parse(value);
+     } catch {
+@@ -66,16 +74,16 @@
+ 
+ function normalizeBlock(node: unknown, fallbackId: string): BlockNode {
+   const record = asRecord(node) ?? {};
+-  const type = typeof record.type === "string" ? record.type : "";
++  const type = typeof record.type === 'string' ? record.type : '';
+   const propsSource = asRecord(record.props) ?? asRecord(record.data) ?? {};
+   const children = Array.isArray(record.children)
+     ? record.children.map((child, i) => normalizeBlock(child, `${fallbackId}_${i}`))
+     : undefined;
+-  const id = typeof record.id === "string" && record.id ? record.id : fallbackId;
++  const id = typeof record.id === 'string' && record.id ? record.id : fallbackId;
+   return {
+     id,
+     type,
+-    ...(typeof record.v === "number" ? { v: record.v } : {}),
++    ...(typeof record.v === 'number' ? { v: record.v } : {}),
+     props: propsSource,
+     ...(children && children.length > 0 ? { children } : {}),
+   };
+@@ -86,7 +94,7 @@
+   const out = new Set<string>();
+   const walk = (list: BlockNode[]) => {
+     for (const node of list) {
+-      if (!SCHEMA_BY_TYPE.has(node.type)) out.add(node.type || "(空类型)");
++      if (!SCHEMA_BY_TYPE.has(node.type)) out.add(node.type || '(空类型)');
+       if (node.children?.length) walk(node.children);
+     }
+   };
+@@ -106,22 +114,32 @@
+ function normalizeSite(raw: unknown): SiteSummary | null {
+   const record = asRecord(raw);
+   if (!record) return null;
+-  const id = pickString(record, ["id", "websiteId", "website_id"]);
++  const id = pickString(record, ['id', 'websiteId', 'website_id']);
+   if (!id) return null;
+   return {
+     id,
+-    name: pickString(record, ["name", "title"], "未命名网站"),
+-    slug: pickString(record, ["slug"]),
+-    status: pickString(record, ["status", "state"], "unknown"),
++    name: pickString(record, ['name', 'title'], '未命名网站'),
++    slug: pickString(record, ['slug']),
++    status: pickString(record, ['status', 'state'], 'unknown'),
+   };
+ }
+ 
+ export async function listSites(): Promise<ApiResult<SiteSummary[]>> {
+   const res = await apiGet<unknown>(API_PATHS.website.website_get);
+   if (!res.ok) return res;
+-  const sites = pickArray(res.data)
+-    .map(normalizeSite)
+-    .filter((s): s is SiteSummary => s !== null);
++  // P27-FIX-01: GET /website resolves to getMine(). A tenant has at most one
++  // website, so the backend returns a SINGLE website object (or null), not an
++  // array. pickArray() alone turned that object into [] and the editor falsely
++  // reported "还没有网站" for every real merchant. Accept both shapes here
++  // (local fix only; the shared pickArray stays strict for templates/pages/files).
++  let raw = pickArray(res.data);
++  if (raw.length === 0) {
++    const single = asRecord(res.data);
++    if (single && typeof single.id === 'string' && single.id.length > 0) {
++      raw = [single];
++    }
++  }
++  const sites = raw.map(normalizeSite).filter((s): s is SiteSummary => s !== null);
+   return { ...res, data: sites };
+ }
+ 
+@@ -147,21 +165,21 @@
+ }
+ 
+ function normalizeStatus(raw: string): PageStatus {
+-  if (raw === "published" || raw === "draft") return raw;
+-  return "unknown";
++  if (raw === 'published' || raw === 'draft') return raw;
++  return 'unknown';
+ }
+ 
+ function normalizePageSummary(raw: unknown, index: number): PageSummary | null {
+   const record = asRecord(raw);
+   if (!record) return null;
+-  const id = pickString(record, ["id", "pageId", "page_id"]);
++  const id = pickString(record, ['id', 'pageId', 'page_id']);
+   if (!id) return null;
+   return {
+     id,
+-    slug: pickString(record, ["slug", "path"], `page-${index + 1}`),
+-    title: pickString(record, ["title", "name"], `页面 ${index + 1}`),
+-    isHome: pickBool(record, ["isHome", "is_home"]),
+-    status: normalizeStatus(pickString(record, ["status", "state"])),
++    slug: pickString(record, ['slug', 'path'], `page-${index + 1}`),
++    title: pickString(record, ['title', 'name'], `页面 ${index + 1}`),
++    isHome: pickBool(record, ['isHome', 'is_home']),
++    status: normalizeStatus(pickString(record, ['status', 'state'])),
+   };
+ }
+ 
+@@ -192,7 +210,7 @@
+   const themeSource = asRecord(page.themeTokens ?? page.theme_tokens ?? page.theme) ?? {};
+   const themeTokens: Record<string, string> = {};
+   for (const [key, value] of Object.entries(themeSource)) {
+-    if (typeof value === "string") themeTokens[key] = value;
++    if (typeof value === 'string') themeTokens[key] = value;
+   }
+   return {
+     ...res,
+@@ -215,7 +233,7 @@
+ export async function saveDraft(
+   pageId: string,
+   blocks: BlockNode[],
+-  themeTokens: Record<string, string>
++  themeTokens: Record<string, string>,
+ ): Promise<ApiResult<unknown>> {
+   const path = fillPath(API_PATHS.website.website_pages_pageId_draft_patch, { pageId });
+   return apiPatch<unknown>(path, { blocks, themeTokens });
+@@ -223,7 +241,7 @@
+ 
+ export async function createPage(
+   websiteId: string,
+-  input: { slug: string; title?: string; isHome?: boolean }
++  input: { slug: string; title?: string; isHome?: boolean },
+ ): Promise<ApiResult<PageSummary | null>> {
+   const path = fillPath(API_PATHS.website.website_websiteId_pages_post, { websiteId });
+   const res = await apiPost<unknown>(path, input);
+@@ -235,7 +253,7 @@
+ 
+ export async function renamePage(
+   pageId: string,
+-  input: { title?: string; slug?: string }
++  input: { title?: string; slug?: string },
+ ): Promise<ApiResult<unknown>> {
+   const path = fillPath(API_PATHS.website.website_pages_pageId_patch, { pageId });
+   return apiPatch<unknown>(path, input);
+@@ -251,42 +269,21 @@
+   return apiPost<unknown>(path, {});
+ }
+ 
+-export async function reorderPages(websiteId: string, pageIds: string[]): Promise<ApiResult<unknown>> {
++export async function reorderPages(
++  websiteId: string,
++  pageIds: string[],
++): Promise<ApiResult<unknown>> {
+   const path = fillPath(API_PATHS.website.website_websiteId_pages_reorder_post, { websiteId });
+   return apiPost<unknown>(path, { pageIds });
+ }
+ 
+ /* ------------------------------ 发布与版本 ------------------------------ */
+ 
+-export interface PublishState {
+-  published: boolean;
+-  slug: string;
+-  publishedAt?: string;
+-  version?: string;
+-  raw: unknown;
+-}
+-
+ export async function getPublishState(websiteId: string): Promise<ApiResult<PublishState>> {
+   const path = fillPath(API_PATHS.website.website_websiteId_publish_get, { websiteId });
+   const res = await apiGet<unknown>(path);
+   if (!res.ok) return res;
+-  const record = asRecord(res.data) ?? {};
+-  const release = asRecord(record.release) ?? record;
+-  const version =
+-    typeof release.version === "number"
+-      ? String(release.version)
+-      : pickString(release, ["version", "releaseVersion", "release_version"]);
+-  const publishedAt = pickString(release, ["publishedAt", "published_at", "createdAt", "created_at"]);
+-  return {
+-    ...res,
+-    data: {
+-      published: pickBool(record, ["published", "isPublished", "is_published"], Boolean(version)),
+-      slug: pickString(record, ["slug", "websiteSlug"], ""),
+-      ...(publishedAt ? { publishedAt } : {}),
+-      ...(version ? { version } : {}),
+-      raw: res.data,
+-    },
+-  };
++  return { ...res, data: parsePublishState(res.data) };
+ }
+ 
+ export async function publishSite(websiteId: string, note?: string): Promise<ApiResult<unknown>> {
+@@ -299,32 +296,14 @@
+   return apiPost<unknown>(path, {});
+ }
+ 
+-export interface ReleaseSummary {
+-  id: string;
+-  version: string;
+-  createdAt?: string;
+-  note?: string;
+-  isCurrent: boolean;
+-}
+-
+-export async function listReleases(websiteId: string): Promise<ApiResult<ReleaseSummary[]>> {
++export async function listReleases(
++  websiteId: string,
++  currentReleaseId?: string | null,
++): Promise<ApiResult<ReleaseSummary[]>> {
+   const path = fillPath(API_PATHS.website.website_websiteId_releases_get, { websiteId });
+   const res = await apiGet<unknown>(path);
+   if (!res.ok) return res;
+-  const releases = pickArray(res.data).map((raw, index) => {
+-    const record = asRecord(raw) ?? {};
+-    return {
+-      id: pickString(record, ["id", "releaseId", "release_id"], `r${index}`),
+-      version:
+-        typeof record.version === "number"
+-          ? String(record.version)
+-          : pickString(record, ["version", "releaseVersion"], `v${index + 1}`),
+-      ...(pickString(record, ["createdAt", "created_at", "publishedAt"]) ? { createdAt: pickString(record, ["createdAt", "created_at", "publishedAt"]) } : {}),
+-      ...(pickString(record, ["note", "message"]) ? { note: pickString(record, ["note", "message"]) } : {}),
+-      isCurrent: pickBool(record, ["isCurrent", "current", "isLatest"]),
+-    };
+-  });
+-  return { ...res, data: releases };
++  return { ...res, data: parseReleaseSummaries(res.data, currentReleaseId) };
+ }
+ 
+ /** 回滚语义在契约中未说明（无请求体、无版本参数），调用前必须由用户确认。 */
+@@ -353,11 +332,11 @@
+   return {
+     ...res,
+     data: {
+-      seoTitle: pickString(settings, ["seoTitle", "seo_title"]),
+-      seoDescription: pickString(settings, ["seoDescription", "seo_description"]),
+-      ogImage: pickString(settings, ["ogImage", "og_image"]),
+-      favicon: pickString(settings, ["favicon"]),
+-      themePreset: pickString(settings, ["themePreset", "theme_preset"]),
++      seoTitle: pickString(settings, ['seoTitle', 'seo_title']),
++      seoDescription: pickString(settings, ['seoDescription', 'seo_description']),
++      ogImage: pickString(settings, ['ogImage', 'og_image']),
++      favicon: pickString(settings, ['favicon']),
++      themePreset: pickString(settings, ['themePreset', 'theme_preset']),
+       raw: res.data,
+     },
+   };
+@@ -365,7 +344,7 @@
+ 
+ export async function updateSettings(
+   websiteId: string,
+-  patch: Partial<Omit<SiteSettings, "raw">>
++  patch: Partial<Omit<SiteSettings, 'raw'>>,
+ ): Promise<ApiResult<unknown>> {
+   const path = fillPath(API_PATHS.website.website_websiteId_settings_patch, { websiteId });
+   return apiPatch<unknown>(path, patch);
+@@ -388,23 +367,29 @@
+     .map((raw, index) => {
+       const record = asRecord(raw);
+       if (!record) return null;
+-      const id = pickString(record, ["id", "templateId", "template_id", "slug"]);
++      const id = pickString(record, ['id', 'templateId', 'template_id', 'slug']);
+       if (!id) return null;
+       const pageCount =
+-        typeof record.pageCount === "number"
++        typeof record.pageCount === 'number'
+           ? record.pageCount
+-          : typeof record.pages === "number"
++          : typeof record.pages === 'number'
+             ? record.pages
+             : Array.isArray(record.pages)
+               ? record.pages.length
+               : undefined;
+       return {
+         id,
+-        name: pickString(record, ["name", "title"], `模板 ${index + 1}`),
+-        ...(pickString(record, ["description", "summary"]) ? { description: pickString(record, ["description", "summary"]) } : {}),
+-        ...(pickString(record, ["category", "type"]) ? { category: pickString(record, ["category", "type"]) } : {}),
++        name: pickString(record, ['name', 'title'], `模板 ${index + 1}`),
++        ...(pickString(record, ['description', 'summary'])
++          ? { description: pickString(record, ['description', 'summary']) }
++          : {}),
++        ...(pickString(record, ['category', 'type'])
++          ? { category: pickString(record, ['category', 'type']) }
++          : {}),
+         ...(pageCount !== undefined ? { pageCount } : {}),
+-        ...(pickString(record, ["coverUrl", "cover", "thumbnail"]) ? { coverUrl: pickString(record, ["coverUrl", "cover", "thumbnail"]) } : {}),
++        ...(pickString(record, ['coverUrl', 'cover', 'thumbnail'])
++          ? { coverUrl: pickString(record, ['coverUrl', 'cover', 'thumbnail']) }
++          : {}),
+       };
+     })
+     .filter((t): t is TemplateSummary => t !== null);
+@@ -416,12 +401,17 @@
+  * 契约里两个入口的请求体都不清晰（{template: object} / {templateId, websiteId}），
+  * 这里采用带 templateId 的那个，并按契约字段名提交；失败原样上报。
+  */
+-export async function importTemplate(templateId: string, websiteId: string): Promise<ApiResult<unknown>> {
++export async function importTemplate(
++  templateId: string,
++  websiteId: string,
++): Promise<ApiResult<unknown>> {
+   const path = fillPath(API_PATHS.website.website_templates_templateId_import_post, { templateId });
+   return apiPost<unknown>(path, { templateId, websiteId });
+ }
+ 
+-export async function themePresets(): Promise<ApiResult<Array<{ id: string; name: string; tokens: Record<string, string> }>>> {
++export async function themePresets(): Promise<
++  ApiResult<Array<{ id: string; name: string; tokens: Record<string, string> }>>
++> {
+   const res = await apiGet<unknown>(API_PATHS.website.website_theme_presets_get);
+   if (!res.ok) return res;
+   const presets = pickArray(res.data).map((raw, index) => {
+@@ -429,11 +419,11 @@
+     const tokensSource = asRecord(record.tokens) ?? {};
+     const tokens: Record<string, string> = {};
+     for (const [key, value] of Object.entries(tokensSource)) {
+-      if (typeof value === "string") tokens[key] = value;
++      if (typeof value === 'string') tokens[key] = value;
+     }
+     return {
+-      id: pickString(record, ["id", "preset", "key"], `preset-${index}`),
+-      name: pickString(record, ["name", "label"], `预设 ${index + 1}`),
++      id: pickString(record, ['id', 'preset', 'key'], `preset-${index}`),
++      name: pickString(record, ['name', 'label'], `预设 ${index + 1}`),
+       tokens,
+     };
+   });
+@@ -458,15 +448,23 @@
+     .map((raw) => {
+       const record = asRecord(raw);
+       if (!record) return null;
+-      const id = pickString(record, ["id", "productId", "product_id"]);
++      const id = pickString(record, ['id', 'productId', 'product_id']);
+       if (!id) return null;
+       return {
+         id,
+-        title: pickString(record, ["title", "name"], "未命名商品"),
+-        ...(pickString(record, ["status", "state"]) ? { status: pickString(record, ["status", "state"]) } : {}),
+-        ...(pickString(record, ["priceLabel", "price_display"]) ? { priceLabel: pickString(record, ["priceLabel", "price_display"]) } : {}),
+-        ...(pickString(record, ["imageUrl", "coverUrl", "image"]) ? { imageUrl: pickString(record, ["imageUrl", "coverUrl", "image"]) } : {}),
+-        ...(pickString(record, ["summary", "description"]) ? { summary: pickString(record, ["summary", "description"]) } : {}),
++        title: pickString(record, ['title', 'name'], '未命名商品'),
++        ...(pickString(record, ['status', 'state'])
++          ? { status: pickString(record, ['status', 'state']) }
++          : {}),
++        ...(pickString(record, ['priceLabel', 'price_display'])
++          ? { priceLabel: pickString(record, ['priceLabel', 'price_display']) }
++          : {}),
++        ...(pickString(record, ['imageUrl', 'coverUrl', 'image'])
++          ? { imageUrl: pickString(record, ['imageUrl', 'coverUrl', 'image']) }
++          : {}),
++        ...(pickString(record, ['summary', 'description'])
++          ? { summary: pickString(record, ['summary', 'description']) }
++          : {}),
+       };
+     })
+     .filter((p): p is MerchantProduct => p !== null);
+@@ -489,15 +487,21 @@
+     .map((raw) => {
+       const record = asRecord(raw);
+       if (!record) return null;
+-      const id = pickString(record, ["id", "fileId", "file_id"]);
++      const id = pickString(record, ['id', 'fileId', 'file_id']);
+       if (!id) return null;
+       return {
+         id,
+-        name: pickString(record, ["name", "filename"], "未命名文件"),
+-        ...(pickString(record, ["url", "publicUrl"]) ? { url: pickString(record, ["url", "publicUrl"]) } : {}),
+-        ...(pickString(record, ["contentType", "content_type", "mime"]) ? { contentType: pickString(record, ["contentType", "content_type", "mime"]) } : {}),
+-        ...(typeof record.sizeBytes === "number" ? { sizeBytes: record.sizeBytes } : {}),
+-        ...(pickString(record, ["status", "scanStatus"]) ? { status: pickString(record, ["status", "scanStatus"]) } : {}),
++        name: pickString(record, ['name', 'filename'], '未命名文件'),
++        ...(pickString(record, ['url', 'publicUrl'])
++          ? { url: pickString(record, ['url', 'publicUrl']) }
++          : {}),
++        ...(pickString(record, ['contentType', 'content_type', 'mime'])
++          ? { contentType: pickString(record, ['contentType', 'content_type', 'mime']) }
++          : {}),
++        ...(typeof record.sizeBytes === 'number' ? { sizeBytes: record.sizeBytes } : {}),
++        ...(pickString(record, ['status', 'scanStatus'])
++          ? { status: pickString(record, ['status', 'scanStatus']) }
++          : {}),
+       };
+     })
+     .filter((f): f is MediaFile => f !== null);
+@@ -540,25 +544,27 @@
+   const pages = rawPages.map((raw, index) => {
+     const page = asRecord(raw) ?? {};
+     return {
+-      slug: pickString(page, ["slug"], index === 0 ? "" : `page-${index + 1}`),
+-      title: pickString(page, ["title"], `页面 ${index + 1}`),
+-      isHome: pickBool(page, ["isHome", "is_home"], index === 0),
++      slug: pickString(page, ['slug'], index === 0 ? '' : `page-${index + 1}`),
++      title: pickString(page, ['title'], `页面 ${index + 1}`),
++      isHome: pickBool(page, ['isHome', 'is_home'], index === 0),
+       blocks: parseBlocks(page.blocks ?? page.draftBlocks ?? page.content),
+     };
+   });
+   const themeSource = asRecord(site.themeTokens ?? site.theme_tokens ?? site.theme) ?? {};
+   const themeTokens: Record<string, string> = {};
+   for (const [key, value] of Object.entries(themeSource)) {
+-    if (typeof value === "string") themeTokens[key] = value;
++    if (typeof value === 'string') themeTokens[key] = value;
+   }
+   return {
+     ...res,
+     data: {
+       slug,
+-      title: pickString(site, ["name", "title"], slug),
++      title: pickString(site, ['name', 'title'], slug),
+       pages,
+       themeTokens,
+-      ...(pickString(site, ["storeSlug", "store_slug"]) ? { storeSlug: pickString(site, ["storeSlug", "store_slug"]) } : {}),
++      ...(pickString(site, ['storeSlug', 'store_slug'])
++        ? { storeSlug: pickString(site, ['storeSlug', 'store_slug']) }
++        : {}),
+     },
+   };
+ }

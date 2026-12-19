@@ -1,0 +1,692 @@
+{
+  "schema": "gcos.phase30.browser-e2e.trace.v1",
+  "kind": "simplified-event-log",
+  "note": "Ordered CDP/DOM/API/screenshot events with ISO timestamps. This is NOT a CDP Tracing domain capture; no such claim is made.",
+  "generatedAt": "2026-12-12T14:23:33.923Z",
+  "events": [
+    {
+      "at": "2026-12-12T14:23:19.916Z",
+      "step": null,
+      "type": "preflight",
+      "detail": "{\"apiReachable\":true,\"apiHealth\":{\"status\":200,\"ok\":true,\"code\":null},\"webReachable\":true,\"webHealth\":{\"status\":200,\"path\":\"/\"},\"edgeAvailable\":true}"
+    },
+    {
+      "at": "2026-12-12T14:23:20.398Z",
+      "step": "01",
+      "type": "step_start",
+      "detail": "{\"id\":\"01\",\"title\":\"公开首页\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:20.737Z",
+      "step": "01",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.103Z",
+      "step": "01",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.215Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_h1\",\"ok\":true,\"detail\":\"你的创意，值得一套完整的商业系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.216Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_title_gcos\",\"ok\":true,\"detail\":\"GCOS · 全球创作者商业操作系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.216Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_lang\",\"ok\":true,\"detail\":\"zh-CN\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.216Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_url\",\"ok\":true,\"detail\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.216Z",
+      "step": "01",
+      "type": "step_pass",
+      "detail": "{\"id\":\"01\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.336Z",
+      "step": "01",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/01-public-home.png\",\"bytes\":218119,\"sha256\":\"99afd2e5c7a20a70256cb098b1956270c5bbd3957053182e37a623d9d8a7c281\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.336Z",
+      "step": "02",
+      "type": "step_start",
+      "detail": "{\"id\":\"02\",\"title\":\"登录商户后台\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.462Z",
+      "step": "02",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/login\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.768Z",
+      "step": "02",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.893Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_form_present\",\"ok\":true,\"detail\":\"{\\\"email\\\":true,\\\"password\\\":true,\\\"submit\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.909Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_submit_clicked\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"登录\\\",\\\"count\\\":1}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:21.995Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/v1/auth/login\",\"status\":201}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.224Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_api_2xx\",\"ok\":true,\"detail\":\"{\\\"status\\\":201,\\\"path\\\":\\\"/api/v1/auth/login\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.252Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/auth/me\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.253Z",
+      "step": "02",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/auth/me\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.253Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"auth_me_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.253Z",
+      "step": "02",
+      "type": "step_pass",
+      "detail": "{\"id\":\"02\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.372Z",
+      "step": "02",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/02-login.png\",\"bytes\":160351,\"sha256\":\"6eeb8deb0f892a54b62c92dc5635f8cbb038bceb19a063d0e19eb60fd77ebff7\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:22.372Z",
+      "step": "03",
+      "type": "step_start",
+      "detail": "{\"id\":\"03\",\"title\":\"建站中心 / 网站列表\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.238Z",
+      "step": "03",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.588Z",
+      "step": "03",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.701Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"site_hub_header\",\"ok\":true,\"detail\":\"演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\\nCOMMERCIAL_RELEASE: NOT_READY\\nGCOS\\n商户后台\\nStudi\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.701Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"site_hub_w1_w2_w3\",\"ok\":true,\"detail\":\"[\\\"/dashboard/website/quick\\\",\\\"/dashboard/website/template\\\",\\\"/dashboard/website/editor\\\",\\\"/dashboard/website/editor\\\"]\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.740Z",
+      "step": "03",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.752Z",
+      "step": "03",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.752Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"website_list_api_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.752Z",
+      "step": "03",
+      "type": "assertion",
+      "detail": "{\"name\":\"website_id_present\",\"ok\":true,\"detail\":\"01M9D8S88NTGS95GS9TQYTAT74\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.752Z",
+      "step": "03",
+      "type": "step_pass",
+      "detail": "{\"id\":\"03\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.864Z",
+      "step": "03",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/03-site-list.png\",\"bytes\":217267,\"sha256\":\"700b81d57bfdd94fb4ea95afdc9d872eea1f1f5147f90ea32de41e7d6287ab11\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.864Z",
+      "step": "04",
+      "type": "step_start",
+      "detail": "{\"id\":\"04\",\"title\":\"进入编辑器（真实 live 会话）\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.885Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.885Z",
+      "step": "04",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:24.885Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"pages_api_ok\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.189Z",
+      "step": "04",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.526Z",
+      "step": "04",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.688Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.702Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.709Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.712Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.727Z",
+      "step": "04",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.832Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_canvas_present\",\"ok\":true,\"detail\":\"演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\\nCOMMERCIAL_RELEASE: NOT_READY\\nPhase23 Fictional Site\\n/w/p23-site-1796815495\\nPhase23 F\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.838Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_live_not_demo\",\"ok\":true,\"detail\":\"者\\n秀作品\\n7\\n营销\\n促转化\\n8\\n商品数据：已连接\\n\\nanchor VISDIM-20261212115249604\\n\\nVISDIM-20261212115249604\\n100%\\n适应\\n桌面 · 1240px\\n2 个区块\\n商品：真实接口\\n后端已连接\\n⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除 · 自动保存已开启\\n属性设置\\nPhase23 Fictional Home · 2 个区块\\n\\n选中画布里的组件\\n\\n这里的属性表单会根据组件类型动态生成， 只显示该组件真实支持、且会被服务端接受的字段。\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.838Z",
+      "step": "04",
+      "type": "assertion",
+      "detail": "{\"name\":\"editor_load_api_calls\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"path\\\":\\\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.838Z",
+      "step": "04",
+      "type": "step_pass",
+      "detail": "{\"id\":\"04\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.967Z",
+      "step": "04",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/04-editor-live.png\",\"bytes\":126995,\"sha256\":\"053332441dbe414b3c1d05c5d685b6680741a39ba24426e2c9ff44e6e199e3a3\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.967Z",
+      "step": "25",
+      "type": "step_start",
+      "detail": "{\"id\":\"25\",\"title\":\"视觉编辑边界、吸附、参考线、设备独立与一致性\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.984Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:25.985Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.000Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.002Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":400,\"ok\":false,\"code\":\"WEBSITE_BLOCK_INVALID\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.002Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_out_of_range_fail_closed\",\"ok\":true,\"detail\":\"{\\\"status\\\":400,\\\"code\\\":\\\"WEBSITE_BLOCK_INVALID\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.018Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.018Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.038Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.039Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.039Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_boundary_draft_write\",\"ok\":true,\"detail\":\"{\\\"status\\\":200,\\\"code\\\":null}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.233Z",
+      "step": "25",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.579Z",
+      "step": "25",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.722Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.723Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.738Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.750Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.770Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.917Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_desktop_device_ready\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"桌面\\\",\\\"count\\\":100}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.919Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_canvas_unique_visible\",\"ok\":true,\"detail\":\"[{\\\"w\\\":767.56005859375,\\\"h\\\":35.959999084472656,\\\"state\\\":\\\"idle\\\"}]\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.961Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_block_selected\",\"ok\":true,\"detail\":\"true\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:26.997Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"insertion_guide_drag_dispatched\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"types\\\":[\\\"application/x-gcos-move\\\",\\\"text/plain\\\"],\\\"canvas\\\":\\\"idle\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.015Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"insertion_guides_measured\",\"ok\":true,\"detail\":\"{\\\"state\\\":\\\"active\\\",\\\"overlay\\\":true,\\\"scope\\\":\\\"页面\\\",\\\"rootCount\\\":1,\\\"lineCount\\\":3,\\\"visibleLines\\\":3,\\\"dtTypes\\\":[\\\"application/x-gcos-move\\\",\\\"text/plain\\\"],\\\"sourceDraggable\\\":\\\"true\\\",\\\"rootVisible\\\":true,\\\"rootRectWidth\\\":767.56005859375,\\\"wrapperWidth\\\":\\\"1240px\\\",\\\"transform\\\":\\\"none\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.119Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_x_probe_dispatched\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"axis\\\":\\\"x\\\",\\\"dx\\\":-76.75408935546875,\\\"dy\\\":0,\\\"before\\\":{\\\"x\\\":10,\\\"y\\\":10},\\\"during\\\":{\\\"x\\\":0,\\\"y\\\":10,\\\"snapX\\\":\\\"right-right\\\",\\\"snapY\\\":\\\"\\\",\\\"targetX\\\":\\\"p30fc_visual_anchor\\\",\\\"targetY\\\":\\\"\\\"},\\\"state\\\":\\\"active\\\",\\\"count\\\":1,\\\"insertionState\\\":\\\"idle\\\",\\\"insertionOverlay\\\":false,\\\"overlayCount\\\":1,\\\"description\\\":\\\"x:right-right->p30fc_visual_anchor@1238\\\",\\\"lines\\\":[{\\\"axis\\\":\\\"x\\\",\\\"position\\\":1238,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"right-right\\\",\\\"visible\\\":true}]}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.119Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_x_guide_visible\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"axis\\\":\\\"x\\\",\\\"dx\\\":-76.75408935546875,\\\"dy\\\":0,\\\"before\\\":{\\\"x\\\":10,\\\"y\\\":10},\\\"during\\\":{\\\"x\\\":0,\\\"y\\\":10,\\\"snapX\\\":\\\"right-right\\\",\\\"snapY\\\":\\\"\\\",\\\"targetX\\\":\\\"p30fc_visual_anchor\\\",\\\"targetY\\\":\\\"\\\"},\\\"state\\\":\\\"active\\\",\\\"count\\\":1,\\\"insertionState\\\":\\\"idle\\\",\\\"insertionOverlay\\\":false,\\\"overlayCount\\\":1,\\\"description\\\":\\\"x:right-right->p30fc_visual_anchor@1238\\\",\\\"lines\\\":[{\\\"axis\\\":\\\"x\\\",\\\"position\\\":1238,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"right-right\\\",\\\"visible\\\":true}]}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.119Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_x_targets_other_block\",\"ok\":true,\"detail\":\"{\\\"lines\\\":[{\\\"axis\\\":\\\"x\\\",\\\"position\\\":1238,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"right-right\\\",\\\"visible\\\":true}],\\\"during\\\":{\\\"x\\\":0,\\\"y\\\":10,\\\"snapX\\\":\\\"right-right\\\",\\\"snapY\\\":\\\"\\\",\\\"targetX\\\":\\\"p30fc_visual_anchor\\\",\\\"targetY\\\":\\\"\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.119Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_distinct_from_insertion_guide\",\"ok\":true,\"detail\":\"{\\\"insertionState\\\":\\\"idle\\\",\\\"insertionOverlay\\\":false,\\\"overlayCount\\\":1}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.232Z",
+      "step": "25",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/27-position-alignment-x.png\",\"bytes\":157036,\"sha256\":\"8bdb9f4909773ef32f87b2949438f4335af90399c3d11eb58fb942fa8db90b2a\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.236Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_x_probe_cancelled\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.320Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_y_probe_dispatched\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"axis\\\":\\\"y\\\",\\\"dx\\\":0,\\\"dy\\\":-23.55999755859375,\\\"before\\\":{\\\"x\\\":10,\\\"y\\\":10},\\\"during\\\":{\\\"x\\\":10,\\\"y\\\":-30,\\\"snapX\\\":\\\"\\\",\\\"snapY\\\":\\\"bottom-bottom\\\",\\\"targetX\\\":\\\"\\\",\\\"targetY\\\":\\\"p30fc_visual_anchor\\\"},\\\"state\\\":\\\"active\\\",\\\"count\\\":1,\\\"insertionState\\\":\\\"idle\\\",\\\"insertionOverlay\\\":false,\\\"overlayCount\\\":1,\\\"description\\\":\\\"y:bottom-bottom->p30fc_visual_anchor@60\\\",\\\"lines\\\":[{\\\"axis\\\":\\\"y\\\",\\\"position\\\":60,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"bottom-bottom\\\",\\\"visible\\\":true}]}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.320Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_y_guide_visible\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"axis\\\":\\\"y\\\",\\\"dx\\\":0,\\\"dy\\\":-23.55999755859375,\\\"before\\\":{\\\"x\\\":10,\\\"y\\\":10},\\\"during\\\":{\\\"x\\\":10,\\\"y\\\":-30,\\\"snapX\\\":\\\"\\\",\\\"snapY\\\":\\\"bottom-bottom\\\",\\\"targetX\\\":\\\"\\\",\\\"targetY\\\":\\\"p30fc_visual_anchor\\\"},\\\"state\\\":\\\"active\\\",\\\"count\\\":1,\\\"insertionState\\\":\\\"idle\\\",\\\"insertionOverlay\\\":false,\\\"overlayCount\\\":1,\\\"description\\\":\\\"y:bottom-bottom->p30fc_visual_anchor@60\\\",\\\"lines\\\":[{\\\"axis\\\":\\\"y\\\",\\\"position\\\":60,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"bottom-bottom\\\",\\\"visible\\\":true}]}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.320Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_y_targets_other_block\",\"ok\":true,\"detail\":\"{\\\"lines\\\":[{\\\"axis\\\":\\\"y\\\",\\\"position\\\":60,\\\"target\\\":\\\"p30fc_visual_anchor\\\",\\\"rule\\\":\\\"bottom-bottom\\\",\\\"visible\\\":true}],\\\"during\\\":{\\\"x\\\":10,\\\"y\\\":-30,\\\"snapX\\\":\\\"\\\",\\\"snapY\\\":\\\"bottom-bottom\\\",\\\"targetX\\\":\\\"\\\",\\\"targetY\\\":\\\"p30fc_visual_anchor\\\"}}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.378Z",
+      "step": "25",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/28-position-alignment-y.png\",\"bytes\":156497,\"sha256\":\"851310612d0dd7ab99ee63dd167cbe96b07a4a12df5356a76b31dbcb6b43bc65\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.381Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"position_alignment_y_probe_cancelled\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.421Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_pointer_drag_dispatched\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"selector\\\":\\\"[data-w3-position-handle=\\\\\\\"p30fc_visual_move\\\\\\\"]\\\",\\\"dx\\\":40,\\\"dy\\\":24}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.423Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_position_changed\",\"ok\":true,\"detail\":\"{\\\"x\\\":15.2,\\\"y\\\":50,\\\"guide\\\":\\\"idle\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.423Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_position_bounded\",\"ok\":true,\"detail\":\"{\\\"x\\\":15.2,\\\"y\\\":50,\\\"guide\\\":\\\"idle\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.423Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_position_snap_8px\",\"ok\":true,\"detail\":\"{\\\"beforeY\\\":10,\\\"afterY\\\":50}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.423Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"free_position_guides_clear_after_commit\",\"ok\":true,\"detail\":\"{\\\"insertionGuide\\\":\\\"idle\\\",\\\"positionGuideState\\\":\\\"idle\\\",\\\"note\\\":\\\"自由定位参考线已实测；提交后两套参考线均清理\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.718Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"mobile_device_position_independent\",\"ok\":true,\"detail\":\"-18.2\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.731Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"resize_pointer_dispatched\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"selector\\\":\\\"[data-w3-resize-handle=\\\\\\\"p30fc_visual_move\\\\\\\"]\\\",\\\"dx\\\":-240,\\\"dy\\\":0}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.732Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"width_snap_token\",\"ok\":true,\"detail\":\"60%\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.789Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_boundary_saved\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"保存\\\",\\\"count\\\":100}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.798Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"PATCH\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ/draft\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.967Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.968Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:27.968Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_positions_persisted_by_device\",\"ok\":true,\"detail\":\"{\\\"mobile\\\":{\\\"x\\\":-18.2,\\\"y\\\":36,\\\"enabled\\\":true},\\\"desktop\\\":{\\\"x\\\":15.2,\\\"y\\\":50,\\\"enabled\\\":true}}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.180Z",
+      "step": "25",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/dashboard/website/editor/01M9D8S88Y25Q9THQ7K9S0TTAZ\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.523Z",
+      "step": "25",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.657Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.658Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/files\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.666Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/products\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.674Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/pages\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.689Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/pages/01M9D8S88Y25Q9THQ7K9S0TTAZ\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.841Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_refresh_restores_position\",\"ok\":true,\"detail\":\"{\\\"enabled\\\":\\\"1\\\",\\\"x\\\":15.2,\\\"y\\\":50}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:28.925Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":201}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.105Z",
+      "step": "25",
+      "type": "api_response",
+      "detail": "{\"method\":\"GET\",\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.105Z",
+      "step": "25",
+      "type": "api_probe",
+      "detail": "{\"path\":\"/api/v1/website/01M9D8S88NTGS95GS9TQYTAT74/publish\",\"status\":200,\"ok\":true,\"code\":null}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.105Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_release_published\",\"ok\":true,\"detail\":\"{\\\"status\\\":200}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.358Z",
+      "step": "25",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/w/p23-site-1796815495\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.705Z",
+      "step": "25",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.815Z",
+      "step": "25",
+      "type": "assertion",
+      "detail": "{\"name\":\"visual_published_matches_position\",\"ok\":true,\"detail\":\"{\\\"enabled\\\":\\\"1\\\",\\\"x\\\":\\\"15.2\\\",\\\"y\\\":\\\"50\\\"}\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.815Z",
+      "step": "25",
+      "type": "step_pass",
+      "detail": "{\"id\":\"25\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.874Z",
+      "step": "25",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/25-visual-editing-boundaries.png\",\"bytes\":42891,\"sha256\":\"8408a719e52bbca383356dab2f99a591da3894c9764bf98b6c3065d6afe8fed5\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:29.874Z",
+      "step": null,
+      "type": "cleanup",
+      "detail": "{\"targets\":1}"
+    }
+  ]
+}

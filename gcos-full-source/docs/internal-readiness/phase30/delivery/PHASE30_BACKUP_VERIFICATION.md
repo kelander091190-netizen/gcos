@@ -2,8 +2,8 @@
 
 - TASK_ID: `GCOS-PHASE30-W3-CREATOR-BUILDER-FULL-PRODUCTIZATION-001`
 - Gate: BACKUP_GATE = **PASS**
-- 制度: 唯一权威源 E 盘工作区；唯一滚动备份 `I:\GCOS\CURRENT`；retention=1；无历史备份堆栈；不做重复 20GB 全量备份
-- 依据: `I:\GCOS\UPDATE_CURRENT.log`、`I:\GCOS\RESTORE_VERIFICATION.json/.tsv`、`docs/internal-readiness/phase30/baseline/PHASE30_BACKUP_*.tsv`
+- 制度: 唯一权威源 E 盘工作区；唯一滚动备份 `<BACKUP_ROOT>\CURRENT`；retention=1；无历史备份堆栈；不做重复 20GB 全量备份
+- 依据: `<BACKUP_ROOT>\UPDATE_CURRENT.log`、`<BACKUP_ROOT>\RESTORE_VERIFICATION.json/.tsv`、`docs/internal-readiness/phase30/baseline/PHASE30_BACKUP_*.tsv`
 
 ## 1. 初始化基线（`PHASE30_BACKUP_METADATA.json`）
 
@@ -24,7 +24,7 @@
 | 结果 | SUCCESS | SUCCESS | **BACKUP_RESULT: SUCCESS** |
 | 历史堆栈 | 无 | 无 | **无**（旧 CURRENT 作为隐藏增量 staging base 复用） |
 
-最终一次更新将 11 份 Phase30 正式交付文件 + 证据（共 40 文件）纳入 `I:\GCOS\CURRENT\docs\internal-readiness\phase30\delivery\`。Source 与 staging manifest 均匹配（5784 files）。`retention=1` 不变，无历史备份堆栈。
+最终一次更新将 11 份 Phase30 正式交付文件 + 证据（共 40 文件）纳入 `<BACKUP_ROOT>\CURRENT\docs\internal-readiness\phase30\delivery\`。Source 与 staging manifest 均匹配（5784 files）。`retention=1` 不变，无历史备份堆栈。
 
 注：交付文档生成于 05:48 实施快照之后，按“仅产出物增减→更新最新备份产出物”约定执行 06:19 再更新，确保 CURRENT 恢复点包含完整交付包。备份脚本采用 fail-safe 交换（校验不过不交换），期间因临时输出文件占用导致的两次失败均未破坏既有 CURRENT；清理后成功完成。
 
@@ -37,7 +37,7 @@
 | restoredFileCount | 13 |
 | passCount | 13 |
 | failCount | 0 |
-| 临时目录 | `I:\GCOS_RESTORE_VERIFY_20261212_055313`（已清理 PASS） |
+| 临时目录 | `<BACKUP_ROOT>_RESTORE_VERIFY_20261212_055313`（已清理 PASS） |
 
 抽样覆盖冻结三文件、package.json、pnpm-lock.yaml、迁移账本控制文件、Phase29 关键证据；source/current/restored 三方 SHA-256 一致。
 
@@ -49,7 +49,7 @@
 
 ## 5. 构建副作用清理
 
-`apps/web/tsconfig.json` 与 `apps/web/next-env.d.ts` 因 dev/build 自动写入临时 distDir 引用，已从 `I:\GCOS\CURRENT` 恢复基线：
+`apps/web/tsconfig.json` 与 `apps/web/next-env.d.ts` 因 dev/build 自动写入临时 distDir 引用，已从 `<BACKUP_ROOT>\CURRENT` 恢复基线：
 - `tsconfig.json` = `da35e9251e71115888c0a9b93e85c055466b8988a70243780018730e2001e3bf`
 - `next-env.d.ts` = `85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6`
 

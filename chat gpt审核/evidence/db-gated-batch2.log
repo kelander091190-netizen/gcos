@@ -1,0 +1,80 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
+
+ [32m✓[39m src/website/phase29-final-remediation.integration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 3694[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-001: omitting requireVersion can NOT bypass the mandatory baseline (400) [33m 591[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-001: normal baseline succeeds; stale baseline 409; DB keeps winner [33m 610[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-002: UTC token is timezone-independent and keeps 6 microsecond digits [33m 596[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-002-POOL: real non-UTC service pool — SHOW TIME ZONE / 6-digit token / CAS / cross-pool token parity [33m 611[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-003: explicit releaseId rollback to a non-current historical release [33m 658[2mms[22m[39m
+     [33m[2m✓[22m[39m FR-003-D9: release referencing a missing version fails closed (no partial/draft fallback) [33m 620[2mms[22m[39m
+ [32m✓[39m src/cart/cart.postgres.integration.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 518[2mms[22m[39m
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST DB IDENTITY] {"db":"gcos_test","cur":"gcos_app","su":"gcos_app","role_setting":"none","super_setting":"off"}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST APP ROLE ATTRS] {"rolsuper":false,"rolbypassrls":false}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)
+[22m[39m[OWNER-TEST gcos_dev] UNREACHABLE ECONNREFUSED => no dev DB exists to pollute
+[OWNER-TEST gcos_dev BASELINE] {"devReachable":false,"devFingerprint":{}}
+
+[90mstdout[2m | src/platform/platform-owner-bootstrap.test.ts[2m > [22m[2mMVP-04.1 PLATFORM_OWNER single-active-owner (real PG, independent processes)[2m > [22m[2mC1 concurrent bootstrap: exactly one winner per round, 20 rounds; no half-created rows
+[22m[39m[OWNER-TEST 20 ROUNDS] [{"round":1,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":2,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":3,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":4,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":5,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":6,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":7,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":8,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":9,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":10,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":11,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":12,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":13,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":14,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":15,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":16,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":17,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":18,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":19,"codes":[0,6],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0},{"round":20,"codes":[6,0],"owners":1,"winners":1,"users":1,"roles":1,"bootstrapAudits":1,"loserSessions":0,"loserUsers":0}]
+
+ [32m✓[39m src/platform/platform-owner-bootstrap.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 7838[2mms[22m[39m
+     [33m[2m✓[22m[39m C1 concurrent bootstrap: exactly one winner per round, 20 rounds; no half-created rows [33m 6331[2mms[22m[39m
+     [33m[2m✓[22m[39m E1 revoke current owner invalidates it; new owner can be created; old stays revoked [33m 428[2mms[22m[39m
+     [33m[2m✓[22m[39m G1 owner bootstrap/revoke are audited; log holds no secret and cannot be tampered [33m 467[2mms[22m[39m
+ [32m✓[39m src/website/phase29-audit-closure.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3030[2mms[22m[39m
+     [33m[2m✓[22m[39m A2-CONCURRENT: A and B share baseline; A wins, B gets 409, DB keeps A content [33m 643[2mms[22m[39m
+     [33m[2m✓[22m[39m A2-PRECISION: consecutive saves with returned updated_at baseline both succeed [33m 587[2mms[22m[39m
+     [33m[2m✓[22m[39m D2: release preview reads immutable version blocks, not current draft [33m 632[2mms[22m[39m
+     [33m[2m✓[22m[39m D5/D6: cross-website and cross-tenant release id are rejected [33m 626[2mms[22m[39m
+     [33m[2m✓[22m[39m D7/D8: unknown release fails safely; DB forbids any non-immutable release [33m 538[2mms[22m[39m
+ [32m✓[39m src/website/public-website.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 8237[2mms[22m[39m
+     [33m[2m✓[22m[39m A published website is readable anonymously; only public fields are returned [33m 609[2mms[22m[39m
+     [33m[2m✓[22m[39m An unpublished (never published) website is not readable (fail-closed 404) [33m 486[2mms[22m[39m
+     [33m[2m✓[22m[39m Unpublish removes public access immediately [33m 535[2mms[22m[39m
+     [33m[2m✓[22m[39m A suspended tenant website is not publicly readable [33m 536[2mms[22m[39m
+     [33m[2m✓[22m[39m Editing the draft after publish does NOT change public content [33m 562[2mms[22m[39m
+     [33m[2m✓[22m[39m Re-publish reflects the new release; rollback reflects the rolled-back release [33m 589[2mms[22m[39m
+     [33m[2m✓[22m[39m A release belonging to another website is rejected even if the id is known [33m 593[2mms[22m[39m
+     [33m[2m✓[22m[39m Tenant B cannot read Tenant A website by slug guess [33m 536[2mms[22m[39m
+     [33m[2m✓[22m[39m Product blocks resolve to REAL active products with authoritative price [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m A product that went inactive after publish is not shown [33m 574[2mms[22m[39m
+     [33m[2m✓[22m[39m Cross-tenant product never appears in the public catalog [33m 535[2mms[22m[39m
+     [33m[2m✓[22m[39m Only qualified (available+clean+final) referenced files appear in image_ids [33m 500[2mms[22m[39m
+     [33m[2m✓[22m[39m A file that becomes unqualified after publish is dropped from image_ids immediately [33m 566[2mms[22m[39m
+     [33m[2m✓[22m[39m Unauthorized / cross-tenant / non-referenced files are NOT resolvable by the image proxy [33m 530[2mms[22m[39m
+     [33m[2m✓[22m[39m Unknown / unsafe blocks in a tampered snapshot are skipped, not executed [33m 534[2mms[22m[39m
+ [32m✓[39m src/website/website-w2.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3096[2mms[22m[39m
+     [33m[2m✓[22m[39m cross-tenant page/settings/template operations are rejected (RLS) [33m 641[2mms[22m[39m
+     [33m[2m✓[22m[39m home page and the last remaining page cannot be deleted [33m 900[2mms[22m[39m
+     [33m[2m✓[22m[39m reorder is stable and setHome keeps exactly one home page [33m 513[2mms[22m[39m
+     [33m[2m✓[22m[39m template import validates structure and rejects cross-tenant product references [33m 480[2mms[22m[39m
+     [33m[2m✓[22m[39m public reads only the published release: later draft/settings edits stay invisible [33m 558[2mms[22m[39m
+ [32m✓[39m src/website/website.service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 8348[2mms[22m[39m
+     [33m[2m✓[22m[39m Tenant A cannot see Tenant B website (RLS) — cross-tenant lookup returns not found [33m 572[2mms[22m[39m
+     [33m[2m✓[22m[39m one tenant cannot create a second primary website (D-01 DB unique) [33m 467[2mms[22m[39m
+     [33m[2m✓[22m[39m client-forged tenant_id cannot change the server tenant context [33m 468[2mms[22m[39m
+     [33m[2m✓[22m[39m cross-tenant product ID is rejected as invalid reference on draft save [33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m P29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed) [33m 478[2mms[22m[39m
+     [33m[2m✓[22m[39m P29-A1: two sessions with the same baseline — first wins, stale second gets 409 [33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m draft save persists blocks; publish creates immutable version + release with mapping and theme [33m 523[2mms[22m[39m
+     [33m[2m✓[22m[39m P28-A2: saveDraft with a stale baseUpdatedAt returns 409 CONFLICT and does not overwrite [33m 518[2mms[22m[39m
+     [33m[2m✓[22m[39m published version cannot be modified via DB normal update (immutability trigger) [33m 543[2mms[22m[39m
+     [33m[2m✓[22m[39m invalid product reference produces warning and does NOT block publish [33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m P3-4: valid file passes publish; file that went invalid after draft save produces warning (no block, no private URL) [33m 503[2mms[22m[39m
+     [33m[2m✓[22m[39m P3-4: cross-tenant file reference is NOT validated as usable (warning) [33m 512[2mms[22m[39m
+     [33m[2m✓[22m[39m second publish moves current->previous; rollback swaps pointers; public index syncs [33m 578[2mms[22m[39m
+     [33m[2m✓[22m[39m unpublish disables public index but keeps history [33m 571[2mms[22m[39m
+     [33m[2m✓[22m[39m failed publish leaves previous release public (atomic rollback) [33m 569[2mms[22m[39m
+     [33m[2m✓[22m[39m concurrent publishes do not corrupt pointers (serialized by FOR UPDATE) [33m 543[2mms[22m[39m
+ [32m✓[39m src/payment-intake/mock-payment-bridge.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 231[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m72 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (74)[39m
+[2m   Start at [22m 06:37:41
+[2m   Duration [22m 43.82s[2m (transform 1.78s, setup 0ms, import 6.51s, tests 34.99s, environment 1ms)[22m
+

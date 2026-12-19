@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-NEXT-PLATFORM-COMPLETION-AND-COMMERCIAL-CLOSURE-001`
 - 角色：social-frontend-researcher · 性质：**严格 READ_ONLY**（不改任何源码/Migration/配置/DB；不做 Git；不写 I 盘；不连生产/不部署；仅写本报告）
-- 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（bash 用 `E:/...`）；以当前 `apps/web/src`（新版 ConsoleShell/Tailwind）为准，旧 UI 归档不采信。
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`（bash 用 `E:/...`）；以当前 `apps/web/src`（新版 ConsoleShell/Tailwind）为准，旧 UI 归档不采信。
 - 状态词：`IMPLEMENTED` / `PARTIALLY_IMPLEMENTED` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH`。`PROPOSED` 为建议未实现。
 - 证据口径：静态源码逐文件读取 + 全仓 grep/find；构建退出码与官方首页哈希为**引用上一轮真实证据并注明日期**，本轮未重跑、未连生产。
 
@@ -79,7 +79,7 @@
 | 5.6 | 公开站点与后台 UI bundle 隔离 | IMPLEMENTED（引用证据） | `app/t/[slug]/page.tsx:8-16,77-105`（仅跳转页，不引入 console/MediaKit/dashboard 组件）；`docs/internal-readiness/next-platform-security-commerce-media/PUBLIC_SURFACE_REGRESSION_REPORT.md:25,70-85`（2026-12-16，`/t/:slug` 路由冲突与隔离核查） | `/t/[slug]` 无后台组件引用；公开 `/s/[slug]`、`/w/[slug]` 为独立 buyer 布局（`app/(buyer)/layout.tsx`）；不与 `/dashboard`、`/platform` 共享外壳 |
 | 5.7 | 官方首页 `public/official/**` 未被后台替换 | IMPLEMENTED（引用证据） | `apps/web/public/official/` 7 文件（cms.css/index.html/logo.svg/site-static.css/site-static.js/style.css/v2.css）；`docs/internal-readiness/next-platform-security-commerce-media/W3_KERNEL_INTEGRITY_REPORT.md:13-15,91-107`（快照 **2026-12-16 13:24:21 +08**，7/7 SHA-256 与历史基线 MATCH，mtime 仍 2026-12-08）；`PUBLIC_SURFACE_REGRESSION_REPORT.md:22-26`（`apps/web/src` grep `official` 0 命中，static 服务不经 app page） | 上一轮 w3 只读验证 7/7 哈希一致、本轮未改；注明日期，非本轮重算哈希 |
 | 5.8 | CORS 契约 | NOT_IMPLEMENTED | `apps/api/src/main.ts:12-55`（全量 grep `enableCors|cors:` **0 命中**）；`docs/internal-readiness/social-integration/02_GCOS_SOCIAL_INTEGRATION_CONTRACT.md:31,78` | 依赖同源 rewrite（next.config.mjs:7-9）；任何独立域前端/原生板块跨域直连须新增受控 CORS（PROPOSED，需评审） |
-| 5.9 | 生产部署编排（容器化/TLS/域名/回滚） | NOT_IMPLEMENTED | 全仓 find `Dockerfile*|k8s|helm|nginx|pm2` 0 命中；`apps/web/next.config.mjs:4`（`NEXT_DIST_DIR` 支持构建目录切换，可作前端层回退）；`I:/GCOS/BACKUP_CONFIG.json:1-102`（源码镜像，retention=1/SHA256，**不含生产数据**） | 无生产编排证据；回滚仅源码/构建层可设计，生产库回滚不可从源码确认 → UNKNOWN/BLOCKED_EXTERNAL |
+| 5.9 | 生产部署编排（容器化/TLS/域名/回滚） | NOT_IMPLEMENTED | 全仓 find `Dockerfile*|k8s|helm|nginx|pm2` 0 命中；`apps/web/next.config.mjs:4`（`NEXT_DIST_DIR` 支持构建目录切换，可作前端层回退）；`<BACKUP_ROOT>/BACKUP_CONFIG.json:1-102`（源码镜像，retention=1/SHA256，**不含生产数据**） | 无生产编排证据；回滚仅源码/构建层可设计，生产库回滚不可从源码确认 → UNKNOWN/BLOCKED_EXTERNAL |
 
 ## 6) 证据覆盖与局限
 

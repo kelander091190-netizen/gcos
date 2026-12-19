@@ -1,0 +1,662 @@
+{
+  "01_merchant_register": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "user_id": "01M9GTNZM7K5HJHF4JMP5FZAGX",
+        "email": "p25-merchant-1796934925@example.test",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "tenant_name": "P25 虚构商户",
+        "role": "MERCHANT_OWNER",
+        "merchant_name": "P25 虚构商户"
+      },
+      "request_id": "8725d64a-8133-4844-a33c-53798ea28e9c"
+    }
+  },
+  "02_other_merchant_register": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "user_id": "01M9GTNZPCQ42PMEE1W0ZWCRTF",
+        "email": "p25-other-1796934925@example.test",
+        "tenant_id": "01M9GTNZPCEVHYGBX69XEZ5SK5",
+        "tenant_name": "P25 另一商户",
+        "role": "MERCHANT_OWNER",
+        "merchant_name": "P25 另一商户"
+      },
+      "request_id": "ff71c640-ebc4-42ee-8bdf-b7e94d437130"
+    }
+  },
+  "03_buyer_session": {
+    "status": 200,
+    "body": {
+      "buyerRef": "guest_01M9GTNZQDM5QH466YDJQMFC85",
+      "sessionId": "01M9GTNZQDRXM202D1HFMXQNYC",
+      "expiresAt": "2027-01-09T20:35:26.061Z",
+      "csrfToken": "iT6Z6k4Ph9gBWKWLTXaeiwv-2J8pkQom9YEaDlaCKWs"
+    }
+  },
+  "04_store_create": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "name": "P25 虚构品牌店",
+        "slug": "p25-store-1796934925",
+        "logo_ref": null,
+        "description": "Phase25 isolated loop",
+        "is_public": false,
+        "created_at": "2026-12-10T20:35:26.077Z",
+        "updated_at": "2026-12-10T20:35:26.077Z"
+      },
+      "request_id": "6c2e0f72-b442-4a2d-9279-79d1d7b0e8e2"
+    }
+  },
+  "05_file_fixture": {
+    "status": 200,
+    "body": {
+      "note": "SQL fixtures in isolated DB only; MINIO_CLAMAV_UPLOAD: NOT_PERFORMED",
+      "cover_file_id": "01M9GTNZR33H5W1VECP1GYGR6N",
+      "digital_file_id": "01M9GTNZR3NDZZZHSST1VYYJ59",
+      "category_policy": "digital=allowed (P25-FIXTURE-1)"
+    }
+  },
+  "06_product_create": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP016VZX64H871N5JD8EB",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "store_id": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "name": "P25 数字商品",
+        "description": "isolated digital product",
+        "cover_file_id": "01M9GTNZR33H5W1VECP1GYGR6N",
+        "digital_file_id": "01M9GTNZR3NDZZZHSST1VYYJ59",
+        "category": "digital",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "type": "digital",
+        "status": "active",
+        "created_at": "2026-12-10T20:35:26.373Z",
+        "updated_at": "2026-12-10T20:35:26.373Z",
+        "archived_at": null
+      },
+      "request_id": "3381b080-eb54-44c9-850a-1d86c577ee31"
+    }
+  },
+  "07_website_create": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP01R5Y8H9BSNP2ENMN8Z",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "store_id": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "name": "P25 品牌站",
+        "slug": "p25-site-1796934925",
+        "status": "draft",
+        "created_at": "2026-12-10T20:35:26.390Z",
+        "updated_at": "2026-12-10T20:35:26.390Z"
+      },
+      "request_id": "86bd1060-26aa-4281-90ee-047469ec0718"
+    }
+  },
+  "08_website_pages": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": [
+        {
+          "id": "01M9GTP01V604HEGS7Q8SEM7RB",
+          "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+          "website_id": "01M9GTP01R5Y8H9BSNP2ENMN8Z",
+          "slug": "home",
+          "title": "P25 首页",
+          "is_home": true,
+          "draft_blocks": [],
+          "created_at": "2026-12-10T20:35:26.390Z",
+          "updated_at": "2026-12-10T20:35:26.390Z",
+          "theme_tokens": {}
+        }
+      ],
+      "request_id": "ae867ca4-d58b-4cb1-b710-809cb1c8b489"
+    }
+  },
+  "09_draft_save": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP01V604HEGS7Q8SEM7RB",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "website_id": "01M9GTP01R5Y8H9BSNP2ENMN8Z",
+        "slug": "home",
+        "title": "P25 首页",
+        "is_home": true,
+        "draft_blocks": [
+          {
+            "type": "text",
+            "props": {
+              "text": "P25 已发布内容"
+            }
+          }
+        ],
+        "created_at": "2026-12-10T20:35:26.390Z",
+        "updated_at": "2026-12-10T20:35:26.427Z"
+      },
+      "request_id": "5bca1b2e-df42-43f8-89bf-1d53e8b03c10"
+    }
+  },
+  "10_website_publish": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "publish": {
+          "website_id": "01M9GTP01R5Y8H9BSNP2ENMN8Z",
+          "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+          "current_release_id": "01M9GTP03CJWRHB15TWYHZYPRY",
+          "previous_release_id": null,
+          "status": "published",
+          "last_error": null,
+          "published_at": "2026-12-10T20:35:26.437Z",
+          "updated_at": "2026-12-10T20:35:26.437Z"
+        },
+        "release": {
+          "id": "01M9GTP03CJWRHB15TWYHZYPRY",
+          "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+          "website_id": "01M9GTP01R5Y8H9BSNP2ENMN8Z",
+          "release_no": "1",
+          "pages": [
+            {
+              "page_id": "01M9GTP01V604HEGS7Q8SEM7RB",
+              "version_id": "01M9GTP03B79RN1AKSFTMS15WK"
+            }
+          ],
+          "theme_snapshot": {},
+          "note": "Phase25 isolated publish",
+          "created_at": "2026-12-10T20:35:26.437Z"
+        },
+        "warnings": []
+      },
+      "request_id": "3f4b0348-845d-4bc6-b2db-b872d24d31b3"
+    }
+  },
+  "11_public_w3_page": {
+    "status": 0,
+    "body": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  },
+  "12_store_publish": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "name": "P25 虚构品牌店",
+        "slug": "p25-store-1796934925",
+        "logo_ref": null,
+        "description": "Phase25 isolated loop",
+        "is_public": true,
+        "created_at": "2026-12-10T20:35:26.077Z",
+        "updated_at": "2026-12-10T20:35:28.484Z",
+        "public_url": "/s/p25-store-1796934925"
+      },
+      "request_id": "c922ac1f-583b-44c6-b44b-4ba0b926ba97"
+    }
+  },
+  "13_public_store": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "slug": "p25-store-1796934925",
+        "name": "P25 虚构品牌店",
+        "description": "Phase25 isolated loop",
+        "logo_ref": null
+      },
+      "request_id": "443217c4-276f-4595-8f17-5e76c051d327"
+    }
+  },
+  "14_public_products": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": [
+        {
+          "id": "01M9GTP016VZX64H871N5JD8EB",
+          "name": "P25 数字商品",
+          "description": "isolated digital product",
+          "category": "digital",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "has_digital_file": true
+        }
+      ],
+      "request_id": "ab91a9bb-7185-42e6-8cac-75de2a2a2013"
+    }
+  },
+  "15_public_product_detail": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP016VZX64H871N5JD8EB",
+        "name": "P25 数字商品",
+        "description": "isolated digital product",
+        "category": "digital",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "has_digital_file": true
+      },
+      "request_id": "13d65d89-2b25-482c-ac0b-aaae92874c81"
+    }
+  },
+  "15a_cart_prepare": {
+    "status": 200,
+    "body": {
+      "cartId": "01M9GTP25Z3FS5XWRKHY3PBR3H",
+      "quoteId": "01M9GTP25KAQ49FENXJ4134YDY",
+      "cartVersion": 1,
+      "accessToken": "6GkMGHTaDlVDyBhFNy6aSgV0yvCNA6XUdDaH8vMLa6U",
+      "credentialDelivered": true,
+      "termsVersion": "gcos-buyer-terms-v1",
+      "regionCode": "US",
+      "checkoutInput": {
+        "cartId": "01M9GTP25Z3FS5XWRKHY3PBR3H",
+        "tenantId": "01M9GTNZM777EZYX4MDQKGCED0",
+        "storeId": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "buyerRef": "p25-buyer-1796934925@example.test",
+        "quoteId": "01M9GTP25KAQ49FENXJ4134YDY",
+        "requestHash": "ffba4eeb38dd57c47ce452553f38efb59bf476978baed9453b6162495b664c9c",
+        "items": [
+          {
+            "productId": "01M9GTP016VZX64H871N5JD8EB",
+            "quantity": 1,
+            "unitAmountMinor": 1999,
+            "pricingCurrency": "USD"
+          }
+        ],
+        "subtotalMinor": 1999,
+        "pricingCurrency": "USD",
+        "cartVersion": 1
+      },
+      "amounts": {
+        "productAmountMinor": "1999",
+        "buyerPlatformFeeMinor": "0",
+        "buyerPayableTotalMinor": "1999",
+        "merchantCommissionMinor": "0",
+        "merchantNetAmountMinor": "1999"
+      },
+      "pricingCurrency": "USD",
+      "expiresAt": "2026-12-10T21:05:28.563Z",
+      "requestId": "078bc40e-9fd0-4a82-9738-f268db0aa0b7"
+    }
+  },
+  "15b_cart_recover": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "mode": "ANONYMOUS_SAME_SESSION",
+        "candidates": [
+          {
+            "cartId": "01M9GTP25Z3FS5XWRKHY3PBR3H",
+            "tenantId": "01M9GTNZM777EZYX4MDQKGCED0",
+            "storeSlug": "p25-store-1796934925",
+            "status": "active",
+            "updatedAt": "2026-12-10 20:35:28.575+00"
+          }
+        ],
+        "conflictStrategy": "EXPLICIT_SELECTION_ONLY"
+      },
+      "request_id": "656b8d5a-7b53-436b-b636-3a94a9bae684"
+    }
+  },
+  "15c_second_session_recover": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "mode": "ANONYMOUS_SAME_SESSION",
+        "candidates": [],
+        "conflictStrategy": "EXPLICIT_SELECTION_ONLY"
+      },
+      "request_id": "d0164f98-bbbd-4547-aae4-a4db6d182c49"
+    }
+  },
+  "15d_cross_session_claim": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "BUYER_CART_NOT_FOUND",
+        "message": "Cart not found",
+        "request_id": "28f45aef-ef95-476b-9fad-60dd5355981c",
+        "retryable": false
+      }
+    }
+  },
+  "16_buyer_order_create": {
+    "status": 201,
+    "body": {
+      "order_no": "GC-20261210-CCEDEF3A",
+      "status": "pending_payment",
+      "buyer_email": "p25-buyer-1796934925@example.test",
+      "amount_minor": 1999,
+      "pricing_currency": "USD",
+      "product_name": "P25 数字商品",
+      "is_mock_payment": true,
+      "access_token": "xVQc_xtwTx73EAuQZ6W6Y6k8nJbct-07hhVeysH7ra8",
+      "created_at": "2026-12-10T20:35:28.643Z"
+    }
+  },
+  "17_mock_pay": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "order_no": "GC-20261210-CCEDEF3A",
+        "status": "paid",
+        "buyer_email": "p25-buyer-1796934925@example.test",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "product_name": "P25 数字商品",
+        "product_description": "isolated digital product",
+        "is_mock_payment": true,
+        "can_download": true,
+        "entitlement_status": "active",
+        "refund_state": null,
+        "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+        "paid_at": "2026-12-10T20:35:28.650Z",
+        "created_at": "2026-12-10T20:35:28.635Z"
+      },
+      "request_id": "2cb8282f-d976-4011-8f60-3233dde8ddf7"
+    }
+  },
+  "18_order_query": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "order_no": "GC-20261210-CCEDEF3A",
+        "status": "paid",
+        "buyer_email": "p25-buyer-1796934925@example.test",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "product_name": "P25 数字商品",
+        "product_description": "isolated digital product",
+        "is_mock_payment": true,
+        "can_download": true,
+        "entitlement_status": "active",
+        "refund_state": null,
+        "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+        "paid_at": "2026-12-10T20:35:28.650Z",
+        "created_at": "2026-12-10T20:35:28.635Z"
+      },
+      "request_id": "dc3af195-3819-480a-be57-447540034d8d"
+    }
+  },
+  "19_buyer_orders": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "items": [],
+        "requestId": "34d962bc-27a6-4807-bc0f-10990763cad7"
+      },
+      "request_id": "34d962bc-27a6-4807-bc0f-10990763cad7"
+    }
+  },
+  "20_buyer_fulfillment": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "orderNo": "GC-20261210-CCEDEF3A",
+        "orderStatus": "paid",
+        "paymentFactMode": "MOCK_ONLY",
+        "entitlements": [
+          {
+            "id": "01M9GTP28CR2KJ7TH6TQ72DTB2",
+            "fileId": "01M9GTNZR3NDZZZHSST1VYYJ59",
+            "status": "active",
+            "createdAt": "2026-12-10T20:35:28.650Z"
+          }
+        ],
+        "serviceFulfillment": [],
+        "serviceFulfillmentStatus": "BLOCKED_MIGRATION_0043",
+        "fulfillmentBridgeStatus": null,
+        "latestRefundStatus": null
+      },
+      "request_id": "9e4b0884-3bf5-4bca-8458-c7aa4865893a"
+    }
+  },
+  "21_download_url": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "download_url": "http://127.0.0.1:9000/gcos-private/fixture/p25/01M9GTNZR3NDZZZHSST1VYYJ59?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=%2F20261210%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261210T203528Z&X-Amz-Expires=900&X-Amz-Signature=0ee2fa6af4b1169052451a74e4b34eb931debcc292ab93cbb8913061b5e95db1&X-Amz-SignedHeaders=host&versionId=v1&x-amz-checksum-mode=ENABLED&x-id=GetObject",
+        "filename": "digital.txt",
+        "content_type": "text/plain",
+        "size_bytes": 256,
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expires_in": 900
+      },
+      "request_id": "df48cb14-b3f1-4493-9351-53acf9409b35"
+    }
+  },
+  "21b_download_shape": {
+    "status": 200,
+    "body": {
+      "has_signed_url": true,
+      "exposes_internal_key": true,
+      "sha256_present": true
+    }
+  },
+  "22_merchant_orders": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": [
+        {
+          "id": "01M9GTP27X7YPR9598WZWSGDMY",
+          "order_no": "GC-20261210-CCEDEF3A",
+          "status": "paid",
+          "buyer_email": "p25-buyer-1796934925@example.test",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "product_name": "P25 数字商品",
+          "product_description": "isolated digital product",
+          "is_mock_payment": true,
+          "has_entitlement": true,
+          "entitlement_status": "active",
+          "digital_file_id": null,
+          "paid_at": "2026-12-10T20:35:28.650Z",
+          "created_at": "2026-12-10T20:35:28.635Z",
+          "payment_status": "paid",
+          "quantity": 1,
+          "status_updated_at": "2026-12-10T20:35:28.650Z",
+          "delivery_created_at": "2026-12-10T20:35:28.650Z",
+          "delivery_filename": null
+        }
+      ],
+      "request_id": "67aea2e5-ded2-4cd5-896b-de14b5af65aa"
+    }
+  },
+  "23_merchant_order_detail": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP27X7YPR9598WZWSGDMY",
+        "order_no": "GC-20261210-CCEDEF3A",
+        "status": "paid",
+        "buyer_email": "p25-buyer-1796934925@example.test",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "product_name": "P25 数字商品",
+        "product_description": "isolated digital product",
+        "is_mock_payment": true,
+        "has_entitlement": true,
+        "entitlement_status": "active",
+        "digital_file_id": "01M9GTNZR3NDZZZHSST1VYYJ59",
+        "paid_at": "2026-12-10T20:35:28.650Z",
+        "created_at": "2026-12-10T20:35:28.635Z",
+        "payment_status": "paid",
+        "quantity": 1,
+        "status_updated_at": "2026-12-10T20:35:28.650Z",
+        "delivery_created_at": "2026-12-10T20:35:28.650Z",
+        "delivery_filename": "digital.txt"
+      },
+      "request_id": "b4f26929-ffc3-43e9-9c50-2e634bf6d528"
+    }
+  },
+  "24_cross_tenant_order": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "ORDER_NOT_FOUND",
+        "message": "Order not found",
+        "request_id": "f1af7a13-a606-436e-b459-9b9d5cc0fd80",
+        "retryable": false
+      }
+    }
+  },
+  "25_cross_tenant_product": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "PRODUCT_NOT_FOUND",
+        "message": "Product not found or archived",
+        "request_id": "a6301ef7-82c0-4c0d-a617-63d161271bf4",
+        "retryable": false
+      }
+    }
+  },
+  "26_wrong_token_download": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "ORDER_INVALID_ACCESS",
+        "message": "Invalid order access credential",
+        "request_id": "8baf18f6-cca2-4a05-9ca5-42d681eee01d",
+        "retryable": false
+      }
+    }
+  },
+  "27a_unpaid_order_create": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "order_no": "GC-20261210-9190A7C2",
+        "status": "pending_payment",
+        "buyer_email": "p25-buyer-1796934925@example.test",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "product_name": "P25 数字商品",
+        "is_mock_payment": true,
+        "access_token": "oru1ritTl3JBL_5MjDJbzMCBKOp8d-yErg2vtBAtVuI",
+        "created_at": "2026-12-10T20:35:28.754Z"
+      },
+      "request_id": "10644688-b686-44f6-af6a-67fe7ba6fbc0"
+    }
+  },
+  "27b_unpaid_not_entitled": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "ORDER_ENTITLEMENT_MISSING",
+        "message": "No active delivery entitlement",
+        "request_id": "935d62ac-d90d-4a97-aa25-ceea77b17e4b",
+        "retryable": false
+      }
+    }
+  },
+  "27c_mock_pay_replay": {
+    "status": 201,
+    "body": {
+      "ok": true,
+      "data": {
+        "order_no": "GC-20261210-CCEDEF3A",
+        "status": "paid",
+        "buyer_email": "p25-buyer-1796934925@example.test",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "product_name": "P25 数字商品",
+        "product_description": "isolated digital product",
+        "is_mock_payment": true,
+        "can_download": true,
+        "entitlement_status": "active",
+        "refund_state": null,
+        "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+        "paid_at": "2026-12-10T20:35:28.650Z",
+        "created_at": "2026-12-10T20:35:28.635Z"
+      },
+      "request_id": "5e2c9a9b-0d32-470f-bd4e-18e1fb82a1ba"
+    }
+  },
+  "28_buyer_refund_by_orderno": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "Order is not refundable: missing authoritative order binding or settlement evidence",
+        "request_id": "5d6e2e8b-6b8b-4baf-91ab-1a6c63721a83",
+        "retryable": false
+      }
+    }
+  },
+  "29_cross_buyer_refund": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "REFUND_NOT_FOUND",
+        "message": "Order not found",
+        "request_id": "8175436b-63f6-432c-8d98-cd45b9cb7f1f",
+        "retryable": false
+      }
+    }
+  },
+  "30_product_unlist": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "data": {
+        "id": "01M9GTP016VZX64H871N5JD8EB",
+        "tenant_id": "01M9GTNZM777EZYX4MDQKGCED0",
+        "store_id": "01M9GTNZQZPY2DFKSJ8K2YFDPQ",
+        "name": "P25 数字商品",
+        "description": "isolated digital product",
+        "cover_file_id": "01M9GTNZR33H5W1VECP1GYGR6N",
+        "digital_file_id": "01M9GTNZR3NDZZZHSST1VYYJ59",
+        "category": "digital",
+        "amount_minor": 1999,
+        "pricing_currency": "USD",
+        "type": "digital",
+        "status": "draft",
+        "created_at": "2026-12-10T20:35:26.373Z",
+        "updated_at": "2026-12-10T20:35:28.820Z",
+        "archived_at": null
+      },
+      "request_id": "2fd5d427-614b-4a81-9238-2cf2e134e66b"
+    }
+  },
+  "31_public_detail_after_unlist": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "ORDER_PRODUCT_NOT_FOUND",
+        "message": "Product is not available",
+        "request_id": "f9e9672f-9330-4bec-97f9-1219be49eb3b",
+        "retryable": false
+      }
+    }
+  }
+}

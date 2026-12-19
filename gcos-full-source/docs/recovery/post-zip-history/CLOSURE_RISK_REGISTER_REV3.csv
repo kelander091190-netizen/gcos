@@ -1,5 +1,5 @@
 risk_id,category,description,level,statically_excludable,mitigation,status,source,blocks
-R-18,EXPOSURE,db.env 明文已存在于 I://GCOS 多份历史备份 且不可消除,高,否,历史备份不得清理（须逐项授权）；仓库保密等级等同源端；禁止外发／公有云,ACCEPTED（不可消除）,第3轮,否
+R-18,EXPOSURE,db.env 明文已存在于 <BACKUP_ROOT> 多份历史备份 且不可消除,高,否,历史备份不得清理（须逐项授权）；仓库保密等级等同源端；禁止外发／公有云,ACCEPTED（不可消除）,第3轮,否
 R-19,CONTROL,位置安全性依赖备份源清单保持不变,中,否,B-1 复检 + reparse point 检查 + 清单指纹比对（D-13）,MITIGATED（依赖 D-13）,第3轮,是（BL-3）
 R-20,COMPAT,ACL 断继承影响以 Administrators 身份运行的备份／同步工具,中,否,A-7 实测备份可读；手册声明'仅 Administrator+SYSTEM'为预期行为,MITIGATED（B-4 §5）,第3轮,是（D-12 前置）
 R-21,MEMORY,每次凭证操作期间明文驻留进程内存 四个位置 六条可观测路径,中高,否,压缩驻留窗口（禁 f-string／显式 del／禁 exc_info）；ACL 收窄不解决内存,REVISED→REV2（接受项）,第3轮 / B-1,否（D-14 须按 REV2 接受）

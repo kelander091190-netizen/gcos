@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { OrderModule } from '../order/order.module';
 import { RefundModule } from '../refund/refund.module';
 import { PlatformModule } from '../platform/platform.module';
+import { ProductModule } from '../product/product.module';
 import { PlatformGuard } from '../platform/platform.guard';
 import { MerchantController } from './merchant.controller';
 import { MerchantOperationsController } from './merchant-operations.controller';
@@ -13,7 +14,7 @@ import { OnboardingController, PlatformOnboardingController } from './onboarding
 import { MerchantService } from './merchant.service';
 
 @Module({
-  imports: [OrderModule, RefundModule, PlatformModule],
+  imports: [OrderModule, RefundModule, PlatformModule, ProductModule],
   controllers: [
     MerchantController,
     MerchantOperationsController,

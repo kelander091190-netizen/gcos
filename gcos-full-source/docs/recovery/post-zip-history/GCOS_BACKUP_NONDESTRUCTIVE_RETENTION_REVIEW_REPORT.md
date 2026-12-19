@@ -4,7 +4,7 @@
 - 任务编号：`GCOS-BACKUP-RETENTION-NONDESTRUCTIVE-REVIEW-001`
 - 日期：2026-11-28
 - 类型：READ-ONLY REVIEW + NON-DESTRUCTIVE DESIGN
-- 备份根目录：`I:\GCOS`
+- 备份根目录：`<BACKUP_ROOT>`
 - 禁止删除：`GCOS_BACKUP_20261128_004748`
 - 最新冻结基线：`GCOS-MVP05-S2-0014A-REFREEZE-20261128-ADF51A93-C336F18A`
 - 0014a Up SHA-256：`adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed`
@@ -23,7 +23,7 @@
 
 | 项目 | 值 |
 |---|---:|
-| 备份根目录 | `I:\GCOS` |
+| 备份根目录 | `<BACKUP_ROOT>` |
 | I: 盘总容量 | 169,369,292,800 bytes（约 157.72 GiB） |
 | I: 盘已用 | 5,296,738,304 bytes（约 4.93 GiB） |
 | I: 盘可用 | 164,072,554,496 bytes（约 152.79 GiB） |
@@ -68,9 +68,9 @@
 
 ```json
 "retention": 20,
-"backup_root": "I:/GCOS",
-"staging_root": "I:/GCOS/.staging",
-"system_state_dir": "I:/GCOS/_backup_system"
+"backup_root": "<BACKUP_ROOT>",
+"staging_root": "<BACKUP_ROOT>/.staging",
+"system_state_dir": "<BACKUP_ROOT>/_backup_system"
 ```
 
 `RUN_BACKUP.cmd` 仅调用：
@@ -84,8 +84,8 @@ python "%~dp0gcos_backup.py" backup --config "%~dp0config.json"
 `gcos_backup.py` 的 `backup()` 流程：
 
 1. `backup_id = "GCOS_BACKUP_" + stamp()`；
-2. `staging = I:/GCOS/.staging/<backup_id>`；
-3. `final = I:/GCOS/<backup_id>`；
+2. `staging = <BACKUP_ROOT>/.staging/<backup_id>`；
+3. `final = <BACKUP_ROOT>/<backup_id>`；
 4. 若 staging 或 final 已存在，抛出 `backup id collision`，不覆盖；
 5. 所有文件先写入 staging；
 6. 生成 manifest、restore sample、report、meta 与 generated sidecar；
@@ -173,15 +173,15 @@ def prune(root, retention, protect_id=None, dry_run=False):
 
 结论：**这是最安全、可审计、与现有备份程序兼容的方案，但需要创始人授权修改备份脚本或新增受控 wrapper。**
 
-### 3.2 方案 R2：独立备份根目录，完全不触碰 `I:\GCOS`
+### 3.2 方案 R2：独立备份根目录，完全不触碰 `<BACKUP_ROOT>`
 
 核心设计：
 
 - 新建独立配置，例如 `config.nondestructive.json`；
-- `backup_root` 指向独立目录，例如 `I:\GCOS_NONDESTRUCTIVE\managed`；
+- `backup_root` 指向独立目录，例如 `<BACKUP_ROOT>_NONDESTRUCTIVE\managed`；
 - `staging_root` 指向该独立目录下的 `.staging`；
 - 用现有脚本运行备份，新快照完全写入独立根目录；
-- `I:\GCOS` 中的 25 个历史备份与非托管 ZIP 不被访问为写入目标。
+- `<BACKUP_ROOT>` 中的 25 个历史备份与非托管 ZIP 不被访问为写入目标。
 
 优点：
 
@@ -191,10 +191,10 @@ def prune(root, retention, protect_id=None, dry_run=False):
 
 缺点：
 
-- 新快照不在主备份根 `I:\GCOS`，需要恢复流程额外记录第二个根目录；
+- 新快照不在主备份根 `<BACKUP_ROOT>`，需要恢复流程额外记录第二个根目录；
 - 需要新增/修改配置文件，仍需创始人授权；
 - 不解决主备份根中长期超过 20 份的问题；
-- 若后续又复制到 `I:\GCOS`，仍需避免触发官方 prune。
+- 若后续又复制到 `<BACKUP_ROOT>`，仍需避免触发官方 prune。
 
 结论：可作为一次性隔离快照方案，但不建议替代 R1 作为长期主方案。
 
@@ -245,14 +245,14 @@ def prune(root, retention, protect_id=None, dry_run=False):
 | 容量增长 | 当前空间充足，但不删除会持续增长。 | 监控 I: 可用空间；设定告警阈值；清理另案授权。 |
 | 误覆盖 | 时间戳碰撞或错误 final 路径。 | 保留 collision guard；实施前后比对目录清单与 SHA。 |
 | 误调用 finalize | `finalize_existing` 会写已有备份目录。 | 非破坏性模式禁用 finalize 作用于历史 ID。 |
-| 误恢复 | `restore --dest` 若指向历史备份目录会写文件。 | 恢复目标必须使用独立空目录，且不得指向 `I:\GCOS\GCOS_BACKUP_*`。 |
+| 误恢复 | `restore --dest` 若指向历史备份目录会写文件。 | 恢复目标必须使用独立空目录，且不得指向 `<BACKUP_ROOT>\GCOS_BACKUP_*`。 |
 | 非托管文件受损 | `GCOS_产出物分类打包_20261126.zip` 必须保留。 | 实施前后记录其大小与 SHA；任何流程不得以其为写入目标。 |
 
 ### 4.2 验证方法
 
 实施任何新方案前后均应执行只读验证：
 
-1. **目录清单对比**：记录 `I:\GCOS` 一级目录名、大小、文件数、最后写入时间；实施后逐项比对。
+1. **目录清单对比**：记录 `<BACKUP_ROOT>` 一级目录名、大小、文件数、最后写入时间；实施后逐项比对。
 2. **受管备份状态**：读取每个 `manifests/BACKUP_META.json`，确认 `system_id=GCOS_BACKUP_SYSTEM_V1`、`status=PASS`。
 3. **禁止删除目标确认**：确认 `GCOS_BACKUP_20261128_004748` 存在，且其文件数 2,539、字节数 178,236,630 与本报告记录一致。
 4. **非托管 ZIP 确认**：确认 `GCOS_产出物分类打包_20261126.zip` 仍存在，大小 21,445,988 bytes，SHA 与历史记录一致。
@@ -270,7 +270,7 @@ def prune(root, retention, protect_id=None, dry_run=False):
 1. **若目标是继续使用官方 `RUN_BACKUP.cmd` 生成主备份，并且不删除任何历史备份：必须修改脚本或新增受控 wrapper。**  
    因为 `backup()` 在发布成功后无条件调用 `prune()`，而 `prune()` 会对超出 20 份的历史备份执行 `shutil.rmtree()`。只改执行方式、不改脚本，无法消除这一路径。
 
-2. **若目标只是生成一份不触碰 `I:\GCOS` 的隔离快照：可以不改主脚本，但需要新增独立配置/根目录，并明确该快照不属于主受管备份序列。**
+2. **若目标只是生成一份不触碰 `<BACKUP_ROOT>` 的隔离快照：可以不改主脚本，但需要新增独立配置/根目录，并明确该快照不属于主受管备份序列。**
 
 推荐采用 R1：给官方备份流程增加显式 opt-in 非破坏性模式，默认行为不变，避免隐式改变制度。
 

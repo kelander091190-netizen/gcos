@@ -20,8 +20,8 @@
 
 ## 2. 修改文件清单与前后 SHA-256
 
-执行前基线：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\CQR_PRE_SHA256.csv`（423 文件）。
-执行后清单：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\CQR_AFTER_SHA256.csv`（424 文件）。
+执行前基线：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\CQR_PRE_SHA256.csv`（423 文件）。
+执行后清单：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\CQR_AFTER_SHA256.csv`（424 文件）。
 
 | 文件 | 状态 | 修改原因 | 执行前 SHA-256 | 执行后 SHA-256 |
 |---|---|---|---|---|
@@ -863,7 +863,7 @@
 
 ## 5. 测试验收（真实命令 / 退出码 / 数量 / 结果）
 
-日志目录：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\CQR_*.log`
+日志目录：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\CQR_*.log`
 
 | # | 项目 | 真实命令 | 退出码 | 测试数量 | 结果 |
 |---|---|---|---:|---|---|

@@ -2,18 +2,18 @@
 
 **交付角色**：data-impl（GCOS Phase31 实施团队数据建模工程师）
 **状态**：8 个 SQL 文件已创建（4 组 Up/Down）；**未执行到任何隔离库/生产库**。
-**范围**：仅 `infrastructure/db/` 新增文件 + 本报告；未 git commit/push；未触碰 `I:\GCOS\CURRENT`。
+**范围**：仅 `infrastructure/db/` 新增文件 + 本报告；未 git commit/push；未触碰 `<BACKUP_ROOT>\CURRENT`。
 
 ## 1. 交付文件（绝对路径）
 
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0046_phase31_merchant_invitation.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0046_phase31_merchant_invitation.down.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0047_phase31_merchant_rbac.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0047_phase31_merchant_rbac.down.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0048_phase31_ops_task.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0048_phase31_ops_task.down.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0049_phase31_merchant_operating_config.sql`
-- `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/0049_phase31_merchant_operating_config.down.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0046_phase31_merchant_invitation.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0046_phase31_merchant_invitation.down.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0047_phase31_merchant_rbac.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0047_phase31_merchant_rbac.down.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0048_phase31_ops_task.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0048_phase31_ops_task.down.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0049_phase31_merchant_operating_config.sql`
+- `<AUTHORITY_WORKSPACE>/infrastructure/db/0049_phase31_merchant_operating_config.down.sql`
 
 全部 Up 为 `BEGIN; ... COMMIT;` 单事务、全部 `CREATE TABLE IF NOT EXISTS` 幂等；Down 严格逆序，先删触发器/策略/授权再删子表后删父表，可干净回滚（表内已有数据时 MySQL 式在线回滚不适用，但隔离 scratch 库可完整 DROP）。
 
@@ -50,4 +50,4 @@
 - **IDENTITY_ENTITY_ALIGNMENT_POLICY_001**：在 docs 下按策略 ID 与“身份模块归属/对齐”关键词 grep 未发现同名策略正文文件；已以仓库权威事实核对策略实质——`infrastructure/db/0028_identity_persistence.sql:53` 的 `identity_entity` 归属 Identity 域，`0001_auth_tenant.sql:24,63` 的 `app_user`/`membership` 为既有身份主键与成员权威。本批 8 个 SQL **未创建任何 identity_account / identity_entity 或等价身份表**，所有身份列均引用既有 `app_user(id)`，租户边界一律 `tenant_id`。
 - **冻结边界**：未修改 0006/0013/0014/0014a/0015/0023/0028/0030/0042/0043/0044/0045；未改 payment 状态机、`payment.ts`/`webhook.ts`/`amount.ts`、intent 白名单与退款语义；未 `CREATE/ALTER TYPE`。
 - **静态自检**（Python 3.13.14；环境无 `psql`、无 `sqlparse`）：8 文件均通过 `BEGIN/COMMIT` 与括号配对检查；8 张表均具备 ENABLE+FORCE RLS、policy、REVOKE、GRANT 及 DOWN 回滚覆盖；两张 append-only 事件表均具备守卫触发器且仅授 `SELECT, INSERT`；DOWN 文件无 CREATE DDL；冻结对象 DDL 扫描 0 命中。结果：`STATIC_CHECK_RESULT = PASS`。
-- **执行状态**：**未执行，由 data-integrity-impl 验证**。本批只创建 SQL 文件与本报告，未连接任何隔离库、未写 ledger、未 git commit/push、未触碰 `I:\GCOS\CURRENT`。
+- **执行状态**：**未执行，由 data-integrity-impl 验证**。本批只创建 SQL 文件与本报告，未连接任何隔离库、未写 ledger、未 git commit/push、未触碰 `<BACKUP_ROOT>\CURRENT`。

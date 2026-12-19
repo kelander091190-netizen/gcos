@@ -8,7 +8,7 @@
 - 目标：定位 CART-T1 第三轮 `gcos_app` 认证失败（SQLSTATE `28P01`）的具体原因
 - 诊断方式：**纯静态**（源码 / 配置引用追踪 + 历史报告交叉核验）
 - 报告时间：2026-11-29 19:39:52 +0800
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 最终状态：**PARTIAL — ROOT CAUSE NOT FULLY DETERMINED**
 
 > 本报告为**静态诊断**，未连接任何数据库、未执行 SQL、未尝试认证、未读取或比较任何明文密码、未修改任何源码 / 配置 / 角色 / 环境文件。
@@ -65,7 +65,7 @@
 
 ```
   ┌─────────────────────────────────────────────────────────────────────────┐
-  │ [A] 凭证源  C:/Users/Administrator/.gcos_pg16_env/db.env                │
+  │ [A] 凭证源  <USER_HOME>/.gcos_pg16_env/db.env                │
   │     键（仅元数据，值未读取）:                                            │
   │       POSTGRES_PASSWORD   LEN=43  TRAILING_CR=false INTERNAL_CR=false   │
   │       APP_PASSWORD        LEN=43  TRAILING_CR=false INTERNAL_CR=false   │
@@ -425,8 +425,8 @@
 | `apps/api/src/cart/cart.postgres.integration.test.ts` | `242f56d8db21af855fd7205714eb2df19fcb5c07dfe51b4f6424289cb0328877` | 16288 |
 | `apps/api/src/db/database.module.ts` | `06c53d6e5d42f67ea1910caac73e42eba55172baad9ad1fd53db7cbc557d4bbd` | 2348 |
 | `apps/api/src/cart/cart.service.ts` | `2edca953824f981eb64c9bb669e754f307cff6d1dbcc14b040964fce634783f0` | 8206 |
-| `C:/Users/Administrator/.gcos_pg16_env/01-create-test-role-db.sh` | `152bfd5e8bcbb6cfe8a61a62e7a7cb57efe05e617966cb18098fa90f193403fc` | 304 |
-| `C:/Users/Administrator/.gcos_pg16_env/db.env` | `cb0f1c563039fb832af3f36f15d6e54f4e9a202f1c54fde2943dc801ab81dbc5` | 121 |
+| `<USER_HOME>/.gcos_pg16_env/01-create-test-role-db.sh` | `152bfd5e8bcbb6cfe8a61a62e7a7cb57efe05e617966cb18098fa90f193403fc` | 304 |
+| `<USER_HOME>/.gcos_pg16_env/db.env` | `cb0f1c563039fb832af3f36f15d6e54f4e9a202f1c54fde2943dc801ab81dbc5` | 121 |
 | `.../pre_T1T12_002_20261129_182033.dump` | `86a0f4d0ecb144356484c1d2fc12758d3938c6721387b530e099a2d72ddb09a2` | 203416 |
 | `.../pre_T1T12_20261129_174032.dump` | `35fde6832ed96f3ab3e04ca033070e3530679e9e6ca4569be463c93ca749ec5f` | 203416 |
 | `.../pre_cart_t1_003_20261129_185308.dump` | `4d85e775f83d841d4d63051dd22b2d097ccd51f0bedb972d45485cf0408ffb18` | 203416 |

@@ -19,7 +19,7 @@
 最终命令：
 
 ```bash
-pnpm -C "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" \
+pnpm -C "<AUTHORITY_WORKSPACE>" \
   --filter @gcos/api exec nest build -p tsconfig.final-gate-2.json --tsc
 ```
 

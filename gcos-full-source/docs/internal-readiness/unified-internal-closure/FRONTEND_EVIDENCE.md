@@ -2,7 +2,7 @@
 
 - 生成：2026-12-15；负责人：frontend-lead；任务 #42（ owner 已认领）
 - 性质：**只读源码实证**。未改任何源码/配置/Migration/DB，未连生产/真实 Provider/资金，未跑全量测试。
-- 权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`；以 `apps/web/src`（ConsoleShell/Tailwind 新版后台）为准。
+- 权威源：`<AUTHORITY_WORKSPACE>`；以 `apps/web/src`（ConsoleShell/Tailwind 新版后台）为准。
 - 输入：`PARTIAL_56_CLASSIFICATION.md`、`IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md`、`PHASE37_PRODUCT_ACCEPTANCE_MATRIX.md`。
 - 口径：前端只判断「页面存在」vs「已接真实 API」。**静态 cfg.rows / cfg.stats 一律不算真实接线**；`REAL_ENDPOINTS` 命中且 `!DEMO_MODE` 才算表格数据走真实 API。SKIP 不算 PASS，INTERNAL_SIMULATION 不算 LIVE。`COMMERCIAL_RELEASE = NOT_READY` 不变。
 - 分类：A=源码完整仅缺产品级 E2E/浏览器/负向证据；B=冻结边界内可用内部代码补齐的纯内部缺口（假按钮/静态冒充/未接线的真实 API/死链）；C=受真实 Provider/资金/法律/授权阻断。

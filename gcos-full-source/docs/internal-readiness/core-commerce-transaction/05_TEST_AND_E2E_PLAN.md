@@ -2,7 +2,7 @@
 
 - 负责人：qa-lead（独立 QA，Task #70）；阶段：**只读取证与方案设计，未改业务源码/测试/配置/Migration**
 - 编制时间：2026-12-15（UTC+8 23:45 之后）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（无 `.git`，本地无法 `git rev-parse`）
+- 权威工作区：`<AUTHORITY_WORKSPACE>`（无 `.git`，本地无法 `git rev-parse`）
 - 本工作包基线：`delivery/full-source-20261214` HEAD `cb31952c24cb1d11064865a30fb5cb539fafd9d5`（GitHub API 实测，见 `00_BASELINE_AND_BOUNDARIES.md:14`）；`main` HEAD `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 不动。
 - **性质声明**：本文是基线与执行方案。上一工作包（`phase-e-audit-remediation` 37 份 QA 证据 + 05/07 报告）采集时的工作区声明基线为 `44cbb566…`，**历史 PASS 只说明当时当时的实测，不是本工作包当前代码的完成证明**；所有场景必须在新基线/当前工作区重新执行、重新绑定证据哈希后才可判定。
 - 三条硬规则：**SKIP 不计 PASS；Mock/INTERNAL_SIMULATION 不等于真实 Provider/资金；外部服务未就绪或授权未给出的项一律保持 BLOCKED/BLOCKED_AUTH，不得以静态推断替代实测。**

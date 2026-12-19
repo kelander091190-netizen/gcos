@@ -2,7 +2,7 @@
 
 > 任务：`GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` · G_SOCIAL
 > 性质：**只读盘点**。未修改任何源码/Migration/DB/配置；未连真实平台/Provider；未执行 SOC-1 未授权实施。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（Core）+ 私有仓库本地镜像 `E:\AI智能\2026-12-14-02-08-27`（GCOS-Social-OS）。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（Core）+ 私有仓库本地镜像 `<SOCIAL_MIRROR_ROOT>`（GCOS-Social-OS）。
 > 指定基线 HEAD：`1d5b58cda4935b05a58b68177f8ff899f2429ff7`（核验结果见 §1.1，**无法对应到任何本地/远端 ref → 基线不可验证**）。
 > 定位：GCOS Social 是 GCOS **原生业务模块**；独立工作区仅用于开发隔离，不代表独立 SaaS/门户/身份体系，不得建第二套登录/租户/商户后台。
 > 状态词：`DOC_ONLY`（仅文档/契约）· `NOT_IMPLEMENTED` · `PARTIAL` · `UNKNOWN` · `PROPOSED`（建议，非现状）· `BLOCKED_AUTH`·`BLOCKED_EXTERNAL`。
@@ -21,7 +21,7 @@
 
 | 项 | 发现 | 证据 |
 |---|---|---|
-| 私有仓库 | `kelander091190-netizen/GCOS-Social-OS`，本地镜像 `E:/AI智能/2026-12-14-02-08-27`；origin 可达（只读 `git ls-remote` 成功） | `.git/config` remote；`git ls-remote origin HEAD`=`b9e01714...` |
+| 私有仓库 | `kelander091190-netizen/GCOS-Social-OS`，本地镜像 `<SOCIAL_MIRROR_ROOT>`；origin 可达（只读 `git ls-remote` 成功） | `.git/config` remote；`git ls-remote origin HEAD`=`b9e01714...` |
 | 本地 HEAD | `6d3e2f584a05d0ca4b98254b36bd5c8d3b337a38`，唯一 commit `feat(soc-0.1): deliver Social OS architecture freeze package`，分支 `soc-0.1/architecture-freeze` | `git log --oneline` |
 | 远端分支 | `main=f99ee66c…`；`soc-0.1/architecture-freeze=b9e01714…`；`soc-0.2/independent-audit=8fb930ea…`；`soc-0.2/final-evidence-reconciliation=8b5a0e8f…`；`workbuddy-access-test=dbb82295…` | `git ls-remote --heads` |
 | 指定基线 HEAD `1d5b58cd…` | **UNKNOWN/不匹配**：本地 `git cat-file` 无此对象；远端 refs 无此 hash；嵌套 Core 镜像 HEAD=`982c2b36…` 亦无。无法确认其对应版本 | 本次只读核验 |
@@ -56,7 +56,7 @@
 
 ## 3. Social 功能盘点（逐项）
 
-> 全部功能的真实代码状态为 `NOT_IMPLEMENTED`（无业务源码）；下表"设计/契约"列指 SOC-0.1 文档是否已定义该域，"状态"为**实现状态**。证据路径均相对私有仓库根目录 `E:/AI智能/2026-12-14-02-08-27`。
+> 全部功能的真实代码状态为 `NOT_IMPLEMENTED`（无业务源码）；下表"设计/契约"列指 SOC-0.1 文档是否已定义该域，"状态"为**实现状态**。证据路径均相对私有仓库根目录 `<SOCIAL_MIRROR_ROOT>`。
 
 | # | 功能项 | 设计/契约证据 | 实现状态 | 当前限制 |
 |---|---|---|---|---|

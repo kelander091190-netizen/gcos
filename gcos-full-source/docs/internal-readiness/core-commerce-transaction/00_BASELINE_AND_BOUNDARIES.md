@@ -13,7 +13,7 @@
 | 实施分支 | `delivery/full-source-20261214` | 同上 |
 | 基线 HEAD | `cb31952c24cb1d11064865a30fb5cb539fafd9d5` | GitHub API 实测，与任务书一致 |
 | `main` | `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` | GitHub API 实测；本任务不改、不合并、不建 PR |
-| 本地权威源 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` | 无 `.git`；GitHub 副本仅用于最终提交，禁反向覆盖 |
+| 本地权威源 | `<AUTHORITY_WORKSPACE>` | 无 `.git`；GitHub 副本仅用于最终提交，禁反向覆盖 |
 | 上一工作包 | 阶段 E 审计遗留整改（`84dd459f`→`2260c8e8`→`bc8060a9`→`9fe8c845`→`cb31952c`） | 已推送，76/76 blob 与工作区一致 |
 
 ## 2. PRD 与规则基线

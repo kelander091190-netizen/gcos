@@ -1,0 +1,96 @@
+{
+  "task": "GCOS-PHASE4-INTERNAL-P0-READINESS-CLOSURE-IMPLEMENTATION-001",
+  "workstream": "P0-C",
+  "status": "PASS",
+  "base": "http://127.0.0.1:3010",
+  "browser": "Microsoft Edge / playwright-core",
+  "apiCalls": [
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products/01M95R30000000000000000002",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products/01M95R30000000000000000003",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products/01M95R30000000000000000004",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products/01M95R30000000000000000005",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:3010/api/v1/public/stores/phase3-runtime-store/products/01M95R30000000000000000006",
+      "status": 404
+    }
+  ],
+  "results": [
+    {
+      "name": "P0C-B01 public store renders allowed/restricted and hides abnormal categories",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store",
+        "apiStatus": 200,
+        "containsRestricted": true,
+        "hiddenLeaks": [],
+        "bodyExcerpt": "GCOS\n公开店铺\n我的订单\n客服支持\n我的工单\nPhase3 Runtime Store\n在售数字商品\n暂无封面\nallowed\nALLOWED-CAT\n\nP0-C allowed\n\nUSD 10.00\n暂无交付文件\n暂无封面\nrestricted\nrestricted-cat\n\nP0-C restricted\n\nUSD 10.00\n暂无交付文件\n暂无封面\nPhase3 phase3-restricted product\nphase3-restricted\n\n数字商品\n\nUSD 10.00\n暂无封面\nPhase3 phase3-allowed product\nphase3-allowed\n\n数字商品\n\nUSD 10.00\n由 GCOS 提供支持 · 数字商品演示店铺 · 支付为模拟支付（Mock）"
+      },
+      "at": "2026-12-06T12:28:51.859Z"
+    },
+    {
+      "name": "P0C-B02 restricted detail remains visible in browser",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store/products/01M95R30000000000000000002",
+        "apiStatus": 200
+      },
+      "at": "2026-12-06T12:28:52.496Z"
+    },
+    {
+      "name": "P0C-B03 prohibited detail hidden in browser",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store/products/01M95R30000000000000000003",
+        "apiStatus": 404
+      },
+      "at": "2026-12-06T12:28:53.109Z"
+    },
+    {
+      "name": "P0C-B03 review detail hidden in browser",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store/products/01M95R30000000000000000004",
+        "apiStatus": 404
+      },
+      "at": "2026-12-06T12:28:53.703Z"
+    },
+    {
+      "name": "P0C-B03 unknown detail hidden in browser",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store/products/01M95R30000000000000000005",
+        "apiStatus": 404
+      },
+      "at": "2026-12-06T12:28:54.292Z"
+    },
+    {
+      "name": "P0C-B03 missing detail hidden in browser",
+      "status": "PASS",
+      "detail": {
+        "url": "http://127.0.0.1:3010/s/phase3-runtime-store/products/01M95R30000000000000000006",
+        "apiStatus": 404
+      },
+      "at": "2026-12-06T12:28:54.887Z"
+    }
+  ]
+}

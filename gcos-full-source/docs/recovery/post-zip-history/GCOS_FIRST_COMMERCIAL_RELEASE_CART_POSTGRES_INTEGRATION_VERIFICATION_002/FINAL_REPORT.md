@@ -3,7 +3,7 @@
 - 任务编号：`GCOS-FIRST-COMMERCIAL-RELEASE-CART-POSTGRES-INTEGRATION-VERIFICATION-002`
 - 授权状态：`FOUNDER APPROVED`（创始人明确回复“批准”）
 - 执行性质：隔离测试数据库内的 Cart 集成验收；**本轮在写操作前因认证失败停止**
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 版本标识：`gcos-monorepo@0.1.0-m1a1`
 - 最终状态：`STOP — PRECHECK FAILED`
 
@@ -129,7 +129,7 @@ E13 仍 `UNKNOWN` / `NOT CLOSED`；Credgen C 阶段、T-08、正式凭证发布�
 
 为避免当前会话 `jsonl` 竞态，先把四个 conversation 源目录复制到短路径稳定快照 `I:/.gcos_conv_snap_INT002`，共 1,092 文件（1,071 / 1 / 19 / 1）、0 skipped；临时配置仅替换四个 `path` 与 `staging_root=I:/.s1`，官方 `config.json` 与备份脚本未修改。
 
-- 快照：`I:/GCOS/GCOS_BACKUP_20261201_140446`，模式 `NON_DESTRUCTIVE (--no-prune)`，状态 `BACKUP PASS`。
+- 快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_140446`，模式 `NON_DESTRUCTIVE (--no-prune)`，状态 `BACKUP PASS`。
 - 统计：8,841 文件、692,558,554 字节、22 ZIP；逐文件 SHA 8,841/8,841 PASS；ZIP CRC/testzip 22/22 PASS；恢复抽样 12/12 PASS。
 - 独立 `verify`：`checked=8841`、`mismatches=[]`、`generated_checked=7`、`generated_mismatches=[]`、`result=PASS`；关键文件 8/8 齐备。
 - 十份交付物在 `project_workspace` 与 `implementation_reports` 两份副本均 10/10 源端/快照端 SHA MATCH。

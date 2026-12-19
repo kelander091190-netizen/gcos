@@ -1,7 +1,7 @@
 # Phase31 五项决策依赖矩阵（只读）
 
-- 任务性质：**只读核查**。本文件不授权任何源码 / Migration / 配置 / 数据库改动，不执行任何 Migration，不切换运行模式，不更新 `I:\GCOS\CURRENT`。
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 任务性质：**只读核查**。本文件不授权任何源码 / Migration / 配置 / 数据库改动，不执行任何 Migration，不切换运行模式，不更新 `<BACKUP_ROOT>\CURRENT`。
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - Git 基线：`HEAD=2c65f7bc41d21551c1d9fe04b79ce10f044dd532`
 - 唯一 PRD：`baseline/m0/01_PRD/GCOS_Core_Product_Production_PRD_v2.2.docx`，SHA-256 前缀 `771f4cd711d1386…`（已复核匹配）；控制章 0.1–0.6 + 附录 F–N 优先，v2.1 Requirement ID 继续有效（附录 K.2「沿用 v2.1 稳定 ID；v2.2 新增需求分配 V22- 前缀」）。
 - 事实输入：`docs/internal-readiness/phase31/00_PHASE31_AUDIT_SYNTHESIS.md`（第 5 节五项裁决）、`docs/second-unified-implementation/GCOS_MIGRATION_0044_GOVERNANCE_REPORT.md`、`docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-UNIFIED-FOUNDER-DECISION-PACKAGE-001/FOUNDER_DECISION_MATRIX.md`（12 项均 `PENDING FOUNDER DECISION`）、`docs/unified-completion-input/PRD_REMAINING_MATRIX.csv`（136 项盘点）。
@@ -125,4 +125,4 @@ Gate-0 决策冻结（先决，最底层优先）：
 - 五项决策全部处于 `PENDING / 未授权`；本矩阵推荐顺序**不是已批准结论**，任何实施仍须独立授权。
 - 不得把 `PARTIAL / BLOCKED / NOT_IMPLEMENTED / MEMORY / NOOP` 升级为 `DONE / PASS`；PRD 原始状态与 `matrix_136.json` 未修改。
 - 不得虚构任何 Airwallex / Provider 能力（附录 L 证据均 `OPEN`）。
-- 本轮仅写入本目录两份交付文档；未修改业务源码、Migration、配置、数据库、`I:\GCOS\CURRENT`，未执行 git commit/push。
+- 本轮仅写入本目录两份交付文档；未修改业务源码、Migration、配置、数据库、`<BACKUP_ROOT>\CURRENT`，未执行 git commit/push。

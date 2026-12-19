@@ -1,7 +1,7 @@
 # GCOS 本轮最终证据索引
 
 交付目录：`docs/second-unified-implementation/`
-源码基线：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+源码基线：`<AUTHORITY_WORKSPACE>`
 所有哈希以 `GCOS_DELIVERY_SHA256.txt` 为准（本轮生成，见同目录）。
 
 ---

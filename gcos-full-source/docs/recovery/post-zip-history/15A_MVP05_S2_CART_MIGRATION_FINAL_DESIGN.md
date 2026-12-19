@@ -4,7 +4,7 @@
 - 性质：**PostgreSQL 持久化设计（DESIGN ONLY）**
 - 状态：**未创建 .sql 文件、未执行 SQL/Migration、未连接任何数据库、未修改 0013 及 0001–0012**
 - 前置：14A_MVP05_S2_CART_MIGRATION_DESIGN.md（草案）；本文件为其最终化版本
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 
 ---
 

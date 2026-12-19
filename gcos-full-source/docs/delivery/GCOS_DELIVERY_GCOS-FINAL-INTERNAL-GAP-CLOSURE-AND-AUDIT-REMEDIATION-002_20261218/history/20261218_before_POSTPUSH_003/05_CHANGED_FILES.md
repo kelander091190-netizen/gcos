@@ -1,6 +1,6 @@
 # 05_CHANGED_FILES — 本轮实际修改文件清单
 
-基线：与只读 Git 克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone/gcos-full-source`（HEAD `bc1244df`）逐文件对比得出。未修改的文件不在此列。
+基线：与只读 Git 克隆 `<USER_HOME>/gcos_git_work/gcos_remediation_clone/gcos-full-source`（HEAD `bc1244df`）逐文件对比得出。未修改的文件不在此列。
 
 ## 1. 源码（apps/api/src）
 
@@ -35,7 +35,7 @@
 | `docs/internal-readiness/final-internal-completion/GCOS_FINAL_INTERNAL_COMPLETION_REPORT.md` | 修改 | HEAD 与 consistency 状态同步 |
 | `docs/internal-readiness/final-internal-completion/STEP_UP_HTTP_TICKET_REPORT.md` | 修改 | 版本覆盖关系、§6.1 历史快照、§6.2 修复后状态 |
 | `docs/internal-readiness/final-internal-completion/GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md` | 新增 | 5 项不一致逐份比对与最终 consistency 状态 |
-| `docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json` | 修改 | 备份 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准 / manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准 与历史快照 |
+| `docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json` | 修改 | 备份 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准 与历史快照 |
 | `docs/internal-readiness/final-internal-completion/evidence/STEP_UP_002_MULTI_INSTANCE_DECISION_EVIDENCE.md` | 新增 | 多实例决策证据，不改存储语义 |
 | `docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_002_DB_DECISION_EVIDENCE.md` | 新增 | 卖家侧检查调用链/权限/RLS/攻击面/回滚建议 |
 | `docs/internal-readiness/final-internal-completion/history/20261218_before_REMEDIATION_002/` | 新增 | 修改前原报告历史版本，不删不覆盖 |

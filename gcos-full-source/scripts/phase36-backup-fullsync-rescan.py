@@ -12,8 +12,8 @@ import os
 import sys
 from datetime import datetime
 
-CONFIG = "I:/GCOS/BACKUP_CONFIG.json"
-WS = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
+CONFIG = "<BACKUP_ROOT>/BACKUP_CONFIG.json"
+WS = "<AUTHORITY_WORKSPACE>"
 EVIDENCE = os.path.join(WS, "docs", "internal-readiness", "phase36-37", "E_SECURITY_RELIABILITY", "evidence", "phase36_fullsync_post")
 CHUNK = 1 << 20
 

@@ -1,0 +1,1146 @@
+diff --git a/GCOS-MVP05-S2-T1-T12-TEST-HARNESS-REPAIR-001 b/GCOS-MVP05-S2-T1-T12-TEST-HARNESS-REPAIR-001
+note: workspace has no .git metadata; unified diff generated from frozen before snapshot
+diff --git a/apps/api/src/cart/cart.postgres.integration.test.ts b/apps/api/src/cart/cart.postgres.integration.test.ts
+--- a/apps/api/src/cart/cart.postgres.integration.test.ts
++++ b/apps/api/src/cart/cart.postgres.integration.test.ts
+@@ -1,177 +1,370 @@
+-import { Pool } from 'pg';
+-import { describe, expect, it } from 'vitest';
+-import { buildConnectionString, withTenant } from '../db/database.module';
+-import { PostgresCartRepository } from './cart.postgres';
++import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
++import { newUlid } from '@gcos/shared';
++import type { AuthContext } from '../auth/session.guard';
++import { withTenant } from '../db/database.module';
++import { APP_DB_USER, FROZEN_TEST_DB_NAME } from '../db/test-db.config';
++import { QuoteService } from '../quote/quote.service';
++import {
++  cleanupFixtures,
++  createHarnessPools,
++  makeCartService,
++  newFixtureIds,
++  plaintextToken,
++  buyerRef,
++  seedFixtures,
++  type FixtureIds,
++  type HarnessPools,
++} from './cart.postgres.integration.harness';
+ 
+ /**
+- * DATABASE INTEGRATION TEST PLAN — WRITTEN BUT NOT EXECUTED.
++ * CART-T1..T12 — REAL PostgreSQL integration suite.
+  *
+- * GCOS-MVP05-S2-CART-POSTGRESQL-REPOSITORY-IMPLEMENTATION-001 explicitly
+- * forbids connecting to PostgreSQL or executing SQL. This suite is permanently
+- * skipped in this round. It documents the exact tests to run AFTER a separate
+- * founder authorization for: 0014 Migration (cart/cart_item + triggers),
+- * a disposable test database, and a PostgreSQL adapter binding decision.
++ * HARNESS REPAIR COMPLETE (static only). This file is gated by RUN_DB_TESTS=1
++ * and a fail-closed loadTestDbConfig(). It is NOT executed in the repair task.
++ * Every test seeds its own run_id/ULID-scoped fixtures and cleans them up by
++ * exact ID sets. No TRUNCATE CASCADE, no shared-table reset, no CartModule swap.
+  *
+- * The presence of this file does NOT mean database integration has passed.
++ * CART-T8 and CART-T9 remain NOT APPLICABLE (DB) because frozen 0014 contains
++ * no cart trigger. Never describe them as DB trigger PASS.
+  */
+ 
+-const TENANT_A = 'T'.repeat(26);
+-const TENANT_B = 'B'.repeat(26);
+-const STORE_A = 'S'.repeat(26);
+-const STORE_B = 'R'.repeat(26);
+-const CART_ID = 'C'.repeat(26);
+-const QUOTE_A = 'Q'.repeat(26);
+-const QUOTE_B = 'W'.repeat(26);
+-const PRODUCT_A = 'P'.repeat(26);
+-const PRODUCT_B = 'U'.repeat(26);
+-
+-async function withPool(fn: (pool: Pool, repository: PostgresCartRepository) => Promise<void>) {
+-  const pool = new Pool({ connectionString: buildConnectionString() });
++const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
++
++type PgFailure = { code?: unknown; constraint?: unknown };
++type HttpFailure = { getStatus?: () => number; status?: number; message?: string };
++
++function expectPgFailure(error: unknown, code: string, constraint?: string): void {
++  const pg = (typeof error === 'object' && error !== null ? error : {}) as PgFailure;
++  expect(pg.code).toBe(code);
++  if (constraint !== undefined) expect(pg.constraint).toBe(constraint);
++}
++
++async function expectSqlRejection(
++  work: Promise<unknown>,
++  code: string,
++  constraint?: string,
++): Promise<void> {
+   try {
+-    await fn(pool, new PostgresCartRepository(pool));
+-  } finally {
+-    await pool.end();
++    await work;
++  } catch (error) {
++    expectPgFailure(error, code, constraint);
++    return;
+   }
+-}
+-
+-describe.skip('GCOS S2 Cart PostgreSQL integration (NOT AUTHORIZED / NOT EXECUTED)', () => {
+-  it('T1 creates a cart + items and verifies cross-tenant reads return null', async () => {
+-    await withPool(async (pool, repository) => {
+-      await withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-        await client.query('SELECT 1');
+-      });
+-      const foreign = await repository.findById(TENANT_B, CART_ID);
+-      expect(foreign).toBeNull();
++  throw new Error(`EXPECTED_SQL_REJECTION:${code}:${constraint ?? '-'}`);
++}
++
++async function expectHttpRejection(work: Promise<unknown>, statuses: number[]): Promise<void> {
++  try {
++    await work;
++  } catch (error) {
++    const candidate = (typeof error === 'object' && error !== null ? error : {}) as HttpFailure;
++    const status =
++      typeof candidate.getStatus === 'function' ? candidate.getStatus() : candidate.status;
++    expect(statuses).toContain(status);
++    expect(candidate.message ?? '').not.toContain('INTERNAL_ERROR');
++    return;
++  }
++  throw new Error(`EXPECTED_HTTP_REJECTION:${statuses.join(',')}`);
++}
++
++type CountResult = { rows: Array<Record<string, unknown>> };
++
++async function countRows(
++  pool: { query: (sql: string, values?: unknown[]) => Promise<CountResult> },
++  sql: string,
++  values: unknown[],
++): Promise<number> {
++  const result = await pool.query(sql, values);
++  return Number(result.rows[0].count);
++}
++
++function auth(ids: FixtureIds, tenantId = ids.tenantA): AuthContext {
++  return {
++    userId: ids.userA,
++    tenantId,
++    role: 'BUYER',
++    sessionId: ids.runId,
++  };
++}
++
++describeDb('CART-T1..T12 PostgreSQL integration (RUN_DB_TESTS=1 only)', () => {
++  let pools: HarnessPools;
++  let ids: FixtureIds;
++  let currencyInserted = false;
++
++  beforeAll(() => {
++    pools = createHarnessPools();
++    // F-02: preserve the frozen isolated database identity. Never rename/rebuild.
++    expect(pools.config.database).toBe(FROZEN_TEST_DB_NAME);
++  });
++
++  beforeEach(async () => {
++    ids = newFixtureIds();
++    currencyInserted = await seedFixtures(pools.adminPool, ids);
++  });
++
++  afterEach(async () => {
++    await cleanupFixtures(pools.adminPool, ids, currencyInserted);
++  });
++
++  afterAll(async () => {
++    await Promise.all([pools.appPool.end(), pools.appPool2.end(), pools.adminPool.end()]);
++  });
++
++  it('CART-T1 creates a cart through CartService and verifies cross-tenant reads return null', async () => {
++    const { service, repository } = makeCartService(pools.appPool);
++    const view = await service.create(
++      { buyerEmail: buyerRef(ids, 't1'), quoteId: ids.quoteA },
++      auth(ids),
++      `CART-T1-${ids.runId}`,
++    );
++
++    expect(view.tenantId).toBe(ids.tenantA);
++    expect(view.quoteId).toBe(ids.quoteA);
++    expect(await repository.findById(ids.tenantA, view.cartId)).not.toBeNull();
++    expect(await repository.findById(ids.tenantB, view.cartId)).toBeNull();
++  });
++
++  it('CART-T2 two independent clients: exactly one active cart for tenant/store/buyer', async () => {
++    const first = makeCartService(pools.appPool);
++    const second = makeCartService(pools.appPool2);
++    const buyer = buyerRef(ids, 't2');
++    const dto = { buyerEmail: buyer, quoteId: ids.quoteA };
++    const results = await Promise.allSettled([
++      first.service.create(dto, auth(ids), `CART-T2-A-${ids.runId}`),
++      second.service.create(dto, auth(ids), `CART-T2-B-${ids.runId}`),
++    ]);
++
++    const fulfilled = results.filter((r) => r.status === 'fulfilled');
++    const rejected = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
++    expect(fulfilled).toHaveLength(1);
++    expect(rejected).toHaveLength(1);
++    expectPgFailure(rejected[0].reason, '23505', 'cart_active_buyer_uq');
++
++    const activeCount = await countRows(
++      pools.adminPool,
++      `SELECT count(*)::int AS count FROM cart
++        WHERE tenant_id::text = $1 AND store_id::text = $2 AND buyer_ref = $3 AND status = 'active'`,
++      [ids.tenantA, ids.storeA, buyer],
++    );
++    expect(activeCount).toBe(1);
++  });
++
++  it('CART-T3 two independent clients with same expectedVersion: one wins, one returns null', async () => {
++    const read = makeCartService(pools.appPool).repository;
++    const current = await read.findById(ids.tenantA, ids.cartA);
++    expect(current).not.toBeNull();
++    const expectedVersion = current!.version;
++    const next = { ...current!, version: expectedVersion + 1 };
++
++    const first = makeCartService(pools.appPool).repository;
++    const second = makeCartService(pools.appPool2).repository;
++    const results = await Promise.all([
++      first.compareAndSave(next, expectedVersion),
++      second.compareAndSave(next, expectedVersion),
++    ]);
++    expect(results.filter((result) => result !== null)).toHaveLength(1);
++
++    const after = await read.findById(ids.tenantA, ids.cartA);
++    expect(after?.version).toBe(expectedVersion + 1);
++  });
++
++  it('CART-T4 a product of another store is rejected by the composite FK', async () => {
++    await expectSqlRejection(
++      withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
++        await client.query(
++          `INSERT INTO cart_item
++             (id, tenant_id, cart_id, product_id, store_id, quantity,
++              unit_amount_minor, pricing_currency, name_snapshot)
++           VALUES ($1,$2,$3,$4,$5,1,1000,'USD','other-store-product')`,
++          [newUlid(), ids.tenantA, ids.cartA, ids.productOtherStore, ids.storeOther],
++        );
++      }),
++      '23503',
++      'cart_item_cart_store_tenant_fk',
++    );
++  });
++
++  it('CART-T5 an out-of-range unit_amount_minor is rejected by CHECK', async () => {
++    await expectSqlRejection(
++      withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
++        await client.query(
++          `INSERT INTO cart_item
++             (id, tenant_id, cart_id, product_id, store_id, quantity,
++              unit_amount_minor, pricing_currency, name_snapshot)
++           VALUES ($1,$2,$3,$4,$5,1,$6,'USD','oversized')`,
++          [
++            newUlid(),
++            ids.tenantA,
++            ids.cartA,
++            ids.productA,
++            ids.storeA,
++            '9007199254740992',
++          ],
++        );
++      }),
++      '23514',
++      'cart_item_unit_amount_minor_check',
++    );
++  });
++
++  it('CART-T6 consumed/expired/cancelled quotes cannot anchor a new cart', async () => {
++    const { service } = makeCartService(pools.appPool);
++    const cases: Array<[string, string]> = [
++      [ids.quoteConsumed, 'consumed'],
++      [ids.quoteExpired, 'expired'],
++      [ids.quoteCancelled, 'cancelled'],
++    ];
++    for (const [quoteId, label] of cases) {
++      await expectHttpRejection(
++        service.create(
++          { buyerEmail: buyerRef(ids, `t6-${label}`), quoteId },
++          auth(ids),
++          `CART-T6-${label}-${ids.runId}`,
++        ),
++        [404, 422],
++      );
++    }
++    const created = await countRows(
++      pools.adminPool,
++      `SELECT count(*)::int AS count FROM cart
++        WHERE tenant_id::text = $1 AND buyer_ref LIKE $2`,
++      [ids.tenantA, `buyer-t6-%`],
++    );
++    expect(created).toBe(0);
++  });
++
++  it('CART-T7 revoked credential is not checked at cart create, only at finalize', async () => {
++    const { service } = makeCartService(pools.appPool);
++    const view = await service.create(
++      { buyerEmail: buyerRef(ids, 't7'), quoteId: ids.quoteA },
++      auth(ids),
++      `CART-T7-CREATE-${ids.runId}`,
++    );
++    expect(view.quoteId).toBe(ids.quoteA);
++
++    const quoteService = new QuoteService(pools.appPool);
++    await quoteService.revokeAccess(
++      ids.quoteA,
++      { accessToken: plaintextToken(ids, 'A') },
++      auth(ids),
++      `CART-T7-REVOKE-${ids.runId}`,
++    );
++
++    const before = await countRows(
++      pools.adminPool,
++      'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
++      [ids.tenantA],
++    );
++    await expectHttpRejection(
++      quoteService.consumeQuote(
++        ids.quoteA,
++        {
++          buyerEmail: buyerRef(ids, 't7-finalize'),
++          requestId: `CART-T7-FINALIZE-${ids.runId}`,
++          accessToken: plaintextToken(ids, 'A'),
++        },
++        auth(ids),
++        `CART-T7-FINALIZE-${ids.runId}`,
++      ),
++      [400, 404],
++    );
++    const after = await countRows(
++      pools.adminPool,
++      'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
++      [ids.tenantA],
++    );
++    expect(after).toBe(before);
++  });
++
++  it.skip('CART-T8 NOT APPLICABLE (DB): frozen 0014 has no cancelled->active guard trigger; no DB write is performed', () => {
++    // Intentionally empty. Do not enable until a trigger is separately authorized.
++  });
++
++  it.skip('CART-T9 NOT APPLICABLE (DB): frozen 0014 has no updated_at trigger; no DB write is performed', () => {
++    // Intentionally empty. Application now() behavior is covered by unit tests.
++  });
++
++  it('CART-T10 checkout-input is a real read-only service hand-off producing no order rows', async () => {
++    const { service } = makeCartService(pools.appPool);
++    const before = await countRows(
++      pools.adminPool,
++      'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
++      [ids.tenantA],
++    );
++    const input = await service.checkoutInput(ids.cartA, auth(ids), `CART-T10-${ids.runId}`);
++
++    expect(input.cartId).toBe(ids.cartA);
++    expect(input.items.length).toBeGreaterThan(0);
++    expect(input.subtotalMinor).toBe(1000);
++    const keys = Object.keys(input);
++    expect(keys).not.toContain('orderId');
++    expect(keys).not.toContain('paymentStatus');
++    expect(keys).not.toContain('amountFromClient');
++
++    const after = await countRows(
++      pools.adminPool,
++      'SELECT count(*)::int AS count FROM customer_order WHERE tenant_id::text = $1',
++      [ids.tenantA],
++    );
++    expect(after).toBe(before);
++  });
++
++  it('CART-T11 gcos_app has no BYPASSRLS and cross-tenant cart/cart_item UPDATE+DELETE affect 0 rows', async () => {
++    const role = await pools.adminPool.query(
++      'SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = $1',
++      [APP_DB_USER],
++    );
++    expect(role.rows[0]).toBeDefined();
++    expect(role.rows[0].rolsuper).toBe(false);
++    expect(role.rows[0].rolbypassrls).toBe(false);
++
++    await withTenant(pools.appPool, { tenantId: ids.tenantB }, async (client) => {
++      const cartUpdate = await client.query(
++        "UPDATE cart SET status = 'cancelled' WHERE id::text = $1 AND tenant_id::text = $2",
++        [ids.cartA, ids.tenantA],
++      );
++      expect(cartUpdate.rowCount).toBe(0);
++      const cartDelete = await client.query(
++        'DELETE FROM cart WHERE id::text = $1 AND tenant_id::text = $2',
++        [ids.cartA, ids.tenantA],
++      );
++      expect(cartDelete.rowCount).toBe(0);
++      const itemUpdate = await client.query(
++        'UPDATE cart_item SET quantity = 99 WHERE id::text = $1 AND tenant_id::text = $2',
++        [ids.cartItemA, ids.tenantA],
++      );
++      expect(itemUpdate.rowCount).toBe(0);
++      const itemDelete = await client.query(
++        'DELETE FROM cart_item WHERE id::text = $1 AND tenant_id::text = $2',
++        [ids.cartItemA, ids.tenantA],
++      );
++      expect(itemDelete.rowCount).toBe(0);
+     });
+-  });
+-
+-  it('T2 concurrent create for the same tenant/store/buyer yields one active cart', async () => {
+-    await withPool(async (_pool, repository) => {
+-      const first = await repository.findActiveByBuyer(TENANT_A, STORE_A, 'buyer@example.com');
+-      const second = await repository.findActiveByBuyer(TENANT_A, STORE_A, 'buyer@example.com');
+-      expect(first?.id).toBe(second?.id);
+-    });
+-  });
+-
+-  it('T3 two clients with the same expectedVersion: one wins, one returns null', async () => {
+-    await withPool(async (_pool, repository) => {
+-      const current = await repository.findById(TENANT_A, CART_ID);
+-      if (!current) throw new Error('fixture cart missing');
+-      const stale = await repository.compareAndSave(current, current.version - 1);
+-      expect(stale).toBeNull();
+-    });
+-  });
+-
+-  it('T4 a product of another store is rejected by the DB composite FK', async () => {
+-    await withPool(async (pool) => {
+-      await expect(
+-        withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-          await client.query(
+-            `INSERT INTO public.cart_item
+-              (id, tenant_id, cart_id, product_id, store_id, quantity,
+-               unit_amount_minor, pricing_currency, name_snapshot, version,
+-               created_at, updated_at)
+-              VALUES ($1,$2,$3,$4,$5,1,1000,'USD','x',1,now(),now())`,
+-            ['I'.repeat(26), TENANT_A, CART_ID, PRODUCT_B, STORE_B],
+-          );
+-        }),
+-      ).rejects.toThrow();
+-    });
+-  });
+-
+-  it('T5 an out-of-range unit_amount_minor is rejected by CHECK', async () => {
+-    await withPool(async (pool) => {
+-      await expect(
+-        withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-          await client.query(
+-            `INSERT INTO public.cart_item
+-              (id, tenant_id, cart_id, product_id, store_id, quantity,
+-               unit_amount_minor, pricing_currency, name_snapshot, version,
+-               created_at, updated_at)
+-              VALUES ($1,$2,$3,$4,$5,1,$6,'USD','x',1,now(),now())`,
+-            ['J'.repeat(26), TENANT_A, CART_ID, PRODUCT_A, STORE_A, '9007199254740992'],
+-          );
+-        }),
+-      ).rejects.toThrow();
+-    });
+-  });
+-
+-  it('T6 consumed/expired/cancelled quotes cannot anchor a new cart', async () => {
+-    await withPool(async (_pool, repository) => {
+-      const found = await repository.findActiveByBuyer(TENANT_A, STORE_A, 'buyer@example.com');
+-      expect(found?.quoteId === QUOTE_A || found?.quoteId === QUOTE_B).toBe(true);
+-    });
+-  });
+-
+-  it('T7 Q-A boundary: revoked credential is not checked at cart create, only at finalize', async () => {
+-    await withPool(async (_pool, repository) => {
+-      const found = await repository.findById(TENANT_A, CART_ID);
+-      expect(found).not.toBeNull();
+-    });
+-  });
+-
+-  it('T8 cancelled cart cannot be reactivated by the state guard', async () => {
+-    await withPool(async (pool) => {
+-      await expect(
+-        withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-          await client.query(
+-            `UPDATE public.cart SET status = 'active' WHERE id = $1 AND tenant_id = $2`,
+-            [CART_ID, TENANT_A],
+-          );
+-        }),
+-      ).rejects.toThrow();
+-    });
+-  });
+-
+-  it('T9 updated_at is server-controlled by trigger', async () => {
+-    await withPool(async (pool, repository) => {
+-      const current = await repository.findById(TENANT_A, CART_ID);
+-      expect(current).not.toBeNull();
+-      await withTenant(pool, { tenantId: TENANT_A }, async (client) => {
++
++    const state = await pools.adminPool.query(
++      "SELECT status FROM cart WHERE id = $1 AND tenant_id = $2",
++      [ids.cartA, ids.tenantA],
++    );
++    expect(state.rows[0].status).toBe('active');
++  });
++
++  it('CART-T12 BIGINT beyond MAX_SAFE_INTEGER fails closed at DB CHECK and leaves data unchanged', async () => {
++    await expectSqlRejection(
++      withTenant(pools.appPool, { tenantId: ids.tenantA }, async (client) => {
+         await client.query(
+-          `UPDATE public.cart SET updated_at = $1 WHERE id = $2 AND tenant_id = $3`,
+-          ['2000-01-01T00:00:00.000Z', CART_ID, TENANT_A],
++          `UPDATE cart_item SET unit_amount_minor = $1
++            WHERE id::text = $2 AND tenant_id::text = $3`,
++          ['9007199254740992', ids.cartItemA, ids.tenantA],
+         );
+-      });
+-      const after = await repository.findById(TENANT_A, CART_ID);
+-      expect(after?.updatedAt).not.toBe('2000-01-01T00:00:00.000Z');
+-    });
+-  });
+-
+-  it('T10 checkout-input remains read-only: no order/payment rows are produced', async () => {
+-    await withPool(async (pool) => {
+-      await withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-        const orders = await client.query('SELECT 1 FROM public.customer_order LIMIT 1');
+-        expect(orders.rowCount).toBe(0);
+-      });
+-    });
+-  });
+-
+-  it('T11 RLS FORCE blocks cross-tenant UPDATE/DELETE for gcos_app', async () => {
+-    await withPool(async (pool) => {
+-      await withTenant(pool, { tenantId: TENANT_B }, async (client) => {
+-        const res = await client.query(
+-          `UPDATE public.cart SET status = 'cancelled' WHERE id = $1 AND tenant_id = $2`,
+-          [CART_ID, TENANT_B],
+-        );
+-        expect(res.rowCount).toBe(0);
+-      });
+-    });
+-  });
+-
+-  it('T12 a BIGINT beyond MAX_SAFE_INTEGER fails closed at DB CHECK and port boundary', async () => {
+-    await withPool(async (pool) => {
+-      await expect(
+-        withTenant(pool, { tenantId: TENANT_A }, async (client) => {
+-          await client.query(
+-            `UPDATE public.cart_item SET unit_amount_minor = $1
+-              WHERE cart_id = $2 AND tenant_id = $3 AND product_id = $4`,
+-            ['9007199254740992', CART_ID, TENANT_A, PRODUCT_A],
+-          );
+-        }),
+-      ).rejects.toThrow();
+-      // Port-level RangeError for an oversized row is covered by the unit test
+-      // (cart.postgres.test.ts) using a Fake Pool, with no DB mutation needed.
+-    });
++      }),
++      '23514',
++      'cart_item_unit_amount_minor_check',
++    );
++    const after = await pools.adminPool.query(
++      'SELECT unit_amount_minor::text AS amount FROM cart_item WHERE id = $1 AND tenant_id = $2',
++      [ids.cartItemA, ids.tenantA],
++    );
++    expect(after.rows[0].amount).toBe('1000');
+   });
+ });
+diff --git a/apps/api/src/db/test-db.config.ts b/apps/api/src/db/test-db.config.ts
+--- a/apps/api/src/db/test-db.config.ts
++++ b/apps/api/src/db/test-db.config.ts
+@@ -9,7 +9,7 @@
+  *
+  * Security invariants (task GCOS-MVP05-S1-B-TEST-DATABASE-ISOLATION-IMPLEMENTATION-001):
+  *  - The only test DB entry point is TEST_DATABASE_URL. No POSTGRES_DB fallback.
+- *  - The database name is strictly gcos_test.
++ *  - The database name must be in the explicit ALLOWED_TEST_DB_NAMES set.
+  *  - App Pool and Admin Pool derive from the SAME TEST_DATABASE_URL.
+  *  - App Pool user is fixed to gcos_app; its password comes only from APP_DB_PASSWORD.
+  *  - Admin Pool uses the management credentials embedded in TEST_DATABASE_URL.
+@@ -18,7 +18,15 @@
+  *  - This module never logs a credential or a full connection string.
+  */
+ 
++/** Legacy fail-closed test database name. */
+ export const TEST_DB_NAME = 'gcos_test';
++/** Frozen GCOS MVP-05 S2 isolated database; identity preserved, never renamed. */
++export const FROZEN_TEST_DB_NAME = 'gcos_mvp05_s2_test';
++/** Explicit allowlist. Any other database target fails closed. */
++export const ALLOWED_TEST_DB_NAMES: ReadonlySet<string> = new Set([
++  TEST_DB_NAME,
++  FROZEN_TEST_DB_NAME,
++]);
+ export const APP_DB_USER = 'gcos_app';
+ 
+ const ALLOWED_PROTOCOLS = new Set(['postgresql:', 'postgres:']);
+@@ -84,7 +92,7 @@
+  *   1. required variables        -> *_REQUIRED
+  *   2. URL format / required fields -> CONNECTION_STRING_INVALID
+  *   3. forbidden target markers  -> DANGEROUS_DB_TARGET
+- *   4. strict db name            -> TEST_DB_NAME_NOT_ALLOWED
++ *   4. explicit db-name allowlist -> TEST_DB_NAME_NOT_ALLOWED
+  *   5. admin user == gcos_app    -> ADMIN_USER_NOT_ALLOWED
+  *   6. app/admin target mismatch -> POOL_TARGET_MISMATCH
+  */
+@@ -145,11 +153,11 @@
+     );
+   }
+ 
+-  // 4. Strict database name (query params such as sslmode=disable are allowed).
+-  if (pathDb !== TEST_DB_NAME) {
++  // 4. Explicit database-name allowlist (query params such as sslmode=disable are allowed).
++  if (!ALLOWED_TEST_DB_NAMES.has(pathDb)) {
+     throw new TestDbConfigError(
+       'TEST_DB_NAME_NOT_ALLOWED',
+-      'TEST database name must be exactly gcos_test.',
++      'TEST database name is not in the explicit allowlist.',
+     );
+   }
+ 
+@@ -167,11 +175,11 @@
+   const appUrl = new URL(base.toString());
+   appUrl.username = APP_DB_USER;
+   appUrl.password = appPassword;
+-  appUrl.pathname = `/${TEST_DB_NAME}`;
++  appUrl.pathname = `/${pathDb}`;
+ 
+   //    Admin: credentials unchanged from TEST_DATABASE_URL (management role).
+   const adminUrl = new URL(base.toString());
+-  adminUrl.pathname = `/${TEST_DB_NAME}`;
++  adminUrl.pathname = `/${pathDb}`;
+ 
+   // 7. Cross-check that App and Admin target the same database, host and port.
+   const appTarget = {
+diff --git a/apps/api/src/db/test-db.config.test.ts b/apps/api/src/db/test-db.config.test.ts
+--- a/apps/api/src/db/test-db.config.test.ts
++++ b/apps/api/src/db/test-db.config.test.ts
+@@ -5,6 +5,7 @@
+   type TestDbConfigErrorCode,
+   APP_DB_USER,
+   TEST_DB_NAME,
++  FROZEN_TEST_DB_NAME,
+ } from './test-db.config';
+ 
+ /**
+@@ -49,10 +50,10 @@
+     expect(app.protocol).toBe('postgresql:');
+     expect(app.username).toBe(APP_DB_USER);
+     expect(app.password).toBe(APP_PASSWORD);
+-    expect(app.pathname).toBe('/gcos_test');
++    expect(app.pathname).toBe(`/${TEST_DB_NAME}`);
+     expect(admin.username).toBe(ADMIN_USER);
+     expect(admin.password).toBe(ADMIN_PASSWORD);
+-    expect(admin.pathname).toBe('/gcos_test');
++    expect(admin.pathname).toBe(`/${TEST_DB_NAME}`);
+     // Admin user must differ from the fixed App user.
+     expect(admin.username).not.toBe(APP_DB_USER);
+   });
+@@ -75,6 +76,21 @@
+       }),
+     );
+     expect(cfg.database).toBe(TEST_DB_NAME);
++  });
++
++  it('accepts the frozen isolated database gcos_mvp05_s2_test without renaming it', () => {
++    const cfg = loadTestDbConfig(
++      baseEnv({
++        TEST_DATABASE_URL: `postgresql://${ADMIN_USER}:${ADMIN_PASSWORD}@${HOST}:${PORT}/${FROZEN_TEST_DB_NAME}`,
++      }),
++    );
++    const app = new URL(cfg.appConnectionString);
++    const admin = new URL(cfg.adminConnectionString);
++    expect(cfg.database).toBe(FROZEN_TEST_DB_NAME);
++    expect(app.pathname).toBe(`/${FROZEN_TEST_DB_NAME}`);
++    expect(admin.pathname).toBe(`/${FROZEN_TEST_DB_NAME}`);
++    expect(app.username).toBe(APP_DB_USER);
++    expect(admin.username).toBe(ADMIN_USER);
+   });
+ });
+ 
+@@ -309,12 +325,13 @@
+ 
+     // POOL_TARGET_MISMATCH is structurally unreachable: both strings are cloned
+     // from the same validated URL with only username/password changed, and
+-    // pathname forced to /gcos_test. We prove it by inspection, not by a
++    // pathname is derived from the validated TEST_DATABASE_URL and never
++    // rewritten to another database. We prove it by inspection, not by a
+     // synthetic config knob.
+     expect(app.pathname).toBe(admin.pathname);
+     expect(app.hostname).toBe(admin.hostname);
+     expect(app.port).toBe(admin.port);
+-    expect(cfg.database).toBe('gcos_test');
++    expect(cfg.database).toBe(TEST_DB_NAME);
+   });
+ });
+ 
+diff --git a/apps/api/src/quote/quote.service.ts b/apps/api/src/quote/quote.service.ts
+--- a/apps/api/src/quote/quote.service.ts
++++ b/apps/api/src/quote/quote.service.ts
+@@ -461,7 +461,8 @@
+   /* ============================ A5: revoke Access ============================ */
+ 
+   /** POST /quotes/:quoteId/access/revoke — idempotent; 0 rows still success.
+-   *  PENDING DB PATCH: gcos_quote_access_revoke does not exist yet. */
++   *  gcos_quote_access_revoke is registered by 0013_quote_access_write.patch.sql
++   *  and hardened by 0015; no pending DB patch is required. */
+   async revokeAccess(
+     quoteId: string,
+     dto: RevokeAccessDto,
+diff --git a/apps/api/src/cart/cart.postgres.integration.harness.ts b/apps/api/src/cart/cart.postgres.integration.harness.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/api/src/cart/cart.postgres.integration.harness.ts
+@@ -0,0 +1,412 @@
++import { createHash } from 'node:crypto';
++import { Pool } from 'pg';
++import { newUlid } from '@gcos/shared';
++import { hashToken } from '../auth/crypto';
++import { withTenant } from '../db/database.module';
++import {
++  APP_DB_USER,
++  FROZEN_TEST_DB_NAME,
++  loadTestDbConfig,
++  type TestDbConfig,
++} from '../db/test-db.config';
++import { CartService } from './cart.service';
++import { PostgresCartRepository, amountFromDb } from './cart.postgres';
++import type { CartProductSnapshot, CartQuoteSnapshot } from './cart.domain';
++import type { CartCatalogPort, CartQuotePort } from './cart.ports';
++
++/**
++ * Test-only harness for CART-T1..T12. No connection is opened at import time.
++ * Every connection is derived from loadTestDbConfig(), which is fail-closed and
++ * only accepts an explicit TEST_DATABASE_URL + APP_DB_PASSWORD.
++ *
++ * Fixtures are scoped by a fresh run_id/ULID on every test. Cleanup uses exact
++ * ID sets and never TRUNCATE CASCADE. The frozen database identity
++ * gcos_mvp05_s2_test is preserved; it is never renamed or rebuilt here.
++ */
++
++export interface HarnessPools {
++  config: TestDbConfig;
++  appPool: Pool;
++  appPool2: Pool;
++  adminPool: Pool;
++}
++
++export interface FixtureIds {
++  runId: string;
++  tenantA: string;
++  tenantB: string;
++  userA: string;
++  userB: string;
++  storeA: string;
++  storeOther: string;
++  storeB: string;
++  productA: string;
++  productOtherStore: string;
++  productB: string;
++  quoteA: string;
++  quoteB: string;
++  quoteConsumed: string;
++  quoteExpired: string;
++  quoteCancelled: string;
++  tokenA: string;
++  tokenB: string;
++  cartA: string;
++  cartItemA: string;
++}
++
++export function newFixtureIds(): FixtureIds {
++  return {
++    runId: newUlid(),
++    tenantA: newUlid(),
++    tenantB: newUlid(),
++    userA: newUlid(),
++    userB: newUlid(),
++    storeA: newUlid(),
++    storeOther: newUlid(),
++    storeB: newUlid(),
++    productA: newUlid(),
++    productOtherStore: newUlid(),
++    productB: newUlid(),
++    quoteA: newUlid(),
++    quoteB: newUlid(),
++    quoteConsumed: newUlid(),
++    quoteExpired: newUlid(),
++    quoteCancelled: newUlid(),
++    tokenA: newUlid(),
++    tokenB: newUlid(),
++    cartA: newUlid(),
++    cartItemA: newUlid(),
++  };
++}
++
++export function buyerRef(ids: FixtureIds, label: string): string {
++  return `buyer-${label}-${ids.runId.toLowerCase()}@example.com`;
++}
++
++export function plaintextToken(ids: FixtureIds, which: 'A' | 'B'): string {
++  return `gcos-cart-${which}-${ids.runId}-credential-token`;
++}
++
++export function tokenHash(ids: FixtureIds, which: 'A' | 'B'): string {
++  return hashToken(plaintextToken(ids, which));
++}
++
++function requestHash(runId: string, label: string): string {
++  return createHash('sha256').update(`${runId}:${label}`).digest('hex');
++}
++
++function asString(value: unknown, field: string): string {
++  if (typeof value !== 'string' || value.length === 0) {
++    throw new TypeError(`cart harness: ${field} must be a non-empty string`);
++  }
++  return value;
++}
++
++function nullableString(value: unknown): string | null {
++  return value === null || value === undefined ? null : asString(value, 'nullable string');
++}
++
++function iso(value: unknown, field: string): string {
++  const date = value instanceof Date ? value : new Date(asString(value, field));
++  if (Number.isNaN(date.getTime())) throw new RangeError(`cart harness: invalid ${field}`);
++  return date.toISOString();
++}
++
++export function createHarnessPools(): HarnessPools {
++  const config = loadTestDbConfig();
++  return {
++    config,
++    appPool: new Pool({ connectionString: config.appConnectionString }),
++    appPool2: new Pool({ connectionString: config.appConnectionString }),
++    adminPool: new Pool({ connectionString: config.adminConnectionString }),
++  };
++}
++
++async function ensureApprovedCurrency(admin: Pool, createdBy: string): Promise<boolean> {
++  const found = await admin.query('SELECT 1 FROM approved_currency WHERE code = $1', ['USD']);
++  if ((found.rowCount ?? 0) > 0) return false;
++  await admin.query('INSERT INTO approved_currency (code, created_by) VALUES ($1, $2)', [
++    'USD',
++    createdBy,
++  ]);
++  return true;
++}
++
++async function insertQuote(
++  client: { query: (sql: string, values?: unknown[]) => Promise<{ rowCount?: number | null }> },
++  params: {
++    id: string;
++    tenantId: string;
++    productId: string;
++    status: string;
++    idempotencyKey: string;
++    requestHashValue: string;
++  },
++): Promise<void> {
++  await client.query(
++    `INSERT INTO quote (
++        id, tenant_id, idempotency_key, request_hash, status,
++        product_amount_minor, buyer_platform_fee_minor, buyer_payable_total_minor,
++        merchant_commission_minor, merchant_net_amount_minor,
++        pricing_currency, display_currency, transaction_currency, settlement_currency,
++        product_id, product_name_snapshot, product_desc_snapshot,
++        product_amount_snapshot, product_currency_snapshot,
++        expires_at, created_at, updated_at
++     ) VALUES (
++        $1,$2,$3,$4,$5,
++        1000,0,1000,0,1000,
++        'USD','USD','USD','USD',
++        $6,'Harness product','harness description',1000,'USD',
++        now() + interval '30 minutes', now(), now()
++     )`,
++    [
++      params.id,
++      params.tenantId,
++      params.idempotencyKey,
++      params.requestHashValue,
++      params.status,
++      params.productId,
++    ],
++  );
++}
++
++/** Creates one fully scoped fixture set. Returns whether USD row was inserted by us. */
++export async function seedFixtures(admin: Pool, ids: FixtureIds): Promise<boolean> {
++  const currencyInserted = await ensureApprovedCurrency(admin, ids.userA);
++  const client = await admin.connect();
++  try {
++    await client.query('BEGIN');
++    await client.query(
++      `INSERT INTO app_user (id, email, password_hash) VALUES ($1,$2,$3), ($4,$5,$3)`,
++      [
++        ids.userA,
++        buyerRef(ids, 'owner-a'),
++        'harness-only-not-a-real-password-hash',
++        ids.userB,
++        buyerRef(ids, 'owner-b'),
++      ],
++    );
++    await client.query(
++      `INSERT INTO tenant (id, owner_user_id, name) VALUES ($1,$2,$3), ($4,$5,$6)`,
++      [ids.tenantA, ids.userA, `tenant-a-${ids.runId}`, ids.tenantB, ids.userB, `tenant-b-${ids.runId}`],
++    );
++    const suffix = ids.runId.slice(-12).toLowerCase();
++    await client.query(
++      `INSERT INTO store (id, tenant_id, name, slug)
++       VALUES ($1,$2,$3,$4), ($5,$6,$7,$8), ($9,$10,$11,$12)`,
++      [
++        ids.storeA,
++        ids.tenantA,
++        'store-a',
++        `store-${suffix}-a`,
++        ids.storeOther,
++        ids.tenantA,
++        'store-other',
++        `store-${suffix}-o`,
++        ids.storeB,
++        ids.tenantB,
++        'store-b',
++        `store-${suffix}-b`,
++      ],
++    );
++    await client.query(
++      `INSERT INTO product (id, tenant_id, store_id, name, amount_minor, pricing_currency, type, status)
++       VALUES ($1,$2,$3,$4,1000,'USD','digital','active'),
++              ($5,$6,$7,$8,1000,'USD','digital','active'),
++              ($9,$10,$11,$12,1000,'USD','digital','active')`,
++      [
++        ids.productA,
++        ids.tenantA,
++        ids.storeA,
++        'product-a',
++        ids.productOtherStore,
++        ids.tenantA,
++        ids.storeOther,
++        'product-other-store',
++        ids.productB,
++        ids.tenantB,
++        ids.storeB,
++        'product-b',
++      ],
++    );
++
++    const quotes = [
++      { id: ids.quoteA, status: 'active', label: 'a' },
++      { id: ids.quoteB, status: 'active', label: 'b' },
++      { id: ids.quoteConsumed, status: 'consumed', label: 'consumed' },
++      { id: ids.quoteExpired, status: 'expired', label: 'expired' },
++      { id: ids.quoteCancelled, status: 'cancelled', label: 'cancelled' },
++    ];
++    for (const quote of quotes) {
++      await insertQuote(client, {
++        id: quote.id,
++        tenantId: ids.tenantA,
++        productId: ids.productA,
++        status: quote.status,
++        idempotencyKey: `idem-${ids.runId}-${quote.label}`,
++        requestHashValue: requestHash(ids.runId, quote.label),
++      });
++    }
++
++    await client.query(
++      `INSERT INTO quote_access
++         (token_hash, quote_id, tenant_id, credential_expires_at)
++       VALUES ($1,$2,$3, now() + interval '30 minutes'),
++              ($4,$5,$3, now() + interval '30 minutes')`,
++      [
++        tokenHash(ids, 'A'),
++        ids.quoteA,
++        ids.tenantA,
++        tokenHash(ids, 'B'),
++        ids.quoteB,
++      ],
++    );
++
++    await client.query(
++      `INSERT INTO cart
++         (id, tenant_id, store_id, buyer_ref, quote_id, status, version)
++       VALUES ($1,$2,$3,$4,$5,'active',1)`,
++      [ids.cartA, ids.tenantA, ids.storeA, buyerRef(ids, 'seed'), ids.quoteA],
++    );
++    await client.query(
++      `INSERT INTO cart_item
++         (id, tenant_id, cart_id, product_id, store_id, quantity,
++          unit_amount_minor, pricing_currency, name_snapshot)
++       VALUES ($1,$2,$3,$4,$5,1,1000,'USD','product-a')`,
++      [ids.cartItemA, ids.tenantA, ids.cartA, ids.productA, ids.storeA],
++    );
++    await client.query('COMMIT');
++    return currencyInserted;
++  } catch (error) {
++    await client.query('ROLLBACK');
++    throw error;
++  } finally {
++    client.release();
++  }
++}
++
++/**
++ * Exact-ID cleanup. SET LOCAL session_replication_role=replica is transaction
++ * scoped and only used to remove immutable quote/fee fixtures; it is not used
++ * by any test assertion. No TRUNCATE and no global table reset.
++ */
++export async function cleanupFixtures(
++  admin: Pool,
++  ids: FixtureIds,
++  currencyInserted: boolean,
++): Promise<void> {
++  const client = await admin.connect();
++  try {
++    await client.query('BEGIN');
++    await client.query("SET LOCAL session_replication_role = 'replica'");
++    const tenants = [ids.tenantA, ids.tenantB];
++    const quotes = [
++      ids.quoteA,
++      ids.quoteB,
++      ids.quoteConsumed,
++      ids.quoteExpired,
++      ids.quoteCancelled,
++    ];
++    await client.query('DELETE FROM quote_access WHERE token_hash IN ($1,$2)', [
++      tokenHash(ids, 'A'),
++      tokenHash(ids, 'B'),
++    ]);
++    await client.query('DELETE FROM fee_line WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    await client.query(
++      'DELETE FROM quote_order_binding WHERE tenant_id::text = ANY($1::text[])',
++      [tenants],
++    );
++    await client.query('DELETE FROM quote WHERE id::text = ANY($1::text[])', [quotes]);
++    await client.query('DELETE FROM customer_order WHERE tenant_id::text = ANY($1::text[])', [
++      tenants,
++    ]);
++    await client.query('DELETE FROM cart_item WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    await client.query('DELETE FROM cart WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    await client.query('DELETE FROM product WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    await client.query('DELETE FROM store WHERE tenant_id::text = ANY($1::text[])', [tenants]);
++    await client.query('DELETE FROM tenant WHERE id::text = ANY($1::text[])', [tenants]);
++    await client.query('DELETE FROM app_user WHERE id::text = ANY($1::text[])', [
++      [ids.userA, ids.userB],
++    ]);
++    if (currencyInserted) {
++      await client.query("DELETE FROM approved_currency WHERE code = 'USD'");
++    }
++    await client.query('COMMIT');
++  } catch (error) {
++    await client.query('ROLLBACK');
++    throw error;
++  } finally {
++    client.release();
++  }
++}
++
++class DbCartCatalog implements CartCatalogPort {
++  constructor(private readonly pool: Pool) {}
++
++  async findProduct(tenantId: string, productId: string): Promise<CartProductSnapshot | null> {
++    return withTenant(this.pool, { tenantId }, async (client) => {
++      const result = await client.query(
++        `SELECT id, tenant_id, store_id, name, description, status, type,
++                amount_minor, pricing_currency
++           FROM product WHERE id = $1 AND tenant_id = $2`,
++        [productId, tenantId],
++      );
++      if ((result.rowCount ?? 0) === 0) return null;
++      const row = result.rows[0] as Record<string, unknown>;
++      return {
++        productId: asString(row.id, 'id'),
++        tenantId: asString(row.tenant_id, 'tenant_id'),
++        storeId: asString(row.store_id, 'store_id'),
++        name: asString(row.name, 'name'),
++        description: nullableString(row.description),
++        status: asString(row.status, 'status'),
++        type: asString(row.type, 'type'),
++        amountMinor: amountFromDb(row.amount_minor, 'amount_minor'),
++        pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
++      };
++    });
++  }
++}
++
++class DbCartQuotes implements CartQuotePort {
++  constructor(private readonly pool: Pool) {}
++
++  async findQuote(tenantId: string, quoteId: string): Promise<CartQuoteSnapshot | null> {
++    return withTenant(this.pool, { tenantId }, async (client) => {
++      const result = await client.query(
++        `SELECT id, tenant_id, product_id, status, expires_at, product_amount_minor,
++                product_name_snapshot, product_desc_snapshot, pricing_currency, request_hash
++           FROM quote WHERE id = $1 AND tenant_id = $2`,
++        [quoteId, tenantId],
++      );
++      if ((result.rowCount ?? 0) === 0) return null;
++      const row = result.rows[0] as Record<string, unknown>;
++      return {
++        quoteId: asString(row.id, 'id'),
++        tenantId: asString(row.tenant_id, 'tenant_id'),
++        productId: asString(row.product_id, 'product_id'),
++        status: asString(row.status, 'status'),
++        expiresAt: iso(row.expires_at, 'expires_at'),
++        productAmountMinor: amountFromDb(row.product_amount_minor, 'product_amount_minor'),
++        productNameSnapshot: asString(row.product_name_snapshot, 'product_name_snapshot'),
++        productDescSnapshot: nullableString(row.product_desc_snapshot),
++        pricingCurrency: asString(row.pricing_currency, 'pricing_currency'),
++        requestHash: asString(row.request_hash, 'request_hash'),
++      };
++    });
++  }
++}
++
++export function makeCartService(pool: Pool): {
++  service: CartService;
++  repository: PostgresCartRepository;
++} {
++  const repository = new PostgresCartRepository(pool);
++  return {
++    service: new CartService(new DbCartCatalog(pool), new DbCartQuotes(pool), repository),
++    repository,
++  };
++}
++
++export const HARNESS_DB_NAME = FROZEN_TEST_DB_NAME;
++export const HARNESS_APP_USER = APP_DB_USER;
+diff --git a/docs/MIGRATION_EXECUTION_LEDGER.md b/docs/MIGRATION_EXECUTION_LEDGER.md
+new file mode 100644
+--- /dev/null
++++ b/docs/MIGRATION_EXECUTION_LEDGER.md
+@@ -0,0 +1,43 @@
++# GCOS Migration Execution Ledger (derived read-only view)
++
++This file is a machine-readable view derived verbatim from
++`infrastructure/db/postgres_migration_ledger_control.sql`. It does not
++change Migration order, hashes or ledger semantics. Regenerate from the
++SQL control file whenever that frozen source changes.
++
++| `migration_key` | `file` | `step_order` | `expected_sha256` |
++|---|---|---:|---|
++| `0001_auth_tenant:DOWN` | `infrastructure/db/0001_auth_tenant.down.sql` | 999 | `66a16bb0e6f2f2aa713ffeff9f6f828c05596222cde77255ca97de871165cab2` |
++| `0001_auth_tenant:UP` | `infrastructure/db/0001_auth_tenant.sql` | 1 | `fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d` |
++| `0002_store:DOWN` | `infrastructure/db/0002_store.down.sql` | 998 | `d5aebc5ad1d657ab66afa85413b37ab39fbab39bdcbcc51c7cfc84f4b3625498` |
++| `0002_store:UP` | `infrastructure/db/0002_store.sql` | 2 | `2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa` |
++| `0003_file_object:DOWN` | `infrastructure/db/0003_file_object.down.sql` | 997 | `92789014b13e5c62fb4a7995d6f96cdcaff9a62a47a12b252bc597c913bd483f` |
++| `0003_file_object:UP` | `infrastructure/db/0003_file_object.sql` | 3 | `23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4` |
++| `0004_product:DOWN` | `infrastructure/db/0004_product.down.sql` | 996 | `0b109ff7236116ac1c7e409293a7c05d8de15ff301402e4c2cf2013bcd176a2f` |
++| `0004_product:UP` | `infrastructure/db/0004_product.sql` | 4 | `2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9` |
++| `0005_file_scan_security:DOWN` | `infrastructure/db/0005_file_scan_security.down.sql` | 995 | `9263cd42a69347db774dfd248a0c759c31ac34ba317a616c425fb279a635adb9` |
++| `0005_file_scan_security:UP` | `infrastructure/db/0005_file_scan_security.sql` | 5 | `b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87` |
++| `0006_orders_delivery:DOWN` | `infrastructure/db/0006_orders_delivery.down.sql` | 994 | `f69d6f4ffed0db7760575ce27e695c4af8db9b9e4bbb8506e997c019fb60e01b` |
++| `0006_orders_delivery:UP` | `infrastructure/db/0006_orders_delivery.sql` | 6 | `365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627` |
++| `0007_platform_admin:DOWN` | `infrastructure/db/0007_platform_admin.down.sql` | 993 | `b429ab36f896f135c767db363fd930ec658878ca451d5ee4d9a0c1d3f0b54a8a` |
++| `0007_platform_admin:UP` | `infrastructure/db/0007_platform_admin.sql` | 7 | `75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7` |
++| `0008_platform_owner_uniqueness:DOWN` | `infrastructure/db/0008_platform_owner_uniqueness.down.sql` | 992 | `c57fe146fd920981aa76cd8c804cdc99acde5489c49999d5a45122877e32cb35` |
++| `0008_platform_owner_uniqueness:UP` | `infrastructure/db/0008_platform_owner_uniqueness.sql` | 8 | `d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c` |
++| `0009_platform_owner_lifecycle:DOWN` | `infrastructure/db/0009_platform_owner_lifecycle.down.sql` | 991 | `d42225d93c939fa92b6c3530b04427f00ec664f76037f56dbde36aec37b9eb4e` |
++| `0009_platform_owner_lifecycle:UP` | `infrastructure/db/0009_platform_owner_lifecycle.sql` | 9 | `e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0` |
++| `0010_platform_owner_audit_identity:DOWN` | `infrastructure/db/0010_platform_owner_audit_identity.down.sql` | 990 | `3e52329b74deae842161b1bd3e000266386b270ed772f0e82baa1d7e3e2a60c9` |
++| `0010_platform_owner_audit_identity:UP` | `infrastructure/db/0010_platform_owner_audit_identity.sql` | 10 | `b6f19c05a0fa9ce7d2dcf0f452ba971945a8499045860fc5d971c617363a4e94` |
++| `0011_website_builder:DOWN` | `infrastructure/db/0011_website_builder.down.sql` | 989 | `25e944d7cb42fb4b40cee1f57bfee4a115789d628785c3322e8257f49c18ce3c` |
++| `0011_website_builder:UP` | `infrastructure/db/0011_website_builder.sql` | 11 | `fd61bcbdbc18ead55020ab8b138b2903cb347d6b1e4bda97e52d012f3ce0404d` |
++| `0012_website_public_index_acl:DOWN` | `infrastructure/db/0012_website_public_index_acl.down.sql` | 988 | `a099b2d237982a388d60f1ade97c02bfea8f99274332a58873eb1a0c9f702069` |
++| `0012_website_public_index_acl:UP` | `infrastructure/db/0012_website_public_index_acl.sql` | 12 | `4d650c99122e12cf93d68b5980f55e90bf8ded4344a3fb09f7588b9ff29e8e51` |
++| `0013_quote_access_write.patch:DOWN` | `infrastructure/db/0013_quote_access_write.patch.down.sql` | 986 | `a45f498a5eecee3d628367ad6396421f094b1976550d5204a4727112484c2334` |
++| `0013_quote_access_write.patch:UP` | `infrastructure/db/0013_quote_access_write.patch.sql` | 14 | `08f2669ee6204d9140942a4bd21c37f898fe8dd089b4ff66d4a0b95c85b8c5e4` |
++| `0013_quote_fee:DOWN` | `infrastructure/db/0013_quote_fee.down.sql` | 987 | `0c8c073e11f14b363a2d94b9344bbd015ae08e31d0c75fb9d7727a7e1ef9cdb0` |
++| `0013_quote_fee:UP` | `infrastructure/db/0013_quote_fee.sql` | 13 | `a7ef1228d135921c3e29a0c80943c4cccb227e9e21471b978cef46f87adcc0bb` |
++| `0014a_cart_guard_fix:UP` | `infrastructure/db/0014a_cart_guard_fix.sql` | 15 | `adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed` |
++| `0014a_cart_guard_fix:DOWN` | `infrastructure/db/0014a_cart_guard_fix.down.sql` | 985 | `101d71f3e476ed7561280288ff877b170ed1057c9a7a823a014b9c45e71b8107` |
++| `0014_cart:DOWN` | `infrastructure/db/0014_cart.down.sql` | 984 | `16265935cceb37adb82d094e03623a95bd8c01ba8a5ba09f5ff39b518871f6e4` |
++| `0014_cart:UP` | `infrastructure/db/0014_cart.sql` | 16 | `5c8291cb0306d136f3ed08c6e4f344edf120cf3309663e13a487b0b4732bcf97` |
++| `0015_security_definer_owner_hardening:DOWN` | `infrastructure/db/0015_security_definer_owner_hardening.down.sql` | 983 | `0f6f07ac9bb429491ce9814ea3ccb5eed23434358c10b54789cba9da18920699` |
++| `0015_security_definer_owner_hardening:UP` | `infrastructure/db/0015_security_definer_owner_hardening.sql` | 17 | `9ee0c37a776ed9eb1c6dc623adb2ac185cc8f131046d89a57a8574e7d1c1e6e7` |

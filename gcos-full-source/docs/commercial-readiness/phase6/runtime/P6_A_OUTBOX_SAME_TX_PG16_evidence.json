@@ -1,0 +1,239 @@
+{
+  "db": "gcos_phase6_a_outbox_sametx_pg16_rt_001",
+  "db_state": "EXISTING",
+  "steps": [
+    {
+      "step": "A-00 reset proof rows",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-01 outbox RLS state",
+      "rc": 0,
+      "stdout": "false|false\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-02 gcos_app least privilege",
+      "rc": 0,
+      "stdout": "true|true|false|false\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-03 gcos_app DEFINER EXECUTE",
+      "rc": 0,
+      "stdout": "gcos_ops_outbox_claim|true\ngcos_ops_outbox_mark|true\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-04 same-tx COMMIT",
+      "rc": 0,
+      "stdout": "01P6A000000000000000000001\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-05 committed outbox row present",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-06 same-tx ROLLBACK",
+      "rc": 0,
+      "stdout": "01P6A000000000000000000002\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-07 rolled-back outbox row absent",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "A-08 rolled-back business row absent",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "A-09 insert dedupe row",
+      "rc": 0,
+      "stdout": "01P6A000000000000000000003\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-10 dedupe conflict no-op",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-11 one row after dedupe conflict",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-12 persistence across new connection",
+      "rc": 0,
+      "stdout": "PENDING\n",
+      "stderr": "",
+      "expected": "PENDING"
+    },
+    {
+      "step": "A-13 worker A claim",
+      "rc": 0,
+      "stdout": "2\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-15 insert fence row",
+      "rc": 0,
+      "stdout": "01P6A000000000000000000004\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-16a reset fence lease",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-16 claim fence row by A",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-17 expire fence lease (admin)",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-18 re-claim fence row by B",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-19 stale owner A mark fenced",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  OPS_OUTBOX_MARK_FENCED\nCONTEXT:  PL/pgSQL function gcos_ops_outbox_mark(character,text,text,integer,text) line 13 at RAISE\n",
+      "needle": "OPS_OUTBOX_MARK_FENCED"
+    },
+    {
+      "step": "A-20 rightful owner B marks SENT",
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-21 fence row status SENT",
+      "rc": 0,
+      "stdout": "SENT\n",
+      "stderr": "",
+      "expected": "SENT"
+    },
+    {
+      "step": "A-22 insert retry row",
+      "rc": 0,
+      "stdout": "01P6A000000000000000000005\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-22a.1 reset retry lease",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-23.1 claim retry row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-24.1 mark PENDING (attempt 1)",
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-22a.2 reset retry lease",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-23.2 claim retry row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-24.2 mark PENDING (attempt 2)",
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-22a.3 reset retry lease",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "A-23.3 claim retry row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "A-24.3 mark PENDING (attempt 3)",
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "step": "A-25 retry row dead-lettered",
+      "rc": 0,
+      "stdout": "DEAD_LETTER|3\n",
+      "stderr": "",
+      "expected": "DEAD_LETTER|3"
+    },
+    {
+      "step": "A-26 cleanup proof rows",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "verdict": "PASS",
+  "evidence": {
+    "committed_row": "1",
+    "rolled_back_row": "0",
+    "rolled_back_business_row": "0",
+    "dedupe_count": "1",
+    "persisted_status": "PENDING",
+    "claimed": "2",
+    "fence_stale_mark_rc": 1,
+    "fence_final_status": "SENT",
+    "retry_final": "DEAD_LETTER|3"
+  },
+  "sha256": {
+    "postgres-outbox-writer.ts": "8766a97de99d4e41673736290c20264188593690427ef28543585fc3ce1e4f5b",
+    "0031_ops_outbox_persistence.sql": "aea89889aa0991bf6bfbec813f4158815fa63178d17bead6b456ae9400004785"
+  }
+}

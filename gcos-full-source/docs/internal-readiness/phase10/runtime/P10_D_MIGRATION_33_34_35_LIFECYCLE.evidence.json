@@ -1,0 +1,117 @@
+{
+  "workstream": "D",
+  "result": "PASS",
+  "source_db": "gcos_phase8_e2e_pg16_rt_001",
+  "scratch_db": "gcos_phase10_migration_safety_001",
+  "source_db_written": false,
+  "steps": [
+    {
+      "step": "snapshot_and_restore",
+      "result": "PASS",
+      "source": "gcos_phase8_e2e_pg16_rt_001",
+      "target": "gcos_phase10_migration_safety_001"
+    },
+    {
+      "step": "baseline_with_sentinels",
+      "probe": {
+        "owner_legal_hold": "true",
+        "admin_legal_hold": "true",
+        "support_legal_hold": "false",
+        "owner_recovery_approve": "true",
+        "recovery_table": "true",
+        "idempotency_table": "true",
+        "idempotency_uq": "true",
+        "recovery_delete_grant": "false",
+        "idempotency_delete_grant": "false",
+        "idempotency_update_grant": "false",
+        "idempotency_rls": "false",
+        "idempotency_force_rls": "false",
+        "gcos_app": "false:false",
+        "unrelated_counts": "47:52:60:16:35:15",
+        "recovery_rows": "46",
+        "idempotency_rows": "26"
+      },
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0035_ops_idempotency.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0034_phase9_mfa_recovery_request.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0033_phase9_legal_hold_permission.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "down_0035_0034_0033",
+      "probe": {
+        "owner_legal_hold": "false",
+        "admin_legal_hold": "false",
+        "support_legal_hold": "false",
+        "owner_recovery_approve": "false",
+        "recovery_table": "false",
+        "idempotency_table": "false",
+        "idempotency_uq": "false",
+        "recovery_delete_grant": "NA",
+        "idempotency_delete_grant": "NA",
+        "idempotency_update_grant": "NA",
+        "idempotency_rls": "NA",
+        "idempotency_force_rls": "NA",
+        "gcos_app": "false:false",
+        "unrelated_counts": "47:52:60:16:35:15",
+        "recovery_rows": "NA",
+        "idempotency_rows": "NA"
+      },
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0033_phase9_legal_hold_permission.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0034_phase9_mfa_recovery_request.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0035_ops_idempotency.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "up_0033_0034_0035",
+      "probe": {
+        "owner_legal_hold": "true",
+        "admin_legal_hold": "true",
+        "support_legal_hold": "false",
+        "owner_recovery_approve": "true",
+        "recovery_table": "true",
+        "idempotency_table": "true",
+        "idempotency_uq": "true",
+        "recovery_delete_grant": "false",
+        "idempotency_delete_grant": "false",
+        "idempotency_update_grant": "false",
+        "idempotency_rls": "false",
+        "idempotency_force_rls": "false",
+        "gcos_app": "false:false",
+        "unrelated_counts": "47:52:60:16:35:15",
+        "recovery_rows": "0",
+        "idempotency_rows": "0"
+      },
+      "result": "PASS"
+    }
+  ],
+  "notes": [
+    "0035 Down drops only the idempotency table; business rows, audit entries and outbox entries are untouched.",
+    "0034 Down drops the isolated recovery request table; sentinel rows are intentionally non-recoverable after Down.",
+    "0033 Down restores the 0026 permission matrix; Up restores OWNER/ADMIN-only legal-hold and recovery-approve bits.",
+    "gcos_app has no DELETE/UPDATE/TRUNCATE on 0035 and remains non-superuser with RLS bypass disabled."
+  ]
+}

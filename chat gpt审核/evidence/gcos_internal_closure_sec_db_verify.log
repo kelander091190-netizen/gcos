@@ -1,0 +1,41 @@
+###############################################################################
+# GCOS INTERNAL CLOSURE SEC DB VERIFY START_UTC=2026-12-18T22:35:32Z
+# container=gcos-phaseE-remediation-pg16 scratch_db=gcos_int_closure_sec_777
+###############################################################################
+----- [1] APPLY UP MIGRATIONS 0001..latest -----
+MIGRATIONS_APPLIED=72 UP_FAIL=0
+----- [2] NEW_GAP-001 tenant GUC forgery guard -----
+PASS 0067 guard owner=gcos_tenant_ctx_owner
+PASS 0067 guard role NOSUPERUSER/NOLOGIN
+PASS raw forged app.tenant_id detected invalid
+PASS seal table denied to gcos_app
+PASS trusted setter yields valid context
+PASS non-member user rejected
+----- [3] NEW_GAP-002 definer owner hardening -----
+PASS migadmin-owned SECURITY DEFINER = 0 (was 16)
+PASS re-owned SECURITY DEFINER functions = 16
+PASS reassign log rows=16 matches
+----- [4] NEW_GAP-003 read-all policy scoping -----
+PASS ops_sla_rule_read scoped to platform role
+PASS media_channel_provider_read_all scoped
+PASS gcos_app ops_sla_rule direct rows=0 (was 7)
+PASS gcos_app media_channel_provider direct rows=0 (was 3)
+PASS gcos_platform_app ops_sla_rule rows=7 preserved
+PASS gcos_platform_app provider rows=3 preserved
+PASS bound-tenant provider read still works (3)
+----- [5] NEW_GAP-004 reconciliation EXECUTE revoke -----
+PASS gcos_app EXECUTE revoked
+PASS gcos_platform_app EXECUTE granted
+----- [6] DOWN / RE-UP reversibility for 0067..0070 -----
+PASS down 0070 applies
+PASS down 0069 applies
+PASS down 0068 applies
+PASS down 0067 applies
+PASS down restored migadmin definer count=16
+PASS down restored gcos_app reconciliation EXECUTE
+PASS re-up 0067 applies
+PASS re-up 0068 applies
+PASS re-up 0069 applies
+PASS re-up 0070 applies
+###############################################################################
+RESULT PASS=28 FAIL=0 END_UTC=2026-12-18T22:36:23Z

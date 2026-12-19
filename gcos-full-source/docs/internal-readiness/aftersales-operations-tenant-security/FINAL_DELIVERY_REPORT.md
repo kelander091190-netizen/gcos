@@ -1,7 +1,7 @@
 # FINAL_DELIVERY_REPORT — GCOS 交易售后、争议运营、持久化与租户安全闭环完善
 
 - 工作包：`GCOS-AFTERSALES-OPERATIONS-AND-TENANT-SECURITY-CLOSURE-001`（P0）
-- 唯一权威开发源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 唯一权威开发源：`<AUTHORITY_WORKSPACE>`
 - 仓库 / 分支：`kelander091190-netizen/gcos` / `delivery/full-source-20261214`
 - 任务书指定基线：`1ca62e7aebbdae7261c71a1fb2af68eb08621251`（执行前以 `git ls-remote` 核实一致）
 - `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未合并、未修改）
@@ -90,15 +90,15 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 
 ## 5. 备份（单份滚动增量同步 — 2026-12-16 永久规则；优先于 POLICY-004 完整备份旧要求）
 
-- **规则切换**：2026-12-16 创始人书面发布《GCOS 强制备份规则：单份滚动增量同步（永久适用）》：E 盘权威工作区是唯一代码源；I 盘只保留**一份**滚动备份 `I:\GCOS\CURRENT`（retention=1）；禁止新建完整备份、禁止 `GCOS_BACKUP_时间戳` 目录、禁止第二份完整副本、禁止重拷整个 E 盘项目；唯一例行操作 = E → CURRENT 的新增/修改文件增量同步（临时文件 → SHA-256 校验 → 单文件原子替换；默认不传播源端删除；更新清单与元数据）。规则原文与工具说明见 `E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\ROLLING_SYNC_RULE.md`；旧 `gcos_backup.py backup`（POLICY-004 完整备份）自此停用。
+- **规则切换**：2026-12-16 创始人书面发布《GCOS 强制备份规则：单份滚动增量同步（永久适用）》：E 盘权威工作区是唯一代码源；I 盘只保留**一份**滚动备份 `<BACKUP_ROOT>\CURRENT`（retention=1）；禁止新建完整备份、禁止 `GCOS_BACKUP_时间戳` 目录、禁止第二份完整副本、禁止重拷整个 E 盘项目；唯一例行操作 = E → CURRENT 的新增/修改文件增量同步（临时文件 → SHA-256 校验 → 单文件原子替换；默认不传播源端删除；更新清单与元数据）。规则原文与工具说明见 `<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\ROLLING_SYNC_RULE.md`；旧 `gcos_backup.py backup`（POLICY-004 完整备份）自此停用。
 - **本轮备份状态：`PASS`（单份滚动备份已重建并通过全量校验）**，取代本报告上一版 §5 的 `BLOCKED_EXTERNAL / NOT BACKED UP`（当时原因：I 盘可用 23.58 GB < 旧完整备份 28.94 GB）。
-- **I 盘格式化与重建**：2026-12-16 06:47 左右创始人自行格式化 I 盘（整盘清空，169,369,292,800 bytes；旧 `GCOS_BACKUP_*` 4 份、`FAILED_*` 失败暂存 3 个、旧 `I:\GCOS\CURRENT` 与 `_backup_system` 一并清空）。格式化后 `I:\GCOS\CURRENT` 不存在、增量同步无基线，故用新工具 `gcos_rolling_sync.py bootstrap` 做**一次性 CURRENT 基线初始化**（不产生任何 `GCOS_BACKUP_*` 目录或第二份副本；`CURRENT` 已存在时 bootstrap 直接拒绝）：
+- **I 盘格式化与重建**：2026-12-16 06:47 左右创始人自行格式化 I 盘（整盘清空，169,369,292,800 bytes；旧 `GCOS_BACKUP_*` 4 份、`FAILED_*` 失败暂存 3 个、旧 `<BACKUP_ROOT>\CURRENT` 与 `_backup_system` 一并清空）。格式化后 `<BACKUP_ROOT>\CURRENT` 不存在、增量同步无基线，故用新工具 `gcos_rolling_sync.py bootstrap` 做**一次性 CURRENT 基线初始化**（不产生任何 `GCOS_BACKUP_*` 目录或第二份副本；`CURRENT` 已存在时 bootstrap 直接拒绝）：
   - 运行：`python -u gcos_rolling_sync.py bootstrap --config rolling_config.json`；`BOOTSTRAP_EXIT=0`；耗时 3310.9 s（2026-12-16 07:00:43 → 07:55:54 +08:00）。
-  - 源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`；排除规则沿用旧 `BACKUP_CONFIG.json`（`.pnpm-store`/`__pycache__`/`.pytest_cache`/`.mypy_cache`/`.ruff_cache`、`.next*`/`.cache*`/`.turbo*`/`.vite*`/`.parcel-cache*`、`*.pyc`/`*.tsbuildinfo`/`*.tmp`/`*.temp`/`*.swp`/`.DS_Store`/`Thumbs.db`/`desktop.ini`，不跟随 junction）。
+  - 源：`<AUTHORITY_WORKSPACE>`；排除规则沿用旧 `BACKUP_CONFIG.json`（`.pnpm-store`/`__pycache__`/`.pytest_cache`/`.mypy_cache`/`.ruff_cache`、`.next*`/`.cache*`/`.turbo*`/`.vite*`/`.parcel-cache*`、`*.pyc`/`*.tsbuildinfo`/`*.tmp`/`*.temp`/`*.swp`/`.DS_Store`/`Thumbs.db`/`desktop.ini`，不跟随 junction）。
   - 结果：**`includedFiles=59,454`，`includedBytes=1,169,303,584`（≈1.09 GiB）；`excludedFiles=26,852`，`excludedBytes=9,236,759,428`**；复制 59,454 个文件（全部为新增）。
-  - 校验：逐文件 SHA-256 `manifest PASS checked=59,454 mismatches=0`；`CURRENT` 实际 59,454 文件 / 1,169,303,584 bytes = 清单 = 元数据；`KEY_HASH_VERIFICATION.tsv` **44/44 PASS**；`RESTORE_VERIFICATION.tsv/.json` **35/35 PASS（failCount=0）**；单份审计 PASS（`I:\GCOS` 顶层目录仅 `CURRENT`，无 `GCOS_BACKUP_*`、无 `.staging*`/临时残留）。
-  - 工件（`I:\GCOS\`）：`CURRENT/`、`BACKUP_CONFIG.json`、`BACKUP_METADATA.json`、`SOURCE_HASH_MANIFEST.tsv` 与 `CURRENT_HASH_MANIFEST.tsv`（各 59,455 行 = 表头 + 59,454 数据行，10,125,729 bytes，两份字节一致）、`EXCLUSION_MANIFEST.tsv`（26,852 数据行）、`KEY_HASH_VERIFICATION.tsv`（44 行）、`RESTORE_VERIFICATION.json/.tsv`（35 行）、`ROLLING_SYNC_LOG.ndjson`。I 盘占用 1,460,346,880 bytes（1%）；独立只读 `verify` 复验 `status=PASS`、9/9 检查项通过（`GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\verify_after_bootstrap.json`）。
-- **回填后的增量同步**：本报告 §5/§6 与 `SHA256SUMS.txt` 的回填属于**已存在文件的修改**，按规则只用 `gcos_rolling_sync.py sync` 增量同步（只复制被修改的 2 个文件、无新增、不删除、不新建任何备份目录），并再跑 `verify` 全量校验。增量明细与最终数字见 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`（`sync_run_*.log`、`last_sync_result.json`、`verify_after_sync.json`）与 `I:\GCOS\ROLLING_SYNC_LOG.ndjson`。
+  - 校验：逐文件 SHA-256 `manifest PASS checked=59,454 mismatches=0`；`CURRENT` 实际 59,454 文件 / 1,169,303,584 bytes = 清单 = 元数据；`KEY_HASH_VERIFICATION.tsv` **44/44 PASS**；`RESTORE_VERIFICATION.tsv/.json` **35/35 PASS（failCount=0）**；单份审计 PASS（`<BACKUP_ROOT>` 顶层目录仅 `CURRENT`，无 `GCOS_BACKUP_*`、无 `.staging*`/临时残留）。
+  - 工件（`<BACKUP_ROOT>\`）：`CURRENT/`、`BACKUP_CONFIG.json`、`BACKUP_METADATA.json`、`SOURCE_HASH_MANIFEST.tsv` 与 `CURRENT_HASH_MANIFEST.tsv`（各 59,455 行 = 表头 + 59,454 数据行，10,125,729 bytes，两份字节一致）、`EXCLUSION_MANIFEST.tsv`（26,852 数据行）、`KEY_HASH_VERIFICATION.tsv`（44 行）、`RESTORE_VERIFICATION.json/.tsv`（35 行）、`ROLLING_SYNC_LOG.ndjson`。I 盘占用 1,460,346,880 bytes（1%）；独立只读 `verify` 复验 `status=PASS`、9/9 检查项通过（`GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\verify_after_bootstrap.json`）。
+- **回填后的增量同步**：本报告 §5/§6 与 `SHA256SUMS.txt` 的回填属于**已存在文件的修改**，按规则只用 `gcos_rolling_sync.py sync` 增量同步（只复制被修改的 2 个文件、无新增、不删除、不新建任何备份目录），并再跑 `verify` 全量校验。增量明细与最终数字见 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`（`sync_run_*.log`、`last_sync_result.json`、`verify_after_sync.json`）与 `<BACKUP_ROOT>\ROLLING_SYNC_LOG.ndjson`。
 - **口径差异**：用户规则原文提到 "Manifest 56/56、关键文件 44/44、恢复抽样 35/35"。现存工件中没有 "Manifest 56/56" 的对应对象（旧制度 2026-12-14 清单为 58,885 行）；本轮以真实工件为准：清单 59,454/59,454、关键文件 44/44、恢复抽样 35/35，差异如实记录于 `ROLLING_SYNC_RULE.md` §四。
 
 ---
@@ -121,10 +121,10 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 |---|---|
 | 备份回填提交 SHA | `dd47b2ee01e38120dcbd65690dd0f6f0625ba1a1`（父 `e66b531e13974f7ac88c7fb7e36dc86f598f5e2b`） |
 | 变更 | 2 files changed：`FINAL_DELIVERY_REPORT.md`（§5 备份改为 `PASS` 并重写、§8 签收口径、本节 6.1 记录）、`SHA256SUMS.txt`（重算，62 条目）。之前 §5 的 `BLOCKED_EXTERNAL / NOT BACKED UP` 已被取代并保留于 git 历史。 |
-| 对应备份事实 | I 盘 2026-12-16 06:47 被创始人格式化清空后，按永久规则用 `gcos_rolling_sync.py bootstrap` 重建唯一滚动备份 `I:\GCOS\CURRENT`：59,454 文件 / 1,169,303,584 bytes（excluded 26,852 / 9,236,759,428），逐文件 SHA-256 PASS、KEY_HASH 44/44、恢复抽样 35/35、单份审计 PASS；本报告与 `SHA256SUMS.txt` 的修改经一次增量 `sync`（2 modified、0 new、27,336 bytes、unchanged 59,452、deletedInSource 0）同步进 CURRENT 后再次全量 `verify` PASS（最终 `includedFiles=59,454`、`includedBytes=1,169,306,602`，`I:\GCOS\BACKUP_METADATA.json` 与 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\last_sync_result.json`）。未创建任何 `GCOS_BACKUP_*` 目录。 |
+| 对应备份事实 | I 盘 2026-12-16 06:47 被创始人格式化清空后，按永久规则用 `gcos_rolling_sync.py bootstrap` 重建唯一滚动备份 `<BACKUP_ROOT>\CURRENT`：59,454 文件 / 1,169,303,584 bytes（excluded 26,852 / 9,236,759,428），逐文件 SHA-256 PASS、KEY_HASH 44/44、恢复抽样 35/35、单份审计 PASS；本报告与 `SHA256SUMS.txt` 的修改经一次增量 `sync`（2 modified、0 new、27,336 bytes、unchanged 59,452、deletedInSource 0）同步进 CURRENT 后再次全量 `verify` PASS（最终 `includedFiles=59,454`、`includedBytes=1,169,306,602`，`<BACKUP_ROOT>\BACKUP_METADATA.json` 与 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\last_sync_result.json`）。未创建任何 `GCOS_BACKUP_*` 目录。 |
 | 推送 | `git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `e66b531e..dd47b2ee`（fast-forward，`PUSH_EXIT=0`）。 |
 | 远端校验 | 推送后全新 `--no-checkout --single-branch` 克隆 `gcos_verify_rolling`：`HEAD=dd47b2ee01e38120dcbd65690dd0f6f0625ba1a1`，树内 3,462 文件；`git -c core.autocrlf=false checkout HEAD -- gcos-full-source/docs/internal-readiness/aftersales-operations-tenant-security` 共 63 文件（18 顶层 + 45 evidence），`sha256sum -c SHA256SUMS.txt` → **62/62 OK，EXIT=0**；`git ls-remote origin refs/heads/delivery/full-source-20261214` = `dd47b2ee…` 一致；`origin/main` 仍 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`；无强推、未改 `main`、未建 PR。 |
-| 记录提交 | 本节所在的后续提交（仅追加本节 6.1 并重算 `SHA256SUMS.txt`，2 files changed）；其 SHA 不再回填成新提交，以 `git ls-remote` 与 `.workbuddy/memory/2026-12-16.md` 记录为准。备份运行证据在仓库外：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\` 与 `I:\GCOS\ROLLING_SYNC_LOG.ndjson`。 |
+| 记录提交 | 本节所在的后续提交（仅追加本节 6.1 并重算 `SHA256SUMS.txt`，2 files changed）；其 SHA 不再回填成新提交，以 `git ls-remote` 与 `.workbuddy/memory/2026-12-16.md` 记录为准。备份运行证据在仓库外：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\` 与 `<BACKUP_ROOT>\ROLLING_SYNC_LOG.ndjson`。 |
 
 ---
 
@@ -158,7 +158,7 @@ DR-MIG-01～06 全部 `PENDING / NOT APPROVED / NOT EXECUTED`；DR-R1～R4 见 `
 ## 8. 签收口径
 
 - 本工作包完成了可在现有授权内闭合的工程与证据工作；所有跨租户泄漏、权限回归、退款资金证据缺口与外部依赖不可用均按真实状态保留，不以测试夹具或静态数据冒充业务成功。
-- 冻结边界、冻结状态机、SessionGuard/PlatformGuard、账本与生产系统均未被修改；备份按 2026-12-16 永久规则改为单份滚动 `I:\GCOS\CURRENT` 并已重建校验（§5），本轮未再新建任何 `GCOS_BACKUP_*` 完整备份。
+- 冻结边界、冻结状态机、SessionGuard/PlatformGuard、账本与生产系统均未被修改；备份按 2026-12-16 永久规则改为单份滚动 `<BACKUP_ROOT>\CURRENT` 并已重建校验（§5），本轮未再新建任何 `GCOS_BACKUP_*` 完整备份。
 - 后续必须先在书面授权下处理 DR-MIG-01～06 与 DR-R1～R4，再重跑被阻断的场景 B/D/E/F 与三端 E2E；在此之前不得宣布 PASS 或商业发布 READY。
 
 ---

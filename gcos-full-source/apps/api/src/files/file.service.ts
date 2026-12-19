@@ -1,4 +1,4 @@
-import { Inject, Injectable, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Optional, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import {
   S3Client,
@@ -22,6 +22,7 @@ import { newUlid, type FileScanJobData } from '@gcos/shared';
 import { apiError } from '../common/api-error';
 import { S3_CLIENT, S3_BUCKET } from './minio.module';
 import { ScanQueueService } from './scan-queue';
+import { FileQuotaError, FileQuotaService } from './file-quota.service';
 import {
   ALLOWED_COVER_TYPES,
   ALLOWED_DELIVERY_TYPES,
@@ -83,6 +84,7 @@ export class FileService {
     @Inject(S3_CLIENT) private readonly s3: S3Client,
     @Inject(S3_BUCKET) private readonly bucket: string,
     private readonly scanQueue: ScanQueueService,
+    @Optional() private readonly quota?: FileQuotaService,
   ) {}
 
   /**
@@ -101,6 +103,17 @@ export class FileService {
           apiError('FILE_INVALID_TYPE', `contentType not allowed for ${dto.purpose}`, 'upload'),
         ),
       );
+    }
+    // FILE-006: capacity + abuse gate before any object key or DB row exists.
+    if (this.quota) {
+      try {
+        this.quota.assertUploadAllowed({ tenantId, userId, sizeBytes: dto.sizeBytes });
+      } catch (error) {
+        if (error instanceof FileQuotaError) {
+          throw new BadRequestException(JSON.stringify(apiError(error.code, error.message, 'upload')));
+        }
+        throw error;
+      }
     }
     const safeName = Array.from(dto.filename)
       .map((ch) => (ch === '/' || ch === '\\' || ch.charCodeAt(0) < 32 ? '_' : ch))
@@ -131,6 +144,7 @@ export class FileService {
       );
       return toView(r.rows[0]);
     });
+    this.quota?.reserve(tenantId, dto.sizeBytes);
 
     const command = new PutObjectCommand({
       Bucket: this.bucket,
@@ -260,6 +274,7 @@ export class FileService {
           resourceId: fileId,
           requestId: null,
         });
+        this.quota?.release(tenantId, actualSize);
         return toView(r.rows[0]);
       });
     }
@@ -296,6 +311,7 @@ export class FileService {
       contentType: file.content_type,
       jobId: `scan-${fileId}-a${file.upload_attempt}-v${versionId}`,
     };
+    this.quota?.commit(tenantId, actualSize);
     await this.scanQueue.enqueue(job);
     return quarantined;
   }

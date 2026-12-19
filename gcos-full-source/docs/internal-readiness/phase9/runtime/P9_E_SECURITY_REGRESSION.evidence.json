@@ -1,0 +1,38 @@
+{
+  "workstream": "E",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "checks": {
+    "app_role_least_privilege": "PASS",
+    "owner_legal_hold": "true",
+    "admin_legal_hold": "true",
+    "owner_recovery_approve": "true",
+    "admin_recovery_approve": "true",
+    "support_no_legal_hold": "true",
+    "viewer_no_recovery_approve": "true",
+    "recovery_request_no_delete_grant": "PASS",
+    "recovery_token_hash_only": "PASS",
+    "outbox_no_pending": "PASS",
+    "outbox_no_stale_lease": "PASS",
+    "rls_membership": "true:true",
+    "rls_account_lifecycle": "true:true",
+    "legal_hold_rows_present": "PASS"
+  },
+  "expected": {
+    "app_role_least_privilege": "PASS",
+    "owner_legal_hold": "true",
+    "admin_legal_hold": "true",
+    "owner_recovery_approve": "true",
+    "admin_recovery_approve": "true",
+    "support_no_legal_hold": "true",
+    "viewer_no_recovery_approve": "true",
+    "recovery_request_no_delete_grant": "PASS",
+    "recovery_token_hash_only": "PASS",
+    "outbox_no_pending": "PASS",
+    "outbox_no_stale_lease": "PASS",
+    "rls_membership": "true:true",
+    "rls_account_lifecycle": "true:true",
+    "legal_hold_rows_present": "PASS"
+  },
+  "failed": {},
+  "result": "PASS"
+}

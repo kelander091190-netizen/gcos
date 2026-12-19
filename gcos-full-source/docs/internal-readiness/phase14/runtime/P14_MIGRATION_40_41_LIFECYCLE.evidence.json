@@ -1,0 +1,45 @@
+{
+  "target_db": "gcos_phase8_e2e_pg16_rt_001",
+  "identity": "gcos_phase8_e2e_pg16_rt_001|gcos_test_admin",
+  "production_written": false,
+  "logical_backup": "/tmp/p14_pre_40_41_lifecycle.dump",
+  "probe_format": "aggregate_fn_exists|mfa_tenant_col_count|mfa_rls_policy_count|helper_fn_exists|rls+forcerls",
+  "before": "false|0|0|false|falsefalse",
+  "after_up1": "true|1|1|true|truetrue",
+  "after_down": "false|0|0|false|falsefalse",
+  "after_up2": "true|1|1|true|truetrue",
+  "steps": [
+    {
+      "phase": "UP1",
+      "migration": "0040_phase14_ops_mutation_idempotency",
+      "result": "PASS"
+    },
+    {
+      "phase": "UP1",
+      "migration": "0041_phase14_mfa_recovery_tenant_isolation",
+      "result": "PASS"
+    },
+    {
+      "phase": "DOWN",
+      "migration": "0041_phase14_mfa_recovery_tenant_isolation.down",
+      "result": "PASS"
+    },
+    {
+      "phase": "DOWN",
+      "migration": "0040_phase14_ops_mutation_idempotency.down",
+      "result": "PASS"
+    },
+    {
+      "phase": "UP2",
+      "migration": "0040_phase14_ops_mutation_idempotency",
+      "result": "PASS"
+    },
+    {
+      "phase": "UP2",
+      "migration": "0041_phase14_mfa_recovery_tenant_isolation",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "executed_at": "2026-12-07T08:54:09.377993+00:00"
+}

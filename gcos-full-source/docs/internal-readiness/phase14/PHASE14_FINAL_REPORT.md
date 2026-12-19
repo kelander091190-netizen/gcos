@@ -4,7 +4,7 @@
 创始人状态：APPROVED（聊天明确「批准」）
 执行模式：一次集中实施 + 一次集中验收
 基线：Phase 13 Final Report + Phase 14 Read-only Gap Consolidation Report
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 实施前备份：`GCOS_BACKUP_20261207_162601`（CRC PASS，12/12 恢复样本，PRUNE_SKIPPED）
 
 ## 1. 阶段目标与结果

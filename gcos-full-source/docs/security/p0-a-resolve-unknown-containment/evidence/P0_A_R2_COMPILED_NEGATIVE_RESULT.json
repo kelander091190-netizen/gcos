@@ -1,0 +1,113 @@
+{
+  "dist": "<AUTHORITY_WORKSPACE>\\apps\\api\\dist",
+  "status": "PASS",
+  "scope": "COMPILED_HARNESS_ONLY",
+  "checks": [
+    {
+      "case": "binding_missing_denied",
+      "input": {
+        "resolution": "SUCCEEDED",
+        "evidenceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "binding": "null",
+        "providerAuthorityEvidence": "fail-closed-default"
+      },
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:NO_AUTHORITATIVE_BINDING"
+      },
+      "state": {
+        "status": "UNKNOWN",
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postings": 0,
+        "revocations": 0
+      }
+    },
+    {
+      "case": "provider_authoritative_evidence_missing_denied",
+      "input": {
+        "resolution": "SUCCEEDED",
+        "evidenceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "binding": "authoritative-test-binding",
+        "providerAuthorityEvidence": "fail-closed-default"
+      },
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "state": {
+        "status": "UNKNOWN",
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postings": 0,
+        "revocations": 0
+      }
+    },
+    {
+      "case": "arbitrary_64hex_digest_denied",
+      "input": {
+        "resolution": "SUCCEEDED",
+        "evidenceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "binding": "authoritative-test-binding",
+        "providerAuthorityEvidence": "fail-closed-default"
+      },
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "state": {
+        "status": "UNKNOWN",
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postings": 0,
+        "revocations": 0
+      }
+    },
+    {
+      "case": "caller_succeeded_not_authoritative",
+      "input": {
+        "resolution": "SUCCEEDED",
+        "evidenceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "binding": "authoritative-test-binding",
+        "providerAuthorityEvidence": "fail-closed-default"
+      },
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "state": {
+        "status": "UNKNOWN",
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postings": 0,
+        "revocations": 0
+      }
+    },
+    {
+      "case": "duplicate_recovery_no_successful_posting",
+      "input": {
+        "resolution": "SUCCEEDED",
+        "evidenceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "binding": "authoritative-test-binding",
+        "providerAuthorityEvidence": "fail-closed-default",
+        "attempts": 2
+      },
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "return": {
+        "fulfilled": 0,
+        "rejected": 2
+      },
+      "state": {
+        "status": "UNKNOWN",
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postings": 0,
+        "revocations": 0
+      }
+    }
+  ]
+}

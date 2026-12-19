@@ -16,8 +16,15 @@ import { RateLimit } from '../common/rate-limit/rate-limit-rule';
 import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
 import { SessionGuard } from './session.guard';
 import { AccountSecurityService } from './account-security.service';
+import { AccountRestrictionService } from './account-restriction.service';
 import { HIGH_RISK_OPERATIONS } from './mfa-policy';
-import { StepUpService } from './step-up.service';
+import {
+  StepUpService,
+  parseStepUpTarget,
+  STEP_UP_TARGET_INVALID,
+} from './step-up.service';
+import { apiError } from '../common/api-error';
+import { ForbiddenException } from '@nestjs/common';
 
 class EmailDto {
   @IsEmail() @MaxLength(254) email!: string;
@@ -55,6 +62,8 @@ class StepUpChallengeDto {
    * NO_REAL_HANDLER operations may omit it (UNBOUND ticket).
    */
   @IsOptional() @IsObject() requestBody?: Record<string, unknown>;
+  /** AUDIT-5.1: optional full operation-target declaration for exact binding. */
+  @IsOptional() @IsObject() target?: Record<string, unknown>;
 }
 
 class MfaRecoveryEmailDto {
@@ -65,6 +74,11 @@ class MfaRecoveryCompleteDto {
   @IsString() @Matches(/^[0-9A-HJKMNP-TV-Z]{26}$/) recoveryRequestId!: string;
   @IsString() @MinLength(20) @MaxLength(100) emailToken!: string;
   @IsString() @Matches(/^[0-9A-Za-z_-]{12,128}$/) recoveryCode!: string;
+}
+
+/** AUTH-007: account-level restriction appeal. */
+class AccountAppealDto {
+  @IsString() @MinLength(3) @MaxLength(500) reason!: string;
 }
 
 /**
@@ -82,6 +96,7 @@ export class AccountSecurityController {
   constructor(
     private readonly security: AccountSecurityService,
     private readonly stepUp: StepUpService,
+    private readonly restrictions: AccountRestrictionService,
   ) {}
 
   @Post('email-verification/request')
@@ -220,6 +235,15 @@ export class AccountSecurityController {
   })
   async challengeStepUp(@Body() dto: StepUpChallengeDto, @Req() req: Request) {
     const auth = req.auth!;
+    const parsed = parseStepUpTarget(dto.target, dto.operation);
+    // A malformed target must not be silently downgraded to an unbound ticket.
+    if (parsed === STEP_UP_TARGET_INVALID) {
+      throw new ForbiddenException(
+        JSON.stringify(
+          apiError('MFA_STEP_UP_TARGET_REQUIRED', 'Malformed step-up operation target', req.requestId),
+        ),
+      );
+    }
     const result = await this.stepUp.challenge(
       {
         scope: 'MERCHANT',
@@ -232,6 +256,8 @@ export class AccountSecurityController {
       dto.code,
       req.requestId,
       dto.requestBody,
+      parsed,
+      parsed !== undefined, // require exact binding when a target was declared
     );
     return ok(result, req.requestId);
   }
@@ -285,6 +311,44 @@ export class AccountSecurityController {
       req.requestId,
     );
     return ok(result, req.requestId);
+  }
+
+  /**
+   * AUTH-007: current account-level restriction + appeal state.
+   * Derived from the append-only security event log; tenant/user from session.
+   */
+  @Post('account/restriction/status')
+  @UseGuards(SessionGuard)
+  @ApiOperation({
+    operationId: 'authAccountRestrictionStatus',
+    summary: 'Current account restriction and appeal state (AUTH-007)',
+  })
+  async accountRestrictionStatus(@Req() req: Request) {
+    const data = await this.restrictions.getCurrent(req.auth!.userId, req.requestId);
+    return ok(data, req.requestId);
+  }
+
+  /** AUTH-007: merchant appeals an active account-level restriction. */
+  @Post('account/restriction/appeal')
+  @UseGuards(SessionGuard, RateLimitGuard)
+  @RateLimit({
+    name: 'auth-account-restriction-appeal',
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    dimensions: ['principal', 'endpoint'],
+    failClosed: true,
+  })
+  @ApiOperation({
+    operationId: 'authAccountRestrictionAppeal',
+    summary: 'Appeal an account-level restriction (AUTH-007)',
+  })
+  async accountRestrictionAppeal(@Body() dto: AccountAppealDto, @Req() req: Request) {
+    const data = await this.restrictions.submitAppeal(
+      req.auth!.userId,
+      dto.reason,
+      req.requestId,
+    );
+    return ok(data, req.requestId);
   }
 
   /** AUTH-007: revoke all sessions (forced logout across devices). */

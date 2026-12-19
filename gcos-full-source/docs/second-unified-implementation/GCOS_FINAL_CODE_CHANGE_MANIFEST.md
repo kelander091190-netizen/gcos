@@ -1,7 +1,7 @@
 # GCOS 本轮最终代码变更清单
 
 TASK ID：`GCOS-SECOND-UNIFIED-REMAINING-IMPLEMENTATION-001`
-工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 说明：本工作区**不是 Git 仓库**（`git status` → `fatal: not a git repository`），
 因此变更清单以"文件级新增/修改 + SHA-256"为准，不使用任何伪造的 commit 记录。
 

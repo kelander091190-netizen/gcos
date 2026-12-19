@@ -1,0 +1,69 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-INDEPENDENT-REVIEW-001
+STATIC ROUTE / COOKIE / RATE-LIMIT DECORATOR SCAN
+
+FILE: apps/api/src/auth/auth.controller.ts
+  15: @Controller('auth')
+  20: res.cookie(SESSION_COOKIE, token, {
+  21: ...sessionCookieSecurity(),
+  27: @Post('register')
+  28: @UseGuards(RateLimitGuard)
+  29: @RateLimit({
+  34: failClosed: true,
+  47: @Post('login')
+  48: @UseGuards(RateLimitGuard)
+  49: @RateLimit({
+  54: failClosed: true,
+  67: @Post('logout')
+  68: @UseGuards(SessionGuard)
+  72: res.clearCookie(SESSION_COOKIE, { path: '/' });
+  76: @Get('me')
+  77: @UseGuards(SessionGuard)
+
+FILE: apps/api/src/platform/platform-auth.controller.ts
+  16: @Controller('platform/auth')
+  21: res.cookie(PLATFORM_SESSION_COOKIE, token, {
+  22: ...sessionCookieSecurity(),
+  28: @Post('login')
+  29: @UseGuards(RateLimitGuard)
+  30: @RateLimit({
+  35: failClosed: true,
+  48: @Post('logout')
+  49: @UseGuards(PlatformGuard)
+  54: res.clearCookie(PLATFORM_SESSION_COOKIE, { path: '/' });
+  58: @Get('me')
+  59: @UseGuards(PlatformGuard)
+
+FILE: apps/api/src/order/public-order.controller.ts
+  17: @Controller('public')
+  21: @Get('stores/:slug')
+  27: @Get('stores/:slug/products')
+  33: @Get('stores/:slug/products/:id')
+  43: @Post('orders')
+  44: @UseGuards(RateLimitGuard)
+  45: @RateLimit({
+  50: failClosed: true,
+  57: @Post('orders/:orderNo/pay')
+  58: @UseGuards(RateLimitGuard)
+  59: @RateLimit({
+  64: failClosed: true,
+  75: @Post('orders/:orderNo/query')
+  85: @Post('orders/:orderNo/download-url')
+
+GLOBAL WIRING
+FILE: apps/api/src/app.module.ts
+  4: import { RateLimitModule } from './common/rate-limit/rate-limit.module';
+  22: RateLimitModule,
+
+FILE: apps/api/src/main.ts
+  3: import { ValidationPipe, Logger } from '@nestjs/common';
+  5: import cookieParser from 'cookie-parser';
+  8: import { trustProxySetting } from './common/rate-limit/rate-limit-rule';
+  16: app.use(cookieParser());
+  18: app.getHttpAdapter().getInstance().set('trust proxy', trustProxySetting());
+  21: new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
+
+ALL COOKIE CALL SITES UNDER apps/api/src
+  apps/api/src/auth/auth.controller.ts:20: res.cookie(SESSION_COOKIE, token, {
+  apps/api/src/auth/auth.controller.ts:72: res.clearCookie(SESSION_COOKIE, { path: '/' });
+  apps/api/src/platform/platform-auth.controller.ts:21: res.cookie(PLATFORM_SESSION_COOKIE, token, {
+  apps/api/src/platform/platform-auth.controller.ts:54: res.clearCookie(PLATFORM_SESSION_COOKIE, { path: '/' });

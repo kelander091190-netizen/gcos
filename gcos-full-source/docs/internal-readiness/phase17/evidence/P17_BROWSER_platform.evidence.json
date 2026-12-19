@@ -1,0 +1,782 @@
+{
+  "generated_at": "2026-12-07T14:40:48.421Z",
+  "scenario": "platform",
+  "browser": "Microsoft Edge headless via CDP; real page navigation and UI clicks",
+  "dataset": "fictional isolated test accounts only; no real identity data",
+  "fixture": {
+    "store": "e2e-cy2x1en7e39tehw8w7b1ncb9yp",
+    "product": "01M96T9JV5Q69NEF5RQC906YKX",
+    "product_name": "Digital e20",
+    "cart_guest_email": "p17-buyer-1796654410149@example.test",
+    "checkout_guest_email": "p17-checkout-1796654410149@example.test"
+  },
+  "checks": [
+    {
+      "name": "platform-login",
+      "mode": "BROWSER_UI",
+      "route": "/platform/login",
+      "redirected_to": "/platform",
+      "result": "PASS"
+    },
+    {
+      "name": "platform-home",
+      "mode": "BROWSER_UI",
+      "route": "/platform",
+      "path": "/platform",
+      "body_length": 881,
+      "body_match": true,
+      "screenshot": "P17_platform_01_home.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-merchants",
+      "mode": "BROWSER_UI",
+      "route": "/platform/merchants",
+      "path": "/platform/merchants",
+      "body_length": 3000,
+      "body_match": true,
+      "screenshot": "P17_platform_02_merchants.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/merchants",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/merchants",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-roles",
+      "mode": "BROWSER_UI",
+      "route": "/platform/roles",
+      "path": "/platform/roles",
+      "body_length": 271,
+      "body_match": true,
+      "screenshot": "P17_platform_03_roles.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-refunds",
+      "mode": "BROWSER_UI",
+      "route": "/platform/refunds",
+      "path": "/platform/refunds",
+      "body_length": 2275,
+      "body_match": true,
+      "screenshot": "P17_platform_04_refunds.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/refunds",
+          "status": 200,
+          "body": {
+            "ok": true,
+            "keys": [
+              "array(14)"
+            ],
+            "scalars": {}
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/refunds",
+          "status": 200,
+          "body": {
+            "ok": true,
+            "keys": [
+              "array(14)"
+            ],
+            "scalars": {}
+          }
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-risk",
+      "mode": "BROWSER_UI",
+      "route": "/platform/risk",
+      "path": "/platform/risk",
+      "body_length": 779,
+      "body_match": true,
+      "screenshot": "P17_platform_05_risk.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/risk",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/risk",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-ledger",
+      "mode": "BROWSER_UI",
+      "route": "/platform/ledger",
+      "path": "/platform/ledger",
+      "body_length": 186,
+      "body_match": true,
+      "screenshot": "P17_platform_06_ledger.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ledger/projection",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ledger/projection",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-reconciliation",
+      "mode": "BROWSER_UI",
+      "route": "/platform/reconciliation",
+      "path": "/platform/reconciliation",
+      "body_length": 479,
+      "body_match": true,
+      "screenshot": "P17_platform_07_reconciliation.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ledger",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/financial-observation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reconciliation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/financial-observation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reconciliation",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-reports",
+      "mode": "BROWSER_UI",
+      "route": "/platform/reports",
+      "path": "/platform/reports",
+      "body_length": 2546,
+      "body_match": true,
+      "screenshot": "P17_platform_08_reports.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/governance",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reports/overview",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-system",
+      "mode": "BROWSER_UI",
+      "route": "/platform/system",
+      "path": "/platform/system",
+      "body_length": 1161,
+      "body_match": true,
+      "screenshot": "P17_platform_09_system.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/live",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/ready",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/live",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/ready",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-audit",
+      "mode": "BROWSER_UI",
+      "route": "/platform/audit",
+      "path": "/platform/audit",
+      "body_length": 374,
+      "body_match": true,
+      "screenshot": "P17_platform_10_audit.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/audit",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/audit",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-tickets",
+      "mode": "BROWSER_UI",
+      "route": "/platform/tickets",
+      "path": "/platform/tickets",
+      "body_length": 250,
+      "body_match": true,
+      "screenshot": "P17_platform_11_tickets.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/tickets",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/tickets",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-users",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "path": "/platform/users",
+      "body_length": 271,
+      "body_match": true,
+      "screenshot": "P17_platform_12_users.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-users-permission-gate",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "path": "/platform/users",
+      "body_length": 271,
+      "body_match": true,
+      "screenshot": "P17_platform_13_users-permission-gate.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-owner-only-user-management-denied",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "role": "PLATFORM_ADMIN",
+      "denied": true,
+      "result": "PASS"
+    },
+    {
+      "name": "platform-outbox-from-browser",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/platform/ops/outbox",
+      "status": 200,
+      "result": "PASS"
+    }
+  ],
+  "api_calls": [
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/login",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "keys": [
+          "user_id",
+          "email",
+          "role",
+          "display_name",
+          "permissions"
+        ],
+        "scalars": {
+          "role": "PLATFORM_ADMIN",
+          "display_name": "P15 虚构平台管理员"
+        }
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/merchants",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/merchants",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/refunds",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "keys": [
+          "array(14)"
+        ],
+        "scalars": {}
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/refunds",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "keys": [
+          "array(14)"
+        ],
+        "scalars": {}
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/risk",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/risk",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger/projection",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger/projection",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/financial-observation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reconciliation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/financial-observation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reconciliation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/governance",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reports/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/live",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/ready",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/live",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/ready",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/audit",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/audit",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/outbox",
+      "status": 200,
+      "body": null
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "status": "PASS"
+}

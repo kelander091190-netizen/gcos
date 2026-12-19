@@ -1,0 +1,51 @@
+{
+  "task": "GCOS-PHASE11-AIRWALLEX-FIRST-COMMERCIAL-READINESS-001",
+  "scope": "isolated_pg16_provider_account_webhook_outbox_rls",
+  "target_db": "gcos_phase11_migration_safety_001",
+  "source_written": false,
+  "provider_calls": 0,
+  "steps": [
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0036_phase11_provider_foundation.down.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "apply",
+      "file": "infrastructure/db/0036_phase11_provider_foundation.sql",
+      "result": "PASS"
+    },
+    {
+      "step": "account_insert",
+      "result": "PASS",
+      "tenant": "016J6CAM4QQN8EHAWT07SXDQDE"
+    },
+    {
+      "step": "tenant_resolver",
+      "result": "PASS",
+      "tenant": "016J6CAM4QQN8EHAWT07SXDQDE"
+    },
+    {
+      "step": "webhook_and_outbox_same_transaction",
+      "result": "PASS",
+      "before": 67,
+      "after": 68
+    },
+    {
+      "step": "webhook_replay_dedupe",
+      "result": "PASS",
+      "events": 1,
+      "outbox": 68
+    },
+    {
+      "step": "cross_tenant_rls_denied",
+      "result": "PASS",
+      "rows": "0"
+    },
+    {
+      "step": "append_only_trigger",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}

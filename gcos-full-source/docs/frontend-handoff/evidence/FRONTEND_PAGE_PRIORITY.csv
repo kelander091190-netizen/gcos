@@ -1,0 +1,14 @@
+﻿优先级,页面或页面组,开发重点,当前阻塞/前提
+P0,/dashboard/orders,商户订单与履约主链,订单读取已 200；履约完成动作和售后闭环未重跑
+P0,/dashboard/fulfillment/{orderNo},买家/商户权威履约展示,服务履约 BLOCKED_MIGRATION_0043
+P0,/dashboard/refunds,退款申请与审批,422 权威证据缺失，需先解除后端阻塞
+P0,/cart/recover,跨设备购物车与身份绑定,购物车恢复 200，身份链接 401
+P0,/checkout/{slug}/{productId},公开购买链,主链已 PASS，需保持产物 API_UPSTREAM 正确
+P0,/platform/finance/*（若新增页面）,财务审批与 Period Lock,后端新 API 已持久化，前端页面尚未验证是否完整接线
+P1,/platform/tickets,Ops Ticket 完整工作流,仅 create/list/重启读取有证据
+P1,/platform/disputes,Dispute 完整工作流,仅 create/list 有证据
+P1,/platform/risk,Risk/SLA,未持久化接线
+P1,/dashboard/settings/team,团队邀请,持久化已重启验证；真实邮件未授权
+P2,/dashboard/website,W3 编辑器高级交互,D2 全矩阵未重跑；统一内核勿重建
+P2,/platform/audit,平台审计,继承 Phase23 fail-closed 证据
+P2,"/{locale}/*, /help/*, /legal/*",官网静态信息,无直接 API；内容需由正式文案治理

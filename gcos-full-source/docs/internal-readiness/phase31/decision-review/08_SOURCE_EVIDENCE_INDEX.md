@@ -11,7 +11,7 @@
 
 | 项目 | 实测值 | 证据来源 |
 |---|---|---|
-| 权威工作区 | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` | 任务书指定 |
+| 权威工作区 | `<AUTHORITY_WORKSPACE>` | 任务书指定 |
 | 工作区根目录 Git 状态 | **不是 Git 仓库**：`fatal: not a git repository (or any of the parent directories): .git` | `git rev-parse HEAD`（工作区根） |
 | 唯一 Git 交付副本 | `GCOS_PHASE30_REMEDIATION_GIT` | `find . -maxdepth 4 -name .git -type d` |
 | 交付副本 HEAD | `2c65f7bc41d21551c1d9fe04b79ce10f044dd532`（分支 `main`） | `git rev-parse HEAD` / `git branch --show-current` |
@@ -148,4 +148,4 @@
 
 ## 10. 边界声明
 
-本次仅做读取、哈希计算与 `SELECT` 查询。未修改源码/Migration/配置/数据库；未执行 Migration；未切换 `OPS_PERSISTENCE_MODE`；未更新 `I:\GCOS\CURRENT`；未 git commit/push。报告中的 `PASS` 均为他人声称，本索引只记录**本次实测**值。
+本次仅做读取、哈希计算与 `SELECT` 查询。未修改源码/Migration/配置/数据库；未执行 Migration；未切换 `OPS_PERSISTENCE_MODE`；未更新 `<BACKUP_ROOT>\CURRENT`；未 git commit/push。报告中的 `PASS` 均为他人声称，本索引只记录**本次实测**值。

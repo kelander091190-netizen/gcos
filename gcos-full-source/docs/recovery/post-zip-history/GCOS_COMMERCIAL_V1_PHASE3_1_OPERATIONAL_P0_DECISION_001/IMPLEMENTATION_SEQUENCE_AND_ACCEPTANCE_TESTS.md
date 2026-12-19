@@ -21,7 +21,7 @@
 | 步骤 | 内容 | 通过标准 |
 |---|---|---|
 | G0-1 | 创始人签署 DR-P31-01～08 | 每项有 APPROVED/DEFERRED/REJECTED；DR-P31-02 A 需财务政策确认 |
-| G0-2 | 确认 PRIMARY WORKSPACE | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` 存在且为唯一权威源 |
+| G0-2 | 确认 PRIMARY WORKSPACE | `<AUTHORITY_WORKSPACE>` 存在且为唯一权威源 |
 | G0-3 | 冻结 SHA 基线 | 0006/0013/0014/finalize/PAY-SM/PAY-EI/DR-REF/0024/0025/0026 对账 PASS |
 | G0-4 | POLICY-004 备份 | 新 `GCOS_BACKUP_*`，SHA/CRC/restore sample/integrity PASS，CURRENT 成功更新 |
 | G0-5 | 目标库身份 | 隔离 PG16 库名、role、当前库、connection 断言 PASS |

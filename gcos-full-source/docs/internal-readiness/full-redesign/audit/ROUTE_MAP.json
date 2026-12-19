@@ -1,0 +1,601 @@
+{
+  "count": 75,
+  "pages": [
+    {
+      "route": "/",
+      "title": "",
+      "file": "\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/:locale",
+      "title": "",
+      "file": "\\[locale]\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/:locale/contact",
+      "title": "",
+      "file": "\\[locale]\\contact\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/:locale/help",
+      "title": "",
+      "file": "\\[locale]\\help\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/:locale/help/faq",
+      "title": "",
+      "file": "\\[locale]\\help\\faq\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/:locale/legal/:doc",
+      "title": "",
+      "file": "\\[locale]\\legal\\[doc]\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/cart/:cartId",
+      "title": "我的购物车",
+      "file": "\\cart\\[cartId]\\page.tsx",
+      "apiImports": [
+        "../../../lib/buyer-cart-api",
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/checkout/:slug/:productId",
+      "title": "确认订单",
+      "file": "\\checkout\\[slug]\\[productId]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/buyer-checkout-api",
+        "../../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/contact",
+      "title": "",
+      "file": "\\contact\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/dashboard",
+      "title": "商品",
+      "file": "\\dashboard\\page.tsx",
+      "apiImports": [
+        "../../lib/auth-api",
+        "../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/dashboard/customers",
+      "title": "客户管理",
+      "file": "\\dashboard\\customers\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/dashboard/disputes",
+      "title": "争议管理",
+      "file": "\\dashboard\\disputes\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/dashboard/files",
+      "title": "文件名",
+      "file": "\\dashboard\\files\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment",
+      "title": "数字商品与服务履约",
+      "file": "\\dashboard\\fulfillment\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/fulfillment-api"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment/:orderNo",
+      "title": "服务订单履约详情",
+      "file": "\\dashboard\\fulfillment\\[orderNo]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/fulfillment-api"
+      ]
+    },
+    {
+      "route": "/dashboard/notifications",
+      "title": "通知中心",
+      "file": "\\dashboard\\notifications\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/notification-api"
+      ]
+    },
+    {
+      "route": "/dashboard/orders",
+      "title": "订单号",
+      "file": "\\dashboard\\orders\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/dashboard/orders/:orderNo",
+      "title": "订单详情",
+      "file": "\\dashboard\\orders\\[orderNo]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/dashboard/products",
+      "title": "商品",
+      "file": "\\dashboard\\products\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/products/:id",
+      "title": "商品详情",
+      "file": "\\dashboard\\products\\[id]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/products/:id/edit",
+      "title": "",
+      "file": "\\dashboard\\products\\[id]\\edit\\page.tsx",
+      "apiImports": [
+        "../../../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/products/new",
+      "title": "",
+      "file": "\\dashboard\\products\\new\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/refunds",
+      "title": "退款管理",
+      "file": "\\dashboard\\refunds\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/reports",
+      "title": "经营报表（只读）",
+      "file": "\\dashboard\\reports\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/reporting-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settings",
+      "title": "商户资料",
+      "file": "\\dashboard\\settings\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/account",
+      "title": "账户信息",
+      "file": "\\dashboard\\settings\\account\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/identity",
+      "title": "身份合规与资料管理",
+      "file": "\\dashboard\\settings\\identity\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/identity-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/profile",
+      "title": "商户资料",
+      "file": "\\dashboard\\settings\\profile\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/provider",
+      "title": "Provider 状态（只读）",
+      "file": "\\dashboard\\settings\\provider\\page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/provider-status-api"
+      ]
+    },
+    {
+      "route": "/dashboard/settlement",
+      "title": "商户结算中心",
+      "file": "\\dashboard\\settlement\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/settlement-api"
+      ]
+    },
+    {
+      "route": "/dashboard/store",
+      "title": "店铺设置",
+      "file": "\\dashboard\\store\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/tickets",
+      "title": "客服工单",
+      "file": "\\dashboard\\tickets\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/dashboard/transactions",
+      "title": "交易与账务记录",
+      "file": "\\dashboard\\transactions\\page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/dashboard/website",
+      "title": "",
+      "file": "\\dashboard\\website\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/help",
+      "title": "",
+      "file": "\\help\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/help/faq",
+      "title": "",
+      "file": "\\help\\faq\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/legal/:doc",
+      "title": "",
+      "file": "\\legal\\[doc]\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/login",
+      "title": "建站 · 收款 · 交付",
+      "file": "\\login\\page.tsx",
+      "apiImports": [
+        "../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/notifications",
+      "title": "消息通知",
+      "file": "\\notifications\\page.tsx",
+      "apiImports": [
+        "../../lib/notification-api"
+      ]
+    },
+    {
+      "route": "/order/:orderNo",
+      "title": "订单与数字交付",
+      "file": "\\order\\[orderNo]\\page.tsx",
+      "apiImports": [
+        "../../../lib/buyer-order-api",
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/orders",
+      "title": "我的订单",
+      "file": "\\orders\\page.tsx",
+      "apiImports": [
+        "../../lib/buyer-order-api",
+        "../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/pay/:orderNo",
+      "title": "模拟支付",
+      "file": "\\pay\\[orderNo]\\page.tsx",
+      "apiImports": [
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/pay/:orderNo/dispute",
+      "title": "订单争议",
+      "file": "\\pay\\[orderNo]\\dispute\\page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform",
+      "title": "运营数据仪表板",
+      "file": "\\platform\\page.tsx",
+      "apiImports": [
+        "../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/audit",
+      "title": "审计日志",
+      "file": "\\platform\\audit\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/disputes",
+      "title": "争议复核",
+      "file": "\\platform\\disputes\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform/disputes/:id",
+      "title": "争议复核详情",
+      "file": "\\platform\\disputes\\[id]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform/identity/cases",
+      "title": "身份个案人工复核",
+      "file": "\\platform\\identity\\cases\\page.tsx",
+      "apiImports": [
+        "../../../../lib/identity-api"
+      ]
+    },
+    {
+      "route": "/platform/ledger",
+      "title": "账务查询",
+      "file": "\\platform\\ledger\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/login",
+      "title": "平台管理后台",
+      "file": "\\platform\\login\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/merchants",
+      "title": "商户管理",
+      "file": "\\platform\\merchants\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/merchants/:id",
+      "title": "{m?.display_name || m?.name || '商户详情'}",
+      "file": "\\platform\\merchants\\[id]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/notifications",
+      "title": "平台通知中心",
+      "file": "\\platform\\notifications\\page.tsx",
+      "apiImports": [
+        "../../../lib/notification-api"
+      ]
+    },
+    {
+      "route": "/platform/orders",
+      "title": "订单查询",
+      "file": "\\platform\\orders\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/orders/:orderNo",
+      "title": "订单详情",
+      "file": "\\platform\\orders\\[orderNo]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/products",
+      "title": "商品管理",
+      "file": "\\platform\\products\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/reconciliation",
+      "title": "对账工作台（只读）",
+      "file": "\\platform\\reconciliation\\page.tsx",
+      "apiImports": [
+        "../../../lib/reconciliation-api"
+      ]
+    },
+    {
+      "route": "/platform/refunds",
+      "title": "退款审核",
+      "file": "\\platform\\refunds\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/reports",
+      "title": "平台经营报表与治理（只读）",
+      "file": "\\platform\\reports\\page.tsx",
+      "apiImports": [
+        "../../../lib/reporting-api"
+      ]
+    },
+    {
+      "route": "/platform/risk",
+      "title": "风险与异常",
+      "file": "\\platform\\risk\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/roles",
+      "title": "平台角色",
+      "file": "\\platform\\roles\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform/settings",
+      "title": "系统配置",
+      "file": "\\platform\\settings\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api",
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/stores",
+      "title": "店铺管理",
+      "file": "\\platform\\stores\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/platform/system",
+      "title": "系统状态（只读）",
+      "file": "\\platform\\system\\page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api",
+        "../../../lib/system-status-api"
+      ]
+    },
+    {
+      "route": "/platform/tickets",
+      "title": "客服工单",
+      "file": "\\platform\\tickets\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform/tickets/:id",
+      "title": "工单处理",
+      "file": "\\platform\\tickets\\[id]\\page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/platform/users",
+      "title": "平台用户",
+      "file": "\\platform\\users\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api",
+        "../../../lib/platform-api"
+      ]
+    },
+    {
+      "route": "/refunds",
+      "title": "退款申请与状态",
+      "file": "\\refunds\\page.tsx",
+      "apiImports": [
+        "../../lib/buyer-refund-api"
+      ]
+    },
+    {
+      "route": "/register",
+      "title": "建立商户工作区",
+      "file": "\\register\\page.tsx",
+      "apiImports": [
+        "../../lib/auth-api"
+      ]
+    },
+    {
+      "route": "/s/:slug",
+      "title": "{store.name}",
+      "file": "\\s\\[slug]\\page.tsx",
+      "apiImports": [
+        "../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/s/:slug/products/:id",
+      "title": "{product.name}",
+      "file": "\\s\\[slug]\\products\\[id]\\page.tsx",
+      "apiImports": [
+        "../../../../../lib/buyer-cart-api",
+        "../../../../../lib/order-api"
+      ]
+    },
+    {
+      "route": "/support/new",
+      "title": "新建客服工单",
+      "file": "\\support\\new\\page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/support/tickets",
+      "title": "我的客服工单",
+      "file": "\\support\\tickets\\page.tsx",
+      "apiImports": [
+        "../../../lib/notification-api",
+        "../../../lib/ops-api"
+      ]
+    },
+    {
+      "route": "/w/:slug",
+      "title": "",
+      "file": "\\w\\[slug]\\page.tsx",
+      "apiImports": []
+    },
+    {
+      "route": "/w/:slug/:pageSlug",
+      "title": "",
+      "file": "\\w\\[slug]\\[pageSlug]\\page.tsx",
+      "apiImports": []
+    }
+  ]
+}

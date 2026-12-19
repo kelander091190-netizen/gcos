@@ -1,0 +1,194 @@
+{
+  "schema": "gcos.phase30.browser-e2e.trace.v1",
+  "kind": "simplified-event-log",
+  "note": "Ordered CDP/DOM/API/screenshot events with ISO timestamps. This is NOT a CDP Tracing domain capture; no such claim is made.",
+  "generatedAt": "2026-12-12T14:23:07.913Z",
+  "events": [
+    {
+      "at": "2026-12-12T14:22:31.564Z",
+      "step": null,
+      "type": "preflight",
+      "detail": "{\"apiReachable\":true,\"apiHealth\":{\"status\":200,\"ok\":true,\"code\":null},\"webReachable\":true,\"webHealth\":{\"status\":200,\"path\":\"/\"},\"edgeAvailable\":true}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.060Z",
+      "step": "01",
+      "type": "step_start",
+      "detail": "{\"id\":\"01\",\"title\":\"公开首页\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.461Z",
+      "step": "01",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.831Z",
+      "step": "01",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.908Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_h1\",\"ok\":true,\"detail\":\"你的创意，值得一套完整的商业系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.908Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_title_gcos\",\"ok\":true,\"detail\":\"GCOS · 全球创作者商业操作系统\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.908Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_lang\",\"ok\":true,\"detail\":\"zh-CN\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.908Z",
+      "step": "01",
+      "type": "assertion",
+      "detail": "{\"name\":\"public_home_url\",\"ok\":true,\"detail\":\"http://127.0.0.1:3000/\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:32.908Z",
+      "step": "01",
+      "type": "step_pass",
+      "detail": "{\"id\":\"01\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.026Z",
+      "step": "01",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/01-public-home.png\",\"bytes\":216301,\"sha256\":\"1b76bdf3259042ad7e9203d9aa54e6d6d10060da717375485bb2bb40dfca5f4f\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.027Z",
+      "step": "02",
+      "type": "step_start",
+      "detail": "{\"id\":\"02\",\"title\":\"登录商户后台\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.188Z",
+      "step": "02",
+      "type": "navigation",
+      "detail": "{\"url\":\"http://127.0.0.1:3000/login\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.503Z",
+      "step": "02",
+      "type": "console",
+      "detail": "{\"level\":\"info\",\"text\":\"%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.615Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_form_present\",\"ok\":true,\"detail\":\"{\\\"email\\\":true,\\\"password\\\":true,\\\"submit\\\":true}\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.629Z",
+      "step": "02",
+      "type": "assertion",
+      "detail": "{\"name\":\"login_submit_clicked\",\"ok\":true,\"detail\":\"{\\\"ok\\\":true,\\\"label\\\":\\\"登录\\\",\\\"count\\\":1}\"}"
+    },
+    {
+      "at": "2026-12-12T14:22:33.741Z",
+      "step": "02",
+      "type": "api_response",
+      "detail": "{\"method\":\"POST\",\"path\":\"/api/v1/auth/login\",\"status\":401}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.658Z",
+      "step": "02",
+      "type": "step_fail",
+      "detail": "{\"id\":\"02\",\"reason\":\"TIMEOUT: login redirect to /dashboard; last=false | STACK Error: TIMEOUT: login redirect to /dashboard; last=false     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:244:9)     at async Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1088:7)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4487:17)\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.703Z",
+      "step": "02",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/02-login.png\",\"bytes\":64964,\"sha256\":\"84dff5923288cfa426b3f8dd59be74ed663d7d8ffe6c682de667ea14e4488bd8\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.703Z",
+      "step": "03",
+      "type": "step_start",
+      "detail": "{\"id\":\"03\",\"title\":\"建站中心 / 网站列表\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.703Z",
+      "step": "03",
+      "type": "blocked",
+      "detail": "{\"code\":\"LOGIN_REQUIRED\",\"reason\":\"Step 02 did not establish an authenticated session\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.703Z",
+      "step": "03",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"03\",\"code\":\"LOGIN_REQUIRED\",\"reason\":\"LOGIN_REQUIRED: Step 02 did not establish an authenticated session | STACK Error: LOGIN_REQUIRED: Step 02 did not establish an authenticated session     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1127:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-fi"
+    },
+    {
+      "at": "2026-12-12T14:23:03.753Z",
+      "step": "03",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/03-site-list.png\",\"bytes\":64964,\"sha256\":\"84dff5923288cfa426b3f8dd59be74ed663d7d8ffe6c682de667ea14e4488bd8\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.753Z",
+      "step": "04",
+      "type": "step_start",
+      "detail": "{\"id\":\"04\",\"title\":\"进入编辑器（真实 live 会话）\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.754Z",
+      "step": "04",
+      "type": "blocked",
+      "detail": "{\"code\":\"SITE_ID_MISSING\",\"reason\":\"Step 03 did not provide a real site id\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.754Z",
+      "step": "04",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"04\",\"code\":\"SITE_ID_MISSING\",\"reason\":\"SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1169:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure"
+    },
+    {
+      "at": "2026-12-12T14:23:03.803Z",
+      "step": "04",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/04-editor-live.png\",\"bytes\":64964,\"sha256\":\"84dff5923288cfa426b3f8dd59be74ed663d7d8ffe6c682de667ea14e4488bd8\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.803Z",
+      "step": "25",
+      "type": "step_start",
+      "detail": "{\"id\":\"25\",\"title\":\"视觉编辑边界、吸附、参考线、设备独立与一致性\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.804Z",
+      "step": "25",
+      "type": "blocked",
+      "detail": "{\"code\":\"VISUAL_BOUNDARY_PREREQ_MISSING\",\"reason\":\"page id missing\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.804Z",
+      "step": "25",
+      "type": "step_blocked",
+      "detail": "{\"id\":\"25\",\"code\":\"VISUAL_BOUNDARY_PREREQ_MISSING\",\"reason\":\"VISUAL_BOUNDARY_PREREQ_MISSING: page id missing | STACK Error: VISUAL_BOUNDARY_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3884:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-"
+    },
+    {
+      "at": "2026-12-12T14:23:03.904Z",
+      "step": "25",
+      "type": "screenshot",
+      "detail": "{\"file\":\"screenshots/25-visual-editing-boundaries.png\",\"bytes\":64964,\"sha256\":\"84dff5923288cfa426b3f8dd59be74ed663d7d8ffe6c682de667ea14e4488bd8\"}"
+    },
+    {
+      "at": "2026-12-12T14:23:03.904Z",
+      "step": null,
+      "type": "cleanup",
+      "detail": "{\"targets\":1}"
+    }
+  ]
+}

@@ -236,7 +236,7 @@ PROVIDER / REAL FUNDS / PRODUCTION: NOT AUTHORIZED
 | 项目 | 结果 | 来源 |
 |---|---|---|
 | Backup ID | `GCOS_BACKUP_20261203_173812` | `R2_FINAL_BACKUP.log` / `R2_FINAL_BACKUP_VERIFY.log` |
-| Path | `I:/GCOS/GCOS_BACKUP_20261203_173812` | 同上 |
+| Path | `<BACKUP_ROOT>/GCOS_BACKUP_20261203_173812` | 同上 |
 | Mode | `--no-prune` / `NON_DESTRUCTIVE` / `PRUNE_SKIPPED` | `R2_FINAL_BACKUP.log` |
 | file_count | 15023 | 同上 |
 | total_bytes | 1848635407 | 同上 |

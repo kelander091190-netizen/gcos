@@ -1,7 +1,7 @@
 # E2E_TEST_REPORT — GCOS-AFTERSALES-OPERATIONS-AND-TENANT-SECURITY-CLOSURE-001（Task #80）
 
 - 负责人：qa-lead（独立 QA，不参与功能实现）；状态：**执行中（场景 A–G 等待 #76/#77/#79 实现完成后实测）**
-- 基线：远端 `delivery/full-source-20261214` HEAD `1ca62e7aebbdae7261c71a1fb2af68eb08621251`；唯一权威源 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（无 `.git`，本地不能 `git rev-parse`，以文件哈希/日志绑定）
+- 基线：远端 `delivery/full-source-20261214` HEAD `1ca62e7aebbdae7261c71a1fb2af68eb08621251`；唯一权威源 `<AUTHORITY_WORKSPACE>`（无 `.git`，本地不能 `git rev-parse`，以文件哈希/日志绑定）
 - 原始证据：本目录 `evidence/`；**仅写本目录**，不写 `docs/internal-readiness/core-commerce-transaction/` 历史目录。
 - 判定规则：`SKIP`、`BLOCKED_AUTH`、`BLOCKED_EXTERNAL`、`NOT_IMPLEMENTED`、`PENDING_IMPLEMENTATION` **一律不计 PASS**；测试夹具（admin 注入）不得冒充真实业务数据；历史 PASS 不作为当前证明。
 

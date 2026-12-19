@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文件 | `C:/Users/Administrator/Downloads/GCOS_DUAL_ADMIN_FRONTEND_SOURCE_COMPLETE_1796904737294657525.zip` |
+| 文件 | `<USER_HOME>/Downloads/GCOS_DUAL_ADMIN_FRONTEND_SOURCE_COMPLETE_1796904737294657525.zip` |
 | SHA-256 | `e1c78d8421bf203dacaf1ad94cc569c62224901e1a0d30acf49ca20ff4a4bca9` |
 | 大小 | 45,868,609 bytes |
 | 条目 | 279（src 143 / docs 截图 83 / docs 其他 22 / public 10 / tests 7 / 根配置等） |

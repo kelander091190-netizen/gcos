@@ -6,14 +6,14 @@ TASK_ID：`GCOS-PHASE30-FINAL-INTERACTION-CLOSURE-004`
 
 | 项 | 值 |
 |---|---|
-| 权威源 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` |
-| 唯一恢复点 | `I:\GCOS\CURRENT` |
+| 权威源 | `<AUTHORITY_WORKSPACE>` |
+| 唯一恢复点 | `<BACKUP_ROOT>\CURRENT` |
 | retention | 1 |
 | 模式 | `RUNNABLE_RECOVERY_MIRROR` |
-| 隐藏工作副本 | `I:\GCOS\.CURRENT_STAGING`（不是恢复点） |
-| 更新日志 | `I:\GCOS\UPDATE_CURRENT.log`、`I:\GCOS\UPDATE_CURRENT_AUDIT004.log` |
+| 隐藏工作副本 | `<BACKUP_ROOT>\.CURRENT_STAGING`（不是恢复点） |
+| 更新日志 | `<BACKUP_ROOT>\UPDATE_CURRENT.log`、`<BACKUP_ROOT>\UPDATE_CURRENT_AUDIT004.log` |
 
-更新前 `I:\GCOS\CURRENT` 存在且上一轮恢复抽样为 26/26 PASS；更新使用隐藏 staging 与原子改名，失败路径保留旧 CURRENT；未创建历史备份堆栈。
+更新前 `<BACKUP_ROOT>\CURRENT` 存在且上一轮恢复抽样为 26/26 PASS；更新使用隐藏 staging 与原子改名，失败路径保留旧 CURRENT；未创建历史备份堆栈。
 
 ## 2. 更新结果
 

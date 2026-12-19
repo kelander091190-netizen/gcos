@@ -43,7 +43,7 @@
 | Migration 变更 / 执行 | `NONE` | 未执行任何 UP/DOWN；0043/0044 SHA 为只读实算 |
 | 配置 / 数据库写操作 | `NONE` | PG16 仅只读 SELECT |
 | 运行模式切换 | `NONE` | 未切 `OPS_PERSISTENCE_MODE` / shadow / enforce |
-| `I:\GCOS\CURRENT` | `UNTOUCHED` | 未更新 |
+| `<BACKUP_ROOT>\CURRENT` | `UNTOUCHED` | 未更新 |
 | Git commit / push | `NONE` | 本报告交付前未提交；交付动作由 team-lead 单独执行 |
 | Git 基线 | `2c65f7b…` 一致（HEAD = ls-remote = MCP get_commit） | `08` |
 

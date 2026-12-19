@@ -3,7 +3,7 @@
 - 负责人：w3-lead（Architecture / W3 Product Architect）
 - 阶段：第一阶段 · 只读源码实证与差距分类
 - 性质：**架构级实证（READ_ONLY）**。本文件是六组 EVIDENCE 中的 `ARCHITECTURE_EVIDENCE.md`；只做源码路径 + 行号级取证、模块边界与调用关系判定、A/B/C 架构依据归类。
-- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 输入：`PARTIAL_56_CLASSIFICATION.md`、`UNIFIED_136_BASELINE.md`、`IMPLEMENTED_NOT_VERIFIED_8_ACCEPTANCE.md`、`docs/internal-readiness/phase36-37/PHASE37_PRODUCT_ACCEPTANCE_MATRIX.md`
 
 ## 0. 边界声明（先于内容）

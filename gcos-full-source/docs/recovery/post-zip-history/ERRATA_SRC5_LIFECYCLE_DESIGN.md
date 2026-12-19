@@ -2,7 +2,7 @@
 
 **归属**：`GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-LIFECYCLE-ERRATA-002`（E-06）
 **状态**：`DESIGN ONLY — NOT AUTHORIZED FOR EXECUTION`
-**前提**：第 2 轮勘误把 SRC-5 定为 `C:/Users/Administrator/.gcos_pg16_env/app-db.env`。**本文件推翻该位置**，理由见 §2。
+**前提**：第 2 轮勘误把 SRC-5 定为 `<USER_HOME>/.gcos_pg16_env/app-db.env`。**本文件推翻该位置**，理由见 §2。
 
 ---
 
@@ -10,8 +10,8 @@
 
 | 问题 | 结论 |
 |---|---|
-| 第 2 轮选定位置是否可用 | **不可用**。该目录是备份源 `pg_env_and_dumps` 的扫描根 → SRC-5 会被每轮复制进 `I:\GCOS` |
-| 建议位置 | `C:/Users/Administrator/.gcos_secrets/`（经包含性验证：**不被 34 个目录型备份源中的任何一个覆盖**） |
+| 第 2 轮选定位置是否可用 | **不可用**。该目录是备份源 `pg_env_and_dumps` 的扫描根 → SRC-5 会被每轮复制进 `<BACKUP_ROOT>` |
+| 建议位置 | `<USER_HOME>/.gcos_secrets/`（经包含性验证：**不被 34 个目录型备份源中的任何一个覆盖**） |
 | 现有 `db.env` 是否已在备份中 | **是**（`GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DUMPS/db.env`）→ 既有暴露，本任务不能修 |
 | ACL 现状 | 仅 `SYSTEM` / `Administrators` / `Administrator` 三段，**全部为继承 `(I)`**，含 `Administrators` |
 | 建议 ACL | 断继承 + 仅 `Administrator`（完全控制）+ `SYSTEM`（完全控制）；移除 `Administrators` 继承项 |
@@ -32,7 +32,7 @@
 ```
 id          : pg_env_and_dumps
 type        : dir
-path        : C:/Users/Administrator/.gcos_pg16_env
+path        : <USER_HOME>/.gcos_pg16_env
 bucket      : database_backups
 subdir      : PG_ENV_AND_PRE_MIGRATION_DUMPS
 description : PG 环境脚本与 db.env（含真实 APP_PASSWORD/POSTGRES_PASSWORD）以及 4 份迁移前
@@ -44,7 +44,7 @@ description : PG 环境脚本与 db.env（含真实 APP_PASSWORD/POSTGRES_PASSWO
 ### 1.2 后果（VERIFIED，已实测）
 
 ```
-I:/GCOS/GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DUMPS/
+<BACKUP_ROOT>/GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DUMPS/
     ├── 01-create-test-role-db.sh
     ├── db.env                      ← 真实 POSTGRES_PASSWORD + APP_PASSWORD
     ├── pre_T1T12_002_*.dump
@@ -53,9 +53,9 @@ I:/GCOS/GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DU
     └── pre_public_store_index_recovery_*.dump
 ```
 
-若 SRC-5 沿用第 2 轮位置，下一轮备份就会在那个目录里多出 `app-db.env`，且**同时进入 ZIP 与 manifest**（manifest 会把文件名写进 `I:\GCOS`，即使文件本身后来被删，文件名仍留在历史清单里）。
+若 SRC-5 沿用第 2 轮位置，下一轮备份就会在那个目录里多出 `app-db.env`，且**同时进入 ZIP 与 manifest**（manifest 会把文件名写进 `<BACKUP_ROOT>`，即使文件本身后来被删，文件名仍留在历史清单里）。
 
-这与 `GCOS-PERMANENT-BACKUP-POLICY-001` 的"`I:\GCOS` 只存备份，不得存放凭证文件"**直接冲突**：备份里的凭证文件，仍然是凭证文件。
+这与 `GCOS-PERMANENT-BACKUP-POLICY-001` 的"`<BACKUP_ROOT>` 只存备份，不得存放凭证文件"**直接冲突**：备份里的凭证文件，仍然是凭证文件。
 
 ---
 
@@ -67,16 +67,16 @@ I:/GCOS/GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DU
 
 | 候选路径 | 判定 | 覆盖它的源 |
 |---|---|---|
-| `C:/Users/Administrator/.gcos_pg16_env` | **被覆盖** | `pg_env_and_dumps` |
+| `<USER_HOME>/.gcos_pg16_env` | **被覆盖** | `pg_env_and_dumps` |
 | `E:/tmp` | 被覆盖 | `tmp_intermediates` |
-| `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/**` | 被覆盖 | `workspace_full` 等 13 条 |
-| `C:/Users/Administrator/.workbuddy/**` | 被覆盖 | `conversation_*` / `workbuddy_*` |
-| `C:/Users/Administrator/Downloads/GCOS*` | 被覆盖 | `dl_*` |
-| **`C:/Users/Administrator/.gcos_secrets`** | **不被覆盖** | 无 |
-| `C:/Users/Administrator/AppData/Local/Temp` | 不被覆盖 | 无（但**仍禁止**用作秘密暂存，见 §5） |
-| `I:/GCOS` 内任何位置 | 不被覆盖（非源） | 无（但**明令禁止**：违背"只存备份"） |
+| `<AUTHORITY_WORKSPACE>/**` | 被覆盖 | `workspace_full` 等 13 条 |
+| `<USER_HOME>/.workbuddy/**` | 被覆盖 | `conversation_*` / `workbuddy_*` |
+| `<USER_HOME>/Downloads/GCOS*` | 被覆盖 | `dl_*` |
+| **`<USER_HOME>/.gcos_secrets`** | **不被覆盖** | 无 |
+| `<USER_HOME>/AppData/Local/Temp` | 不被覆盖 | 无（但**仍禁止**用作秘密暂存，见 §5） |
+| `<BACKUP_ROOT>` 内任何位置 | 不被覆盖（非源） | 无（但**明令禁止**：违背"只存备份"） |
 
-**结论**：`C:/Users/Administrator/.gcos_secrets/` 是当前源清单下唯一同时满足"不在备份范围"且"不在备份仓库内"的稳定位置。取证时该目录**尚不存在**（未创建，符合"本任务不改环境"）。
+**结论**：`<USER_HOME>/.gcos_secrets/` 是当前源清单下唯一同时满足"不在备份范围"且"不在备份仓库内"的稳定位置。取证时该目录**尚不存在**（未创建，符合"本任务不改环境"）。
 
 ### 2.2 位置不是永久保证——必须配一条复检控制
 
@@ -89,7 +89,7 @@ I:/GCOS/GCOS_BACKUP_20261130_005135/database_backups/PG_ENV_AND_PRE_MIGRATION_DU
 ### 2.3 文件布局
 
 ```
-C:/Users/Administrator/.gcos_secrets/            ← 目录，ACL 见 §3
+<USER_HOME>/.gcos_secrets/            ← 目录，ACL 见 §3
     app-db.env                                   ← SRC-5，唯一键 APP_DB_PASSWORD，0600
     app-db.env.tmp                               ← 仅写入期存在（§5）
     admin.pgpass                                 ← E-07 的 ROLE-M 凭据载体（见该文件）
@@ -105,7 +105,7 @@ C:/Users/Administrator/.gcos_secrets/            ← 目录，ACL 见 §3
 ### 3.1 现状（VERIFIED，`icacls` 只读查询）
 
 ```
-C:/Users/Administrator/.gcos_pg16_env
+<USER_HOME>/.gcos_pg16_env
     NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
     BUILTIN\Administrators:(I)(OI)(CI)(F)
     MS-UDGECUFEXYMS\Administrator:(I)(OI)(CI)(F)
@@ -113,7 +113,7 @@ C:/Users/Administrator/.gcos_pg16_env
 
 三个问题：
 
-1. **全部带 `(I)`** = 全部**继承**自 `C:\Users\Administrator`。继承意味着上游 ACL 一改，这里静默跟着改——安全属性不可控。
+1. **全部带 `(I)`** = 全部**继承**自 `<USER_HOME>`。继承意味着上游 ACL 一改，这里静默跟着改——安全属性不可控。
 2. 含 `BUILTIN\Administrators`。管理员本来就能提权，这条不是"漏洞"，但它把"能读这个秘密的集合"从"当前用户"扩大到"任何能提权的账户"，违背最小权限。
 3. 无审计（SACL）。读失败/读成功都无痕迹。
 
@@ -171,10 +171,10 @@ for dp, dn, fn in os.walk(p):
 `gcos_backup.py:91` 对 **staging 目录**做遍历打包。因此链条是：
 
 ```
-源目录 → (逐文件复制) → staging（I:/GCOS/.staging） → ZIP → I:/GCOS/<BACKUP_ID>/
+源目录 → (逐文件复制) → staging（<BACKUP_ROOT>/.staging） → ZIP → <BACKUP_ROOT>/<BACKUP_ID>/
 ```
 
-**staging 本身也在备份仓库内**（`I:/GCOS/.staging`）。这意味着即使最终 ZIP 里被清理，**staging 期的副本仍然是明文落地**。所以"事后从 ZIP 里删掉"不是补救手段，唯一有效的控制是**不让它进入源**。
+**staging 本身也在备份仓库内**（`<BACKUP_ROOT>/.staging`）。这意味着即使最终 ZIP 里被清理，**staging 期的副本仍然是明文落地**。所以"事后从 ZIP 里删掉"不是补救手段，唯一有效的控制是**不让它进入源**。
 
 ### 4.3 结论
 
@@ -195,8 +195,8 @@ for dp, dn, fn in os.walk(p):
 
 | 用途 | 路径 | 生命周期 |
 |---|---|---|
-| 原子替换暂存 | `C:/Users/Administrator/.gcos_secrets/app-db.env.tmp` | 从写入到 rename，最长一次操作 |
-| 意图日志 | `C:/Users/Administrator/.gcos_secrets/credgen.journal` | 常驻（非秘密） |
+| 原子替换暂存 | `<USER_HOME>/.gcos_secrets/app-db.env.tmp` | 从写入到 rename，最长一次操作 |
+| 意图日志 | `<USER_HOME>/.gcos_secrets/credgen.journal` | 常驻（非秘密） |
 
 **判据**：`tmp` 必须与 `app-db.env` **同目录**——因为 Windows 的 `os.replace()` 只在同一卷内保证原子性；跨卷退化为"复制 + 删除"，中间存在半文件状态。
 
@@ -205,9 +205,9 @@ for dp, dn, fn in os.walk(p):
 | 禁止位置 | 理由 |
 |---|---|
 | `E:/tmp` | **是备份源**（`tmp_intermediates`）→ 临时文件会被打包 |
-| 项目树 `E:/AI智能/.../GCOS_WORKSPACE_20261127/**` | 是 `workspace_full` 等 13 条源 → 同上 |
+| 项目树 `<AI_ROOT>/.../GCOS_WORKSPACE_20261127/**` | 是 `workspace_full` 等 13 条源 → 同上 |
 | `%TEMP%` / `%LOCALAPPDATA%\Temp` | 不在备份源内，但**多进程可枚举、清理工具会扫、崩溃后长期残留** |
-| `I:/GCOS/**`（含 `.staging`） | 违背"只存备份"；且 staging 会被 ZIP |
+| `<BACKUP_ROOT>/**`（含 `.staging`） | 违背"只存备份"；且 staging 会被 ZIP |
 | 任何 `.bak` / `.old` / `.1` 恢复副本 | 恢复副本 = 又一份明文；本设计**不存在文件级恢复**（§6），故不需要副本 |
 | 系统回收站 | 删除应通过 `os.remove`（不进回收站），避免"删了但还在" |
 
@@ -267,7 +267,7 @@ for dp, dn, fn in os.walk(p):
 | 编号 | 事项 | 为何 UNKNOWN | 影响 |
 |---|---|---|---|
 | **U-7** | `os.walk` 是否穿越 Windows junction / 重解析点 | 需实测（本任务禁止创建链接） | 若某源目录内含指向 `.gcos_secrets` 的 junction，包含性检查会漏判。缓解：B-1 复检时同时检查 reparse point（`fsutil reparsepoint query`，只读） |
-| **U-8** | `I:/GCOS/.staging` 是否在失败后被清理 | 需读备份程序失败路径（已读，但异常路径未全覆盖） | staging 残留会让"未入 ZIP"的文件仍留在仓库内。缓解：备份后核验 `.staging` 为空 |
+| **U-8** | `<BACKUP_ROOT>/.staging` 是否在失败后被清理 | 需读备份程序失败路径（已读，但异常路径未全覆盖） | staging 残留会让"未入 ZIP"的文件仍留在仓库内。缓解：备份后核验 `.staging` 为空 |
 | **U-9** | Windows 上 libpq 对 `passfile` 的权限检查缺失（见 E-07）如何被我们的 ACL 兜住 | 文档明确"Windows 不做权限检查"，但未规定"检查失败"的行为 | ACL 必须由我们保证；否则宽松 ACL 会静默生效 |
 | **U-10** | 现有 `db.env` 已在历史备份中，且 `managed_count=80` 远超 `retention=20` | 历史备份不可清理（任务禁止），保留策略未裁决 | 暴露窗口持续存在，见 R-18 |
 
@@ -275,7 +275,7 @@ for dp, dn, fn in os.walk(p):
 
 | 编号 | 风险 | 说明 |
 |---|---|---|
-| **R-18** | `db.env` 的明文已在 `I:\GCOS` 的历史备份中 | 至少 `GCOS_BACKUP_20261130_005135` 及之前多份。修复路径只有"轮换使其失效"，且旧备份不可删（策略未裁决） |
+| **R-18** | `db.env` 的明文已在 `<BACKUP_ROOT>` 的历史备份中 | 至少 `GCOS_BACKUP_20261130_005135` 及之前多份。修复路径只有"轮换使其失效"，且旧备份不可删（策略未裁决） |
 | **R-19** | SRC-5 位置安全性依赖"源清单不变" | 由 B-1 复检兜住，但复检本身是人/流程执行 |
 | **R-20** | ACL 断继承属系统级变更，可能影响其他工具（如某些备份/同步程序以 Administrators 身份运行） | 需在实施期先做干跑并记录回滚命令（`icacls /restore`） |
 

@@ -1,7 +1,7 @@
 # 来源证据清单 — 0014/0014a Migration 对账
 
 - 任务编号：`GCOS-FIRST-COMMERCIAL-RELEASE-CART-MIGRATION-RECONCILIATION-001`
-- ROOT：`E:/AI智能/2026-11-27-22-41-29`
+- ROOT：`<AUTHORITY_ROOT>`
 - 所有 SHA-256 均为本轮从源文件独立重算；为便于文档审阅，按 32/32 分段书写，前后两段拼接即为完整 64 位十六进制 SHA-256。
 - `GCOS_BACKUP_SYSTEM` 位于 ROOT 下但不在 `GCOS_WORKSPACE_20261127` 内；原始执行日志与结果 JSON 均在此目录，路径已逐项列明。
 - 标签：本清单的文件存在性与 SHA 为 VERIFIED；其证明力范围见 `FINAL_REPORT.md`、`MIGRATION_IDENTITY_COMPARISON.md` 与 `DECISION_MATRIX.md`。

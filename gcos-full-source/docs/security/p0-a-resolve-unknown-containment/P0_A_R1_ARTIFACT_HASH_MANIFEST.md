@@ -3,7 +3,7 @@
 - 任务编号：`GCOS-POST-E-P0-A-R1-DIST-ARTIFACT-SAFETY-ALIGNMENT-001`
 - 生成时间 UTC：`2026-12-05T09:34:40Z`
 - 说明：本清单固定 P0-A-R1 的交付文档、证据脚本、正式构建产物、归档产物与关键源码 SHA-256。
-- 本文件自身 SHA-256 不在本文件内自引用，增量同步后由 `I:/GCOS/_backup_system/current_updates_log.ndjson` 记录。
+- 本文件自身 SHA-256 不在本文件内自引用，增量同步后由 `<BACKUP_ROOT>/_backup_system/current_updates_log.ndjson` 记录。
 
 ## 1. 交付文档与证据脚本
 
@@ -23,7 +23,7 @@
 | `apps/api/package.json` | `62ea5570064a2c70fefffa09b83fdffc40db65ad67b63b96850a29296a075b1e` |
 | `apps/api/tsconfig.json` | `3aa10f1155db663a50e0350b3eaa197726054aa2ef96aad34d1aad758f567a85` |
 | `apps/api/nest-cli.json` | `bcb15e3049ff5d131762d2bfe3a6f917c3c64c83ac772467a4073975cd423b5b` |
-| `I:/GCOS/_backup_system/CURRENT.json` | `7c1460b2d3892f77bf4cbe1125d180c45ceaecf41667ea9769435da0a630d7909` |
+| `<BACKUP_ROOT>/_backup_system/CURRENT.json` | `7c1460b2d3892f77bf4cbe1125d180c45ceaecf41667ea9769435da0a630d7909` |
 
 ## 3. 当前正式构建产物 `apps/api/dist`
 
@@ -66,7 +66,7 @@
 | 项目 | 值 |
 |---|---|
 | backup_id | `GCOS_BACKUP_20261205_171252` |
-| path | `I:/GCOS/GCOS_BACKUP_20261205_171252` |
+| path | `<BACKUP_ROOT>/GCOS_BACKUP_20261205_171252` |
 | file_count | `19541` |
 | total_bytes | `2869990315` |
 | zip_count | `20` |

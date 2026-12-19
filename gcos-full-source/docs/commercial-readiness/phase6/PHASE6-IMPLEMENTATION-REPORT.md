@@ -1,7 +1,7 @@
 # GCOS Phase 6 — Commercial Decision Implementation 最终实施与验收报告
 
 **任务编号：** `GCOS-PHASE6-COMMERCIAL-DECISION-IMPLEMENTATION-001`
-**工作区：** `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+**工作区：** `<AUTHORITY_WORKSPACE>`
 **基线：** Phase 5 `docs/commercial-readiness/phase5/` 正式交付物 + 实际源码
 **日期：** 2026-12-06
 
@@ -29,9 +29,9 @@ COMMERCIAL_RELEASE: NOT_READY
 ## 2. 实施前备份
 
 - 备份名：`GCOS_BACKUP_20261206_213630`
-- 路径：`I:/GCOS/GCOS_BACKUP_20261206_213630/`
+- 路径：`<BACKUP_ROOT>/GCOS_BACKUP_20261206_213630/`
 - 命令参数：`--code-change --no-prune`（非破坏性，未删除历史备份）
-- 报告：`I:/GCOS/GCOS_BACKUP_20261206_213630/GCOS_BACKUP_REPORT.md`
+- 报告：`<BACKUP_ROOT>/GCOS_BACKUP_20261206_213630/GCOS_BACKUP_REPORT.md`
 - 校验：33,869 个文件逐文件 SHA-256 PASS；全部 ZIP CRC / `testzip()` PASS；恢复样本 12/12 PASS；备份模式 `NON_DESTRUCTIVE`。
 - 实施后 CURRENT 指向该备份（超时后手动调用 `set_current()` 修正）。
 

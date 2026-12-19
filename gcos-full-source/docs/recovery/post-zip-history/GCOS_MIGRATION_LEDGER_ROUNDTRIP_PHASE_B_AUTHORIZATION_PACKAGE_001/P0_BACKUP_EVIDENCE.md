@@ -15,7 +15,7 @@ BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
 | 项目 | 值 |
 |---|---|
 | 备份编号 | `GCOS_BACKUP_20261202_045037` |
-| 备份路径 | `I:/GCOS/GCOS_BACKUP_20261202_045037` |
+| 备份路径 | `<BACKUP_ROOT>/GCOS_BACKUP_20261202_045037` |
 | 文件数量 | 10,471 |
 | 总字节数 | 992,006,375 |
 | ZIP 文件数量 | 22 |
@@ -25,7 +25,7 @@ BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
 | 缺失源文件 | 无 |
 | 保留模式 | 非破坏性，未删除/移动/覆盖旧备份 |
 
-权威报告：`I:/GCOS/GCOS_BACKUP_20261202_045037/GCOS_BACKUP_REPORT.md`。
+权威报告：`<BACKUP_ROOT>/GCOS_BACKUP_20261202_045037/GCOS_BACKUP_REPORT.md`。
 
 ---
 
@@ -34,7 +34,7 @@ BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
 备份程序在 `append_log()` 阶段抛出已知 `PermissionError`：
 
 ```text
-PermissionError: [Errno 13] Permission denied: 'I:\\GCOS\\_backup_system\\backup_log.ndjson'
+PermissionError: [Errno 13] Permission denied: '<BACKUP_ROOT>\\_backup_system\\backup_log.ndjson'
 ```
 
 该异常发生在数据复制、SHA 校验、CRC 校验、恢复抽样全部完成之后。按既有口径记录，不重试、不修改账本、不删除备份。

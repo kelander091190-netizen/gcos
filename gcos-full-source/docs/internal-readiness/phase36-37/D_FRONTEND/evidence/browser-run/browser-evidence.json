@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-12-13T15:41:19.318Z",
+  "transport": "STUB_API (controlled empty/error envelopes) — UI state-machine verification ONLY, NOT real business data",
+  "webBase": "http://127.0.0.1:3000",
+  "pass": true,
+  "results": [
+    {
+      "id": "CR19-未选租户不发请求",
+      "pass": true,
+      "detail": "differences 请求数=0（期望0）"
+    },
+    {
+      "id": "CR19-显示请选择租户空态",
+      "pass": true,
+      "detail": "匹配节点=1"
+    },
+    {
+      "id": "CR19-选择租户后带作用域请求",
+      "pass": true,
+      "detail": "differences 请求数=1（期望>=1）"
+    },
+    {
+      "id": "D02-不显示硬编码巨额GMV",
+      "pass": true,
+      "detail": "页面不含旧硬编码 $1,284,930"
+    },
+    {
+      "id": "D02-显示stub服务端标记",
+      "pass": true,
+      "detail": "显示服务端 payment_notice/mode"
+    },
+    {
+      "id": "D01-无platform-trust死链",
+      "pass": true,
+      "detail": "死链节点=0（期望0）"
+    },
+    {
+      "id": "CR18-无Provider-authoritative",
+      "pass": true,
+      "detail": "页面不含误导权威文案"
+    },
+    {
+      "id": "CR18-显示INTERNAL_SIMULATION",
+      "pass": true,
+      "detail": "显示模拟/未执行标记"
+    },
+    {
+      "id": "D03-NOOP逐项标注",
+      "pass": true,
+      "detail": "NOOP 出现次数>=2"
+    },
+    {
+      "id": "BILLING-不收费不开票标注",
+      "pass": true,
+      "detail": "显示未计价/不收费标注"
+    }
+  ],
+  "apiRequestsObserved": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/platform/ledger"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/platform/reconciliation/differences?…"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/platform/dashboard"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/merchant/kyb/history"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/merchant/kyb/status"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/merchant/subscription"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/merchant/subscription/events"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/v1/merchant/usage/bill?…"
+    }
+  ]
+}

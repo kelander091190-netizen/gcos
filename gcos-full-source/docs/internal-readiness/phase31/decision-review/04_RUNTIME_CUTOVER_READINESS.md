@@ -1,7 +1,7 @@
 # 04 — memory → PostgreSQL 运行时 Cutover 就绪度（只读审查）
 
 任务：`GCOS-PHASE31-PRESTART-FIVE-DECISIONS-READONLY-001`
-边界：**严格只读**。未修改业务源码、Migration、配置；未执行 Migration；未切换任何运行模式（含 shadow）；未写数据库；未更新 `I:\GCOS\CURRENT`；未 commit/push。
+边界：**严格只读**。未修改业务源码、Migration、配置；未执行 Migration；未切换任何运行模式（含 shadow）；未写数据库；未更新 `<BACKUP_ROOT>\CURRENT`；未 commit/push。
 
 > **最终结论：`CUTOVER_READY = NO` / `BLOCKED`。**
 > 当前不具备从 `memory` 切到 `postgres` 的条件。不得以本文件为依据执行切换、预切换或 shadow 试运行。
@@ -167,7 +167,7 @@
 3. `0050` ops 表 RLS 加固（高风险，需单独授权，见 `00_PHASE31_AUDIT_SYNTHESIS.md:32`）；
 4. 生产 `MFA_ENFORCEMENT_MODE=enforce` 的运营授权（代码默认 prod/preprod 已是 enforce，但商业 enforce 未获授权）；
 5. ADM-006 重设计与 SRE 新增权限位（见 03 号文）；
-6. 备份恢复与 `I:\GCOS\CURRENT` 更新——本任务明确不动。
+6. 备份恢复与 `<BACKUP_ROOT>\CURRENT` 更新——本任务明确不动。
 
 ---
 

@@ -1,7 +1,7 @@
 # Phase 11 工作流 D：Phase 10 剩余可靠性审计
 
 任务：`GCOS-PHASE11-RELIABILITY-AUDIT-001`  
-工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`  
+工作区：`<AUTHORITY_WORKSPACE>`  
 性质：只读审计。未修改源码、未执行迁移、未连接生产库、未运行生产写操作、未新建备份。本文是唯一产出文件。
 
 ## 结论总览

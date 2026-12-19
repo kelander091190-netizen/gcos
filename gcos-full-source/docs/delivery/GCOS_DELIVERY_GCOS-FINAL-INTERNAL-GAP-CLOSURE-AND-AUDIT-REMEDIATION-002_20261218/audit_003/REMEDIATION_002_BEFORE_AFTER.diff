@@ -1488,7 +1488,7 @@ index 00000000..fe7654d3
 +
 +## 1. 任务性质
 +
-+本轮是**最终内部开发收敛 + 独立审计整改 + 全量回归 + 交付**，不是新项目、不是重设计、不是小阶段拆分。权威工作区沿用 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`，未创建、未复制、未覆盖。
++本轮是**最终内部开发收敛 + 独立审计整改 + 全量回归 + 交付**，不是新项目、不是重设计、不是小阶段拆分。权威工作区沿用 `<AUTHORITY_WORKSPACE>`，未创建、未复制、未覆盖。
 +
 +## 2. 基线
 +
@@ -1521,9 +1521,9 @@ index 00000000..fe7654d3
 +
 +## 5. 备份纪律
 +
-+- 唯一备份：`I:\GCOS\CURRENT`，retention=1，no-prune。
++- 唯一备份：`<BACKUP_ROOT>\CURRENT`，retention=1，no-prune。
 +- 动工前已执行 `gcos_rolling_sync.py sync --config rolling_config.json`：2026-12-18T10:49:57+08:00 PASS，68,283 文件 / 2,688,472,296 字节，new 12 / modified 1，keyHash 44/44，restore 35/35，manifestHash `8f1f7a0c…`。
-+- 任务结束前已再执行最终同步与 verify：2026-12-18T12:27:53+08:00 独立 verify PASS，68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准，keyHash 44/44，restore 35/35，manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准，single backup audit PASS。
++- 任务结束前已再执行最终同步与 verify：2026-12-18T12:27:53+08:00 独立 verify PASS，68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准，keyHash 44/44，restore 35/35，manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准，single backup audit PASS。
 +- 本轮结束前须再次执行增量同步与 verify，更新备份验证报告。
 diff --git a/gcos-full-source/docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/02_REQUIREMENT_TRACEABILITY.md b/gcos-full-source/docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/02_REQUIREMENT_TRACEABILITY.md
 new file mode 100644
@@ -1671,7 +1671,7 @@ index 00000000..59c6dbe3
 +
 +- W3 报告：W2 模板复制/兼容矩阵由 PARTIAL 改 DONE，Web 测试 323。
 +- 账户生命周期报告：L8 由 DEFECT 改 DONE，原 DEFECT 保留 history。
-+- 发布准备报告：区分任务基线/最终交付 HEAD；备份数字 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准 / 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准，旧快照保留。
++- 发布准备报告：区分任务基线/最终交付 HEAD；备份数字 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准，旧快照保留。
 +- Step-up HTTP 报告：版本覆盖关系 + §6.1 历史快照 + §6.2 修复后状态。
 +- 新建逐份比对证据 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；`REPORT_CONSISTENCY_STATUS=PASS_WITH_GAPS`。
 +- 原报告复制到 `history/20261218_before_REMEDIATION_002/`，不删不覆盖。
@@ -1703,7 +1703,7 @@ index 00000000..9e417a47
 @@ -0,0 +1,56 @@
 +# 05_CHANGED_FILES — 本轮实际修改文件清单
 +
-+基线：与只读 Git 克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone/gcos-full-source`（HEAD `bc1244df`）逐文件对比得出。未修改的文件不在此列。
++基线：与只读 Git 克隆 `<USER_HOME>/gcos_git_work/gcos_remediation_clone/gcos-full-source`（HEAD `bc1244df`）逐文件对比得出。未修改的文件不在此列。
 +
 +## 1. 源码（apps/api/src）
 +
@@ -1738,7 +1738,7 @@ index 00000000..9e417a47
 +| `docs/internal-readiness/final-internal-completion/GCOS_FINAL_INTERNAL_COMPLETION_REPORT.md` | 修改 | HEAD 与 consistency 状态同步 |
 +| `docs/internal-readiness/final-internal-completion/STEP_UP_HTTP_TICKET_REPORT.md` | 修改 | 版本覆盖关系、§6.1 历史快照、§6.2 修复后状态 |
 +| `docs/internal-readiness/final-internal-completion/GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md` | 新增 | 5 项不一致逐份比对与最终 consistency 状态 |
-+| `docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json` | 修改 | 备份 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准 / manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准 与历史快照 |
++| `docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json` | 修改 | 备份 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准 与历史快照 |
 +| `docs/internal-readiness/final-internal-completion/evidence/STEP_UP_002_MULTI_INSTANCE_DECISION_EVIDENCE.md` | 新增 | 多实例决策证据，不改存储语义 |
 +| `docs/internal-readiness/final-internal-completion/evidence/ACCOUNT_CLOSURE_002_DB_DECISION_EVIDENCE.md` | 新增 | 卖家侧检查调用链/权限/RLS/攻击面/回滚建议 |
 +| `docs/internal-readiness/final-internal-completion/history/20261218_before_REMEDIATION_002/` | 新增 | 修改前原报告历史版本，不删不覆盖 |
@@ -1895,8 +1895,8 @@ index 00000000..520c73f3
 +
 +- 动工前增量同步：2026-12-18T10:49:57+08:00 **PASS**，68,283 文件 / 2,688,472,296 字节，new 12 / modified 1，keyHash 44/44，restore 35/35，manifestHash `8f1f7a0c…`。
 +- 内容同步：2026-12-18T11:29:45+08:00 **PASS**，68,328 文件 / 2,688,810,830 字节（new 45 / modified 43），keyHash 44/44、restore 35/35。
-+- 收尾同步：2026-12-18T11:35:20+08:00 PASS，68,331 文件；2026-12-18T11:43:34+08:00 PASS，68,332 文件（new 1 / modified 11）；2026-12-18T12:25:50+08:00 最终同步 PASS，68,334 文件（新增终态矩阵与权威 verify 日志）。keyHash 44/44、restore 35/35；字节数与 manifestHash 以 `I:/GCOS/BACKUP_METADATA.json` 与 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准。中间值 68,331/68,332 保留为历史快照。
-+- **独立 verify（最终权威，2026-12-18T12:27:53+08:00）**：`gcos_rolling_sync.py verify` → **EXIT 0 / PASS**；manifestRows 68,334、actualFilesInCurrent 68,334、badRows 0、duplicateRows 0，字节数与 manifest 一致；keyHash **44/44**、restoreSample **35/35**、single backup audit **PASS**（顶层仅 `CURRENT`，无 `.staging`/`.restore_tmp` 残留）。精确字节数与 manifestHash 以 `I:/GCOS/BACKUP_METADATA.json` 与 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准（报告纳入备份会改变精确值，故采用引用式表述防自指漂移）。权威证据：`evidence/BACKUP_AUTHORITATIVE_VERIFY_002.log`、`docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json`。
++- 收尾同步：2026-12-18T11:35:20+08:00 PASS，68,331 文件；2026-12-18T11:43:34+08:00 PASS，68,332 文件（new 1 / modified 11）；2026-12-18T12:25:50+08:00 最终同步 PASS，68,334 文件（新增终态矩阵与权威 verify 日志）。keyHash 44/44、restore 35/35；字节数与 manifestHash 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 与 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准。中间值 68,331/68,332 保留为历史快照。
++- **独立 verify（最终权威，2026-12-18T12:27:53+08:00）**：`gcos_rolling_sync.py verify` → **EXIT 0 / PASS**；manifestRows 68,334、actualFilesInCurrent 68,334、badRows 0、duplicateRows 0，字节数与 manifest 一致；keyHash **44/44**、restoreSample **35/35**、single backup audit **PASS**（顶层仅 `CURRENT`，无 `.staging`/`.restore_tmp` 残留）。精确字节数与 manifestHash 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 与 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准（报告纳入备份会改变精确值，故采用引用式表述防自指漂移）。权威证据：`evidence/BACKUP_AUTHORITATIVE_VERIFY_002.log`、`docs/internal-readiness/final-internal-completion/evidence/ROLLING_VERIFY_FINAL.json`。
 +- 历史异常（已解决）：早期 68,331 口径的独立 verify 恢复抽样通过，但清理 `.restore_tmp` 被沙箱 bulk-delete 阈值拦截（工具环境限制，非数据失败）；临时目录按既有先例移出保留至 `E:/tmp/GCOS_RESTORE_TMP_LEFTOVER_20261218_002`。最终 12:27:53 权威 verify 在静止状态下完整通过、无任何拦截。
 +- 证据：`evidence/BACKUP_AUTHORITATIVE_VERIFY_002.log`（最终）、`evidence/BACKUP_FINAL_SYNC_002.log`、`evidence/BACKUP_FINAL_VERIFY_002.log`、`evidence/BACKUP_DELIVERY_SYNC_002.log`；早期日志 `evidence/BACKUP_VERIFY_002.log` 保留为历史。
 +
@@ -2021,7 +2021,7 @@ index 00000000..c3202d5d
 +| Git 基线 | `git ls-remote` + `rev-parse HEAD` + `status --porcelain` | delivery HEAD = `bc1244df…`，本地 HEAD 一致，clean；main = `aeeb3afd…` 未动 |
 +| GitHub 权限 | MCP 认证用户 | `kelander091190-netizen`（仓库 owner），读写正常；未推送 |
 +| 冻结三哈希 | 现场 sha256 复算 | `ae4ce7cd…` / `1f2cf6c2…` / `b2eb4b06…` 全部 MATCH |
-+| 备份真实性 | 实测文件数/字节数 + keyHash TSV + restore TSV + 同步内置全量校验 + 独立 verify（68,334 最终口径，12:27:53） | 68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准；44/44；35/35；manifestHash 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准；single PASS（最终 12:27:53 权威 verify 完整 PASS，无拦截） |
++| 备份真实性 | 实测文件数/字节数 + keyHash TSV + restore TSV + 同步内置全量校验 + 独立 verify（68,334 最终口径，12:27:53） | 68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准；44/44；35/35；manifestHash 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准；single PASS（最终 12:27:53 权威 verify 完整 PASS，无拦截） |
 +| Step-up 修复真实性 | 源码 diff + 聚焦测试 + 全量 API 测试 | 36 项聚焦测试通过；API 全量 206 files / 1871 passed |
 +| 账户关闭修复真实性 | 源码 diff + 14 项新单测 + 5 files/32 tests | 通过；卖家侧真实 PG16 HTTP 未做（Fake-Pool 单测），如实标注 |
 +| 报告一致性 | 5 项逐份比对表 + SHA256SUMS 286 条 | 286/286 OK；`REPORT_CONSISTENCY_STATUS=PASS_WITH_GAPS` |
@@ -2331,23 +2331,23 @@ index 00000000..100853af
 @@ -0,0 +1,260 @@
 +=== API TYPECHECK ===
 +
-+> @gcos/api@0.1.0 typecheck E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api
++> @gcos/api@0.1.0 typecheck <AUTHORITY_WORKSPACE>\apps\api
 +> tsc --noEmit -p tsconfig.json
 +
 +TYPECHECK_EXIT=0
 +=== API LINT ===
 +
-+> @gcos/api@0.1.0 lint E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api
++> @gcos/api@0.1.0 lint <AUTHORITY_WORKSPACE>\apps\api
 +> eslint "src/**/*.ts"
 +
 +LINT_EXIT=0
 +=== API FULL TEST ===
 +
-+> @gcos/api@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api
++> @gcos/api@0.1.0 test <AUTHORITY_WORKSPACE>\apps\api
 +> vitest run
 +
 +
-+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
++[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/api[39m
 +
 + [32m✓[39m src/auth/step-up-ttl.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
 + [32m✓[39m src/unified/unified-http-audit.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 465[2mms[22m[39m
@@ -2619,7 +2619,7 @@ index 00000000..9e0e256b
 +  "restoreSample": "35/35",
 +  "single": {
 +    "result": "PASS",
-+    "backupRoot": "I:\\GCOS",
++    "backupRoot": "<BACKUP_ROOT>",
 +    "topLevelEntries": [
 +      "BACKUP_CONFIG.json",
 +      "BACKUP_METADATA.json",
@@ -2668,7 +2668,7 @@ index 00000000..633f0f62
 --- /dev/null
 +++ b/gcos-full-source/docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/evidence/BACKUP_DELIVERY_SYNC_002.log
 @@ -0,0 +1,79 @@
-+[2026-12-18T11:37:30+08:00] SYNC start; source=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127 target=I:\GCOS\CURRENT; manifest rows=68331
++[2026-12-18T11:37:30+08:00] SYNC start; source=<AUTHORITY_WORKSPACE> target=<BACKUP_ROOT>\CURRENT; manifest rows=68331
 +[2026-12-18T11:37:35+08:00] scan: source included=68322 excluded=40659
 +[2026-12-18T11:38:41+08:00] delta: new=0 modified=12 missingRepair=0 unchanged=68310 deletedInSourceNotPropagated=9; toCopy=12 files / 78907 bytes
 +[2026-12-18T11:39:05+08:00] full manifest verification of 68331 rows ...
@@ -2677,8 +2677,8 @@ index 00000000..633f0f62
 +  "type": "INCREMENTAL",
 +  "at": "2026-12-18T11:40:12+08:00",
 +  "elapsedSec": 161.7,
-+  "backupRoot": "I:\\GCOS",
-+  "current": "I:\\GCOS\\CURRENT",
++  "backupRoot": "<BACKUP_ROOT>",
++  "current": "<BACKUP_ROOT>\\CURRENT",
 +  "includedFiles": 68331,
 +  "includedBytes": 2688818092,
 +  "excludedFiles": 40659,
@@ -2721,7 +2721,7 @@ index 00000000..633f0f62
 +    "keyBad": 0,
 +    "single": {
 +      "result": "PASS",
-+      "backupRoot": "I:\\GCOS",
++      "backupRoot": "<BACKUP_ROOT>",
 +      "topLevelEntries": [
 +        ".staging",
 +        "BACKUP_CONFIG.json",
@@ -2753,7 +2753,7 @@ index 00000000..2d2ee543
 --- /dev/null
 +++ b/gcos-full-source/docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/evidence/BACKUP_FINAL_SYNC_002.log
 @@ -0,0 +1,66 @@
-+[2026-12-18T11:26:57+08:00] SYNC start; source=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127 target=I:\GCOS\CURRENT; manifest rows=68328
++[2026-12-18T11:26:57+08:00] SYNC start; source=<AUTHORITY_WORKSPACE> target=<BACKUP_ROOT>\CURRENT; manifest rows=68328
 +[2026-12-18T11:27:01+08:00] scan: source included=68319 excluded=40659
 +[2026-12-18T11:28:11+08:00] delta: new=0 modified=0 missingRepair=0 unchanged=68319 deletedInSourceNotPropagated=9; toCopy=0 files / 0 bytes
 +[2026-12-18T11:28:36+08:00] full manifest verification of 68328 rows ...
@@ -2762,8 +2762,8 @@ index 00000000..2d2ee543
 +  "type": "INCREMENTAL",
 +  "at": "2026-12-18T11:29:45+08:00",
 +  "elapsedSec": 168.0,
-+  "backupRoot": "I:\\GCOS",
-+  "current": "I:\\GCOS\\CURRENT",
++  "backupRoot": "<BACKUP_ROOT>",
++  "current": "<BACKUP_ROOT>\\CURRENT",
 +  "includedFiles": 68328,
 +  "includedBytes": 2688810830,
 +  "excludedFiles": 40659,
@@ -2793,7 +2793,7 @@ index 00000000..2d2ee543
 +    "keyBad": 0,
 +    "single": {
 +      "result": "PASS",
-+      "backupRoot": "I:\\GCOS",
++      "backupRoot": "<BACKUP_ROOT>",
 +      "topLevelEntries": [
 +        ".staging",
 +        "BACKUP_CONFIG.json",
@@ -2849,7 +2849,7 @@ index 00000000..9650a4e5
 +  "restoreSample": "35/35",
 +  "single": {
 +    "result": "PASS",
-+    "backupRoot": "I:\\GCOS",
++    "backupRoot": "<BACKUP_ROOT>",
 +    "topLevelEntries": [
 +      "BACKUP_CONFIG.json",
 +      "BACKUP_METADATA.json",
@@ -2898,7 +2898,7 @@ index 00000000..81a28afb
 --- /dev/null
 +++ b/gcos-full-source/docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/evidence/BACKUP_VERIFY_002.log
 @@ -0,0 +1,68 @@
-+[safe-delete][SAFE_DELETE_FAIL_CLOSED] {"target": "I:\\GCOS\\.restore_tmp\\apps\\api\\src", "reason": "trash-failed", "detail": "SHFileOperationW 失败: 0x2"}
++[safe-delete][SAFE_DELETE_FAIL_CLOSED] {"target": "<BACKUP_ROOT>\\.restore_tmp\\apps\\api\\src", "reason": "trash-failed", "detail": "SHFileOperationW 失败: 0x2"}
 +{
 +  "status": "PASS",
 +  "at": "2026-12-18T11:03:20+08:00",
@@ -2923,7 +2923,7 @@ index 00000000..81a28afb
 +  "restoreSample": "35/35",
 +  "single": {
 +    "result": "PASS",
-+    "backupRoot": "I:\\GCOS",
++    "backupRoot": "<BACKUP_ROOT>",
 +    "topLevelEntries": [
 +      "BACKUP_CONFIG.json",
 +      "BACKUP_METADATA.json",
@@ -3223,7 +3223,7 @@ index 00000000..ff5836f4
 +| `API_FINAL_GATE_002.log` | API typecheck / lint / build / 全量测试最终输出：206 files passed / 1871 passed / 21 skipped files / 218 skipped tests，EXIT 0 | `pnpm --filter @gcos/api ...` 重定向 |
 +| `WEB_GATE_002.log` | Web typecheck / test（323 passed）/ build 输出；默认 distDir 被沙箱 bulk-delete 拦截，独立 distDir 构建成功 | `pnpm --filter @gcos/web ...` 重定向 |
 +| `DB_0066_VERIFY_002.log` | 隔离 PG16 0066 验证：PASS=108 / FAIL=0，scratch DB 自动 drop | `scripts/next_0066_db_verify.sh` 重定向 |
-+| `BACKUP_AUTHORITATIVE_VERIFY_002.log` | **最终权威**独立 verify（12:27:53）：68,334 文件、keyHash 44/44、restore 35/35、single PASS、EXIT 0、无临时目录残留；精确字节数与 manifestHash 以 `I:/GCOS/BACKUP_METADATA.json` 和 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准 | `gcos_rolling_sync.py verify` 重定向（静止状态） |
++| `BACKUP_AUTHORITATIVE_VERIFY_002.log` | **最终权威**独立 verify（12:27:53）：68,334 文件、keyHash 44/44、restore 35/35、single PASS、EXIT 0、无临时目录残留；精确字节数与 manifestHash 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 和 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准 | `gcos_rolling_sync.py verify` 重定向（静止状态） |
 +| `BACKUP_FINAL_VERIFY_002.log` | 历史 verify（68,328 中间口径）：68,328 文件 / 2,688,810,830 字节，44/44、35/35、manifestHash `2cbf251f…`、single PASS | `gcos_rolling_sync.py verify` 重定向；已被最终权威 verify 取代，保留不删 |
 +| `GAP_TRIAGE_002.md` | 63 项缺口逐项事实核验：路径存在性、测试存在性、授权/决策阻塞分类 | 现场脚本分析 CSV + 磁盘路径 + API 测试结果 |
 +| `STEP_UP_002_MULTI_INSTANCE_DECISION_EVIDENCE.md` | Step-up 多实例决策证据（位于 `docs/internal-readiness/final-internal-completion/evidence/`） | P0-3.1 执行体产出 |
@@ -3241,17 +3241,17 @@ index 00000000..50ad90bd
 @@ -0,0 +1,59 @@
 +=== WEB TYPECHECK ===
 +
-+> @gcos/web@0.1.0 typecheck E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
++> @gcos/web@0.1.0 typecheck <AUTHORITY_WORKSPACE>\apps\web
 +> tsc --noEmit -p tsconfig.json
 +
 +TYPECHECK_EXIT=0
 +=== WEB TEST ===
 +
-+> @gcos/web@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
++> @gcos/web@0.1.0 test <AUTHORITY_WORKSPACE>\apps\web
 +> vitest run
 +
 +
-+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web[39m
++[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<AUTHORITY_WORKSPACE>/apps/web[39m
 +
 + [32m✓[39m src/__tests__/phaseE-currency-and-trust.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 40[2mms[22m[39m
 + [32m✓[39m src/__tests__/phaseG-aftersales-ui.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 221[2mms[22m[39m
@@ -3283,18 +3283,18 @@ index 00000000..50ad90bd
 +TEST_EXIT=0
 +=== WEB BUILD ===
 +
-+> @gcos/web@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
++> @gcos/web@0.1.0 build <AUTHORITY_WORKSPACE>\apps\web
 +> next build
 +
 +   ▲ Next.js 15.5.29
 +
 +
 +> Build error occurred
-+Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\apps\\web\\.next\\server\\app\\orders.meta"],"targetCount":1}
++Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["<AUTHORITY_WORKSPACE>\\apps\\web\\.next\\server\\app\\orders.meta"],"targetCount":1}
 +    at checkBulkDeleteGuard (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:299:15)
 +    at tryTrash (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:674:5)
 +    at Object.unlink (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:856:14)
-+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web:
++<AUTHORITY_WORKSPACE>\apps\web:
 + ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gcos/web@0.1.0 build: `next build`
 +Exit status 1
 +BUILD_EXIT=1
@@ -3369,7 +3369,7 @@ index bad177e3..0f332337 100644
 -- `REPORT_CONSISTENCY_STATUS: PASS`（三份报告独立；HEAD 口径统一；原始失败保留）。
 -- `BACKUP_STATUS: PASS`（本地实测，未写入新备份）。
 +- `REPORT_CONSISTENCY_STATUS: PASS_WITH_GAPS`（REMEDIATION-002 逐份比对完成：HEAD/W3 模板复制/账户 L8/备份数字/一致性状态 5 项已修正，见 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`；DEC-04/05 等 OPEN 项不计 PASS；原始失败保留）。
-+- `BACKUP_STATUS: PASS`（最终实测 68,334 文件 / 以 `I:/GCOS/BACKUP_METADATA.json` 为准 / 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准，keyHash 44/44、restore 35/35；旧快照保留；未写入新备份）。
++- `BACKUP_STATUS: PASS`（最终实测 68,334 文件 / 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准 / 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准，keyHash 44/44、restore 35/35；旧快照保留；未写入新备份）。
  - `SHA256_STATUS: PASS`（见 `SHA256SUMS` 与验证日志）。
  - `TEST_STATUS: PASS_WITH_GAPS`（I/K/L 正向、真实 MinIO、20 项浏览器全集未跑）。
  - `COMMERCIAL_RELEASE_STATUS: NOT_READY`。
@@ -3388,7 +3388,7 @@ index 3e166834..473230f0 100644
 -  - `STEP_UP_STATUS`: PASS_WITH_GAPS
 -  - `HTTP_TICKET_STATUS`: PASS_WITH_GAPS（22 PASS / 6 BLOCKED）
 -  - `REPORT_CONSISTENCY_STATUS`: PASS
--  - `BACKUP_STATUS`: PASS（唯一 `I:\GCOS\CURRENT`，本地实测 67,443 文件 / 2,686,805,982 B，verify 9/9）
+-  - `BACKUP_STATUS`: PASS（唯一 `<BACKUP_ROOT>\CURRENT`，本地实测 67,443 文件 / 2,686,805,982 B，verify 9/9）
 -  - `SHA256_STATUS`: PASS
 -  - `TEST_STATUS`: PASS_WITH_GAPS
 -  - `UNRESOLVED_ITEMS`: 见 `GCOS_FINAL_REMAINING_GAPS.md` 与决策包
@@ -3396,7 +3396,7 @@ index 3e166834..473230f0 100644
 +
 +## HEAD 口径（任务基线 vs 最终交付，须区分）
 +
-+- `TASK_BASELINE_HEAD`：**`bc1244df1530bd5678760e16444b4780bc5cd2fc`** —— 本统一任务 `GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002` 的任务基线，只读交付克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone` 的 HEAD，远端/本地一致；冻结三哈希在该基线复算 MATCH。
++- `TASK_BASELINE_HEAD`：**`bc1244df1530bd5678760e16444b4780bc5cd2fc`** —— 本统一任务 `GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002` 的任务基线，只读交付克隆 `<USER_HOME>/gcos_git_work/gcos_remediation_clone` 的 HEAD，远端/本地一致；冻结三哈希在该基线复算 MATCH。
 +- `FINAL_DELIVERY_HEAD`：**仍为 `bc1244df1530bd5678760e16444b4780bc5cd2fc`**（本轮未生成新提交，禁止虚构新 HEAD；main 保持 `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c` 不动，未推送/未合并/未做 PR）。
 +- 历史 HEAD 口径（保留说明，不覆盖）：上一完成轮 `GIT_BASELINE=86b9750189a289ece6a569eb26e77f22946ae837`、实现提交 `GIT_FINAL_HEAD=340f253b…` 为 08 号交接文件所记；测试数字取得区间为 `86b97501…`–`340f253b…`（详见 §测试口径）。最终 HEAD `bc1244df…` 仅追加台账 / 备份证据 / SHA256SUMS，未新增业务实现提交。
 +- `WORKTREE_STATUS`：本轮只改 `docs/internal-readiness/final-internal-completion/` 内文档与证据；Git 克隆只读，未提交。
@@ -3409,7 +3409,7 @@ index 3e166834..473230f0 100644
 +- `STEP_UP_STATUS`: PASS_WITH_GAPS
 +- `HTTP_TICKET_STATUS`: PASS_WITH_GAPS（22 PASS / 6 BLOCKED）
 +- `REPORT_CONSISTENCY_STATUS`: PASS_WITH_GAPS（逐份比对完成；5 项已修正，但 DEC-04/05 等 OPEN 项按边界不计 PASS，见 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md`）
-+- `BACKUP_STATUS`: PASS（唯一 `I:\GCOS\CURRENT`，本地实测 **68,334 文件 / 以 `I:/GCOS/BACKUP_METADATA.json` 为准**，`manifestHash` 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准，keyHash 44/44、restore 35/35；历史快照见下）
++- `BACKUP_STATUS`: PASS（唯一 `<BACKUP_ROOT>\CURRENT`，本地实测 **68,334 文件 / 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准**，`manifestHash` 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准，keyHash 44/44、restore 35/35；历史快照见下）
 +- `SHA256_STATUS`: PASS（见本目录 `SHA256SUMS` 与 `sha256sum -c` 验证记录）
 +- `TEST_STATUS`: PASS_WITH_GAPS
 +- `UNRESOLVED_ITEMS`: 见 `GCOS_FINAL_REMAINING_GAPS.md` 与决策包；本目录 `GCOS_REPORT_CONSISTENCY_EVIDENCE_002.md` §未解决项
@@ -3424,11 +3424,11 @@ index 3e166834..473230f0 100644
 +
 +| 时点 | 文件数 | 字节数 | manifestHash | 状态 |
 +|---|---|---|---|---|
-+| 2026-12-18T12:27:53+08:00（最终权威 verify） | 68,334 | 约 2.69 GB（精确值以 I:/GCOS/BACKUP_METADATA.json 为准） | 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准 | PASS（keyHash 44/44、restore 35/35） |
++| 2026-12-18T12:27:53+08:00（最终权威 verify） | 68,334 | 约 2.69 GB（精确值以 <BACKUP_ROOT>/BACKUP_METADATA.json 为准） | 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准 | PASS（keyHash 44/44、restore 35/35） |
 +| 2026-12-18T09:58:20+08:00（交接快照，历史） | 68,271 | 2,688,416,624 | `6be7f0ff…b711841` | 历史快照，保留不删 |
 +| 2026-12-17T20:35:02+08:00（更旧版本，历史） | 67,443 | 2,686,805,982 | — | 历史快照，保留不删 |
 +
-+- 权威实测来源：`I:/GCOS/BACKUP_METADATA.json`、`I:/GCOS/ROLLING_SYNC_LOG.ndjson`、`CURRENT_HASH_MANIFEST.tsv` 与 `SOURCE_HASH_MANIFEST.tsv`（两者 SHA256 一致 = 以 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 实测为准）；结构化证据 `evidence/ROLLING_VERIFY_FINAL.json`。
++- 权威实测来源：`<BACKUP_ROOT>/BACKUP_METADATA.json`、`<BACKUP_ROOT>/ROLLING_SYNC_LOG.ndjson`、`CURRENT_HASH_MANIFEST.tsv` 与 `SOURCE_HASH_MANIFEST.tsv`（两者 SHA256 一致 = 以 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 实测为准）；结构化证据 `evidence/ROLLING_VERIFY_FINAL.json`。
  
  ## 阻断商业发布的实际事项
  1. 真实支付/退款/结算/资金 Provider 未接入（EXT-01/02/12）；Mock 成功不是真实资金。
@@ -3450,7 +3450,7 @@ index 889e94ef..f5fa25c3 100644
 +++ b/gcos-full-source/docs/internal-readiness/final-internal-completion/GCOS_FINAL_W3_ACCEPTANCE_REPORT.md
 @@ -4,7 +4,8 @@
  - 性质：**只读核验**。未改源码 / DB / 配置；未做 Git；未写 I 盘；未连生产。
- - 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+ - 权威工作区：`<AUTHORITY_WORKSPACE>`
  - 输入：`docs/internal-readiness/next-platform-completion-commercial-closure/GCOS_W1_W2_W3_IMPLEMENTATION_REPORT.md`（内核 4/4、W1 9/9、W2 7 IMPL+2 PARTIAL、W3 20/20、横切 7）+ 当前源码。
 -- 本轮测试证据：`evidence/vitest_web.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 322 tests 全过、0 failed**（首次运行出现 1 例文件系统扫描超时，单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
 +- 本轮测试证据：`evidence/web_full_suite.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 323 tests 全过、0 failed**（W2 一键复制模板新增 1 项前端测试后由 322→323；历史快照 `evidence/vitest_web.log` 的 322 保留不删；首次运行 1 例文件系统扫描超时单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
@@ -3527,7 +3527,7 @@ index 00000000..6c4dd0a2
 +# GCOS 报告一致性证据 002 — 逐份比对与收口记录
 +
 +- 任务：`GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002`（P0-A1~A5 文档收口）
-+- 生成日期：2026-12-18｜权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
++- 生成日期：2026-12-18｜权威工作区：`<AUTHORITY_WORKSPACE>`
 +- 输入不一致清单：`docs/handover/GCOS_CROSS_ACCOUNT_HANDOVER/05_PREVIOUS_AUDIT_FINDINGS.md` §6（上一轮 5 项）
 +- 边界：只改 `docs/internal-readiness/final-internal-completion/` 内文档与证据；不改源码、不碰 Git、不推送、不跑生产 DB、不把 SKIP/NOT_RUN/BLOCKED 计 PASS、不把 Mock/Sandbox/InMemory 写成真实能力、MFA 保持 shadow。
 +- 历史版本：本轮所改文件原件已复制到 `history/20261218_before_REMEDIATION_002/`（含 `evidence/ROLLING_VERIFY_FINAL.json`），不覆盖、不删除。
@@ -3539,10 +3539,10 @@ index 00000000..6c4dd0a2
 +
 +| # | 不一致项 | 旧值（上一轮 / history 旧版） | 新值（本轮收口） | 证据路径（权威） | 比对结论 |
 +|---|---|---|---|---|---|
-+| 1 | **HEAD 字段** | `GCOS_FINAL_RELEASE_READINESS_REPORT.md`：`GIT_BASELINE=86b97501…`、`GIT_FINAL_HEAD=340f253b…`（"最终台账提交见远端 HEAD"，未给确定值）；`STEP_UP_HTTP_TICKET_REPORT.md` 测试 HEAD `86b97501…` | 任务基线 HEAD = 最终交付 HEAD = **`bc1244df1530bd5678760e16444b4780bc5cd2fc`**（本轮无新提交）；区分"任务基线"与"最终交付"；测试区间 `86b97501…`–`340f253b…` 仅作历史说明，不冒充最终 HEAD 重跑；main=`aeeb3afd…` 不动 | 只读克隆 `C:/Users/Administrator/gcos_git_work/gcos_remediation_clone` `git rev-parse HEAD` = `bc1244df…`；冻结三哈希在该 HEAD 复算 MATCH（`session.guard.ts`=`ae4ce7cd…`、`platform.guard.ts`=`1f2cf6c2…`、`payment-state-machine.ts`=`b2eb4b06…`）；`08_TEST_BACKUP_AND_EVIDENCE_INDEX.md` §1 区间说明 | 已修正。不虚构新 HEAD；历史 HEAD 口径保留 |
++| 1 | **HEAD 字段** | `GCOS_FINAL_RELEASE_READINESS_REPORT.md`：`GIT_BASELINE=86b97501…`、`GIT_FINAL_HEAD=340f253b…`（"最终台账提交见远端 HEAD"，未给确定值）；`STEP_UP_HTTP_TICKET_REPORT.md` 测试 HEAD `86b97501…` | 任务基线 HEAD = 最终交付 HEAD = **`bc1244df1530bd5678760e16444b4780bc5cd2fc`**（本轮无新提交）；区分"任务基线"与"最终交付"；测试区间 `86b97501…`–`340f253b…` 仅作历史说明，不冒充最终 HEAD 重跑；main=`aeeb3afd…` 不动 | 只读克隆 `<USER_HOME>/gcos_git_work/gcos_remediation_clone` `git rev-parse HEAD` = `bc1244df…`；冻结三哈希在该 HEAD 复算 MATCH（`session.guard.ts`=`ae4ce7cd…`、`platform.guard.ts`=`1f2cf6c2…`、`payment-state-machine.ts`=`b2eb4b06…`）；`08_TEST_BACKUP_AND_EVIDENCE_INDEX.md` §1 区间说明 | 已修正。不虚构新 HEAD；历史 HEAD 口径保留 |
 +| 2 | **W3 模板复制** | `GCOS_FINAL_W3_ACCEPTANCE_REPORT.md` §1.1："无 duplicate/copy/clone 路由，grep 0 命中"，判 `PARTIAL`；§2 表 #6/#7 = PARTIAL；计数 DONE 8 / PARTIAL 2；测试口径 322 | §1.1/§1.2 改判 **DONE**（`duplicateTemplate` 端点+前端+测试齐备）；§2 表 #6/#7=DONE；计数 DONE 10 / PARTIAL 0；Web vitest 统一 **323 passed**（历史 322 保留说明） | `apps/api/src/website/website.controller.ts:383 duplicateTemplate`、`template.service.ts:254 duplicateTemplate`、`website.dto.ts:281`、`apps/web/src/app/dashboard/website/templates/page.tsx:143-165`、`template.service.test.ts`、`template-compat-matrix.test.ts`、`phase30-template-center.test.ts`；`evidence/W2_TEMPLATE_DUPLICATE_IMPLEMENTATION.md`（实跑表+SHA）；`evidence/web_full_suite.log` 323 / `evidence/vitest_web.log` 322 | 已修正。过期结论改写为 DONE，不删除旧判定（存 history） |
 +| 3 | **账户 L8 / 决策冲突 B** | `GCOS_FINAL_ACCOUNT_LIFECYCLE_REPORT.md` L8 = `DEFECT`（"verifyClosure 无条件通过、无订单/争议检查"）；§6 决策冲突 B 记"当前无条件通过"；§5 gap#1 列待实施 | L8 改 **DONE（原 DEFECT 已修复）**：`assertClosurePrerequisites` 同事务 GUC 查订单/争议/退款，HTTP **403 `ACCOUNT_CLOSURE_OPEN_ORDERS`**；决策冲突 B 改写为"技术实现已修复、范围决策仍 OPEN"；旧 DEFECT 文本保留历史 | `apps/api/src/identity/postgres-account-lifecycle.store.ts:287 assertClosurePrerequisites`、`:315 ACCOUNT_CLOSURE_OPEN_ORDERS`；`evidence/ACCOUNT_CLOSURE_PREREQ_HTTP.md`（HTTP 403 原文、identity vitest 12 files/71、build 0） | 已修正。不把 DEFECT 写成"本来就没有"；范围决策仍 OPEN，不冒充闭合 |
-+| 4 | **备份数字** | `evidence/ROLLING_VERIFY_FINAL.json`：68,271 文件 / 2,688,416,624 B / `6be7f0ff…b711841`；`GCOS_FINAL_RELEASE_READINESS_REPORT.md`：67,443 文件 / 2,686,805,982 B（"verify 9/9"） | 统一权威值 **68,334 文件，keyHash 44/44、restore 35/35；精确字节数与 manifestHash 以 `I:/GCOS/BACKUP_METADATA.json` 与 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准**（报告纳入备份会改变精确值，采用引用式防自指漂移）；旧 68,271/2,688,416,624/6be7f0ff 与 67,443/2,686,805,982 均保留为历史快照 | `I:/GCOS/BACKUP_METADATA.json`（最新 includedFiles=68334）、`I:/GCOS/ROLLING_SYNC_LOG.ndjson`（最新 INCREMENTAL_SYNC_PASS）、`CURRENT_HASH_MANIFEST.tsv` 与 `SOURCE_HASH_MANIFEST.tsv` SHA256 一致（以实测为准）、`KEY_HASH_VERIFICATION.tsv` 44/44、`RESTORE_VERIFICATION.json` 35/35 PASS | 已修正。三组数字逐份核对，旧快照不删 |
++| 4 | **备份数字** | `evidence/ROLLING_VERIFY_FINAL.json`：68,271 文件 / 2,688,416,624 B / `6be7f0ff…b711841`；`GCOS_FINAL_RELEASE_READINESS_REPORT.md`：67,443 文件 / 2,686,805,982 B（"verify 9/9"） | 统一权威值 **68,334 文件，keyHash 44/44、restore 35/35；精确字节数与 manifestHash 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 与 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准**（报告纳入备份会改变精确值，采用引用式防自指漂移）；旧 68,271/2,688,416,624/6be7f0ff 与 67,443/2,686,805,982 均保留为历史快照 | `<BACKUP_ROOT>/BACKUP_METADATA.json`（最新 includedFiles=68334）、`<BACKUP_ROOT>/ROLLING_SYNC_LOG.ndjson`（最新 INCREMENTAL_SYNC_PASS）、`CURRENT_HASH_MANIFEST.tsv` 与 `SOURCE_HASH_MANIFEST.tsv` SHA256 一致（以实测为准）、`KEY_HASH_VERIFICATION.tsv` 44/44、`RESTORE_VERIFICATION.json` 35/35 PASS | 已修正。三组数字逐份核对，旧快照不删 |
 +| 5 | **REPORT_CONSISTENCY_STATUS** | `GCOS_FINAL_RELEASE_READINESS_REPORT.md` / `GCOS_FINAL_INTERNAL_COMPLETION_REPORT.md`：均写 `PASS`，但上述 1–4 项口径漂移客观存在，无逐份比对证据 | 改为 **`PASS_WITH_GAPS`**：本文件完成逐份比对后给出；5 项均已修正，但 DEC-04/05（body 绑定、审计 sink、并发原子性、多实例持久化）、外部 Provider、20 项浏览器全集等 OPEN/NOT_RUN 项按边界不计 PASS | 本文件 §1 逐份比对表（旧值/新值/证据/结论四列齐全）；`GCOS_FINAL_RELEASE_READINESS_REPORT.md` 八项状态；`GCOS_FINAL_ARCHITECTURE_DECISIONS.md` DEC-04/05；`STEP_UP_HTTP_TICKET_REPORT.md` §6.1 | 已修正。不沿用 PASS 字样，改为有据的 PASS_WITH_GAPS |
 +
 +## 2. 逐份核对的额外一致性处理（非 5 项但同批修正）
@@ -3586,7 +3586,7 @@ index 00000000..6c4dd0a2
 +
 +- Step-up：body 关键参数绑定、真实审计 sink、单次消费并发原子消费已修复并有 36 项聚焦测试证据；多实例持久化仍 OPEN（DEC-04/05），见 `STEP_UP_HTTP_TICKET_REPORT.md` §6.2 与 `evidence/STEP_UP_002_MULTI_INSTANCE_DECISION_EVIDENCE.md`。
 +- 账户关闭：卖家侧未完成订单/退款/争议/履约/结算与法律保留检查已实现，14 项新增单测 + 5 files/32 tests 通过；买家侧真实 HTTP 403 证据保留；卖家侧真实 PG16 HTTP 未执行（Fake-Pool 单测），DEC-06 范围决策仍 OPEN，见 `evidence/ACCOUNT_CLOSURE_002_DB_DECISION_EVIDENCE.md`。
-+- API 全量测试在当前 HEAD 重跑：206 files / 1871 passed / 21 skipped files / 218 skipped tests；Web 全量 21 files / 323 passed；Web build（独立 distDir）EXIT 0；0066 隔离验证 108/0；备份同步内置全量校验 PASS（68,334 文件 / 精确字节数以 `I:/GCOS/BACKUP_METADATA.json` 为准）；独立 verify 在最终 68,334 口径完整 PASS（12:27:53，EXIT 0，无拦截）。
++- API 全量测试在当前 HEAD 重跑：206 files / 1871 passed / 21 skipped files / 218 skipped tests；Web 全量 21 files / 323 passed；Web build（独立 distDir）EXIT 0；0066 隔离验证 108/0；备份同步内置全量校验 PASS（68,334 文件 / 精确字节数以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 为准）；独立 verify 在最终 68,334 口径完整 PASS（12:27:53，EXIT 0，无拦截）。
 +- 因此 §3 中“最终 HEAD 未重跑业务实现测试”已由本补充项更新；完整 HTTP Ticket runner 与 20 项浏览器 E2E 全集仍未重跑，保持 NOT_RUN。
 +
 +`REPORT_CONSISTENCY_STATUS: PASS_WITH_GAPS`（维持）
@@ -4400,12 +4400,12 @@ index 814f28f2..4b132e19 100644
 +    }
 +  ],
 +  "evidenceSources": [
-+    "I:/GCOS/BACKUP_METADATA.json (includedFiles=68334, includedBytes=2688994906, lastUpdatedAt=2026-12-18T12:25:50+08:00)",
-+    "I:/GCOS/ROLLING_SYNC_LOG.ndjson (last event INCREMENTAL_SYNC_PASS at 2026-12-18T12:25:50+08:00, includedFiles=68334)",
-+    "I:/GCOS/CURRENT_HASH_MANIFEST.tsv 与 SOURCE_HASH_MANIFEST.tsv 的 SHA256 = 1c7b1ef645d1846eb15a5fb54b1c4f110da69740461dbbbdba9b2c395fa2c1ee (两者一致)",
-+    "I:/GCOS/KEY_HASH_VERIFICATION.tsv (44/44)、I:/GCOS/RESTORE_VERIFICATION.json (35/35, result=PASS)",
++    "<BACKUP_ROOT>/BACKUP_METADATA.json (includedFiles=68334, includedBytes=2688994906, lastUpdatedAt=2026-12-18T12:25:50+08:00)",
++    "<BACKUP_ROOT>/ROLLING_SYNC_LOG.ndjson (last event INCREMENTAL_SYNC_PASS at 2026-12-18T12:25:50+08:00, includedFiles=68334)",
++    "<BACKUP_ROOT>/CURRENT_HASH_MANIFEST.tsv 与 SOURCE_HASH_MANIFEST.tsv 的 SHA256 = 1c7b1ef645d1846eb15a5fb54b1c4f110da69740461dbbbdba9b2c395fa2c1ee (两者一致)",
++    "<BACKUP_ROOT>/KEY_HASH_VERIFICATION.tsv (44/44)、<BACKUP_ROOT>/RESTORE_VERIFICATION.json (35/35, result=PASS)",
 +    "docs/delivery/GCOS_DELIVERY_GCOS-FINAL-INTERNAL-GAP-CLOSURE-AND-AUDIT-REMEDIATION-002_20261218/evidence/BACKUP_AUTHORITATIVE_VERIFY_002.log (最终独立 verify 原始输出，EXIT 0，无临时目录残留)",
-+    "说明：本 JSON 记录的 manifestHash 为写入本文件前最近一次 verify 的结果；本文件纳入备份后实时值以 I:/GCOS/SOURCE_HASH_MANIFEST.tsv 为准。"
++    "说明：本 JSON 记录的 manifestHash 为写入本文件前最近一次 verify 的结果；本文件纳入备份后实时值以 <BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv 为准。"
 +  ]
 +}
 \ No newline at end of file
@@ -4542,7 +4542,7 @@ index 00000000..e1e1adde
 +
 +> 任务：`GCOS-FINAL-INTERNAL-COMPLETION-AND-RELEASE-READINESS-001`（工作流 6/9）
 +> 性质：**只读核验**。未改源码/DB/配置；未做 Git、未写 I 盘、未连生产。
-+> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
++> 唯一权威源：`<AUTHORITY_WORKSPACE>`。
 +> 输入：`next-platform-completion-commercial-closure/GCOS_IDENTITY_COMPLIANCE_AUDIT.md`（31 项：10 实/17 部分/2 缺/2 BLOCKED）、`PLATFORM_FUNCTION_PRIVILEGE_AUDIT.csv`、当前源码与 Migration。
 +> 状态词：`DONE`（真实验证完成）· `IMPLEMENTED_UNVERIFIED`（源码在、验证不足）· `PARTIAL` · `NOT_IMPLEMENTED` · `BLOCKED_EXTERNAL` · `BLOCKED_AUTH` · `DEFECT`（源码有缺陷）。
 +
@@ -4725,7 +4725,7 @@ index 00000000..3e166834
 +  - `STEP_UP_STATUS`: PASS_WITH_GAPS
 +  - `HTTP_TICKET_STATUS`: PASS_WITH_GAPS（22 PASS / 6 BLOCKED）
 +  - `REPORT_CONSISTENCY_STATUS`: PASS
-+  - `BACKUP_STATUS`: PASS（唯一 `I:\GCOS\CURRENT`，本地实测 67,443 文件 / 2,686,805,982 B，verify 9/9）
++  - `BACKUP_STATUS`: PASS（唯一 `<BACKUP_ROOT>\CURRENT`，本地实测 67,443 文件 / 2,686,805,982 B，verify 9/9）
 +  - `SHA256_STATUS`: PASS
 +  - `TEST_STATUS`: PASS_WITH_GAPS
 +  - `UNRESOLVED_ITEMS`: 见 `GCOS_FINAL_REMAINING_GAPS.md` 与决策包
@@ -4752,7 +4752,7 @@ index 00000000..889e94ef
 +
 +- 任务：新总任务工作流 3 · w3-lead（W3 Product Architect）
 +- 性质：**只读核验**。未改源码 / DB / 配置；未做 Git；未写 I 盘；未连生产。
-+- 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
++- 权威工作区：`<AUTHORITY_WORKSPACE>`
 +- 输入：`docs/internal-readiness/next-platform-completion-commercial-closure/GCOS_W1_W2_W3_IMPLEMENTATION_REPORT.md`（内核 4/4、W1 9/9、W2 7 IMPL+2 PARTIAL、W3 20/20、横切 7）+ 当前源码。
 +- 本轮测试证据：`evidence/vitest_web.log` — `cd apps/web && node_modules/.bin/vitest run` → EXIT 0，**21 文件 / 322 tests 全过、0 failed**（首次运行出现 1 例文件系统扫描超时，单独重跑 17/17 通过 `evidence/vitest_phaseG_retry.log`，全量重跑恢复全绿，判定为 flaky 超时非断言失败）。
 +- 状态口径：`DONE`=源码+端点+测试齐备且已实证；`IMPLEMENTED_UNVERIFIED`=源码/单测齐备但缺真实浏览器交互证据；`PARTIAL`=源码存在但有功能缺口/仅替代路径；`NOT_IMPLEMENTED`=全库无实现；`BLOCKED`=本轮工具/环境阻断。
@@ -5289,7 +5289,7 @@ index 00000000..56a2520a
 +  "restoreSample": "35/35",
 +  "single": {
 +    "result": "PASS",
-+    "backupRoot": "I:\\GCOS",
++    "backupRoot": "<BACKUP_ROOT>",
 +    "topLevelEntries": [
 +      "BACKUP_CONFIG.json",
 +      "BACKUP_METADATA.json",

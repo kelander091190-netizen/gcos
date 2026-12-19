@@ -31,7 +31,7 @@ docs/recovery/post-zip-history/GCOS_MVP05_S2_CREDGEN_PG_READONLY_VERIFICATION_B/
 
 未修改应用源码、Migration、冻结决策、历史报告或备份。失败第一次连接的可执行脚本与原始结果保留为审计证据，不做静默清理。
 
-如要回滚本轮产物，应在创始人明确授权后仅移走或归档该独立目录；不得删除 `I:/GCOS` 中任何历史备份或非本轮创建文件。
+如要回滚本轮产物，应在创始人明确授权后仅移走或归档该独立目录；不得删除 `<BACKUP_ROOT>` 中任何历史备份或非本轮创建文件。
 
 ## 4. 备份
 

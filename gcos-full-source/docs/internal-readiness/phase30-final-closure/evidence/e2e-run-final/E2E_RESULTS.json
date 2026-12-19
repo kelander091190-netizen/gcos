@@ -1,0 +1,496 @@
+{
+  "schema": "gcos.phase30.browser-e2e.results.v1",
+  "status": "FAIL",
+  "generatedAt": "2026-12-12T14:31:14.048Z",
+  "runId": "20261212143034334",
+  "config": {
+    "webBase": "http://127.0.0.1:3000",
+    "apiBase": "http://127.0.0.1:3102",
+    "outDir": "<AUTHORITY_WORKSPACE>\\docs\\internal-readiness\\phase30-final-closure\\evidence\\e2e-run-final",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "debugPort": 9639,
+    "stepTimeoutMs": 30000,
+    "credentialsSupplied": true,
+    "editMarker": "GCOS-E2E-43034334",
+    "note": "Credentials are not stored in artifacts. API base is used only for health preflight; browser calls go through the web /api/v1 rewrite."
+  },
+  "preflight": {
+    "apiReachable": true,
+    "apiHealth": {
+      "status": 200,
+      "ok": true,
+      "code": null
+    },
+    "webReachable": true,
+    "webHealth": {
+      "status": 200,
+      "path": "/"
+    },
+    "edgeAvailable": true
+  },
+  "steps": [
+    {
+      "id": "01",
+      "title": "公开首页",
+      "status": "PASS",
+      "reason": null,
+      "assertions": [
+        {
+          "name": "public_home_h1",
+          "ok": true,
+          "detail": "你的创意，值得一套完整的商业系统"
+        },
+        {
+          "name": "public_home_title_gcos",
+          "ok": true,
+          "detail": "GCOS · 全球创作者商业操作系统"
+        },
+        {
+          "name": "public_home_lang",
+          "ok": true,
+          "detail": "zh-CN"
+        },
+        {
+          "name": "public_home_url",
+          "ok": true,
+          "detail": "http://127.0.0.1:3000/"
+        }
+      ],
+      "evidence": {
+        "title": "GCOS · 全球创作者商业操作系统",
+        "h1": "你的创意，值得一套完整的商业系统",
+        "lang": "zh-CN",
+        "localeSwitcher": false,
+        "pathname": "/"
+      },
+      "screenshot": "screenshots/01-public-home.png",
+      "startedAt": "2026-12-12T14:30:35.081Z",
+      "endedAt": "2026-12-12T14:30:36.255Z",
+      "durationMs": 1174
+    },
+    {
+      "id": "02",
+      "title": "登录商户后台",
+      "status": "FAIL",
+      "reason": "TIMEOUT: login redirect to /dashboard; last=false | STACK Error: TIMEOUT: login redirect to /dashboard; last=false     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:244:9)     at async Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1135:7)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:17)",
+      "assertions": [
+        {
+          "name": "login_form_present",
+          "ok": true,
+          "detail": "{\"email\":true,\"password\":true,\"submit\":true}"
+        },
+        {
+          "name": "login_submit_clicked",
+          "ok": true,
+          "detail": "{\"ok\":true,\"label\":\"登录\",\"count\":1}"
+        }
+      ],
+      "evidence": {},
+      "screenshot": "screenshots/02-login.png",
+      "startedAt": "2026-12-12T14:30:36.255Z",
+      "endedAt": "2026-12-12T14:31:07.008Z",
+      "durationMs": 30753
+    },
+    {
+      "id": "03",
+      "title": "建站中心 / 网站列表",
+      "status": "BLOCKED",
+      "reason": "LOGIN_REQUIRED: Step 02 did not establish an authenticated session | STACK Error: LOGIN_REQUIRED: Step 02 did not establish an authenticated session     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1174:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/03-site-list.png",
+      "startedAt": "2026-12-12T14:31:07.008Z",
+      "endedAt": "2026-12-12T14:31:07.054Z",
+      "durationMs": 46
+    },
+    {
+      "id": "04",
+      "title": "进入编辑器（真实 live 会话）",
+      "status": "BLOCKED",
+      "reason": "SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1216:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/04-editor-live.png",
+      "startedAt": "2026-12-12T14:31:07.054Z",
+      "endedAt": "2026-12-12T14:31:07.100Z",
+      "durationMs": 46
+    },
+    {
+      "id": "05",
+      "title": "插入区块",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1277:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/05-insert-block.png",
+      "startedAt": "2026-12-12T14:31:07.101Z",
+      "endedAt": "2026-12-12T14:31:07.150Z",
+      "durationMs": 49
+    },
+    {
+      "id": "06",
+      "title": "就地编辑文本",
+      "status": "FAIL",
+      "reason": "INLINE_EDITOR_NOT_AVAILABLE | STACK Error: INLINE_EDITOR_NOT_AVAILABLE     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1372:26)     at async runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:17)     at async file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4843:42",
+      "assertions": [
+        {
+          "name": "inline_candidates_present",
+          "ok": false,
+          "detail": "0"
+        },
+        {
+          "name": "inline_editor_opened",
+          "ok": false,
+          "detail": "{\"target\":null,\"attempted\":[],\"candidateCount\":0}"
+        }
+      ],
+      "evidence": {},
+      "screenshot": "screenshots/06-inline-edit.png",
+      "startedAt": "2026-12-12T14:31:07.150Z",
+      "endedAt": "2026-12-12T14:31:07.200Z",
+      "durationMs": 50
+    },
+    {
+      "id": "07",
+      "title": "保存草稿（服务端 2xx + 回读）",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1406:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/07-save-draft.png",
+      "startedAt": "2026-12-12T14:31:07.201Z",
+      "endedAt": "2026-12-12T14:31:07.255Z",
+      "durationMs": 54
+    },
+    {
+      "id": "08",
+      "title": "发布（生成不可变 Release）",
+      "status": "BLOCKED",
+      "reason": "SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1457:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/08-publish.png",
+      "startedAt": "2026-12-12T14:31:07.255Z",
+      "endedAt": "2026-12-12T14:31:07.303Z",
+      "durationMs": 48
+    },
+    {
+      "id": "09",
+      "title": "版本历史中心",
+      "status": "BLOCKED",
+      "reason": "EDITOR_CONTEXT_MISSING: Steps 03/04 did not provide site/page ids | STACK Error: EDITOR_CONTEXT_MISSING: Steps 03/04 did not provide site/page ids     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1533:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/09-versions.png",
+      "startedAt": "2026-12-12T14:31:07.303Z",
+      "endedAt": "2026-12-12T14:31:07.350Z",
+      "durationMs": 47
+    },
+    {
+      "id": "10",
+      "title": "指定 Release 预览（不可变快照）",
+      "status": "BLOCKED",
+      "reason": "ROLLBACK_TARGET_MISSING: No non-current release available for immutable preview | STACK Error: ROLLBACK_TARGET_MISSING: No non-current release available for immutable preview     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1610:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closur",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/10-release-preview.png",
+      "startedAt": "2026-12-12T14:31:07.350Z",
+      "endedAt": "2026-12-12T14:31:07.399Z",
+      "durationMs": 49
+    },
+    {
+      "id": "11",
+      "title": "回滚到指定 Release",
+      "status": "BLOCKED",
+      "reason": "ROLLBACK_TARGET_MISSING: No validated rollback target from step 09/10 | STACK Error: ROLLBACK_TARGET_MISSING: No validated rollback target from step 09/10     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1697:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/11-rollback.png",
+      "startedAt": "2026-12-12T14:31:07.399Z",
+      "endedAt": "2026-12-12T14:31:07.452Z",
+      "durationMs": 53
+    },
+    {
+      "id": "12",
+      "title": "公开站快照验证",
+      "status": "BLOCKED",
+      "reason": "PUBLIC_SNAPSHOT_PREREQ_MISSING: Steps 08/10 did not provide slug and immutable snapshot | STACK Error: PUBLIC_SNAPSHOT_PREREQ_MISSING: Steps 08/10 did not provide slug and immutable snapshot     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1788:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/12-public-snapshot.png",
+      "startedAt": "2026-12-12T14:31:07.452Z",
+      "endedAt": "2026-12-12T14:31:07.502Z",
+      "durationMs": 50
+    },
+    {
+      "id": "13",
+      "title": "模板中心列表（真实 gallery）",
+      "status": "BLOCKED",
+      "reason": "TEMPLATE_GALLERY_EMPTY: GET /website/templates/gallery returned no template; harness will not fabricate a template | STACK Error: TEMPLATE_GALLERY_EMPTY: GET /website/templates/gallery returned no template; harness will not fabricate a template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1912:9)     at async runStep (file:///<AI_ROOT>/2026-",
+      "assertions": [
+        {
+          "name": "template_scope_gallery_selected",
+          "ok": true,
+          "detail": "{\"ok\":true,\"pressed\":\"true\"}"
+        },
+        {
+          "name": "template_center_header",
+          "ok": true,
+          "detail": "演示环境 · 所有数据为模拟，支付为 Mock，未完成能力已明确标注\nCOMMERCIAL_RELEASE: NOT_READY\nGCOS\n商户后台\nStudi"
+        },
+        {
+          "name": "template_gallery_scope_tab",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "gallery_api_ok",
+          "ok": false,
+          "detail": "{\"status\":401,\"code\":\"AUTH_UNAUTHENTICATED\"}"
+        },
+        {
+          "name": "gallery_has_real_templates",
+          "ok": false,
+          "detail": "{\"apiCount\":0,\"domCards\":0}"
+        }
+      ],
+      "evidence": {},
+      "screenshot": "screenshots/13-template-gallery.png",
+      "startedAt": "2026-12-12T14:31:07.502Z",
+      "endedAt": "2026-12-12T14:31:08.339Z",
+      "durationMs": 837
+    },
+    {
+      "id": "14",
+      "title": "模板详情 / 预览",
+      "status": "BLOCKED",
+      "reason": "TEMPLATE_ID_MISSING: Step 13 did not select a real template | STACK Error: TEMPLATE_ID_MISSING: Step 13 did not select a real template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:1946:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/14-template-detail.png",
+      "startedAt": "2026-12-12T14:31:08.340Z",
+      "endedAt": "2026-12-12T14:31:08.395Z",
+      "durationMs": 55
+    },
+    {
+      "id": "15",
+      "title": "导入前校验（不写库）",
+      "status": "BLOCKED",
+      "reason": "TEMPLATE_ID_MISSING: Step 13 did not select a real template | STACK Error: TEMPLATE_ID_MISSING: Step 13 did not select a real template     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2026:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/15-import-precheck.png",
+      "startedAt": "2026-12-12T14:31:08.395Z",
+      "endedAt": "2026-12-12T14:31:08.454Z",
+      "durationMs": 59
+    },
+    {
+      "id": "16",
+      "title": "模板导入（仅写草稿）",
+      "status": "BLOCKED",
+      "reason": "IMPORT_PREREQ_MISSING: Template id or site id missing | STACK Error: IMPORT_PREREQ_MISSING: Template id or site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2257:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/16-template-import.png",
+      "startedAt": "2026-12-12T14:31:08.454Z",
+      "endedAt": "2026-12-12T14:31:08.512Z",
+      "durationMs": 58
+    },
+    {
+      "id": "17",
+      "title": "保存自有模板",
+      "status": "FAIL",
+      "reason": "Cannot read properties of null (reading 'id') | STACK TypeError: Cannot read properties of null (reading 'id')     at file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2401:94     at waitFor (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:240:18)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2398:13)",
+      "assertions": [
+        {
+          "name": "save_template_control_present",
+          "ok": true,
+          "detail": "{\"present\":true,\"disabled\":true,\"label\":\"保存为自有模板\"}"
+        }
+      ],
+      "evidence": {},
+      "screenshot": "screenshots/17-save-own-template.png",
+      "startedAt": "2026-12-12T14:31:08.512Z",
+      "endedAt": "2026-12-12T14:31:09.253Z",
+      "durationMs": 741
+    },
+    {
+      "id": "18",
+      "title": "桌面 / 平板 / 手机三断点视觉检查",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2531:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18-breakpoints.png",
+      "startedAt": "2026-12-12T14:31:09.253Z",
+      "endedAt": "2026-12-12T14:31:09.314Z",
+      "durationMs": 61
+    },
+    {
+      "id": "18A",
+      "title": "CAS 双会话冲突与缺失版本 Fail-Closed",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2616:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18A-cas-dual-session.png",
+      "startedAt": "2026-12-12T14:31:09.314Z",
+      "endedAt": "2026-12-12T14:31:09.379Z",
+      "durationMs": 65
+    },
+    {
+      "id": "18B",
+      "title": "自由定位 / 缩放吸附 / Inspector 持久化 / 刷新恢复",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2699:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18B-visual-positioning.png",
+      "startedAt": "2026-12-12T14:31:09.379Z",
+      "endedAt": "2026-12-12T14:31:09.434Z",
+      "durationMs": 55
+    },
+    {
+      "id": "18C",
+      "title": "54 个区块的真实浏览器运行时矩阵",
+      "status": "BLOCKED",
+      "reason": "MATRIX_PREREQ_MISSING: Site/page id missing | STACK Error: MATRIX_PREREQ_MISSING: Site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2835:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18C-block-matrix-browser.png",
+      "startedAt": "2026-12-12T14:31:09.434Z",
+      "endedAt": "2026-12-12T14:31:09.495Z",
+      "durationMs": 61
+    },
+    {
+      "id": "18D",
+      "title": "模板中心边界：非法结构 / 租户隔离 / 仅写草稿",
+      "status": "BLOCKED",
+      "reason": "SITE_ID_MISSING: Step 03 did not provide a real site id | STACK Error: SITE_ID_MISSING: Step 03 did not provide a real site id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:2933:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18D-template-boundaries.png",
+      "startedAt": "2026-12-12T14:31:09.495Z",
+      "endedAt": "2026-12-12T14:31:09.546Z",
+      "durationMs": 51
+    },
+    {
+      "id": "18E",
+      "title": "响应式真实浏览器全量验证",
+      "status": "BLOCKED",
+      "reason": "RESPONSIVE_PREREQ_MISSING: Editor page or public slug missing | STACK Error: RESPONSIVE_PREREQ_MISSING: Editor page or public slug missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3004:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/18E-responsive-full.png",
+      "startedAt": "2026-12-12T14:31:09.546Z",
+      "endedAt": "2026-12-12T14:31:09.612Z",
+      "durationMs": 66
+    },
+    {
+      "id": "20",
+      "title": "54 Block Editor / Preview / Published 三环境全量矩阵",
+      "status": "BLOCKED",
+      "reason": "THREE_ENV_PREREQ_MISSING: Site/page id missing | STACK Error: THREE_ENV_PREREQ_MISSING: Site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3084:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/20-block-three-environment-matrix.png",
+      "startedAt": "2026-12-12T14:31:09.612Z",
+      "endedAt": "2026-12-12T14:31:09.672Z",
+      "durationMs": 60
+    },
+    {
+      "id": "21",
+      "title": "CAS 两个独立认证上下文与跨租户拒绝",
+      "status": "BLOCKED",
+      "reason": "CAS_INDEP_PREREQ_MISSING: page id missing | STACK Error: CAS_INDEP_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3429:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/21-cas-independent-contexts.png",
+      "startedAt": "2026-12-12T14:31:09.672Z",
+      "endedAt": "2026-12-12T14:31:09.728Z",
+      "durationMs": 56
+    },
+    {
+      "id": "22",
+      "title": "Inspector 属性修改、保存、刷新与发布一致性",
+      "status": "BLOCKED",
+      "reason": "INSPECTOR_PREREQ_MISSING: page id missing | STACK Error: INSPECTOR_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3562:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/22-inspector-persistence.png",
+      "startedAt": "2026-12-12T14:31:09.728Z",
+      "endedAt": "2026-12-12T14:31:09.788Z",
+      "durationMs": 60
+    },
+    {
+      "id": "23",
+      "title": "图层树真实拖放排序、保存、刷新与撤销重做",
+      "status": "BLOCKED",
+      "reason": "LAYER_DND_PREREQ_MISSING: site/page id missing | STACK Error: LAYER_DND_PREREQ_MISSING: site/page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3690:9)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/23-layer-tree-drag-drop.png",
+      "startedAt": "2026-12-12T14:31:09.788Z",
+      "endedAt": "2026-12-12T14:31:09.843Z",
+      "durationMs": 55
+    },
+    {
+      "id": "24",
+      "title": "Release A/B 独立快照、历史不可变与回滚",
+      "status": "BLOCKED",
+      "reason": "RELEASE_AB_PREREQ_MISSING: site id missing | STACK Error: RELEASE_AB_PREREQ_MISSING: site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3827:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/24-release-ab-immutability.png",
+      "startedAt": "2026-12-12T14:31:09.843Z",
+      "endedAt": "2026-12-12T14:31:09.897Z",
+      "durationMs": 54
+    },
+    {
+      "id": "25",
+      "title": "视觉编辑边界、吸附、参考线、设备独立与一致性",
+      "status": "BLOCKED",
+      "reason": "VISUAL_BOUNDARY_PREREQ_MISSING: page id missing | STACK Error: VISUAL_BOUNDARY_PREREQ_MISSING: page id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:3987:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/25-visual-editing-boundaries.png",
+      "startedAt": "2026-12-12T14:31:09.897Z",
+      "endedAt": "2026-12-12T14:31:09.966Z",
+      "durationMs": 69
+    },
+    {
+      "id": "26",
+      "title": "模板中心非法结构 API 与浏览器边界",
+      "status": "BLOCKED",
+      "reason": "TEMPLATE_API_PREREQ_MISSING: site id missing | STACK Error: TEMPLATE_API_PREREQ_MISSING: site id missing     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4355:26)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/26-template-api-boundaries.png",
+      "startedAt": "2026-12-12T14:31:09.966Z",
+      "endedAt": "2026-12-12T14:31:10.044Z",
+      "durationMs": 78
+    },
+    {
+      "id": "19",
+      "title": "撤销 / 重做 / 键盘选择与退出登录或权限检查",
+      "status": "BLOCKED",
+      "reason": "EDITOR_PAGE_MISSING: Step 04 did not provide a page id | STACK Error: EDITOR_PAGE_MISSING: Step 04 did not provide a page id     at blocked (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:209:9)     at Object.run (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4480:24)     at runStep (file:///<AUTHORITY_WORKSPACE>/scripts/phase30-final-evidence-closure-e2e.mjs:4590:28)",
+      "assertions": [],
+      "evidence": {},
+      "screenshot": "screenshots/19-undo-redo-permission.png",
+      "startedAt": "2026-12-12T14:31:10.044Z",
+      "endedAt": "2026-12-12T14:31:10.099Z",
+      "durationMs": 55
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "PASS": 1,
+    "FAIL": 3,
+    "BLOCKED": 27,
+    "consoleErrorCount": 0,
+    "networkResponseCount": 49,
+    "allStepsPassed": false,
+    "note": "BLOCKED means a prerequisite was genuinely unavailable. SKIP is never counted as PASS."
+  }
+}

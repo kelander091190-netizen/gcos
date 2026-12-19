@@ -12,11 +12,11 @@ TASK_ID: `GCOS-PHASE33-CLOSEOUT-AND-PHASE34-READINESS-001`
 
 本轮未发现 Phase33 源码、Migration、报告或 Manifest 本体被篡改；未发现 0052/0053 生产执行或权威账本 APPLIED 记录。
 
-## 1. CURRENT 备份真实状态（I:\GCOS\CURRENT）
+## 1. CURRENT 备份真实状态（<BACKUP_ROOT>\CURRENT）
 
 ### 1.1 实测统计与元数据
 
-只读运行 `I:\GCOS\MEASURE_CURRENT_TRUTH.ps1`，原始输出：
+只读运行 `<BACKUP_ROOT>\MEASURE_CURRENT_TRUTH.ps1`，原始输出：
 
 | 项目 | 实测 | `BACKUP_METADATA.json` | 差异 |
 |---|---:|---:|---:|
@@ -53,8 +53,8 @@ TASK_ID: `GCOS-PHASE33-CLOSEOUT-AND-PHASE34-READINESS-001`
 
 | 文件 | 总行数 | 数据行 | 实测结论 |
 |---|---:|---:|---|
-| `I:\GCOS\SOURCE_HASH_MANIFEST.tsv` | 58,313 | 58,312 | 末行格式异常 |
-| `I:\GCOS\CURRENT_HASH_MANIFEST.tsv` | 58,313 | 58,312 | 末行格式异常 |
+| `<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv` | 58,313 | 58,312 | 末行格式异常 |
+| `<BACKUP_ROOT>\CURRENT_HASH_MANIFEST.tsv` | 58,313 | 58,312 | 末行格式异常 |
 
 末 1 行原文形态（反引号已可视化）：
 
@@ -84,7 +84,7 @@ docs\internal-readiness\phase33\PHASE33_SOURCE_MANIFEST.sha256[BT]t12938[BT]t0a5
 | Manifest 自身 SHA256 | `0a5357c89ecdfa64819ac9a31f6888a93e3cb757aa31f887b4fcedc70a924fbd`，E/CURRENT 一致 |
 | `KEY_HASH_VERIFICATION.tsv` 44 项 | 44/44 PASS，含三冻结哈希 |
 | `RESTORE_VERIFICATION.tsv` 35 项 | 35/35 源/CURRENT 哈希复核 PASS |
-| 历史恢复临时目录 | `I:\GCOS_RESTORE_VERIFY_20261213_211841` 已不存在；恢复记录仍为 35/35、21:18:42 的历史证据 |
+| 历史恢复临时目录 | `<BACKUP_ROOT>_RESTORE_VERIFY_20261213_211841` 已不存在；恢复记录仍为 35/35、21:18:42 的历史证据 |
 
 ## 2. D6 PARTIAL 独立审查
 
@@ -165,7 +165,7 @@ HEAD 未变化；未发现新的交付提交。
 - `docs/internal-readiness/phase33/reports/PHASE33_MIGRATION_INVENTORY.md`
 - `docs/internal-readiness/phase33/evidence/F_PG16_ISOLATED_FULL_VERIFY_0052_0053_20261213T140844Z.log`
 - `scripts/phase33_sync_current.ps1`（步骤 4 只更新 lastUpdatedAt）
-- `I:\GCOS\MEASURE_CURRENT_TRUTH.ps1`、`BACKUP_METADATA.json`、`KEY_HASH_VERIFICATION.tsv`、`RESTORE_VERIFICATION.tsv`
+- `<BACKUP_ROOT>\MEASURE_CURRENT_TRUTH.ps1`、`BACKUP_METADATA.json`、`KEY_HASH_VERIFICATION.tsv`、`RESTORE_VERIFICATION.tsv`
 
 ## 6. 最终判定
 

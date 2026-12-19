@@ -2,7 +2,7 @@
 
 工作包：`GCOS-NEXT-UNIFIED-AFTERSALES-SECURITY-AND-MEDIA-NATIVE-INTEGRATION-001`（V2.0 — EXECUTION AUTHORIZED）
 交付日期：2026-12-16
-权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+权威工作区：`<AUTHORITY_WORKSPACE>`
 仓库/分支：`kelander091190-netizen/gcos` / `delivery/full-source-20261214`
 
 ## 1. 基线与交付范围
@@ -47,7 +47,7 @@
 | G15 | 单元/集成测试与类型检查 | PASS | 1351 passed，tsc 0 |
 | G16 | HTTP/浏览器 E2E | NOT_IMPLEMENTED（未运行） | API/Web 未启动，见 `E2E_TEST_REPORT.md` |
 | G17 | Git 分阶段提交与推送 | PASS | 见 §5（本报告回填提交记录于 `git log`） |
-| G18 | 单份滚动增量备份 | PASS | 仅 `gcos_rolling_sync.py sync` 增量同步至 `I:\GCOS\CURRENT`，无新建完整备份（结果见 §5 回填） |
+| G18 | 单份滚动增量备份 | PASS | 仅 `gcos_rolling_sync.py sync` 增量同步至 `<BACKUP_ROOT>\CURRENT`，无新建完整备份（结果见 §5 回填） |
 
 ## 4. 八项最终状态
 
@@ -66,7 +66,7 @@
 
 - 本包代码/迁移/测试/证据/文档主提交：`5070641f0431c49731aa14d5c6e296fcfec35d08`（parent `6c6c8d3e23f4c7099ced9cf78a5ae48a60e7d2c7`）；其后的文档回填提交仅更新本报告与 `SHA256SUMS.txt`。
 - 推送：`git -c http.version=HTTP/1.1 push origin delivery/full-source-20261214` → `6c6c8d3e..5070641f` fast-forward，`PUSH_EXIT=0`；`git ls-remote` 复核：`delivery/full-source-20261214 = 5070641f0431c49731aa14d5c6e296fcfec35d08`，`main = aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未修改 main、未强推、未合并 PR）。
-- 备份：未运行旧 `gcos_backup.py`；未新建任何 `GCOS_BACKUP_*` 完整备份；仅执行 `GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py sync` 将 E 盘新增/修改文件增量同步至 `I://GCOS//CURRENT`：`status=PASS, type=INCREMENTAL, newFiles=37, modifiedFiles=14, copiedFiles=51, copiedBytes=705114, includedFiles=59491, includedBytes=1169830579`；`verify` exit 0（status=PASS，9/9 检查通过）；`I://GCOS` 顶层仅 `CURRENT` 单份备份 + 元数据（无 `.staging` 残留、无 `GCOS_BACKUP_*`）；日志见 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`。
+- 备份：未运行旧 `gcos_backup.py`；未新建任何 `GCOS_BACKUP_*` 完整备份；仅执行 `GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py sync` 将 E 盘新增/修改文件增量同步至 `<BACKUP_ROOT>//CURRENT`：`status=PASS, type=INCREMENTAL, newFiles=37, modifiedFiles=14, copiedFiles=51, copiedBytes=705114, includedFiles=59491, includedBytes=1169830579`；`verify` exit 0（status=PASS，9/9 检查通过）；`<BACKUP_ROOT>` 顶层仅 `CURRENT` 单份备份 + 元数据（无 `.staging` 残留、无 `GCOS_BACKUP_*`）；日志见 `GCOS_BACKUP_SYSTEM\ROLLING_BACKUP_20261216\`。
 
 ## 6. 遗留问题与下一步（明确可执行）
 

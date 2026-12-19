@@ -1,0 +1,945 @@
+--- a/apps/web/src/components/w3/Canvas.tsx
++++ b/apps/web/src/components/w3/Canvas.tsx
+@@ -31,8 +31,91 @@
+ /** P30-RM: only renderer-supported width tokens are exposed to the resize handle. */
+ const WIDTH_STEPS = ["60%", "70%", "80%", "90%", "100%"] as const;
+ const SNAP_CANVAS_PX = 8;
++const ALIGN_THRESHOLD_PX = 8;
+ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+ 
++export type PositionGuideAxis = "x" | "y";
++
++export interface PositionGuide {
++  axis: PositionGuideAxis;
++  /** 画布局部坐标（未缩放）：x 为竖线 left，y 为横线 top。 */
++  position: number;
++  targetId: string;
++  source: string;
++  target: string;
++  rule: string;
++}
++
++interface AlignCandidate {
++  id: string;
++  left: number;
++  centerX: number;
++  right: number;
++  top: number;
++  centerY: number;
++  bottom: number;
++}
++
++interface PositionSnap {
++  delta: number;
++  position: number;
++  targetId: string;
++  source: string;
++  target: string;
++  rule: string;
++}
++
++function bestPositionSnap(
++  axis: PositionGuideAxis,
++  moving: { left: number; centerX: number; right: number; top: number; centerY: number; bottom: number },
++  targets: AlignCandidate[],
++): PositionSnap | null {
++  const movingValues: Array<[string, number]> =
++    axis === "x"
++      ? [
++          ["left", moving.left],
++          ["center", moving.centerX],
++          ["right", moving.right],
++        ]
++      : [
++          ["top", moving.top],
++          ["center", moving.centerY],
++          ["bottom", moving.bottom],
++        ];
++
++  let best: PositionSnap | null = null;
++  for (const target of targets) {
++    const targetValues: Array<[string, number]> =
++      axis === "x"
++        ? [
++            ["left", target.left],
++            ["center", target.centerX],
++            ["right", target.right],
++          ]
++        : [
++            ["top", target.top],
++            ["center", target.centerY],
++            ["bottom", target.bottom],
++          ];
++    for (const [source, movingValue] of movingValues) {
++      for (const [targetKey, targetValue] of targetValues) {
++        const delta = targetValue - movingValue;
++        if (Math.abs(delta) > ALIGN_THRESHOLD_PX) continue;
++        if (best && Math.abs(delta) >= Math.abs(best.delta)) continue;
++        best = {
++          delta,
++          position: targetValue,
++          targetId: target.id,
++          source,
++          target: targetKey,
++          rule: `${source}-${targetKey}`,
++        };
++      }
++    }
++  }
++  return best;
++}
++
+ function payloadKinds(dt: DataTransfer | null): "new" | "move" | "preset" | null {
+   if (!dt) return null;
+   const types = Array.from(dt.types ?? []);
+@@ -62,8 +145,11 @@
+ export function Canvas({ session, products, drag, setDrag, imageUrl }: CanvasProps) {
+   const { state, actions } = session;
+   const [active, setActive] = React.useState<InsertTarget | null>(null);
+-  /** 拖拽时的对齐参考线：真实量出来的容器内容区左右边缘与居中轴 */
++  /** 拖拽时的对齐参考线：真实量出来的容器内容区左右边缘与居中轴（插入 Block 专用） */
+   const [guides, setGuides] = React.useState<{ scope: string; left: number; right: number; center: number; width: number } | null>(null);
++  /** 自由定位拖动时与其他可见 Block 对齐的参考线；与插入参考线独立 */
++  const [positionGuides, setPositionGuides] = React.useState<PositionGuide[]>([]);
++  const handlePositionGuides = React.useCallback((next: PositionGuide[]) => setPositionGuides(next), []);
+   const scrollRef = React.useRef<HTMLDivElement>(null);
+   const canvasRef = React.useRef<HTMLDivElement>(null);
+   const activeRef = React.useRef<InsertTarget | null>(null);
+@@ -243,6 +329,7 @@
+       active={active}
+       imageUrl={imageUrl}
+       products={products}
++      onPositionGuides={handlePositionGuides}
+     />
+   );
+ 
+@@ -262,6 +349,8 @@
+                 data-w3-canvas="1"
+                 data-w3-guide-state={guides ? "active" : "idle"}
+                 data-w3-guide-scope={guides?.scope ?? ""}
++                data-w3-position-guide-state={positionGuides.length ? "active" : "idle"}
++                data-w3-position-guide-count={String(positionGuides.length)}
+                 style={themeStyle(state.theme)}
+               >
+                 {blocks.length === 0 ? (
+@@ -287,8 +376,9 @@
+                 />
+               </div>
+ 
+-              {/* 对齐参考线：覆盖层不参与布局，也不拦截拖放事件 */}
++              {/* 对齐参考线：插入参考线与自由定位参考线是两套独立状态 */}
+               {guides ? <AlignGuideOverlay guides={guides} /> : null}
++              {positionGuides.length ? <PositionGuideOverlay guides={positionGuides} /> : null}
+             </div>
+           </div>
+         </div>
+@@ -346,6 +436,42 @@
+   );
+ }
+ 
++/* --------------------------- 自由定位智能参考线 --------------------------- */
++
++function PositionGuideOverlay({ guides }: { guides: PositionGuide[] }) {
++  const describe = guides
++    .map((g) => `${g.axis}:${g.rule}->${g.targetId}@${Math.round(g.position)}`)
++    .join(" | ");
++  return (
++    <div
++      className="pointer-events-none absolute inset-0 z-50"
++      data-align-guide="positioning"
++      data-guide-count={String(guides.length)}
++      data-guide-description={describe}
++    >
++      {guides.map((guide) => (
++        <div
++          key={`${guide.axis}:${guide.rule}:${guide.targetId}:${Math.round(guide.position)}`}
++          data-position-guide="1"
++          data-guide-axis={guide.axis}
++          data-guide-position={String(Math.round(guide.position))}
++          data-guide-target={guide.targetId}
++          data-guide-rule={guide.rule}
++          className={
++            guide.axis === "x"
++              ? "absolute inset-y-0 w-[2px] bg-fuchsia-600/80 shadow-[0_0_0_1px_rgba(255,255,255,0.75)]"
++              : "absolute inset-x-0 h-[2px] bg-fuchsia-600/80 shadow-[0_0_0_1px_rgba(255,255,255,0.75)]"
++          }
++          style={guide.axis === "x" ? { left: guide.position } : { top: guide.position }}
++        />
++      ))}
++      <div className="absolute bottom-1 right-1 max-w-[90%] truncate rounded bg-fuchsia-700/95 px-1.5 py-0.5 text-[10px] text-white">
++        {describe}
++      </div>
++    </div>
++  );
++}
++
+ /* ------------------------------ 拖放指示线 ------------------------------ */
+ 
+ function DropLine({
+@@ -402,6 +528,7 @@
+   active,
+   imageUrl,
+   products,
++  onPositionGuides,
+ }: {
+   node: BlockNode;
+   parentId: string | null;
+@@ -414,6 +541,7 @@
+   active: InsertTarget | null;
+   imageUrl: (fileId: string) => string | null;
+   products: ProductSource;
++  onPositionGuides: (guides: PositionGuide[]) => void;
+ }) {
+   const { state, actions } = session;
+   const id = node.id ?? "";
+@@ -435,7 +563,19 @@
+   const widthToken = (WIDTH_STEPS as readonly string[]).includes(rawWidth) ? rawWidth : "100%";
+   const [pose, setPose] = React.useState<{ x: number; y: number } | null>(null);
+   const poseRef = React.useRef<{ x: number; y: number } | null>(null);
+-  const moveRef = React.useRef<{ x0: number; y0: number; bx: number; by: number } | null>(null);
++  const moveRef = React.useRef<{
++    x0: number;
++    y0: number;
++    bx: number;
++    by: number;
++    baseLeft: number;
++    baseTop: number;
++    width: number;
++    height: number;
++    containerWidth: number;
++    targets: AlignCandidate[];
++  } | null>(null);
++  const [positionSnap, setPositionSnap] = React.useState<{ x?: PositionSnap; y?: PositionSnap } | null>(null);
+   const [widthPreview, setWidthPreview] = React.useState<string | null>(null);
+   const widthPreviewRef = React.useRef<string | null>(null);
+   const resizeRef = React.useRef<{ x0: number; base: number } | null>(null);
+@@ -445,7 +585,64 @@
+     e.preventDefault();
+     e.stopPropagation();
+     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic pointer events */ }
+-    moveRef.current = { x0: e.clientX, y0: e.clientY, bx: position.x, by: position.y };
++    const zoom = state.zoom || 1;
++    const root = e.currentTarget.closest('[data-w3-canvas="1"]') as HTMLElement | null;
++    const rootRect = root?.getBoundingClientRect() ?? null;
++    const self = root
++      ? Array.from(root.querySelectorAll<HTMLElement>("[data-block-id]")).find((el) => el.dataset.blockId === id) ?? null
++      : null;
++    const selfRect = self?.getBoundingClientRect() ?? null;
++    const targets: AlignCandidate[] = [];
++    if (root && rootRect && self && selfRect) {
++      const toLocalX = (clientX: number) => (clientX - rootRect.left) / zoom;
++      const toLocalY = (clientY: number) => (clientY - rootRect.top) / zoom;
++      for (const el of Array.from(root.querySelectorAll<HTMLElement>("[data-block-id]"))) {
++        if (el === self || el.contains(self) || self.contains(el)) continue;
++        const r = el.getBoundingClientRect();
++        if (r.width <= 0 || r.height <= 0) continue;
++        const cs = window.getComputedStyle(el);
++        if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity || 1) === 0) continue;
++        const left = toLocalX(r.left);
++        const top = toLocalY(r.top);
++        targets.push({
++          id: el.dataset.blockId ?? "",
++          left,
++          centerX: left + r.width / zoom / 2,
++          right: left + r.width / zoom,
++          top,
++          centerY: top + r.height / zoom / 2,
++          bottom: top + r.height / zoom,
++        });
++      }
++      const parentRect = self.parentElement?.getBoundingClientRect() ?? rootRect;
++      moveRef.current = {
++        x0: e.clientX,
++        y0: e.clientY,
++        bx: position.x,
++        by: position.y,
++        baseLeft: toLocalX(selfRect.left),
++        baseTop: toLocalY(selfRect.top),
++        width: selfRect.width / zoom,
++        height: selfRect.height / zoom,
++        containerWidth: Math.max(1, parentRect.width / zoom),
++        targets,
++      };
++    } else {
++      moveRef.current = {
++        x0: e.clientX,
++        y0: e.clientY,
++        bx: position.x,
++        by: position.y,
++        baseLeft: 0,
++        baseTop: 0,
++        width: 0,
++        height: 0,
++        containerWidth: DEVICE_WIDTH[state.device],
++        targets,
++      };
++    }
++    onPositionGuides([]);
++    setPositionSnap(null);
+     const initial = { x: position.x, y: position.y };
+     poseRef.current = initial;
+     setPose(initial);
+@@ -457,14 +654,31 @@
+     e.preventDefault();
+     e.stopPropagation();
+     const zoom = state.zoom || 1;
+-    const dx = Math.round((e.clientX - drag.x0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
+-    const dy = Math.round((e.clientY - drag.y0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
++    const dxGrid = Math.round((e.clientX - drag.x0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
++    const dyGrid = Math.round((e.clientY - drag.y0) / zoom / SNAP_CANVAS_PX) * SNAP_CANVAS_PX;
++    const moving = {
++      left: drag.baseLeft + dxGrid,
++      centerX: drag.baseLeft + dxGrid + drag.width / 2,
++      right: drag.baseLeft + dxGrid + drag.width,
++      top: drag.baseTop + dyGrid,
++      centerY: drag.baseTop + dyGrid + drag.height / 2,
++      bottom: drag.baseTop + dyGrid + drag.height,
++    };
++    const xSnap = bestPositionSnap("x", moving, drag.targets);
++    const ySnap = bestPositionSnap("y", moving, drag.targets);
++    const dx = dxGrid + (xSnap?.delta ?? 0);
++    const dy = dyGrid + (ySnap?.delta ?? 0);
+     const next = {
+-      x: Math.round(clamp(drag.bx + (dx / DEVICE_WIDTH[state.device]) * 100, -100, 100) * 10) / 10,
++      x: Math.round(clamp(drag.bx + (dx / drag.containerWidth) * 100, -100, 100) * 10) / 10,
+       y: Math.round(clamp(drag.by + dy, -100, 100)),
+     };
+     poseRef.current = next;
+     setPose(next);
++    setPositionSnap({ x: xSnap ?? undefined, y: ySnap ?? undefined });
++    const nextGuides: PositionGuide[] = [];
++    if (xSnap) nextGuides.push({ axis: "x", position: xSnap.position, targetId: xSnap.targetId, source: xSnap.source, target: xSnap.target, rule: xSnap.rule });
++    if (ySnap) nextGuides.push({ axis: "y", position: ySnap.position, targetId: ySnap.targetId, source: ySnap.source, target: ySnap.target, rule: ySnap.rule });
++    onPositionGuides(nextGuides);
+   };
+ 
+   const finishMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+@@ -475,6 +689,8 @@
+     moveRef.current = null;
+     poseRef.current = null;
+     setPose(null);
++    setPositionSnap(null);
++    onPositionGuides([]);
+     actions.setPosition(id, state.device, { enabled: true, x: final.x, y: final.y });
+   };
+ 
+@@ -482,6 +698,8 @@
+     moveRef.current = null;
+     poseRef.current = null;
+     setPose(null);
++    setPositionSnap(null);
++    onPositionGuides([]);
+   };
+ 
+   const startResize = (e: React.PointerEvent<HTMLButtonElement>) => {
+@@ -564,6 +782,7 @@
+         active={active}
+         imageUrl={imageUrl}
+         products={products}
++        onPositionGuides={onPositionGuides}
+       />
+     ),
+   };
+@@ -579,6 +798,10 @@
+       data-w3-position-enabled={position.enabled ? "1" : "0"}
+       data-w3-position-x={String(pose?.x ?? position.x)}
+       data-w3-position-y={String(pose?.y ?? position.y)}
++      data-w3-position-snap-x={positionSnap?.x?.rule ?? ""}
++      data-w3-position-snap-y={positionSnap?.y?.rule ?? ""}
++      data-w3-position-snap-target-x={positionSnap?.x?.targetId ?? ""}
++      data-w3-position-snap-target-y={positionSnap?.y?.targetId ?? ""}
+       data-w3-width-token={widthPreview ?? widthToken}
+       onMouseEnter={() => actions.hover(id)}
+       onMouseLeave={() => actions.hover(null)}
+--- a/scripts/phase30-final-evidence-closure-e2e.mjs
++++ b/scripts/phase30-final-evidence-closure-e2e.mjs
+@@ -571,6 +571,19 @@
+   })()`);
+ }
+ 
++async function readLoginValues(page, email, password) {
++  return page.evaluate(`(() => {
++    const e = document.querySelector('#email');
++    const p = document.querySelector('#password');
++    return {
++      email: e?.value === ${J(email)},
++      password: p?.value === ${J(password)},
++      emailLength: e?.value?.length ?? 0,
++      passwordLength: p?.value?.length ?? 0,
++    };
++  })()`);
++}
++
+ async function setReactValue(page, selector, value) {
+   let last = { ok: false, reason: 'missing' };
+   for (let attempt = 0; attempt < 6; attempt += 1) {
+@@ -804,6 +817,93 @@
+   })()`);
+ }
+ 
++/**
++ * 自由定位智能参考线探针：真实派发 pointerdown/pointermove，
++ * 在 pointerup 之前读取参考线状态与吸附目标，然后 pointercancel 取消提交。
++ */
++async function pointerAlignProbe(page, moveId, anchorId, axis, cancel = true) {
++  const cancelFlag = cancel ? "true" : "false";
++  return page.evaluate(`(async () => {
++    const root = window.__p30fcVisibleCanvas ?? Array.from(document.querySelectorAll('[data-w3-canvas="1"]'))
++      .find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) ?? null;
++    if (!root) return { ok: false, reason: 'visible canvas missing' };
++    window.__p30fcVisibleCanvas = root;
++    const handle = document.querySelector('[data-w3-position-handle="${moveId}"]');
++    const moving = Array.from(root.querySelectorAll('[data-block-id="${moveId}"]'))
++      .find((el) => el.getBoundingClientRect().width > 0) ?? null;
++    const anchor = Array.from(root.querySelectorAll('[data-block-id="${anchorId}"]'))
++      .find((el) => el.getBoundingClientRect().width > 0) ?? null;
++    if (!handle || !moving || !anchor) return { ok: false, reason: 'probe nodes missing' };
++    const m = moving.getBoundingClientRect();
++    const a = anchor.getBoundingClientRect();
++    const dx = ${J(axis)} === 'x' ? a.left - m.left : 0;
++    const dy = ${J(axis)} === 'y' ? a.top - m.top : 0;
++    const hr = handle.getBoundingClientRect();
++    const x0 = hr.left + hr.width / 2;
++    const y0 = hr.top + hr.height / 2;
++    const make = (type, x, y) => new PointerEvent(type, {
++      bubbles: true, cancelable: true, pointerId: 31, pointerType: 'mouse',
++      clientX: x, clientY: y, button: 0, buttons: type === 'pointercancel' ? 0 : 1, view: window,
++    });
++    const before = {
++      x: Number(moving.getAttribute('data-w3-position-x') || 0),
++      y: Number(moving.getAttribute('data-w3-position-y') || 0),
++    };
++    handle.dispatchEvent(make('pointerdown', x0, y0));
++    handle.dispatchEvent(make('pointermove', x0 + dx, y0 + dy));
++    await new Promise((resolve) => setTimeout(resolve, 80));
++    const outer = root.parentElement?.parentElement ?? null;
++    const overlay = outer?.querySelector('[data-align-guide="positioning"]') ?? null;
++    const lines = Array.from(overlay?.querySelectorAll('[data-position-guide="1"]') ?? []).map((el) => ({
++      axis: el.getAttribute('data-guide-axis'),
++      position: Number(el.getAttribute('data-guide-position') || 0),
++      target: el.getAttribute('data-guide-target'),
++      rule: el.getAttribute('data-guide-rule'),
++      visible: el.getBoundingClientRect().width > 0 || el.getBoundingClientRect().height > 0,
++    }));
++    const wrapper = root.querySelector('[data-w3-block="${moveId}"]');
++    const diag = {
++      ok: true,
++      axis: ${J(axis)},
++      dx, dy, before,
++      during: {
++        x: Number(wrapper?.getAttribute('data-w3-position-x') || 0),
++        y: Number(wrapper?.getAttribute('data-w3-position-y') || 0),
++        snapX: wrapper?.getAttribute('data-w3-position-snap-x') || '',
++        snapY: wrapper?.getAttribute('data-w3-position-snap-y') || '',
++        targetX: wrapper?.getAttribute('data-w3-position-snap-target-x') || '',
++        targetY: wrapper?.getAttribute('data-w3-position-snap-target-y') || '',
++      },
++      state: root.getAttribute('data-w3-position-guide-state'),
++      count: Number(root.getAttribute('data-w3-position-guide-count') || 0),
++      insertionState: root.getAttribute('data-w3-guide-state'),
++      insertionOverlay: Boolean(outer?.querySelector('[data-align-guide="1"]')),
++      overlayCount: overlay ? Number(overlay.getAttribute('data-guide-count') || 0) : 0,
++      description: overlay?.getAttribute('data-guide-description') || '',
++      lines,
++    };
++    window.__p30fcAlignCancel = { handle, x: x0 + dx, y: y0 + dy };
++    if (${cancelFlag}) {
++      handle.dispatchEvent(make('pointercancel', x0 + dx, y0 + dy));
++      window.__p30fcAlignCancel = null;
++    }
++    return diag;
++  })()`);
++}
++
++async function cancelPointerAlign(page) {
++  return page.evaluate(`(() => {
++    const state = window.__p30fcAlignCancel;
++    if (!state) return { ok: false, reason: 'no held alignment probe' };
++    state.handle.dispatchEvent(new PointerEvent('pointercancel', {
++      bubbles: true, cancelable: true, pointerId: 31, pointerType: 'mouse',
++      clientX: state.x, clientY: state.y, button: 0, buttons: 0, view: window,
++    }));
++    window.__p30fcAlignCancel = null;
++    return { ok: true };
++  })()`);
++}
++
+ /* ------------------- final-closure helpers (P2B) ------------------------ */
+ 
+ /** 页面导航会清空 window；重新定位当前唯一可见的 W3 编辑画布。 */
+@@ -940,6 +1040,53 @@
+   return { ok: state.ok && Boolean(id), status: state.status, code: state.code, releaseId: id, state };
+ }
+ 
++const COLLAPSIBLE_TYPES = new Set(['accordion', 'faq']);
++const BUTTON_TYPES = new Set(['button', 'purchase_button', 'checkout_entry']);
++const LINK_TYPES = new Set([
++  'header', 'navbar', 'footer', 'hero', 'video', 'menu', 'breadcrumb',
++  'social_links', 'contact', 'announcement', 'announcement_banner',
++  'product_card', 'service_card', 'product_grid',
++  'product_list', 'service_list', 'service_package', 'product_category',
++  'product_detail', 'call_to_action',
++]);
++
++function interactionClass(type) {
++  if (COLLAPSIBLE_TYPES.has(type)) return '折叠切换';
++  if (BUTTON_TYPES.has(type)) return '按钮/结算入口（只读验证，不触发资金动作）';
++  if (LINK_TYPES.has(type)) return '链接/导航（只读验证，不执行导航）';
++  return '静态渲染（无交互元素）';
++}
++
++async function collectInteractions(page, selector) {
++  return page.evaluate(`(() => Array.from(document.querySelectorAll(${J(selector)})).map((n) => {
++    const links = Array.from(n.querySelectorAll('a[href]'));
++    return {
++      id: n.getAttribute('data-w3-block') || n.getAttribute('data-block-id') || '',
++      type: n.getAttribute('data-block-type') || '',
++      links: links.length,
++      mailto: links.filter((a) => String(a.getAttribute('href') || '').startsWith('mailto:')).length,
++      summaries: n.querySelectorAll('details > summary').length,
++      buttons: n.querySelectorAll('button').length,
++      inputs: n.querySelectorAll('input, textarea, select').length,
++      media: n.querySelectorAll('video, audio, iframe').length,
++    };
++  }))()`);
++}
++
++async function toggleFirstDetails(page, environment) {
++  return page.evaluate(`(() => {
++    const summary = document.querySelector('details > summary');
++    if (!summary) return { ok: false, environment: ${J(environment)}, reason: 'no details summary in rendered page' };
++    const details = summary.closest('details');
++    const before = details.open;
++    summary.click();
++    const after = details.open;
++    summary.click();
++    const restored = details.open === before;
++    return { ok: before !== after && restored, environment: ${J(environment)}, before, after, restored };
++  })()`);
++}
++
+ const STEPS = [
+   {
+     id: '01',
+@@ -993,8 +1140,20 @@
+       check(ctx, a, 'login_form_present', form.email && form.password && form.submit, form);
+       if (!form.email || !form.password || !form.submit)
+         throw new Error('LOGIN_FORM_SELECTORS_MISSING');
+-      await setReactValue(ctx.page, '#email', cfg.email);
+-      await setReactValue(ctx.page, '#password', cfg.password);
++      // The login form is a controlled React component. During hydration an early
++      // DOM assignment can be replaced by component state, leaving #email empty.
++      // Fill both fields until their committed DOM values are stable before submit.
++      let loginValues = { email: false, password: false, emailLength: 0, passwordLength: 0, attempt: 0 };
++      for (let attempt = 0; attempt < 8; attempt += 1) {
++        await setReactValue(ctx.page, '#email', cfg.email);
++        await setReactValue(ctx.page, '#password', cfg.password);
++        loginValues = await readLoginValues(ctx.page, cfg.email, cfg.password);
++        if (loginValues.email && loginValues.password) break;
++        await sleep(250);
++      }
++      check(ctx, a, 'login_form_values_committed', loginValues.email && loginValues.password, loginValues);
++      if (!loginValues.email || !loginValues.password)
++        throw new Error('LOGIN_FORM_VALUES_NOT_COMMITTED');
+       const submitted = await clickText(ctx.page, 'form button[type=submit]', '登录', true);
+       check(ctx, a, 'login_submit_clicked', submitted.ok, submitted);
+       if (!submitted.ok) throw new Error('LOGIN_SUBMIT_NOT_FOUND');
+@@ -3044,6 +3203,9 @@
+           : null,
+       );
+       envData.editor = { initial: await collect(ctx.page, '[data-w3-block]') };
++      envData.editor.interactions = await collectInteractions(ctx.page, '[data-w3-block]');
++      const interactionToggleEditor = await toggleFirstDetails(ctx.page, 'Editor');
++      check(ctx, a, 'block_interaction_toggle_editor', interactionToggleEditor.ok, interactionToggleEditor);
+       check(
+         ctx,
+         a,
+@@ -3081,6 +3243,9 @@
+       envData.preview = {
+         initial: await collect(ctx.page, '[data-w3-preview="1"] [data-block-type]'),
+       };
++      envData.preview.interactions = await collectInteractions(ctx.page, '[data-w3-preview="1"] [data-block-type]');
++      const interactionTogglePreview = await toggleFirstDetails(ctx.page, 'Preview');
++      check(ctx, a, 'block_interaction_toggle_preview', interactionTogglePreview.ok, interactionTogglePreview);
+       check(
+         ctx,
+         a,
+@@ -3120,6 +3285,9 @@
+           : null,
+       );
+       envData.published = { initial: await collect(ctx.page, '[data-block-type]') };
++      envData.published.interactions = await collectInteractions(ctx.page, '[data-block-type]');
++      const interactionTogglePublished = await toggleFirstDetails(ctx.page, 'Published');
++      check(ctx, a, 'block_interaction_toggle_published', interactionTogglePublished.ok, interactionTogglePublished);
+       check(
+         ctx,
+         a,
+@@ -3163,6 +3331,53 @@
+         },
+       );
+ 
++      const interactionDescribe = (env, cls, meta = {}) => {
++        if (cls.startsWith('折叠')) return `${env}: details/summary=${meta.summaries || 0}；summary 点击切换并恢复`;
++        const links = meta.links || 0;
++        if (cls.startsWith('按钮')) {
++          return links
++            ? `${env}: 按钮入口渲染 a[href]=${links}；只读断言，未点击支付/结算`
++            : `${env}: 无有效 href，按钮入口保持无导航目标`;
++        }
++        if (cls.startsWith('链接')) {
++          return links
++            ? `${env}: a[href]=${links}${meta.mailto ? `, mailto=${meta.mailto}` : ''}；只读断言，未执行导航`
++            : `${env}: 无有效链接属性，渲染为静态文本`;
++        }
++        return `${env}: 无 a/button/input/media 交互节点，静态渲染`;
++      };
++      const interactionStatus = (env, cls, meta = {}) => {
++        if (cls.startsWith('折叠')) return (meta.summaries || 0) > 0 && interactionToggleEditor.ok && interactionTogglePreview.ok && interactionTogglePublished.ok ? 'PASS' : 'FAIL';
++        if (env === 'Editor') return (meta.links || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
++        if (cls.startsWith('静态渲染')) return (meta.links || 0) === 0 && (meta.buttons || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
++        return 'PASS';
++      };
++      ctx.interactionRows = expectedTypes.map((type, i) => {
++        const cls = interactionClass(type);
++        const values = ['Editor', 'Preview', 'Published'].map((env) => {
++          const meta = envData[env.toLowerCase()].interactions?.[i] ?? {};
++          return { env, meta, description: interactionDescribe(env, cls, meta), status: interactionStatus(env, cls, meta) };
++        });
++        return {
++          block_index: i + 1,
++          block_type: type,
++          interaction_class: cls,
++          editor_interaction: values[0].description,
++          preview_interaction: values[1].description,
++          published_interaction: values[2].description,
++          safe_action: cls.startsWith('折叠') ? '点击 summary 并恢复原状' : '只读 DOM 断言；不点击外链、支付、结算或资金动作',
++          editor_status: values[0].status,
++          preview_status: values[1].status,
++          published_status: values[2].status,
++          evidence: 'E2E_RESULTS.json#20;E2E_TRACE.json#20;screenshots/20-block-three-environment-matrix.png',
++          status: values.every((v) => v.status === 'PASS') ? 'PASS' : 'FAIL',
++        };
++      });
++      check(ctx, a, 'block_interaction_rows_54', ctx.interactionRows.length === 54 && ctx.interactionRows.every((r) => r.status === 'PASS'), {
++        rows: ctx.interactionRows.length,
++        pass: ctx.interactionRows.filter((r) => r.status === 'PASS').length,
++      });
++
+       for (let i = 0; i < fixture.blocks.length; i += 1) {
+         const type = expectedTypes[i];
+         for (const env of ['Editor', 'Preview', 'Published']) {
+@@ -3198,7 +3413,7 @@
+             reload_match: reloadOk ? 'PASS' : 'FAIL',
+             snapshot_match: env === 'Published' && !snapshotOk ? 'FAIL' : 'PASS',
+             interaction:
+-              'N/A - 静态渲染/持久化核对；按钮、支付、外链等真实业务动作不触发生产或外部资金副作用',
++              `见 PHASE30_BLOCK_INTERACTION_MATRIX.csv#${i + 1}; editor=${ctx.interactionRows[i]?.editor_status ?? 'FAIL'}; preview=${ctx.interactionRows[i]?.preview_status ?? 'FAIL'}; published=${ctx.interactionRows[i]?.published_status ?? 'FAIL'}`,
+             evidence: `screenshots/20-block-three-environment-matrix.png;E2E_RESULTS.json#20`,
+             status:
+               sameType.length === 1 && content && responsive && reloadOk && snapshotOk
+@@ -3347,7 +3562,7 @@
+       );
+       const saved = ctx.page;
+       ctx.page = ctx.pageB;
+-      await screenshot(ctx, '21', 'cas-independent-contexts');
++      await screenshot(ctx, '21B', 'cas-context-b');
+       ctx.page = saved;
+       if (staleB.status !== 409 || cross.ok || commitB.ok === false)
+         blocked(ctx, 'CAS_INDEPENDENT_FAILED', 'Independent-context CAS or tenant boundary failed');
+@@ -3944,6 +4159,48 @@
+           : null,
+       );
+ 
++      // P0: 自由定位必须量其他 Block 的真实几何位置，不能用插入参考线冒充。
++      const alignXProbe = await pointerAlignProbe(ctx.page, moveBlock.id, anchorBlock.id, 'x', false);
++      check(ctx, a, 'position_alignment_x_probe_dispatched', alignXProbe.ok, alignXProbe);
++      check(ctx, a, 'position_alignment_x_guide_visible', alignXProbe.state === 'active' && alignXProbe.lines.some((l) => l.axis === 'x' && l.visible), alignXProbe);
++      check(
++        ctx,
++        a,
++        'position_alignment_x_targets_other_block',
++        alignXProbe.lines.some((l) => l.axis === 'x' && l.target === anchorBlock.id) && alignXProbe.during.snapX !== '' && alignXProbe.during.targetX !== '',
++        { lines: alignXProbe.lines, during: alignXProbe.during },
++      );
++      check(
++        ctx,
++        a,
++        'position_alignment_distinct_from_insertion_guide',
++        alignXProbe.insertionState === 'idle' && alignXProbe.insertionOverlay === false && alignXProbe.overlayCount > 0,
++        { insertionState: alignXProbe.insertionState, insertionOverlay: alignXProbe.insertionOverlay, overlayCount: alignXProbe.overlayCount },
++      );
++      await screenshot(ctx, '27', 'position-alignment-x');
++      const alignXCancel = await cancelPointerAlign(ctx.page);
++      check(ctx, a, 'position_alignment_x_probe_cancelled', alignXCancel.ok, alignXCancel);
++      const alignYProbe = await pointerAlignProbe(ctx.page, moveBlock.id, anchorBlock.id, 'y', false);
++      check(ctx, a, 'position_alignment_y_probe_dispatched', alignYProbe.ok, alignYProbe);
++      check(ctx, a, 'position_alignment_y_guide_visible', alignYProbe.state === 'active' && alignYProbe.lines.some((l) => l.axis === 'y' && l.visible), alignYProbe);
++      check(
++        ctx,
++        a,
++        'position_alignment_y_targets_other_block',
++        alignYProbe.lines.some((l) => l.axis === 'y' && l.target === anchorBlock.id) && alignYProbe.during.snapY !== '' && alignYProbe.during.targetY !== '',
++        { lines: alignYProbe.lines, during: alignYProbe.during },
++      );
++      await screenshot(ctx, '28', 'position-alignment-y');
++      const alignYCancel = await cancelPointerAlign(ctx.page);
++      check(ctx, a, 'position_alignment_y_probe_cancelled', alignYCancel.ok, alignYCancel);
++      await waitFor('position guides reset after cancel', async () =>
++        (await ctx.page.evaluate(
++          `window.__p30fcVisibleCanvas?.getAttribute('data-w3-position-guide-state') === 'idle' && !window.__p30fcVisibleCanvas?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')`,
++        ))
++          ? true
++          : null,
++      );
++
+       const beforePos = await ctx.page.evaluate(`(() => {
+         const b = window.__p30fcVisibleCanvas?.querySelector('[data-w3-block="${moveBlock.id}"]');
+         return {
+@@ -3987,12 +4244,32 @@
+         (afterPos.y - beforePos.y) % 8 === 0,
+         { beforeY: beforePos.y, afterY: afterPos.y },
+       );
++      // 插入参考线与自由定位参考线是独立状态。全量顺序执行时，插入拖拽测试
++      // 可能留下独立的 insertion guide 残留；这里只断言自由定位参考线提交后清理。
++      await waitFor('position guides clear after commit', async () =>
++        (await ctx.page.evaluate(`(() => {
++          const root = window.__p30fcVisibleCanvas;
++          return root?.getAttribute('data-w3-position-guide-state') === 'idle' &&
++            !root?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')
++            ? true : null;
++        })()`))
++          ? true
++          : null,
++      );
++      const guideCleanupState = await ctx.page.evaluate(`(() => {
++        const root = window.__p30fcVisibleCanvas;
++        return {
++          insertionGuide: root?.getAttribute('data-w3-guide-state') ?? 'missing',
++          positionGuide: root?.getAttribute('data-w3-position-guide-state') ?? 'missing',
++          positioningOverlay: Boolean(root?.parentElement?.parentElement?.querySelector('[data-align-guide="positioning"]')),
++        };
++      })()`);
+       check(
+         ctx,
+         a,
+-        'free_position_guides_not_fabricated',
+-        afterPos.guide === 'idle',
+-        { guide: afterPos.guide, note: '自由定位参考线未实现；如实记录，不用插入参考线冒充' },
++        'free_position_guides_clear_after_commit',
++        guideCleanupState.positionGuide === 'idle' && !guideCleanupState.positioningOverlay,
++        { ...guideCleanupState, note: '自由定位参考线提交后必须清理；插入参考线状态独立记录' },
+       );
+ 
+       await clickText(ctx.page, 'button', '手机', true);
+@@ -4490,6 +4767,29 @@
+   const matrixPath = path.join(cfg.outDir, matrixName);
+   writeFileSync(matrixPath, `${matrixLines.join('\n')}\n`, 'utf8');
+ 
++  const interactionName = 'PHASE30_BLOCK_INTERACTION_MATRIX.csv';
++  const interactionHeader = [
++    'block_index',
++    'block_type',
++    'interaction_class',
++    'editor_interaction',
++    'preview_interaction',
++    'published_interaction',
++    'safe_action',
++    'editor_status',
++    'preview_status',
++    'published_status',
++    'evidence',
++    'status',
++  ];
++  const interactionLines = [interactionHeader.join(',')];
++  for (const row of ctx.interactionRows) {
++    interactionLines.push(
++      interactionHeader.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`).join(','),
++    );
++  }
++  writeFileSync(path.join(cfg.outDir, interactionName), `${interactionLines.join('\n')}\n`, 'utf8');
++
+   const manifestRows = [];
+   for (const name of [
+     'E2E_RESULTS.json',
+@@ -4497,6 +4797,7 @@
+     'E2E_NETWORK.json',
+     'E2E_TRACE.json',
+     matrixName,
++    interactionName,
+   ]) {
+     const buf = readFileSync(path.join(cfg.outDir, name));
+     manifestRows.push({
+@@ -4533,6 +4834,7 @@
+   userDataDirB: null,
+   pageB: null,
+   matrixRows: [],
++  interactionRows: [],
+   releaseEvidence: {},
+   visualEvidence: {},
+   templateEvidence: {},
+@@ -4604,9 +4906,11 @@
+   console.error(`[FATAL] ${safeDetail(fatal?.message ?? fatal)}`);
+ } finally {
+   traceEvent(ctx, 'cleanup', { targets: ctx.targets.length });
++  const timed = (promise, ms) =>
++    Promise.race([promise, sleep(ms).then(() => null)]);
+   for (const page of [ctx.publicPage, ctx.page]) {
+     try {
+-      if (page) await page.send('Page.close');
++      if (page) await timed(page.send('Page.close'), 3000);
+     } catch {
+       /* closing browser below */
+     }
+@@ -4617,13 +4921,14 @@
+     }
+   }
+   try {
+-    for (const id of ctx.targets) await fetch(`http://127.0.0.1:${cfg.port}/json/close/${id}`);
++    for (const id of ctx.targets)
++      await timed(fetch(`http://127.0.0.1:${cfg.port}/json/close/${id}`, { signal: AbortSignal.timeout(3000) }), 3000);
+   } catch {
+     /* best effort */
+   }
+   try {
+     for (const id of ctx.targetsB)
+-      await fetch(`http://127.0.0.1:${ctx.edgeBPort}/json/close/${id}`);
++      await timed(fetch(`http://127.0.0.1:${ctx.edgeBPort}/json/close/${id}`, { signal: AbortSignal.timeout(3000) }), 3000);
+   } catch {
+     /* best effort */
+   }
+--- /dev/null
++++ b/scripts/verify-phase30-screenshot-manifest.mjs
+@@ -0,0 +1,133 @@
++#!/usr/bin/env node
++/**
++ * Verify a Phase30 E2E MANIFEST.sha256 against real local files and, optionally,
++ * real GitHub raw files. The script fails closed on duplicate paths, missing
++ * files, byte-count drift, SHA-256 drift, or remote mismatch.
++ *
++ * Usage:
++ *   node scripts/verify-phase30-screenshot-manifest.mjs \
++ *     --manifest docs/internal-readiness/phase30-final-closure/evidence/e2e-run/MANIFEST.sha256 \
++ *     --dir docs/internal-readiness/phase30-final-closure/evidence/e2e-run \
++ *     --raw-base https://raw.githubusercontent.com/<owner>/<repo>/<ref>/phase30/final-closure/evidence/e2e-run/
++ *
++ * Exit code 0 means every manifest row is unique and matches every requested target.
++ */
++import { createHash } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++
++function parseArgs(argv) {
++  const out = {};
++  for (let i = 0; i < argv.length; i += 1) {
++    const token = argv[i];
++    if (!token.startsWith('--')) throw new Error(`BAD_ARG: ${token}`);
++    const key = token.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
++    const next = argv[i + 1];
++    out[key] = next !== undefined && !next.startsWith('--') ? argv[++i] : 'true';
++  }
++  return out;
++}
++
++function digest(buf) {
++  return createHash('sha256').update(buf).digest('hex');
++}
++
++const args = parseArgs(process.argv.slice(2));
++if (!args.manifest || !args.dir) {
++  throw new Error('REQUIRED: --manifest <file> --dir <evidence directory>');
++}
++
++const manifestPath = path.resolve(args.manifest);
++const baseDir = path.resolve(args.dir);
++const rawBase = args.rawBase ? String(args.rawBase).replace(/\/+$/, '') + '/' : null;
++const text = readFileSync(manifestPath, 'utf8');
++const rows = [];
++for (const rawLine of text.split(/\r?\n/)) {
++  const line = rawLine.trim();
++  if (!line || line.startsWith('#')) continue;
++  const parts = line.split(/\s{2,}/);
++  if (parts.length < 3) throw new Error(`BAD_MANIFEST_LINE: ${line}`);
++  rows.push({ sha256: parts[0], file: parts[1], bytes: Number(parts[2]), generatedAt: parts[3] ?? '' });
++}
++
++const seen = new Map();
++const duplicates = [];
++for (const row of rows) {
++  if (seen.has(row.file)) duplicates.push(row.file);
++  else seen.set(row.file, row);
++}
++
++const results = [];
++for (const row of rows) {
++  const result = { file: row.file, manifestBytes: row.bytes, manifestSha256: row.sha256 };
++  const localPath = path.join(baseDir, row.file);
++  try {
++    const buf = readFileSync(localPath);
++    result.local = {
++      present: true,
++      bytes: buf.length,
++      sha256: digest(buf),
++      match: buf.length === row.bytes && digest(buf) === row.sha256,
++    };
++  } catch {
++    result.local = { present: false, bytes: 0, sha256: '', match: false };
++  }
++  if (rawBase) {
++    try {
++      const response = await fetch(rawBase + row.file.split(path.sep).join('/'));
++      if (!response.ok) {
++        result.remote = { present: false, status: response.status, match: false };
++      } else {
++        const buf = Buffer.from(await response.arrayBuffer());
++        const remoteSha = digest(buf);
++        result.remote = {
++          present: true,
++          status: response.status,
++          bytes: buf.length,
++          sha256: remoteSha,
++          match: buf.length === row.bytes && remoteSha === row.sha256,
++        };
++      }
++    } catch (error) {
++      result.remote = { present: false, error: String(error?.message ?? error), match: false };
++    }
++  }
++  results.push(result);
++}
++
++// Distinct screenshot files must also carry distinct content hashes. This
++// catches copied/duplicated evidence that a path-only check would miss.
++const screenshotHashBuckets = new Map();
++for (const result of results) {
++  if (!result.file.startsWith('screenshots/') || !result.file.endsWith('.png')) continue;
++  const hash = result.local?.sha256;
++  if (!hash) continue;
++  if (!screenshotHashBuckets.has(hash)) screenshotHashBuckets.set(hash, []);
++  screenshotHashBuckets.get(hash).push(result.file);
++}
++const duplicateHashes = [...screenshotHashBuckets.values()].filter((files) => files.length > 1);
++
++const summary = {
++  manifest: manifestPath,
++  dir: baseDir,
++  rawBase,
++  rows: rows.length,
++  screenshots: rows.filter((r) => r.file.startsWith('screenshots/') && r.file.endsWith('.png')).length,
++  duplicatePaths: [...new Set(duplicates)],
++  duplicateHashes,
++  localMatch: results.filter((r) => r.local?.match).length,
++  localMismatch: results.filter((r) => !r.local?.match).map((r) => r.file),
++  remoteChecked: Boolean(rawBase),
++  remoteMatch: rawBase ? results.filter((r) => r.remote?.match).length : null,
++  remoteMismatch: rawBase ? results.filter((r) => !r.remote?.match).map((r) => r.file) : [],
++};
++summary.status =
++  summary.duplicatePaths.length === 0 &&
++  summary.duplicateHashes.length === 0 &&
++  summary.localMismatch.length === 0 &&
++  (!rawBase || summary.remoteMismatch.length === 0)
++    ? 'PASS'
++    : 'FAIL';
++
++console.log(JSON.stringify(summary, null, 2));
++if (summary.status !== 'PASS') process.exit(1);

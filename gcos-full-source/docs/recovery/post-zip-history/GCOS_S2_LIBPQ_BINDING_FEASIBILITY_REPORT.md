@@ -56,7 +56,7 @@
 | 项 | 值 | 标签 |
 |---|---|---|
 | Python 解释器版本 | `3.13.14 (main, Jun 11 2026) [MSC v.1944 64 bit (AMD64)]` | VERIFIED |
-| 解释器路径 | `C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe`（目录名 3.13.12，实为 3.13.14） | VERIFIED |
+| 解释器路径 | `<USER_HOME>\.workbuddy\binaries\python\versions\3.13.12\python.exe`（目录名 3.13.12，实为 3.13.14） | VERIFIED |
 | pip | `26.1.2` | VERIFIED |
 | `psycopg2` / `psycopg` 已安装 | 均 **MISSING** | VERIFIED |
 | 宿主 `libpq.dll` | `C:\Windows\System32\libpq.dll` **不存在** | VERIFIED |

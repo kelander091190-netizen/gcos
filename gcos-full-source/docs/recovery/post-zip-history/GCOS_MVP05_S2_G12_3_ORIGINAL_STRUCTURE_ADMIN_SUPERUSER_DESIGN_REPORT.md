@@ -16,13 +16,13 @@
 只读命令：
 
 ```bash
-sha256sum "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/postgres_security_acceptance.sql"
+sha256sum "<AUTHORITY_WORKSPACE>/infrastructure/db/postgres_security_acceptance.sql"
 ```
 
 输出：
 
 ```text
-335a98838bfae79e00a032027cf77faf7fa5dd1669222c77fa50fffb54a5ca2f *E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/infrastructure/db/postgres_security_acceptance.sql
+335a98838bfae79e00a032027cf77faf7fa5dd1669222c77fa50fffb54a5ca2f *<AUTHORITY_WORKSPACE>/infrastructure/db/postgres_security_acceptance.sql
 ```
 
 结论：SHA 与任务给定值一致，正式文件未修改。

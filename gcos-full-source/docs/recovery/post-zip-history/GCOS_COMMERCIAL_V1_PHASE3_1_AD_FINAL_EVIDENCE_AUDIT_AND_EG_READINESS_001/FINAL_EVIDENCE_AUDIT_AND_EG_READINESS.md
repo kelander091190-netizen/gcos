@@ -2,7 +2,7 @@
 
 任务编号：`GCOS-COMMERCIAL-V1-PHASE3-1-AD-FINAL-EVIDENCE-AUDIT-AND-EG-READINESS-001`
 
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 审计性质：**只读证据审查 / 报告输出**。除生成本报告文件外，本任务未修改业务源码、Migration、SQL、数据库、RLS、角色、权限、Provider、生产环境，未创建新的正式完整备份包，未篡改历史证据。
 
@@ -58,10 +58,10 @@ COMMERCIAL RELEASE STATUS: NOT READY
   - `.../evidence/AD_SOURCE_BOUNDARY.log`
   - `.../AD_SHA256.txt`
 - 备份证据：
-  - `I:/GCOS/_backup_system/CURRENT.json`
-  - `I:/GCOS/GCOS_BACKUP_20261204_055524/GCOS_BACKUP_REPORT.md`
-  - `I:/GCOS/GCOS_BACKUP_20261204_062739/GCOS_BACKUP_REPORT.md`
-  - `I:/GCOS/.staging/FAILED_GCOS_BACKUP_20261204_055151`
+  - `<BACKUP_ROOT>/_backup_system/CURRENT.json`
+  - `<BACKUP_ROOT>/GCOS_BACKUP_20261204_055524/GCOS_BACKUP_REPORT.md`
+  - `<BACKUP_ROOT>/GCOS_BACKUP_20261204_062739/GCOS_BACKUP_REPORT.md`
+  - `<BACKUP_ROOT>/.staging/FAILED_GCOS_BACKUP_20261204_055151`
 - 决策与授权依据：
   - `docs/decisions/GCOS-COMMERCIAL-V1-PHASE3-1-UNIFIED-FOUNDER-DECISION-PACKAGE-001/`
   - `docs/recovery/post-zip-history/GCOS_COMMERCIAL_V1_PHASE3_1_OPERATIONAL_P0_DECISION_001/FINAL_DELIVERY_REPORT_IDENTITY_EXTENSION.md`
@@ -128,10 +128,10 @@ FORMAL_FULL_BACKUP_CREATED_BY_AUDIT: NO
 
 | 项目 | 证据 | 结论 |
 |---|---|---|
-| CURRENT 指针 | `I:/GCOS/_backup_system/CURRENT.json` 仍为 `GCOS_BACKUP_20261204_062739` | VALID |
+| CURRENT 指针 | `<BACKUP_ROOT>/_backup_system/CURRENT.json` 仍为 `GCOS_BACKUP_20261204_062739` | VALID |
 | 实施前备份 | `GCOS_BACKUP_20261204_055524` 报告 `BACKUP PASS`，SHA/CRC PASS，恢复抽样 12/12 | PASS |
 | 实施后备份 | `GCOS_BACKUP_20261204_062739` 报告 `BACKUP PASS`，16,103 文件，2,257,211,565 字节，SHA/CRC PASS，恢复抽样 12/12 | PASS |
-| 失败备份暂存 | `I:/GCOS/.staging/FAILED_GCOS_BACKUP_20261204_055151` 仍存在，未删除/未修改 | PRESERVED |
+| 失败备份暂存 | `<BACKUP_ROOT>/.staging/FAILED_GCOS_BACKUP_20261204_055151` 仍存在，未删除/未修改 | PRESERVED |
 | CURRENT 内 A-D 源码 | 备份内 `identity.service.ts` / `identity.repository.ts` 哈希与工作区一致：`a70460...` / `a5f99c...` | PASS |
 | 关键清单 | `manifests/FILE_MANIFEST.csv`、`manifests/RESTORE_SAMPLE.json`、`restore_instructions/RESTORE.md` 存在 | PASS |
 

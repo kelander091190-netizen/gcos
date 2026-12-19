@@ -6,8 +6,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
-const OUT = 'E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/qa';
-const WS = 'E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127';
+const OUT = '<AUTHORITY_WORKSPACE>/docs/internal-readiness/next-platform-completion-commercial-closure/evidence/qa';
+const WS = '<AUTHORITY_WORKSPACE>';
 const WEB = process.env.GCOS_WEB_BASE || 'http://127.0.0.1:3104';
 const API = process.env.GCOS_API_BASE || 'http://127.0.0.1:3105';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';

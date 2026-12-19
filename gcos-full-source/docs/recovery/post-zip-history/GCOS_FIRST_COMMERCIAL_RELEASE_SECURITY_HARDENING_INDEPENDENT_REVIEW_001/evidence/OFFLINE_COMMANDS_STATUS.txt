@@ -1,0 +1,19 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-INDEPENDENT-REVIEW-001
+MODE: OFFLINE / NO DATABASE / NO REDIS / NO SOURCE MODIFICATION
+
+COMMAND_1: pnpm --dir <workspace>/apps/api exec vitest run src/common/deployment-environment.test.ts src/common/rate-limit/rate-limit.test.ts --no-cache
+EXIT_CODE_1: 0
+RESULT_1: PASS
+DETAIL_1: Test Files 2 passed (2); Tests 23 passed (23)
+LOG_1: evidence/OFFLINE_TARGETED_TESTS.log
+
+COMMAND_2: pnpm --dir <workspace>/apps/api typecheck
+EXIT_CODE_2: 0
+RESULT_2: PASS
+DETAIL_2: tsc --noEmit -p tsconfig.json completed with no diagnostics
+LOG_2: evidence/OFFLINE_TYPECHECK.log
+
+DATABASE_CONNECTION: NOT RUN
+REDIS_CONNECTION: NOT RUN
+REAL_PAYMENT: NOT RUN
+SOURCE_OR_CONFIG_MODIFIED_BY_REVIEW: NONE

@@ -1,0 +1,37 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/lib/w3/render.tsx	2026-12-11 04:01:14.709844600 +0800
++++ apps/web/src/lib/w3/render.tsx	2026-12-11 15:13:15.977259000 +0800
+@@ -18,6 +18,25 @@
+ import { CONTAINER_TYPES, SCHEMA_BY_TYPE, type Device, type ThemeTokens } from "./registry";
+ import type { BlockNode } from "./types";
+ 
++/**
++ * 当前 SiteRenderer 已真实实现视图的区块类型清单。
++ * 与 registry.ts 的 54 项逐项对照由 phase27-productization.test.ts 门禁保证，
++ * 避免「registry 有、渲染器缺」被当成可用组件。
++ */
++export const RENDERED_BLOCK_TYPES: ReadonlySet<string> = new Set([
++  "container", "section", "grid", "columns", "spacer", "divider", "tabs",
++  "header", "navbar", "footer", "hero", "text", "heading", "rich_text",
++  "image", "image_gallery", "portfolio_gallery", "portfolio_grid", "artwork_gallery", "logo_wall",
++  "video", "icon", "badge", "quote", "accordion", "faq", "button", "testimonials",
++  "menu", "breadcrumb", "social_links", "contact",
++  "product_card", "service_card", "product_grid", "product_list", "service_list",
++  "service_package", "product_category", "product_detail", "price_display",
++  "purchase_button", "checkout_entry", "order_information",
++  "creator_profile", "project_showcase", "commission_information", "service_introduction",
++  "announcement", "announcement_banner", "pricing_table", "feature_grid",
++  "call_to_action", "statistics",
++]);
++
+ export interface SiteProduct {
+   id: string;
+   title: string;
+@@ -1033,7 +1052,7 @@
+   className?: string;
+ }) {
+   return (
+-    <div className={className} style={themeStyle(ctx.theme)}>
++    <div className={className} data-w3-device={ctx.device} data-w3-mode={ctx.mode} style={themeStyle(ctx.theme)}>
+       {blocks.length === 0 ? (
+         <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 px-6 py-16 text-center">
+           <div className="text-[13px] font-medium text-slate-500">这个页面还没有内容</div>

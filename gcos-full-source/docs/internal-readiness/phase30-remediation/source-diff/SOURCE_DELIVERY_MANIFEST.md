@@ -2,7 +2,7 @@
 
 生成时间：2026-12-12T17:22:01
 文件数：30
-源码权威源：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+源码权威源：`<AUTHORITY_WORKSPACE>`
 补正前基线：`docs/internal-readiness/phase30-remediation/_baseline/`
 补正后源码：`docs/internal-readiness/phase30-remediation/source-final/`
 补丁：`docs/internal-readiness/phase30-remediation/source-diff/phase30-to-remediation.patch`

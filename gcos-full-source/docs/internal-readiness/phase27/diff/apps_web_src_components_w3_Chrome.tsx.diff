@@ -1,0 +1,27 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/components/w3/Chrome.tsx	2026-12-11 02:34:13.779594900 +0800
++++ apps/web/src/components/w3/Chrome.tsx	2026-12-11 15:14:36.581126300 +0800
+@@ -67,6 +67,12 @@
+ 
+       <span className="h-3 w-px bg-surface-line" />
+       <span>{blockCount} 个区块</span>
++      {state.lastAutoSavedAt ? (
++        <>
++          <span className="h-3 w-px bg-surface-line" />
++          <span>自动保存 {state.lastAutoSavedAt}</span>
++        </>
++      ) : null}
+       {selected > 0 ? (
+         <>
+           <span className="h-3 w-px bg-surface-line" />
+@@ -89,7 +95,10 @@
+         <span className={cn("rounded px-1.5 py-0.5", state.source === "live" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700")}>
+           {state.source === "live" ? "后端已连接" : "本地演示"}
+         </span>
+-        <span>⌘Z 撤销 · ⌘S 保存 · Del 删除</span>
++        <span>
++          ⌘Z 撤销 · ⌘S 保存 · Alt+↑↓ 排序 · Del 删除
++          {state.autoSave && state.source === "live" ? " · 自动保存已开启" : ""}
++        </span>
+       </span>
+     </div>
+   );

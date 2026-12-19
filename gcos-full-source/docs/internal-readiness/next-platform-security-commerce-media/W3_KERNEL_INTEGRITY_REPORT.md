@@ -3,8 +3,8 @@
 - 任务：`GCOS-NEXT-PLATFORM-SECURITY-COMMERCE-AND-MEDIA-CLOSURE-001` 回归守卫 · WP-1（只读核查）
 - 负责人：w3-lead
 - 性质：**只读核查**，未改任何源码 / 配置 / DB / 迁移，未执行任何 Git 操作、未写 I 盘
-- 权威工作区（E）：`E://AI智能//2026-11-27-22-41-29//GCOS_WORKSPACE_20261127`
-- 只读参考克隆：`C://Users//Administrator//gcos_git_work//gcos_remediation_clone//gcos-full-source`
+- 权威工作区（E）：`<AUTHORITY_WORKSPACE>`
+- 只读参考克隆：`<USER_HOME>//gcos_git_work//gcos_remediation_clone//gcos-full-source`
 - 快照时间：2026-12-16 13:24:21 +08:00（内核复核；并行改动仍在进行，见 §5 说明）
 - 证据：`evidence/w3/kernel_files_hashes.tsv`、`evidence/w3/public_surface_adjacent_hashes.tsv`、`evidence/w3/official_hashes.tsv`、`evidence/w3/round_diff_vs_clone.tsv`、`evidence/w3/snapshot_meta.txt`
 

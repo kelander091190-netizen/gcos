@@ -2,8 +2,8 @@
 
 - 作者：security-lead｜性质：**只读**独立核验（未改源码/Migration/配置、未做 Git 写操作、未写 I 盘）
 - 核验时间：2026-12-17（UTC 11:xxZ 起的只读扫描；下述 `git ls-remote` 为当时实测）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（**无 `.git`**，实测 `ls -d .git` → none）
-- Git 交付克隆：`C:\Users\Administrator\gcos_git_work\gcos_remediation_clone\gcos-full-source`（只读查询）
+- 权威工作区：`<AUTHORITY_WORKSPACE>`（**无 `.git`**，实测 `ls -d .git` → none）
+- Git 交付克隆：`<USER_HOME>\gcos_git_work\gcos_remediation_clone\gcos-full-source`（只读查询）
 
 ## 1. Git 基线（如实记录与 team-lead 给定基线的差异）
 

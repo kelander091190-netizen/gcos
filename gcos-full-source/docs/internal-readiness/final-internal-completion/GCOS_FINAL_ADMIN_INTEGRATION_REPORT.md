@@ -2,7 +2,7 @@
 
 - 任务：新总任务工作流 6/12（GCOS 最终内部完成矩阵配套）
 - 角色：social-frontend-researcher · 性质：**严格 READ_ONLY**（不改源码/Migration/DB/配置；不做 Git、不写 I 盘、不连生产）
-- 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（bash 用 `E:/...`）；当前 `apps/web/src` 与 `apps/api/src`。
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`（bash 用 `E:/...`）；当前 `apps/web/src` 与 `apps/api/src`。
 - 输入：`next-platform-completion-commercial-closure/GCOS_MERCHANT_PLATFORM_ADMIN_REPORT.md`（33 页、20/11/2）、`FRONTEND_BACKEND_API_ALIGNMENT.csv`、`docs/dual-admin-acceptance/00_交付索引与判定.md`（"前端 203 端点中 169 条精确匹配"出处）。
 - 方法：Python 脚本静态解析 `api-endpoints.ts`（API_PATHS 303 项 / API_OPERATIONS 300 条）+ 57 个 `*.controller.ts` 的 `@Controller`/`@Get|Post|Put|Patch|Delete` 装饰器（405 条唯一路由），按 (method, 规范化 path) 交叉匹配；页面级 Read/Grep 复核；已修 3 页只做回归确认。**未连生产、未跑浏览器 E2E；静态证据≠运行态验收。**
 

@@ -49,7 +49,7 @@
 
 ---
 
-## 3. 校正三：E 源与 `I:\GCOS\CURRENT` 的三个捕获后文档差异
+## 3. 校正三：E 源与 `<BACKUP_ROOT>\CURRENT` 的三个捕获后文档差异
 
 **明确记录**：E 源与 I 盘 CURRENT 在以下 3 份文档上存在差异，均因文档在 05:25:27 备份捕获点之后被编辑、而 CURRENT 保留捕获点版本所致：
 
@@ -60,7 +60,7 @@
 | `E_SECURITY_RELIABILITY/08_EVIDENCE_INDEX.md` | `2f302e90097e` | `051847fa4893` | 同上 |
 
 **口径**：
-- `I:\GCOS\CURRENT` 保留 **05:25 捕获点版本**，是该捕获点的可恢复镜像（retention=1）。
+- `<BACKUP_ROOT>\CURRENT` 保留 **05:25 捕获点版本**，是该捕获点的可恢复镜像（retention=1）。
 - 捕获点备份完整性已由 QA 独立证明：44/44、35/35、58,866 权威路径 0 漂移。
 - **GitHub（`kelander091190-netizen/gcos` main）已包含最终交付文件**，包括本(errata)及修正后的 02/03/MANIFEST；最终态以 E 源 + GitHub 为准。
 - **不得声称 CURRENT 与 E 源全部当前文件完全一致**——上述 3 份为已知时效差；QA 33–42 证据与本轮 errata 同为捕获后产物，位于 58,866 权威清单之外。

@@ -66,11 +66,11 @@ db.env key APP_PASSWORD
 
 ## 5. 计划目标状态
 
-`ERRATA_SRC5_LIFECYCLE_DESIGN.md` 规划 `C:/Users/Administrator/.gcos_secrets/app-db.env`，单键 `APP_DB_PASSWORD`，用于 `gcos_app`。实际检查：
+`ERRATA_SRC5_LIFECYCLE_DESIGN.md` 规划 `<USER_HOME>/.gcos_secrets/app-db.env`，单键 `APP_DB_PASSWORD`，用于 `gcos_app`。实际检查：
 
 ```text
-C:/Users/Administrator/.gcos_secrets: NOT EXISTS
-C:/Users/Administrator/.gcos_secrets/app-db.env: NOT EXISTS
+<USER_HOME>/.gcos_secrets: NOT EXISTS
+<USER_HOME>/.gcos_secrets/app-db.env: NOT EXISTS
 ```
 
 因此目标状态尚未实施。

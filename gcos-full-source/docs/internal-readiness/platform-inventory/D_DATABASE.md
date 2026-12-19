@@ -2,7 +2,7 @@
 
 - 角色: db-lead（A 组，本文件唯一所有权）
 - 阶段: 全平台现状盘点（只读），生成时间 2026-12-15
-- 权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（唯一来源）
+- 权威源: `<AUTHORITY_WORKSPACE>`（唯一来源）
 - 基线 HEAD: `1d5b58cda4935b05a58b68177f8ff899f2429ff7`（team-lead 已核对；**本地权威工作区未初始化 git，无法本地 `git rev-parse`，按 team-lead 提供值记录**）
 - 性质: **只读**。未改任何源码/配置/Migration，未连生产 DB，未执行任何 Migration。
 - 判定口径: FILE_CREATION_ONLY ≠ 隔离验证 ≠ 账本注册 ≠ 生产执行；InMemory ≠ PG 持久化；shadow/INTERNAL_SIMULATION 不计真实能力。

@@ -90,7 +90,7 @@ Catalog 计数：tables 33、indexes 103、constraints 191、functions 33、trig
 
 | 项目 | 结果 |
 |---|---|
-| 备份文件 | `C:/Users/Administrator/.gcos_pg16_env/pre_T1T12_002_20261129_182033.dump` |
+| 备份文件 | `<USER_HOME>/.gcos_pg16_env/pre_T1T12_002_20261129_182033.dump` |
 | 生成时间 | `2026-11-29 18:20:33 +0800` |
 | 大小 | `203,416` 字节 |
 | SHA-256 | `86a0f4d0ecb144356484c1d2fc12758d3938c6721387b530e099a2d72ddb09a2` |
@@ -147,7 +147,7 @@ pnpm --dir apps/api exec vitest run src/cart/cart.postgres.integration.test.ts \
 
 ### 5.2 作者环境变量错误
 
-隔离环境凭证文件 `C:/Users/Administrator/.gcos_pg16_env/db.env` 为 CRLF 格式。首次执行时我直接 `source` 该文件，导致 `APP_DB_PASSWORD` 末尾带入 `\r`，从而令 `gcos_app` 认证失败。只读检查显示两行凭证均带尾随 CR；这是作者命令错误，不是数据库角色密码错误或源码错误。
+隔离环境凭证文件 `<USER_HOME>/.gcos_pg16_env/db.env` 为 CRLF 格式。首次执行时我直接 `source` 该文件，导致 `APP_DB_PASSWORD` 末尾带入 `\r`，从而令 `gcos_app` 认证失败。只读检查显示两行凭证均带尾随 CR；这是作者命令错误，不是数据库角色密码错误或源码错误。
 
 由于下述残留已触发停止条件，我**没有**用去除 CR 的凭证重跑 CART-T1。
 

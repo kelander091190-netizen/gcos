@@ -15,7 +15,7 @@ import { MfaPolicyService, type HighRiskOperation, type MfaScope } from './mfa-p
 import { readMfaEnforcementMode, type MfaEnforcementMode } from './mfa-enforcement-mode';
 import { hashToken } from './crypto';
 import { PLATFORM_SESSION_COOKIE } from '../platform/platform.guard';
-import { StepUpService, type StepUpContext } from './step-up.service';
+import { StepUpService, type StepUpContext, type StepUpTarget } from './step-up.service';
 import { apiError } from '../common/api-error';
 
 export const MFA_STEP_UP = 'phase6_mfa_step_up';
@@ -26,6 +26,50 @@ export const RequireMfaStepUp = (operation: HighRiskOperation) =>
 export const HIGH_RISK_STEP_UP = 'phase18_high_risk_step_up';
 export const RequireHighRiskStepUp = (operation: HighRiskOperation) =>
   SetMetadata(HIGH_RISK_STEP_UP, operation);
+
+/**
+ * AUDIT-5.1: build the server-authoritative operation target for a live HTTP
+ * request. Called by the consuming interceptor from the real ExecutionContext
+ * so the target cannot be forged by the client. Route is the Express route
+ * template (stable across requests); handler is ClassName.methodName so two
+ * handlers sharing one operation never share a ticket.
+ */
+export function serverStepUpTarget(
+  operation: HighRiskOperation,
+  req: {
+    method?: string;
+    route?: { path?: string };
+    baseUrl?: string;
+    originalUrl?: string;
+    path?: string;
+    params?: Record<string, string>;
+    query?: Record<string, unknown>;
+  },
+  handlerIdentity: string,
+): StepUpTarget {
+  const routePath =
+    req.route?.path ??
+    (typeof req.originalUrl === 'string' ? req.originalUrl.split('?')[0] : req.path ?? '');
+  const fullRoute = `${req.baseUrl ?? ''}${routePath === '/' && req.baseUrl ? '' : routePath}`;
+  const query: Record<string, string | string[]> = {};
+  for (const [k, v] of Object.entries(req.query ?? {})) {
+    if (typeof v === 'string') query[k] = v;
+    else if (Array.isArray(v)) query[k] = v.filter((x): x is string => typeof x === 'string');
+    else if (v !== undefined && v !== null) query[k] = String(v);
+  }
+  const params = req.params ?? {};
+  const resourceId =
+    params.id ?? params.orderNo ?? params.refundId ?? params.requestId ?? params.cartId ?? undefined;
+  return {
+    operation,
+    handler: handlerIdentity,
+    method: (req.method ?? 'GET').toUpperCase(),
+    route: fullRoute,
+    path: params as Record<string, string>,
+    query,
+    ...(resourceId ? { resourceId: String(resourceId) } : {}),
+  };
+}
 
 /**
  * Handlers that MUST stay reachable for a forced role that has not enrolled
@@ -157,10 +201,14 @@ export class MfaEnforcementInterceptor implements NestInterceptor {
           : typeof bodyTicket === 'string'
             ? bodyTicket
             : undefined;
-      // STEP_UP-003: pass the actual request body so a ticket committed to
-      // critical params at challenge time is verified here. `consume` is
+      // AUDIT-5.1: build the authoritative target from the live request and
+      // handler identity (server-side only). This binds method/route/handler/
+      // path/query/resource so a ticket cannot be replayed against a different
+      // operation target. STEP_UP-003 body binding still applies. `consume` is
       // awaited so a failed SUCCESS audit denies the HTTP request itself.
-      await this.stepUp.consume(ticket, stepUpContext, highRisk, req.requestId, req.body);
+      const handlerIdentity = `${context.getClass().name}.${context.getHandler().name}`;
+      const target = serverStepUpTarget(highRisk, req as never, handlerIdentity);
+      await this.stepUp.consume(ticket, stepUpContext, highRisk, req.requestId, req.body, target);
     }
 
     // Legacy Phase 6/17 gates remain mode-dependent. The Phase 18 high-risk

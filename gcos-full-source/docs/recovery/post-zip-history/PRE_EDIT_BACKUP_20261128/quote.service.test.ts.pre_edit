@@ -1,0 +1,402 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Pool, PoolClient } from 'pg';
+import type { AuthContext } from '../auth/session.guard';
+import { QuoteService } from './quote.service';
+import type { CreateQuoteDto, ConsumeQuoteDto } from './quote.dto';
+
+/**
+ * S1-B Quote service orchestration tests — MOCK pool, NO PostgreSQL.
+ *
+ * These tests verify application-layer logic (token handling, idempotency
+ * branches, trusted amount source, transaction boundary, DB-function call
+ * contracts). They do NOT prove the DB functions exist or that a real
+ * PostgreSQL integration passes — that requires the separately-authorized
+ * increment SQL patch and a live test database (U-6).
+ */
+
+const AUTH: AuthContext = {
+  userId: '01J00000000000000000000001',
+  tenantId: '01J00000000000000000000002',
+  role: 'OWNER',
+  sessionId: '01J00000000000000000000003',
+};
+
+const PRODUCT = {
+  id: '01J00000000000000000000004',
+  name: 'Test Digital Product',
+  description: 'desc',
+  amount_minor: '1000',
+  pricing_currency: 'USD',
+};
+
+interface QueryCall {
+  sql: string;
+  params: unknown[];
+}
+
+function makeFakePool(
+  handler: (call: QueryCall, callIndex: number) => { rows: unknown[]; rowCount?: number },
+) {
+  const calls: QueryCall[] = [];
+  const client = {
+    query: vi.fn(async (sql: string, params?: unknown[]) => {
+      const call: QueryCall = { sql, params: params ?? [] };
+      calls.push(call);
+      const res = handler(call, calls.length - 1);
+      return {
+        rows: res.rows,
+        rowCount: res.rowCount ?? res.rows.length,
+        command: 'SELECT',
+        fields: [],
+      };
+    }),
+    release: vi.fn(),
+  } as unknown as PoolClient;
+  const pool = {
+    connect: vi.fn(async () => client),
+    query: vi.fn(async (sql: string, params?: unknown[]) => {
+      const call: QueryCall = { sql, params: params ?? [] };
+      calls.push(call);
+      const res = handler(call, calls.length - 1);
+      return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
+    }),
+  } as unknown as Pool;
+  return { pool, calls, client };
+}
+
+function quoteRow(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    id: '01J00000000000000000000010',
+    status: 'active',
+    idempotency_key: 'key-1',
+    request_hash: 'a'.repeat(64),
+    product_amount_minor: '1000',
+    buyer_platform_fee_minor: '0',
+    buyer_payable_total_minor: '1000',
+    merchant_commission_minor: '0',
+    merchant_net_amount_minor: '1000',
+    pricing_currency: 'USD',
+    product_id: PRODUCT.id,
+    product_name_snapshot: PRODUCT.name,
+    product_desc_snapshot: PRODUCT.description,
+    product_amount_snapshot: '1000',
+    product_currency_snapshot: 'USD',
+    expires_at: new Date(Date.now() + 30 * 60 * 1000),
+    consumed_order_id: null,
+    ...overrides,
+  };
+}
+
+const QID = '01J00000000000000000000010';
+const CREATE_DTO: CreateQuoteDto = { productId: PRODUCT.id, idempotencyKey: 'key-1' };
+
+/** Route a query to the right canned result based on SQL content. */
+function defaultHandler(existingQuote: Record<string, unknown> | null, insertConflict: boolean) {
+  return ({ sql }: QueryCall): { rows: unknown[]; rowCount?: number } => {
+    if (/FROM product\b/.test(sql)) return { rows: [PRODUCT] };
+    if (/FROM approved_currency/.test(sql)) return { rows: [{ code: 'USD' }] };
+    if (/INSERT INTO quote/.test(sql)) return { rows: [], rowCount: insertConflict ? 0 : 1 };
+    if (/FROM quote WHERE/.test(sql) && existingQuote) return { rows: [existingQuote] };
+    if (/gcos_quote_access_create/.test(sql)) return { rows: [{}] };
+    if (/gcos_quote_access_revoke/.test(sql)) return { rows: [], rowCount: 0 };
+    if (/gcos_quote_order_finalize/.test(sql)) {
+      return {
+        rows: [
+          {
+            new_status: 'consumed',
+            consumed_order_id_out: '01J00000000000000000000020',
+            request_hash_out: 'b'.repeat(64),
+          },
+        ],
+      };
+    }
+    if (/gcos_quote_access_lookup/.test(sql)) {
+      return { rows: [{ tenant_id: AUTH.tenantId }] };
+    }
+    if (/SELECT id, status, expires_at, consumed_order_id, product_name_snapshot/.test(sql)) {
+      return { rows: [quoteRow()] };
+    }
+    return { rows: [] };
+  };
+}
+
+describe('QuoteService.createQuote (A1, D1, D4)', () => {
+  let service: QuoteService;
+  beforeEach(() => {});
+
+  it('first create returns plaintext token ONCE with credentialDelivered:true', async () => {
+    const { pool, calls, client } = makeFakePool(defaultHandler(null, false));
+    service = new QuoteService(pool);
+    const result = await service.createQuote(CREATE_DTO, AUTH, 'req-1');
+
+    expect(result.credentialDelivered).toBe(true);
+    if (result.credentialDelivered) {
+      expect(result.accessToken.length).toBeGreaterThanOrEqual(40);
+      // Token is high-entropy and not the hash.
+      expect(result.accessToken).not.toMatch(/^[0-9a-f]{64}$/);
+    }
+    // Single transaction: BEGIN + SET LOCAL tenant/user are issued by withTenant.
+    const sqls = calls.map((c) => c.sql);
+    expect(sqls.some((s) => s === 'BEGIN')).toBe(true);
+    expect(sqls.some((s) => s === 'COMMIT')).toBe(true);
+    expect(sqls.some((s) => s.includes('set_config'))).toBe(true);
+    // Quote and Access are created in the SAME transaction (same single client).
+    expect(sqls.some((s) => /INSERT INTO quote/.test(s))).toBe(true);
+    expect(sqls.some((s) => /gcos_quote_access_create/.test(s))).toBe(true);
+    expect(client.release).toHaveBeenCalled();
+  });
+
+  it('same-key replay returns credentialDelivered:false and NO plaintext token', async () => {
+    const { pool } = makeFakePool(
+      defaultHandler(quoteRow({ request_hash: requestHashOf(PRODUCT.id) }), true),
+    );
+    service = new QuoteService(pool);
+    const result = await service.createQuote(CREATE_DTO, AUTH, 'req-2');
+
+    expect(result.credentialDelivered).toBe(false);
+    if (!result.credentialDelivered) {
+      expect(result).not.toHaveProperty('accessToken');
+      expect(result.message).toContain('无法恢复');
+    }
+  });
+
+  it('never sends a plaintext token or token_hash as a client-supplied create field', async () => {
+    const { pool, calls } = makeFakePool(defaultHandler(null, false));
+    service = new QuoteService(pool);
+    await service.createQuote(CREATE_DTO, AUTH, 'req-3');
+    const insert = calls.find((c) => /INSERT INTO quote/.test(c.sql))!;
+    // tenant_id written is the SERVER-SESSION tenant (from AuthContext), never a DTO field.
+    const params = insert.params as unknown[];
+    expect(params[1]).toBe(AUTH.tenantId);
+    // 5th param (index 4) is product amount from the DB product row, not client DTO.
+    expect(params[4]).toBe('1000');
+  });
+
+  it('passes token_hash (64-hex) to the create facade, never plaintext', async () => {
+    const { pool, calls } = makeFakePool(defaultHandler(null, false));
+    service = new QuoteService(pool);
+    await service.createQuote(CREATE_DTO, AUTH, 'req-4');
+    const createCall = calls.find((c) => /gcos_quote_access_create/.test(c.sql))!;
+    const tokenHash = createCall.params[0] as string;
+    expect(tokenHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+import { hashToken as hashTokenForTest } from '../auth/crypto';
+import { createHash } from 'node:crypto';
+
+function requestHashOf(productId: string, regionCode?: string): string {
+  return createHash('sha256')
+    .update(JSON.stringify({ productId, regionCode: regionCode ?? null }))
+    .digest('hex');
+}
+
+function consumeHandler(quote: Record<string, unknown>) {
+  return ({ sql }: QueryCall): { rows: unknown[]; rowCount?: number } => {
+    if (/FROM quote WHERE/.test(sql)) return { rows: [quote] };
+    if (/gcos_quote_order_finalize/.test(sql)) {
+      return {
+        rows: [
+          {
+            new_status: 'consumed',
+            consumed_order_id_out: '01J00000000000000000000020',
+            request_hash_out: hashTokenForTest('order-req-1'),
+          },
+        ],
+      };
+    }
+    return { rows: [] };
+  };
+}
+
+describe('QuoteService.consumeQuote (A2, OPEN-2, D3)', () => {
+  it('derives p_amount_minor from the persisted Quote snapshot, not client', async () => {
+    const { pool, calls } = makeFakePool(consumeHandler(quoteRow()));
+    const service = new QuoteService(pool);
+    const dto: ConsumeQuoteDto = {
+      buyerEmail: 'Buyer@Example.com',
+      requestId: 'order-req-1',
+      accessToken: 'plaintext-access-token-value',
+    };
+    await service.consumeQuote('01J00000000000000000000010', dto, AUTH, 'req-5');
+    const finalize = calls.find((c) => /gcos_quote_order_finalize/.test(c.sql))!;
+    // Param index 5 = p_amount_minor; must equal product_amount_minor snapshot (1000).
+    expect(finalize.params[5]).toBe('1000');
+    // Buyer email normalized.
+    expect(finalize.params[4]).toBe('buyer@example.com');
+  });
+
+  it('legal replay of an already-consumed quote does not call finalize', async () => {
+    const { pool, calls } = makeFakePool(
+      consumeHandler(
+        quoteRow({
+          status: 'consumed',
+          consumed_order_id: '01J00000000000000000000020',
+          request_hash: hashTokenForTest('order-req-1'),
+        }),
+      ),
+    );
+    const service = new QuoteService(pool);
+    const dto: ConsumeQuoteDto = {
+      buyerEmail: 'buyer@example.com',
+      requestId: 'order-req-1',
+      accessToken: 'plaintext-access-token-value',
+    };
+    const result = await service.consumeQuote('01J00000000000000000000010', dto, AUTH, 'req-6');
+    expect(result.newStatus).toBe('consumed');
+    expect(result.consumedOrderId).toBe('01J00000000000000000000020');
+    expect(calls.some((c) => /gcos_quote_order_finalize/.test(c.sql))).toBe(false);
+  });
+});
+
+describe('QuoteService.revokeAccess (A5, pending DB patch)', () => {
+  it('calls the revoke facade and treats 0 rows as idempotent success', async () => {
+    const { pool, calls } = makeFakePool(defaultHandler(null, false));
+    const service = new QuoteService(pool);
+    const result = await service.revokeAccess(
+      '01J00000000000000000000010',
+      { accessToken: 'plaintext-access-token-value' },
+      AUTH,
+      'req-7',
+    );
+    expect(result.revoked).toBe(true);
+    expect(calls.some((c) => /gcos_quote_access_revoke/.test(c.sql))).toBe(true);
+  });
+});
+
+/* ==================== S1-B security-remediation additions ====================
+ * These Mock-pool tests extend coverage for the scenarios required by
+ * GCOS-MVP05-S1-B-SECURITY-REMEDIATION-001 §4. They validate APPLICATION-layer
+ * orchestration only — NOT PostgreSQL concurrency, RLS or DB-function behavior.
+ */
+
+/** Handler that throws a pg-like error on a matched SQL fragment. */
+function throwingHandler(
+  sqlMatch: RegExp,
+  error: Record<string, unknown>,
+  base = defaultHandler(null, false),
+) {
+  return (call: QueryCall, _idx: number) => {
+    if (sqlMatch.test(call.sql)) throw error;
+    return base(call);
+  };
+}
+
+describe('A1 create — idempotency conflict / rollback / currency fail-closed', () => {
+  const DTO2: CreateQuoteDto = {
+    productId: PRODUCT.id,
+    idempotencyKey: 'key-diff-content',
+  };
+
+  it('same key + different request content -> 409 (QUOTE_IDEMPOTENCY_CONFLICT)', async () => {
+    // Existing row has a request_hash that does NOT match our product/region.
+    const existing = quoteRow({ request_hash: 'f'.repeat(64) });
+    const { pool } = makeFakePool(defaultHandler(existing, true));
+    const service = new QuoteService(pool);
+    await expect(service.createQuote(DTO2, AUTH, 'req-409')).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('Access creation failure rolls back the whole transaction (no orphan Quote)', async () => {
+    const { pool, calls } = makeFakePool(
+      throwingHandler(/gcos_quote_access_create/, {
+        code: 'XX000',
+        message: 'access create exploded',
+      }),
+    );
+    const service = new QuoteService(pool);
+    await expect(service.createQuote(DTO2, AUTH, 'req-rb')).rejects.toMatchObject({ status: 500 });
+    // withTenant issues ROLLBACK on any thrown error; no COMMIT may follow the INSERT.
+    const sqls = calls.map((c) => c.sql);
+    expect(sqls).toContain('ROLLBACK');
+    expect(sqls).not.toContain('COMMIT');
+    expect(sqls.some((s) => /INSERT INTO quote/.test(s))).toBe(true);
+  });
+
+  it('approved_currency not listed -> fail-closed, no quote INSERT', async () => {
+    const handler = ({ sql }: QueryCall) => {
+      if (/FROM product\b/.test(sql)) return { rows: [PRODUCT] };
+      if (/FROM approved_currency/.test(sql)) return { rows: [{ code: 'JPY' }] }; // USD not approved
+      return { rows: [] };
+    };
+    const { pool, calls } = makeFakePool(handler);
+    const service = new QuoteService(pool);
+    await expect(service.createQuote(DTO2, AUTH, 'req-cur')).rejects.toBeDefined();
+    expect(calls.some((c) => /INSERT INTO quote/.test(c.sql))).toBe(false);
+    expect(calls.map((c) => c.sql)).toContain('ROLLBACK');
+  });
+
+  it('first create and replay carry distinct credentialDelivered semantics', async () => {
+    // First: token present + credentialDelivered true.
+    const { pool: p1 } = makeFakePool(defaultHandler(null, false));
+    const first = await new QuoteService(p1).createQuote(CREATE_DTO, AUTH, 'a');
+    expect(first.credentialDelivered).toBe(true);
+    // Replay: no token + false.
+    const existing = quoteRow({ request_hash: requestHashOf(PRODUCT.id) });
+    const { pool: p2 } = makeFakePool(defaultHandler(existing, true));
+    const replay = await new QuoteService(p2).createQuote(CREATE_DTO, AUTH, 'b');
+    expect(replay.credentialDelivered).toBe(false);
+    expect(replay).not.toHaveProperty('accessToken');
+  });
+});
+
+describe('A2 consume — amount 422 / conflict 409', () => {
+  const DTO = (): ConsumeQuoteDto => ({
+    buyerEmail: 'buyer@example.com',
+    requestId: 'order-req-1',
+    accessToken: 'plaintext-access-token-value',
+  });
+
+  it('persisted product_amount_minor != product_amount_snapshot -> 422', async () => {
+    // Tampered snapshot: principal 1000 != snapshot 999.
+    const q = quoteRow({ product_amount_minor: '1000', product_amount_snapshot: '999' });
+    const { pool, calls } = makeFakePool(consumeHandler(q));
+    const service = new QuoteService(pool);
+    await expect(service.consumeQuote(QID, DTO(), AUTH, 'req-422')).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(calls.some((c) => /gcos_quote_order_finalize/.test(c.sql))).toBe(false);
+  });
+
+  it('different requestHash on consumed quote -> 409 conflict', async () => {
+    const q = quoteRow({
+      status: 'consumed',
+      consumed_order_id: '01J00000000000000000000099',
+      request_hash: hashTokenForTest('some-other-request'),
+    });
+    const { pool, calls } = makeFakePool(consumeHandler(q));
+    const service = new QuoteService(pool);
+    await expect(service.consumeQuote(QID, DTO(), AUTH, 'req-c409')).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(calls.some((c) => /gcos_quote_order_finalize/.test(c.sql))).toBe(false);
+  });
+});
+
+describe('A5 revoke — idempotency & no reactivation (application contract)', () => {
+  it('0-row revoke is idempotent success', async () => {
+    const { pool, calls } = makeFakePool(
+      throwingHandler(/^never$/, {}), // no throws; base returns 0 rows for revoke
+    );
+    const service = new QuoteService(pool);
+    const result = await service.revokeAccess(
+      QID,
+      { accessToken: 'plaintext-access-token-value' },
+      AUTH,
+      'req-idem',
+    );
+    expect(result.revoked).toBe(true);
+    expect(calls.some((c) => /gcos_quote_access_revoke/.test(c.sql))).toBe(true);
+  });
+
+  it('revoke then same-content create retry never calls access-create (no reactivation)', async () => {
+    // After revoke, a same-key create goes through the REPLAY branch (INSERT
+    // conflict) which returns existing state and MUST NOT grant a new token or
+    // call gcos_quote_access_create — D1/D4 no-reactivation, app-layer contract.
+    const existing = quoteRow({ request_hash: requestHashOf(PRODUCT.id) });
+    const { pool, calls } = makeFakePool(defaultHandler(existing, true));
+    const service = new QuoteService(pool);
+    const result = await service.createQuote(CREATE_DTO, AUTH, 'req-noreact');
+    expect(result.credentialDelivered).toBe(false);
+    expect(calls.some((c) => /gcos_quote_access_create/.test(c.sql))).toBe(false);
+  });
+});

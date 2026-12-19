@@ -2,9 +2,9 @@
 
 - 角色：`data-integrity-impl`（团队 `gcos-phase31-impl`）
 - 时间：2026-12-13T08:35:57Z
-- 唯一权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 唯一权威工作区：`<AUTHORITY_WORKSPACE>`
 - 授权范围：用户显式授权“账本验证器修复”与“0043/0044 隔离执行”两项
-- 未执行：git commit/push、更新 `I:/GCOS/CURRENT`、生产库连接、模式切换（memory→postgres）
+- 未执行：git commit/push、更新 `<BACKUP_ROOT>/CURRENT`、生产库连接、模式切换（memory→postgres）
 
 ---
 
@@ -36,20 +36,20 @@
 
 ### 2.2 修改文件（绝对路径）
 
-1. `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/scripts/migration_ledger_successor.py`
+1. `<AUTHORITY_WORKSPACE>/scripts/migration_ledger_successor.py`
    - `Registry.__init__/from_successor_sql` 新增 `validate_sha: bool = True`（向后兼容）；验证器/执行器以 `validate_sha=False` 构造，避免首个不匹配即抛异常。
    - 行数约束由字面量 `48/24` 改为结构不变量：`UP 行数 == DOWN 行数`，两方向 `step_order` 必须恰为 `1..N`；不再拒绝账本扩容，同时不放松任何 SHA 校验。
    - 新增 `audit_registry_file_sha(registry, root)`：对每一行重新计算 SHA-256 并与 `expected_sha256` 比对，返回 `(all_match, mismatch_details, checked_count)`；不短路、不可读文件按失败处理。
 
-2. `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/scripts/verify-migration-ledger-v2.py`
+2. `<AUTHORITY_WORKSPACE>/scripts/verify-migration-ledger-v2.py`
    - 删除 `FILE_SHA_48` 硬编码，改为 `PASS/FAIL FILE_SHA: checked=N/N mismatches=[...]`，差异含 `migration_key / file / expected / actual`。
    - 顶层语句重构为 `run_verification()` + `main()`，使篡改测试可在进程内替换路径后复跑；证据日志写入失败不再吞掉校验结果。
    - 新增 `EXECUTOR_NO_FAKE_SHA` 检查，防止执行器把结果改回硬编码 `True`。
 
-3. `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/scripts/migration_ledger_executor_v2.py`
+3. `<AUTHORITY_WORKSPACE>/scripts/migration_ledger_executor_v2.py`
    - `verify_registry()` 调用 `audit_registry_file_sha`，返回 `file_sha_checked / file_sha_total / file_sha_all_match / file_sha_mismatches / result`，删除硬编码 `True`。
 
-4. `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/scripts/test_migration_ledger_successor.py`
+4. `<AUTHORITY_WORKSPACE>/scripts/test_migration_ledger_successor.py`
    - 新增 `FileShaAuditTests` 4 项测试：干净 registry 全通过、篡改 expected SHA 返回 FAIL + 完整 diff、验证器整轮运行对篡改返回 FAIL、执行器 `verify_registry()` 对篡改返回 FAIL。
 
 ### 2.3 验证结果（真实运行）

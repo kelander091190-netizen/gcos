@@ -1,0 +1,362 @@
+{
+  "workstream": "C",
+  "result": "PASS",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "api": "http://127.0.0.1:3102/api/v1",
+  "principals": {
+    "platform_admin": "6TC51PWVMJ3XVCPVMN8RS0B61Y",
+    "platform_support": "WH0C55SZ7AMATYE194E9VH5YP1"
+  },
+  "fixtures": {
+    "hist-session": {
+      "tenantId": "F3VDMR8Y20QF5WNGR30WEHWGC5",
+      "userId": "NA56DNPNPAYMNCTY1ZCENVX81B",
+      "email": "p10c-hist-session-1796583090933203@example.invalid",
+      "membership": false,
+      "session": true,
+      "lifecycle": false,
+      "deletedUser": false,
+      "deletedTenant": false
+    },
+    "hist-lifecycle": {
+      "tenantId": "52WWT1BMZDWKNGDDEA4JJSSCVB",
+      "userId": "BJDRDHZ6YJCHEASCKR5G79SZV2",
+      "email": "p10c-hist-lifecycle-1796583091060325@example.invalid",
+      "membership": false,
+      "session": false,
+      "lifecycle": true,
+      "deletedUser": false,
+      "deletedTenant": false
+    },
+    "arbitrary": {
+      "tenantId": "050S8D944PR1ZN7AHMP2FCAH9B",
+      "userId": "5ZGFH8RSGB3434JN6VCKY0GNJR",
+      "email": "p10c-arbitrary-1796583091190545@example.invalid",
+      "membership": false,
+      "session": false,
+      "lifecycle": false,
+      "deletedUser": false,
+      "deletedTenant": false
+    },
+    "deleted-user": {
+      "tenantId": "4QASV210CFGMVDTMF4BE042KVH",
+      "userId": "57BNVSEVC0E4KJHMT0PRE7XJMT",
+      "email": "p10c-deleted-user-1796583091321527@example.invalid",
+      "membership": false,
+      "session": true,
+      "lifecycle": false,
+      "deletedUser": true,
+      "deletedTenant": false
+    },
+    "deleted-tenant": {
+      "tenantId": "AEYAEPDF00KHN50RW82ZY7VSBZ",
+      "userId": "P6J1DQF1GYX5Q2Q65KP5BF496D",
+      "email": "p10c-deleted-tenant-1796583091450828@example.invalid",
+      "membership": false,
+      "session": true,
+      "lifecycle": false,
+      "deletedUser": false,
+      "deletedTenant": true
+    },
+    "active-membership": {
+      "tenantId": "ZXPN2QK6AH1ETED7TCF17V3N6F",
+      "userId": "TJDT5W62T8WETM33BHF28AW1ZT",
+      "email": "p10c-active-membership-1796583093092114@example.invalid",
+      "membership": true,
+      "session": false,
+      "lifecycle": false,
+      "deletedUser": false,
+      "deletedTenant": false
+    }
+  },
+  "checks": [
+    {
+      "name": "LEGAL_HOLD_HISTORICAL: fixtures have no active membership before API calls",
+      "result": "PASS",
+      "detail": {
+        "session_evidence_counts": "0:1:0:0",
+        "lifecycle_evidence_counts": "0:0:1:0",
+        "membership_count": 0
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_PERMISSION: PLATFORM_SUPPORT cannot hold a historical account",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "error": "PLATFORM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_TENANT_BOUNDARY: tenant/user pair must have durable relationship",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "error": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_TARGET: arbitrary and deleted targets rejected",
+      "result": "PASS",
+      "detail": {
+        "arbitrary": "NOT_SUPPORTED",
+        "deleted_user": "NOT_SUPPORTED",
+        "deleted_tenant": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_FAIL_CLOSED: rejected targets create no lifecycle or audit rows",
+      "result": "PASS",
+      "detail": {
+        "arbitrary": "0:0:0:0",
+        "deleted_user": "0:1:0:0",
+        "deleted_tenant": "0:1:0:0"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_HISTORICAL: app_session evidence permits real API legal hold",
+      "result": "PASS",
+      "detail": {
+        "response_state": "RETAINED",
+        "db_row": "RETAINED:true:P10C_SESSION_EVIDENCE_HOLD",
+        "relations_after": "0:1:1:1",
+        "audit": "LEGAL_HOLD_APPLIED:RETAINED"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_HISTORICAL: account_lifecycle evidence permits real API legal hold",
+      "result": "PASS",
+      "detail": {
+        "response_state": "RETAINED",
+        "db_row": "RETAINED:true:P10C_LIFECYCLE_EVIDENCE_HOLD",
+        "relations_after": "0:0:1:1",
+        "audit": "LEGAL_HOLD_APPLIED:RETAINED"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_REGRESSION: active membership remains accepted",
+      "result": "PASS",
+      "detail": {
+        "response_state": "RETAINED",
+        "relations_after": "1:0:1:1"
+      }
+    },
+    {
+      "name": "LEGAL_HOLD_LEAST_PRIVILEGE: role matrix and gcos_app RLS posture unchanged",
+      "result": "PASS",
+      "detail": {
+        "permissions": "PLATFORM_ADMIN:true\nPLATFORM_OWNER:true\nPLATFORM_SUPPORT:false\nPLATFORM_VIEWER:false",
+        "gcos_app_superuser_bypassrls": "false:false"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 8.7,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "6TC51PWVMJ3XVCPVMN8RS0B61Y",
+          "role": "PLATFORM_ADMIN",
+          "email": "p10c-admin-1796583090361318@example.invalid",
+          "display_name": "P10C PLATFORM_ADMIN",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read",
+            "platform:account:legal-hold",
+            "platform:account:recovery-approve"
+          ]
+        },
+        "request_id": "p10c-req-1796583090639650"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 3.98,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "WH0C55SZ7AMATYE194E9VH5YP1",
+          "role": "PLATFORM_SUPPORT",
+          "email": "p10c-support-1796583090648605@example.invalid",
+          "display_name": "P10C PLATFORM_SUPPORT",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p10c-req-1796583090929112"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/F3VDMR8Y20QF5WNGR30WEHWGC5/NA56DNPNPAYMNCTY1ZCENVX81B/legal-hold",
+      "status": 403,
+      "duration_ms": 3.21,
+      "response": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p10c-req-1796583091883069",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/050S8D944PR1ZN7AHMP2FCAH9B/NA56DNPNPAYMNCTY1ZCENVX81B/legal-hold",
+      "status": 403,
+      "duration_ms": 8.22,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p10c-req-1796583091886368",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/050S8D944PR1ZN7AHMP2FCAH9B/5ZGFH8RSGB3434JN6VCKY0GNJR/legal-hold",
+      "status": 403,
+      "duration_ms": 11.02,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p10c-req-1796583091894660",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/4QASV210CFGMVDTMF4BE042KVH/57BNVSEVC0E4KJHMT0PRE7XJMT/legal-hold",
+      "status": 403,
+      "duration_ms": 7.24,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p10c-req-1796583091905760",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/AEYAEPDF00KHN50RW82ZY7VSBZ/P6J1DQF1GYX5Q2Q65KP5BF496D/legal-hold",
+      "status": 403,
+      "duration_ms": 7.93,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p10c-req-1796583091913055",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/F3VDMR8Y20QF5WNGR30WEHWGC5/NA56DNPNPAYMNCTY1ZCENVX81B/legal-hold",
+      "status": 201,
+      "duration_ms": 16.95,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "F3VDMR8Y20QF5WNGR30WEHWGC5",
+          "userId": "NA56DNPNPAYMNCTY1ZCENVX81B",
+          "state": "RETAINED",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": true,
+          "retentionBasis": "P10C_SESSION_EVIDENCE_HOLD",
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T18:51:32.311Z",
+          "updatedAt": "2026-12-06T18:51:32.316Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p10c-req-1796583092302041"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/52WWT1BMZDWKNGDDEA4JJSSCVB/BJDRDHZ6YJCHEASCKR5G79SZV2/legal-hold",
+      "status": 201,
+      "duration_ms": 16.94,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "52WWT1BMZDWKNGDDEA4JJSSCVB",
+          "userId": "BJDRDHZ6YJCHEASCKR5G79SZV2",
+          "state": "RETAINED",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": true,
+          "retentionBasis": "P10C_LIFECYCLE_EVIDENCE_HOLD",
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T18:51:31.174Z",
+          "updatedAt": "2026-12-06T18:51:32.701Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p10c-req-1796583092688368"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/ZXPN2QK6AH1ETED7TCF17V3N6F/TJDT5W62T8WETM33BHF28AW1ZT/legal-hold",
+      "status": 201,
+      "duration_ms": 17.43,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "ZXPN2QK6AH1ETED7TCF17V3N6F",
+          "userId": "TJDT5W62T8WETM33BHF28AW1ZT",
+          "state": "RETAINED",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": true,
+          "retentionBasis": "P10C_ACTIVE_MEMBERSHIP_HOLD",
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T18:51:33.225Z",
+          "updatedAt": "2026-12-06T18:51:33.230Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p10c-req-1796583093216495"
+      }
+    }
+  ],
+  "fixture_note": "Identity/session/relationship fixtures were created by SQL in the isolated DB only; every legal-hold decision and state change was made through the real API."
+}

@@ -1,6 +1,6 @@
 # A/B/C 身份·租户·RBAC 只读盘点（GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001）
 
-> 性质：READ_ONLY。唯一权威源 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（源码）。
+> 性质：READ_ONLY。唯一权威源 `<AUTHORITY_WORKSPACE>`（源码）。
 > 未连接任何生产库/Provider；凡无源码可证者标 `UNKNOWN`。本文件不是 10 份正式交付物之一。
 
 ## 1) 范围与方法

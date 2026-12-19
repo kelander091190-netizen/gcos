@@ -1,0 +1,66 @@
+--- before/apps/api/src/website/public-website.service.test.ts
++++ after/apps/api/src/website/public-website.service.test.ts
+@@ -120,7 +120,7 @@
+       createDto(opts.tenantSuffix ?? 'a'),
+     );
+     const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await merchant.saveDraft(t.userId, t.tenantId, page.id, {
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+       blocks: opts.blocks ?? [{ type: 'text', v: 1, props: { text: 'hello' } }],
+       themeTokens: opts.theme ?? { brand: '#112233' },
+     });
+@@ -129,6 +129,18 @@
+   }
+ 
+   /* ------------------------- Published site readable -------------------- */
++
++
++  /** P29-FR-001: helper fetches server baseline before formal draft writes. */
++  async function saveWithVersion(
++    service: WebsiteService, userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown> },
++  ) {
++    const current = await service.getPage(userId, tenantId, pageId);
++    return service.saveDraft(userId, tenantId, pageId, {
++      ...dto, baseUpdatedAt: current.updated_at, requireVersion: true,
++    } as any);
++  }
+ 
+   it('A published website is readable anonymously; only public fields are returned', async () => {
+     const s = await setupPublishedSite({
+@@ -197,7 +209,7 @@
+   it('Re-publish reflects the new release; rollback reflects the rolled-back release', async () => {
+     const s = await setupPublishedSite({ blocks: [{ type: 'text', v: 1, props: { text: 'v1' } }] });
+     // Publish v2.
+-    await merchant.saveDraft(s.userId, s.tenantId, s.page.id, {
++    await saveWithVersion(merchant, s.userId, s.tenantId, s.page.id, {
+       blocks: [{ type: 'text', v: 1, props: { text: 'v2' } }],
+     });
+     await merchant.publish(s.userId, s.tenantId, s.site.id, {});
+@@ -244,7 +256,7 @@
+     const prod = await seedProduct(t.tenantId, t.storeId);
+     const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+     const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await merchant.saveDraft(t.userId, t.tenantId, page.id, {
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+       blocks: [{ type: 'product_card', v: 1, props: { productId: prod, price: '0.01' } }],
+     });
+     await merchant.publish(t.userId, t.tenantId, site.id, {});
+@@ -264,7 +276,7 @@
+     const prod = await seedProduct(t.tenantId, t.storeId, 'active');
+     const site = await merchant.createWebsite(t.userId, t.tenantId, createDto('a'));
+     const page = (await merchant.listPages(t.userId, t.tenantId, site.id))[0];
+-    await merchant.saveDraft(t.userId, t.tenantId, page.id, {
++    await saveWithVersion(merchant, t.userId, t.tenantId, page.id, {
+       blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
+     });
+     await merchant.publish(t.userId, t.tenantId, site.id, {});
+@@ -342,7 +354,7 @@
+     const unrefAFile = await seedQualifiedFile(a.tenantId, a.userId); // tenant A but not referenced
+     const site = await merchant.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await merchant.listPages(a.userId, a.tenantId, site.id))[0];
+-    await merchant.saveDraft(a.userId, a.tenantId, page.id, {
++    await saveWithVersion(merchant, a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'divider' }],
+     });
+     await merchant.publish(a.userId, a.tenantId, site.id, {});

@@ -26,7 +26,7 @@
 ## 3. 关键结论
 
 - 0032 Down **对非空 Phase 7 表是破坏性的**：Down 前必须先做逻辑备份。本阶段以真实 `pg_dump` / `pg_restore` 验证了恢复路径。
-- `pg_restore` 在 MSYS 环境需要 `MSYS_NO_PATHCONV=1`，否则路径被转换为 `C:/Users/ADMINI~1/...` 导致文件打不开；这是工具链路径转换问题，不是 migration 缺陷。
+- `pg_restore` 在 MSYS 环境需要 `MSYS_NO_PATHCONV=1`，否则路径被转换为 `<USER_HOME>/...` 导致文件打不开；这是工具链路径转换问题，不是 migration 缺陷。
 - 仅在隔离库执行；未在权威库或生产库做 Down。
 - 恢复的数据为 synthetic fixture，不包含真实身份资料或真实资金数据。
 

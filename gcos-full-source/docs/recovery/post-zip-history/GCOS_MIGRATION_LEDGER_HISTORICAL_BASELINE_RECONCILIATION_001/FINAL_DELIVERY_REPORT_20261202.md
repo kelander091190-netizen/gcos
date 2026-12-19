@@ -194,7 +194,7 @@ PHASE_UP_EXIT=0
 | 项目 | 实际值 |
 |---|---|
 | 备份编号 | `GCOS_BACKUP_20261202_180348` |
-| 备份路径 | `I:/GCOS/GCOS_BACKUP_20261202_180348` |
+| 备份路径 | `<BACKUP_ROOT>/GCOS_BACKUP_20261202_180348` |
 | 策略 | `GCOS-PERMANENT-BACKUP-POLICY-001`，`NON_DESTRUCTIVE (--no-prune)` |
 | 文件数量 | 10878 |
 | 总字节数 | 1,079,847,408 |

@@ -198,7 +198,7 @@ DELETE FROM public.ops_incident                WHERE id             = ANY($1::ch
 **第一次运行**（默认 reporter）：
 
 ```text
- RUN  v2.1.9 E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api
+ RUN  v2.1.9 <AUTHORITY_WORKSPACE>/apps/api
 
  ✓ src/unified/unified-postgres.integration.test.ts (8 tests) 132ms
 

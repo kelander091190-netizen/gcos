@@ -1,0 +1,34 @@
+--- docs/internal-readiness/phase28/before_snapshot/apps/web/src/components/w3/TopBar.tsx	2026-12-11 20:55:05.978337400 +0800
++++ apps/web/src/components/w3/TopBar.tsx	2026-12-11 20:59:09.625045100 +0800
+@@ -388,13 +388,24 @@
+             保存失败：{state.saveError.code} · {state.saveError.message} · request_id={state.saveError.requestId}
+             {state.saveError.retryable ? "（可重试）" : ""}
+           </span>
+-          <button
+-            type="button"
+-            onClick={() => void actions.save()}
+-            className="ml-auto rounded border border-red-300 bg-white px-2 py-0.5 text-[10px] text-red-700"
+-          >
+-            重试
+-          </button>
++          {state.saveState === "conflict" ? (
++            <button
++              type="button"
++              onClick={() => void actions.reloadServerDraft()}
++              title="用服务端最新版本替换本地草稿（会丢弃本地未保存修改）"
++              className="ml-auto rounded border border-red-300 bg-white px-2 py-0.5 text-[10px] text-red-700"
++            >
++              重新加载服务端版本
++            </button>
++          ) : (
++            <button
++              type="button"
++              onClick={() => void actions.save()}
++              className="ml-auto rounded border border-red-300 bg-white px-2 py-0.5 text-[10px] text-red-700"
++            >
++              重试
++            </button>
++          )}
+         </div>
+       ) : null}
+ 

@@ -1,0 +1,64 @@
+ 1 AUTH-001 | 未完成原因: 注册与唯一身份实现；但邮箱验证/滥用防护未落地，非完整账户闭环；后续：按缺口清单补齐并复验
+ 2 AUTH-002 | 未完成原因: 历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 实际提供 email-verification/request(58) 与 confirm(76)，service 含 iss
+ 3 AUTH-004 | 未完成原因: 历史矩阵标 NOT_IMPLEMENTED 系失真：account-security.controller.ts 提供 mfa/enroll(130)/confirm(138)/unbind(156)/recovery/request(17
+ 4 AUTH-006 | 未完成原因: 部分资料可改（商户 profile）；登录邮箱/密码修改未开放（历史 F-14 类）；后续：按缺口清单补齐并复验
+ 5 AUTH-007 | 未完成原因: 平台用户限制与身份申诉有内部实现；账户级限制/申诉闭环不完整；后续：按缺口清单补齐并复验
+ 6 AUTH-008 | 未完成原因: account-lifecycle 提供身份导出/删除编排，但 requestIdentityExport 源实现为 NOT_SUPPORTED_IN_SOURCE_IMPL 且仅身份资料；账户关闭与全量数据导出未闭合；后续：按缺口清单补齐
+ 7 TEN-003 | 未完成原因: 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）；后续：按缺口清单补齐并复验
+ 8 TEN-004 | 未完成原因: 平台用户角色可管理；团队邀请与商户细粒度 RBAC 不完整（历史 F-29）；后续：按缺口清单补齐并复验
+ 9 TEN-007 | 未完成原因: Tenant export scope and closure eligibility exist as domain logic; PG repository， API and signed export delivery still r
+10 ONB-001 | 未完成原因: 商户资料表单存在，但部分字段/审核联动不完整；后续：按缺口清单补齐并复验
+11 ONB-004 | 未完成原因: 商品类别字段存在，准入政策判定未建模；后续：按缺口清单补齐并复验
+12 ONB-005 | 未完成原因: 身份申诉有内部实现；商户复审申诉完整流程未闭合；后续：按缺口清单补齐并复验
+13 STORE-007 | 未完成原因: 主题预设与站点设置实现；深度品牌定制有限；后续：按缺口清单补齐并复验
+14 CAT-005 | 未完成原因: 委托需求表单元数据实现；完整委托表单体验有限；后续：按缺口清单补齐并复验
+15 BUY-010 | 未完成原因: 官网本地化实现；买家交易链路本地化不完整；后续：按缺口清单补齐并复验
+16 ORD-005 | 未完成原因: 委托履约阶段有源码与测试；完整里程碑为 P0.5 降级且运行态未验证；后续：按缺口清单补齐并复验
+17 ORD-007 | 未完成原因: Auto-accept decision protects open dispute and pending refund; no persistent scheduler/API wiring.
+18 ORD-009 | 未完成原因: 退款申请入口实现；真实退款受 Provider 阻断；后续：按缺口清单补齐并复验
+19 ORD-010 | 未完成原因: 订单沟通与争议内部实现；运行态与订单级消息关联未完全验证；后续：按缺口清单补齐并复验
+20 FEE-006 | 未完成原因: 退款冲回有源码与测试；真实资金冲回受 Provider 阻断；后续：按缺口清单补齐并复验
+21 FEE-007 | 未完成原因: Fee simulator is deterministic and explicitly non-monetary; no real Provider quote or settlement.
+22 PAY-003 | 未完成原因: 商户支付资格闸门部分实现（环境级）；Provider 能力级资格未建模；后续：按缺口清单补齐并复验
+23 PAY-008 | 未完成原因: 退款源码+隔离 PG16 通过；真实 Provider 退款受阻断；后续：按缺口清单补齐并复验
+24 PAY-014 | 未完成原因: 环境隔离与密钥管理边界部分实现；Provider 密钥轮换未闭合；后续：按缺口清单补齐并复验
+25 FIN-003 | 未完成原因: Three-way diff detection implemented; API and persistent case creation remain unverified.
+26 FIN-004 | 未完成原因: 财务审批与职责分离部分实现（平台权限），完整审批流未验证；后续：按缺口清单补齐并复验
+27 FIN-006 | 未完成原因: 差异工单有设计；独立升级流程未运营化；后续：按缺口清单补齐并复验
+28 SUB-001 | 未完成原因: PlanSnapshot and entitlement snapshot exist in domain only; subscription tables and API are not authorized.
+29 SUB-002 | 未完成原因: Lifecycle transitions are pure; persistence and billing lifecycle remain blocked by schema gap.
+30 SUB-003 | 未完成原因: Upgrade/downgrade preview marks lost entitlements and INTERNAL_SIMULATION; no commercial price decided.
+31 SUB-004 | 未完成原因: Entitlement check implemented; API enforcement and persistence remain gated.
+32 USAGE-001 | 未完成原因: Event idempotency and validation implemented; durable repository injection is required for production.
+33 USAGE-002 | 未完成原因: Quota evaluation implemented; alert persistence and thresholds are not wired.
+34 USAGE-003 | 未完成原因: Usage bill is NOT_PRICED and has monetaryEffect NONE; no charge policy invented.
+35 FILE-003 | 未完成原因: API 侧隔离与入队实现；最终扫描判定依赖外部 ClamAV Worker 运行态；后续：按缺口清单补齐并复验
+36 FILE-006 | 未完成原因: P1 容量滥用保护不完整；后续：按缺口清单补齐并复验
+37 NOT-001 | 未完成原因: 通知模板/outbox 内部实现；真实渠道（邮件/短信）未接；后续：按缺口清单补齐并复验
+38 NOT-002 | 未完成原因: 通知队列与送达日志（内存 outbox）实现；重启丢失（历史 F-06 类）；后续：按缺口清单补齐并复验
+39 NOT-003 | 未完成原因: Preference/unsubscribe domain implemented; template delivery remains NOOP and external channels unauthorized.
+40 SUP-002 | 未完成原因: 支持工单与客服受控访问内部实现；SLA 自动升级不完整；后续：按缺口清单补齐并复验
+41 SUP-003 | 未完成原因: SLA status calculation implemented; persistent SLA records and API are blocked by schema gap.
+42 ADM-002 | 未完成原因: 商户/账户管理读与状态变更实现；KYB 资料桥接不完整；后续：按缺口清单补齐并复验
+43 ADM-003 | 未完成原因: 费率政策部分实现；国家政策台与 capability registry 缺失；后续：按缺口清单补齐并复验
+44 ADM-005 | 未完成原因: 运营看板与风险队列有读面；独立风险规则/评分缺失；后续：按缺口清单补齐并复验
+45 GEO-006 | 未完成原因: 语言/币种本地化部分实现；FX 未实现；后续：按缺口清单补齐并复验
+46 SEC-001 | 未完成原因: 安全开发生命周期部分落地（规则+扫描）；无 S SDL 完整门禁；后续：按缺口清单补齐并复验
+47 SEC-002 | 未完成原因: 认证授权防护部分实现；Provider 权威回查子项缺失；后续：按缺口清单补齐并复验
+48 SEC-003 | 未完成原因: 输入输出与网络安全部分实现；后续：按缺口清单补齐并复验
+49 SEC-004 | 未完成原因: 密钥加密部分实现；Provider 状态模型缺失；后续：按缺口清单补齐并复验
+50 SEC-005 | 未完成原因: 审计与监控部分实现；统一日志检索不足；后续：按缺口清单补齐并复验
+51 SEC-006 | 未完成原因: 隐私与数据主体权利部分实现；导出未支持；后续：按缺口清单补齐并复验
+52 SEC-007 | 未完成原因: 风控部分实现（内部模拟）；后续：按缺口清单补齐并复验
+53 OPS-001 | 未完成原因: 监控与告警基础存在但 ready 探针假阳性；后续：按缺口清单补齐并复验
+54 OPS-002 | 未完成原因: SLA breach and escalation calculation implemented; alert dispatch remains outbox/NOOP only.
+55 OPS-003 | 未完成原因: Incident domain lifecycle implemented independently of existing Ops Ticket service; PG persistence and API wiring remain
+56 OPS-004 | 未完成原因: 备份制度与工具实现；恢复演练未执行（历史未演练）；后续：按缺口清单补齐并复验
+57 OPS-006 | 未完成原因: P1 容量成本未实现；后续：纳入 P16-F 后续实施阶段
+58 AN-001 | 未完成原因: 业务事件分析部分实现；后续：按缺口清单补齐并复验
+59 AN-002 | 未完成原因: 商户经营报表部分实现；后续：按缺口清单补齐并复验
+60 AN-003 | 未完成原因: 平台运营报表部分实现；后续：按缺口清单补齐并复验
+61 NEW_GAP-001 | 未完成原因: 租户上下文 GUC 可由 gcos_app 伪造（app.tenant_id 非 DB 边界）
+62 NEW_GAP-002 | 未完成原因: 16 个 SECURITY DEFINER 函数 owner 仍为超级用户 migadmin
+63 NEW_GAP-003 | 未完成原因: ops_sla_rule / media_channel_provider 存在 USING true 全域读策略
+64 NEW_GAP-004 | 未完成原因: gcos_reconciliation_case_list_v2 仍可被 gcos_app EXECUTE 且函数体读平台 GUC

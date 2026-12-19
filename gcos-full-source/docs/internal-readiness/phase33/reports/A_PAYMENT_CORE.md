@@ -1,7 +1,7 @@
 # Phase33 A 组报告：支付核心与交易集成（Payment Core Lead）
 
 TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威工作区: `<AUTHORITY_WORKSPACE>`
 执行日期: 2026-12-13
 结论: **A 组实施完成；定向测试 84 passed / 0 failed / 0 skipped；冻结边界未变。**
 
@@ -52,7 +52,7 @@ sha256sum packages/contracts/src/payment-state-machine.ts \
 
 ## 3. 测试执行与真实结果
 
-工作目录：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作目录：`<AUTHORITY_WORKSPACE>`
 
 ### 3.1 新建核心测试单独执行
 ```

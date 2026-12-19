@@ -66,7 +66,7 @@
 
 | 项 | 状态 |
 |---|---|
-| I:/GCOS 双区制度 | BACKUP_METADATA + CURRENT（58,885 文件/1,162,517,685 B，35/35 恢复 PASS） |
+| <BACKUP_ROOT> 双区制度 | BACKUP_METADATA + CURRENT（58,885 文件/1,162,517,685 B，35/35 恢复 PASS） |
 | 归档包 | GCOS_BACKUP_20261215_021217，103,460 文件，11 类顶层产物，SHA256+CRC+恢复 12/12 PASS |
 | OPS-005 灾备连续性 | **完全缺失**：无成文 RTO/RPO 或跨区演练证据，需定义指标并演练（授权项） |
 

@@ -107,7 +107,7 @@ evidence/BUILD_CHANGE_MANIFEST.py
 
 - 四个 conversation 源目录稳定快照：`I:/.gcos_conv_snap_SECREPAIR_1741`，计数 `1229 / 1 / 19 / 1`，共 1,250 文件、0 skipped。
 - 临时配置 `TEMP_CONFIG_SECREPAIR_20261201_1741.json` 只替换四个 conversation 路径与 `staging_root=I:/.s7`；官方 `config.json` 与备份脚本未修改。
-- 快照：`I:/GCOS/GCOS_BACKUP_20261201_174156`，`NON_DESTRUCTIVE (--no-prune)`。9,367 文件、772,372,988 字节、22 ZIP；SHA 9,367/9,367 PASS；ZIP CRC 22/22 PASS；恢复抽样 12/12 PASS；官方 `verify result=PASS`。
+- 快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_174156`，`NON_DESTRUCTIVE (--no-prune)`。9,367 文件、772,372,988 字节、22 ZIP；SHA 9,367/9,367 PASS；ZIP CRC 22/22 PASS；恢复抽样 12/12 PASS；官方 `verify result=PASS`。
 - 备份目录数 135 → 136；删除 0、未 prune、非托管历史 ZIP 原样保留、暂存无残留。
 - 发布后追加 `backup_log.ndjson` 抛 `PermissionError`，日志无本轮编号但 `index.json` 有条目；未重试、未改账本。状态为 `BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE`。
 - 本备份段、`BACKUP_VERIFICATION.txt` 与最终重算的 `SHA256SUMS.txt` 在快照发布后生成，不在快照内。

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const WS = 'E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127';
+const WS = '<AUTHORITY_WORKSPACE>';
 const EV = path.join(WS, 'docs/internal-readiness/aftersales-operations-tenant-security/evidence');
 const API = 'http://127.0.0.1:3103/api/v1';
 const C = 'gcos-phaseE-remediation-pg16';

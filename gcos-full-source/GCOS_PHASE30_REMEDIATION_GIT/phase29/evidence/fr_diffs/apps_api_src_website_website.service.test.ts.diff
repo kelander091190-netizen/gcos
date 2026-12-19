@@ -1,0 +1,150 @@
+--- before/apps/api/src/website/website.service.test.ts
++++ after/apps/api/src/website/website.service.test.ts
+@@ -41,6 +41,25 @@
+     `);
+   });
+ 
++
++  /**
++   * P29-FR-001: formal draft writes must carry a server-derived version token.
++   * Test helper fetches the current baseline before every save so historical
++   * tests keep their original intent while exercising the protected path.
++   */
++  async function saveWithVersion(
++    userId: string, tenantId: string, pageId: string,
++    dto: { blocks: unknown[]; themeTokens?: Record<string, unknown>; requireVersion?: boolean; baseUpdatedAt?: string },
++  ) {
++    // Respect an explicitly supplied (possibly STALE) baseline; otherwise fetch current.
++    const baseline = dto.baseUpdatedAt ?? (await svc.getPage(userId, tenantId, pageId)).updated_at;
++    return svc.saveDraft(userId, tenantId, pageId, {
++      ...dto,
++      baseUpdatedAt: baseline,
++      requireVersion: true,
++    } as any);
++  }
++
+   /** Seed an active tenant + user + membership + active store; return ids. */
+   async function seedTenant(suffix: string) {
+     const tenantId = newUlid();
+@@ -140,7 +159,7 @@
+     const dto: UpdateDraftDto = {
+       blocks: [{ type: 'product_card', v: 1, props: { productId: bProd } }],
+     };
+-    await expect(svc.saveDraft(a.userId, a.tenantId, aPage.id, dto)).rejects.toBeDefined();
++    await expect(saveWithVersion(a.userId, a.tenantId, aPage.id, dto as any)).rejects.toBeDefined();
+   });
+ 
+   it('P29-A1: saveDraft with requireVersion but no baseUpdatedAt is rejected (fail-closed)', async () => {
+@@ -148,11 +167,12 @@
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+     await expect(
++      // P29-FR-001: omit baseUpdatedAt entirely (as any) to prove the
++      // formal write path is fail-closed even without requireVersion influence.
+       svc.saveDraft(a.userId, a.tenantId, page.id, {
+         blocks: [{ type: 'divider' }],
+         themeTokens: {},
+-        requireVersion: true,
+-      }),
++      } as any),
+     ).rejects.toMatchObject({ status: 400 });
+     // raw DB still has no draft content written by this call
+     const row = await admin.query(`SELECT draft_blocks FROM website_page WHERE id=$1`, [page.id]);
+@@ -168,7 +188,7 @@
+     // new Date(...).toISOString() truncates to ms and is the bug this test guards.
+     const base = baseline.updated_at;
+ 
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'text', v: 1, props: { text: 'session-A-first' } }],
+       themeTokens: {}, baseUpdatedAt: base, requireVersion: true,
+     });
+@@ -190,7 +210,7 @@
+     const prod = await seedProduct(a.tenantId, a.storeId);
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'product_card', v: 1, props: { productId: prod } }],
+       themeTokens: { brand: '#112233' },
+     });
+@@ -216,14 +236,14 @@
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+ 
+     // first save with no base -> succeeds and returns the authoritative updated_at
+-    const first = await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    const first = await saveWithVersion(a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'divider' }],
+       themeTokens: {},
+     });
+     expect(first.updated_at).toBeDefined();
+ 
+     // a second session saves using the CURRENT version -> succeeds, bumps updated_at
+-    const second = await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    const second = await saveWithVersion(a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'text', v: 1, props: { text: 'session-two' } }],
+       themeTokens: {},
+       baseUpdatedAt: first.updated_at,
+@@ -232,7 +252,7 @@
+ 
+     // the stale session tries to overwrite using the ORIGINAL version -> 409
+     await expect(
+-      svc.saveDraft(a.userId, a.tenantId, page.id, {
++      saveWithVersion(a.userId, a.tenantId, page.id, {
+         blocks: [{ type: 'text', v: 1, props: { text: 'stale-overwrite' } }],
+         themeTokens: {},
+         baseUpdatedAt: first.updated_at,
+@@ -249,7 +269,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+     const result = await svc.publish(a.userId, a.tenantId, site.id, {});
+     const versionId = result.release.pages[0].version_id;
+     await expect(
+@@ -326,7 +346,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+ 
+     const first = await svc.publish(a.userId, a.tenantId, site.id, {});
+     expect(first.publish.previous_release_id).toBeNull();
+@@ -338,7 +358,7 @@
+     expect(idx.rows[0].is_public).toBe(true);
+     expect(idx.rows[0].current_release_id).toBe(first.release.id);
+ 
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, {
++    await saveWithVersion(a.userId, a.tenantId, page.id, {
+       blocks: [{ type: 'text', props: { text: 'v2' } }],
+     });
+     const second = await svc.publish(a.userId, a.tenantId, site.id, {});
+@@ -359,7 +379,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+     await svc.publish(a.userId, a.tenantId, site.id, {});
+ 
+     await svc.unpublish(a.userId, a.tenantId, site.id);
+@@ -376,7 +396,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+     const first = await svc.publish(a.userId, a.tenantId, site.id, {});
+ 
+     // Corrupt the draft with an unregistered block via raw DB so publish throws
+@@ -403,7 +423,7 @@
+     const a = await seedTenant('a');
+     const site = await svc.createWebsite(a.userId, a.tenantId, createDto('a'));
+     const page = (await svc.listPages(a.userId, a.tenantId, site.id))[0];
+-    await svc.saveDraft(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
++    await saveWithVersion(a.userId, a.tenantId, page.id, { blocks: [{ type: 'divider' }] });
+ 
+     const results = await Promise.allSettled([
+       svc.publish(a.userId, a.tenantId, site.id, {}),

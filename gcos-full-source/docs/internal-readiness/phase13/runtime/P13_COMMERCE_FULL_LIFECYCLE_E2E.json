@@ -1,0 +1,288 @@
+{
+  "started_at": "2026-12-06T23:16:13.681Z",
+  "task": "GCOS-MVP05-COMMERCE-FULL-LIFECYCLE-CLOSURE-001",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "build": "<AUTHORITY_WORKSPACE>\\apps\\api\\dist",
+  "object_store": "loopback presigned-url fetch stub",
+  "checks": [
+    {
+      "name": "E01_merchant_create_store_and_product",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.682Z",
+      "finished_at": "2026-12-06T23:16:13.772Z",
+      "detail": {
+        "tenantId": "YS4F0KRS7PXEACCXTDMHWBNTQM",
+        "storeId": "01M96T9H8Q12MKX2ZY3160X2QT",
+        "productId": "01M96T9H91TCKHGT45NRCDDR26",
+        "amountMinor": 12345,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "E02_buyer_browse_public_store",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.772Z",
+      "finished_at": "2026-12-06T23:16:13.821Z",
+      "detail": {
+        "slug": "e2e-eqqgadhh5r9f4q4753zg2a7pmb",
+        "products": 1,
+        "productId": "01M96T9HARTJ9HEDT4ENPM9T60",
+        "hasDigitalFile": true
+      }
+    },
+    {
+      "name": "E03_cart_created_from_quote",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.821Z",
+      "finished_at": "2026-12-06T23:16:13.866Z",
+      "detail": {
+        "cartId": "01M96T9HCZCV0RSWDJ2N1PZ5EV",
+        "quoteId": "01M96T9HCGYPVBPF01G9RP6KEA",
+        "version": 1,
+        "subtotalMinor": 12345
+      }
+    },
+    {
+      "name": "E04_quote_frozen_snapshot",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.866Z",
+      "finished_at": "2026-12-06T23:16:13.905Z",
+      "detail": {
+        "quoteId": "01M96T9HDXTP8G726P4MSHNT7B",
+        "amountMinor": "12345",
+        "currency": "USD",
+        "expiresAt": "2026-12-06T23:46:13.885Z"
+      }
+    },
+    {
+      "name": "E05_quote_matches_product_snapshot",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.905Z",
+      "finished_at": "2026-12-06T23:16:13.944Z",
+      "detail": {
+        "productId": "01M96T9HEZ72MAF6QHE3S9P3HH",
+        "amountMinor": "12345",
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "E06_buyer_checkout_creates_order",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:13.944Z",
+      "finished_at": "2026-12-06T23:16:14.015Z",
+      "detail": {
+        "orderId": "01M96T9HHG4YBFPDRJNN3YPHQ4",
+        "orderNo": "GC-20261206-74AF1695",
+        "paymentIntentId": "01M96T9HH9JGXQS0V2GGTW0YDE",
+        "status": "pending_payment"
+      }
+    },
+    {
+      "name": "E07_checkout_idempotent_replay",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.015Z",
+      "finished_at": "2026-12-06T23:16:14.084Z",
+      "detail": {
+        "firstOrderId": "01M96T9HKNFNG0XGD5A6BWT36Q",
+        "replayOrderId": "01M96T9HKNFNG0XGD5A6BWT36Q",
+        "idempotent": true
+      }
+    },
+    {
+      "name": "E08_mock_payment_success_payei",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.084Z",
+      "finished_at": "2026-12-06T23:16:14.210Z",
+      "detail": {
+        "intent": "APPLIED",
+        "success": "APPLIED",
+        "state": "succeeded",
+        "settlement": "FULFILLED"
+      }
+    },
+    {
+      "name": "E09_order_paid_and_fulfillment_bridge",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.210Z",
+      "finished_at": "2026-12-06T23:16:14.325Z",
+      "detail": {
+        "order": {
+          "status": "paid",
+          "paid": true
+        },
+        "counts": {
+          "entitlement": 1,
+          "bridge": 1,
+          "events": 1,
+          "observations": 2,
+          "audits": 2
+        }
+      }
+    },
+    {
+      "name": "E10_financial_event_and_observation",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.325Z",
+      "finished_at": "2026-12-06T23:16:14.441Z",
+      "detail": {
+        "entitlement": 1,
+        "bridge": 1,
+        "events": 1,
+        "observations": 2,
+        "audits": 2,
+        "journals": 0,
+        "semantics": "PAY_CAPTURE_EVENT_TWO_OBS_TWO_AUDITS_NO_JOURNAL"
+      }
+    },
+    {
+      "name": "E11_buyer_order_query",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.441Z",
+      "finished_at": "2026-12-06T23:16:14.565Z",
+      "detail": {
+        "orderNo": "GC-20261206-323B0282",
+        "status": "paid",
+        "canDownload": true
+      }
+    },
+    {
+      "name": "E12_presigned_download_authorization",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.565Z",
+      "finished_at": "2026-12-06T23:16:14.692Z",
+      "detail": {
+        "filename": "e12.bin",
+        "contentType": "application/octet-stream",
+        "sizeBytes": 46,
+        "expiresIn": 900,
+        "sha256": "388708c009acd3275427ea281068b09377ea5138e02f1fe6e6fad40b5c5fd8e8"
+      }
+    },
+    {
+      "name": "E13_actual_download_fetch",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.692Z",
+      "finished_at": "2026-12-06T23:16:14.814Z",
+      "detail": {
+        "status": 200,
+        "bytes": 46,
+        "sha256": "388708c009acd3275427ea281068b09377ea5138e02f1fe6e6fad40b5c5fd8e8",
+        "expiresIn": 900,
+        "filename": "e13.bin"
+      }
+    },
+    {
+      "name": "E14_duplicate_event_no_duplicate_delivery",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.814Z",
+      "finished_at": "2026-12-06T23:16:14.939Z",
+      "detail": {
+        "duplicate": "DUPLICATE_NOOP",
+        "settlement": "NOT_ATTEMPTED",
+        "counts": {
+          "entitlement": 1,
+          "bridge": 1,
+          "events": 1,
+          "observations": 2,
+          "audits": 2
+        }
+      }
+    },
+    {
+      "name": "E15_payment_failure_no_delivery",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:14.939Z",
+      "finished_at": "2026-12-06T23:16:15.036Z",
+      "detail": {
+        "kind": "APPLIED",
+        "settlement": "NOT_ATTEMPTED",
+        "order": {
+          "status": "pending_payment",
+          "paid": false
+        },
+        "counts": {
+          "entitlement": 0,
+          "bridge": 0,
+          "events": 0,
+          "observations": 0,
+          "audits": 0
+        }
+      }
+    },
+    {
+      "name": "E16_unknown_no_wrong_fulfillment",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:15.036Z",
+      "finished_at": "2026-12-06T23:16:15.134Z",
+      "detail": {
+        "kind": "EVIDENCE_MISMATCH_QUARANTINE",
+        "state": "unknown_review",
+        "settlement": "NOT_ATTEMPTED",
+        "order": {
+          "status": "pending_payment",
+          "paid": false
+        },
+        "counts": {
+          "entitlement": 0,
+          "bridge": 0,
+          "events": 0,
+          "observations": 0,
+          "audits": 0
+        }
+      }
+    },
+    {
+      "name": "E17_tenant_isolation",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:15.134Z",
+      "finished_at": "2026-12-06T23:16:15.209Z",
+      "detail": {
+        "tenantA": "26VJ0ND4HDKARQ10GHNMQF4S46",
+        "tenantB": "M4WQVP95G13NW3HEG8RAGPBWPR",
+        "crossTenantProductVisible": false,
+        "crossTenantOrderDenied": true
+      }
+    },
+    {
+      "name": "E18_refund_unconfirmed_observation_only",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:15.209Z",
+      "finished_at": "2026-12-06T23:16:15.282Z",
+      "detail": {
+        "kind": "OBSERVED_ONLY",
+        "journals": 1,
+        "observations": 1
+      }
+    },
+    {
+      "name": "E19_fee_bearing_refund_policy_fail_closed",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:15.282Z",
+      "finished_at": "2026-12-06T23:16:15.320Z",
+      "detail": {
+        "kind": "POSTING_REJECTED",
+        "reason": "V1_REAL_REVENUE_POLICY_MISSING",
+        "journals": 1,
+        "reversalStateRows": 0
+      }
+    },
+    {
+      "name": "E20_already_paid_inconsistency_fail_closed",
+      "status": "PASS",
+      "started_at": "2026-12-06T23:16:15.321Z",
+      "finished_at": "2026-12-06T23:16:15.438Z",
+      "detail": {
+        "first": "FULFILLED",
+        "second": "REJECTED",
+        "audits": 1
+      }
+    }
+  ],
+  "finished_at": "2026-12-06T23:16:15.438Z",
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0
+  },
+  "status": "PASS"
+}

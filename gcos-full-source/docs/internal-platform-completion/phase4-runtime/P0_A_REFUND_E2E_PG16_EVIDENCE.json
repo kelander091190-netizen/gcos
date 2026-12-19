@@ -1,0 +1,252 @@
+{
+  "task": "GCOS-PHASE4-INTERNAL-P0-READINESS-CLOSURE-IMPLEMENTATION-001",
+  "workstream": "P0-A",
+  "status": "PASS",
+  "database": "gcos_phase4_p0_a_refund_pg16_rt_001",
+  "template_database": "gcos_phase3_1_e_mock_binding_pg16_rt_001",
+  "fresh_data_nonce": "1796558976191-aca69235a22fa5be",
+  "pay_sm": {
+    "intent": {
+      "kind": "APPLIED",
+      "from": "requires_payment",
+      "to": "processing",
+      "reason": "INTENT_SUBMITTED",
+      "fulfillment_signal": "NONE"
+    },
+    "success": {
+      "kind": "APPLIED",
+      "from": "processing",
+      "to": "succeeded",
+      "reason": "PROVIDER_AUTHORITATIVE_SUCCESS",
+      "fulfillment_signal": "CANDIDATE"
+    },
+    "duplicate": {
+      "kind": "DUPLICATE_NOOP",
+      "to": "succeeded",
+      "fulfillment_signal": "NONE"
+    }
+  },
+  "ids": {
+    "tenantId": "KNHYGFSTZDBMAZXGYVZWN4DZ0B",
+    "ownerId": "XKGMCPASFBKH6TP1HZTE15EQ6W",
+    "storeId": "BNEGN2Q89TJVA0QYKNAKQETNP6",
+    "productId": "37S60ZB0JM5GBB30Y3VPGK7XDF",
+    "fileId": "D2JY70MA69RT1JC3SAAASR44HP",
+    "quoteId": "25KYEF318Q6ZHQ9J78JMN3Q1MV",
+    "checkoutAttemptId": "YHFNR5YJMV723KY7YVHJ20FDC3",
+    "cartId": "EDGQXR6H60EQ1HW0A05JXJC4CF",
+    "orderId": "3DH3RCF46QFAXNHR36JD7AG91T",
+    "orderItemId": "4G8A7W1Y19RNP0XJ64Y0D01N1A",
+    "entitlementId": "DQ5DNQH0WW42181BM2Q14XMPPW",
+    "anchorId": "X00MWKSQJ328AKV2MYQY67WXC9",
+    "bridgeId": "V9TNNQPZX4JJHFZFDD4JSYJVAV",
+    "bindingId": "AK1W718A6DWD2E4DXCAVV9F1P1",
+    "paymentIntentId": "SMA8S9BCDK8MAH2ZBP2SQRRDYR",
+    "paymentEventId": "R0Q8MP0HM2XXEBZ19TPQ9SS2RV",
+    "externalEventId1": "RA6TZW36P9ZPJ15B1HEGX9Q6XV",
+    "externalEventId2": "33PC55Y5SEB2W9RYBS25DPH51T",
+    "financialEventId": "22JHKMEBKTKFSFV14MKWPD1QPB",
+    "journalId": "0SG83FRQKHE6VS3GZX4MB4DKAX",
+    "buyerRef": "guest_N3JM2MZBNN65RS7F2Y377DDBTG",
+    "orderNo": "GC-20261206-95F330A4"
+  },
+  "refund_id": "SVZ5AYGEJCG89ZGV6S01S5CRMG",
+  "binding_evidence_sha256": "0bf6f7a35a68ad275af5e035078d25aa2ed94c94eaefe559e79606e4c4250fe3",
+  "assertions": {
+    "payment_state": "succeeded",
+    "order_status": "paid",
+    "refund_status": "SUCCEEDED",
+    "ledger_status": "OBSERVED_ONLY",
+    "entitlement_status": "revoked",
+    "revoke_task_state": "DONE",
+    "refund_request_count": "1",
+    "financial_refund_event_count": "1",
+    "financial_observation_count": "1",
+    "journal_count": "1",
+    "original_journal_id_null": "t",
+    "binding_id": "AK1W718A6DWD2E4DXCAVV9F1P1"
+  },
+  "source_hash_order_service": "e1c129f7705f03e71821af3f653b073c0152a4167753516ae7195d21881975a7",
+  "steps": [
+    {
+      "step": "P0A-01 frozen PAY-SM reducer",
+      "returncode": 0,
+      "stdout_tail": "{\"intent\": {\"kind\": \"APPLIED\", \"from\": \"requires_payment\", \"to\": \"processing\", \"reason\": \"INTENT_SUBMITTED\", \"fulfillment_signal\": \"NONE\"}, \"success\": {\"kind\": \"APPLIED\", \"from\": \"processing\", \"to\": \"succeeded\", \"reason\": \"PROVIDER_AUTHORITATIVE_SUCCESS\", \"fulfillment_signal\": \"CANDIDATE\"}, \"duplicate\": {\"kind\": \"DUPLICATE_NOOP\", \"to\": \"succeeded\", \"fulfillment_signal\": \"NONE\"}}"
+    },
+    {
+      "step": "P0A-02 seed fresh order and PAY-SM state",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-03 financial payment event",
+      "returncode": 0,
+      "stdout_tail": "{\"digest\": \"30c674341feeae7e1828aab19cd092b278837435a724ee28a345dbecba1388ab\", \"eventId\": \"22JHKMEBKTKFSFV14MKWPD1QPB\", \"currency\": \"USD\", \"tenantId\": \"KNHYGFSTZDBMAZXGYVZWN4DZ0B\", \"eventType\": \"PAYMENT_CAPTURED\", \"ownerScope\": \"TENANT\", \"amountMinor\": \"10000\", \"effectiveAt\": \"2026-12-06 12:09:36.194+00\", \"firstDigest\": \"30c674341feeae7e1828aab19cd092b278837435a724ee28a345dbecba1388ab\", \"sourceDomain\": \"PAYMENT\", \"payloadSha256\": \"560ffbe65191ef1e0a0593176a8f8fe830095406c9506cf98c10886f834412c1\", \"policyVersion\": 1, \"recordedState\": \"OBSERVED\", \"idempotencyKey\": \"33PC55Y5SEB2W9RYBS25DPH51T\", \"idempotencyScope\": \"p0a-payment\", \"externalReference\": \"33PC55Y5SEB2W9RYBS25DPH51T\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-04 seed original journal",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-05 MOCK_ONLY order binding",
+      "returncode": 0,
+      "stdout_tail": "{\"bindingId\": \"AK1W718A6DWD2E4DXCAVV9F1P1\", \"duplicate\": false, \"evidenceSha256\": \"0bf6f7a35a68ad275af5e035078d25aa2ed94c94eaefe559e79606e4c4250fe3\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-06 refund request v2",
+      "returncode": 0,
+      "stdout_tail": "SVZ5AYGEJCG89ZGV6S01S5CRMG\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-07 duplicate refund request",
+      "returncode": 0,
+      "stdout_tail": "SVZ5AYGEJCG89ZGV6S01S5CRMG\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-08 transition UNDER_REVIEW",
+      "returncode": 0,
+      "stdout_tail": "2\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-08 transition APPROVED",
+      "returncode": 0,
+      "stdout_tail": "3\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-08 transition PROCESSING",
+      "returncode": 0,
+      "stdout_tail": "4\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-08 transition SUCCEEDED",
+      "returncode": 0,
+      "stdout_tail": "5\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-09 ledger observation metadata",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-10 refund financial event",
+      "returncode": 0,
+      "stdout_tail": "{\"digest\": \"fb97a44d28d80931a9245e1ebfac2c8d80e6f78aea556ff5156bde0ff35d5683\", \"eventId\": \"CZ01Q7HZ8EJMZGAFFHW24N4QFA\", \"currency\": \"USD\", \"tenantId\": \"KNHYGFSTZDBMAZXGYVZWN4DZ0B\", \"eventType\": \"REFUND_SUCCEEDED_OBSERVED\", \"ownerScope\": \"TENANT\", \"amountMinor\": \"10000\", \"effectiveAt\": \"2026-12-06 12:09:37.928772+00\", \"firstDigest\": \"fb97a44d28d80931a9245e1ebfac2c8d80e6f78aea556ff5156bde0ff35d5683\", \"sourceDomain\": \"REFUND\", \"payloadSha256\": \"afb228be9e76079930f2db5c2315ed4c90c891943464beca30dd14b89c67034e\", \"policyVersion\": 1, \"recordedState\": \"OBSERVED\", \"idempotencyKey\": \"SVZ5AYGEJCG89ZGV6S01S5CRMG\", \"idempotencyScope\": \"p0a-refund\", \"externalReference\": \"mock-refund-SVZ5AYGEJCG89ZGV6S01S5CRMG\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-11 observation-only financial observation",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-12 entitlement revoke task ensure",
+      "returncode": 0,
+      "stdout_tail": "391TVQ7ADVPC678GB29ANAVWG9\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-13 revoke task claim",
+      "returncode": 0,
+      "stdout_tail": "{\"taskId\": \"391TVQ7ADVPC678GB29ANAVWG9\", \"orderId\": \"3DH3RCF46QFAXNHR36JD7AG91T\", \"attempts\": 1, \"refundId\": \"SVZ5AYGEJCG89ZGV6S01S5CRMG\", \"entitlementId\": \"DQ5DNQH0WW42181BM2Q14XMPPW\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-14 revoke task generation",
+      "returncode": 0,
+      "stdout_tail": "2\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-15 revoke task finish",
+      "returncode": 0,
+      "stdout_tail": "\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A1 payment state",
+      "returncode": 0,
+      "stdout_tail": "succeeded\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A2 order status",
+      "returncode": 0,
+      "stdout_tail": "paid\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A3 refund status",
+      "returncode": 0,
+      "stdout_tail": "SUCCEEDED\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A4 ledger status",
+      "returncode": 0,
+      "stdout_tail": "OBSERVED_ONLY\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A5 entitlement status",
+      "returncode": 0,
+      "stdout_tail": "revoked\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A6 revoke task state",
+      "returncode": 0,
+      "stdout_tail": "DONE\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A7 refund idempotency count",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A8 financial event",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A9 financial observation",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A10 no reversal journal",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A11 binding path journal null",
+      "returncode": 0,
+      "stdout_tail": "t\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0A-A12 binding id",
+      "returncode": 0,
+      "stdout_tail": "AK1W718A6DWD2E4DXCAVV9F1P1\n",
+      "stderr_tail": ""
+    }
+  ],
+  "boundary": "MOCK_ONLY; no provider, no real funds, no reversal posting; PAY-SM/PAY-EI/Refund R2/Ledger v1 frozen semantics unchanged"
+}

@@ -1,0 +1,21 @@
+--- /tmp/gcos_g12_prepatch_20261129.sql	2026-11-29 14:56:14.154909900 +0800
++++ <AUTHORITY_WORKSPACE>/infrastructure/db/postgres_security_acceptance.sql	2026-11-29 14:56:23.223332400 +0800
+@@ -313,6 +313,18 @@
+     END IF;
+   END LOOP;
+ 
++  -- Minimal migration-admin SUPERUSER assertion for original G12-3 structure.
++  IF NOT EXISTS (
++    SELECT 1
++      FROM pg_roles pr
++     WHERE pr.rolname::text = 'gcos_test_admin'
++       AND pr.rolsuper IS TRUE
++  ) THEN
++    RAISE EXCEPTION
++      'FAIL: migration admin gcos_test_admin must exist and be SUPERUSER (rolsuper=true)'
++      USING ERRCODE = '55000';
++  END IF;
++
+   IF EXISTS (
+     SELECT 1
+       FROM pg_auth_members m

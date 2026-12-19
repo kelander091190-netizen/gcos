@@ -2,7 +2,7 @@
 """Phase36 E-group: independent re-verification of KEY_HASH_VERIFICATION.tsv.
 
 Recomputes SHA256 of all BACKUP_CONFIG.json keyFiles from BOTH the E: authority
-source and the I:\\GCOS\\CURRENT backup, compares to each other and to the values
+source and the <BACKUP_ROOT>\\CURRENT backup, compares to each other and to the values
 recorded in KEY_HASH_VERIFICATION.tsv. Does not modify any backup artifact.
 """
 import hashlib
@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-BACKUP_ROOT = "I:/GCOS"
+BACKUP_ROOT = "<BACKUP_ROOT>"
 CFG = os.path.join(BACKUP_ROOT, "BACKUP_CONFIG.json")
 KEY_TSV = os.path.join(BACKUP_ROOT, "KEY_HASH_VERIFICATION.tsv")
 

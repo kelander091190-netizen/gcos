@@ -1,0 +1,414 @@
+{
+  "workstream": "B",
+  "result": "PASS",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "principals": {
+    "userId": "01M96648XAXDPGQHRAYQXMS57A",
+    "tenantId": "01M96648XASTM47V1VT6BYKPAJ",
+    "otherUserId": "01M96648T0SMNV9BER6G2WA35E",
+    "otherTenantId": "01M96648T0TQ03GN379JYCWE9Z"
+  },
+  "codes": {
+    "normalUnbindWithRecoveryCode": "PASS",
+    "wrongCode": "PASS",
+    "concurrentConsumption": [
+      201,
+      401
+    ],
+    "regenerationInvalidatesOld": "PASS",
+    "emailOnlyRejected": "PASS",
+    "supportReviewRejected": "PASS",
+    "adminReviewApproved": "PASS",
+    "crossTenantRejected": "PASS",
+    "approvedCompletion": "PASS",
+    "replayRejected": "PASS",
+    "oldSessionRevoked": "PASS"
+  },
+  "rate_limit_note": "Isolated test counters rl:auth-mfa-unbind:* were reset before execution; no rule or threshold was changed.",
+  "db_read_only_evidence": {
+    "request_state": "COMPLETED",
+    "mfa_enabled": "f",
+    "recovery_unused": "0",
+    "sessions_revoked": "9",
+    "audit": "MFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_REQUESTED:CHALLENGE\nMFA_RECOVERY_APPROVED:SUCCESS\nMFA_RECOVERY_COMPLETED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_REQUESTED:CHALLENGE\nMFA_RECOVERY_APPROVED:SUCCESS\nMFA_RECOVERY_COMPLETED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_REQUESTED:CHALLENGE\nMFA_RECOVERY_APPROVED:SUCCESS\nMFA_RECOVERY_COMPLETED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_USED:SUCCESS\nMFA_RECOVERY_REQUESTED:CHALLENGE\nMFA_RECOVERY_APPROVED:SUCCESS\nMFA_RECOVERY_COMPLETED:SUCCESS",
+    "plaintext_check": "0"
+  },
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 8.9,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M9665Z7ZVPM3QRMJ8WW90F38",
+          "role": "PLATFORM_ADMIN",
+          "email": "p9-a-platform_admin-1796577885@example.invalid",
+          "display_name": "Phase9 PLATFORM_ADMIN",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read",
+            "platform:account:legal-hold",
+            "platform:account:recovery-approve"
+          ]
+        },
+        "request_id": "p9-b-1796578526825"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 4.73,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M9665ZH9E9PJ5AQ1V8NDJGGA",
+          "role": "PLATFORM_SUPPORT",
+          "email": "p9-a-platform_support-1796577885@example.invalid",
+          "display_name": "Phase9 PLATFORM_SUPPORT",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p9-b-1796578527208"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/enroll",
+      "status": 201,
+      "duration_ms": 14.25,
+      "response": {
+        "ok": true,
+        "data": {
+          "secret": "JKYBTQYXCFLTLV2SKNOCCVXE737D2EQY",
+          "otpauthUri": "otpauth://totp/GCOS:01M96648XAXDPGQHRAYQXMS57A?secret=JKYBTQYXCFLTLV2SKNOCCVXE737D2EQY&issuer=GCOS",
+          "enrollmentId": "01M966SHZNE84E99HY4G4VJFJW"
+        },
+        "request_id": "p9-b-1796578527213"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/confirm",
+      "status": 201,
+      "duration_ms": 22.98,
+      "response": {
+        "ok": true,
+        "data": {
+          "recoveryCodes": [
+            "SBF-QTFE5ENL",
+            "P_CC4KTJ4FTR",
+            "YARVG90J8PPU",
+            "5OABGWNB92KF",
+            "YAR4_BVYIESK",
+            "VTVGAVMW2NS1",
+            "PGXGRQG_DIOH",
+            "MU9JABLTMCHK"
+          ]
+        },
+        "request_id": "p9-b-1796578527227"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/unbind",
+      "status": 401,
+      "duration_ms": 11.68,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Unauthorized Exception",
+          "request_id": "p9-b-1796578527250",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/unbind",
+      "status": 201,
+      "duration_ms": 16.57,
+      "response": {
+        "ok": true,
+        "data": {
+          "disabled": true
+        },
+        "request_id": "p9-b-1796578527262"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/enroll",
+      "status": 201,
+      "duration_ms": 9.18,
+      "response": {
+        "ok": true,
+        "data": {
+          "secret": "ILOTY5EHKPWJUBLXBJACZATP25IVZUMX",
+          "otpauthUri": "otpauth://totp/GCOS:01M96648XAXDPGQHRAYQXMS57A?secret=ILOTY5EHKPWJUBLXBJACZATP25IVZUMX&issuer=GCOS",
+          "enrollmentId": "01M966SJ1MCEB427GCHE7AJ5FZ"
+        },
+        "request_id": "p9-b-1796578527279"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/confirm",
+      "status": 201,
+      "duration_ms": 18.08,
+      "response": {
+        "ok": true,
+        "data": {
+          "recoveryCodes": [
+            "W1H83-T2XX7A",
+            "XMD39KDFE0A5",
+            "GTRPOY9OFBPQ",
+            "WU-D5ZQ76QC2",
+            "PXFOVD7PWKZH",
+            "ESZXJULK8ITP",
+            "4YTF8DG4A-QB",
+            "UMAKJPS-ZRGH"
+          ]
+        },
+        "request_id": "p9-b-1796578527288"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/unbind",
+      "status": 401,
+      "duration_ms": 11.15,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Unauthorized Exception",
+          "request_id": "p9-b-1796578527306",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/enroll",
+      "status": 201,
+      "duration_ms": 19.04,
+      "response": {
+        "ok": true,
+        "data": {
+          "secret": "OIFRRP4USR3YO524WML7R3FANLTCO7LV",
+          "otpauthUri": "otpauth://totp/GCOS:01M96648XAXDPGQHRAYQXMS57A?secret=OIFRRP4USR3YO524WML7R3FANLTCO7LV&issuer=GCOS",
+          "enrollmentId": "01M966SJ43MQDTCQ8S6DZJCYG0"
+        },
+        "request_id": "p9-b-1796578527348"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/confirm",
+      "status": 201,
+      "duration_ms": 18.42,
+      "response": {
+        "ok": true,
+        "data": {
+          "recoveryCodes": [
+            "EX3SMDAS3WV6",
+            "C2PKAXMFRV6Z",
+            "OI7SCL5K2FNQ",
+            "U6P-MHMQ3O5D",
+            "SZKVBOTAHL1B",
+            "SM1AUKEVM0JA",
+            "UPMISJBORI1I",
+            "QTAVHKBKPYG9"
+          ]
+        },
+        "request_id": "p9-b-1796578527367"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/request",
+      "status": 201,
+      "duration_ms": 12.28,
+      "response": {
+        "ok": true,
+        "data": {
+          "recoveryRequestId": "01M966SJ5E2MZYRBRSAG3Y7T67",
+          "status": "PENDING_MANUAL_REVIEW",
+          "delivery": {
+            "mode": "LOCAL_DELIVERED",
+            "token": "4-KmmV27Zy3G-mrPCTVHdwdfYoSP2-rUJnMCtNtaSNc",
+            "note": "INTERNAL_SIMULATION: token returned to caller; no real email sent."
+          }
+        },
+        "request_id": "p9-b-1796578527397"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 409,
+      "duration_ms": 11.8,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Conflict Exception",
+          "request_id": "p9-b-1796578527410",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/recovery/01M966SJ5E2MZYRBRSAG3Y7T67/review",
+      "status": 403,
+      "duration_ms": 4.56,
+      "response": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p9-b-1796578527422",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/recovery/01M966SJ5E2MZYRBRSAG3Y7T67/review",
+      "status": 201,
+      "duration_ms": 7.55,
+      "response": {
+        "ok": true,
+        "data": {
+          "requestId": "01M966SJ5E2MZYRBRSAG3Y7T67",
+          "status": "APPROVED"
+        },
+        "request_id": "p9-b-1796578527426"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 401,
+      "duration_ms": 13.6,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Unauthorized Exception",
+          "request_id": "p9-b-1796578527434",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 409,
+      "duration_ms": 10.8,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Conflict Exception",
+          "request_id": "p9-b-1796578527447",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 201,
+      "duration_ms": 42.16,
+      "response": {
+        "ok": true,
+        "data": {
+          "recovered": true,
+          "mfaDisabled": true
+        },
+        "request_id": "p9-b-1796578527458"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 401,
+      "duration_ms": 3.18,
+      "response": {
+        "error": {
+          "code": "AUTH_SESSION_EXPIRED",
+          "message": "Session expired",
+          "request_id": "p9-b-1796578527500",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "status": 401,
+      "duration_ms": 1.25,
+      "response": {
+        "error": {
+          "code": "AUTH_UNAUTHENTICATED",
+          "message": "Authentication required",
+          "request_id": "p9-b-1796578527504",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "status": 409,
+      "duration_ms": 11.09,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Conflict Exception",
+          "request_id": "p9-b-1796578527760",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "status": 200,
+      "duration_ms": 9.81,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M96648XAXDPGQHRAYQXMS57A",
+          "email": "p9-a-owner-target-1796577829@example.invalid",
+          "tenant_id": "01M96648XASTM47V1VT6BYKPAJ",
+          "tenant_name": "Phase9 LegalHold owner-target",
+          "role": "MERCHANT_OWNER",
+          "merchant_name": "Phase9 LegalHold owner-target"
+        },
+        "request_id": "p9-b-1796578527771"
+      }
+    }
+  ]
+}

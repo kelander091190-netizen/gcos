@@ -2,7 +2,7 @@
 
 - 角色: db-lead（A 组，本文件唯一所有权）
 - 阶段: 第一阶段，只读源码实证；生成时间 2026-12-15
-- 权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（唯一来源，未用 GitHub 副本覆盖）
+- 权威源: `<AUTHORITY_WORKSPACE>`（唯一来源，未用 GitHub 副本覆盖）
 - 性质: **只读**。未改任何源码/Migration/DB/配置；未执行任何 Migration Up/Down；未连生产/真实 Provider/真实资金/真实身份资料。
 - 判定口径:
   - **FILE_CREATION_ONLY ≠ PASS**；源码有 migration 文件 ≠ 隔离库已执行验证 ≠ 权威账本已注册 ≠ 生产已执行。四者严格区分。

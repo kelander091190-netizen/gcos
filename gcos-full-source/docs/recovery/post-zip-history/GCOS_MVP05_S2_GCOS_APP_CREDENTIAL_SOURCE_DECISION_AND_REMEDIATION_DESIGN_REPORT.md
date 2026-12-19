@@ -3,7 +3,7 @@
 - 任务编号：`GCOS-MVP05-S2-GCOS-APP-CREDENTIAL-SOURCE-DECISION-AND-REMEDIATION-DESIGN-001`
 - 任务性质：**纯静态审查 + 架构设计**。不授予任何实施权限。
 - 报告时间：2026-11-30（GMT+8）
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 最终状态：**PARTIAL — DESIGN COMPLETE WITH OPEN DECISIONS**
   - 未取 `PASS` 的原因：D-1..D-4 均为待创始人裁决项，且本任务在设计过程中**新发现三项必须由创始人裁决的事实**（D-5 第二处硬编码字面量、D-6 CI 门禁缺口、D-7 角色标识解析）。设计已完成，但设计对象本身尚未获批。
 
@@ -80,7 +80,7 @@
 - `.gcos_pg16_env/db.env`（**仅键名**，值未读取；本任务对该文件执行 `sed` 掩码后仅见键名）
 - `CREDENTIAL_SOURCE_SYNC_MAP.txt` / `AUTH_GATE_SPEC.txt` / `SQL_SCOPE_SPEC.txt` / `ROLE_INVARIANCE_SPEC.txt` / `ROLE_RESPONSIBILITY_MATRIX.txt` / `BACKUP_RECOVERY_BOUNDARY.txt` / `STOP_CONDITIONS_AND_AUTHORIZATION.txt` / `STATIC_ACCEPTANCE.txt`
 - 历史报告 `23 / 24 / 25 / 26A / 26F / 26H / 26I / 003 / CREDENTIAL-CHAIN-DIAGNOSTIC-001`
-- `C:/Users/Administrator/AppData/Local/Temp/s2b_bind/psycopg2-binary.json`（本地 PyPI 元数据快照，用于 D-4 哈希）
+- `<USER_HOME>/AppData/Local/Temp/s2b_bind/psycopg2-binary.json`（本地 PyPI 元数据快照，用于 D-4 哈希）
 
 **未读取**：`docs/13_ARCHITECTURE_DECISIONS.md` 中无凭证相关条目（grep 命中 0，已确认），故 ADR 无既有约束可引用。
 
@@ -254,15 +254,15 @@ R-CI-1 若在提交历史首次运行即检出 `0001_auth_tenant.sql:14`，必�
 
 | 载体 | 是否含 SRC-3 明文 | 是否含 SRC-6 明文 | 等级 |
 |---|---|---|---|
-| `I:/GCOS` 下 77 份受管备份 | 是（`source_code/infrastructure/db/0001_auth_tenant.sql`） | 是（`apps/api/src/db/database.module.ts`） | VERIFIED |
+| `<BACKUP_ROOT>` 下 77 份受管备份 | 是（`source_code/infrastructure/db/0001_auth_tenant.sql`） | 是（`apps/api/src/db/database.module.ts`） | VERIFIED |
 | `GCOS_ALL_OUTPUTS_20261128.zip`（1,631 条目） | 是 | 是 | STATICALLY SUPPORTED |
 | `GCOS_产出物分类打包_20261126.zip`（1,182 条目，三处副本 MD5 相同） | 是 | 是 | STATICALLY SUPPORTED |
 | `Downloads/` 下 10 组历史交付包 | 待核（未逐包解压） | 待核 | UNKNOWN |
-| `I:/GCOS網站_Windows一鍵啟動版` 等 | 待核 | 待核 | UNKNOWN |
+| `<BACKUP_ROOT>網站_Windows一鍵啟動版` 等 | 待核 | 待核 | UNKNOWN |
 
 **关键判断**：备份中的字面量**无法清理**（清理历史归档会破坏完整性证明，且与"永久滚动备份"制度冲突）。因此备份侧的风险只能靠"值失效"来中和。这一条必须写入裁决表，避免创始人误以为"备份清理"是一个可选动作。
 
-**风险量化（INFERRED）**：SRC-3 与 SRC-6 的访问门槛 = "具备 `I:/GCOS` 读权限"或"具备仓库读权限"。在本机单用户环境下，实际门槛等同于"能登录这台机器"。故其真实威胁模型是**介质外流**（备份盘被拷贝、截图外发、ZIP 被上传），而非远程攻击。这与 2026-11-30 备份报告中 `HIGH` 类凭证文件的处置要求一致。
+**风险量化（INFERRED）**：SRC-3 与 SRC-6 的访问门槛 = "具备 `<BACKUP_ROOT>` 读权限"或"具备仓库读权限"。在本机单用户环境下，实际门槛等同于"能登录这台机器"。故其真实威胁模型是**介质外流**（备份盘被拷贝、截图外发、ZIP 被上传），而非远程攻击。这与 2026-11-30 备份报告中 `HIGH` 类凭证文件的处置要求一致。
 
 ### 3.6 D-1 设计决定汇总
 
@@ -338,7 +338,7 @@ gcos_app          NOSUPERUSER       ← 0001 守卫字面量（SRC-3）
 
 | 维度 | SRC-2（`gcos_test_app`） | **SRC-5（`gcos_app`，新增）** |
 |---|---|---|
-| 文件 | `C:/Users/Administrator/.gcos_pg16_env/db.env` | `C:/Users/Administrator/.gcos_pg16_env/app-db.env`（**新文件**） |
+| 文件 | `<USER_HOME>/.gcos_pg16_env/db.env` | `<USER_HOME>/.gcos_pg16_env/app-db.env`（**新文件**） |
 | 键名 | `APP_PASSWORD` | `APP_DB_PASSWORD`（canonical 名，与加载器一致） |
 | 文件内键数 | 2（`POSTGRES_PASSWORD`、`APP_PASSWORD`） | **1**（仅 `APP_DB_PASSWORD`） |
 | 文件权限 | 现状 | 与 `db.env` 同级（仅当前用户可读） |
@@ -501,7 +501,7 @@ gcos_app          NOSUPERUSER       ← 0001 守卫字面量（SRC-3）
 | 目标 Wheel 文件名 | `psycopg2_binary-2.9.13-cp313-cp313-win_amd64.whl` | STATICALLY SUPPORTED |
 | Wheel 字节数 | **2,767,914** | STATICALLY SUPPORTED |
 | **Wheel SHA-256** | **`691da68ae5dd7c3ac77514357d35ece7b1ba8b5f3e6c92735198aa6159c355c8`** | STATICALLY SUPPORTED |
-| 来源 | 本地 PyPI 元数据快照 `C:/Users/Administrator/AppData/Local/Temp/s2b_bind/psycopg2-binary.json`（`info.version=2.9.13`，`urls[].digests.sha256`），文件 SHA `b82539cc…`，mtime 2026-11-29 22:13 | VERIFIED（元数据文件存在且内容可解析，共 67 个文件条目） |
+| 来源 | 本地 PyPI 元数据快照 `<USER_HOME>/AppData/Local/Temp/s2b_bind/psycopg2-binary.json`（`info.version=2.9.13`，`urls[].digests.sha256`），文件 SHA `b82539cc…`，mtime 2026-11-29 22:13 | VERIFIED（元数据文件存在且内容可解析，共 67 个文件条目） |
 | 本机 Python | **3.13.14**，`win-amd64`（`sysconfig.get_platform()`） | VERIFIED |
 | 兼容性 | wheel tag `cp313-cp313-win_amd64` 与本机解释器/平台**精确匹配**；`requires_python >=3.10` 满足 | STATICALLY SUPPORTED |
 
@@ -513,7 +513,7 @@ gcos_app          NOSUPERUSER       ← 0001 守卫字面量（SRC-3）
 
 | 项目 | 设计要求 |
 |---|---|
-| 路径 | `C:/Users/Administrator/.gcos_pg16_env/.venv-credgen`（与凭证目录同级，便于整体隔离与删除） |
+| 路径 | `<USER_HOME>/.gcos_pg16_env/.venv-credgen`（与凭证目录同级，便于整体隔离与删除） |
 | 创建方式 | `python -m venv <path>`（使用本机 3.13.14，不下载其他解释器） |
 | 隔离要求 | 不修改系统 Python 的 `site-packages`；不设置全局 `PYTHONPATH`；所有调用显式使用 `<path>/Scripts/python.exe` |
 | 依赖闭包 | **仅** `psycopg2-binary==2.9.13`。`--no-deps` 强制，因为 psycopg2-binary 无必需运行时依赖 |

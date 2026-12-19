@@ -1,0 +1,144 @@
+{
+  "task": "GCOS-INTERNAL-PLATFORM-COMPLETION-PHASE-2-IMPLEMENTATION-001",
+  "target_db": "gcos_phase2_0030_pg16_rt_001",
+  "container": "gcos-mvp05-s2-pg16-test",
+  "admin_user": "gcos_test_admin",
+  "up_sha256": "cea8c3431ee64fcbf39fec00b1d32555f8441405e69dcf76b4adc20aae514250",
+  "down_sha256": "dd16a5adc10ec92b271ae6d0e3940f8e4271a9540307c171714634891da2a6b7",
+  "started_at": "2026-12-06T09:14:05.722934+00:00",
+  "steps": [
+    {
+      "step": "create_dedicated_db_from_isolated_template",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "grant_app",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "0030_UP",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "0030_DOWN",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "0030_UP_AGAIN",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    }
+  ],
+  "authorization": "Founder approved in task book §3; GCOS_PHASE2_0030_AUTHORIZED=1 gate",
+  "admin_identity": "postgres|gcos_test_admin",
+  "before_up": {
+    "tables": {
+      "email_verification_token": false,
+      "password_reset_token": false,
+      "mfa_enrollment": false,
+      "mfa_recovery_code": false,
+      "auth_security_event": false,
+      "merchant_onboarding": false,
+      "merchant_onboarding_event": false,
+      "provider_onboarding_status": false,
+      "product_category_policy": false
+    },
+    "columns": {
+      "app_user.consent_tos_version": false,
+      "app_user.failed_login_attempts": false,
+      "app_session.refresh_token_hash": false
+    },
+    "rls": {
+      "merchant_onboarding": null,
+      "merchant_onboarding_event": null,
+      "provider_onboarding_status": null
+    }
+  },
+  "after_up": {
+    "tables": {
+      "email_verification_token": true,
+      "password_reset_token": true,
+      "mfa_enrollment": true,
+      "mfa_recovery_code": true,
+      "auth_security_event": true,
+      "merchant_onboarding": true,
+      "merchant_onboarding_event": true,
+      "provider_onboarding_status": true,
+      "product_category_policy": true
+    },
+    "columns": {
+      "app_user.consent_tos_version": true,
+      "app_user.failed_login_attempts": true,
+      "app_session.refresh_token_hash": true
+    },
+    "rls": {
+      "merchant_onboarding": "true/true",
+      "merchant_onboarding_event": "true/true",
+      "provider_onboarding_status": "true/true"
+    }
+  },
+  "after_down": {
+    "tables": {
+      "email_verification_token": false,
+      "password_reset_token": false,
+      "mfa_enrollment": false,
+      "mfa_recovery_code": false,
+      "auth_security_event": false,
+      "merchant_onboarding": false,
+      "merchant_onboarding_event": false,
+      "provider_onboarding_status": false,
+      "product_category_policy": false
+    },
+    "columns": {
+      "app_user.consent_tos_version": false,
+      "app_user.failed_login_attempts": false,
+      "app_session.refresh_token_hash": false
+    },
+    "rls": {
+      "merchant_onboarding": null,
+      "merchant_onboarding_event": null,
+      "provider_onboarding_status": null
+    }
+  },
+  "after_up_again": {
+    "tables": {
+      "email_verification_token": true,
+      "password_reset_token": true,
+      "mfa_enrollment": true,
+      "mfa_recovery_code": true,
+      "auth_security_event": true,
+      "merchant_onboarding": true,
+      "merchant_onboarding_event": true,
+      "provider_onboarding_status": true,
+      "product_category_policy": true
+    },
+    "columns": {
+      "app_user.consent_tos_version": true,
+      "app_user.failed_login_attempts": true,
+      "app_session.refresh_token_hash": true
+    },
+    "rls": {
+      "merchant_onboarding": "true/true",
+      "merchant_onboarding_event": "true/true",
+      "provider_onboarding_status": "true/true"
+    }
+  },
+  "result": "UP_DOWN_UP_PASS",
+  "finished_at": "2026-12-06T09:14:13.867682+00:00",
+  "down_fail_closed": {
+    "test": "insert sentinel row into product_category_policy, then run 0030 DOWN",
+    "observed_error": "PHASE1_0030_DOWN_NONEMPTY_REFUSED: 1 rows would be lost",
+    "table_after_attempt": "still present (1 row); transaction rolled back",
+    "sentinel_cleaned": true,
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "task": "GCOS-PHASE7-INTERNAL-PLATFORM-CLOSURE-001",
+  "workstream": "A - Ops persistence + outbox atomicity",
+  "database": "gcos_phase7_a_ops_atomic_pg16_rt_001",
+  "template": "gcos_phase3_runtime_integration_001",
+  "sha256": {
+    "0032_up": "ba3877d8141e8782b2622f2c2b347ad695507fad1e6cc992cf419596e7b9fab7",
+    "0032_down": "0381a61ec34be1a457be63a106231db19a1985bab73588d4fc162e906d7a5a6e"
+  },
+  "steps": [
+    {
+      "step": "P0 drop prior evidence DB",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "P1 create isolated DB",
+      "rc": 0,
+      "stdout": "gcos_phase7_a_ops_atomic_pg16_rt_001"
+    },
+    {
+      "step": "T1 migration 0032 UP",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "NOTICE:  policy \"account_lifecycle_tenant_isolation\" for relation \"public.account_lifecycle\" does not exist, skipping\nNOTICE:  policy \"account_lifecycle_audit_tenant_isolation\" for relation \"public.account_lifecycle_audit\" does not exist, skipping\n"
+    },
+    {
+      "step": "T1 table count",
+      "rc": 0,
+      "stdout": "8\n",
+      "stderr": "",
+      "expected": "8"
+    },
+    {
+      "step": "T2 atomic commit",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T2 dispute persisted",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T2 audit persisted",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T2 outbox persisted",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T3 injected failure rolls back",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  division by zero\n",
+      "needle": "division by zero"
+    },
+    {
+      "step": "T3 no dispute row",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T3 no audit row",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T3 no outbox row",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T4 first insert",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T4 duplicate dedupe_key",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T4 one outbox row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T5 no DELETE grant",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T5 no BYPASSRLS/SUPERUSER",
+      "rc": 0,
+      "stdout": "false\n",
+      "stderr": "",
+      "expected": "false"
+    },
+    {
+      "step": "T6 seed tenant A lifecycle as admin",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T6 FORCE RLS enabled",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "T6 cross-tenant read blocked",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T7 tenant context sees own row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T7 platform context sees cross-tenant",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T8 dispute survives new connection",
+      "rc": 0,
+      "stdout": "OPEN\n",
+      "stderr": "",
+      "expected": "OPEN"
+    },
+    {
+      "step": "T9 seed fence outbox row",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T9 worker A claim",
+      "rc": 0,
+      "stdout": "(01P7A000000000000000000001,p7a:dispute:commit:created,PLATFORM,PLATFORM_SUPPORT,DISPUTE_CREATED,\"新争议 p7a-dispute-commit\",\"phase7 same-tx proof\",p7a-dispute-commit,PENDING,0,,p7a-worker-A,2000000300000,2,\"2026-12-06 14:50:21.811513+00\",\"2026-12-06 14:50:24.027393+00\")\n(01P7A000000000000000000003,p7a:dispute:dedupe:created,PLATFORM,PLATFORM_SUPPORT,DISPUTE_CREATED,\"新争议 p7a-dispute-dedupe\",\"phase7 same-tx proof\",p7a-dispute-dedupe,PENDING,0,,p7a-worker-A,2000000300000,2,\"2026-12-06 14:50:22.706281+00\",\"2026-12-06 14:50:24.027393+00\")\n(01P7A000000000000000000004,p7a:fence:created,PLATFORM,PLATFORM_SUPPORT,DISPUTE_CREATED,fence,\"phase7 fencing proof\",,PENDING,0,,p7a-worker-A,2000000300000,2,\"2026-12-06 14:50:23.917299+00\",\"2026-12-06 14:50:24.027393+00\")\n",
+      "stderr": ""
+    },
+    {
+      "step": "T9 claim is leased to A",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T9 stale owner cannot mark",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  OPS_OUTBOX_MARK_FENCED\nCONTEXT:  PL/pgSQL function gcos_ops_outbox_mark(character,text,text,integer,text) line 13 at RAISE\n",
+      "needle": "OPS_OUTBOX_MARK_FENCED"
+    },
+    {
+      "step": "T9 row remains claimed",
+      "rc": 0,
+      "stdout": "PENDING\n",
+      "stderr": "",
+      "expected": "PENDING"
+    },
+    {
+      "step": "T9 rightful owner marks SENT",
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "step": "T9 row is SENT",
+      "rc": 0,
+      "stdout": "SENT\n",
+      "stderr": "",
+      "expected": "SENT"
+    },
+    {
+      "step": "T10 migration 0032 DOWN",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T10 Phase 7 tables dropped",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T10 0031 outbox retained",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "T10 migration 0032 UP again",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "NOTICE:  policy \"account_lifecycle_tenant_isolation\" for relation \"public.account_lifecycle\" does not exist, skipping\nNOTICE:  policy \"account_lifecycle_audit_tenant_isolation\" for relation \"public.account_lifecycle_audit\" does not exist, skipping\n"
+    }
+  ],
+  "result": "PASS",
+  "step_count": 34
+}

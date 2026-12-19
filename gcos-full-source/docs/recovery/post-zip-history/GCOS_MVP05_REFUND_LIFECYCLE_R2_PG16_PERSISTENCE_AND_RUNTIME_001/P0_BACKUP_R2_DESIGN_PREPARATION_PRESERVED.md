@@ -3,7 +3,7 @@
 ## R2 设计准备收尾 P0 非破坏性备份
 
 - 备份 ID：`GCOS_BACKUP_20261203_163224`
-- 路径：`I:/GCOS/GCOS_BACKUP_20261203_163224`
+- 路径：`<BACKUP_ROOT>/GCOS_BACKUP_20261203_163224`
 - 模式：`--no-prune` / `NON_DESTRUCTIVE` / `PRUNE_SKIPPED`
 - 临时配置：`GCOS_BACKUP_SYSTEM/TEMP_CONFIG_REFUND_R2_20261203.json`
 - 会话逐字记录静态快照：`I:/.btmp/WB_SNAPSHOT_R2`（避免主会话 jsonl 持续写入造成复制竞态）

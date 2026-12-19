@@ -76,7 +76,7 @@ COMMERCIAL_RELEASE: NOT_READY
 
 任何代码修改前：
 
-- `I:/GCOS` 正式备份
+- `<BACKUP_ROOT>` 正式备份
 - `--code-change --no-prune`
 - CRC PASS + 恢复样本 12/12
 

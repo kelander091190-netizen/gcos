@@ -36,7 +36,7 @@
 
 ## 4. 恢复点（本任务开工前）
 
-- 单份滚动备份 `I:\GCOS\CURRENT`，符合强制备份制度（禁止新建 `GCOS_BACKUP_*`）。
+- 单份滚动备份 `<BACKUP_ROOT>\CURRENT`，符合强制备份制度（禁止新建 `GCOS_BACKUP_*`）。
 - 冻结前基线 verify：13:00 左右 PASS，68,334 文件 / 2,688,995,977 字节 / manifestHash `c6c80d8f…` / keyHash 44/44 / restore 35/35。
 - 冻结同步：2026-12-18T13:01:49+08:00 PASS，new 0 / modified 0 / copied 0（工作区已与备份一致），44/44、35/35；I 盘顶层仅 `CURRENT` + 元数据，无 `.staging`/`.restore_tmp`。
 - 原始日志：`/e/tmp/gcos003/RESTORE_POINT_BEFORE_VERIFY.log`、`/e/tmp/gcos003/RESTORE_POINT_SYNC.log`（归档到本任务交付 evidence）。

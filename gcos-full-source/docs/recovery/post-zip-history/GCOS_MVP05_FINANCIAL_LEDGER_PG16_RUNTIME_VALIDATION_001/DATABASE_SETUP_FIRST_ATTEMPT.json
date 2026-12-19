@@ -1,0 +1,94 @@
+{
+  "started_at": "2026-12-02T17:19:56.864Z",
+  "target": {
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "gcos_fl_pg16_rt_001",
+    "user": "gcos_test_admin"
+  },
+  "source": "gcos_mvp05_rt_test",
+  "files": {
+    "control": {
+      "path": "infrastructure/db/postgres_migration_ledger_control_v2.sql",
+      "sha256": "a1ee16cadfd03d1cfd5099338fe74d3d961128f5582d92a72a4e0a5df09c62c2"
+    },
+    "baseline": {
+      "path": "infrastructure/db/postgres_migration_ledger_control_v2_baseline_extension.sql",
+      "sha256": "caf9dd9e708a1ebe8cd323d04552f2ad9378e51ee8b01b5d54734097628784b5"
+    },
+    "ext0023": {
+      "path": "docs/recovery/post-zip-history/GCOS_MVP05_PAYMENT_EVENT_PERSISTENCE_PG16_RUNTIME_VALIDATION_001/0023_REGISTRY_EXTENSION_V2.sql",
+      "sha256": "69f4649e32a4d1d26259d39630864208aeb424fad957861410f8fe3cb7c3ba24"
+    },
+    "ext0024": {
+      "path": "docs/recovery/post-zip-history/GCOS_MVP05_FINANCIAL_LEDGER_PG16_RUNTIME_VALIDATION_001/0024_REGISTRY_EXTENSION_V2.sql",
+      "sha256": "384c3c9672cf6283a31684596c9f813709f47db42fa7aaf1787e38cb1319ab34"
+    },
+    "up0023": {
+      "path": "infrastructure/db/0023_payment_event_intake.sql",
+      "sha256": "7aee7f8f390eb80668e1665af984c4fe87978f95474cecfc62b0877d75268ee8"
+    },
+    "down0023": {
+      "path": "infrastructure/db/0023_payment_event_intake.down.sql",
+      "sha256": "82bdc0a91a0b931f61fd5c052ab2aba0e24aa67924b22cc783b96e373e217de4"
+    },
+    "up0024": {
+      "path": "infrastructure/db/0024_financial_ledger.sql",
+      "sha256": "7c0a0c071bae503794e42071bae34f058afba8651160a3c6ec56cfc3c9fa8f47"
+    },
+    "down0024": {
+      "path": "infrastructure/db/0024_financial_ledger.down.sql",
+      "sha256": "57e1f37dbc6ea7330ec63c682fed7f634e213981eadd18a9c32b15ca9ab2c83a"
+    }
+  },
+  "checks": {
+    "source_active_connections": 0,
+    "database_created": true,
+    "target_identity": {
+      "db": "gcos_fl_pg16_rt_001",
+      "db_user": "gcos_test_admin",
+      "session_user": "gcos_test_admin",
+      "server_version": "16.6 (Debian 16.6-1.pgdg120+1)"
+    },
+    "control_installed": true,
+    "baseline_extension_installed": true,
+    "legacy_imported": 24,
+    "extensions_registered": true,
+    "ledger_after_registration": {
+      "registry": 52,
+      "current": 24,
+      "applied": 24,
+      "attempts": 0,
+      "blocking_attempts": 0,
+      "extensions": []
+    },
+    "up0023": {
+      "attempt_id": 1,
+      "sha256": "7aee7f8f390eb80668e1665af984c4fe87978f95474cecfc62b0877d75268ee8",
+      "result": "SUCCEEDED"
+    },
+    "ledger_after_0023": {
+      "registry": 52,
+      "current": 25,
+      "applied": 25,
+      "attempts": 1,
+      "blocking_attempts": 0,
+      "extensions": [
+        {
+          "migration_id": "0023_payment_event_intake",
+          "direction": "UP",
+          "generation": 1,
+          "file_sha256": "7aee7f8f390eb80668e1665af984c4fe87978f95474cecfc62b0877d75268ee8",
+          "evidence_ref": "GCOS-FL-PG16-RUNTIME-20261203"
+        }
+      ]
+    }
+  },
+  "status": "FAIL",
+  "failure": {
+    "name": "error",
+    "message": "new row for relation \"account_mapping_policy\" violates check constraint \"account_mapping_policy_status_check\"",
+    "code": "23514"
+  },
+  "finished_at": "2026-12-02T17:19:57.242Z"
+}

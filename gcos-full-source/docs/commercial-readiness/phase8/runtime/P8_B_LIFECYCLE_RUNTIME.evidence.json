@@ -1,0 +1,482 @@
+{
+  "workstream": "B",
+  "mode": {
+    "ACCOUNT_LIFECYCLE_PERSISTENCE_MODE": "postgres",
+    "MFA_ENFORCEMENT_MODE": "shadow",
+    "api_base": "http://127.0.0.1:3101",
+    "database": "gcos_phase8_e2e_pg16_rt_001"
+  },
+  "principals": {
+    "merchantA": {
+      "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+      "userId": "01M962HCVZBXS6HKMKT3REREQV"
+    },
+    "merchantB": {
+      "tenantId": "01M962HD1TF8888XJA72ND1SHA",
+      "userId": "01M962HD1TAK273V29WEGSWG8G"
+    },
+    "platformAdmin": {
+      "email": "p8-life-platform-1796574065@example.invalid",
+      "userId": "01M962HD4KTYMG0MKGD5YPBJPD"
+    }
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201,
+      "duration_ms": 81.76,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M962HCVZBXS6HKMKT3REREQV",
+          "email": "p8-life-a-1796574065@example.invalid",
+          "tenant_id": "01M962HCVZF445DXDSTHPN2CN4",
+          "tenant_name": "Phase8 Lifecycle A",
+          "role": "MERCHANT_OWNER",
+          "merchant_name": "Phase8 Lifecycle A"
+        },
+        "request_id": "p8-b-1796574065467"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/enroll",
+      "status": 201,
+      "duration_ms": 9.29,
+      "response": {
+        "ok": true,
+        "data": {
+          "secret": "AS7MTBKJXDB3MEBTRPAMXQ55XABEWWIZ",
+          "otpauthUri": "otpauth://totp/GCOS:01M962HCVZBXS6HKMKT3REREQV?secret=AS7MTBKJXDB3MEBTRPAMXQ55XABEWWIZ&issuer=GCOS",
+          "enrollmentId": "01M962HCWJWY05E5APNVYCAYYG"
+        },
+        "request_id": "p8-b-1796574065549"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/confirm",
+      "status": 201,
+      "duration_ms": 17.79,
+      "response": {
+        "ok": true,
+        "data": {
+          "recoveryCodes": [
+            "-ORN7KZCNG9I",
+            "BC5HSTSNTGQ0",
+            "MC46JWIPSRIX",
+            "R00OHLJL-ZMA",
+            "UOZKQMP_HUE5",
+            "Q8TUT6Z4MHN5",
+            "NKXFT_7BI7WV",
+            "_KM4HNX5EVG4"
+          ]
+        },
+        "request_id": "p8-b-1796574065558"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/account-lifecycle/current",
+      "status": 200,
+      "duration_ms": 9.91,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "ACTIVE",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.583Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065576"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/account-lifecycle/export-request",
+      "status": 201,
+      "duration_ms": 12.84,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "EXPORT_REQUESTED",
+          "exportId": "accexp_a8b59b14783dd6e73d773285",
+          "exportExpiresAt": "2026-12-06T16:31:05.595Z",
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.595Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065586"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/account-lifecycle/closure-request",
+      "status": 201,
+      "duration_ms": 15.97,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "CLOSURE_REQUESTED",
+          "exportId": "accexp_a8b59b14783dd6e73d773285",
+          "exportExpiresAt": "2026-12-06T16:31:05.595Z",
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": "2026-12-06T16:21:05.612Z",
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.612Z",
+          "audit": [
+            {
+              "at": "2026-12-06T16:21:05.595Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "EXPORT_REQUESTED",
+              "fromState": "ACTIVE",
+              "toState": "EXPORT_REQUESTED",
+              "reason": "Phase 8 export request"
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065599"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/account-lifecycle/verify",
+      "status": 201,
+      "duration_ms": 11.55,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "VERIFIED",
+          "exportId": "accexp_a8b59b14783dd6e73d773285",
+          "exportExpiresAt": "2026-12-06T16:31:05.595Z",
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": "2026-12-06T16:21:05.612Z",
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.624Z",
+          "audit": [
+            {
+              "at": "2026-12-06T16:21:05.595Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "EXPORT_REQUESTED",
+              "fromState": "ACTIVE",
+              "toState": "EXPORT_REQUESTED",
+              "reason": "Phase 8 export request"
+            },
+            {
+              "at": "2026-12-06T16:21:05.612Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "CLOSURE_REQUESTED",
+              "fromState": "EXPORT_REQUESTED",
+              "toState": "CLOSURE_REQUESTED",
+              "reason": "Phase 8 closure request"
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065615"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/account-lifecycle/grace",
+      "status": 201,
+      "duration_ms": 15.47,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "GRACE",
+          "exportId": "accexp_a8b59b14783dd6e73d773285",
+          "exportExpiresAt": "2026-12-06T16:31:05.595Z",
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": "2026-12-06T16:21:05.612Z",
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.639Z",
+          "audit": [
+            {
+              "at": "2026-12-06T16:21:05.595Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "EXPORT_REQUESTED",
+              "fromState": "ACTIVE",
+              "toState": "EXPORT_REQUESTED",
+              "reason": "Phase 8 export request"
+            },
+            {
+              "at": "2026-12-06T16:21:05.612Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "CLOSURE_REQUESTED",
+              "fromState": "EXPORT_REQUESTED",
+              "toState": "CLOSURE_REQUESTED",
+              "reason": "Phase 8 closure request"
+            },
+            {
+              "at": "2026-12-06T16:21:05.624Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "CLOSURE_VERIFIED",
+              "fromState": "CLOSURE_REQUESTED",
+              "toState": "VERIFIED",
+              "reason": null
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065627"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/account-lifecycle/close",
+      "status": 201,
+      "duration_ms": 13.8,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HCVZF445DXDSTHPN2CN4",
+          "userId": "01M962HCVZBXS6HKMKT3REREQV",
+          "state": "CLOSED",
+          "exportId": "accexp_a8b59b14783dd6e73d773285",
+          "exportExpiresAt": "2026-12-06T16:31:05.595Z",
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": "2026-12-06T16:21:05.612Z",
+          "createdAt": "2026-12-06T16:21:05.583Z",
+          "updatedAt": "2026-12-06T16:21:05.652Z",
+          "audit": [
+            {
+              "at": "2026-12-06T16:21:05.595Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "EXPORT_REQUESTED",
+              "fromState": "ACTIVE",
+              "toState": "EXPORT_REQUESTED",
+              "reason": "Phase 8 export request"
+            },
+            {
+              "at": "2026-12-06T16:21:05.612Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "CLOSURE_REQUESTED",
+              "fromState": "EXPORT_REQUESTED",
+              "toState": "CLOSURE_REQUESTED",
+              "reason": "Phase 8 closure request"
+            },
+            {
+              "at": "2026-12-06T16:21:05.624Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "CLOSURE_VERIFIED",
+              "fromState": "CLOSURE_REQUESTED",
+              "toState": "VERIFIED",
+              "reason": null
+            },
+            {
+              "at": "2026-12-06T16:21:05.639Z",
+              "actorId": "01M962HCVZBXS6HKMKT3REREQV",
+              "actorScope": "MERCHANT",
+              "action": "GRACE_STARTED",
+              "fromState": "VERIFIED",
+              "toState": "GRACE",
+              "reason": null
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065642"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201,
+      "duration_ms": 63.87,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M962HD1TAK273V29WEGSWG8G",
+          "email": "p8-life-b-1796574065@example.invalid",
+          "tenant_id": "01M962HD1TF8888XJA72ND1SHA",
+          "tenant_name": "Phase8 Lifecycle B",
+          "role": "MERCHANT_OWNER",
+          "merchant_name": "Phase8 Lifecycle B"
+        },
+        "request_id": "p8-b-1796574065669"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/account-lifecycle/current",
+      "status": 200,
+      "duration_ms": 11.6,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M962HD1TF8888XJA72ND1SHA",
+          "userId": "01M962HD1TAK273V29WEGSWG8G",
+          "state": "ACTIVE",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": false,
+          "retentionBasis": null,
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T16:21:05.741Z",
+          "updatedAt": "2026-12-06T16:21:05.741Z",
+          "audit": [],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p8-b-1796574065733"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "status": 201,
+      "duration_ms": 63.79,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M962HD4KTYMG0MKGD5YPBJPD",
+          "email": "p8-life-platform-1796574065@example.invalid",
+          "tenant_id": "01M962HD4KY64XV7RV1CSXHPXD",
+          "tenant_name": "Phase8 Platform Fixture",
+          "role": "MERCHANT_OWNER",
+          "merchant_name": "Phase8 Platform Fixture"
+        },
+        "request_id": "p8-b-1796574065757"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/login",
+      "status": 201,
+      "duration_ms": 62.06,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M962HD4KTYMG0MKGD5YPBJPD",
+          "email": "p8-life-platform-1796574065@example.invalid",
+          "role": "PLATFORM_ADMIN",
+          "display_name": "Phase8 Platform Fixture",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p8-b-1796574065968"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 3.18,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M962HD4KTYMG0MKGD5YPBJPD",
+          "role": "PLATFORM_ADMIN",
+          "email": "p8-life-platform-1796574065@example.invalid",
+          "display_name": "Phase8 Platform Fixture",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p8-b-1796574066030"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M962HD1TF8888XJA72ND1SHA/01M962HD1TAK273V29WEGSWG8G/legal-hold",
+      "status": 403,
+      "duration_ms": 3.6,
+      "response": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p8-b-1796574066033",
+          "retryable": false
+        }
+      }
+    }
+  ],
+  "db_read_only_evidence": {
+    "merchant_a": "CLOSED|f|t",
+    "merchant_b": "ACTIVE|f|t",
+    "audit_a": "5",
+    "audit_b": "0"
+  },
+  "gaps": [
+    {
+      "status": 403,
+      "api_result": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p8-b-1796574066033",
+          "retryable": false
+        }
+      },
+      "conclusion": "BLOCKED_NO_ROLE_PERMISSION: 'platform:account:legal-hold' is required by the controller but absent from gcos_platform_role_permissions()"
+    }
+  ],
+  "result": "PASS_WITH_GAP"
+}

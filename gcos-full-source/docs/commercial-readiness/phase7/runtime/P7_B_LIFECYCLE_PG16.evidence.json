@@ -1,0 +1,167 @@
+{
+  "task": "GCOS-PHASE7-INTERNAL-PLATFORM-CLOSURE-001",
+  "workstream": "B - account lifecycle persistence",
+  "database": "gcos_phase7_b_lifecycle_pg16_rt_001",
+  "sha256": {
+    "0032_up": "ba3877d8141e8782b2622f2c2b347ad695507fad1e6cc992cf419596e7b9fab7"
+  },
+  "steps": [
+    {
+      "step": "P1 create isolated DB",
+      "rc": 0,
+      "stdout": "gcos_phase7_b_lifecycle_pg16_rt_001"
+    },
+    {
+      "step": "T1 seed tenant A lifecycle",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 seed tenant B lifecycle",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> EXPORT_REQUESTED",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> CLOSURE_REQUESTED",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> VERIFIED",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> GRACE",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> CLOSED",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> RETAINED",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 transition -> PURGED_ELIGIBLE",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T1 final state persisted",
+      "rc": 0,
+      "stdout": "PURGED_ELIGIBLE\n",
+      "stderr": "",
+      "expected": "PURGED_ELIGIBLE"
+    },
+    {
+      "step": "T2 audit row count",
+      "rc": 0,
+      "stdout": "7\n",
+      "stderr": "",
+      "expected": "7"
+    },
+    {
+      "step": "T2 no DELETE on audit",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T3 store export hash",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T3 hash column exists",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T4 hold sets legal_hold",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "step": "T4 held row not eligible",
+      "rc": 0,
+      "stdout": "false\n",
+      "stderr": "",
+      "expected": "false"
+    },
+    {
+      "step": "T5 FORCE RLS on",
+      "rc": 0,
+      "stdout": "true\n",
+      "stderr": "",
+      "expected": "true"
+    },
+    {
+      "step": "T5 tenant A cannot see tenant B",
+      "rc": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "expected": "0"
+    },
+    {
+      "step": "T5 tenant A sees own row",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T6 platform context sees all",
+      "rc": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "expected": "2"
+    },
+    {
+      "step": "T7 cleanup candidates",
+      "rc": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "expected": "1"
+    },
+    {
+      "step": "T7 no rows deleted",
+      "rc": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "expected": "2"
+    },
+    {
+      "step": "T8 DELETE privilege impossible",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "ERROR:  permission denied for table account_lifecycle\n",
+      "needle": "permission denied"
+    }
+  ],
+  "result": "PASS",
+  "step_count": 24
+}

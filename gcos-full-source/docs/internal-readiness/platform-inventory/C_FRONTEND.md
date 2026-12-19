@@ -1,7 +1,7 @@
 # C_FRONTEND — 全平台前端页面盘点（商户后台 + 平台后台 + 买家端）
 
 - 任务：`GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` 前端页面板块
-- 性质：**只读盘点**，未修改任何源码；权威源 `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 性质：**只读盘点**，未修改任何源码；权威源 `<AUTHORITY_WORKSPACE>`
 - 基线 HEAD：`1d5b58cda4935b05a58b68177f8ff899f2429ff7`；源码以 `apps/web/src`（ConsoleShell/Tailwind 新版）为准
 - 盘点范围：`apps/web/src/app` 下 dashboard/**、platform/(console)/**、买家端 (buyer) 路由
 - 口径：数据来源分「真实 API」「静态假数据」「诚实 BLOCKED/空态」三类；`SimpleTablePageView` 的表格行仅当 `REAL_ENDPOINTS[cfg.title]` 命中且非 DEMO 才走真实 API（`components/domain/SimpleTablePageView.tsx:161-178`），但其 `cfg.stats` 恒为静态示例（:195-199）。

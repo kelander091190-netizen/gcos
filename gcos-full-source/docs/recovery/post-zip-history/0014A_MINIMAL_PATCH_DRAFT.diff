@@ -1,0 +1,36 @@
+NOT FOR EXECUTION — PATCH DRAFT ONLY
+Task: GCOS-MVP05-S2-0014A-OIDVECTOR-TYPE-COMPATIBILITY-REMEDIATION-DESIGN-001
+Target: infrastructure/db/0014a_cart_guard_fix.sql
+Status: PROPOSED — AWAITING FOUNDER APPROVAL
+Effect if applied: one-line predicate replacement; no other line changes.
+Expected new file SHA-256: adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed
+Original file SHA-256: d53008555c4407aace9dc221ed6486bee95be19ee32877aad3d4004b75d8d4a9
+
+--- a/infrastructure/db/0014a_cart_guard_fix.sql
++++ b/infrastructure/db/0014a_cart_guard_fix.sql
+@@ -56,11 +56,11 @@
+   SELECT p.oid
+     INTO v_tenant_fn_oid
+     FROM pg_proc p
+     JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = 'gcos_tenant_id'
+-     AND p.proargtypes = '{}'::oid[];
++     AND p.pronargs = 0;
+   IF v_tenant_fn_oid IS NULL THEN
+     RAISE EXCEPTION 'MIGRATION_PRECONDITION_FAILED: public.gcos_tenant_id() missing'
+       USING ERRCODE = '55000';
+   END IF;
+
+Rationale:
+- pg_proc.proargtypes is oidvector; comparing it directly with oid[] has no operator.
+- pronargs = 0 expresses the intended zero-argument signature without relying on
+  oidvector literal syntax or an explicit oidvector-to-oid[] cast.
+- PostgreSQL does not permit two functions with the same schema, name and input
+  argument count in the same namespace; therefore the replacement remains unique.
+- The selected OID is used only as an existence flag; no downstream logic depends
+  on the original predicate's internal representation.
+
+This diff has NOT been applied to any formal Migration file. The frozen ledger has
+NOT been updated. No database connection, SQL execution, Migration, G12, T1-T12,
+Down, CartModule switch or backup-policy change was performed.

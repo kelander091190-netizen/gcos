@@ -28,6 +28,9 @@ export type ApiErrorCode =
   // STEP_UP_003: mandatory body binding + failed SUCCESS-audit denial.
   | 'MFA_STEP_UP_BINDING_REQUIRED'
   | 'MFA_STEP_UP_AUDIT_FAILED'
+  // AUDIT-5.1: full operation-target binding (method/route/handler/path/query/resource).
+  | 'MFA_STEP_UP_TARGET_REQUIRED'
+  | 'MFA_STEP_UP_TARGET_MISMATCH'
   | 'MFA_NOT_ENABLED'
   | 'MFA_RECOVERY_DECISION_INVALID'
   | 'MFA_RECOVERY_REASON_REQUIRED'
@@ -186,6 +189,8 @@ export type ApiErrorCode =
   | 'OPS_NOTIFICATION_NOT_FOUND'
   | 'OPS_NOTIFICATION_FORBIDDEN'
   | 'OPS_STATUS_REQUIRED'
+  // OPS-001: real dependency probe failure (HTTP 503); additive API-local code.
+  | 'OPS_DEPENDENCY_UNAVAILABLE'
   // Phase31 WS-B: server-validated idempotency and ADM-006 feature flags.
   | 'IDEMPOTENCY_KEY_INVALID'
   | 'FLAG_PERSISTENCE_UNAVAILABLE'

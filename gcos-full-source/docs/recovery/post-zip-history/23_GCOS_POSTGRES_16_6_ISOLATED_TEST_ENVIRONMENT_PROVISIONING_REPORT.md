@@ -74,8 +74,8 @@
 | 端口绑定 | `127.0.0.1:55432 -> 5432/tcp` |
 | 数据卷 | `gcos-mvp05-s2-pg16-test-data` |
 | 数据卷挂载 | `/var/lib/postgresql/data` |
-| 初始化目录 | `C:/Users/Administrator/.gcos_pg16_env` 只读挂载至 `/docker-entrypoint-initdb.d` |
-| 凭证文件 | `C:/Users/Administrator/.gcos_pg16_env/db.env`，通过 `--env-file` 使用；明文不进入日志、报告或工作区 |
+| 初始化目录 | `<USER_HOME>/.gcos_pg16_env` 只读挂载至 `/docker-entrypoint-initdb.d` |
+| 凭证文件 | `<USER_HOME>/.gcos_pg16_env/db.env`，通过 `--env-file` 使用；明文不进入日志、报告或工作区 |
 | 管理用户 | `gcos_test_admin` |
 | 初始数据库 | `postgres` |
 | 测试数据库 | `gcos_mvp05_s2_test` |
@@ -189,7 +189,7 @@ initdb 日志包含本地连接 `trust` 警告，这是官方镜像初始化阶�
 | `SECRET_LEAK_COUNT` | 0 |
 | 最终容器 | `7078212b61c2|gcos-mvp05-s2-pg16-test|Up ... (healthy)|127.0.0.1:55432->5432/tcp` |
 
-GCOS 工作区内的业务源码、Migration 0014 Up/Down、Cart Repository、OpenAPI、支付与治理文件均未修改。本轮新增内容仅为本报告及 `GCOS_BACKUP_SYSTEM/M24_*` 原始证据；测试凭证文件位于工作区之外的 `C:/Users/Administrator/.gcos_pg16_env/`，未进入 ZIP 总包或报告正文。
+GCOS 工作区内的业务源码、Migration 0014 Up/Down、Cart Repository、OpenAPI、支付与治理文件均未修改。本轮新增内容仅为本报告及 `GCOS_BACKUP_SYSTEM/M24_*` 原始证据；测试凭证文件位于工作区之外的 `<USER_HOME>/.gcos_pg16_env/`，未进入 ZIP 总包或报告正文。
 
 ## J. 风险与维护提示
 

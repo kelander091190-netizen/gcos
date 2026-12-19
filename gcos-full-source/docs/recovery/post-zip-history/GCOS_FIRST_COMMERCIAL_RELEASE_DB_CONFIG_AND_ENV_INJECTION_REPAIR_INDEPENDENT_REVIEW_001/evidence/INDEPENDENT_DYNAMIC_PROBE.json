@@ -1,0 +1,72 @@
+{
+  "task": "DB-CONFIG-INDEPENDENT-REVIEW",
+  "secret_values_read": false,
+  "results": [
+    {
+      "id": "P1",
+      "expected": "conflicting process APP_PASSWORD should fail closed per task C",
+      "actual": "no error; canonical key selected; legacy_absent=true",
+      "verdict": "FINDING"
+    },
+    {
+      "id": "P2",
+      "expected": "conflicting env-file keys should fail closed per task C",
+      "actual": "no error; canonical_wins=true",
+      "verdict": "FINDING"
+    },
+    {
+      "id": "P3",
+      "expected": "malformed env-file line should fail closed per task C",
+      "actual": "no error; key_still_loaded=true",
+      "verdict": "FINDING"
+    },
+    {
+      "id": "P4",
+      "expected": "APP_DB_PASSWORD missing -> explicit error",
+      "actual": "threw=true code=APP_DB_PASSWORD_REQUIRED",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P5",
+      "expected": "POSTGRES_HOST missing -> explicit error",
+      "actual": "threw=true code=DB_ENV_VALUE_REQUIRED",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P6",
+      "expected": "POSTGRES_DB missing -> explicit error",
+      "actual": "threw=true code=DB_ENV_VALUE_REQUIRED",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P7",
+      "expected": "APP_DB_USER missing -> explicit error",
+      "actual": "threw=true code=DB_ENV_VALUE_REQUIRED",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P8",
+      "expected": "invalid profile -> explicit error",
+      "actual": "threw=true code=DB_PROFILE_INVALID",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P9",
+      "expected": "isolated-test in runtime pool -> explicit error",
+      "actual": "threw=true code=ISOLATED_TEST_PROFILE_NOT_SUPPORTED_BY_RUNTIME_POOL",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P10",
+      "expected": "non-allowlisted test DB -> explicit error",
+      "actual": "threw=true code=TEST_DB_NAME_NOT_ALLOWED",
+      "verdict": "PASS"
+    },
+    {
+      "id": "P11",
+      "expected": "missing env file -> explicit error",
+      "actual": "threw=true code=TEST_DB_ENV_FILE_UNREADABLE",
+      "verdict": "PASS"
+    }
+  ]
+}

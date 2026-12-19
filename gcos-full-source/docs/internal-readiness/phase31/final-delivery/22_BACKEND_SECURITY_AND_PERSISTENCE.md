@@ -3,7 +3,7 @@
 日期：2026-12-13  
 执行人：backend-impl  
 范围：`apps/api` 后端安全修复、Ops 持久化核查、ADM-006 feature flag 领域服务与 HTTP 调用链、幂等键修复。  
-边界遵守：未改冻结文件/签名；未自建 identity 表；未改默认 `OPS_PERSISTENCE_MODE`；未做非原子双写；未 git commit/push；未触碰 `I:\GCOS\CURRENT`。
+边界遵守：未改冻结文件/签名；未自建 identity 表；未改默认 `OPS_PERSISTENCE_MODE`；未做非原子双写；未 git commit/push；未触碰 `<BACKUP_ROOT>\CURRENT`。
 
 ---
 

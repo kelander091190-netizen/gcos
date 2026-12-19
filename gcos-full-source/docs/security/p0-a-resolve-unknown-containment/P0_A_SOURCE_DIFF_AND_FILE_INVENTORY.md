@@ -1,8 +1,8 @@
 # P0-A Source Diff and File Inventory
 
 任务编号：`GCOS-POST-E-P0-A-RESOLVE-UNKNOWN-SAFETY-CONTAINMENT-001`  
-比较基线：`I:/GCOS/GCOS_BACKUP_20261205_160933/source_code`  
-当前工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`  
+比较基线：`<BACKUP_ROOT>/GCOS_BACKUP_20261205_160933/source_code`  
+当前工作区：`<AUTHORITY_WORKSPACE>`  
 报告生成时间：2026-12-05T08:39:55Z
 
 ---
@@ -147,7 +147,7 @@ apps/api/dist_p0a_20261205
 为避免旧编译测试文件进入 Vitest 默认扫描范围，该目录已整体移动到工作区外：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_P0A_BUILD_OUTPUT_20261205
+<AUTHORITY_ROOT>/GCOS_P0A_BUILD_OUTPUT_20261205
 ```
 
-该移动不是备份删除，不涉及 `I:/GCOS`，不修改源码。
+该移动不是备份删除，不涉及 `<BACKUP_ROOT>`，不修改源码。

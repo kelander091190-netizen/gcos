@@ -1,0 +1,39 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/app/(buyer)/w/[slug]/[pageSlug]/page.tsx	2026-12-11 02:33:32.009017600 +0800
++++ apps/web/src/app/(buyer)/w/[slug]/[pageSlug]/page.tsx	2026-12-11 17:18:38.364465200 +0800
+@@ -3,7 +3,8 @@
+ 
+ import { DEMO_SITE } from "@/lib/w3/demo";
+ import * as api from "@/lib/w3/api";
+-import { PublicSiteView, demoData, demoFileUrl, demoProducts, publicImageUrl } from "@/components/w3/PublicSite";
++import { PublicSiteResponsive } from "@/components/w3/PublicSiteResponsive";
++import { demoData } from "@/components/w3/PublicSite";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -18,7 +19,9 @@
+ 
+   if (res.ok && res.data && res.data.pages.length > 0) {
+     return (
+-      <PublicSiteView
++      <PublicSiteResponsive
++        slug={slug}
++        pageSlug={pageSlug}
+         data={{
+           slug: res.data.slug,
+           title: res.data.title,
+@@ -27,14 +30,12 @@
+           source: "live",
+           storeSlug: res.data.storeSlug,
+         }}
+-        pageSlug={pageSlug}
+-        fileUrl={publicImageUrl(slug)}
+       />
+     );
+   }
+ 
+   if (slug === DEMO_SITE.slug) {
+-    return <PublicSiteView data={demoData()} pageSlug={pageSlug} fileUrl={demoFileUrl} products={demoProducts()} />;
++    return <PublicSiteResponsive slug={slug} pageSlug={pageSlug} data={demoData()} />;
+   }
+ 
+   const code = res.ok ? "WEBSITE_NOT_PUBLISHED" : res.error.code;

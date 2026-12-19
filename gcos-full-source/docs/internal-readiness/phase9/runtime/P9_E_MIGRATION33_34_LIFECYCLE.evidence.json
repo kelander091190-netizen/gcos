@@ -1,0 +1,41 @@
+{
+  "workstream": "E",
+  "source_db": "gcos_phase8_e2e_pg16_rt_001",
+  "scratch_db": "gcos_phase9_migration_safety_001",
+  "source_db_written": false,
+  "steps": [
+    {
+      "step": "snapshot_and_restore",
+      "result": "PASS",
+      "target": "gcos_phase9_migration_safety_001"
+    },
+    {
+      "step": "initial",
+      "probe": {
+        "owner_legal_hold": "true",
+        "support_legal_hold": "false",
+        "recovery_table_exists": "true"
+      }
+    },
+    {
+      "step": "down_0034_down_0033",
+      "probe": {
+        "owner_legal_hold": "false",
+        "support_legal_hold": "false",
+        "recovery_table_exists": "false"
+      },
+      "result": "PASS"
+    },
+    {
+      "step": "up_0033_up_0034",
+      "probe": {
+        "owner_legal_hold": "true",
+        "support_legal_hold": "false",
+        "recovery_table_exists": "true"
+      },
+      "result": "PASS"
+    }
+  ],
+  "note": "0033/0034 are not covered by verify-migration-ledger (34 legacy files only); they are registered in the Phase 9 evidence index with SHA-256.",
+  "result": "PASS"
+}

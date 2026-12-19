@@ -47,6 +47,31 @@ export interface MerchantReviewStatusView {
 }
 
 /**
+ * ADM-002: KYB data bridge for merchant/account management. Reads the SAME
+ * authoritative identity tables used by the KYB self-service domain (no new
+ * table, no duplicate storage) and projects a read-only, tenant-scoped view.
+ * Review state is explicitly NOT a payment/settlement/payout capability.
+ */
+export interface MerchantKybBridgeView {
+  tenant_id: string;
+  submission: {
+    review_state: string;
+    submission_count: number;
+    last_submitted_at: string | null;
+    last_evidence_sha256: string | null;
+  } | null;
+  entity: {
+    subject_type: string;
+    legal_name: string;
+    country_code: string;
+  } | null;
+  cases: Array<{ id: string; type: string; state: string }>;
+  decision_authority: 'PLATFORM_INTERNAL_REVIEW_ONLY';
+  payout_eligibility: 'NOT_DERIVED_FROM_IDENTITY_REVIEW';
+  note: string;
+}
+
+/**
  * Merchant-side read operations composed exclusively from already-validated
  * services and controlled DEFINER functions. This module never writes orders,
  * refunds, ledger rows, or another tenant's data.
@@ -210,6 +235,69 @@ export class MerchantOperationsService {
           ? 'KYB review state is independent of store availability; operational suspend/resume is unchanged.'
           : 'Operational status is authoritative. Formal KYB approval is managed by the platform.',
     };
+  }
+
+  /**
+   * ADM-002: bridge KYB submission/entity/case data into merchant management.
+   * Tenant + user come from the session; every read runs under tenant RLS.
+   * FAIL CLOSED: a missing tenant yields TENANT_ACCESS_DENIED.
+   */
+  async kybBridge(userId: string, tenantId: string): Promise<MerchantKybBridgeView> {
+    return withTenant(this.pool, { tenantId, userId }, async (client) => {
+      const [tenant, submission, entity, cases] = await Promise.all([
+        client.query(`SELECT 1 FROM tenant WHERE id=$1 AND deleted_at IS NULL`, [tenantId]),
+        client.query(
+          `SELECT review_state, submission_count, last_submitted_at, last_evidence_sha256
+             FROM identity_kyb_submission WHERE tenant_id=$1`,
+          [tenantId],
+        ),
+        client.query(
+          `SELECT subject_type, legal_name, country_code
+             FROM identity_entity WHERE tenant_id=$1 ORDER BY created_at DESC LIMIT 1`,
+          [tenantId],
+        ),
+        client.query(
+          `SELECT id::text, type, state FROM identity_case WHERE tenant_id=$1 ORDER BY created_at DESC`,
+          [tenantId],
+        ),
+      ]);
+      if ((tenant.rowCount ?? 0) === 0) {
+        throw new NotFoundException(
+          JSON.stringify(apiError('TENANT_ACCESS_DENIED', 'Merchant not found', 'kyb-bridge')),
+        );
+      }
+      const s = submission.rows[0] as
+        | {
+            review_state: string;
+            submission_count: number;
+            last_submitted_at: Date | null;
+            last_evidence_sha256: string | null;
+          }
+        | undefined;
+      const e = entity.rows[0] as
+        | { subject_type: string; legal_name: string; country_code: string }
+        | undefined;
+      return {
+        tenant_id: tenantId,
+        submission: s
+          ? {
+              review_state: s.review_state,
+              submission_count: Number(s.submission_count),
+              last_submitted_at: s.last_submitted_at
+                ? new Date(s.last_submitted_at).toISOString()
+                : null,
+              last_evidence_sha256: s.last_evidence_sha256 ?? null,
+            }
+          : null,
+        entity: e
+          ? { subject_type: e.subject_type, legal_name: e.legal_name, country_code: e.country_code }
+          : null,
+        cases: cases.rows.map((c) => ({ id: String(c.id), type: String(c.type), state: String(c.state) })),
+        decision_authority: 'PLATFORM_INTERNAL_REVIEW_ONLY',
+        payout_eligibility: 'NOT_DERIVED_FROM_IDENTITY_REVIEW',
+        note: 'KYB review state is internal simulation only and never enables payment, settlement or payout.',
+      };
+    });
   }
 
   private async assertTenantActive(userId: string, tenantId: string): Promise<void> {

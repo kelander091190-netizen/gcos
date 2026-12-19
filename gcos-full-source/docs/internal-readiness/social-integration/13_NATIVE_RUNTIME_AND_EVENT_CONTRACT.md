@@ -3,7 +3,7 @@
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001 恢复执行（产品约束修正后补充）
 > 修正约束（创始人明确）：**GCOS Social 是 GCOS 原生业务板块，非独立应用/SaaS；独立仓库仅开发隔离。**
 > 性质：**READ_ONLY** — 未改源码/Migration/DB/配置，未连生产/真实 Provider/资金/消息中间件，未跑测试，未触碰 phase36-37 目录。
-> 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（bash 用 E:/）。
+> 唯一权威源：`<AUTHORITY_WORKSPACE>`（bash 用 E:/）。
 > 三种状态：**源码存在 / 测试通过（测试文件存在，未实跑）/ 实际运行（本次未切流、未连生产 → 多为 UNKNOWN）**。状态词沿用 `EXISTS_VERIFIED` / `PARTIAL` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `UNKNOWN` / `PROPOSED`。
 
 ---

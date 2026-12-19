@@ -10,7 +10,7 @@
 ## 1. 判定
 
 ```text
-BACKUP TARGET: I:/GCOS
+BACKUP TARGET: <BACKUP_ROOT>
 BACKUP TARGET PATH: EXISTS
 HISTORICAL BACKUPS: 181/181 REGISTERED PASS, PATHS PRESENT
 LATEST BACKUP VERIFY: GCOS_BACKUP_20261203_173812 PASS
@@ -32,12 +32,12 @@ FORMAL GCOS_BACKUP_* CAN BE CREATED: NO
 
 ```text
 I:  158G total / 158G used / 639M available / 100%
-I:/GCOS  exists
+<BACKUP_ROOT>  exists
 I:/s     exists, staging on same I: volume (2.7G currently present)
 I:/.btmp 5.7G
 ```
 
-`gcos_backup.py` 的 `staging_root=I:/s` 与 `backup_root=I:/GCOS` 位于同一 I: 卷；暂存与最终发布都消耗同一可用空间。脚本在 `gcos_backup.py:626` 要求 `usage.free >= payload bytes * 1.2`。
+`gcos_backup.py` 的 `staging_root=I:/s` 与 `backup_root=<BACKUP_ROOT>` 位于同一 I: 卷；暂存与最终发布都消耗同一可用空间。脚本在 `gcos_backup.py:626` 要求 `usage.free >= payload bytes * 1.2`。
 
 ### 2.2 历史备份完整性
 
@@ -104,7 +104,7 @@ ALTERNATIVE BACKUP TARGET: NONE
 
 | 选项 | 说明 | 后果 |
 |---|---|---|
-| A（建议） | 释放 I: 盘空间，使可用空间至少达到 3.2 GiB，然后重跑前置门禁。 | 保持原目标 `I:/GCOS`，不触碰历史备份后可继续 WP-1。 |
+| A（建议） | 释放 I: 盘空间，使可用空间至少达到 3.2 GiB，然后重跑前置门禁。 | 保持原目标 `<BACKUP_ROOT>`，不触碰历史备份后可继续 WP-1。 |
 | B | 明确书面授权其他目标盘与路径，并提供对应备份配置。 | 需要重新验证目标盘、历史策略与恢复流程；未确认前不得切换。 |
 | C | 明确授权缩减备份来源范围。 | 不推荐；必须确认哪些关键源码/Migration/决策/运行态证据被排除，且不能再宣称“完整备份”。 |
 

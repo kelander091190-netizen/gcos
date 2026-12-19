@@ -2,8 +2,8 @@
 """QA-lead INDEPENDENT D14 key-file spot hashes (3.6). Read-only, E vs CURRENT."""
 import hashlib, os, sys
 
-E = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
-C = "I:/GCOS/CURRENT"
+E = "<AUTHORITY_WORKSPACE>"
+C = "<BACKUP_ROOT>/CURRENT"
 
 # (rel_path, team-lead-declared E sha256 prefix or full; None = no declared value)
 FILES = [

@@ -3,7 +3,7 @@
 TASK_ID: `GCOS-P36P37-A-DB-01`
 角色: A 组负责人 db-lead（Database Architect）
 日期: 2026-12-13
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（唯一来源；禁止用 GitHub 副本覆盖 E 盘）
+权威工作区: `<AUTHORITY_WORKSPACE>`（唯一来源；禁止用 GitHub 副本覆盖 E 盘）
 方法: 只读静态审计 + 隔离环境可用性核对；未连接生产 DB、未执行任何生产迁移、未写权威账本、未调用真实 Provider、未处理真实身份资料。所有路径与哈希均来自 E 盘权威源码实测。
 
 ---

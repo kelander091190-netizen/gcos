@@ -52,7 +52,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 命令均在权威工作区执行：
 
-1. `cd E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127 && pnpm --filter @gcos/api exec vitest run src/fees`
+1. `cd <AUTHORITY_WORKSPACE> && pnpm --filter @gcos/api exec vitest run src/fees`
    → 3 files passed, **23 tests passed**（fee-policy 14 / fee-snapshot.adapter 6 / buyer-refund-list.contract 3），exit 0。
 2. `pnpm --filter @gcos/api exec vitest run src/financial-ledger/observation/reconciliation-difference.test.ts`
    → 1 file passed, **5 tests passed**，exit 0。
@@ -61,7 +61,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 4. 定向类型检查（临时 tsconfig，仅覆盖改动文件 + 全局 Request 声明；检查后已删除临时文件）：
    `apps/api/node_modules/.bin/tsc --noEmit -p src/fees/tsconfig.targeted.json` → **0 error**，exit 0。
 5. 总负责人集成预检要求的全量类型检查（实际执行）：
-   `cd E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127 && pnpm --filter @gcos/api exec tsc --noEmit -p tsconfig.json`
+   `cd <AUTHORITY_WORKSPACE> && pnpm --filter @gcos/api exec tsc --noEmit -p tsconfig.json`
    → C 组归属文件 **0 error**（预检报出的 `fee-policy.ts(125,28) TS2352` 已修复：`scopeMatches` 第二参数放宽为 `Pick<FeeComputationInput,'region'|'businessType'|'planId'>`，`input as FeeComputationInput` 强转已移除，`fee-policy.ts:81-84` / `:128`）。
    首轮全量退出码非 0，唯一错误为 `src/providers/providers.module.ts(15,8): error TS6133: 'ProviderWebhookAuditStore' is declared but its value is never read.`（B 组归属，已通知 p33-provider，本组未越界修改）。p33-provider 修复后用同一命令复核：`pnpm --filter @gcos/api exec tsc --noEmit -p tsconfig.json` → **exit 0、0 输出、全量 0 error**。`pnpm build` 未运行。
 

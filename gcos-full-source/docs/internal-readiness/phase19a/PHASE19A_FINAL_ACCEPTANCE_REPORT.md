@@ -3,7 +3,7 @@
 阶段：Phase 19A — 正式网站全站视觉重构、页面完整性整改与交互体验闭环
 任务书：`GCOS-PHASE19A-FULL-SITE-VISUAL-AND-UX-CLOSURE-001`
 日期：2026-12-08
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 执行方式：继承 Phase 19 证据（不重复审计）→ 真实浏览器全站基线截图 → 结构质量扫描 → 集中实施 → 独立验收 → 收尾。
 
 ## 1. 继承 Phase 19（不重复）

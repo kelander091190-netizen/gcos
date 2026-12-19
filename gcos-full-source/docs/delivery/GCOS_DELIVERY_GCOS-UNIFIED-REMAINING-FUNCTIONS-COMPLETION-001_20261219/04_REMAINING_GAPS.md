@@ -1,10 +1,12 @@
 # 交付 4 — 仍未完成的真实功能缺口
 
+> 历史快照（2026-12-19 04:05）。本轮 `GCOS-UNIFIED-INTERNAL-CLOSURE-001` 已完成内部闭环，最终状态以 `../GCOS_DELIVERY_GCOS-UNIFIED-INTERNAL-CLOSURE-001_20261219/00_FINAL_143_MATRIX.csv` 为准；下表中部分条目（如 AUTH-006）已不再适用。
+
 以下为内部尚未闭合的功能缺口，均**不属于**本轮可安全补齐边界（需 schema 授权/定价决策/生产基础设施/真实 Provider），如实保留，不虚标 DONE。
 
 | 类别 | 需求ID | 缺口性质 | 阻塞边界 |
 |---|---|---|---|
-| PARTIAL_GAP | AUTH-006 | 登录邮箱/主动改密端点未开放(源码无changeEmail/changePassword)；仅商户profile可改 | 内部授权/决策或需后续实施 |
+| PARTIAL_GAP | AUTH-006 | 历史记录：曾写“无 changeEmail/changePassword”；本轮已真实开放端点并测试，见最终矩阵 | 已闭环，不再适用 |
 | PARTIAL_GAP | AUTH-007 | 平台用户限制与身份申诉有实现，账户级限制/申诉闭环缺失 | 内部授权/决策或需后续实施 |
 | PARTIAL_GAP | AUTH-008 | requestIdentityExport返回NOT_SUPPORTED_IN_SOURCE_IMPL且仅身份资料；账户关闭全量导出未闭合 | 内部授权/决策或需后续实施 |
 | PARTIAL_GAP | TEN-003 | 平台用户角色可管理，团队邀请与商户细粒度RBAC不完整 | 内部授权/决策或需后续实施 |

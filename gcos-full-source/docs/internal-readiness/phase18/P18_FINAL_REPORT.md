@@ -1,6 +1,6 @@
 # GCOS Phase 18 总体实施与独立验收报告
 
-任务：`GCOS-PHASE18-STEP-UP-AND-W3-ADVANCED-EDITING-001`。执行模式：一次集中实施 + 一次集中独立验收 + 统一归档。权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`。
+任务：`GCOS-PHASE18-STEP-UP-AND-W3-ADVANCED-EDITING-001`。执行模式：一次集中实施 + 一次集中独立验收 + 统一归档。权威工作区：`<AUTHORITY_WORKSPACE>`。
 
 ## 1. 实施摘要
 

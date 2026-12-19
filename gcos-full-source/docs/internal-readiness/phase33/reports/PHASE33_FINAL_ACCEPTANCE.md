@@ -21,7 +21,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 | 前端产品化 | PASS_WITH_GAPS | 商户/平台页面真实端点接线、状态文字化、事实标注、无假数据假按钮；Web 121 passed / 0 failed（最终复跑）；浏览器联调未完成 |
 | E2E | PARTIAL | 领域/API 层 1203 passed、DB 层 29 PASS；浏览器完整 8 场景受隔离服务编排与 fixture 限制，未跑，如实 BLOCKED |
 | 可靠性 | PASS_WITH_GAPS | 支付/快照幂等实测；Outbox/BullMQ 既有实现复用；Worker 全流程故障演练未跑 |
-| 备份交付 | PASS_WITH_GAPS | I:/GCOS/CURRENT 存在且可恢复（35/35）、GitHub 通道可用；交付一致性以最终同步后核验为准 |
+| 备份交付 | PASS_WITH_GAPS | <BACKUP_ROOT>/CURRENT 存在且可恢复（35/35）、GitHub 通道可用；交付一致性以最终同步后核验为准 |
 
 ## 2. 最终状态字段（独立给出，不混合）
 

@@ -3,7 +3,7 @@
 任务：`GCOS-PHASE21B22-CORE-COMMERCE-AND-PLATFORM-COMPLETION-001`  
 阶段：Phase 21B+22（五条工作流集中实施 + 统一验收）  
 日期：2026-12-09  
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`  
+工作区：`<AUTHORITY_WORKSPACE>`  
 权威 PRD：`GCOS_全球創作者商業作業系統_完整整合版生產級PRD_v2.2.docx`（SHA-256 `771f4cd7…2c132fd`）  
 
 ## 结论

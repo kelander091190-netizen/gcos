@@ -1,0 +1,444 @@
+{
+  "source": "docs/internal-readiness/phase24/runtime/P24_E2E_RESULTS.json",
+  "environment": "isolated API 3102 + PG16 gcos_phase8_e2e_pg16_rt_001",
+  "note": "Request bodies are reconstructed from P24_E2E.py; tokens and real-looking values are redacted. Responses are verbatim from P24_E2E_RESULTS.json with long tokens redacted.",
+  "examples": [
+    {
+      "name": "E2E_00_platform_login",
+      "method": "POST",
+      "path": "/platform/auth/login",
+      "request": {
+        "email": "p15-platform@example.test",
+        "password": "<REDACTED>"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01Q4SA9B7QNQ5TWV77C6E9R5GW",
+          "email": "p15-platform@example.test",
+          "role": "PLATFORM_ADMIN",
+          "display_name": "P15 虚构平台管理员",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read",
+            "platform:account:legal-hold",
+            "platform:account:recovery-approve"
+          ]
+        },
+        "request_id": "bc449e34-c316-4707-a4bd-c7cb9f2544d1"
+      }
+    },
+    {
+      "name": "E2E_01_public_store",
+      "method": "GET",
+      "path": "/public/stores/gcos-demo-store",
+      "request": null,
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "slug": "gcos-demo-store",
+          "name": "墨白工作室",
+          "description": "数字艺术与创作素材",
+          "logo_ref": null
+        },
+        "request_id": "ff1b397e-34f8-40b0-813f-8adc9a8310fa"
+      }
+    },
+    {
+      "name": "E2E_02_products",
+      "method": "GET",
+      "path": "/public/stores/gcos-demo-store/products",
+      "request": null,
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": [
+          {
+            "id": "01M9D8RAXA9B1KEBK1RAHC8ZB2",
+            "name": "Phase23 Fictional Digital Guide",
+            "description": "Isolated E2E digital product",
+            "category": "phase3-allowed",
+            "amount_minor": 1999,
+            "pricing_currency": "USD",
+            "has_digital_file": true
+          },
+          {
+            "id": "01M98TQFMWKFFFJVKTK4E31R5E",
+            "name": "GCOS 数字设计素材包",
+            "description": "可直接用于创作的纹理与排版素材",
+            "category": "phase3-allowed",
+            "amount_minor": 9900,
+            "pricing_currency": "USD",
+            "has_digital_file": true
+          }
+        ],
+        "request_id": "336c1e5d-c943-433e-aa98-b378594f21eb"
+      }
+    },
+    {
+      "name": "E2E_03_product_detail",
+      "method": "GET",
+      "path": "/public/stores/gcos-demo-store/products/01M9D8RAXA9B1KEBK1RAHC8ZB2",
+      "request": null,
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "01M9D8RAXA9B1KEBK1RAHC8ZB2",
+          "name": "Phase23 Fictional Digital Guide",
+          "description": "Isolated E2E digital product",
+          "category": "phase3-allowed",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "has_digital_file": true
+        },
+        "request_id": "3629122c-b9d6-4002-b306-608f05994afe"
+      }
+    },
+    {
+      "name": "E2E_04_order_create",
+      "method": "POST",
+      "path": "/public/orders",
+      "request": {
+        "storeSlug": "gcos-demo-store",
+        "productId": "01M9D8RAXA9B1KEBK1RAHC8ZB2",
+        "buyerEmail": "phase23-buyer-1796815265@example.test"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "order_no": "GC-20261209-1F6DDACD",
+          "status": "pending_payment",
+          "buyer_email": "phase23-buyer-1796815265@example.test",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "product_name": "Phase23 Fictional Digital Guide",
+          "is_mock_payment": true,
+          "access_token": "<REDACTED_OR_TRUNCATED>",
+          "created_at": "2026-12-09T12:39:44.501Z"
+        },
+        "request_id": "96116663-86a9-46c0-a85a-2f263eb4fb85"
+      }
+    },
+    {
+      "name": "E2E_04_mock_pay",
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/pay",
+      "request": {
+        "accessToken": "<REDACTED_ONE_TIME_TOKEN>"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "order_no": "GC-20261209-1F6DDACD",
+          "status": "paid",
+          "buyer_email": "phase23-buyer-1796815265@example.test",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "product_name": "Phase23 Fictional Digital Guide",
+          "product_description": "Isolated E2E digital product",
+          "is_mock_payment": true,
+          "can_download": true,
+          "entitlement_status": "active",
+          "refund_state": null,
+          "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+          "paid_at": "2026-12-09T12:39:44.511Z",
+          "created_at": "2026-12-09T12:39:44.493Z"
+        },
+        "request_id": "da007bb7-788a-4b87-b418-f350e74958ef"
+      }
+    },
+    {
+      "name": "E2E_04_order_query",
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/query",
+      "request": {
+        "accessToken": "<REDACTED_ONE_TIME_TOKEN>"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "order_no": "GC-20261209-1F6DDACD",
+          "status": "paid",
+          "buyer_email": "phase23-buyer-1796815265@example.test",
+          "amount_minor": 1999,
+          "pricing_currency": "USD",
+          "product_name": "Phase23 Fictional Digital Guide",
+          "product_description": "Isolated E2E digital product",
+          "is_mock_payment": true,
+          "can_download": true,
+          "entitlement_status": "active",
+          "refund_state": null,
+          "refund_eligibility": "LEGACY_NOT_REFUNDABLE",
+          "paid_at": "2026-12-09T12:39:44.511Z",
+          "created_at": "2026-12-09T12:39:44.493Z"
+        },
+        "request_id": "9261067f-bb65-40ae-8581-f741a3bac993"
+      }
+    },
+    {
+      "name": "E2E_07_fulfillment",
+      "method": "GET",
+      "path": "/buyer/orders/{orderNo}/fulfillment",
+      "request": null,
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "orderNo": "GC-20261209-04780F86",
+          "orderStatus": "paid",
+          "paymentFactMode": "MOCK_ONLY",
+          "entitlements": [
+            {
+              "id": "01M9DD285WA5JHJ85FE7V7WVCB",
+              "fileId": "01M98TQFRDEMOFILE000000001",
+              "status": "active",
+              "createdAt": "2026-12-09T12:39:44.570Z"
+            }
+          ],
+          "serviceFulfillment": [],
+          "serviceFulfillmentStatus": "BLOCKED_MIGRATION_0043",
+          "fulfillmentBridgeStatus": null,
+          "latestRefundStatus": null
+        },
+        "request_id": "c740db88-88aa-4130-90ba-a8201f2d230c"
+      }
+    },
+    {
+      "name": "E2E_08_refund_request",
+      "method": "POST",
+      "path": "/buyer/orders/{orderNo}/refund-requests",
+      "request": {
+        "reason": "<FICTIONAL_REASON>"
+      },
+      "status": 422,
+      "response": {
+        "error": {
+          "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+          "message": "<REDACTED_OR_TRUNCATED>",
+          "request_id": "73af35d3-fd2b-4436-a0b1-06b10c00ec69",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "E2E_10_invite_create",
+      "method": "POST",
+      "path": "/merchant/team/invitations",
+      "request": {
+        "email": "phase24-invitee@example.test",
+        "role": "MERCHANT_STAFF"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "invitation_id": "01M9DD28CKSMZ0B3GRZSGMC8WH",
+          "email": "phase24-invitee-1796819984@example.test",
+          "role": "MERCHANT_STAFF",
+          "status": "PENDING",
+          "delivery": "LOCAL_DELIVERED",
+          "token": "<REDACTED_OR_TRUNCATED>",
+          "note": "<REDACTED_OR_TRUNCATED>",
+          "expires_at": "2026-12-16T12:39:44.787Z",
+          "created_at": "2026-12-09T12:39:44.787Z",
+          "responded_at": null
+        },
+        "request_id": "b604c985-c5a2-445b-8cf0-010868ba40a5"
+      }
+    },
+    {
+      "name": "E2E_11_ticket_create",
+      "method": "POST",
+      "path": "/merchant/ops/tickets",
+      "request": {
+        "subject": "Phase24 isolated ticket"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxg485it_218bf8ee13d67dc4",
+          "ownerScope": "MERCHANT",
+          "subject": "Phase24 isolated ticket",
+          "body": "<REDACTED_OR_TRUNCATED>",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-09T12:39:44.885Z",
+          "updatedAt": "2026-12-09T12:39:44.885Z"
+        },
+        "request_id": "d60870f3-08df-41bc-8a81-e1f72ea8677c"
+      }
+    },
+    {
+      "name": "E2E_12_dispute_create",
+      "method": "POST",
+      "path": "/buyer/ops/disputes",
+      "request": {
+        "orderNo": "GC-20261209-XXXXXXXX",
+        "reason": "<FICTIONAL_REASON>"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opsdisp_mxg485j8_44cfffe7a2390396",
+          "orderNo": "GC-20261209-04780F86",
+          "tenantId": null,
+          "buyerRef": "guest_01M9DA4681WK1F8690A9D783B1",
+          "status": "OPEN",
+          "reason": "Phase24 isolated dispute validation",
+          "evidence": [],
+          "resolutionReason": null,
+          "resolvedBy": null,
+          "createdAt": "2026-12-09T12:39:44.900Z",
+          "updatedAt": "2026-12-09T12:39:44.900Z"
+        },
+        "request_id": "511fe8fe-c639-4831-901f-41bae7013b2e"
+      }
+    },
+    {
+      "name": "E2E_13_approval_create",
+      "method": "POST",
+      "path": "/merchant/finance/approval-requests",
+      "request": {
+        "applicationId": "01M9D8RAXA9B1KEBK1RAHC8ZB2",
+        "period": "2027-03"
+      },
+      "status": 201,
+      "response": {
+        "ok": true,
+        "data": {
+          "application_id": "00000000000000001796819984",
+          "period": "2027-03",
+          "requested_by": "01M98TND3HG0PDDQYCRZJBXXXK",
+          "reviewer_id": null,
+          "action": null,
+          "reason": null,
+          "status": "REQUESTED",
+          "updated_at": "2026-12-09T12:39:44.921Z"
+        },
+        "request_id": "9c95d293-6635-4198-9a74-036c70484fcc"
+      }
+    },
+    {
+      "name": "E2E_13_approval_decide",
+      "method": "POST",
+      "path": "/platform/finance/approvals/{applicationId}/decide",
+      "request": {
+        "action": "APPROVE",
+        "reason": "Phase24 isolated governance evidence reviewed"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "application_id": "00000000000000001796819984",
+          "period": "2027-03",
+          "requested_by": "01M98TND3HG0PDDQYCRZJBXXXK",
+          "reviewer_id": "01Q4SA9B7QNQ5TWV77C6E9R5GW",
+          "action": "APPROVE",
+          "reason": "<REDACTED_OR_TRUNCATED>",
+          "status": "APPROVED",
+          "updated_at": "2026-12-09T12:39:44.931Z"
+        },
+        "request_id": "aa422955-528d-42ba-adcf-b9e849a938da"
+      }
+    },
+    {
+      "name": "E2E_14_period_lock",
+      "method": "POST",
+      "path": "/platform/finance/periods/{period}/lock",
+      "request": {
+        "target": "LOCKED"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "period": "2027-03",
+          "state": "LOCKED",
+          "lockedAt": "2026-12-09T12:39:44.945Z",
+          "lockedBy": "01Q4SA9B7QNQ5TWV77C6E9R5GW"
+        },
+        "request_id": "41725e9f-e895-4d44-9ee6-b354451c49fc"
+      }
+    },
+    {
+      "name": "E2E_15_template_detail",
+      "method": "GET",
+      "path": "/website/templates/{templateId}",
+      "request": null,
+      "status": 200,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "01M9D9HQQD55HMNMX95N8RJ1Y5",
+          "tenant_id": "01M98TND3HRH6W1K1P0DXEN5ZS",
+          "name": "Phase23 Fictional Template",
+          "slug": "phase23-fictional-template",
+          "version": 1,
+          "schema_version": 1,
+          "immutable_hash": "<REDACTED_OR_TRUNCATED>",
+          "created_at": "2026-12-09T11:38:17.707Z",
+          "template": {
+            "version": 1,
+            "name": "GCOS 网站模板",
+            "theme": {},
+            "settings": {
+              "seoTitle": null,
+              "seoDescription": null,
+              "ogImage": null,
+              "favicon": null,
+              "socialLinks": [],
+              "themePreset": null,
+              "pageOrder": null
+            },
+            "pages": [
+              {
+                "slug": "home",
+                "title": "Phase23 Fictional Home",
+                "isHome": true,
+                "blocks": [
+                  {
+                    "v": 1,
+                    "type": "heading",
+                    "props": {
+                      "align": "left",
+                      "title": "Phase23 Fictional Store"
+                    }
+                  },
+                  {
+                    "v": 1,
+                    "type": "product_card",
+                    "props": {
+                      "productId": "01M9D8RAXA9B1KEBK1RAHC8ZB2"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "request_id": "3b808280-8c56-4f51-bd50-61b614f83965"
+      }
+    }
+  ]
+}

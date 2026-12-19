@@ -11,7 +11,7 @@
 
 ### A. 项目工作区（PRIMARY WORKSPACE）
 
-路径：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+路径：`<AUTHORITY_WORKSPACE>`
 
 这是 GCOS 唯一的开发基本盘。
 
@@ -25,7 +25,7 @@
 
 ### B. 独立备份区（BACKUP AREA）
 
-路径：`I:/GCOS`，与项目工作区分离，位于独立盘符。
+路径：`<BACKUP_ROOT>`，与项目工作区分离，位于独立盘符。
 
 备份区用于保存项目工作区的恢复副本，不是开发目录。
 

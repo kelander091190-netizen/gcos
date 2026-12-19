@@ -1,0 +1,41 @@
+{
+  "workstream": "D",
+  "database": "gcos_phase8_migration32_safety_001",
+  "template": "gcos_phase3_runtime_integration_001",
+  "container": "gcos-mvp05-s2-pg16-test",
+  "steps": [
+    {
+      "step": "D-01",
+      "action": "Create isolated database from 0031-era template",
+      "result": "PASS",
+      "evidence": "database created; 0032 tables initially absent"
+    },
+    {
+      "step": "D-02",
+      "action": "Run 0032 Up",
+      "result": "PASS",
+      "evidence": "5 target tables present: ops_dispute, ops_ticket, ops_audit_entry, account_lifecycle, account_lifecycle_audit"
+    },
+    {
+      "step": "D-03",
+      "action": "Insert synthetic fixture rows and logical backup",
+      "result": "PASS",
+      "evidence": "ops_dispute=1, account_lifecycle=1; P8_D_MIGRATION32_PRE_DOWN.dump created"
+    },
+    {
+      "step": "D-04",
+      "action": "Run 0032 Down on non-empty database",
+      "result": "PASS",
+      "evidence": "target table count=0; data loss is expected and Down is classified DESTRUCTIVE"
+    },
+    {
+      "step": "D-05",
+      "action": "Run 0032 Up again and restore selected table data",
+      "result": "PASS",
+      "evidence": "ops_dispute=1, account_lifecycle=1 after pg_restore --data-only"
+    }
+  ],
+  "safety_conclusion": "0032 Down is destructive for non-empty Phase 7 tables; recovery requires a pre-Down logical backup. No production database was used.",
+  "frozen_migrations_modified": false,
+  "result": "PASS"
+}

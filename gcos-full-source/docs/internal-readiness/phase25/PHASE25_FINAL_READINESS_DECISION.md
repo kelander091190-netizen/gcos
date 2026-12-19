@@ -1,7 +1,7 @@
 # GCOS Phase 25 最终判定
 
 任务：`GCOS-PHASE25-MERCHANT-COMMERCE-CORE-LOOP-001` · 执行日期：2026-12-10/11（GMT+8）
-唯一实施对象：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+唯一实施对象：`<AUTHORITY_WORKSPACE>`
 验证环境：隔离 API `127.0.0.1:3102` + 隔离 Web `127.0.0.1:3000` + 独立 PG16 `gcos_full_mig_verify_008`（容器 `gcos-migverify-pg16`, 55433）+ 隔离 Redis `gcos-rt-redis`。
 
 ## 一、总判定（逐项，不合并）

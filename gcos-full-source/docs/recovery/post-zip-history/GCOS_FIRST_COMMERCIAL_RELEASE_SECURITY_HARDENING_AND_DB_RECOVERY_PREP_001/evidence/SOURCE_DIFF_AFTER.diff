@@ -1,0 +1,1935 @@
+# SOURCE DIFF AFTER SECURITY HARDENING
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-AND-DB-RECOVERY-PREP-001
+BEFORE_SNAPSHOT: <BACKUP_ROOT>\GCOS_BACKUP_20261201_154459\project_workspace\GCOS_WORKSPACE_20261127
+
+--- a/.env.example
++++ b/.env.example
+--- a/.env.example
+
++++ b/.env.example
+
+@@ -5,6 +5,9 @@
+
+ API_PORT=3001
+
+ API_PREFIX=api/v1
+
+ NODE_ENV=development
+
++# Mock payment is opt-in ONLY in explicit development-like environments.
+
++# Missing/invalid values, staging/preproduction and production are always denied.
+
++MOCK_PAYMENT_ENABLED=false
+
+ 
+
+ # Web
+
+ WEB_PORT=3000
+
+@@ -20,6 +23,8 @@
+
+ # Redis (local dev only)
+
+ REDIS_HOST=localhost
+
+ REDIS_PORT=6379
+
++# Only set true/n when the API runs behind a trusted reverse proxy.
+
++TRUST_PROXY=false
+
+ 
+
+ # App DB role (RLS-scoped, NO BYPASSRLS) — used by NestJS only
+
+ APP_DB_USER=gcos_app
+
+
+--- a/apps/api/src/app.module.ts
++++ b/apps/api/src/app.module.ts
+--- a/apps/api/src/app.module.ts
+
++++ b/apps/api/src/app.module.ts
+
+@@ -1,6 +1,7 @@
+
+ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+
+ import { ConfigModule } from '@nestjs/config';
+
+ import { RequestIdMiddleware } from './common/request-id.middleware';
+
++import { RateLimitModule } from './common/rate-limit/rate-limit.module';
+
+ import { HealthModule } from './health/health.module';
+
+ import { DatabaseModule } from './db/database.module';
+
+ import { AuthModule } from './auth/auth.module';
+
+@@ -18,6 +19,7 @@
+
+ @Module({
+
+   imports: [
+
+     ConfigModule.forRoot({ isGlobal: true }),
+
++    RateLimitModule,
+
+     DatabaseModule,
+
+     HealthModule,
+
+     AuthModule,
+
+
+--- a/apps/api/src/auth/auth.controller.ts
++++ b/apps/api/src/auth/auth.controller.ts
+--- a/apps/api/src/auth/auth.controller.ts
+
++++ b/apps/api/src/auth/auth.controller.ts
+
+@@ -2,6 +2,9 @@
+
+ import { ApiOperation, ApiTags } from '@nestjs/swagger';
+
+ import { Request, Response } from 'express';
+
+ import { ok } from '@gcos/shared';
+
++import { sessionCookieSecurity } from '../common/deployment-environment';
+
++import { RateLimit } from '../common/rate-limit/rate-limit-rule';
+
++import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
+
+ import { AuthService } from './auth.service';
+
+ import { LoginDto, RegisterDto } from './auth.dto';
+
+ import { SessionGuard, SESSION_COOKIE } from './session.guard';
+
+@@ -14,17 +17,22 @@
+
+   constructor(private readonly auth: AuthService) {}
+
+ 
+
+   private setSessionCookie(res: Response, token: string): void {
+
+-    const isProd = process.env.NODE_ENV === 'production';
+
+     res.cookie(SESSION_COOKIE, token, {
+
+-      httpOnly: true,
+
+-      secure: isProd,
+
+-      sameSite: 'lax',
+
++      ...sessionCookieSecurity(),
+
+       path: '/',
+
+       maxAge: COOKIE_MAX_AGE,
+
+     });
+
+   }
+
+ 
+
+   @Post('register')
+
++  @UseGuards(RateLimitGuard)
+
++  @RateLimit({
+
++    name: 'auth-register',
+
++    limit: 10,
+
++    windowMs: 60 * 60 * 1000,
+
++    dimensions: ['ip', 'principal', 'endpoint'],
+
++    failClosed: true,
+
++  })
+
+   @ApiOperation({ operationId: 'authRegister', summary: 'Register user + merchant tenant' })
+
+   async register(
+
+     @Body() dto: RegisterDto,
+
+@@ -37,6 +45,14 @@
+
+   }
+
+ 
+
+   @Post('login')
+
++  @UseGuards(RateLimitGuard)
+
++  @RateLimit({
+
++    name: 'auth-login',
+
++    limit: 5,
+
++    windowMs: 15 * 60 * 1000,
+
++    dimensions: ['ip', 'principal', 'endpoint'],
+
++    failClosed: true,
+
++  })
+
+   @ApiOperation({ operationId: 'authLogin', summary: 'Login with email + password' })
+
+   async login(
+
+     @Body() dto: LoginDto,
+
+
+--- a/apps/api/src/common/api-error.ts
++++ b/apps/api/src/common/api-error.ts
+--- a/apps/api/src/common/api-error.ts
+
++++ b/apps/api/src/common/api-error.ts
+
+@@ -11,6 +11,7 @@
+
+   | 'AUTH_UNAUTHENTICATED'
+
+   | 'AUTH_SESSION_EXPIRED'
+
+   | 'AUTH_EMAIL_CONFLICT'
+
++  | 'AUTH_RATE_LIMITED'
+
+   | 'TENANT_ACCESS_DENIED'
+
+   | 'STORE_SLUG_CONFLICT'
+
+   | 'STORE_LIMIT_REACHED'
+
+
+--- a/apps/api/src/common/deployment-environment.test.ts
++++ b/apps/api/src/common/deployment-environment.test.ts
+--- a/apps/api/src/common/deployment-environment.test.ts
+
++++ b/apps/api/src/common/deployment-environment.test.ts
+
+@@ -0,0 +1,101 @@
+
++import { describe, expect, it } from 'vitest';
+
++import {
+
++  mockPaymentAllowed,
+
++  resolveDeploymentEnvironment,
+
++  sessionCookieSecurity,
+
++} from './deployment-environment';
+
++
+
++function env(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+
++  return { ...overrides };
+
++}
+
++
+
++describe('deployment environment security classification', () => {
+
++  it('classifies missing NODE_ENV as unknown and fails closed', () => {
+
++    const input = env();
+
++    expect(resolveDeploymentEnvironment(input)).toBe('unknown');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input)).toMatchObject({
+
++      httpOnly: true,
+
++      secure: true,
+
++      sameSite: 'lax',
+
++    });
+
++  });
+
++
+
++  it('classifies empty NODE_ENV as unknown and fails closed', () => {
+
++    const input = env({ NODE_ENV: '   ' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('unknown');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(true);
+
++  });
+
++
+
++  it('classifies an unrecognised NODE_ENV as unknown and fails closed', () => {
+
++    const input = env({ NODE_ENV: 'qa', MOCK_PAYMENT_ENABLED: 'true' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('unknown');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(true);
+
++  });
+
++
+
++  it('never allows mock payment in production even when explicitly enabled', () => {
+
++    const input = env({ NODE_ENV: 'production', MOCK_PAYMENT_ENABLED: 'true' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('production');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(true);
+
++  });
+
++
+
++  it('normalises production casing and still denies mock payment', () => {
+
++    const input = env({ NODE_ENV: ' PRODUCTION ', MOCK_PAYMENT_ENABLED: 'true' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('production');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++  });
+
++
+
++  it('treats staging as preproduction: mock denied, cookie Secure', () => {
+
++    const input = env({ NODE_ENV: 'staging', MOCK_PAYMENT_ENABLED: 'true' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('preproduction');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(true);
+
++  });
+
++
+
++  it('treats preproduction as preproduction: mock denied, cookie Secure', () => {
+
++    const input = env({ NODE_ENV: 'pre-production', MOCK_PAYMENT_ENABLED: 'true' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('preproduction');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(true);
+
++  });
+
++
+
++  it('denies mock payment in development when the flag is missing', () => {
+
++    const input = env({ NODE_ENV: 'development' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('development');
+
++    expect(mockPaymentAllowed(input)).toBe(false);
+
++    expect(sessionCookieSecurity(input).secure).toBe(false);
+
++  });
+
++
+
++  it('allows mock payment only on explicit true in development', () => {
+
++    expect(mockPaymentAllowed(env({ NODE_ENV: 'development', MOCK_PAYMENT_ENABLED: 'true' }))).toBe(true);
+
++    expect(mockPaymentAllowed(env({ NODE_ENV: 'dev', MOCK_PAYMENT_ENABLED: ' TRUE ' }))).toBe(true);
+
++  });
+
++
+
++  it('denies mock payment on explicit false, invalid or empty flag', () => {
+
++    expect(mockPaymentAllowed(env({ NODE_ENV: 'development', MOCK_PAYMENT_ENABLED: 'false' }))).toBe(false);
+
++    expect(mockPaymentAllowed(env({ NODE_ENV: 'development', MOCK_PAYMENT_ENABLED: 'yes' }))).toBe(false);
+
++    expect(mockPaymentAllowed(env({ NODE_ENV: 'development', MOCK_PAYMENT_ENABLED: '' }))).toBe(false);
+
++  });
+
++
+
++  it('keeps non-production-like development cookie non-Secure only locally', () => {
+
++    const input = env({ NODE_ENV: 'local' });
+
++    expect(resolveDeploymentEnvironment(input)).toBe('development');
+
++    expect(sessionCookieSecurity(input)).toMatchObject({
+
++      httpOnly: true,
+
++      secure: false,
+
++      sameSite: 'lax',
+
++    });
+
++  });
+
++
+
++  it('does not mutate the injected environment object', () => {
+
++    const input = env({ NODE_ENV: 'development', MOCK_PAYMENT_ENABLED: 'true' });
+
++    const snapshot = { ...input };
+
++    resolveDeploymentEnvironment(input);
+
++    mockPaymentAllowed(input);
+
++    sessionCookieSecurity(input);
+
++    expect(input).toEqual(snapshot);
+
++  });
+
++});
+
+
+--- a/apps/api/src/common/deployment-environment.ts
++++ b/apps/api/src/common/deployment-environment.ts
+--- a/apps/api/src/common/deployment-environment.ts
+
++++ b/apps/api/src/common/deployment-environment.ts
+
+@@ -0,0 +1,89 @@
+
++/**
+
++ * Explicit deployment-environment classification for security-sensitive
+
++ * behaviour. No environment is inferred as development by default.
+
++ *
+
++ * - production-like and preproduction-like environments are treated as
+
++ *   security-sensitive: Mock payment is forbidden and cookies are Secure.
+
++ * - development-like environments are the ONLY environments where Mock payment
+
++ *   can be explicitly enabled.
+
++ * - missing, empty or unrecognised values classify as `unknown`, which fails
+
++ *   closed for both Mock payment and cookie security.
+
++ */
+
++
+
++export type DeploymentEnvironment =
+
++  | 'development'
+
++  | 'production'
+
++  | 'preproduction'
+
++  | 'unknown';
+
++
+
++const DEVELOPMENT_ENVIRONMENTS: ReadonlySet<string> = new Set([
+
++  'development',
+
++  'dev',
+
++  'local',
+
++  'test',
+
++  'testing',
+
++]);
+
++
+
++const PRODUCTION_ENVIRONMENTS: ReadonlySet<string> = new Set(['production', 'prod']);
+
++
+
++const PREPRODUCTION_ENVIRONMENTS: ReadonlySet<string> = new Set([
+
++  'preproduction',
+
++  'pre-production',
+
++  'preprod',
+
++  'staging',
+
++]);
+
++
+
++const MOCK_PAYMENT_ENABLED_ENV_KEY = 'MOCK_PAYMENT_ENABLED';
+
++const NODE_ENV_KEY = 'NODE_ENV';
+
++
+
++export interface SessionCookieSecurity {
+
++  readonly httpOnly: true;
+
++  readonly secure: boolean;
+
++  readonly sameSite: 'lax';
+
++}
+
++
+
++function normalizeEnvironmentValue(value: string | undefined): string | undefined {
+
++  if (typeof value !== 'string') return undefined;
+
++  const normalized = value.trim().toLowerCase();
+
++  return normalized.length > 0 ? normalized : undefined;
+
++}
+
++
+
++export function resolveDeploymentEnvironment(
+
++  env: NodeJS.ProcessEnv = process.env,
+
++): DeploymentEnvironment {
+
++  const raw = normalizeEnvironmentValue(env[NODE_ENV_KEY]);
+
++  if (raw === undefined) return 'unknown';
+
++  if (DEVELOPMENT_ENVIRONMENTS.has(raw)) return 'development';
+
++  if (PRODUCTION_ENVIRONMENTS.has(raw)) return 'production';
+
++  if (PREPRODUCTION_ENVIRONMENTS.has(raw)) return 'preproduction';
+
++  return 'unknown';
+
++}
+
++
+
++/**
+
++ * Mock payment is denied unless BOTH conditions hold:
+
++ *   1. the deployment environment is explicitly development-like; and
+
++ *   2. MOCK_PAYMENT_ENABLED is explicitly the literal `true`.
+
++ *
+
++ * Missing flags, unknown flags, preproduction and production all return false.
+
++ * This function never reads a secret and never starts a payment provider.
+
++ */
+
++export function mockPaymentAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+
++  if (resolveDeploymentEnvironment(env) !== 'development') return false;
+
++  const flag = normalizeEnvironmentValue(env[MOCK_PAYMENT_ENABLED_ENV_KEY]);
+
++  return flag === 'true';
+
++}
+
++
+
++/**
+
++ * Cookie security fails closed. Only an explicitly development-like
+
++ * environment yields `secure: false`; every other classification yields
+
++ * `secure: true`, including missing or invalid NODE_ENV.
+
++ */
+
++export function sessionCookieSecurity(
+
++  env: NodeJS.ProcessEnv = process.env,
+
++): SessionCookieSecurity {
+
++  return {
+
++    httpOnly: true,
+
++    secure: resolveDeploymentEnvironment(env) !== 'development',
+
++    sameSite: 'lax',
+
++  };
+
++}
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit-rule.ts
++++ b/apps/api/src/common/rate-limit/rate-limit-rule.ts
+--- a/apps/api/src/common/rate-limit/rate-limit-rule.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit-rule.ts
+
+@@ -0,0 +1,101 @@
+
++import { SetMetadata, type ExecutionContext } from '@nestjs/common';
+
++import { createHash } from 'node:crypto';
+
++import type { Request } from 'express';
+
++import { normalizeEmail } from '../../auth/crypto';
+
++
+
++export const RATE_LIMIT_RULE_KEY = 'gcos:rate-limit-rule';
+
++
+
++export type RateLimitDimension = 'ip' | 'principal' | 'endpoint' | 'business';
+
++
+
++export interface RateLimitRule {
+
++  readonly name: string;
+
++  readonly limit: number;
+
++  readonly windowMs: number;
+
++  readonly dimensions: readonly RateLimitDimension[];
+
++  /** Auth/payment endpoints fail closed when the shared store is unavailable. */
+
++  readonly failClosed: boolean;
+
++}
+
++
+
++export function RateLimit(rule: RateLimitRule): MethodDecorator {
+
++  return SetMetadata(RATE_LIMIT_RULE_KEY, rule);
+
++}
+
++
+
++export function trustProxySetting(env: NodeJS.ProcessEnv = process.env): false | number {
+
++  const raw = typeof env.TRUST_PROXY === 'string' ? env.TRUST_PROXY.trim().toLowerCase() : '';
+
++  if (raw === '' || raw === 'false' || raw === '0' || raw === 'off') return false;
+
++  if (raw === 'true' || raw === 'on') return 1;
+
++  const hops = Number(raw);
+
++  return Number.isInteger(hops) && hops > 0 ? hops : false;
+
++}
+
++
+
++export function resolveClientIp(
+
++  req: Request,
+
++  env: NodeJS.ProcessEnv = process.env,
+
++): string {
+
++  if (trustProxySetting(env) !== false) {
+
++    const forwarded = req.headers?.['x-forwarded-for'];
+
++    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+
++    if (typeof raw === 'string') {
+
++      const first = raw.split(',')[0]?.trim();
+
++      if (first) return first;
+
++    }
+
++  }
+
++  return req.ip || req.socket?.remoteAddress || 'unknown';
+
++}
+
++
+
++function digest(value: string): string {
+
++  return createHash('sha256').update(value).digest('hex');
+
++}
+
++
+
++function readString(value: unknown): string | undefined {
+
++  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+
++}
+
++
+
++function businessValue(req: Request): string | undefined {
+
++  const params = (req.params ?? {}) as Record<string, unknown>;
+
++  const body = (req.body ?? {}) as Record<string, unknown>;
+
++  return (
+
++    readString(params.orderNo) ??
+
++    readString(params.slug) ??
+
++    readString(body.storeSlug) ??
+
++    readString(body.productId) ??
+
++    'unspecified'
+
++  );
+
++}
+
++
+
++/**
+
++ * Build a stable, dependency-free rate-limit key. Raw email addresses, order
+
++ * numbers, store slugs and tokens are NEVER placed in the key; only digests are.
+
++ */
+
++export function buildRateLimitKey(
+
++  req: Request,
+
++  rule: RateLimitRule,
+
++  env: NodeJS.ProcessEnv = process.env,
+
++): string {
+
++  const components: string[] = [rule.name];
+
++  for (const dimension of rule.dimensions) {
+
++    switch (dimension) {
+
++      case 'ip':
+
++        components.push(`ip:${digest(resolveClientIp(req, env))}`);
+
++        break;
+
++      case 'principal': {
+
++        // Guards run before ValidationPipe, so read the raw body defensively.
+
++        const body = (req.body ?? {}) as Record<string, unknown>;
+
++        const email = readString(body.email);
+
++        components.push(`principal:${email ? digest(normalizeEmail(email)) : 'missing'}`);
+
++        break;
+
++      }
+
++      case 'endpoint':
+
++        components.push(`endpoint:${rule.name}`);
+
++        break;
+
++      case 'business':
+
++        components.push(`business:${digest(businessValue(req) ?? 'unspecified')}`);
+
++        break;
+
++    }
+
++  }
+
++  return `rl:${components.join(':')}`;
+
++}
+
++
+
++export function contextToRequest(context: ExecutionContext): Request {
+
++  return context.switchToHttp().getRequest<Request>();
+
++}
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit-store.ts
++++ b/apps/api/src/common/rate-limit/rate-limit-store.ts
+--- a/apps/api/src/common/rate-limit/rate-limit-store.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit-store.ts
+
+@@ -0,0 +1,37 @@
+
++export interface RateLimitDecision {
+
++  readonly allowed: boolean;
+
++  readonly remaining: number;
+
++  readonly retryAfterMs: number;
+
++}
+
++
+
++export interface RateLimitStore {
+
++  consume(key: string, limit: number, windowMs: number): Promise<RateLimitDecision>;
+
++}
+
++
+
++interface Bucket {
+
++  count: number;
+
++  expiresAt: number;
+
++}
+
++
+
++/** Deterministic in-process store for offline unit tests ONLY. */
+
++export class InMemoryRateLimitStore implements RateLimitStore {
+
++  private readonly buckets = new Map<string, Bucket>();
+
++
+
++  constructor(private readonly now: () => number = Date.now) {}
+
++
+
++  async consume(key: string, limit: number, windowMs: number): Promise<RateLimitDecision> {
+
++    const current = this.now();
+
++    const existing = this.buckets.get(key);
+
++    if (!existing || existing.expiresAt <= current) {
+
++      this.buckets.set(key, { count: 1, expiresAt: current + windowMs });
+
++      return { allowed: 1 <= limit, remaining: Math.max(0, limit - 1), retryAfterMs: windowMs };
+
++    }
+
++    existing.count += 1;
+
++    const retryAfterMs = Math.max(0, existing.expiresAt - current);
+
++    return {
+
++      allowed: existing.count <= limit,
+
++      remaining: Math.max(0, limit - existing.count),
+
++      retryAfterMs,
+
++    };
+
++  }
+
++}
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit-tokens.ts
++++ b/apps/api/src/common/rate-limit/rate-limit-tokens.ts
+--- a/apps/api/src/common/rate-limit/rate-limit-tokens.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit-tokens.ts
+
+@@ -0,0 +1,3 @@
+
++export const RATE_LIMIT_STORE = Symbol('GCOS_RATE_LIMIT_STORE');
+
++
+
++export type { RateLimitStore } from './rate-limit-store';
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit.guard.ts
++++ b/apps/api/src/common/rate-limit/rate-limit.guard.ts
+--- a/apps/api/src/common/rate-limit/rate-limit.guard.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit.guard.ts
+
+@@ -0,0 +1,62 @@
+
++import {
+
++  CanActivate,
+
++  ExecutionContext,
+
++  HttpException,
+
++  Inject,
+
++  Injectable,
+
++  Logger,
+
++  ServiceUnavailableException,
+
++} from '@nestjs/common';
+
++import { Reflector } from '@nestjs/core';
+
++import { apiError } from '../api-error';
+
++import {
+
++  buildRateLimitKey,
+
++  contextToRequest,
+
++  RATE_LIMIT_RULE_KEY,
+
++  type RateLimitRule,
+
++} from './rate-limit-rule';
+
++import { RATE_LIMIT_STORE, type RateLimitStore } from './rate-limit-tokens';
+
++
+
++@Injectable()
+
++export class RateLimitGuard implements CanActivate {
+
++  private readonly logger = new Logger(RateLimitGuard.name);
+
++
+
++  constructor(
+
++    private readonly reflector: Reflector,
+
++    @Inject(RATE_LIMIT_STORE) private readonly store: RateLimitStore,
+
++  ) {}
+
++
+
++  async canActivate(context: ExecutionContext): Promise<boolean> {
+
++    const rule = this.reflector.getAllAndOverride<RateLimitRule | undefined>(RATE_LIMIT_RULE_KEY, [
+
++      context.getHandler(),
+
++      context.getClass(),
+
++    ]);
+
++    if (!rule) return true;
+
++
+
++    const req = contextToRequest(context);
+
++    const key = buildRateLimitKey(req, rule);
+
++    let decision;
+
++    try {
+
++      decision = await this.store.consume(key, rule.limit, rule.windowMs);
+
++    } catch {
+
++      // Never log raw request data or store errors that may contain secrets.
+
++      this.logger.error(`Rate-limit store unavailable for endpoint ${rule.name}`);
+
++      if (rule.failClosed) {
+
++        throw new ServiceUnavailableException('RATE_LIMIT_UNAVAILABLE');
+
++      }
+
++      return true;
+
++    }
+
++
+
++    if (decision.allowed) return true;
+
++
+
++    const retryAfter = Math.max(1, Math.ceil(decision.retryAfterMs / 1000));
+
++    const res = context.switchToHttp().getResponse<{
+
++      setHeader?: (name: string, value: string | number) => unknown;
+
++    }>();
+
++    res.setHeader?.('Retry-After', String(retryAfter));
+
++    throw new HttpException(
+
++      JSON.stringify(apiError('AUTH_RATE_LIMITED', 'Too many requests', req.requestId ?? 'unknown')),
+
++      429,
+
++    );
+
++  }
+
++}
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit.module.ts
++++ b/apps/api/src/common/rate-limit/rate-limit.module.ts
+--- a/apps/api/src/common/rate-limit/rate-limit.module.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit.module.ts
+
+@@ -0,0 +1,37 @@
+
++import { Global, Module } from '@nestjs/common';
+
++import Redis from 'ioredis';
+
++import { RateLimitGuard } from './rate-limit.guard';
+
++import { RATE_LIMIT_STORE } from './rate-limit-tokens';
+
++import { RedisRateLimitStore } from './redis-rate-limit.store';
+
++
+
++function readPort(raw: string | undefined): number {
+
++  const port = Number(raw ?? '6379');
+
++  return Number.isInteger(port) && port > 0 && port <= 65535 ? port : 6379;
+
++}
+
++
+
++/**
+
++ * Reuses the existing ioredis dependency already installed for BullMQ. No new
+
++ * package is introduced. The connection is lazy so importing AppModule does
+
++ * not open a socket before the first rate-limited request.
+
++ */
+
++@Global()
+
++@Module({
+
++  providers: [
+
++    {
+
++      provide: RATE_LIMIT_STORE,
+
++      useFactory: () =>
+
++        new RedisRateLimitStore(
+
++          new Redis({
+
++            host: process.env.REDIS_HOST ?? '127.0.0.1',
+
++            port: readPort(process.env.REDIS_PORT),
+
++            lazyConnect: true,
+
++            enableOfflineQueue: false,
+
++            maxRetriesPerRequest: 1,
+
++          }),
+
++        ),
+
++    },
+
++    RateLimitGuard,
+
++  ],
+
++  exports: [RATE_LIMIT_STORE, RateLimitGuard],
+
++})
+
++export class RateLimitModule {}
+
+
+--- a/apps/api/src/common/rate-limit/rate-limit.test.ts
++++ b/apps/api/src/common/rate-limit/rate-limit.test.ts
+--- a/apps/api/src/common/rate-limit/rate-limit.test.ts
+
++++ b/apps/api/src/common/rate-limit/rate-limit.test.ts
+
+@@ -0,0 +1,191 @@
+
++import { describe, expect, it, vi } from 'vitest';
+
++import type { ExecutionContext } from '@nestjs/common';
+
++import { HttpException, ServiceUnavailableException } from '@nestjs/common';
+
++import type { Reflector } from '@nestjs/core';
+
++import type { Request } from 'express';
+
++import { RateLimitGuard } from './rate-limit.guard';
+
++import {
+
++  buildRateLimitKey,
+
++  resolveClientIp,
+
++  trustProxySetting,
+
++  type RateLimitRule,
+
++} from './rate-limit-rule';
+
++import { InMemoryRateLimitStore, type RateLimitDecision, type RateLimitStore } from './rate-limit-store';
+
++import { RedisRateLimitStore, type RedisEvalClient } from './redis-rate-limit.store';
+
++
+
++const RULE: RateLimitRule = {
+
++  name: 'auth-login',
+
++  limit: 2,
+
++  windowMs: 15 * 60 * 1000,
+
++  dimensions: ['ip', 'principal', 'endpoint'],
+
++  failClosed: true,
+
++};
+
++
+
++function makeRequest(overrides: Partial<Request> = {}): Request {
+
++  return {
+
++    ip: '10.0.0.1',
+
++    socket: { remoteAddress: '10.0.0.1' } as unknown as Request['socket'],
+
++    headers: {},
+
++    params: {},
+
++    body: {},
+
++    requestId: 'req-test',
+
++    ...overrides,
+
++  } as unknown as Request;
+
++}
+
++
+
++function makeContext(
+
++  req: Request,
+
++  response: { setHeader?: (name: string, value: string) => unknown } = {},
+
++): ExecutionContext {
+
++  return {
+
++    switchToHttp: () => ({
+
++      getRequest: () => req,
+
++      getResponse: () => response,
+
++    }),
+
++    getHandler: () => ({ name: 'handler' }),
+
++    getClass: () => ({ name: 'Controller' }),
+
++    getType: () => 'http',
+
++    getArgs: () => [],
+
++    getArgByIndex: () => undefined,
+
++    switchToRpc: () => ({}) as never,
+
++    switchToWs: () => ({}) as never,
+
++  } as unknown as ExecutionContext;
+
++}
+
++
+
++function makeGuard(store: RateLimitStore, rule: RateLimitRule | null = RULE): RateLimitGuard {
+
++  const reflector = {
+
++    getAllAndOverride: () => rule ?? undefined,
+
++  } as unknown as Reflector;
+
++  return new RateLimitGuard(reflector, store);
+
++}
+
++
+
++describe('rate-limit ip resolution', () => {
+
++  const req = makeRequest({
+
++    headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.2' },
+
++  });
+
++
+
++  it('does not trust proxy headers by default', () => {
+
++    expect(trustProxySetting({})).toBe(false);
+
++    expect(resolveClientIp(req, {})).toBe('10.0.0.1');
+
++  });
+
++
+
++  it('trusts an explicitly configured proxy hop', () => {
+
++    expect(trustProxySetting({ TRUST_PROXY: 'true' })).toBe(1);
+
++    expect(resolveClientIp(req, { TRUST_PROXY: 'true' })).toBe('203.0.113.9');
+
++  });
+
++
+
++  it('rejects an invalid trust-proxy value', () => {
+
++    expect(trustProxySetting({ TRUST_PROXY: 'perhaps' })).toBe(false);
+
++    expect(resolveClientIp(req, { TRUST_PROXY: 'perhaps' })).toBe('10.0.0.1');
+
++  });
+
++});
+
++
+
++describe('rate-limit key construction', () => {
+
++  it('includes endpoint, ip, principal and never exposes raw identifiers', () => {
+
++    const req = makeRequest({
+
++      headers: { 'x-forwarded-for': '203.0.113.9' },
+
++      body: { email: 'User@Example.COM' },
+
++      params: { orderNo: 'GC-20261201-ABCDEF12' },
+
++    });
+
++    const key = buildRateLimitKey(req, RULE, { TRUST_PROXY: 'true' });
+
++    expect(key).toContain('auth-login');
+
++    expect(key).toContain('endpoint:auth-login');
+
++    expect(key).toContain('principal:');
+
++    expect(key).not.toContain('User@Example.COM');
+
++    expect(key).not.toContain('user@example.com');
+
++    expect(key).not.toContain('203.0.113.9');
+
++    expect(key).not.toContain('GC-20261201-ABCDEF12');
+
++  });
+
++
+
++  it('separates principal, ip and business dimensions', () => {
+
++    const base = makeRequest();
+
++    const otherEmail = makeRequest({ body: { email: 'other@example.com' } });
+
++    const otherIp = makeRequest({ ip: '10.0.0.2', socket: { remoteAddress: '10.0.0.2' } as unknown as Request['socket'] });
+
++    const businessRule: RateLimitRule = {
+
++      ...RULE,
+
++      name: 'public-order-create',
+
++      dimensions: ['ip', 'business', 'endpoint'],
+
++    };
+
++    const otherOrder = makeRequest({ params: { orderNo: 'GC-20261201-ABCDEF12' } });
+
++    const key = buildRateLimitKey(base, RULE);
+
++    expect(buildRateLimitKey(otherEmail, RULE)).not.toBe(key);
+
++    expect(buildRateLimitKey(otherIp, RULE)).not.toBe(key);
+
++    expect(buildRateLimitKey(otherOrder, businessRule)).not.toBe(
+
++      buildRateLimitKey(base, businessRule),
+
++    );
+
++  });
+
++});
+
++
+
++describe('RateLimitGuard', () => {
+
++  it('allows requests below the limit', async () => {
+
++    const guard = makeGuard(new InMemoryRateLimitStore());
+
++    const req = makeRequest({ body: { email: 'user@example.com' } });
+
++    expect(await guard.canActivate(makeContext(req))).toBe(true);
+
++    expect(await guard.canActivate(makeContext(req))).toBe(true);
+
++  });
+
++
+
++  it('returns 429 with AUTH_RATE_LIMITED and Retry-After when exhausted', async () => {
+
++    const guard = makeGuard(new InMemoryRateLimitStore());
+
++    const req = makeRequest({ body: { email: 'user@example.com' } });
+
++    const setHeader = vi.fn();
+
++    const context = makeContext(req, { setHeader });
+
++    await guard.canActivate(context);
+
++    await guard.canActivate(context);
+
++    const error = await guard.canActivate(context).catch((e: unknown) => e);
+
++    expect(error).toBeInstanceOf(HttpException);
+
++    const exception = error as HttpException;
+
++    expect(exception.getStatus()).toBe(429);
+
++    expect(JSON.parse(exception.message as string).error.code).toBe('AUTH_RATE_LIMITED');
+
++    expect(setHeader).toHaveBeenCalledWith('Retry-After', expect.any(String));
+
++    expect(JSON.stringify(exception.getResponse())).not.toContain('user@example.com');
+
++  });
+
++
+
++  it('fails closed when a protected endpoint store is unavailable', async () => {
+
++    const broken: RateLimitStore = {
+
++      consume: async () => {
+
++        throw new Error('store down');
+
++      },
+
++    };
+
++    const error = await makeGuard(broken)
+
++      .canActivate(makeContext(makeRequest()))
+
++      .catch((e: unknown) => e);
+
++    expect(error).toBeInstanceOf(ServiceUnavailableException);
+
++  });
+
++
+
++  it('does not execute rules for unprotected endpoints', async () => {
+
++    const store: RateLimitStore = {
+
++      consume: async () => {
+
++        throw new Error('must not be called');
+
++      },
+
++    };
+
++    expect(
+
++      await makeGuard(store, null).canActivate(makeContext(makeRequest())),
+
++    ).toBe(true);
+
++  });
+
++});
+
++
+
++describe('RedisRateLimitStore', () => {
+
++  it('uses one atomic eval script and does not expose raw key material', async () => {
+
++    const calls: Array<{ script: string; key: string; windowMs: number; limit: number }> = [];
+
++    const redis: RedisEvalClient = {
+
++      eval: async (script, _numKeys, key, windowMs, limit) => {
+
++        calls.push({ script, key, windowMs, limit });
+
++        return [1, 900000];
+
++      },
+
++    };
+
++    const store = new RedisRateLimitStore(redis);
+
++    const decision: RateLimitDecision = await store.consume('rl:auth-login:ip:abc', 5, 900000);
+
++    expect(decision).toEqual({ allowed: true, remaining: 4, retryAfterMs: 900000 });
+
++    expect(calls).toHaveLength(1);
+
++    expect(calls[0].script).toContain("redis.call('INCR'");
+
++    expect(calls[0].script).toContain("redis.call('PEXPIRE'");
+
++    expect(calls[0].key).toBe('rl:auth-login:ip:abc');
+
++  });
+
++
+
++  it('rejects malformed store responses', async () => {
+
++    const redis: RedisEvalClient = { eval: async () => 'unexpected' };
+
++    await expect(new RedisRateLimitStore(redis).consume('k', 5, 1000)).rejects.toThrow(
+
++      'RATE_LIMIT_STORE_INVALID_RESPONSE',
+
++    );
+
++  });
+
++});
+
+
+--- a/apps/api/src/common/rate-limit/redis-rate-limit.store.ts
++++ b/apps/api/src/common/rate-limit/redis-rate-limit.store.ts
+--- a/apps/api/src/common/rate-limit/redis-rate-limit.store.ts
+
++++ b/apps/api/src/common/rate-limit/redis-rate-limit.store.ts
+
+@@ -0,0 +1,51 @@
+
++import type { RateLimitDecision, RateLimitStore } from './rate-limit-store';
+
++
+
++/** Minimal surface used from ioredis; no connection is created by this module. */
+
++export interface RedisEvalClient {
+
++  eval(
+
++    script: string,
+
++    numKeys: number,
+
++    key: string,
+
++    windowMs: number,
+
++    limit: number,
+
++  ): Promise<unknown>;
+
++}
+
++
+
++const CONSUME_SCRIPT = `
+
++local current = redis.call('INCR', KEYS[1])
+
++if current == 1 then
+
++  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+
++end
+
++local ttl = redis.call('PTTL', KEYS[1])
+
++if ttl < 0 then
+
++  redis.call('PEXPIRE', KEYS[1], ARGV[1])
+
++  ttl = ARGV[1]
+
++end
+
++return { current, ttl }
+
++`;
+
++
+
++/**
+
++ * Redis-backed atomic sliding-window counter using an existing ioredis client.
+
++ * INCR + PEXPIRE happen inside one Lua script, so concurrent callers cannot
+
++ * create a key that never expires.
+
++ */
+
++export class RedisRateLimitStore implements RateLimitStore {
+
++  constructor(private readonly redis: RedisEvalClient) {}
+
++
+
++  async consume(key: string, limit: number, windowMs: number): Promise<RateLimitDecision> {
+
++    const result = await this.redis.eval(CONSUME_SCRIPT, 1, key, windowMs, limit);
+
++    if (!Array.isArray(result) || result.length < 2) {
+
++      throw new Error('RATE_LIMIT_STORE_INVALID_RESPONSE');
+
++    }
+
++    const count = Number(result[0]);
+
++    const ttl = Number(result[1]);
+
++    if (!Number.isFinite(count) || !Number.isFinite(ttl)) {
+
++      throw new Error('RATE_LIMIT_STORE_INVALID_RESPONSE');
+
++    }
+
++    return {
+
++      allowed: count <= limit,
+
++      remaining: Math.max(0, limit - count),
+
++      retryAfterMs: Math.max(0, ttl),
+
++    };
+
++  }
+
++}
+
+
+--- a/apps/api/src/config.ts
++++ b/apps/api/src/config.ts
+--- a/apps/api/src/config.ts
+
++++ b/apps/api/src/config.ts
+
+@@ -25,6 +25,8 @@
+
+     port,
+
+     prefix,
+
+     version: requireEnv('API_VERSION', '0.1.0-m1a1'),
+
+-    nodeEnv: requireEnv('NODE_ENV', 'development'),
+
++    // Security-sensitive callers must use resolveDeploymentEnvironment().
+
++    // `unknown` prevents generic startup code from silently behaving as dev.
+
++    nodeEnv: requireEnv('NODE_ENV', 'unknown'),
+
+   };
+
+ }
+
+
+--- a/apps/api/src/main.ts
++++ b/apps/api/src/main.ts
+--- a/apps/api/src/main.ts
+
++++ b/apps/api/src/main.ts
+
+@@ -5,6 +5,7 @@
+
+ import cookieParser from 'cookie-parser';
+
+ import { AppModule } from './app.module';
+
+ import { AllExceptionsFilter } from './common/all-exceptions.filter';
+
++import { trustProxySetting } from './common/rate-limit/rate-limit-rule';
+
+ import { loadConfig } from './config';
+
+ 
+
+ async function bootstrap(): Promise<void> {
+
+@@ -13,6 +14,8 @@
+
+   const logger = new Logger('Bootstrap');
+
+ 
+
+   app.use(cookieParser());
+
++  // IP-based rate limits trust proxy headers only when explicitly configured.
+
++  app.getHttpAdapter().getInstance().set('trust proxy', trustProxySetting());
+
+   app.setGlobalPrefix(config.prefix);
+
+   app.useGlobalPipes(
+
+     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
+
+
+--- a/apps/api/src/order/order.service.ts
++++ b/apps/api/src/order/order.service.ts
+--- a/apps/api/src/order/order.service.ts
+
++++ b/apps/api/src/order/order.service.ts
+
+@@ -9,6 +9,7 @@
+
+ import { S3_CLIENT, S3_BUCKET } from '../files/minio.module';
+
+ import { newUlid } from '@gcos/shared';
+
+ import { apiError } from '../common/api-error';
+
++import { mockPaymentAllowed } from '../common/deployment-environment';
+
+ import { generateSessionToken, hashToken, normalizeEmail } from '../auth/crypto';
+
+ import {
+
+   CreateOrderDto, MockPayDto, BuyerOrderQueryDto,
+
+@@ -44,14 +45,6 @@
+
+   const n = Number.parseInt(raw ?? String(DEFAULT_PAGE_SIZE), 10);
+
+   if (!Number.isFinite(n) || n < 1) return DEFAULT_PAGE_SIZE;
+
+   return Math.min(n, MAX_PAGE_SIZE);
+
+-}
+
+-
+
+-/** Mock payment is available ONLY in non-production environments, and can be
+
+- *  explicitly disabled. It is NEVER a real payment entry point. */
+
+-function mockPaymentAllowed(): boolean {
+
+-  const env = (process.env.NODE_ENV ?? 'development').toLowerCase();
+
+-  if (env === 'production') return false;
+
+-  return (process.env.MOCK_PAYMENT_ENABLED ?? 'true').toLowerCase() !== 'false';
+
+ }
+
+ 
+
+ function newOrderNo(): string {
+
+
+--- a/apps/api/src/order/public-order.controller.ts
++++ b/apps/api/src/order/public-order.controller.ts
+--- a/apps/api/src/order/public-order.controller.ts
+
++++ b/apps/api/src/order/public-order.controller.ts
+
+@@ -1,7 +1,9 @@
+
+-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+
++import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+
+ import { ApiOperation, ApiTags } from '@nestjs/swagger';
+
+ import { Request } from 'express';
+
+ import { ok } from '@gcos/shared';
+
++import { RateLimit } from '../common/rate-limit/rate-limit-rule';
+
++import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
+
+ import { OrderService } from './order.service';
+
+ import { BuyerOrderQueryDto, CreateOrderDto, MockPayDto } from './order.dto';
+
+ 
+
+@@ -39,12 +41,28 @@
+
+   }
+
+ 
+
+   @Post('orders')
+
++  @UseGuards(RateLimitGuard)
+
++  @RateLimit({
+
++    name: 'public-order-create',
+
++    limit: 20,
+
++    windowMs: 5 * 60 * 1000,
+
++    dimensions: ['ip', 'business', 'endpoint'],
+
++    failClosed: true,
+
++  })
+
+   @ApiOperation({ operationId: 'publicOrderCreate', summary: 'Create a one-product order' })
+
+   async create(@Body() dto: CreateOrderDto, @Req() req: Request) {
+
+     return ok(await this.orders.createOrder(dto), req.requestId);
+
+   }
+
+ 
+
+   @Post('orders/:orderNo/pay')
+
++  @UseGuards(RateLimitGuard)
+
++  @RateLimit({
+
++    name: 'public-order-pay',
+
++    limit: 10,
+
++    windowMs: 5 * 60 * 1000,
+
++    dimensions: ['ip', 'business', 'endpoint'],
+
++    failClosed: true,
+
++  })
+
+   @ApiOperation({ operationId: 'publicOrderMockPay', summary: 'Mock payment (dev/test only)' })
+
+   async pay(
+
+     @Param('orderNo') orderNo: string,
+
+
+--- a/apps/api/src/platform/platform-auth.controller.ts
++++ b/apps/api/src/platform/platform-auth.controller.ts
+--- a/apps/api/src/platform/platform-auth.controller.ts
+
++++ b/apps/api/src/platform/platform-auth.controller.ts
+
+@@ -2,6 +2,9 @@
+
+ import { ApiOperation, ApiTags } from '@nestjs/swagger';
+
+ import { Request, Response } from 'express';
+
+ import { ok } from '@gcos/shared';
+
++import { sessionCookieSecurity } from '../common/deployment-environment';
+
++import { RateLimit } from '../common/rate-limit/rate-limit-rule';
+
++import { RateLimitGuard } from '../common/rate-limit/rate-limit.guard';
+
+ import { PlatformService } from './platform.service';
+
+ import { PlatformLoginDto } from './platform.dto';
+
+ import { PlatformGuard, PLATFORM_SESSION_COOKIE } from './platform.guard';
+
+@@ -15,17 +18,22 @@
+
+   constructor(private readonly platform: PlatformService) {}
+
+ 
+
+   private setCookie(res: Response, token: string): void {
+
+-    const isProd = process.env.NODE_ENV === 'production';
+
+     res.cookie(PLATFORM_SESSION_COOKIE, token, {
+
+-      httpOnly: true,
+
+-      secure: isProd,
+
+-      sameSite: 'lax',
+
++      ...sessionCookieSecurity(),
+
+       path: '/',
+
+       maxAge: COOKIE_MAX_AGE,
+
+     });
+
+   }
+
+ 
+
+   @Post('login')
+
++  @UseGuards(RateLimitGuard)
+
++  @RateLimit({
+
++    name: 'platform-login',
+
++    limit: 5,
+
++    windowMs: 15 * 60 * 1000,
+
++    dimensions: ['ip', 'principal', 'endpoint'],
+
++    failClosed: true,
+
++  })
+
+   @ApiOperation({ operationId: 'platformLogin', summary: 'Platform staff login (separate session)' })
+
+   async login(
+
+     @Body() dto: PlatformLoginDto,
+

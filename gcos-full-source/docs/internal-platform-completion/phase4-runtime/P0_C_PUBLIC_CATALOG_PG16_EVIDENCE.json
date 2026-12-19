@@ -1,0 +1,104 @@
+{
+  "task": "GCOS-PHASE4-INTERNAL-P0-READINESS-CLOSURE-IMPLEMENTATION-001",
+  "workstream": "P0-C",
+  "status": "PASS",
+  "container": "gcos-mvp05-s2-pg16-test",
+  "database": "gcos_phase4_p0_c_catalog_pg16_rt_001",
+  "fail_closed_database": "gcos_phase4_p0_c_failclosed_pg16_rt_001",
+  "database_states": {
+    "primary": "EXISTING",
+    "fail_closed_clone": "EXISTING"
+  },
+  "tenant_id": "01M95CTFV0N9QYNKY7V5Z5AQ4Q",
+  "store_id": "01M95CW67YAG4G1DTGBR85A1DK",
+  "product_ids": {
+    "allowed": "01M95R30000000000000000001",
+    "restricted": "01M95R30000000000000000002",
+    "prohibited": "01M95R30000000000000000003",
+    "review": "01M95R30000000000000000004",
+    "unknown": "01M95R30000000000000000005",
+    "missing": "01M95R30000000000000000006"
+  },
+  "visible_public_ids": [
+    "01M95R30000000000000000001",
+    "01M95R30000000000000000002",
+    "01M95CWSEPSMSFX540Z82PYZQY",
+    "01M95CWS5WSBXQ1R5TVB7V1706"
+  ],
+  "expected_visible_ids": [
+    "01M95R30000000000000000001",
+    "01M95R30000000000000000002"
+  ],
+  "restricted_behaviour": "PRESERVED_VISIBLE",
+  "source_hash_order_service": "e1c129f7705f03e71821af3f653b073c0152a4167753516ae7195d21881975a7",
+  "join_sql": "JOIN product_category_policy pcp\n       ON pcp.category_code = lower(trim(product.category))\n      AND pcp.status IN ('allowed', 'restricted')",
+  "steps": [
+    {
+      "step": "P0C-01 select isolated active tenant/public store",
+      "returncode": 0,
+      "stdout_tail": "01M95CTFV0N9QYNKY7V5Z5AQ4Q|01M95CW67YAG4G1DTGBR85A1DK\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-02 seed policy and abnormal products",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-03 app identity public list query",
+      "returncode": 0,
+      "stdout_tail": "01M95R30000000000000000001,01M95R30000000000000000002,01M95CWSEPSMSFX540Z82PYZQY,01M95CWS5WSBXQ1R5TVB7V1706\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-04 detail visible allowed",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-04 detail visible restricted",
+      "returncode": 0,
+      "stdout_tail": "1\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-05 detail hidden prohibited",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-05 detail hidden review",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-05 detail hidden unknown",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-05 detail hidden missing",
+      "returncode": 0,
+      "stdout_tail": "0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-06 fail-closed clone drops policy table",
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "P0C-07 policy table absent => public list fails closed",
+      "returncode": 1,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR:  relation \"product_category_policy\" does not exist\nLINE 7:    JOIN product_category_policy pcp\n                ^\n",
+      "expected": "non-zero and product_category_policy missing error"
+    }
+  ]
+}

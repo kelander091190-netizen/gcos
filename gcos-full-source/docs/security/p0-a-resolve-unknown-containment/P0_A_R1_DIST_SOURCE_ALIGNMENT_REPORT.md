@@ -52,7 +52,7 @@ providerFundSource: input.resolution === 'SUCCEEDED' ? 'GCOS_CASH_CLEARING' : re
 | 项目 | 值 |
 |---|---|
 | backup_id | `GCOS_BACKUP_20261205_171252` |
-| 路径 | `I:/GCOS/GCOS_BACKUP_20261205_171252` |
+| 路径 | `<BACKUP_ROOT>/GCOS_BACKUP_20261205_171252` |
 | trigger | `CODE_CHANGE` |
 | current | `GCOS_BACKUP_20261205_171252` |
 | verification | `PASS` |
@@ -100,7 +100,7 @@ apps/api/dist_pre_p0a_r1_20261205
 在隔离构建验证通过后，进一步执行 API 官方构建命令：
 
 ```bash
-pnpm -C "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" --filter @gcos/api build
+pnpm -C "<AUTHORITY_WORKSPACE>" --filter @gcos/api build
 ```
 
 结果：

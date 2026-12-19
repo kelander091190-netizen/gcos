@@ -2,7 +2,7 @@
 
 任务编号：`GCOS-FULL-PLATFORM-FUNCTION-ASSET-AUDIT-001`  
 审计性质：严格只读。未修改源码、配置、数据库、Migration、生产环境或任何业务状态。  
-权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`  
+权威工作区：`<AUTHORITY_WORKSPACE>`  
 审计日期：2026-12-08
 
 ## 1. 总体结论

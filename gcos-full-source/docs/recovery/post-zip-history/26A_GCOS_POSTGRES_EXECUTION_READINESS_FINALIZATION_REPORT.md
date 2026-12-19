@@ -105,7 +105,7 @@ CREATE ROLE gcos_app LOGIN PASSWORD 'gcos_app_dev_only'
 
 该 DO guard 只在首次创建时设置开发密码；若角色已存在不会轮换。因此第26号必须把轮换列为显式步骤：
 
-1. 从 `C:/Users/Administrator/.gcos_pg16_env/db.env` 读取 `APP_PASSWORD`，**不得**写入命令行、日志、报告、ZIP 或总包。
+1. 从 `<USER_HOME>/.gcos_pg16_env/db.env` 读取 `APP_PASSWORD`，**不得**写入命令行、日志、报告、ZIP 或总包。
 2. 由 `gcos_test_admin` 以 `psql -v ON_ERROR_STOP=1 -v app_password="$APP_PASSWORD"` 执行：
 
    ```sql

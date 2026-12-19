@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-07T10:29:46.452123+00:00",
+  "target": {
+    "container": "gcos-mvp05-s2-pg16-test",
+    "database": "gcos_phase8_e2e_pg16_rt_001",
+    "production": false
+  },
+  "strict_boundaries": {
+    "production_mode_modified": false,
+    "online_cutover": false,
+    "production_migration": false,
+    "non_atomic_dual_write": false,
+    "default_mode_changed": false,
+    "isolated_only": true
+  },
+  "default_mode": "memory",
+  "module_call_path": "OpsModule -> resolveOpsReadStore(readOpsPersistenceMode()) -> memory|postgres",
+  "transaction_boundary": "PostgresOpsStore.atomicMutation: business write + audit + outbox in one transaction",
+  "results": [
+    {
+      "scenario": "memory_normal_start_login",
+      "result": "PASS",
+      "status": 201
+    },
+    {
+      "scenario": "memory_read",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "scenario": "memory_normal_stop",
+      "result": "PASS"
+    },
+    {
+      "scenario": "postgres_normal_start_login",
+      "result": "PASS",
+      "status": 201
+    },
+    {
+      "scenario": "postgres_create_ticket",
+      "result": "PASS",
+      "status": 201,
+      "response_ok": true
+    },
+    {
+      "scenario": "postgres_stop",
+      "result": "PASS"
+    },
+    {
+      "scenario": "postgres_restart_login",
+      "result": "PASS",
+      "status": 201
+    },
+    {
+      "scenario": "postgres_restart_persistence",
+      "result": "PASS",
+      "ticket_id_present_after_restart": true,
+      "ticket_id_known": true
+    },
+    {
+      "scenario": "postgres_persisted_row_in_db",
+      "result": "PASS",
+      "api_ticket_id": "opstkt_mxd4p4d9_de49d1063f691052",
+      "db_latest_ticket_id": "opstkt_mxd4p4d9_de49d1063f691052"
+    },
+    {
+      "scenario": "duplicate_request_handling",
+      "result": "PASS",
+      "status": 201,
+      "note": "business idempotency depends on endpoint contract; no unexplained duplicate asserted"
+    },
+    {
+      "scenario": "cross_tenant_denial",
+      "result": "PASS",
+      "tenant_b_login": 201,
+      "tenant_b_list": 200,
+      "ticket_leaked": false
+    },
+    {
+      "scenario": "abnormal_exit_precommit",
+      "result": "PASS",
+      "precommit_marker_seen": true,
+      "probe_response": [
+        -1,
+        {
+          "error": "[WinError 10054] 远程主机强迫关闭了一个现有的连接。"
+        }
+      ],
+      "ticket_count_before": "58",
+      "ticket_count_after": "58",
+      "note": "process killed after PRE_COMMIT marker and before COMMIT; no business row committed"
+    },
+    {
+      "scenario": "rollback_to_memory",
+      "result": "PASS",
+      "status": 201
+    },
+    {
+      "scenario": "schema_digest_unchanged",
+      "result": "PASS",
+      "before": "7f4017bb837f5223c9f8f1557d4fd565af543f6d55d0becafe06ef34ea8bf786",
+      "after": "7f4017bb837f5223c9f8f1557d4fd565af543f6d55d0becafe06ef34ea8bf786"
+    },
+    {
+      "scenario": "outbox_digest_change_recorded",
+      "result": "PASS",
+      "before": "d86076f7963b041038aad7037ae56decde212349a7bdf53f955cf404bd7901e1",
+      "after_write": "c3293256209bd6bcc67c293e9ed1af0bf438754e2010376b512858e4cc582378",
+      "after": "c3293256209bd6bcc67c293e9ed1af0bf438754e2010376b512858e4cc582378",
+      "note": "change is expected from the postgres write; no silent loss claimed"
+    }
+  ],
+  "secrets_printed": false,
+  "status": "PASS"
+}

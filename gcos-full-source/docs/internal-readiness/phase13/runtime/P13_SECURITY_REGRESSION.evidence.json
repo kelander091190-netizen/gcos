@@ -1,0 +1,44 @@
+{
+  "workstream": "E",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "checks": {
+    "app_role_least_privilege": "PASS",
+    "owner_legal_hold": "true",
+    "admin_legal_hold": "true",
+    "owner_recovery_approve": "true",
+    "support_no_legal_hold": "true",
+    "viewer_no_recovery_approve": "true",
+    "recovery_request_no_delete_grant": "PASS",
+    "recovery_token_hash_only": "PASS",
+    "idempotency_no_delete_update_grant": "PASS",
+    "idempotency_request_hash_only": "PASS",
+    "outbox_no_pending": "PASS",
+    "outbox_no_stale_lease": "PASS",
+    "rls_membership": "true:true",
+    "rls_account_lifecycle": "true:true",
+    "legal_hold_rows_present": "PASS"
+  },
+  "expected": {
+    "app_role_least_privilege": "PASS",
+    "owner_legal_hold": "true",
+    "admin_legal_hold": "true",
+    "owner_recovery_approve": "true",
+    "support_no_legal_hold": "true",
+    "viewer_no_recovery_approve": "true",
+    "recovery_request_no_delete_grant": "PASS",
+    "recovery_token_hash_only": "PASS",
+    "idempotency_no_delete_update_grant": "PASS",
+    "idempotency_request_hash_only": "PASS",
+    "outbox_no_pending": "PASS",
+    "outbox_no_stale_lease": "PASS",
+    "rls_membership": "true:true",
+    "rls_account_lifecycle": "true:true",
+    "legal_hold_rows_present": "PASS"
+  },
+  "failed": {},
+  "informational": {
+    "pre_existing_dead_letter_count": "3",
+    "note": "Dead-letter rows from earlier fault-injection phases are retained; Phase 13 events are SENT."
+  },
+  "result": "PASS"
+}

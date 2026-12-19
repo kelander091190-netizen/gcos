@@ -1,0 +1,30 @@
+=== E-GROUP SECURITY/RELIABILITY ASSET SURVEY RAW EVIDENCE ===
+captured_at: 2026-12-13T23:22:14+08:00
+workspace: <AUTHORITY_WORKSPACE>
+backup_area: <BACKUP_ROOT>
+
+--- FROZEN / KEY FILE SHA256 (sha256sum) ---
+b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9 *packages/contracts/src/payment-state-machine.ts
+ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de *apps/api/src/auth/session.guard.ts
+1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81 *apps/api/src/platform/platform.guard.ts
+5d36a112c272d1d0b7a60a5e7361c300cc8e9f867799fcc388637ec6a06f77a8 *apps/api/src/auth/merchant-role.guard.ts
+6f72086c612b7fd8cf54f2e2d9cfe98daeae7e2393edc005d63888695ffe904d *apps/api/src/auth/mfa-policy.ts
+779b7fd80f972aa8b082d22ec36caef4cff5eb02b37b46dacafa3b41f6c77b4d *apps/api/src/auth/step-up.service.ts
+
+--- RLS / POLICY COUNTS ---
+CREATE POLICY total: 99
+ENABLE ROW LEVEL SECURITY total: 94
+SECURITY DEFINER total: 170
+migration .sql files: 115
+audit/event/log tables: 24
+
+--- SOURCE CODE COUNTS ---
+controllers: 49
+services: 64
+test files: 202
+SessionGuard usages: 24
+PlatformGuard usages: 10
+Merchant permission guard usages: 19
+RequirePlatform usages: 17
+RequireHighRiskStepUp usages: 13
+CsrfGuard file usages: 14

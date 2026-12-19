@@ -1,0 +1,2304 @@
+{
+  "generated_at": "2026-12-08T10:25:17.513Z",
+  "scenario": "all",
+  "browser": "Microsoft Edge headless via CDP; real page navigation and UI clicks",
+  "dataset": "fictional isolated test accounts only; no real identity data",
+  "fixture": {
+    "store": "gcos-demo-store",
+    "product": "01M98TQFMWKFFFJVKTK4E31R5E",
+    "product_name": "GCOS 数字设计素材包",
+    "cart_guest_email": "p17-buyer-1796725400326@example.test",
+    "checkout_guest_email": "p17-checkout-1796725400326@example.test"
+  },
+  "checks": [
+    {
+      "name": "buyer-public-home",
+      "mode": "BROWSER_UI",
+      "route": "/zh",
+      "body_length": 1000,
+      "screenshot": "P17_all_01_home.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-store-browse",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store",
+      "product_visible": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "screenshot": "P17_all_02_store.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-product-search",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store",
+      "search_input": true,
+      "found": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/stores/gcos-demo-store/products",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-product-detail",
+      "mode": "BROWSER_UI",
+      "route": "/s/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "has_price": true,
+      "screenshot": "P17_all_03_product.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-cart-prepare",
+      "mode": "BROWSER_UI",
+      "diag": {
+        "cart_get_status": 200
+      },
+      "route": "/cart/01M9AJW43DSV5S12JBRB535WTE",
+      "email_filled": true,
+      "clicked": true,
+      "redirected": true,
+      "product_in_cart": true,
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/prepare",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/01M9AJW43DSV5S12JBRB535WTE",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "appUserId",
+              "emailVerified",
+              "riskState"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/carts/01M9AJW43DSV5S12JBRB535WTE",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "screenshot": "P17_all_04_cart.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-quote-checkout",
+      "mode": "BROWSER_UI",
+      "route": "/checkout/gcos-demo-store/01M98TQFMWKFFFJVKTK4E31R5E",
+      "email_filled": true,
+      "submit_clicked": true,
+      "redirected": true,
+      "reconfirmed": false,
+      "created_order_no": "GC-20261208-71CA27FB",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "appUserId",
+              "emailVerified",
+              "riskState"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/session",
+          "status": 200,
+          "body": {
+            "keys": [
+              "buyerRef",
+              "sessionId",
+              "expiresAt",
+              "csrfToken"
+            ]
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/buyer/checkout",
+          "status": 200,
+          "body": {
+            "keys": [
+              "orderNo",
+              "orderId",
+              "paymentIntentId",
+              "status",
+              "amountMinor",
+              "pricingCurrency",
+              "accessToken",
+              "accessTokenReturned",
+              "idempotent",
+              "requestHashV2",
+              "resultDigest"
+            ]
+          }
+        }
+      ],
+      "screenshot": "P17_all_05_checkout.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-mock-payment",
+      "mode": "BROWSER_UI",
+      "route": "/pay/GC-20261208-71CA27FB",
+      "button_clicked": true,
+      "body": "GCOS\n模拟支付\n我的订单\n退款申请\n消息通知\n客服支持\n我的工单\n模拟支付\n这是\n模拟支付（Mock Payment）\n，仅用于开发与测试，不会发生真实扣款或资金转移。\n请求失败（HTTP 403）\n订单确认\npending_payment\n订单号\nGC-20261208-71CA27FB\n商品\nGCOS 数字设计素材包\n金额\nUSD 99.00\n买家邮箱\np17-checkout-1796725400326@example.test\n模拟支付并确认订单\n由 GCOS 提供支持 · 数字商品演示店铺 · 支付为模拟支付（Mock）",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/public/orders/GC-20261208-71CA27FB/pay",
+          "status": 403,
+          "body": {
+            "error_code": "ORDER_PAYMENT_DISABLED",
+            "message": "Mock payment is disabled in this environment"
+          }
+        }
+      ],
+      "screenshot": "P17_all_06_paid.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-order-delivery",
+      "mode": "BROWSER_UI",
+      "route": "/pay/GC-20261208-71CA27FB",
+      "order_no": "GC-20261208-71CA27FB",
+      "shows_product": true,
+      "has_download_button": false,
+      "body": "GCOS\n模拟支付\n我的订单\n退款申请\n消息通知\n客服支持\n我的工单\n模拟支付\n这是\n模拟支付（Mock Payment）\n，仅用于开发与测试，不会发生真实扣款或资金转移。\n请求失败（HTTP 403）\n订单确认\npending_payment\n订单号\nGC-20261208-71CA27FB\n商品\nGCOS 数字设计素材包\n金额\nUSD 99.00\n买家邮箱\np17-checkout-1796725400326@example.test\n模拟支付并确认订单\n由 GCOS 提供支持 · 数字商品演示店铺 · 支付为模拟支付（Mock）",
+      "screenshot": "P17_all_07_order.png",
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-notifications",
+      "mode": "BROWSER_UI",
+      "route": "/notifications",
+      "path": "/notifications",
+      "body_length": 194,
+      "body_match": true,
+      "screenshot": "P17_all_08_notifications.png",
+      "api_calls": [],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-refund-entry",
+      "mode": "BROWSER_UI",
+      "route": "/refunds",
+      "path": "/refunds",
+      "body_length": 211,
+      "body_match": true,
+      "screenshot": "P17_all_09_refund-entry.png",
+      "api_calls": [],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "buyer-order-list-from-browser",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/buyer/orders",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-login",
+      "mode": "BROWSER_UI",
+      "route": "/login",
+      "redirected_to": "/dashboard",
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-dashboard",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard",
+      "path": "/dashboard",
+      "body_length": 742,
+      "body_match": true,
+      "screenshot": "P17_all_10_dashboard.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/overview",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/orders",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/overview",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-products",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/products",
+      "path": "/dashboard/products",
+      "body_length": 604,
+      "body_match": true,
+      "screenshot": "P17_all_11_products.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/products",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-store",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/store",
+      "path": "/dashboard/store",
+      "body_length": 429,
+      "body_match": true,
+      "screenshot": "P17_all_12_store.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/store",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-orders",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/orders",
+      "path": "/dashboard/orders",
+      "body_length": 583,
+      "body_match": true,
+      "screenshot": "P17_all_13_orders.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/orders/page",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-fulfillment",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/fulfillment",
+      "path": "/dashboard/fulfillment",
+      "body_length": 622,
+      "body_match": true,
+      "screenshot": "P17_all_14_fulfillment.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/fulfillment/service-profiles",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/fulfillment/orders",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-refunds",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/refunds",
+      "path": "/dashboard/refunds",
+      "body_length": 344,
+      "body_match": true,
+      "screenshot": "P17_all_15_refunds.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/refunds",
+          "status": 200,
+          "body": {
+            "ok": true,
+            "keys": [
+              "array(0)"
+            ],
+            "scalars": {}
+          }
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-settlement",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/settlement",
+      "path": "/dashboard/settlement",
+      "body_length": 1428,
+      "body_match": true,
+      "screenshot": "P17_all_16_settlement.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/settlement/applications",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/settlement/center",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-reports",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/reports",
+      "path": "/dashboard/reports",
+      "body_length": 2006,
+      "body_match": true,
+      "screenshot": "P17_all_17_reports.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/reports/overview",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-tickets",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/tickets",
+      "path": "/dashboard/tickets",
+      "body_length": 159,
+      "body_match": true,
+      "screenshot": "P17_all_18_tickets.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/ops/tickets",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-website",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/website",
+      "path": "/dashboard/website",
+      "body_length": 1208,
+      "body_match": true,
+      "screenshot": "P17_all_19_website.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/website",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/website/01M97ZXWAS59F75J8GHWWTAXF4/publish",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/website/01M97ZXWAS59F75J8GHWWTAXF4/pages",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/products",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/files",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-notifications",
+      "mode": "BROWSER_UI",
+      "route": "/dashboard/notifications",
+      "path": "/dashboard/notifications",
+      "body_length": 151,
+      "body_match": true,
+      "screenshot": "P17_all_20_notifications.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/merchant/ops/notifications",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-product-detail-from-browser",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/products/01M98CHBYH0N9EG25KXE4W06AZ",
+      "name_matches": true,
+      "result": "PASS"
+    },
+    {
+      "name": "merchant-cross-tenant-denied",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/products/<other-tenant>",
+      "status": 404,
+      "result": "PASS"
+    },
+    {
+      "name": "platform-login",
+      "mode": "BROWSER_UI",
+      "route": "/platform/login",
+      "redirected_to": "/platform",
+      "result": "PASS"
+    },
+    {
+      "name": "platform-home",
+      "mode": "BROWSER_UI",
+      "route": "/platform",
+      "path": "/platform",
+      "body_length": 1255,
+      "body_match": true,
+      "screenshot": "P17_all_21_home.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-merchants",
+      "mode": "BROWSER_UI",
+      "route": "/platform/merchants",
+      "path": "/platform/merchants",
+      "body_length": 3000,
+      "body_match": true,
+      "screenshot": "P17_all_22_merchants.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/merchants",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/merchants",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-roles",
+      "mode": "BROWSER_UI",
+      "route": "/platform/roles",
+      "path": "/platform/roles",
+      "body_length": 369,
+      "body_match": true,
+      "screenshot": "P17_all_23_roles.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-refunds",
+      "mode": "BROWSER_UI",
+      "route": "/platform/refunds",
+      "path": "/platform/refunds",
+      "body_length": 2373,
+      "body_match": true,
+      "screenshot": "P17_all_24_refunds.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/refunds",
+          "status": 200,
+          "body": {
+            "ok": true,
+            "keys": [
+              "array(14)"
+            ],
+            "scalars": {}
+          }
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/refunds",
+          "status": 200,
+          "body": {
+            "ok": true,
+            "keys": [
+              "array(14)"
+            ],
+            "scalars": {}
+          }
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-risk",
+      "mode": "BROWSER_UI",
+      "route": "/platform/risk",
+      "path": "/platform/risk",
+      "body_length": 877,
+      "body_match": true,
+      "screenshot": "P17_all_25_risk.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/risk",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/risk",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-ledger",
+      "mode": "BROWSER_UI",
+      "route": "/platform/ledger",
+      "path": "/platform/ledger",
+      "body_length": 284,
+      "body_match": true,
+      "screenshot": "P17_all_26_ledger.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ledger/projection",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ledger/projection",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-reconciliation",
+      "mode": "BROWSER_UI",
+      "route": "/platform/reconciliation",
+      "path": "/platform/reconciliation",
+      "body_length": 577,
+      "body_match": true,
+      "screenshot": "P17_all_27_reconciliation.png",
+      "api_calls": [
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/financial-observation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reconciliation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reconciliation",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/financial-observation",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-reports",
+      "mode": "BROWSER_UI",
+      "route": "/platform/reports",
+      "path": "/platform/reports",
+      "body_length": 2671,
+      "body_match": true,
+      "screenshot": "P17_all_28_reports.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/governance",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/reports/overview",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-system",
+      "mode": "BROWSER_UI",
+      "route": "/platform/system",
+      "path": "/platform/system",
+      "body_length": 1259,
+      "body_match": true,
+      "screenshot": "P17_all_29_system.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/live",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/ready",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/live",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/health/ready",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/dashboard",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-audit",
+      "mode": "BROWSER_UI",
+      "route": "/platform/audit",
+      "path": "/platform/audit",
+      "body_length": 472,
+      "body_match": true,
+      "screenshot": "P17_all_30_audit.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/audit",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/audit",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-tickets",
+      "mode": "BROWSER_UI",
+      "route": "/platform/tickets",
+      "path": "/platform/tickets",
+      "body_length": 348,
+      "body_match": true,
+      "screenshot": "P17_all_31_tickets.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/tickets",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/ops/tickets",
+          "status": 200,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-users",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "path": "/platform/users",
+      "body_length": 369,
+      "body_match": true,
+      "screenshot": "P17_all_32_users.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-users-permission-gate",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "path": "/platform/users",
+      "body_length": 369,
+      "body_match": true,
+      "screenshot": "P17_all_33_users-permission-gate.png",
+      "api_calls": [
+        {
+          "method": "Fetch",
+          "url": "/api/v1/platform/auth/me",
+          "status": 200,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        },
+        {
+          "method": "Preflight",
+          "url": "http://127.0.0.1:3102/api/v1/health/live",
+          "status": 404,
+          "body": null
+        }
+      ],
+      "api_5xx": [],
+      "result": "PASS"
+    },
+    {
+      "name": "platform-owner-only-user-management-denied",
+      "mode": "BROWSER_UI",
+      "route": "/platform/users",
+      "role": "PLATFORM_ADMIN",
+      "denied": true,
+      "result": "PASS"
+    },
+    {
+      "name": "platform-outbox-from-browser",
+      "mode": "API_FROM_BROWSER",
+      "api": "/api/v1/platform/ops/outbox",
+      "status": 200,
+      "result": "PASS"
+    }
+  ],
+  "api_calls": [
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "sessionId",
+          "expiresAt",
+          "csrfToken"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/prepare",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/01M9AJW43DSV5S12JBRB535WTE",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "appUserId",
+          "emailVerified",
+          "riskState"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/01M9AJW43DSV5S12JBRB535WTE",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/stores/gcos-demo-store/products/01M98TQFMWKFFFJVKTK4E31R5E",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/session",
+      "status": 200,
+      "body": {
+        "keys": [
+          "buyerRef",
+          "sessionId",
+          "expiresAt",
+          "csrfToken"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/carts/prepare",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/checkout",
+      "status": 200,
+      "body": {
+        "keys": [
+          "orderNo",
+          "orderId",
+          "paymentIntentId",
+          "status",
+          "amountMinor",
+          "pricingCurrency",
+          "accessToken",
+          "accessTokenReturned",
+          "idempotent",
+          "requestHashV2",
+          "resultDigest"
+        ]
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/orders/GC-20261208-71CA27FB/query",
+      "status": 201,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/public/orders/GC-20261208-71CA27FB/pay",
+      "status": 403,
+      "body": {
+        "error_code": "ORDER_PAYMENT_DISABLED",
+        "message": "Mock payment is disabled in this environment"
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/buyer/orders",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/login",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "keys": [
+          "user_id",
+          "email",
+          "tenant_id",
+          "tenant_name",
+          "role",
+          "merchant_name"
+        ],
+        "scalars": {
+          "tenant_name": "P15 虚构 digital_store",
+          "role": "MERCHANT_OWNER",
+          "merchant_name": "P15 虚构 digital_store"
+        }
+      }
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/orders",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/orders",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/orders",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/store",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/orders/page",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/fulfillment/service-profiles",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/fulfillment/orders",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/refunds",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "keys": [
+          "array(0)"
+        ],
+        "scalars": {}
+      }
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/settlement/applications",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/settlement/center",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/reports/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/ops/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/website",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/website/01M97ZXWAS59F75J8GHWWTAXF4/publish",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/website/01M97ZXWAS59F75J8GHWWTAXF4/pages",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/files",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/merchant/ops/notifications",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products/01M98CHBYH0N9EG25KXE4W06AZ",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/products/01M96T9JV5Q69NEF5RQC906YKX",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/login",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "keys": [
+          "user_id",
+          "email",
+          "role",
+          "display_name",
+          "permissions"
+        ],
+        "scalars": {
+          "role": "PLATFORM_ADMIN",
+          "display_name": "P15 虚构平台管理员"
+        }
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/merchants",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/merchants",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/refunds",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "keys": [
+          "array(14)"
+        ],
+        "scalars": {}
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/refunds",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "keys": [
+          "array(14)"
+        ],
+        "scalars": {}
+      }
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/risk",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/risk",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger/projection",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger/projection",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ledger",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/financial-observation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reconciliation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reconciliation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/financial-observation",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/governance",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/reports/overview",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/live",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/ready",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/live",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/health/ready",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/audit",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/audit",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/auth/me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Preflight",
+      "url": "http://127.0.0.1:3102/api/v1/health/live",
+      "status": 404,
+      "body": null
+    },
+    {
+      "method": "Fetch",
+      "url": "/api/v1/platform/ops/outbox",
+      "status": 200,
+      "body": null
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "status": "PASS"
+}

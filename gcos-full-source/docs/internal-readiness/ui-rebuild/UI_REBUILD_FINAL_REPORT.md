@@ -8,7 +8,7 @@
 
 创始人明确指出此前页面“和没做一样、完全没有功能完全没有展示，后台更是只有一个面板”，要求：
 
-1. 使用指定官方 logo（`C:/Users/Administrator/Downloads/logo.svg`）。
+1. 使用指定官方 logo（`<USER_HOME>/Downloads/logo.svg`）。
 2. 参考 Win11 一键启动包中的网站 UI 设计。
 3. 在权威工作区修改，备份代码同步，桌面预览同步代码。
 4. 在桌面预览端加入虚拟账号，可进入商户后台与平台后台查看。
@@ -54,8 +54,8 @@
 ### 2.7 桌面预览演示账号
 
 - `apps/web/src/lib/demo-accounts.ts`（新增）：仅 `NEXT_PUBLIC_PREVIEW_MODE=true` 时提供两个虚构演示账号。
-- `C:/Users/Administrator/Desktop/gcos预览/START_PREVIEW.bat`：设置 preview 模式与演示账号环境变量。
-- `C:/Users/Administrator/Desktop/gcos预览/演示账号.txt`（新增）：账号说明与边界声明。
+- `<USER_HOME>/Desktop/gcos预览/START_PREVIEW.bat`：设置 preview 模式与演示账号环境变量。
+- `<USER_HOME>/Desktop/gcos预览/演示账号.txt`（新增）：账号说明与边界声明。
 
 虚构演示账号仅存在于桌面预览副本的 `演示账号.txt` 与 `START_PREVIEW.bat`，不写入正式工作区源码或交付报告。正式源码中的快捷登录入口与相关演示数据注入已移除。账号仅对应隔离 PG16 `gcos_phase8_e2e_pg16_rt_001`，非生产、不对应真实身份/资金/Provider。
 
@@ -114,4 +114,4 @@
 ## 5. 同步与备份
 
 - 权威工作区 → 桌面预览：所有改动文件 SHA-256 逐一校验一致。
-- I 盘完整备份（POLICY-004，`--code-change --no-prune`）：`GCOS_BACKUP_20261208_025957`（41,458 文件 / 5,694,775,945 B / CRC PASS / 恢复样本 12/12 PASS / NON_DESTRUCTIVE / CURRENT 已更新）。历史缺失源 `C:/Users/Administrator/Downloads/GCOS-Win11一键启动包` 已如实披露，不影响权威工作区恢复。
+- I 盘完整备份（POLICY-004，`--code-change --no-prune`）：`GCOS_BACKUP_20261208_025957`（41,458 文件 / 5,694,775,945 B / CRC PASS / 恢复样本 12/12 PASS / NON_DESTRUCTIVE / CURRENT 已更新）。历史缺失源 `<USER_HOME>/Downloads/GCOS-Win11一键启动包` 已如实披露，不影响权威工作区恢复。

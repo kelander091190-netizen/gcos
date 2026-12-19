@@ -1,0 +1,142 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/app/dashboard/website/editor/[pageId]/publish/page.tsx	2026-12-11 02:34:07.409800000 +0800
++++ apps/web/src/app/dashboard/website/editor/[pageId]/publish/page.tsx	2026-12-11 17:19:37.738222000 +0800
+@@ -21,6 +21,8 @@
+   const [note, setNote] = React.useState("");
+   const [busy, setBusy] = React.useState<string | null>(null);
+   const [confirmRollback, setConfirmRollback] = React.useState(false);
++  const [expandedRelease, setExpandedRelease] = React.useState<string | null>(null);
++  const rollbackTarget = releases.find((r) => r.id === state?.previousReleaseId) ?? null;
+ 
+   const load = React.useCallback(async () => {
+     setLoading(true);
+@@ -40,7 +42,15 @@
+     const [pub, rel] = await Promise.all([api.getPublishState(first.id), api.listReleases(first.id)]);
+     if (pub.ok) setState(pub.data);
+     else setError({ code: pub.error.code, message: pub.error.message, requestId: pub.error.request_id, scope: "读取发布状态" });
+-    if (rel.ok) setReleases(rel.data);
++    if (rel.ok) {
++      const currentId = pub.ok ? pub.data.currentReleaseId ?? null : null;
++      setReleases(
++        rel.data.map((r) => ({
++          ...r,
++          isCurrent: currentId ? r.id === currentId : r.isCurrent,
++        })),
++      );
++    }
+     setLoading(false);
+   }, []);
+ 
+@@ -148,13 +158,25 @@
+                     <dd className="font-mono text-[12px] text-ink">/w/{state?.slug || site.slug}</dd>
+                   </div>
+                   <div>
+-                    <dt className="text-[10px] text-slate-400">当前版本</dt>
+-                    <dd className="text-[12px] text-ink">{state?.version ?? "—"}</dd>
++                    <dt className="text-[10px] text-slate-400">当前发布记录</dt>
++                    <dd className="break-all font-mono text-[11px] text-ink" title={state?.currentReleaseId ?? ""}>
++                      {state?.currentReleaseId ?? "—"}
++                    </dd>
+                   </div>
+                   <div>
+                     <dt className="text-[10px] text-slate-400">发布时间</dt>
+                     <dd className="text-[12px] text-ink">{state?.publishedAt ?? "—"}</dd>
+                   </div>
++                  <div>
++                    <dt className="text-[10px] text-slate-400">发布状态</dt>
++                    <dd className="text-[12px] text-ink">{state?.status ?? "—"}</dd>
++                  </div>
++                  <div>
++                    <dt className="text-[10px] text-slate-400">上次发布记录</dt>
++                    <dd className="break-all font-mono text-[11px] text-ink" title={state?.previousReleaseId ?? ""}>
++                      {state?.previousReleaseId ?? "—"}
++                    </dd>
++                  </div>
+                 </dl>
+ 
+                 <div className="mt-4">
+@@ -221,27 +243,62 @@
+               </p>
+             ) : (
+               <ul className="mt-3 space-y-2">
+-                {releases.map((release) => (
+-                  <li key={release.id} className="rounded-lg border border-surface-line px-3 py-2">
+-                    <div className="flex items-center gap-2">
+-                      <History className="h-3.5 w-3.5 text-slate-400" />
+-                      <span className="text-[12px] font-medium text-ink">v{release.version}</span>
+-                      {release.isCurrent ? <Badge tone="green">当前</Badge> : null}
+-                    </div>
+-                    <div className="mt-0.5 text-[10px] text-slate-500">{release.createdAt ?? "时间未返回"}</div>
+-                    {release.note ? <div className="mt-1 text-[10px] text-slate-500">{release.note}</div> : null}
+-                  </li>
+-                ))}
++                {releases.map((release) => {
++                  const expanded = expandedRelease === release.id;
++                  return (
++                    <li key={release.id} className="rounded-lg border border-surface-line px-3 py-2">
++                      <div className="flex items-center gap-2">
++                        <History className="h-3.5 w-3.5 text-slate-400" />
++                        <span className="text-[12px] font-medium text-ink">v{release.version}</span>
++                        {release.isCurrent ? <Badge tone="green">当前</Badge> : null}
++                        {state?.previousReleaseId === release.id ? <Badge tone="slate">回滚目标</Badge> : null}
++                        <button
++                          type="button"
++                          onClick={() => setExpandedRelease(expanded ? null : release.id)}
++                          aria-expanded={expanded}
++                          className="ml-auto text-[10px] text-brand-600 hover:underline"
++                        >
++                          {expanded ? "收起" : "详情"}
++                        </button>
++                      </div>
++                      <div className="mt-0.5 text-[10px] text-slate-500">{release.createdAt ?? "时间未返回"}</div>
++                      {release.note ? <div className="mt-1 text-[10px] text-slate-500">{release.note}</div> : null}
++                      {expanded ? (
++                        <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
++                          <div className="break-all font-mono text-[9px] text-slate-400">release_id={release.id}</div>
++                          <div className="text-[10px] text-slate-500">
++                            不可变页面版本：{release.pages.length} 个
++                            {release.pages.length > 0
++                              ? ` · ${release.pages.map((p) => p.versionId.slice(-6)).join(" / ")}`
++                              : ""}
++                          </div>
++                          <div className="text-[10px] text-slate-500">
++                            主题快照字段：{Object.keys(release.themeSnapshot).length} 个
++                          </div>
++                          <p className="text-[9px] leading-4 text-slate-400">
++                            当前契约未提供按 release_id 读取历史区块快照的接口；这里只展示服务端真实返回的不可变元数据，不伪造历史页面预览。
++                          </p>
++                        </div>
++                      ) : null}
++                    </li>
++                  );
++                })}
+               </ul>
+             )}
+ 
+             <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-900">
+-                <CheckCircle2 className="h-3.5 w-3.5" /> 回滚语义待确认
++                <CheckCircle2 className="h-3.5 w-3.5" /> 回滚目标由服务端确定
+               </div>
+               <p className="mt-1 text-[10px] leading-4 text-amber-800">
+-                契约中 POST /website/:id/rollback 没有请求体、也没有目标版本参数，
+-                因此这里只能执行「回滚到服务端认定的上一个版本」，不能指定任意版本。点击前请确认。
++                POST /website/:id/rollback 没有目标版本参数，服务端只交换 current/previous 指针。
++                当前目标：
++                {rollbackTarget
++                  ? `v${rollbackTarget.version}（${rollbackTarget.id}）`
++                  : state?.previousReleaseId
++                    ? state.previousReleaseId
++                    : "服务端未返回上一发布记录，不能回滚"}
++                。点击前请确认，不会指定任意历史版本。
+               </p>
+               {confirmRollback ? (
+                 <div className="mt-2 flex gap-2">
+@@ -266,7 +323,7 @@
+                 <button
+                   type="button"
+                   onClick={() => setConfirmRollback(true)}
+-                  disabled={releases.length === 0}
++                  disabled={!state?.previousReleaseId || busy !== null}
+                   className="mt-2 inline-flex h-7 items-center gap-1 rounded-md border border-amber-300 bg-white px-2 text-[11px] text-amber-800 disabled:opacity-40"
+                 >
+                   <RotateCcw className="h-3 w-3" /> 回滚

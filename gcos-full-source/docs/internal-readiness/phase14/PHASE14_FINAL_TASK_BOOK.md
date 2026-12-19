@@ -5,7 +5,7 @@
 创始人状态：`APPROVAL_PENDING`  
 执行性质：范围核定完成；实施需另行批准  
 基线：`PHASE13_FINAL_REPORT.md` 与 `PHASE14_GAP_CONSOLIDATION_REPORT.md`  
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 1. 任务目标
 
@@ -90,7 +90,7 @@
   - 执行前 `--code-change --no-prune` 完整备份；
   - 验证 CRC 与 12/12 恢复样本；
   - 完成后收尾备份并更新 CURRENT；
-  - 不删除历史备份，不反向覆盖 `I:/GCOS`。
+  - 不删除历史备份，不反向覆盖 `<BACKUP_ROOT>`。
 
 ### 测试
 

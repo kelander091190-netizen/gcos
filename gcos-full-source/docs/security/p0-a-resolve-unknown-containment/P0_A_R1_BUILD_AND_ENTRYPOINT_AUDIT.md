@@ -72,13 +72,13 @@ SHA-256：`bcb15e3049ff5d131762d2bfe3a6f917c3c64c83ac772467a4073975cd423b5b`
 执行：
 
 ```bash
-pnpm -C "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" --filter @gcos/api build
+pnpm -C "<AUTHORITY_WORKSPACE>" --filter @gcos/api build
 ```
 
 结果：
 
 ```text
-> @gcos/api@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\api
+> @gcos/api@0.1.0 build <AUTHORITY_WORKSPACE>\apps\api
 > nest build
 Exit Code: 0
 ```

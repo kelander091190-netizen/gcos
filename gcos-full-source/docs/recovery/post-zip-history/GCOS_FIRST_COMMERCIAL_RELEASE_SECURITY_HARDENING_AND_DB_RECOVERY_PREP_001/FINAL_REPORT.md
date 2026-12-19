@@ -142,7 +142,7 @@ evidence/BACKUP_VERIFICATION.txt
 
 ```text
 BACKUP_STATUS: BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
-SNAPSHOT: I:/GCOS/GCOS_BACKUP_20261201_163039
+SNAPSHOT: <BACKUP_ROOT>/GCOS_BACKUP_20261201_163039
 BACKUP MODE: NON_DESTRUCTIVE (--no-prune)
 FILE_COUNT: 9217
 TOTAL_BYTES: 745594780
@@ -157,7 +157,7 @@ PRUNE: NOT EXECUTED
 
 四个 conversation 源目录已先复制到稳定快照 `I:/.gcos_conv_snap_SECHARD_1627`（1,188 / 1 / 19 / 1，0 skipped）。首次复制因过长 staging 路径触发 `FileNotFoundError [WinError 3]`；第二次尝试因临时配置改写与日志追加 `PermissionError` 仍使用旧配置，同样失败。两次均未发布快照，失败 staging 原样保留。第三次使用新临时配置 `TEMP_CONFIG_SECHARD_20261201_163032.json` 与短 staging `I:/.s5` 成功发布；官方入口随后追加 `backup_log.ndjson` 抛 `PermissionError`，`backup_log.ndjson` 与 `deletion_log.ndjson` 均无本轮编号。未重试、未改账本、未删旧备份。
 
-备份目录数 133 → 134；非托管历史 ZIP `I:/GCOS/GCOS_产出物分类打包_20261126.zip` 原样保留。备份证据见 `evidence/BACKUP_EXECUTION.log`、`evidence/BACKUP_EXECUTION_V2.log`、`evidence/BACKUP_VERIFY_OFFICIAL.log`、`evidence/BACKUP_VERIFICATION.txt` 与 `evidence/CONVERSATION_SNAPSHOT_MANIFEST.txt`。本段备份状态、最终 SHA-256 清单及备份验证记录在快照发布后生成，不在该快照内；备份数据本身已完成独立验证。
+备份目录数 133 → 134；非托管历史 ZIP `<BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip` 原样保留。备份证据见 `evidence/BACKUP_EXECUTION.log`、`evidence/BACKUP_EXECUTION_V2.log`、`evidence/BACKUP_VERIFY_OFFICIAL.log`、`evidence/BACKUP_VERIFICATION.txt` 与 `evidence/CONVERSATION_SNAPSHOT_MANIFEST.txt`。本段备份状态、最终 SHA-256 清单及备份验证记录在快照发布后生成，不在该快照内；备份数据本身已完成独立验证。
 
 ## 8. 停止条件
 

@@ -46,11 +46,11 @@
 8. 人工驗收後才可提交或合併。
 
 ## 雙區域工作與備份制度（GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004）
-狀態：P0 / 永久強制。本節為實際執行規則，取代此前所有「每輪對話備份」「每份報告備份」「retention=30」「I:/GCOS 只增不 prune」等相互矛盾描述。完整制度原文：`docs/recovery/post-zip-history/GCOS_INFRA_DUAL_AREA_BACKUP_POLICY_004/GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004.md`。
+狀態：P0 / 永久強制。本節為實際執行規則，取代此前所有「每輪對話備份」「每份報告備份」「retention=30」「<BACKUP_ROOT> 只增不 prune」等相互矛盾描述。完整制度原文：`docs/recovery/post-zip-history/GCOS_INFRA_DUAL_AREA_BACKUP_POLICY_004/GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004.md`。
 
 區域定義：
-- PRIMARY WORKSPACE（唯一權威開發源）：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`。
-- BACKUP AREA（僅備份，禁止開發）：`I:/GCOS`，獨立盤符，存放 CURRENT、歷史完整備份與清單校驗。
+- PRIMARY WORKSPACE（唯一權威開發源）：`<AUTHORITY_WORKSPACE>`。
+- BACKUP AREA（僅備份，禁止開發）：`<BACKUP_ROOT>`，獨立盤符，存放 CURRENT、歷史完整備份與清單校驗。
 
 永久規則（逐條強制執行）：
 1. E 盤專案工作區是唯一權威開發源；所有開發在此進行，不得轉移到備份 ZIP 內，不得為備份而替換、遷移或重建工作區。

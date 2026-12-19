@@ -2,7 +2,7 @@
 """
 Phase36 E-group backup repair (POLICY-004, fail-closed, reversible).
 
-Scope (E-group owned, I:\\GCOS root-level metadata only -- NEVER touches CURRENT dir):
+Scope (E-group owned, <BACKUP_ROOT> root-level metadata only -- NEVER touches CURRENT dir):
   1. SOURCE_HASH_MANIFEST.tsv / CURRENT_HASH_MANIFEST.tsv:
        - replace literal `` `t `` (0x60 0x74) separators with real TAB (0x09)
        - collapse the duplicate PHASE33_SOURCE_MANIFEST.sha256 rows to the
@@ -26,7 +26,7 @@ import os
 import sys
 from datetime import datetime, timezone, timedelta
 
-BACKUP_ROOT = "I:/GCOS"
+BACKUP_ROOT = "<BACKUP_ROOT>"
 SOURCE_TSV = os.path.join(BACKUP_ROOT, "SOURCE_HASH_MANIFEST.tsv")
 CURRENT_TSV = os.path.join(BACKUP_ROOT, "CURRENT_HASH_MANIFEST.tsv")
 META_PATH = os.path.join(BACKUP_ROOT, "BACKUP_METADATA.json")
@@ -147,7 +147,7 @@ def main():
 
     # Validate source-truth authoritative hash against E: source file.
     src_file = os.path.join(
-        "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127",
+        "<AUTHORITY_WORKSPACE>",
         AUTH_PATH.replace("\\", "/"),
     )
     real_hash = sha256(src_file)

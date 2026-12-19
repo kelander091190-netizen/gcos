@@ -1,0 +1,414 @@
+--- docs/internal-readiness/phase28/before_snapshot/apps/web/src/lib/w3/session.ts	2026-12-11 20:55:05.733306700 +0800
++++ apps/web/src/lib/w3/session.ts	2026-12-11 20:59:56.271811000 +0800
+@@ -50,9 +50,30 @@
+   saveState: SaveState;
+   savedAt?: string;
+   saveError?: EditorError;
+-  /** 与最后一次成功保存（或载入）的内容一致则为 false */
++  /** 与最后一次成功保存（或载入）的内容一致则为 false（整体派生值） */
+   dirty: boolean;
+   savedSnapshot: string;
++  /**
++   * P28-A1: page-level persistence ledgers.
++   * - pageDirty[pageId]: that page has unsaved changes.
++   * - pageSavedSnapshot[pageId]: the exact serialized page we last got a 2xx for.
++   * - themeDirty / themeSavedSnapshot: theme tokens are tracked separately from
++   *   page blocks because the draft API persists them in a different row.
++   * - inFlight: immutable snapshot captured at the moment save() fired; a SAVE_OK
++   *   may only clear dirty for content that exactly matches what the server took.
++   */
++  pageDirty: Record<string, boolean>;
++  pageSavedSnapshot: Record<string, string>;
++  themeDirty: boolean;
++  themeSavedSnapshot: string;
++  inFlight: {
++    pageId: string;
++    pageSnapshot: string;
++    themeSnapshot: string;
++    baseUpdatedAt?: string;
++  } | null;
++  /** updated_at returned by the last successful save, used as the next base version. */
++  pageUpdatedAt: Record<string, string>;
+   toasts: Toast[];
+   /** 正在进行的页面级操作，用于禁用按钮 */
+   pending: string | null;
+@@ -84,6 +105,16 @@
+   return JSON.stringify({ pages: pages.map((p) => ({ id: p.id, blocks: p.blocks })), theme });
+ }
+ 
++/** P28-A1: serialize exactly one page's blocks (immutable content snapshot). */
++export function serializePage(page: PageDoc): string {
++  return JSON.stringify({ id: page.id, blocks: page.blocks });
++}
++
++/** P28-A1: serialize theme tokens on their own (separate dirty ledger). */
++export function serializeTheme(theme: ThemeTokens): string {
++  return JSON.stringify(theme);
++}
++
+ export const initialSessionState: SessionState = {
+   status: "loading",
+   source: "live",
+@@ -100,6 +131,12 @@
+   saveState: "clean",
+   dirty: false,
+   savedSnapshot: serializeDoc([], {}),
++  pageDirty: {},
++  pageSavedSnapshot: {},
++  themeDirty: false,
++  themeSavedSnapshot: serializeTheme({}),
++  inFlight: null,
++  pageUpdatedAt: {},
+   toasts: [],
+   pending: null,
+   locked: [],
+@@ -137,8 +174,20 @@
+   | { type: "SET_TAB"; tab: LeftTab }
+   | { type: "UNDO" }
+   | { type: "REDO" }
+-  | { type: "SAVE_START" }
++  | {
++      type: "SAVE_START";
++      inFlight: { pageId: string; pageSnapshot: string; themeSnapshot: string; baseUpdatedAt?: string };
++    }
+   | { type: "SAVE_OK"; at: string; reason?: "manual" | "auto" }
++  | {
++      type: "SAVE_CONFIRMED";
++      at: string;
++      reason?: "manual" | "auto";
++      pageId: string;
++      committedPageSnapshot: string;
++      committedThemeSnapshot: string;
++      updatedAt?: string;
++    }
+   | { type: "SAVE_FAIL"; error: EditorError }
+   | { type: "SET_AUTOSAVE"; enabled: boolean }
+   | { type: "CONFLICT"; error: EditorError }
+@@ -168,18 +217,105 @@
+         return page ? Boolean(findNode(page.blocks, id)) : false;
+       })
+     : [];
++  // P28-A1: recompute page-level ledgers from the NEW state. A page is dirty
++  // iff its current serialization differs from its last-confirmed snapshot.
++  // Pages not touched by this commit keep their existing dirty flag implicitly
++  // because their blocks are unchanged and their snapshot ledger is unchanged.
++  const pageDirty = derivePageDirty(pages, state.pageSavedSnapshot, state.pageDirty);
++  const themeDirty = serializeTheme(theme) !== state.themeSavedSnapshot;
++  const dirty = snapshotStr !== state.savedSnapshot || Object.values(pageDirty).some(Boolean) || themeDirty;
+   return {
+     ...state,
+     pages,
+     activePageId,
+     theme,
+     history: { past: [...state.history.past.slice(-59), prev], future: [] },
+-    dirty: snapshotStr !== state.savedSnapshot,
+-    saveState: snapshotStr === state.savedSnapshot ? "saved" : "dirty",
++    dirty,
++    pageDirty,
++    themeDirty,
++    saveState: dirty ? "dirty" : "saved",
+     selection,
+   };
+ }
+ 
++/** P28-A1: derive per-page dirty flags without losing flags for off-screen pages. */
++function derivePageDirty(
++  pages: PageDoc[],
++  saved: Record<string, string>,
++  previous: Record<string, boolean>,
++): Record<string, boolean> {
++  const out: Record<string, boolean> = { ...previous };
++  for (const p of pages) {
++    const baseline = saved[p.id];
++    out[p.id] = baseline === undefined ? Boolean(previous[p.id]) : serializePage(p) !== baseline;
++  }
++  return out;
++}
++
++/**
++ * P28-A1: confirm a save using ONLY the immutable snapshot the server accepted.
++ * If the user edited during the request, current content no longer equals the
++ * committed snapshot, so that page stays dirty and saveState does NOT become
++ * "saved" — the classic stale-200 bug is eliminated.
++ */
++function confirmSave(
++  state: SessionState,
++  at: string,
++  reason?: "manual" | "auto",
++  explicit?: { pageId: string; pageSnapshot: string; themeSnapshot: string; updatedAt?: string },
++): SessionState {
++  const committed = explicit ?? state.inFlight;
++  if (!committed) {
++    // No snapshot to confirm (e.g. legacy dispatch without save()) — keep dirty.
++    return { ...state, saveState: "dirty", saveError: undefined };
++  }
++  const page = state.pages.find((p) => p.id === committed.pageId);
++  const pageSavedSnapshot = { ...state.pageSavedSnapshot, [committed.pageId]: committed.pageSnapshot };
++  const pageUpdatedAt = { ...state.pageUpdatedAt };
++  const committedUpdatedAt = 'updatedAt' in committed ? committed.updatedAt : undefined;
++  if (committedUpdatedAt) pageUpdatedAt[committed.pageId] = committedUpdatedAt;
++
++  // Only clear a page's dirty flag if its CURRENT content still equals what was
++  // committed. Edits made while the request was in flight keep it dirty.
++  const pageDirty = { ...state.pageDirty };
++  if (page) pageDirty[committed.pageId] = serializePage(page) !== committed.pageSnapshot;
++
++  const themeSavedSnapshot = committed.themeSnapshot;
++  const themeDirty = serializeTheme(state.theme) !== themeSavedSnapshot;
++
++  const dirty = Object.values(pageDirty).some(Boolean) || themeDirty;
++  const savedSnapshot = serializeDoc(state.pages, state.theme);
++  return {
++    ...state,
++    // If new edits landed during the save, stay dirty; never claim "saved".
++    saveState: dirty ? "dirty" : "saved",
++    savedAt: dirty ? state.savedAt : at,
++    ...(reason === "auto" && !dirty ? { lastAutoSavedAt: at } : {}),
++    dirty,
++    savedSnapshot,
++    pageDirty,
++    pageSavedSnapshot,
++    themeDirty,
++    themeSavedSnapshot,
++    pageUpdatedAt,
++    inFlight: null,
++    saveError: undefined,
++    toasts: toast(state, {
++      tone: dirty ? "warn" : "success",
++      title: dirty
++        ? "草稿已保存，但期间又有新修改"
++        : actionTitle(reason),
++      detail: dirty
++        ? "刚保存之后你又编辑了内容，这些修改仍未保存。"
++        : `服务端返回时间 ${at}`,
++    }),
++  };
++}
++
++function actionTitle(reason?: "manual" | "auto"): string {
++  return reason === "auto" ? "已自动保存草稿" : "草稿已保存";
++}
++
+ function activePage(state: SessionState): PageDoc | undefined {
+   return state.pages.find((p) => p.id === state.activePageId);
+ }
+@@ -198,6 +334,12 @@
+     case "LOAD_OK": {
+       const pages = action.pages.map((p) => ({ ...p, blocks: ensureIds(p.blocks) }));
+       const savedSnapshot = serializeDoc(pages, action.theme);
++      const pageSavedSnapshot: Record<string, string> = {};
++      const pageDirty: Record<string, boolean> = {};
++      for (const p of pages) {
++        pageSavedSnapshot[p.id] = serializePage(p);
++        pageDirty[p.id] = false;
++      }
+       return {
+         ...state,
+         status: "ready",
+@@ -212,6 +354,12 @@
+         saveState: "clean",
+         dirty: false,
+         savedSnapshot,
++        pageDirty,
++        pageSavedSnapshot,
++        themeDirty: false,
++        themeSavedSnapshot: serializeTheme(action.theme),
++        inFlight: null,
++        pageUpdatedAt: {},
+         loadError: undefined,
+         saveError: undefined,
+       };
+@@ -407,6 +555,9 @@
+       if (!prev) return state;
+       const current = snapshot(state);
+       const snapshotStr = serializeDoc(prev.pages, prev.theme);
++      const pageDirty = derivePageDirty(prev.pages, state.pageSavedSnapshot, state.pageDirty);
++      const themeDirty = serializeTheme(prev.theme) !== state.themeSavedSnapshot;
++      const dirty = snapshotStr !== state.savedSnapshot || Object.values(pageDirty).some(Boolean) || themeDirty;
+       return {
+         ...state,
+         pages: prev.pages,
+@@ -414,8 +565,10 @@
+         theme: prev.theme,
+         history: { past: state.history.past.slice(0, -1), future: [current, ...state.history.future].slice(0, 60) },
+         selection: [],
+-        dirty: snapshotStr !== state.savedSnapshot,
+-        saveState: snapshotStr === state.savedSnapshot ? "saved" : "dirty",
++        dirty,
++        pageDirty,
++        themeDirty,
++        saveState: dirty ? "dirty" : "saved",
+       };
+     }
+ 
+@@ -424,6 +577,9 @@
+       if (!next) return state;
+       const current = snapshot(state);
+       const snapshotStr = serializeDoc(next.pages, next.theme);
++      const pageDirty = derivePageDirty(next.pages, state.pageSavedSnapshot, state.pageDirty);
++      const themeDirty = serializeTheme(next.theme) !== state.themeSavedSnapshot;
++      const dirty = snapshotStr !== state.savedSnapshot || Object.values(pageDirty).some(Boolean) || themeDirty;
+       return {
+         ...state,
+         pages: next.pages,
+@@ -431,35 +587,43 @@
+         theme: next.theme,
+         history: { past: [...state.history.past, current], future: state.history.future.slice(1) },
+         selection: [],
+-        dirty: snapshotStr !== state.savedSnapshot,
+-        saveState: snapshotStr === state.savedSnapshot ? "saved" : "dirty",
++        dirty,
++        pageDirty,
++        themeDirty,
++        saveState: dirty ? "dirty" : "saved",
+       };
+     }
+ 
+     case "SAVE_START":
+-      return { ...state, saveState: "saving", saveError: undefined };
++      return { ...state, saveState: "saving", saveError: undefined, inFlight: action.inFlight };
+ 
+     case "SAVE_OK":
++      // P28-A1: legacy path — confirm only what was actually in flight.
++      return confirmSave(state, action.at, action.reason);
++
++    case "SAVE_CONFIRMED":
++      // P28-A1: explicit confirmation carrying the exact committed snapshot.
++      return confirmSave(state, action.at, action.reason, {
++        pageId: action.pageId,
++        pageSnapshot: action.committedPageSnapshot,
++        themeSnapshot: action.committedThemeSnapshot,
++        updatedAt: action.updatedAt,
++      });
++
++    case "SAVE_FAIL":
++      // P28-A1: never clear dirty on failure; keep in-flight content dirty.
+       return {
+         ...state,
+-        saveState: "saved",
+-        savedAt: action.at,
+-        ...(action.reason === "auto" ? { lastAutoSavedAt: action.at } : {}),
+-        dirty: false,
+-        savedSnapshot: serializeDoc(state.pages, state.theme),
+-        saveError: undefined,
+-        toasts: toast(state, {
+-          tone: "success",
+-          title: action.reason === "auto" ? "已自动保存草稿" : "草稿已保存",
+-          detail: `服务端返回时间 ${action.at}`,
+-        }),
++        saveState: "failed",
++        saveError: action.error,
++        dirty: true,
++        inFlight: null,
+       };
+ 
+-    case "SAVE_FAIL":
+-      return { ...state, saveState: "failed", saveError: action.error, dirty: true };
+-
+     case "CONFLICT":
+-      return { ...state, saveState: "conflict", saveError: action.error };
++      // P28-A1/A2: a version conflict must never be treated as saved, and the
++      // local edits stay dirty so the user can reload the server version safely.
++      return { ...state, saveState: "conflict", saveError: action.error, dirty: true, inFlight: null };
+ 
+     case "SAVE_STATE":
+       return { ...state, saveState: action.state };
+@@ -523,6 +687,8 @@
+   actions: {
+     reload: () => Promise<void>;
+     save: (reason?: "manual" | "auto") => Promise<boolean>;
++    /** P28-A2: after a 409 conflict, explicitly reload the server draft version. */
++    reloadServerDraft: (pageId?: string) => Promise<boolean>;
+     goPage: (pageId: string) => void;
+     insertBlock: (type: string, target?: InsertTarget) => void;
+     insertPreset: (presetId: string, target?: InsertTarget) => void;
+@@ -708,13 +874,39 @@
+       }
+       return false;
+     }
+-    dispatch({ type: "SAVE_START" });
+-    const res = await api.saveDraft(page.id, page.blocks, current.theme as Record<string, string>);
++    // P28-A1: capture an IMMUTABLE content snapshot at the exact moment we fire
++    // the request. Deep-clone blocks so later edits cannot mutate what we sent.
++    const committedBlocks = JSON.parse(JSON.stringify(page.blocks)) as typeof page.blocks;
++    const committedTheme = JSON.parse(JSON.stringify(current.theme)) as Record<string, string>;
++    const committedPageSnapshot = JSON.stringify({ id: page.id, blocks: committedBlocks });
++    const committedThemeSnapshot = JSON.stringify(committedTheme);
++    const baseUpdatedAt = current.pageUpdatedAt[page.id];
++
++    // P28-A1: do not launch a second in-flight save for the same page. This
++    // prevents overlapping auto+manual saves from racing on one draft.
++    if (current.inFlight && current.inFlight.pageId === page.id) return false;
++
++    dispatch({
++      type: "SAVE_START",
++      inFlight: {
++        pageId: page.id,
++        pageSnapshot: committedPageSnapshot,
++        themeSnapshot: committedThemeSnapshot,
++        ...(baseUpdatedAt ? { baseUpdatedAt } : {}),
++      },
++    });
++    const res = await api.saveDraft(page.id, committedBlocks, committedTheme, baseUpdatedAt);
+     if (res.ok) {
++      const updatedAt =
++        res.data && typeof res.data.updated_at === "string" ? res.data.updated_at : undefined;
+       dispatch({
+-        type: "SAVE_OK",
++        type: "SAVE_CONFIRMED",
+         at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+         reason,
++        pageId: page.id,
++        committedPageSnapshot,
++        committedThemeSnapshot,
++        ...(updatedAt ? { updatedAt } : {}),
+       });
+       return true;
+     }
+@@ -727,6 +919,29 @@
+     return false;
+   }, []);
+ 
++  /**
++   * P28-A2: safely reload the authoritative server version after a conflict.
++   * Replaces local pages/theme for the affected page with server data and clears
++   * conflict — the user's unsaved edits are intentionally discarded only after
++   * an explicit call, never automatically.
++   */
++  const reloadServerDraft = React.useCallback(async (pageId?: string) => {
++    const current = stateRef.current;
++    if (!current.site || current.source === "demo") return false;
++    const targetId = pageId ?? current.activePageId;
++    if (!targetId) return false;
++    const res = await api.getPage(targetId);
++    if (!res.ok || !res.data) {
++      dispatch({ type: "TOAST", toast: { tone: "error", title: "重新加载失败", detail: res.ok ? "页面不存在" : res.error.code } });
++      return false;
++    }
++    const fresh = ensureIds(res.data.blocks);
++    dispatch({ type: "PAGE_UPDATED", pageId: targetId, patch: { blocks: fresh } });
++    dispatch({ type: "SAVE_STATE", state: "clean" });
++    dispatch({ type: "TOAST", toast: { tone: "info", title: "已重新加载服务端草稿", detail: "本地未保存修改已被服务端版本替换" } });
++    return true;
++  }, []);
++
+   const publish = React.useCallback(async (note?: string) => {
+     const current = stateRef.current;
+     const page = current.pages.find((p) => p.id === current.activePageId);
+@@ -955,6 +1170,7 @@
+     () => ({
+       reload,
+       save,
++      reloadServerDraft,
+       goPage,
+       insertBlock: (type, target) => {
+         const node = buildBlock(type);
+@@ -1101,7 +1317,7 @@
+       dismissToast: (id) => dispatch({ type: "DISMISS_TOAST", id }),
+       setAutoSave: (enabled) => dispatch({ type: "SET_AUTOSAVE", enabled }),
+     }),
+-    [reload, save, goPage, currentPage, addPage, duplicatePage, movePage, renamePage, deletePage, setHome, publish]
++    [reload, save, reloadServerDraft, goPage, currentPage, addPage, duplicatePage, movePage, renamePage, deletePage, setHome, publish]
+   );
+ 
+   return { state, actions, issues };

@@ -1,0 +1,38 @@
+TYPECHECK COMMAND: pnpm.cmd --dir <workspace> --filter @gcos/api exec tsc --noEmit -p tsconfig.json
+TYPECHECK EXIT: 0
+
+VITEST COMMAND: pnpm.cmd --dir <workspace> --filter @gcos/api exec vitest run --no-cache --reporter=dot
+
+ RUN  v2.1.9 <AUTHORITY_WORKSPACE>/apps/api
+
+ ✓ src/quote/quote.service.test.ts (26 tests) 21ms
+ ↓ src/platform/platform.service.test.ts (31 tests | 31 skipped)
+ ↓ src/order/order.service.test.ts (32 tests | 32 skipped)
+ ↓ src/platform/platform-owner-bootstrap.test.ts (11 tests | 11 skipped)
+ ↓ src/files/file.service.test.ts (15 tests | 15 skipped)
+ ↓ src/website/public-website.service.test.ts (15 tests | 15 skipped)
+ ↓ src/cart/cart.postgres.integration.test.ts (12 tests | 12 skipped)
+ ↓ src/website/website.service.test.ts (13 tests | 13 skipped)
+ ✓ src/cart/cart.postgres.test.ts (19 tests) 14ms
+ ✓ src/db/test-db.config.test.ts (32 tests) 50ms
+ ✓ src/cart/cart.service.test.ts (21 tests) 13ms
+ ✓ src/merchant/merchant.service.test.ts (15 tests | 8 skipped) 11ms
+ ↓ src/files/clamav-timeout.test.ts (2 tests | 2 skipped)
+ ✓ src/website/block-registry.test.ts (17 tests) 12ms
+ ✓ src/quote/quote.controller.test.ts (11 tests) 8ms
+ ✓ src/order/order.controller.test.ts (4 tests) 743ms
+ ↓ src/auth/auth.service.test.ts (7 tests | 7 skipped)
+ ✓ src/cart/cart.postgres.integration.harness.test.ts (3 tests) 7ms
+ ✓ src/quote/quote-error.test.ts (14 tests) 6ms
+ ↓ src/product/product.service.test.ts (4 tests | 4 skipped)
+ ✓ src/website/public-website.controller.test.ts (4 tests) 206ms
+ ↓ src/store/store.service.test.ts (5 tests | 5 skipped)
+ ✓ src/quote/quote-bearer.test.ts (6 tests) 4ms
+ ✓ src/website/website.dto.test.ts (5 tests) 9ms
+ ✓ src/auth/crypto.test.ts (5 tests) 222ms
+ ✓ src/health/health.service.test.ts (2 tests) 4ms
+
+ Test Files  15 passed | 11 skipped (26)
+      Tests  176 passed | 155 skipped (331)
+VITEST EXIT: 0
+STDERR NOTE: CJS build of Vite's Node API is deprecated.

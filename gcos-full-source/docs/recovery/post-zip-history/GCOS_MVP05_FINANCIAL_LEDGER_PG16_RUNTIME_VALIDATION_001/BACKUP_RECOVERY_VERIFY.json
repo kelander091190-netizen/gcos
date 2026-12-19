@@ -1,0 +1,31 @@
+{
+  "started_at": "2026-12-02T17:50:28.154Z",
+  "source_db": "gcos_fl_pg16_rt_001",
+  "restore_db": "gcos_fl_pg16_restore_check",
+  "checks": {
+    "dump_created_from_current_db": true,
+    "dump": {
+      "path": "docs/recovery/post-zip-history/GCOS_MVP05_FINANCIAL_LEDGER_PG16_RUNTIME_VALIDATION_001/BACKUP_PRETEST.dump",
+      "bytes": 685537,
+      "sha256": "2871063f23a8bed50a43330bd77e7e195b958fc97e4ea1fbf5a3254778b8e8a9"
+    },
+    "restore_db_created": true,
+    "pg_restore": true,
+    "identity": {
+      "db": "gcos_fl_pg16_restore_check",
+      "db_user": "gcos_test_admin",
+      "server_version": "16.6 (Debian 16.6-1.pgdg120+1)"
+    },
+    "restored_objects": {
+      "registry": 52,
+      "current": 26,
+      "financial_event": true,
+      "provider_event_inbox": true,
+      "accounts": 15,
+      "mappings": 6
+    },
+    "restore_db_dropped": true
+  },
+  "status": "PASS",
+  "finished_at": "2026-12-02T17:50:29.779Z"
+}

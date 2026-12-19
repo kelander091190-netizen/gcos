@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(r"E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127")
+ROOT = Path(r"<AUTHORITY_WORKSPACE>")
 PRD = ROOT / "docs/unified-completion-input/PRD_IMPLEMENTATION_MAPPING.md"
 GAP = ROOT / "docs/internal-readiness/phase36-37/GCOS_FINAL_MASTER_GAP_REGISTER.md"
 OUT = ROOT / "docs/internal-readiness/phase36-37/PHASE37_PRODUCT_ACCEPTANCE_MATRIX.md"

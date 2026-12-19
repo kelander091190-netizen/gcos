@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`
 - 性质：**只读技术盘点**。未修改任何业务源码、Migration、数据库、生产配置；未连接生产库、真实 Provider、真实资金、真实身份资料；未启动服务、未运行测试。
-- 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（E 盘源码，非 GitHub 副本）。
+- 唯一权威源：`<AUTHORITY_WORKSPACE>`（E 盘源码，非 GitHub 副本）。
 - PRD 基线：`GCOS_Core_Product_Production_PRD_v2.2.docx`，SHA-256 `771f4cd711d13868645b787e0607fc5b5ad3578b93d7c0a130556557c2c132fd`。
 - 证据来源：四份只读调研笔记 `_research/A_IDENTITY_TENANT_RBAC.md`、`D_DATABASE_FILES.md`、`F_QUEUE_API_BILLING.md`、`I_FRONTEND_DEPLOY.md`（A–J 十领域全覆盖），并由 total-lead 对关键断言做源码交叉核验（见 §6）。
 - 状态分类：`IMPLEMENTED_AND_VERIFIED` / `IMPLEMENTED_NOT_VERIFIED` / `PARTIAL` / `NOT_IMPLEMENTED` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` / `UNKNOWN`。
@@ -95,7 +95,7 @@
 - **G API**：前缀 `api/v1`（`config.ts:24`）、`ok/err` 信封、`x-request-id` + `Idempotency-Key` 分离、`AllExceptionsFilter` 错误码、Swagger operationId。**CORS 全 src 0 命中（`NOT_IMPLEMENTED`）**；OpenAPI 生成物 `merchantSubscription*` 命中 0，疑滞后（已核验）。
 - **H 订阅/额度**：5→8 态状态机、13 事件、双层续费幂等、用量 eventId 幂等（PG `UNIQUE(tenant_id,event_id)`）；但全程 `INTERNAL_SIMULATION/NOT_PRICED/monetaryEffect=NONE`，费用引擎 OBSERVATION_ONLY。`PLAN_CATALOG`/`BILLING_HISTORY` 全仓 0 命中（已核验）；`limit` 由请求方传入，无原子扣减。
 - **I 前端**：Next.js App Router；菜单唯一源 `config/navigation.ts`（`merchantNav/platformNav/siteNav`，字段 `label/href/icon/badge/cap`），`ConsoleShell.tsx` 静态渲染无角色过滤；同源 `/api/v1` + `credentials:include` + `next.config.mjs` rewrite → `API_UPSTREAM`；middleware 靠 httpOnly Cookie 守卫 `/dashboard|/platform`。W3 即"同应用独立业务模块"现成范式。
-- **J 部署**：无应用 Dockerfile（0 命中，已核验）、无 k8s/nginx/pm2；仅基础设施 compose；health ready 依赖 `skipped`；无监控指标；备份为源码镜像 `I:/GCOS`（retention=1），不含生产数据、未做全量恢复演练。环境变量漂移：`NEXT_PUBLIC_API_BASE_URL` 源码未读取、`API_UPSTREAM` 默认 3102 与 `.env.example API_PORT=3001` 不一致。
+- **J 部署**：无应用 Dockerfile（0 命中，已核验）、无 k8s/nginx/pm2；仅基础设施 compose；health ready 依赖 `skipped`；无监控指标；备份为源码镜像 `<BACKUP_ROOT>`（retention=1），不含生产数据、未做全量恢复演练。环境变量漂移：`NEXT_PUBLIC_API_BASE_URL` 源码未读取、`API_UPSTREAM` 默认 3102 与 `.env.example API_PORT=3001` 不一致。
 
 ---
 

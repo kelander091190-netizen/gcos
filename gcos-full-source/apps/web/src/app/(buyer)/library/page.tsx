@@ -18,6 +18,8 @@ import { ResourceState } from "@/components/ui/ResourceState";
 import { apiGet, API_PATHS, DEMO_MODE } from "@/lib/api-client";
 import { describeError } from "@/lib/errors";
 import { useEffect, useState } from "react";
+import { formatBuyerDate, resolveBuyerLocale } from "../buyer-localization";
+import { formatBuyerStatus } from "../buyer-status-locale";
 
 interface BuyerOrderRow {
   order_no: string;
@@ -32,6 +34,7 @@ interface BuyerOrderRow {
 type State = "loading" | "ready" | "error" | "auth_required";
 
 export default function BuyerLibraryPage() {
+  const locale = resolveBuyerLocale(typeof navigator !== "undefined" ? navigator.language : "zh-CN");
   const [state, setState] = useState<State>("loading");
   const [rows, setRows] = useState<BuyerOrderRow[]>([]);
   const [error, setError] = useState<{ code: string; message: string; requestId: string } | null>(
@@ -155,11 +158,11 @@ export default function BuyerLibraryPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-[13px] font-medium text-ink">{o.product_name}</span>
-                          <Badge tone="green">已支付</Badge>
+                          <Badge tone="green">{formatBuyerStatus('paid', locale, 'order')}</Badge>
                           {o.is_mock_payment && <Badge tone="amber">模拟支付</Badge>}
                         </div>
                         <div className="mt-0.5 font-mono text-[10.5px] text-slate-400">
-                          {o.order_no} · {o.created_at}
+                          {o.order_no} · {formatBuyerDate(o.created_at, locale)}
                         </div>
                       </div>
                       <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" />

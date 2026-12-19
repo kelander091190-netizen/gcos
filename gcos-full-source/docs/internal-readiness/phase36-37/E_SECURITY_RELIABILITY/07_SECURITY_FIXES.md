@@ -10,11 +10,11 @@ TASK_ID: `GCOS-P36P37-E-SEC-01` / 子项 #12
 
 | # | 变更 | 文件/位置 | 性质 | 回滚 |
 |---|---|---|---|---|
-| 1 | includedFiles 58256→58331、includedBytes 969281004→969810077、lastUpdatedAt 刷新 | `I:\GCOS\BACKUP_METADATA.json` | 元数据口径修复（CURRENT 侧实测） | 用 `evidence/backup_pre_fix/BACKUP_METADATA.json` 覆盖 |
-| 2 | 2 行字面反引号 `` `t `` → 真实 TAB 0x09；重复行折叠为 E 盘权威 `0a5357c8…` 单行 | `I:\GCOS\SOURCE_HASH_MANIFEST.tsv`、`CURRENT_HASH_MANIFEST.tsv` | 完整性校验修复 | 用 pre_fix 的两个 TSV 副本覆盖 |
+| 1 | includedFiles 58256→58331、includedBytes 969281004→969810077、lastUpdatedAt 刷新 | `<BACKUP_ROOT>\BACKUP_METADATA.json` | 元数据口径修复（CURRENT 侧实测） | 用 `evidence/backup_pre_fix/BACKUP_METADATA.json` 覆盖 |
+| 2 | 2 行字面反引号 `` `t `` → 真实 TAB 0x09；重复行折叠为 E 盘权威 `0a5357c8…` 单行 | `<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv`、`CURRENT_HASH_MANIFEST.tsv` | 完整性校验修复 | 用 pre_fix 的两个 TSV 副本覆盖 |
 | 3 | 新增修复脚本（幂等、`--verify-only`） | `scripts/phase36-backup-repair-metadata.py` | E 组工具 | 删除脚本即可（不影响运行时） |
 | 4 | 新增独立 KEY_HASH 复验脚本 | `scripts/phase36-backup-verify-keyhash.py` | E 组工具 | 同上 |
-| 5 | 重跑恢复抽样刷新结果 | `I:\GCOS\RESTORE_VERIFICATION.json`（35/35 PASS） | 验证产物 | 用 pre_fix 副本覆盖 |
+| 5 | 重跑恢复抽样刷新结果 | `<BACKUP_ROOT>\RESTORE_VERIFICATION.json`（35/35 PASS） | 验证产物 | 用 pre_fix 副本覆盖 |
 
 **未变更**：CURRENT 目录任何文件、任何冻结文件、任何源码测试、RLS/SQL（db-lead #8 边界）、前端源码（frontend-lead #11 边界）。
 
@@ -44,8 +44,8 @@ TASK_ID: `GCOS-P36P37-E-SEC-01` / 子项 #12
 
 | # | 变更 | 位置 | 性质 | 回滚 |
 |---|---|---|---|---|
-| 1 | CURRENT 全量镜像：58331→58885 文件、969813449→1162517685 字节 | `I:\GCOS\CURRENT`（robocopy /MIR 单向 + staging 原子交换） | 恢复点完整性修复 | `evidence/phase36_fullsync_pre/`（8 件产物 + 44 keyFiles 原件）；旧 CURRENT 保留为 `.CURRENT_STAGING` |
-| 2 | 重生成 SOURCE/CURRENT/EXCLUSION/KEY_HASH 四份 TSV + metadata 刷新 | `I:\GCOS\*.tsv`、`BACKUP_METADATA.json` | 由 canonical UPDATE_CURRENT.ps1 生成 | 用 `phase36_fullsync_pre/` 同名副本覆盖 |
+| 1 | CURRENT 全量镜像：58331→58885 文件、969813449→1162517685 字节 | `<BACKUP_ROOT>\CURRENT`（robocopy /MIR 单向 + staging 原子交换） | 恢复点完整性修复 | `evidence/phase36_fullsync_pre/`（8 件产物 + 44 keyFiles 原件）；旧 CURRENT 保留为 `.CURRENT_STAGING` |
+| 2 | 重生成 SOURCE/CURRENT/EXCLUSION/KEY_HASH 四份 TSV + metadata 刷新 | `<BACKUP_ROOT>\*.tsv`、`BACKUP_METADATA.json` | 由 canonical UPDATE_CURRENT.ps1 生成 | 用 `phase36_fullsync_pre/` 同名副本覆盖 |
 | 3 | FULLSYNC 快照/差异基线/TSV 校验/复扫/权威对账脚本（5 个） | `scripts/phase36-backup-fullsync-*.py/.ps1` | E 组只读工具 | 删除脚本即可，不影响恢复点 |
 | 4 | 关键文件哈希核对（D 组 400/后端 3 项/Migration 0054-0055/tsconfig） | E/CURRENT 逐文件 SHA256 | 只读核对 | 无变更 |
 

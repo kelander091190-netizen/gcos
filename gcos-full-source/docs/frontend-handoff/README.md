@@ -21,7 +21,7 @@
 | `BLOCKED` / `BLOCKED_MIGRATION_0043` / `BLOCKED_EXTERNAL` | 授权、Migration 或外部依赖未闭合，前端必须显示解除条件 |
 | `UNVERIFIED` | 当前材料不足以判定，不得升级为 PASS |
 
-唯一源码基线：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`。本包不授予修改该基线或启动下一阶段实施的权限。
+唯一源码基线：`<AUTHORITY_WORKSPACE>`。本包不授予修改该基线或启动下一阶段实施的权限。
 
 ## 2. 契约版本
 

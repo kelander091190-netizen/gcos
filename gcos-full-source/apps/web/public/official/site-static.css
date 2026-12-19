@@ -1,0 +1,17 @@
+/* 静态官网补充样式：死链降级 + 语言菜单链接 */
+.v2-dead { color: inherit; opacity: .72; cursor: default; }
+a.lang-opt { display: flex; text-decoration: none; }
+.lang-menu.open { display: block; }
+.v2-nav-links.open { display: flex; flex-direction: column; position: absolute; left: 16px; right: 16px; top: 62px;
+  background: #fff; border: 1px solid #E9EBF0; border-radius: 14px; box-shadow: 0 18px 44px rgba(24,28,50,.14); padding: 10px; gap: 2px; z-index: 60; }
+@media (max-width: 1000px) { .v2-nav-links { display: none; } .v2-nav-links.open { display: flex; } }
+
+/* ---------- 产品 Tab：静态站用极简切换，无框架 ---------- */
+html.tabs-ready .v2-tab-panel { display: none; }
+html.tabs-ready .v2-tab-panel.on { display: grid; }
+
+/* ---------- FAQ 折叠 ---------- */
+html.faq-ready .faq-item p[data-faq-body] { display: none; }
+html.faq-ready .faq-item.open p[data-faq-body] { display: block; }
+.faq-item h4 svg { transition: transform .2s ease; }
+.faq-item.open h4 svg { transform: rotate(180deg); }

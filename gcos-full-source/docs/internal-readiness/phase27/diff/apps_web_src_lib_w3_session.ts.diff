@@ -1,0 +1,150 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/lib/w3/session.ts	2026-12-11 04:01:14.704294500 +0800
++++ apps/web/src/lib/w3/session.ts	2026-12-11 15:13:51.474413100 +0800
+@@ -64,6 +64,10 @@
+   locked: string[];
+   /** 剪贴板：仅内存，不落库；粘贴时重新生成 id */
+   clipboard: BlockNode[] | null;
++  /** 自动保存开关：只影响真实后端会话，演示会话永不自动写库 */
++  autoSave: boolean;
++  /** 最近一次自动保存成功时间（手动保存不计入） */
++  lastAutoSavedAt?: string;
+ }
+ 
+ interface DocSnapshot {
+@@ -100,6 +104,7 @@
+   pending: null,
+   locked: [],
+   clipboard: null,
++  autoSave: true,
+ };
+ 
+ /* -------------------------------- 动作 -------------------------------- */
+@@ -133,8 +138,9 @@
+   | { type: "UNDO" }
+   | { type: "REDO" }
+   | { type: "SAVE_START" }
+-  | { type: "SAVE_OK"; at: string }
++  | { type: "SAVE_OK"; at: string; reason?: "manual" | "auto" }
+   | { type: "SAVE_FAIL"; error: EditorError }
++  | { type: "SET_AUTOSAVE"; enabled: boolean }
+   | { type: "CONFLICT"; error: EditorError }
+   | { type: "SAVE_STATE"; state: SaveState }
+   | { type: "PENDING"; key: string | null }
+@@ -438,10 +444,15 @@
+         ...state,
+         saveState: "saved",
+         savedAt: action.at,
++        ...(action.reason === "auto" ? { lastAutoSavedAt: action.at } : {}),
+         dirty: false,
+         savedSnapshot: serializeDoc(state.pages, state.theme),
+         saveError: undefined,
+-        toasts: toast(state, { tone: "success", title: "草稿已保存", detail: `服务端返回时间 ${action.at}` }),
++        toasts: toast(state, {
++          tone: "success",
++          title: action.reason === "auto" ? "已自动保存草稿" : "草稿已保存",
++          detail: `服务端返回时间 ${action.at}`,
++        }),
+       };
+ 
+     case "SAVE_FAIL":
+@@ -453,6 +464,9 @@
+     case "SAVE_STATE":
+       return { ...state, saveState: action.state };
+ 
++    case "SET_AUTOSAVE":
++      return { ...state, autoSave: action.enabled };
++
+     case "PENDING":
+       return { ...state, pending: action.key };
+ 
+@@ -508,7 +522,7 @@
+   state: SessionState;
+   actions: {
+     reload: () => Promise<void>;
+-    save: () => Promise<boolean>;
++    save: (reason?: "manual" | "auto") => Promise<boolean>;
+     goPage: (pageId: string) => void;
+     insertBlock: (type: string, target?: InsertTarget) => void;
+     insertPreset: (presetId: string, target?: InsertTarget) => void;
+@@ -548,6 +562,7 @@
+     deletePage: (pageId: string) => Promise<void>;
+     setHome: (pageId: string) => Promise<void>;
+     dismissToast: (id: string) => void;
++    setAutoSave: (enabled: boolean) => void;
+   };
+   /** 当前页校验问题（每次渲染重算，含 error 与 warn） */
+   issues: ReturnType<typeof validateBlocks>;
+@@ -658,39 +673,49 @@
+     })();
+   }, []);
+ 
+-  const save = React.useCallback(async () => {
++  const save = React.useCallback(async (reason: "manual" | "auto" = "manual") => {
+     const current = stateRef.current;
+     const page = current.pages.find((p) => p.id === current.activePageId);
+     if (!page) return false;
+     if (current.source === "demo") {
+-      dispatch({
+-        type: "TOAST",
+-        toast: {
+-          tone: "warn",
+-          title: "本地演示会话不支持保存",
+-          detail: "后端未连接，POST 会失败；请先启动 GCOS API 后刷新。",
+-        },
+-      });
+-      dispatch({ type: "SAVE_STATE", state: "dirty" });
++      if (reason === "manual") {
++        dispatch({
++          type: "TOAST",
++          toast: {
++            tone: "warn",
++            title: "本地演示会话不支持保存",
++            detail: "后端未连接，POST 会失败；请先启动 GCOS API 后刷新。",
++          },
++        });
++        dispatch({ type: "SAVE_STATE", state: "dirty" });
++      }
+       return false;
+     }
+     const issues = errorsOnly(validateBlocks(page.blocks));
+     if (issues.length > 0) {
+-      dispatch({
+-        type: "TOAST",
+-        toast: { tone: "error", title: `还有 ${issues.length} 处需要修正`, detail: issues[0].message },
+-      });
++      if (reason === "manual") {
++        dispatch({
++          type: "TOAST",
++          toast: { tone: "error", title: `还有 ${issues.length} 处需要修正`, detail: issues[0].message },
++        });
++      }
+       return false;
+     }
+     const themeIssues = errorsOnly(validateTheme(current.theme));
+     if (themeIssues.length > 0) {
+-      dispatch({ type: "TOAST", toast: { tone: "error", title: "设计变量不合法", detail: themeIssues[0].message } });
++      if (reason === "manual") {
++        dispatch({ type: "TOAST", toast: { tone: "error", title: "设计变量不合法", detail: themeIssues[0].message } });
++      }
+       return false;
+     }
+     dispatch({ type: "SAVE_START" });
+     const res = await api.saveDraft(page.id, page.blocks, current.theme as Record<string, string>);
+     if (res.ok) {
+-      dispatch({ type: "SAVE_OK", at: new Date().toLocaleTimeString("zh-CN", { hour12: false }) });
++      dispatch({
++        type: "SAVE_OK",
++        at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
++        reason,
++      });
+       return true;
+     }
+     const error = toEditorError(res, "save");
+@@ -1074,6 +1099,7 @@
+       deletePage,
+       setHome,
+       dismissToast: (id) => dispatch({ type: "DISMISS_TOAST", id }),
++      setAutoSave: (enabled) => dispatch({ type: "SET_AUTOSAVE", enabled }),
+     }),
+     [reload, save, goPage, currentPage, addPage, duplicatePage, movePage, renamePage, deletePage, setHome, publish]
+   );

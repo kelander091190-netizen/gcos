@@ -175,7 +175,7 @@
 | 项目 | 结果 |
 |---|---|
 | Backup ID | `GCOS_BACKUP_20261129_175659` |
-| 路径 | `I:\GCOS\GCOS_BACKUP_20261129_175659` |
+| 路径 | `<BACKUP_ROOT>\GCOS_BACKUP_20261129_175659` |
 | 文件数 / 字节 / ZIP | 3,832 / 265,629,539 / 13 |
 | CRC | PASS |
 | 恢复抽样 | 12/12 验证通过，mismatches 0 |
@@ -183,4 +183,4 @@
 | Prune | SKIPPED / NON_DESTRUCTIVE，deleted 0，managed_count 52 |
 | 备份后 verify | PASS — checked 3,832，mismatches 0，generated 7/7，关键文件全部存在 |
 
-未删除任何历史备份；`I:\GCOS` 中非本备份系统创建的文件未改动。证据见 `BACKUP.stdout.txt` / `BACKUP_VERIFY.stdout.txt`。
+未删除任何历史备份；`<BACKUP_ROOT>` 中非本备份系统创建的文件未改动。证据见 `BACKUP.stdout.txt` / `BACKUP_VERIFY.stdout.txt`。

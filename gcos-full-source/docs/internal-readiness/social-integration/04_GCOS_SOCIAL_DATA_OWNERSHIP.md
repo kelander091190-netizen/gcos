@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`
 - 性质：只读盘点产出，所有权**建议与约束**，非实施授权。
-- 权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`。
+- 权威源：`<AUTHORITY_WORKSPACE>`。
 
 ---
 

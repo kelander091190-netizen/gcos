@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase36 E-group: authorized one-time sync of 9 W3 final files E: -> I:\\GCOS\\CURRENT.
+"""Phase36 E-group: authorized one-time sync of 9 W3 final files E: -> <BACKUP_ROOT>\\CURRENT.
 
 Scope EXACTLY the 9 files in C_W3/11_LINT_AND_API_STABILITY.md:50-61 (task-lead
 authorized). Each: verify E source hash == authorized, copy E->CURRENT (NEVER
@@ -13,8 +13,8 @@ import json
 import os
 import sys
 
-ROOT = "I:/GCOS"
-SRC_ROOT = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
+ROOT = "<BACKUP_ROOT>"
+SRC_ROOT = "<AUTHORITY_WORKSPACE>"
 
 # (relative path with '/', authorized sha256) — from C_W3/11 doc lines 50-61
 FILES = [

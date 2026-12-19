@@ -67,7 +67,7 @@ approved_currency.created_by = 01M8KAXYZATZKY25RVVVQJRM26
 
 | 项目 | 实测值 |
 |---|---|
-| 备份文件 | `C:/Users/Administrator/.gcos_pg16_env/pre_T1T12_20261129_174032.dump` |
+| 备份文件 | `<USER_HOME>/.gcos_pg16_env/pre_T1T12_20261129_174032.dump` |
 | SHA-256 | `35fde6832ed96f3ab3e04ca033070e3530679e9e6ca4569be463c93ca749ec5f` |
 | `pg_restore -l` 退出码 | `0` |
 | TOC 行数 | `411` |
@@ -281,7 +281,7 @@ SHA-256 清单：
 | 项目 | 实测值 |
 |---|---|
 | Backup ID | `GCOS_BACKUP_20261129_180947` |
-| 路径 | `I:/GCOS/GCOS_BACKUP_20261129_180947` |
+| 路径 | `<BACKUP_ROOT>/GCOS_BACKUP_20261129_180947` |
 | 模式 | `NON_DESTRUCTIVE`（`--no-prune`，未删除任何旧备份） |
 | 文件数 | `3938` |
 | 总字节 | `268768943` |

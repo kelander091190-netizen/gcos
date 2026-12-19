@@ -9,7 +9,7 @@ Phase 8 `verify:baseline` 因根目录 `GCOS_M0_BASELINE_MANIFEST.md` 缺失而�
 权威恢复包：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_RECOVERY_20261127/
+<AUTHORITY_ROOT>/GCOS_RECOVERY/
   02_DOCUMENTATION_BACKUP_20261126/
   02_设计文档及其他产出/
   GCOS逐项对照包

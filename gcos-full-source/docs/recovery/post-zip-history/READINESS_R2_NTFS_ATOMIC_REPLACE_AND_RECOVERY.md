@@ -37,7 +37,7 @@
 | 因此**唯一控制点是父目录的 ACL**，文件自身无法在创建瞬间加固 | 由上两条推出 | INFERRED（强） |
 | 若在 `%TEMP%` 创建后再移动到目标目录，且**两者同卷**（均为 `C:`），则移动**携带源文件自己的安全描述符** | `MoveFileExW` 文档："If a file is moved across volumes, MoveFileEx does not move the security descriptor with the file. The file is assigned the default security descriptor in the destination directory." → 反推同卷移动**不替换** SD | VERIFIED（文档反证） |
 
-**因此**：`%TEMP%` 与 `C:\Users\Administrator\.gcos_secrets` **同在 `C:` 卷** → 从 `%TEMP%` 移入会**静默带入 `%TEMP%` 的宽松 ACL**，而 `errata §5.2` 禁止 `%TEMP%` 的理由写的是"多进程可枚举、清理工具会扫"，**没有写出这条更致命的技术原因**。禁对了，理由不全。
+**因此**：`%TEMP%` 与 `<USER_HOME>\.gcos_secrets` **同在 `C:` 卷** → 从 `%TEMP%` 移入会**静默带入 `%TEMP%` 的宽松 ACL**，而 `errata §5.2` 禁止 `%TEMP%` 的理由写的是"多进程可枚举、清理工具会扫"，**没有写出这条更致命的技术原因**。禁对了，理由不全。
 
 **判定**：
 

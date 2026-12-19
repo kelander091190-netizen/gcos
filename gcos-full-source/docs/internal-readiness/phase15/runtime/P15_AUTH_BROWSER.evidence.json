@@ -1,0 +1,133 @@
+{
+  "scenarios": [
+    {
+      "scenario": "owner",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "merchant-owner-login",
+          "path": "/dashboard",
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-owner-dashboard",
+          "url": "/dashboard",
+          "bodyLength": 666,
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-owner-navigate-products",
+          "path": "/dashboard/products",
+          "hasProducts": true,
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-owner-logout",
+          "button_found": true,
+          "redirected": true,
+          "result": "PASS"
+        }
+      ],
+      "node_exit": 0
+    },
+    {
+      "scenario": "staff",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "merchant-staff-login",
+          "path": "/dashboard",
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-staff-dashboard-read",
+          "bodyLength": 666,
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-staff-logout",
+          "button_found": true,
+          "redirected": true,
+          "result": "PASS"
+        }
+      ],
+      "node_exit": 0
+    },
+    {
+      "scenario": "finance",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "merchant-finance-login",
+          "path": "/dashboard",
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-finance-settlement-read",
+          "path": "/dashboard/settlement",
+          "forbidden": false,
+          "result": "PASS"
+        },
+        {
+          "name": "merchant-finance-logout",
+          "button_found": true,
+          "redirected": true,
+          "result": "PASS"
+        }
+      ],
+      "node_exit": 0
+    },
+    {
+      "scenario": "platform",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "platform-admin-login",
+          "path": "/platform",
+          "result": "PASS"
+        },
+        {
+          "name": "platform-admin-platform-home",
+          "path": "/platform",
+          "bodyLength": 903,
+          "result": "PASS"
+        },
+        {
+          "name": "platform-admin-logout",
+          "button_found": true,
+          "redirected": true,
+          "result": "PASS"
+        }
+      ],
+      "node_exit": 0
+    },
+    {
+      "scenario": "platform_viewer",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "platform-viewer-login",
+          "path": "/platform",
+          "result": "PASS"
+        },
+        {
+          "name": "platform-viewer-platform-home",
+          "bodyLength": 885,
+          "result": "PASS"
+        },
+        {
+          "name": "platform-viewer-logout",
+          "button_found": true,
+          "redirected": true,
+          "result": "PASS"
+        }
+      ],
+      "node_exit": 0
+    }
+  ],
+  "console_errors": [],
+  "credential_secrets_disclosed": false,
+  "rate_limit_buckets_cleared": 15,
+  "failed_checks": [],
+  "status": "PASS"
+}

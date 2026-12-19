@@ -1,17 +1,17 @@
 $ErrorActionPreference = "Stop"
 
 # Phase33 CURRENT incremental sync (POLICY-004): copy all Phase33 manifest files
-# from E: authority workspace into I:\GCOS\CURRENT, verify byte-identical SHA256,
+# from E: authority workspace into <BACKUP_ROOT>\CURRENT, verify byte-identical SHA256,
 # update SOURCE/CURRENT hash manifests and BACKUP_METADATA.json lastUpdatedAt.
 # No full backup re-run, no history accumulation, no production touch.
 
-$cfg = Get-Content -LiteralPath "I:\GCOS\BACKUP_CONFIG.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$cfg = Get-Content -LiteralPath "<BACKUP_ROOT>\BACKUP_CONFIG.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $Source = $cfg.sourceRoot
 $Current = Join-Path $cfg.backupRoot $cfg.currentName
 $manifest = Join-Path $Source "docs\internal-readiness\phase33\PHASE33_SOURCE_MANIFEST.sha256"
 
 Write-Output "=== STEP 0: preflight CURRENT recoverable ==="
-$verify = Get-Content -LiteralPath "I:\GCOS\RESTORE_VERIFICATION.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$verify = Get-Content -LiteralPath "<BACKUP_ROOT>\RESTORE_VERIFICATION.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 if ([int]$verify.failCount -ne 0) { throw "CURRENT restore verification failCount<>0, abort" }
 Write-Output ("RESTORE_VERIFICATION pass={0} fail={1} sampleCount={2}" -f $verify.passCount, $verify.failCount, $verify.sampleCount)
 
@@ -44,7 +44,7 @@ foreach ($r in $rows) {
 Write-Output ("COPY_VERIFY_OK copied={0} newDirs={1}" -f $copied, $created)
 
 Write-Output "=== STEP 3: update SOURCE + CURRENT hash manifests (upsert rows) ==="
-$tsvPaths = @("I:\GCOS\SOURCE_HASH_MANIFEST.tsv", "I:\GCOS\CURRENT_HASH_MANIFEST.tsv")
+$tsvPaths = @("<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv", "<BACKUP_ROOT>\CURRENT_HASH_MANIFEST.tsv")
 foreach ($tsv in $tsvPaths) {
   $lines = [System.Collections.Generic.List[string]]::new()
   foreach ($l in [System.IO.File]::ReadAllLines($tsv, [System.Text.Encoding]::UTF8)) { $lines.Add($l) }
@@ -67,7 +67,7 @@ foreach ($tsv in $tsvPaths) {
 }
 
 Write-Output "=== STEP 4: update BACKUP_METADATA.json lastUpdatedAt (dynamic totals kept) ==="
-$metaPath = "I:\GCOS\BACKUP_METADATA.json"
+$metaPath = "<BACKUP_ROOT>\BACKUP_METADATA.json"
 $meta = Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $meta.lastUpdatedAt = (Get-Date -Format o)
 $metaJson = $meta | ConvertTo-Json -Depth 5

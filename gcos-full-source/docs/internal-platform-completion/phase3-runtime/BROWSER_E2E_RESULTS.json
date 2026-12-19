@@ -1,0 +1,102 @@
+{
+  "email": "phase31796551294@***",
+  "results": [
+    {
+      "name": "login_page_renders",
+      "at": "2026-12-06T10:21:37.584Z",
+      "title": "GCOS · 全球创作者商业作业系统",
+      "inputs": 2,
+      "hasEmail": 1,
+      "hasPassword": 1,
+      "status": "PASS"
+    },
+    {
+      "name": "merchant_login",
+      "at": "2026-12-06T10:21:38.408Z",
+      "urlAfterSubmit": "http://127.0.0.1:3010/dashboard",
+      "loginCalls": [
+        {
+          "url": "/api/v1/auth/login",
+          "status": 201
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "dashboard_products_page",
+      "at": "2026-12-06T10:21:41.174Z",
+      "title": "GCOS · 全球创作者商业作业系统",
+      "url": "http://127.0.0.1:3010/dashboard/products",
+      "bodyExcerpt": "GCOS\n商户后台\n经营概览\n经营仪表板\n店铺管理\n店铺设置\n店铺装修\n域名管理\n商品管理\n商品列表\n分类管理\n文件管理\n文件管理\n订单与交付\n订单列表\n退款管理\n交易记录\n服务履约（内部）\n运营支持\n争议处理\n客户管理\n客服工单\n通知中心\n财务与结算\n交易与账务记录\n结算提现\n发票管理\n基础设置\n设置总览\n商户资料\n店铺设置\n账户信息\n身份合规（内部模拟）\n团队成员\nP\nphase31796551294@example.test\nMERCHANT_OWNER\n商户工作台\n登出\n商品管理\n\n按名称 / 状态 / 分类搜索筛选 · 排序定位 · CSV 导出 · 仅展示本租户商品\n\n新增商品\n查",
+      "status": "PASS"
+    },
+    {
+      "name": "public_store_browse",
+      "at": "2026-12-06T10:21:42.161Z",
+      "title": "GCOS · 全球创作者商业作业系统",
+      "url": "http://127.0.0.1:3010/s/phase3-runtime-store",
+      "bodyExcerpt": "GCOS\n公开店铺\n我的订单\n客服支持\n我的工单\nPhase3 Runtime Store\n在售数字商品\n暂无封面\nPhase3 phase3-review product\nphase3-review\n\n数字商品\n\nUSD 10.00\n暂无封面\nPhase3 phase3-prohibited product\nphase3-prohibited\n\n数字商品\n\nUSD 10.00\n暂无封面\nPhase3 phase3-restricted product\nphase3-restricted\n\n数字",
+      "status": "PASS"
+    },
+    {
+      "name": "platform_reconciliation_workbench",
+      "at": "2026-12-06T10:21:42.866Z",
+      "title": "GCOS · 全球创作者商业作业系统",
+      "url": "http://127.0.0.1:3010/platform/login?next=%2Fplatform%2Freconciliation",
+      "bodyExcerpt": "GCOS\n平台管理后台\n平台管理员登录\n\n此入口仅供 GCOS 平台运营人员使用，与商户后台完全分离。普通商户账号无法登录。\n\n管理员邮箱\n密码\n登录平台后台",
+      "status": "PASS"
+    },
+    {
+      "name": "cross_tenant_admin_page_denied",
+      "at": "2026-12-06T10:21:43.478Z",
+      "url": "http://127.0.0.1:3010/platform/login?next=%2Fplatform",
+      "bodyExcerpt": "GCOS\n平台管理后台\n平台管理员登录\n\n此入口仅供 GCOS 平台运营人员使用，与商户后台完全分离。普通商户账号无法登录。\n\n管理员邮箱\n密码\n登录平台后台",
+      "status": "PASS"
+    }
+  ],
+  "apiCalls": [
+    {
+      "url": "/api/v1/auth/login",
+      "status": 201
+    },
+    {
+      "url": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/merchant/overview",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/products",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/orders",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/products",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/public/stores/phase3-runtime-store",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/public/stores/phase3-runtime-store/products",
+      "status": 200
+    },
+    {
+      "url": "/api/v1/platform/auth/me",
+      "status": 401
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

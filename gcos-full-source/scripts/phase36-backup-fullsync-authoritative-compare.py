@@ -13,8 +13,8 @@ import json
 import os
 from datetime import datetime
 
-ROOT = "I:/GCOS"
-WS = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127"
+ROOT = "<BACKUP_ROOT>"
+WS = "<AUTHORITY_WORKSPACE>"
 SRC = WS
 CUR = os.path.join(ROOT, "CURRENT")
 EVIDENCE = os.path.join(WS, "docs", "internal-readiness", "phase36-37", "E_SECURITY_RELIABILITY", "evidence", "phase36_fullsync_post")

@@ -1,10 +1,10 @@
 param(
-  [string]$ConfigPath = "I:\GCOS\BACKUP_CONFIG.json"
+  [string]$ConfigPath = "<BACKUP_ROOT>\BACKUP_CONFIG.json"
 )
 
 $ErrorActionPreference = "Stop"
 
-# E-group owned. READ-ONLY against I:\GCOS and the E source. Creates a rollback
+# E-group owned. READ-ONLY against <BACKUP_ROOT> and the E source. Creates a rollback
 # evidence snapshot under docs/internal-readiness/phase36-37/E_SECURITY_RELIABILITY/evidence/phase36_fullsync_pre/.
 # Keyfiles are stored with flat index names because several original relative paths
 # exceed the Win32 MAX_PATH (260) limit once nested under this evidence folder.
@@ -77,7 +77,7 @@ $summary = [ordered]@{
   keyFileCount = @($cfg.keyFiles).Count
   keyFileMissingCount = $missing
   keyfileLayout = "flat index names (k001..k044) mapped by KEYFILES_CURRENT_PRE_SHA256.tsv; avoids Win32 MAX_PATH"
-  note = "Rollback evidence only. No I:\GCOS source of truth and no E source were modified."
+  note = "Rollback evidence only. No <BACKUP_ROOT> source of truth and no E source were modified."
 }
 $summary | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evRoot "PRE_SNAPSHOT_SUMMARY.json") -Encoding UTF8
 Write-Output ("SNAPSHOT_DONE currentPhysicalFiles={0} keyFiles={1} missing={2} dir={3}" -f $cnt, @($cfg.keyFiles).Count, $missing, $evRoot)

@@ -1,0 +1,51 @@
+TASK: GCOS-FIRST-COMMERCIAL-RELEASE-SECURITY-HARDENING-AND-DB-RECOVERY-PREP-001
+STAGE: MANDATORY PERMANENT BACKUP
+
+BACKUP MODE: NON_DESTRUCTIVE (--no-prune)
+SNAPSHOT: <BACKUP_ROOT>/GCOS_BACKUP_20261201_163039
+REPORT_STATUS: BACKUP PASS
+FILE_COUNT: 9217
+TOTAL_BYTES: 745594780
+ZIP_COUNT: 22
+SHA256_VERIFICATION: 9217/9217 PASS
+ZIP_CRC_VERIFICATION: 22/22 PASS
+RESTORE_SAMPLE: 12/12 PASS
+OFFICIAL_VERIFY: checked=9217 mismatches=[] generated_checked=7 generated_mismatches=[] critical_files=8/8 result=PASS
+
+CONVERSATION_SNAPSHOT_ROOT: I:/.gcos_conv_snap_SECHARD_1627
+WORKBUDDY_CURRENT: copied=1188 skipped=0
+WORKBUDDY_RELATED: copied=1 skipped=0
+WORKBUDDY_AUTOMATION: copied=19 skipped=0
+WORKBUDDY_OTHER_NON_GCOS: copied=1 skipped=0
+
+TEMP_CONFIG: GCOS_BACKUP_SYSTEM/TEMP_CONFIG_SECHARD_20261201_163032.json
+OFFICIAL_CONFIG_MODIFIED: NO
+BACKUP_SCRIPT_MODIFIED: NO
+TMP/TEMP/TMPDIR: I:/.t5
+STAGING_ROOT: I:/.s5
+STAGING_RESIDUAL: I:/.s_sechard_1627/GCOS_BACKUP_20261201_162819 (failed copy attempt; retained, not deleted)
+
+BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
+AUDIT_LOG_ERROR_CLASS: PermissionError
+AUDIT_LOG_PATH: <BACKUP_ROOT>/_backup_system/backup_log.ndjson
+AUDIT_LOG_ID_PRESENT: NO
+DELETION_LOG_ID_PRESENT: NO
+RETRY_POLICY: NO RETRY AFTER AUDIT LOG FAILURE / NO OLD BACKUP DELETION / NO PRUNE
+
+BACKUP_DIRECTORY_COUNT_BEFORE: 133
+BACKUP_DIRECTORY_COUNT_AFTER: 134
+OLD_BACKUPS_DELETED: 0
+PRUNE: NOT EXECUTED
+UNMANAGED_HISTORICAL_ZIP: <BACKUP_ROOT>/GCOS_产出物分类打包_20261126.zip PRESERVED
+
+ATTEMPT_LOG:
+- attempt 1: long staging root I:/.s_sechard_1627 caused FileNotFoundError [WinError 3] during copy; no snapshot published; failed staging retained.
+- attempt 2: rewrite of temp config and append to attempt log both raised PermissionError; the unchanged long-staging config was reused and copy failed again; no snapshot published.
+- attempt 3: new temp config with short staging root I:/.s5; snapshot published successfully; only audit-log append failed with PermissionError; no retry.
+
+INCLUDED_THIS_ROUND:
+- Security hardening source changes under apps/api/src and root .env.example
+- All task deliverables and evidence under docs/recovery/post-zip-history/GCOS_FIRST_COMMERCIAL_RELEASE_SECURITY_HARDENING_AND_DB_RECOVERY_PREP_001/
+- .workbuddy/memory/2026-12-01.md and .workbuddy/memory/MEMORY.md available at snapshot time
+
+NOTE: 本验证记录、最终报告备份段与最终 SHA-256 清单在快照发布后生成，不在该快照内。备份数据本身已完成独立 verify，结果为 PASS。

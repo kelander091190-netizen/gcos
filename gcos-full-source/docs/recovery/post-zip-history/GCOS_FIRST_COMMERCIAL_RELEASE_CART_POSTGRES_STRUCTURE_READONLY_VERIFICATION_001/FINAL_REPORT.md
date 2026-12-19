@@ -2,7 +2,7 @@
 
 - 任务编号：`GCOS-FIRST-COMMERCIAL-RELEASE-CART-POSTGRES-STRUCTURE-READONLY-VERIFICATION-001`
 - 任务性质：`AUTHORIZED READ-ONLY STRUCTURE VERIFICATION`
-- 工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 版本标识：`gcos-monorepo@0.1.0-m1a1`
 - HEAD：`UNAVAILABLE — 工作区及上级目录均无 .git；不伪造 Git HEAD 或 commit hash`
 - 正式证据：`DB_RAW_STRUCTURE_RESULTS_V3.json`、`DB_CONNECTION_META_V3.txt`
@@ -100,10 +100,10 @@ NEXT ACTION: WAIT FOR FOUNDER AUTHORIZATION
 
 - 为避免当前会话 `jsonl` 复制竞态，先把四个 conversation 源目录固定到短路径稳定快照 `I:/.gcos_conv_snap_STRUC_20261201_133222`：当前会话 1,058 文件、关联会话 1 文件、自动化会话 19 文件、其余会话 1 文件，共 1,079 文件，0 跳过。
 - 临时配置只替换四个 conversation `path` 与 `staging_root=I:/.s1`；官方 `config.json` 与 `gcos_backup.py` 未修改。`TMPDIR/TEMP/TMP=I:/.t` 用于恢复抽样临时目录。
-- 发布快照：`I:/GCOS/GCOS_BACKUP_20261201_133242`。备份报告状态 `BACKUP PASS`；文件数 8,781；总字节 682,855,665；ZIP 22/22 的 CRC32 与 `zipfile.testzip()` PASS；恢复抽样 12/12 PASS。
+- 发布快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_133242`。备份报告状态 `BACKUP PASS`；文件数 8,781；总字节 682,855,665；ZIP 22/22 的 CRC32 与 `zipfile.testzip()` PASS；恢复抽样 12/12 PASS。
 - 逐文件 SHA-256：清单 8,781/8,781、`mismatches=[]`；生成文件 7/7、`generated_mismatches=[]`；关键文件 8/8 齐备；独立 `verify result=PASS`。
 - 本任务目录 19 个文件（九份指定交付物 + 支持证据）在快照的 `project_workspace` 与 `implementation_reports` 两份副本均 19/19 源端/快照端 SHA MATCH；工作区记忆两份文件 2/2 MATCH。
 - 备份目录数 128 → 129，新增仅为 `GCOS_BACKUP_20261201_133242`，移除 0；快照已登记 `index.json`。
-- 备份脚本在快照发布、清单与索引完成后，追加 `I:/GCOS/_backup_system/backup_log.ndjson` 时再次抛出 `PermissionError`；该编号未进入 `backup_log.ndjson` 或 `deletion_log.ndjson`。未重试、未改账本、未删旧备份。
+- 备份脚本在快照发布、清单与索引完成后，追加 `<BACKUP_ROOT>/_backup_system/backup_log.ndjson` 时再次抛出 `PermissionError`；该编号未进入 `backup_log.ndjson` 或 `deletion_log.ndjson`。未重试、未改账本、未删旧备份。
 - 最终备份状态：`BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE`。
 - 本节及最终 `SHA256SUMS.txt` 在快照发布后更新，不在该快照内；快照内为发布前的结构核验报告版本。

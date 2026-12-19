@@ -1,0 +1,143 @@
+{
+  "workstream": "C",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "source": "docs/commercial-readiness/phase8/runtime/P8_C_FAULT_INJECTION.evidence.json gaps G-F-06..G-F-10",
+  "api_log": "P9_FI_API_RUNTIME.log",
+  "scenarios": [
+    {
+      "id": "G-F-06",
+      "name": "Duplicate Ops API request idempotency",
+      "trigger": "Three identical POST /buyer/ops/tickets through the real API",
+      "before": {
+        "pending": 0
+      },
+      "after": {
+        "ticket_rows": 3,
+        "outbox_rows": 3,
+        "distinct_dedupe_keys": 3,
+        "statuses": [
+          "SENT",
+          "SENT",
+          "SENT"
+        ]
+      },
+      "worker_process": "real worker drained three independent SENT events",
+      "retries": 0,
+      "duplicate_side_effects": true,
+      "result": "DOCUMENTED_LIMITATION",
+      "note": "Ops create endpoints expose no idempotency key by design; repeated calls create distinct business rows and distinct outbox dedupe keys. No idempotency claim is made."
+    },
+    {
+      "id": "G-F-07",
+      "name": "Worker crash after claim, before mark",
+      "trigger": "SIGKILL at AFTER_CLAIM hook; 2s lease; second real worker reclaims",
+      "before": [
+        {
+          "id": "01M9676FVSKFYN2QNW6AEYAT3Y",
+          "status": "PENDING",
+          "attempts": 0,
+          "generation": 1,
+          "leaseOwner": ""
+        }
+      ],
+      "after": {
+        "id": "01M9676FVSKFYN2QNW6AEYAT3Y",
+        "status": "SENT",
+        "attempts": 0,
+        "generation": 3,
+        "leaseOwner": ""
+      },
+      "worker_process": "victim killed with SIGKILL, p9-gf07-recovery restarted",
+      "retries": 1,
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "G-F-08",
+      "name": "Lease expiry and re-claim by a second worker",
+      "trigger": "Worker A paused AFTER_DELIVER_BEFORE_MARK beyond its 2s lease; worker B reclaims",
+      "before": [
+        {
+          "id": "01M9676NCKGTGHX3YMK26CF7TF",
+          "status": "PENDING",
+          "attempts": 0,
+          "generation": 1,
+          "leaseOwner": ""
+        }
+      ],
+      "after": {
+        "claimedByA": {
+          "id": "01M9676NCKGTGHX3YMK26CF7TF",
+          "status": "PENDING",
+          "attempts": 0,
+          "generation": 2,
+          "leaseOwner": "p9-gf08-a"
+        },
+        "final": {
+          "id": "01M9676NCKGTGHX3YMK26CF7TF",
+          "status": "SENT",
+          "attempts": 0,
+          "generation": 3,
+          "leaseOwner": ""
+        }
+      },
+      "worker_process": "p9-gf08-a alive but fenced; p9-gf08-b completed mark",
+      "retries": 1,
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "G-F-09",
+      "name": "Database temporarily unavailable to API",
+      "trigger": "docker pause on isolated PG16 for one API read window, then unpause",
+      "before": {
+        "pending": 0
+      },
+      "after": {
+        "outage_response": {
+          "_error": "TimeoutError"
+        },
+        "recovered_http_status": 200,
+        "outbox": {
+          "id": "01M96778ZE8K0XAC9TDT2VV4T4",
+          "status": "SENT",
+          "attempts": 0,
+          "generation": 2,
+          "leaseOwner": ""
+        }
+      },
+      "worker_process": "real worker drained the post-recovery event",
+      "retries": 1,
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    },
+    {
+      "id": "G-F-10",
+      "name": "API crash before business commit",
+      "trigger": "SIGKILL at PRE_COMMIT hook inside real API transaction on isolated port 3103",
+      "before": {
+        "pending": 0
+      },
+      "after": {
+        "orphan_ticket_rows": 0,
+        "orphan_outbox_rows": 0,
+        "client_result": {
+          "error": "ConnectionResetError"
+        },
+        "retry_outbox": {
+          "id": "01M9677CF9M3M6W0ZQADY9XDMR",
+          "status": "SENT",
+          "attempts": 0,
+          "generation": 2,
+          "leaseOwner": ""
+        }
+      },
+      "worker_process": "survivor API retry + real worker drained SENT",
+      "retries": 1,
+      "duplicate_side_effects": false,
+      "result": "PASS"
+    }
+  ],
+  "sql_writes_used_for_business_records": false,
+  "result": "PASS_WITH_GAPS"
+}

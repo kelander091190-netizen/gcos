@@ -1,0 +1,93 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/components/w3/EditorApp.tsx	2026-12-11 02:34:16.094415400 +0800
++++ apps/web/src/components/w3/EditorApp.tsx	2026-12-11 15:14:17.605292400 +0800
+@@ -6,7 +6,7 @@
+ 
+ import * as api from "@/lib/w3/api";
+ import { DEMO_FILE_MAP } from "@/lib/w3/demo";
+-import { useEditorSession, type EditorSession } from "@/lib/w3/session";
++import { serializeDoc, useEditorSession, type EditorSession } from "@/lib/w3/session";
+ import type { ProductSource } from "@/lib/w3/useProducts";
+ import { useProductSource } from "@/lib/w3/useProducts";
+ import { flatten } from "@/lib/w3/tree";
+@@ -55,9 +55,13 @@
+     };
+   }, [state.source]);
+ 
++  // 真实会话绝不回退到演示素材映射；素材索引里没有就是不可用。
+   const imageUrl = React.useCallback(
+-    (fileId: string) => (fileId ? mediaIndex[fileId] ?? DEMO_FILE_MAP[fileId] ?? null : null),
+-    [mediaIndex]
++    (fileId: string) =>
++      fileId
++        ? mediaIndex[fileId] ?? (state.source === "demo" ? DEMO_FILE_MAP[fileId] ?? null : null)
++        : null,
++    [mediaIndex, state.source]
+   );
+ 
+   const page = state.pages.find((p) => p.id === state.activePageId);
+@@ -81,6 +85,26 @@
+         return;
+       }
+       if (typing) return;
++
++      // 键盘排序：Alt+↑/↓ 只在单选中生效，和属性面板的上移/下移走同一 moveBlock 契约。
++      if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && state.selection.length === 1) {
++        const id = state.selection[0];
++        const all = flatten(page?.blocks ?? []);
++        const hit = all.find((f) => f.id === id);
++        const siblings = hit ? all.filter((f) => f.parentId === hit.parentId) : [];
++        if (hit) {
++          const targetIndex = hit.index + (e.key === "ArrowUp" ? -1 : 1);
++          if (targetIndex >= 0 && targetIndex < siblings.length) {
++            e.preventDefault();
++            actions.moveBlock(id, {
++              parentId: hit.parentId,
++              index: targetIndex + (e.key === "ArrowUp" ? 0 : 1),
++            });
++          }
++        }
++        return;
++      }
++
+       if (mod && e.key.toLowerCase() === "z") {
+         e.preventDefault();
+         if (e.shiftKey) actions.redo();
+@@ -129,7 +153,7 @@
+     };
+     window.addEventListener("keydown", handler);
+     return () => window.removeEventListener("keydown", handler);
+-  }, [actions, state.selection, preview]);
++  }, [actions, state.selection, preview, page]);
+ 
+   /* 离开前提醒：未保存的编辑不应静默丢失 */
+   React.useEffect(() => {
+@@ -142,6 +166,29 @@
+     return () => window.removeEventListener("beforeunload", handler);
+   }, [state.dirty, state.source]);
+ 
++  /* 自动保存：只对真实后端会话生效；同一内容失败后不无限重试，下一次编辑才重新尝试 */
++  const autoSaveAttempted = React.useRef("");
++  React.useEffect(() => {
++    if (!state.autoSave || state.source !== "live" || !state.dirty) return;
++    if (state.saveState === "saving" || state.pending !== null) return;
++    const key = serializeDoc(state.pages, state.theme);
++    if (autoSaveAttempted.current === key) return;
++    const timer = window.setTimeout(() => {
++      autoSaveAttempted.current = key;
++      void actions.save("auto");
++    }, 1800);
++    return () => window.clearTimeout(timer);
++  }, [
++    actions,
++    state.autoSave,
++    state.source,
++    state.dirty,
++    state.saveState,
++    state.pending,
++    state.pages,
++    state.theme,
++  ]);
++
+   if (state.status === "loading") return <EditorLoading />;
+   if (state.status === "error") return <EditorErrorState session={session} />;
+   if (state.status === "empty" || !state.site) return <EditorEmpty session={session} />;

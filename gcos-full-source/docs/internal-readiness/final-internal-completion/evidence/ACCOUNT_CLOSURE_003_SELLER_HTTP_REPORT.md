@@ -8,8 +8,8 @@
 ## 1. 隔离环境（确认不连生产）
 | 项 | 值 |
 |---|---|
-| 权威工作区（唯一写入点） | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127` |
-| 只读克隆 / HEAD | `C:\Users\Administrator\gcos_git_work\gcos_remediation_clone` @ `a66bd83024bcc2dec5a9e9608062dec4178f548a`（`delivery/full-source-20261214`） |
+| 权威工作区（唯一写入点） | `<AUTHORITY_WORKSPACE>` |
+| 只读克隆 / HEAD | `<USER_HOME>\gcos_git_work\gcos_remediation_clone` @ `a66bd83024bcc2dec5a9e9608062dec4178f548a`（`delivery/full-source-20261214`） |
 | PostgreSQL | Docker 容器 `gcos-phaseE-remediation-pg16`（image `postgres:16.6`），仅 `127.0.0.1:55435` |
 | 隔离 scratch DB | `gcos_closure003_http`，从模板库 `gcos_lead_0066b` 克隆（158 张 public 表，含全部卖家侧表 + `gcos_refund_list_by_buyer/tenant` DEFINER 函数）。每次运行前 DROP+CREATE，从不接触任何生产/其他库 |
 | API | `node dist/main.js`，`API_PORT=3191`，仅 `127.0.0.1`；`GCOS_DB_PROFILE=development`、`NODE_ENV=development`、`MOCK_PAYMENT_ENABLED=true`、`AUTH_TOKEN_SIMULATION_DELIVERY=true`、`ACCOUNT_LIFECYCLE_PERSISTENCE_MODE=postgres`、`APP_DB_USER=gcos_app` |

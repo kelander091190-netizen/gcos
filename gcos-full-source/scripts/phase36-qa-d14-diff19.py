@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """QA-lead INDEPENDENT D14 diff-19 & five-count analysis (3.4 + 3.5).
 
-Enumerates I:/GCOS/CURRENT physical files applying BACKUP_CONFIG exclusion rules
+Enumerates <BACKUP_ROOT>/CURRENT physical files applying BACKUP_CONFIG exclusion rules
 (mirroring MEASURE_CURRENT_TRUTH.ps1), compares to SOURCE_HASH_MANIFEST TSV paths,
 and reports the exact set difference (metadata 58885 vs manifest 58866 = 19).
 Read-only. Does not read any security-lead conclusion file.
 """
 import json, os, sys, fnmatch
 
-BR = "I:/GCOS"
+BR = "<BACKUP_ROOT>"
 CFG = os.path.join(BR, "BACKUP_CONFIG.json")
 TSV = os.path.join(BR, "SOURCE_HASH_MANIFEST.tsv")
 META = os.path.join(BR, "BACKUP_METADATA.json")

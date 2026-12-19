@@ -1,7 +1,7 @@
 # 10 · GCOS Social 原生板块页面 IA 与集成路径（前端补充盘点）
 
 - 任务：`GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001`（创始人产品约束修正后补充）
-- 角色：social-frontend-researcher · 性质：**严格 READ_ONLY** · 唯一权威源：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（bash 用 `E:/...`）
+- 角色：social-frontend-researcher · 性质：**严格 READ_ONLY** · 唯一权威源：`<AUTHORITY_WORKSPACE>`（bash 用 `E:/...`）
 - 新约束：GCOS Social 是 GCOS 全球商业操作系统**内部原生业务板块**，不是独立应用 / 独立 SaaS / 需要商户二次登录的外部系统。独立工作区与独立 GitHub 仓库仅用于开发期代码隔离、协作与审计。
 - 口径：全部结论以当前 `apps/web/src`（新版 ConsoleShell/Tailwind）真实源码为准；旧 UI 归档不采信；`PROPOSED` 项 Core 侧 0 实现；无法从源码确认者标 `UNKNOWN`，不猜测。
 - 与既有交付物关系：本报告第 6/7 节的 IA 与权限矩阵须与 `02_GCOS_SOCIAL_INTEGRATION_CONTRACT.md` §7、`03_GCOS_SOCIAL_API_CONTRACT.yaml` §x-proposed 一致，均为 `PROPOSED`。
@@ -215,7 +215,7 @@ find apps/web/src -iname "*social*"                 → ZERO 文件名
 
 ## 8) 独立仓库代码进入 GCOS 主工作区的技术路径评估
 
-> 前提：独立仓库仅开发期隔离；最终产品为 GCOS 原生板块，须并入同一 Next.js 应用。当前工作区及父目录**未发现任何 SOC-1 / social 独立仓库目录**（`find E:/AI智能/2026-11-27-22-41-29 -maxdepth 2 -iname '*social*'` 零命中），因此依赖对比只能基于 GCOS 现有包声明，Social 侧依赖 **UNKNOWN**。
+> 前提：独立仓库仅开发期隔离；最终产品为 GCOS 原生板块，须并入同一 Next.js 应用。当前工作区及父目录**未发现任何 SOC-1 / social 独立仓库目录**（`find <AUTHORITY_ROOT> -maxdepth 2 -iname '*social*'` 零命中），因此依赖对比只能基于 GCOS 现有包声明，Social 侧依赖 **UNKNOWN**。
 
 ### 8.1 源码目录归属（建议）
 - 商户板块：`apps/web/src/app/dashboard/social/**`（页面）、`apps/web/src/lib/social/*`（API/状态）、`apps/web/src/components/social/*`（组件）——仿 W3 的 `lib/w3/*` + `components/w3/*` 组织（`find apps/web/src` 证实存在）。
@@ -244,7 +244,7 @@ find apps/web/src -iname "*social*"                 → ZERO 文件名
 - 能力标识：先以 `cap: "SOCIAL"` + `CapabilityBanner` 标注 `BLOCKED/UNVERIFIED`，未就绪时不提供可点击写操作（仿 `settings/account/page.tsx:56` 做法）。
 - 数据级：Social 自建表（独立编号空间 S0001…），回滚不触碰 Core 冻结迁移；Core 侧不新增依赖 Social 的字段。
 - 构建产物：保留 `NEXT_DIST_DIR`（`apps/web/package.json`/`next.config.mjs:4`）切换到上一构建目录即可快速回退前端产物（当前存在多个 `.next-*` 历史目录，实证可切换）。
-- 备份：按 `I:/GCOS/BACKUP_CONFIG.json`（只读，`retention=1`、`SHA256`、源码镜像）执行并入前后备份；该文件明确不含生产数据，生产库回滚 **UNKNOWN / NOT_IMPLEMENTED**。
+- 备份：按 `<BACKUP_ROOT>/BACKUP_CONFIG.json`（只读，`retention=1`、`SHA256`、源码镜像）执行并入前后备份；该文件明确不含生产数据，生产库回滚 **UNKNOWN / NOT_IMPLEMENTED**。
 
 ---
 
@@ -263,7 +263,7 @@ find apps/web/src -iname "*social*"                 → ZERO 文件名
 | `PermissionDeniedState` / `isPermissionDenied` 是否计划接入 Social 页面 | UNKNOWN | 当前 0 消费者，属未来设计决策 |
 | 动态 `merchant_permission.permission_key`（0047）是否可用 | NOT_IMPLEMENTED | Migration 0047 未执行（02 契约 §4） |
 | 生产部署形态（容器编排 / 反向代理 / TLS / 域名） | UNKNOWN | 全仓无 Dockerfile / k8s / helm / nginx / pm2 |
-| 生产数据库回滚 / 全量恢复演练 | UNKNOWN / NOT_IMPLEMENTED | `I:/GCOS/BACKUP_CONFIG.json` 为源码镜像，不含生产数据 |
+| 生产数据库回滚 / 全量恢复演练 | UNKNOWN / NOT_IMPLEMENTED | `<BACKUP_ROOT>/BACKUP_CONFIG.json` 为源码镜像，不含生产数据 |
 | 互动 / 洞察 / 设置页面的具体端点 | UNKNOWN | `03_GCOS_SOCIAL_API_CONTRACT.yaml:191-229` 未列出对应 operationId |
 | 平台 Social 治理的精确权限位与 MFA 等级 | UNKNOWN | 需安全评审；仅知通用高风险规则（`high-risk-operation.registry.ts:210,216`） |
 | 主题切换 / 暗色模式 | NOT_IMPLEMENTED | 未发现相关代码 |

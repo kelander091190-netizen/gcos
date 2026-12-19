@@ -2,7 +2,7 @@
 
 ## 1. 本轮实测（原始数据）
 
-命令：`pnpm audit --json > evidence/pnpm_audit_unified.json`（工作区 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`）
+命令：`pnpm audit --json > evidence/pnpm_audit_unified.json`（工作区 `<AUTHORITY_WORKSPACE>`）
 退出码：`1`（检测到漏洞），记录于 `evidence/pnpm_audit_unified.exit`。
 JSON SHA256：`4571553ae6c33997b0afde6f18025b2a4b98b1ca354ba7b0c720683e3ac088ec`。
 

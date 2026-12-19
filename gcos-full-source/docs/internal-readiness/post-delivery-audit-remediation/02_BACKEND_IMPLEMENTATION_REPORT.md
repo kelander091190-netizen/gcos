@@ -2,7 +2,7 @@
 
 - 任务：`GCOS-PHASE-E-INTEGRATION-REGRESSION-AND-DELIVERY-001`
 - 基线 HEAD：`b3de84451e2d5c69f6b665894684191bfc887bcf`（`delivery/full-source-20261214`）
-- 工作目录：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作目录：`<AUTHORITY_WORKSPACE>`
 - 范围：`packages/shared`（货币合同）、`apps/api`（FeeSnapshot 租户事务、金额视图字段、测试）
 - 约束遵守：未新增 Phase；未改 `session.guard.ts` / `platform.guard.ts` / `payment-state-machine.ts` / 任何 Migration；未放宽 `ValidationPipe` 与任何 DTO；未改生产配置默认值；未提交任何 `.env` 或密钥。
 

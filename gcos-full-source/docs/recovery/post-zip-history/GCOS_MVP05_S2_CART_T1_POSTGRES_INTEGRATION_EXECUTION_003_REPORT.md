@@ -4,7 +4,7 @@
 - 前置基线：`GCOS-MVP05-S2-T1-T12-HARNESS-CLEANUP-REPAIR-003`
 - 任务类型：隔离 PostgreSQL 单项集成测试执行
 - 执行窗口：2026-11-29 18:52–18:55 +0800
-- 工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 工作区：`<AUTHORITY_WORKSPACE>`
 - 最终状态：**FAIL — CART-T1 INTEGRATION TEST FAILED**
 
 > CART-T1 未通过。按任务书停止条件，认证失败后**未重试、未修复源码或数据库、未继续执行 T2–T12**。
@@ -117,7 +117,7 @@ TEMP_CLEANUP=PASS
 | 项目 | 值 |
 |---|---|
 | 备份名 | `pre_cart_t1_003_20261129_185308.dump` |
-| 主机路径 | `C:/Users/Administrator/.gcos_pg16_env/pre_cart_t1_003_20261129_185308.dump` |
+| 主机路径 | `<USER_HOME>/.gcos_pg16_env/pre_cart_t1_003_20261129_185308.dump` |
 | 字节 | 203,416 |
 | SHA-256 | `4d85e775f83d841d4d63051dd22b2d097ccd51f0bedb972d45485cf0408ffb18` |
 | pg_dump 创建 | EXIT 0 |

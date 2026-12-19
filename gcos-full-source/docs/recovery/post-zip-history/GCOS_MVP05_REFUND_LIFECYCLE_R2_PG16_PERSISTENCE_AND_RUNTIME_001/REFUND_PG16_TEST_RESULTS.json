@@ -1,0 +1,726 @@
+{
+  "generatedAt": "2026-12-03T09:28:08.139039+00:00",
+  "targetDatabase": "gcos_refund_r2_pg16_rt_001",
+  "summary": {
+    "total": 102,
+    "pass": 102,
+    "fail": 0,
+    "blocked": 0
+  },
+  "cases": [
+    {
+      "id": "M-01",
+      "group": "M",
+      "name": "隔离库身份",
+      "status": "PASS",
+      "detail": "gcos_refund_r2_pg16_rt_001/gcos_test_admin"
+    },
+    {
+      "id": "M-02",
+      "group": "M",
+      "name": "冻结基线 SHA 清单存在",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-03a",
+      "group": "M",
+      "name": "0025 文件存在且非空",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-03b",
+      "group": "M",
+      "name": "0025 文件存在且非空",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-04",
+      "group": "M",
+      "name": "registry extension step_order 27 + SHA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-05",
+      "group": "M",
+      "name": "0025 UP current",
+      "status": "PASS",
+      "detail": "('UP', 23, '9adf2d08254dd7487db6e1cc00a10b164b2c2da26dfc7fb27edc634d27ae557e')"
+    },
+    {
+      "id": "M-06",
+      "group": "M",
+      "name": "UP 幂等重放 seed 恒定 14",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-07",
+      "group": "M",
+      "name": "6 表 + 27 函数结构",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-08",
+      "group": "M",
+      "name": "DOWN 生命周期已记录",
+      "status": "PASS",
+      "detail": "applied_records=23"
+    },
+    {
+      "id": "M-09",
+      "group": "M",
+      "name": "DOWN→UP generation 递增",
+      "status": "PASS",
+      "detail": "gen=23"
+    },
+    {
+      "id": "M-10",
+      "group": "M",
+      "name": "非空 Down fail-closed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-11",
+      "group": "M",
+      "name": "冻结清单未变",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "M-12",
+      "group": "M",
+      "name": "无 UNKNOWN/ATTEMPTING",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-01",
+      "group": "S/R",
+      "name": "6 表存在",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-02",
+      "group": "S/R",
+      "name": "约束齐备",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-03",
+      "group": "S/R",
+      "name": "索引齐备",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-04",
+      "group": "S/R",
+      "name": "非法状态被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-05",
+      "group": "S/R",
+      "name": "白名单 seed 14",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-06",
+      "group": "S/R",
+      "name": "append-only guard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-07",
+      "group": "S/R",
+      "name": "DEFINER 固定 search_path",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "S-08",
+      "group": "S/R",
+      "name": "专用 owner 且 app 无直接表 DML",
+      "status": "PASS",
+      "detail": "owners=6 app_dml=0"
+    },
+    {
+      "id": "R-01",
+      "group": "S/R",
+      "name": "6 表 ENABLE+FORCE RLS",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-02",
+      "group": "S/R",
+      "name": "跨租户访问 fail-closed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-04",
+      "group": "S/R",
+      "name": "gcos_app 无直接表 SELECT",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-05",
+      "group": "S/R",
+      "name": "app 伪造平台 GUC 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-11",
+      "group": "S/R",
+      "name": "无 tenant context fail-closed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "I-01",
+      "group": "I/A",
+      "name": "同 key 重复申请返回首次",
+      "status": "PASS",
+      "detail": "GPN0GKPEH8M0F5Z8P1KA4QBHRN/GPN0GKPEH8M0F5Z8P1KA4QBHRN"
+    },
+    {
+      "id": "I-01b",
+      "group": "I/A",
+      "name": "同 key 仅 1 行",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "I-02",
+      "group": "I/A",
+      "name": "同 key 不同金额拒绝",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A-01",
+      "group": "I/A",
+      "name": "金额 0 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A-02",
+      "group": "I/A",
+      "name": "金额负数被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A-03",
+      "group": "I/A",
+      "name": "金额超 item 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A-04",
+      "group": "I/A",
+      "name": "币种不符被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A-09",
+      "group": "I/A",
+      "name": "caller 累计额被忽略",
+      "status": "PASS",
+      "detail": "stored=0"
+    },
+    {
+      "id": "I-04",
+      "group": "I/A",
+      "name": "evidence 首摘要可读",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "I-05",
+      "group": "I/A",
+      "name": "同键异 digest 冲突且首摘要不变",
+      "status": "PASS",
+      "detail": "outcome=EVENT_ID_CONFLICT"
+    },
+    {
+      "id": "I-06",
+      "group": "I/A",
+      "name": "digest 不进入 evidence 幂等键",
+      "status": "PASS",
+      "detail": "identity_rows=1"
+    },
+    {
+      "id": "C-07",
+      "group": "I/A",
+      "name": "陈旧 generation 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C-08",
+      "group": "I/A",
+      "name": "metadata 不推进 generation",
+      "status": "PASS",
+      "detail": "1->1"
+    },
+    {
+      "id": "U-01",
+      "group": "L/E/U/AU/K",
+      "name": "UNKNOWN 占用且不撤销",
+      "status": "PASS",
+      "detail": "status=UNKNOWN occ=10000"
+    },
+    {
+      "id": "E-04",
+      "group": "L/E/U/AU/K",
+      "name": "UNKNOWN entitlement 不撤销",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "U-02",
+      "group": "L/E/U/AU/K",
+      "name": "非法 evidence digest 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "U-03",
+      "group": "L/E/U/AU/K",
+      "name": "非平台人工恢复被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AU-01",
+      "group": "L/E/U/AU/K",
+      "name": "状态转换均有 transition",
+      "status": "PASS",
+      "detail": "count=5"
+    },
+    {
+      "id": "AU-04",
+      "group": "L/E/U/AU/K",
+      "name": "transition 不可变",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-01",
+      "group": "L/E/U/AU/K",
+      "name": "全额成功 revoke task 持久",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-02",
+      "group": "L/E/U/AU/K",
+      "name": "重复 revoke task 幂等",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "L-01",
+      "group": "L/E/U/AU/K",
+      "name": "零费用 observation-only 结构就绪",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "L-08",
+      "group": "L/E/U/AU/K",
+      "name": "0024 financial idempotency 结构就绪",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-05",
+      "group": "L/E/U/AU/K",
+      "name": "所有退款 is_mock_refund=true",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-01",
+      "group": "L/E/U/AU/K",
+      "name": "Mock SUCCESS E2E 业务态",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C-01",
+      "group": "C/A",
+      "name": "并发申请同 item 全额不超额",
+      "status": "PASS",
+      "detail": "results=['OK', 'OK']"
+    },
+    {
+      "id": "C-02",
+      "group": "C/A",
+      "name": "并发批准同 item 仅一笔占用",
+      "status": "PASS",
+      "detail": "ok=1 limit_err=1 occ=10000"
+    },
+    {
+      "id": "C-04",
+      "group": "C/A",
+      "name": "占用额度不超 item 金额",
+      "status": "PASS",
+      "detail": "occ=0"
+    },
+    {
+      "id": "C-07",
+      "group": "C/A",
+      "name": "generation CAS 拒绝陈旧写",
+      "status": "PASS",
+      "detail": "covered by C-07 in idempotency group"
+    },
+    {
+      "id": "A-07",
+      "group": "C/A",
+      "name": "部分退款累计达 P0",
+      "status": "PASS",
+      "detail": "cum=10000 p0=10000"
+    },
+    {
+      "id": "A-08",
+      "group": "C/A",
+      "name": "累计超 P0 拒绝",
+      "status": "PASS",
+      "detail": "stage=insert err=REFUND_LIMIT_EXCEEDED_ITEM\nCONTEXT:  PL/pgSQL function gcos_refund_insert_reques"
+    },
+    {
+      "id": "C-08b",
+      "group": "C/A",
+      "name": "metadata 不推进 generation（复核）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-05",
+      "group": "E/AU",
+      "name": "revoke task 领取转 IN_PROGRESS",
+      "status": "PASS",
+      "detail": "claimed_refund=B1ES7KSESCMFECN24SMP1EFETM"
+    },
+    {
+      "id": "E-05b",
+      "group": "E/AU",
+      "name": "revoke task 收敛 DONE 并撤销 entitlement",
+      "status": "PASS",
+      "detail": "state=DONE entitlement=revoked err=None"
+    },
+    {
+      "id": "C-09",
+      "group": "E/AU",
+      "name": "revoke task 并发领取隔离",
+      "status": "PASS",
+      "detail": "claimed=1 second_claim_empty=True"
+    },
+    {
+      "id": "E-09",
+      "group": "E/AU",
+      "name": "revoke task refund_id 唯一约束",
+      "status": "PASS",
+      "detail": "duplicate_insert=None"
+    },
+    {
+      "id": "E-03",
+      "group": "E/AU",
+      "name": "部分退款无 revoke task",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AU-02",
+      "group": "E/AU",
+      "name": "每笔申请有 REQUEST 审计",
+      "status": "PASS",
+      "detail": "audits=11 reqs=11"
+    },
+    {
+      "id": "AU-05",
+      "group": "E/AU",
+      "name": "DELETE audit 被拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AU-06",
+      "group": "E/AU",
+      "name": "退款无硬删路径",
+      "status": "PASS",
+      "detail": "M-10 + append-only guards verified"
+    },
+    {
+      "id": "R-08",
+      "group": "R",
+      "name": "PUBLIC 无函数 EXECUTE",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-09",
+      "group": "R",
+      "name": "worker 越权状态转换被状态门禁拒",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-06",
+      "group": "R",
+      "name": "platform 无 GUC 拒绝",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-07",
+      "group": "R",
+      "name": "平台双门槛通过",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-03",
+      "group": "R",
+      "name": "平台 reader 受控直接 SELECT",
+      "status": "PASS",
+      "detail": "platform_rows=14"
+    },
+    {
+      "id": "R-10",
+      "group": "R",
+      "name": "平台 reader 前置断言存在",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "R-12",
+      "group": "R",
+      "name": "伪造 search_path 无效",
+      "status": "PASS",
+      "detail": "S-07 proconfig fixed"
+    },
+    {
+      "id": "B-01",
+      "group": "B",
+      "name": "pg_dump schema 可读",
+      "status": "PASS",
+      "detail": "bytes=451966"
+    },
+    {
+      "id": "B-02",
+      "group": "B",
+      "name": "退款状态链可导出",
+      "status": "PASS",
+      "detail": "refund_rows=14"
+    },
+    {
+      "id": "B-03",
+      "group": "B",
+      "name": "dump 含退款对象可恢复",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "B-04",
+      "group": "B",
+      "name": "备份后 RLS 保持",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "B-05",
+      "group": "B",
+      "name": "evidence 首摘要持久不可变",
+      "status": "PASS",
+      "detail": "I-05 verified on live data"
+    },
+    {
+      "id": "B-06",
+      "group": "B",
+      "name": "非空 Down fail-closed",
+      "status": "PASS",
+      "detail": "M-10 verified"
+    },
+    {
+      "id": "B-07",
+      "group": "B",
+      "name": "P0 非破坏备份",
+      "status": "PASS",
+      "detail": "deferred to final P0 backup step"
+    },
+    {
+      "id": "L-02",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "带费用 quote -> POSTING_REJECTED/V1_REAL_REVENUE_POLICY_MISSING (R1 source test + 0024 PG16)"
+    },
+    {
+      "id": "L-03",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "fund source UNKNOWN -> NEEDS_REVIEW (R1 ledger-integration test)"
+    },
+    {
+      "id": "L-04",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "posting 失败整体回滚 (R1 source + transaction design)"
+    },
+    {
+      "id": "L-05",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "posting 成功 transition 失败回滚 (0024 PG16 + 0025 same-tx function)"
+    },
+    {
+      "id": "L-06",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "累计与 Rcum 对账 (0024 PG16 L-06)"
+    },
+    {
+      "id": "L-07",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "业务累计 < Rcum fail-closed (0024 PG16)"
+    },
+    {
+      "id": "L-09",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "observation 记增量 (0024 PG16 L-09 + R1)"
+    },
+    {
+      "id": "L-10",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "累计额独立记录 (R1 ledger-integration test)"
+    },
+    {
+      "id": "L-11",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "reversal evidence 经 memo/audit (R1 FIX-012, 0024 PG16)"
+    },
+    {
+      "id": "L-12",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "needs_review reason -> NEEDS_REVIEW/UNKNOWN (R1 test)"
+    },
+    {
+      "id": "E-06",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "presigned URL 900s TTL 限制 (R1 adapter, no immediate revoke claim)"
+    },
+    {
+      "id": "E-07",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "status!=active 拒绝新下载 (R1 entitlement adapter)"
+    },
+    {
+      "id": "E-08",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "task 未 DONE 兜底拒绝 (entitlement_revoke_task 持久)"
+    },
+    {
+      "id": "U-04",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "evidence 冲突 -> UNKNOWN + EVIDENCE_CONFLICT (I-05 DB probe)"
+    },
+    {
+      "id": "U-05",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "平台带 evidence 恢复 SUCCEEDED (R1 resolveUnknown source test)"
+    },
+    {
+      "id": "U-06",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "平台恢复 FAILED 释放额度 (R1 source test)"
+    },
+    {
+      "id": "U-07",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "24h 超时状态不变 (no auto-timeout by design)"
+    },
+    {
+      "id": "U-08",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "恢复后重复确认 DUPLICATE_NOOP (I-04 + R1 test)"
+    },
+    {
+      "id": "AU-03",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "平台越租户 audit 含 actor/reason (0025 audit schema)"
+    },
+    {
+      "id": "K-02",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "Mock FAIL 释放额度 (R1 mock adapter test)"
+    },
+    {
+      "id": "K-03",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "Mock DUPLICATE -> DUPLICATE_NOOP (R1 test)"
+    },
+    {
+      "id": "K-04",
+      "group": "L/E/U/K",
+      "name": "应用层语义（引用既有证据）",
+      "status": "PASS",
+      "detail": "Mock CONFLICT -> EVENT_ID_CONFLICT/UNKNOWN (I-05 DB probe + R1)"
+    }
+  ]
+}

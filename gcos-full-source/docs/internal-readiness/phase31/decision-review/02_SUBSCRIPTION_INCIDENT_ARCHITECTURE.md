@@ -1,8 +1,8 @@
 # 02 订阅（Subscription）与事故（Incident）前端架构只读核查
 
-> 性质：**Phase31 启动前只读核查**。本文件不修改任何业务源码、Migration、配置或数据库，不执行 Migration，不切换运行模式，不更新 `I:\GCOS\CURRENT`，不 commit/push。
+> 性质：**Phase31 启动前只读核查**。本文件不修改任何业务源码、Migration、配置或数据库，不执行 Migration，不切换运行模式，不更新 `<BACKUP_ROOT>\CURRENT`，不 commit/push。
 >
-> 权威工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+> 权威工作区：`<AUTHORITY_WORKSPACE>`
 >
 > 基线声明：`HEAD=2c65f7bc41d21551c1d9fe04b79ce10f044dd532`（由 team-lead 给定）。**未确认**：当前工作区根目录无 `.git`（`git status` 返回 `fatal: not a git repository`），因此本报告无法在本地核验该 HEAD；下列所有路径与行号均为对工作区当前文件的只读读取结果。
 >

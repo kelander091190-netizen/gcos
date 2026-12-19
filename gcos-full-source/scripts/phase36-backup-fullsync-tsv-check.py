@@ -3,7 +3,7 @@
 import hashlib
 import os
 
-ROOT = "I:/GCOS"
+ROOT = "<BACKUP_ROOT>"
 TAB = chr(9)
 BT = chr(96)  # backtick `
 

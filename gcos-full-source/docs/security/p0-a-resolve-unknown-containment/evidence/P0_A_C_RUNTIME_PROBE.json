@@ -1,0 +1,251 @@
+{
+  "status": "PASS",
+  "runtime": {
+    "cwd": "<AUTHORITY_WORKSPACE>\\apps\\api",
+    "argv1": "<AUTHORITY_WORKSPACE>\\apps\\api\\dist\\main.js",
+    "resolved_entry": "<AUTHORITY_WORKSPACE>\\apps\\api\\dist\\main.js",
+    "node_version": "v22.22.2",
+    "api_port": "43902",
+    "health_probe": {
+      "statusCode": 404
+    }
+  },
+  "production_di": {
+    "refund_service_class": "RefundService",
+    "evidence_adapter_class": "FailClosedUnknownRecoveryEvidenceAdapter",
+    "evidence_adapter_is_fail_closed": true,
+    "evidence_lookup_identity_matches_di": true,
+    "binding_lookup_identity_matches_di": true,
+    "default_evidence_result": {
+      "kind": "UNAVAILABLE",
+      "reasonCode": "PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+    },
+    "env_override_names": []
+  },
+  "module_paths": {
+    "refund_service": [
+      "<AUTHORITY_WORKSPACE>/apps/api/dist/refund/refund.service.js"
+    ],
+    "fail_closed_adapter": [
+      "<AUTHORITY_WORKSPACE>/apps/api/dist/refund/adapters/fail-closed-unknown-recovery-evidence.adapter.js"
+    ],
+    "order_binding_adapter": [
+      "<AUTHORITY_WORKSPACE>/apps/api/dist/refund/adapters/order-binding-unknown-recovery.adapter.js"
+    ],
+    "historical_dist_modules": []
+  },
+  "network_client_stubs_loaded": [
+    "bullmq",
+    "ioredis",
+    "pg"
+  ],
+  "nest_runtime_negative_tests": [
+    {
+      "case": "default_fail_closed_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "binding_missing_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:NO_AUTHORITATIVE_BINDING"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "arbitrary_64hex_digest_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "caller_succeeded_not_authoritative",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:PROVIDER_AUTHORITATIVE_EVIDENCE_MISSING"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "amount_mismatch_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:AMOUNT_MISMATCH"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "currency_mismatch_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:CURRENCY_MISMATCH"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "binding_digest_unverifiable_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:BINDING_DIGEST_UNVERIFIABLE"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "generation_mismatch_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "code": "REFUND_STATE_CONFLICT",
+        "message": "Refund generation conflict"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "duplicate_recovery_no_posting",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "fulfilled": 0,
+        "rejected": 2
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "authority_shaped_evidence_digest_mismatch_denied",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "StubUnknownRecoveryEvidence",
+      "authorityFixtureUsed": true,
+      "note": "negative-only authority-shaped fixture; not real Provider authority and not accepted",
+      "return": {
+        "code": "REFUND_AUTHORITATIVE_EVIDENCE_MISSING",
+        "message": "REFUND_UNKNOWN_RECOVERY_DENIED:EVIDENCE_DIGEST_MISMATCH"
+      },
+      "unchanged": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    },
+    {
+      "case": "different_order_item_concurrent_denial_isolated",
+      "entry": "NestJS TestingModule compiled from apps/api/dist/refund/refund.module.js",
+      "adapter": "FailClosedUnknownRecoveryEvidenceAdapter",
+      "authorityFixtureUsed": false,
+      "return": {
+        "fulfilled": 0,
+        "rejected": 2
+      },
+      "stateA": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      },
+      "stateB": {
+        "status": "UNKNOWN",
+        "generation": 5,
+        "ledgerStatus": "NOT_ATTEMPTED",
+        "providerFundSource": "UNKNOWN",
+        "postingCalls": 0,
+        "entitlementRevocationCalls": 0
+      }
+    }
+  ]
+}

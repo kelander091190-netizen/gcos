@@ -15,8 +15,8 @@ import hashlib
 import os
 import sys
 
-ROOT = "I:/GCOS"
-PRE = "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/docs/internal-readiness/phase36-37/E_SECURITY_RELIABILITY/evidence/sync_pre"
+ROOT = "<BACKUP_ROOT>"
+PRE = "<AUTHORITY_WORKSPACE>/docs/internal-readiness/phase36-37/E_SECURITY_RELIABILITY/evidence/sync_pre"
 
 PAIRS = [
     (f"{PRE}/CURRENT_api.ts", f"{ROOT}/CURRENT/apps/web/src/lib/w3/api.ts", "9a95519c9430472c5bb7400873f535c74b85b5e7a92f72dff80bc86494d2ee46"),

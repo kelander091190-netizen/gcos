@@ -7,7 +7,7 @@
 | `API_FINAL_GATE_002.log` | API typecheck / lint / build / 全量测试最终输出：206 files passed / 1871 passed / 21 skipped files / 218 skipped tests，EXIT 0 | `pnpm --filter @gcos/api ...` 重定向 |
 | `WEB_GATE_002.log` | Web typecheck / test（323 passed）/ build 输出；默认 distDir 被沙箱 bulk-delete 拦截，独立 distDir 构建成功 | `pnpm --filter @gcos/web ...` 重定向 |
 | `DB_0066_VERIFY_002.log` | 隔离 PG16 0066 验证：PASS=108 / FAIL=0，scratch DB 自动 drop | `scripts/next_0066_db_verify.sh` 重定向 |
-| `BACKUP_AUTHORITATIVE_VERIFY_002.log` | **最终权威**独立 verify（12:27:53）：68,334 文件、keyHash 44/44、restore 35/35、single PASS、EXIT 0、无临时目录残留；精确字节数与 manifestHash 以 `I:/GCOS/BACKUP_METADATA.json` 和 `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 为准 | `gcos_rolling_sync.py verify` 重定向（静止状态） |
+| `BACKUP_AUTHORITATIVE_VERIFY_002.log` | **最终权威**独立 verify（12:27:53）：68,334 文件、keyHash 44/44、restore 35/35、single PASS、EXIT 0、无临时目录残留；精确字节数与 manifestHash 以 `<BACKUP_ROOT>/BACKUP_METADATA.json` 和 `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 为准 | `gcos_rolling_sync.py verify` 重定向（静止状态） |
 | `BACKUP_FINAL_VERIFY_002.log` | 历史 verify（68,328 中间口径）：68,328 文件 / 2,688,810,830 字节，44/44、35/35、manifestHash `2cbf251f…`、single PASS | `gcos_rolling_sync.py verify` 重定向；已被最终权威 verify 取代，保留不删 |
 | `GAP_TRIAGE_002.md` | 63 项缺口逐项事实核验：路径存在性、测试存在性、授权/决策阻塞分类 | 现场脚本分析 CSV + 磁盘路径 + API 测试结果 |
 | `STEP_UP_002_MULTI_INSTANCE_DECISION_EVIDENCE.md` | Step-up 多实例决策证据（位于 `docs/internal-readiness/final-internal-completion/evidence/`） | P0-3.1 执行体产出 |

@@ -27,7 +27,7 @@
 ### 2.1 单元/领域/适配器/静态写门测试（实际执行）
 
 ```bash
-cd "E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127" && \
+cd "<AUTHORITY_WORKSPACE>" && \
 CI=1 pnpm --filter @gcos/api exec vitest run \
   src/unified/unified-domain.test.ts \
   src/unified/unified-persistence.test.ts \

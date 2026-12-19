@@ -3,8 +3,8 @@
 TASK_ID: `GCOS-P36P37-E-SEC-01`
 角色: E 组负责人 security-lead（Security & Reliability Architect）
 日期: 2026-12-13
-权威工作区: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（唯一来源；禁止用 GitHub 副本覆盖 E 盘）
-备份区: `I:/GCOS`（仅备份、禁止开发；E 组独占备份脚本/元数据/TSV 修改权）
+权威工作区: `<AUTHORITY_WORKSPACE>`（唯一来源；禁止用 GitHub 副本覆盖 E 盘）
+备份区: `<BACKUP_ROOT>`（仅备份、禁止开发；E 组独占备份脚本/元数据/TSV 修改权）
 方法: 只读静态审计 + 隔离统计；**未连接生产 DB、未执行迁移、未调用真实 Provider、未处理真实身份资料、未绕过 RLS、未改冻结文件、未破坏任何旧 CURRENT**。所有计数/哈希均来自 E 盘与 I 盘实测，原始日志见 `evidence/`。
 证据: `evidence/01_SURVEY_RAW.txt`（SHA256 `6fd5272922487a206a7b94c72385d820ce99397152d25a3a527de6afcf96cc28`）、`evidence/02_BACKUP_RAW.txt`（SHA256 `b4235534aeb1851b5ac2c208d5fcd7808f00248cbd7a675d0a0007827e4fbc9f`）。
 
@@ -91,12 +91,12 @@ TASK_ID: `GCOS-P36P37-E-SEC-01`
 ## 6. 备份/CURRENT 恢复资产与已确认异常（Task #12 修复对象）
 
 ### 6.1 资产清单
-- `I:/GCOS/BACKUP_CONFIG.json`：mode=`RUNNABLE_RECOVERY_MIRROR`，`retention=1`，44 个 `keyFiles`，排除目录/文件模式齐全。
-- `I:/GCOS/BACKUP_METADATA.json`：`includedFiles=58256`、`includedBytes=969281004`、`excludedFiles=17479`、`keyFilesVerified=44`、`stagingIsWorkingCopyNotRestorePoint=true`。
-- `I:/GCOS/SOURCE_HASH_MANIFEST.tsv` 与 `CURRENT_HASH_MANIFEST.tsv`：各 58313 行（1 表头 + 58312 数据行），SHA256 哈希清单。
-- `I:/GCOS/KEY_HASH_VERIFICATION.tsv`：44 文件 source/backup 哈希比对，头部样本全 PASS。
-- `I:/GCOS/RESTORE_VERIFICATION.{json,tsv}`：35/35 抽样恢复 PASS。
-- `I:/GCOS/CURRENT`：实测 58331 文件（唯一恢复点；`.CURRENT_STAGING`/`.staging` 为工作副本非恢复点）。
+- `<BACKUP_ROOT>/BACKUP_CONFIG.json`：mode=`RUNNABLE_RECOVERY_MIRROR`，`retention=1`，44 个 `keyFiles`，排除目录/文件模式齐全。
+- `<BACKUP_ROOT>/BACKUP_METADATA.json`：`includedFiles=58256`、`includedBytes=969281004`、`excludedFiles=17479`、`keyFilesVerified=44`、`stagingIsWorkingCopyNotRestorePoint=true`。
+- `<BACKUP_ROOT>/SOURCE_HASH_MANIFEST.tsv` 与 `CURRENT_HASH_MANIFEST.tsv`：各 58313 行（1 表头 + 58312 数据行），SHA256 哈希清单。
+- `<BACKUP_ROOT>/KEY_HASH_VERIFICATION.tsv`：44 文件 source/backup 哈希比对，头部样本全 PASS。
+- `<BACKUP_ROOT>/RESTORE_VERIFICATION.{json,tsv}`：35/35 抽样恢复 PASS。
+- `<BACKUP_ROOT>/CURRENT`：实测 58331 文件（唯一恢复点；`.CURRENT_STAGING`/`.staging` 为工作副本非恢复点）。
 
 ### 6.2 已确认异常（登记，不在 #6 修复）
 1. **元数据统计滞后**：`includedFiles=58256` ≠ 清单数据行 58312 ≠ CURRENT 实际 58331。三者口径不同（元数据快照时点 / 清单生成时点 / 文件系统实际），需 Task #12 明确源侧与 CURRENT 侧统计口径并保留修复前后证据。

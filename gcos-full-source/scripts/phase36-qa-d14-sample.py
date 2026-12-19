@@ -2,7 +2,7 @@
 """QA-owned D14 stratified authoritative-manifest sampling (read-only).
 
 Reads SOURCE_HASH_MANIFEST.tsv as the authoritative path list only; recomputes
-SHA-256 independently from E source and I:/GCOS/CURRENT. Does not read or reuse
+SHA-256 independently from E source and <BACKUP_ROOT>/CURRENT. Does not read or reuse
 security-lead comparison conclusions.
 """
 from __future__ import annotations
@@ -15,9 +15,9 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(r"E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127")
-CUR = Path(r"I:\GCOS\CURRENT")
-TSV = Path(r"I:\GCOS\SOURCE_HASH_MANIFEST.tsv")
+SRC = Path(r"<AUTHORITY_WORKSPACE>")
+CUR = Path(r"<BACKUP_ROOT>\CURRENT")
+TSV = Path(r"<BACKUP_ROOT>\SOURCE_HASH_MANIFEST.tsv")
 OUT = SRC / "docs/internal-readiness/phase36-37/F_QA_AUDIT/evidence/39_d14_authoritative_sample_independent.log"
 OUT_JSON = OUT.with_suffix(".json")
 
@@ -105,7 +105,7 @@ def main() -> int:
     emit(f"# UTC={datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}")
     emit("# SCRIPT=scripts/phase36-qa-d14-sample.py")
     emit("# METHOD: read authoritative path list from SOURCE_HASH_MANIFEST.tsv only;")
-    emit("#         recompute SHA-256 independently from E source and I:/GCOS/CURRENT.")
+    emit("#         recompute SHA-256 independently from E source and <BACKUP_ROOT>/CURRENT.")
     emit("# BOUNDARY: read-only; no security-lead result consumed; no source/CURRENT writes.")
     emit("#" * 79)
 

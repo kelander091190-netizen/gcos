@@ -2,7 +2,7 @@
 
 - **任务编号**：`GCOS-WEBSITE-COMPLETION-QUALITY-REMEDIATION-001`
 - **执行日期**：2026-12-05 ~ 2026-12-06
-- **工作区（唯一权威源）**：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- **工作区（唯一权威源）**：`<AUTHORITY_WORKSPACE>`
 - **报告性质**：集中实施 + 一次集中回归验收（证据驱动）
 
 ---
@@ -192,8 +192,8 @@ BACKUP_POLICY: GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004
 BACKUP_TRIGGER: 实际代码变更（--code-change 显式声明）
 BACKUP_VERIFY: PASS（30521 文件 hash 一致 / 7 generated sidecar / 8 critical files；mismatches=0）
 BACKUP_COUNT: 12（未删除任何历史备份）
-PRIMARY_WORKSPACE: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
-BACKUP_AREA: I:/GCOS
+PRIMARY_WORKSPACE: <AUTHORITY_WORKSPACE>
+BACKUP_AREA: <BACKUP_ROOT>
 ```
 
 **备份过程说明（如实记录）**：备份复制阶段因 Win32 MAX_PATH（staging 深层路径 279 字符）两次失败；已修复 `gcos_backup.py` 的 `long_path()`（Windows `\\?\` 扩展路径，用于 copy2/hash/verify 的深层文件读写）与 `verify_backup()`（此前用普通路径读取超长文件误报 hash mismatch）。修复后对已落盘备份独立 verify：30521 文件全部一致、结果 PASS，随后设为 CURRENT 并增量同步本轮交付文档。备份脚本 `py_compile` 与 `selftest`（overall PASS）已复验。

@@ -1,0 +1,166 @@
+{
+  "task": "GCOS-PHASE7-INTERNAL-PLATFORM-CLOSURE-001",
+  "generated": "2026-12-06",
+  "backup_id": "GCOS_BACKUP_20261206_222819",
+  "deliverables": [
+    {
+      "path": "ACCOUNT-LIFECYCLE-PERSISTENCE-REPORT.md",
+      "bytes": 2730,
+      "sha256": "e0b1f8447775b1ce7957ba22f541c9df4e6dac1ba8e6a6e45d4bbb8e6a1f2cf1"
+    },
+    {
+      "path": "DATA-EXPORT-AND-RETENTION-SECURITY-REPORT.md",
+      "bytes": 1769,
+      "sha256": "ddfe95c32cb23578e8bb3fdf0ef5e193d9a11a9a492cffbf4d7ad82421459fdc"
+    },
+    {
+      "path": "INTERNAL-DESIGN-RECORD.md",
+      "bytes": 4118,
+      "sha256": "54deb0be004c3f95bfce544f4a01c59a5a0d59cd256ac3934912b9b2db668c16"
+    },
+    {
+      "path": "MFA-REAL-FLOW-ACCEPTANCE-REPORT.md",
+      "bytes": 2407,
+      "sha256": "d7221b250ae70094c63395e8ab158d1d6ab0b829550e9505b94dce90204dce1f"
+    },
+    {
+      "path": "MIGRATION-PG16-ACCEPTANCE-REPORT.md",
+      "bytes": 1934,
+      "sha256": "9714fb7a07d19826fc948a9f7231c24cb8241a1c078abf862281b19abfe29048"
+    },
+    {
+      "path": "OPS-REPOSITORY-PERSISTENCE-REPORT.md",
+      "bytes": 2089,
+      "sha256": "4ef6ef8c4f9bf0233695eaf9845f3e4ed6ee7bc629a0aff2c73948d489f90d20"
+    },
+    {
+      "path": "OUTBOX-PERSISTENCE-AND-ATOMICITY-REPORT.md",
+      "bytes": 2341,
+      "sha256": "838aa97284fd6263f16b8990e415fa7a7a23c61380cdac17afb7cc96642f6a50"
+    },
+    {
+      "path": "PHASE7-IMPLEMENTATION-REPORT.md",
+      "bytes": 5850,
+      "sha256": "9b423ef3d71ad2004b3fc18de845ccbcf130e33df2eed86d79856f1c8f1ef937"
+    },
+    {
+      "path": "PHASE7-REMAINING-WORK-REGISTER.md",
+      "bytes": 1981,
+      "sha256": "d678b539dc5fe91515b0de726810f69937f7415fef08c2f76fcb7b893d77ab0e"
+    },
+    {
+      "path": "SECURITY-AND-TENANT-ISOLATION-REPORT.md",
+      "bytes": 2141,
+      "sha256": "c841136541dd239248ca996a91301ad08cd5f49c9bb4a9a36f148bab2245ed9f"
+    }
+  ],
+  "runtime_evidence": [
+    {
+      "path": "runtime/P7_A_OPS_ATOMIC_PG16.evidence.json",
+      "bytes": 6493,
+      "sha256": "adb7f6e43b4b42022987e5a796433c854cb8cdeb3f1221604fea0d69c247008b"
+    },
+    {
+      "path": "runtime/P7_A_OPS_ATOMIC_PG16.py",
+      "bytes": 15970,
+      "sha256": "aa7b45806719c3685323b3517f07182367663981e14cbf07059d6a08bf0a5fb1"
+    },
+    {
+      "path": "runtime/P7_B_LIFECYCLE_PG16.evidence.json",
+      "bytes": 3547,
+      "sha256": "ea27527553de21b1823ab58e8ff96c940135415ea0b9c7d7df7d6aec0f91ca3a"
+    },
+    {
+      "path": "runtime/P7_B_LIFECYCLE_PG16.py",
+      "bytes": 9985,
+      "sha256": "15a964c33e5af3e772003dcd7f37efdcf5728c12d05ff3570839f18c6bb93edb"
+    },
+    {
+      "path": "runtime/P7_BROWSER_SMOKE.json",
+      "bytes": 862,
+      "sha256": "33ffc0b4890df8e181c24dfc878a53accbe12437eb5565fa770a36e97baf1dac"
+    },
+    {
+      "path": "runtime/P7_C_MFA_ANTILOCKOUT_MATRIX.md",
+      "bytes": 3803,
+      "sha256": "d54a96cf353cf0b0dd4037f022baf90149f66161d7bc1b3aa67cca731c42cfaa"
+    },
+    {
+      "path": "runtime/P7_C_MFA_FLOW.vitest.json",
+      "bytes": 3200,
+      "sha256": "2c600320c8559b4c9695a50983ced2ede31cad71017d49a05513e40b564395b3"
+    },
+    {
+      "path": "runtime/P7_D_SECURITY_REGRESSION_PG16.evidence.json",
+      "bytes": 2995,
+      "sha256": "b2b73ca791f262c0c650a48dc355abfa730189e4489b92734fd5690e50a9cffb"
+    },
+    {
+      "path": "runtime/P7_D_SECURITY_REGRESSION_PG16.py",
+      "bytes": 8950,
+      "sha256": "a59fc464496cf179358ce767eb3c89fdda7880558eec28f605c0330b20cba308"
+    }
+  ],
+  "source_changes": {
+    "new": [
+      "infrastructure/db/0032_phase7_ops_lifecycle_persistence.sql",
+      "infrastructure/db/0032_phase7_ops_lifecycle_persistence.down.sql",
+      "apps/api/src/ops/persistence/ops-persistence-mode.ts",
+      "apps/api/src/ops/persistence/postgres-ops-store.ts",
+      "apps/api/src/ops/persistence/ops-atomic.service.ts",
+      "apps/api/src/ops/persistence/postgres-ops-store.test.ts",
+      "apps/api/src/ops/persistence/ops-atomic.service.test.ts",
+      "apps/api/src/identity/lifecycle-persistence-mode.ts",
+      "apps/api/src/identity/postgres-account-lifecycle.store.ts",
+      "apps/api/src/identity/account-lifecycle.facade.ts",
+      "apps/api/src/identity/account-lifecycle.facade.test.ts",
+      "apps/api/src/auth/mfa-real-flow.runtime.integration.test.ts"
+    ],
+    "modified": [
+      "apps/api/src/ops/buyer-ops.controller.ts",
+      "apps/api/src/ops/ops.module.ts",
+      "apps/api/src/ops/tests/dispute-order-binding.test.ts",
+      "apps/api/src/identity/account-lifecycle.ts",
+      "apps/api/src/identity/account-lifecycle.controller.ts",
+      "apps/api/src/identity/identity.module.ts",
+      "apps/api/src/auth/account-security.service.ts",
+      "apps/api/src/auth/account-security.controller.ts",
+      "apps/api/src/auth/mfa-enforcement.interceptor.ts",
+      "apps/api/src/auth/phase1-crypto.ts",
+      "apps/api/src/common/api-error.ts",
+      "apps/api/src/db/test-db.config.ts"
+    ],
+    "frozen_unchanged": {
+      "apps/api/src/auth/session.guard.ts": "ae4ce7cd4bcafe66d7ce6d83c09a3f26cab921f66c2795a3f40a00bc7034d7de",
+      "apps/api/src/platform/platform.guard.ts": "1f2cf6c27ef6fe056f58c3d90e1d2c96f6cdf727170be782e8d34a19bcaa2b81"
+    }
+  },
+  "metrics": {
+    "api_tests_default": "109 files / 816 tests PASS (14 skipped)",
+    "mfa_runtime_tests": "7/7 PASS",
+    "ops_atomicity_pg16_steps": 34,
+    "lifecycle_pg16_steps": 24,
+    "security_pg16_steps": 17,
+    "browser_smoke": "PASS (0 console errors)",
+    "migration_ledger": "PASS (34 files)",
+    "typecheck": "EXIT 0",
+    "lint": "EXIT 0",
+    "build": "EXIT 0 (web requires NODE_OPTIONS cleared for env safe-delete shim)"
+  },
+  "status": {
+    "OPS_PERSISTENCE": "PASS",
+    "OUTBOX_ATOMICITY": "PASS",
+    "OUTBOX_WORKER_RECOVERY": "PASS",
+    "ACCOUNT_LIFECYCLE_PERSISTENCE": "PASS",
+    "DATA_EXPORT_SECURITY": "PASS",
+    "RETENTION_AND_LEGAL_HOLD": "PASS",
+    "MFA_REAL_FLOW": "PASS",
+    "MFA_COMMERCIAL_ENFORCEMENT": "NOT_AUTHORIZED",
+    "SECURITY": "PASS",
+    "MIGRATION": "PASS",
+    "FULL_REGRESSION": "PASS",
+    "PHASE7_IMPLEMENTATION": "PASS_WITH_GAPS",
+    "INTERNAL_PLATFORM_CLOSURE": "PASS_WITH_GAPS",
+    "COMMERCIAL_RELEASE": "NOT_READY"
+  }
+}

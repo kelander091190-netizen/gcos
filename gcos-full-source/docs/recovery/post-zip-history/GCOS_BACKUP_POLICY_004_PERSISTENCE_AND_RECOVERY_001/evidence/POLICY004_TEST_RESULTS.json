@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "overall": "PASS"
+  },
+  "results": [
+    {
+      "test": "T1_CONFIG_PATH_EXISTENCE",
+      "result": "PASS",
+      "detail": "real sources=46 missing=0"
+    },
+    {
+      "test": "T2_POLICY004_CONSISTENCY",
+      "result": "PASS",
+      "detail": "agents_anchors=True config=True script=True gate=True"
+    },
+    {
+      "test": "T3_NO_FULL_BACKUP_WITHOUT_CODE_CHANGE",
+      "result": "PASS",
+      "detail": "reason=CODE_CHANGE_DECLARATION_REQUIRED: full backups are only allowed after an actual code change; use update-current for ordinary outputs; backup_dirs_created=0"
+    },
+    {
+      "test": "T4_INCREMENTAL_CURRENT_UPDATE",
+      "result": "PASS",
+      "detail": "status=PASS content=v2 backup_dirs 1->1"
+    },
+    {
+      "test": "T5_FAILURE_KEEPS_ORIGINAL_CURRENT",
+      "result": "PASS",
+      "detail": "failed=True preserved=True verify=PASS"
+    },
+    {
+      "test": "T6_BACKUP_VERIFY_THEN_CURRENT",
+      "result": "PASS",
+      "detail": "verify=PASS current=GCOS_BACKUP_20261204_004229 status=PASS"
+    },
+    {
+      "test": "T7_RETENTION_MAX_20",
+      "result": "PASS",
+      "detail": "remaining=20 protected_kept=True deleted=5"
+    },
+    {
+      "test": "T8_SHA_ZIP_INTEGRITY",
+      "result": "PASS",
+      "detail": "zip_entries=1 testzip=OK sha_len=64"
+    }
+  ]
+}

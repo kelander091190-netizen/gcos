@@ -3,7 +3,7 @@
 任务编号：GCOS-UI-UX-FULL-REDESIGN-PHASE1-001
 日期：2026-12-08
 性质：设计阶段（非业务功能开发）
-权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+权威工作区：`<AUTHORITY_WORKSPACE>`
 交付目录：`docs/ui-ux-redesign/phase1/`
 
 ## 一、执行摘要

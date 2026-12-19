@@ -1,0 +1,2808 @@
+{
+  "generatedFrom": "current source apps/api/src/**/*.controller.ts",
+  "apiPrefix": "/api/v1",
+  "endpointCount": 276,
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/auth/email-verification/request",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/email-verification/confirm",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Issue email verification token (fail-closed; simulation opt-in only)"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/password-reset/request",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Consume email verification token once"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/password-reset/confirm",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Issue password reset token (fail-closed; simulation opt-in only)"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/enroll",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Reset password from single-use token"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/confirm",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Begin TOTP MFA enrollment"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/unbind",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard",
+        "RateLimitGuard"
+      ],
+      "summary": "Confirm TOTP and issue recovery codes (shown once)"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/step-up/challenge",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/request",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/recovery/complete",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/sessions/revoke-all",
+      "controller": "AccountSecurityController",
+      "source": "apps/api/src/auth/account-security.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "controller": "AuthController",
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "controller": "AuthController",
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "controller": "AuthController",
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "controller": "AuthController",
+      "source": "apps/api/src/auth/auth.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Revoke current session"
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/carts/prepare",
+      "controller": "BuyerCartController",
+      "source": "apps/api/src/buyer/buyer-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/orders/{orderNo}/fulfillment",
+      "controller": "BuyerFulfillmentController",
+      "source": "apps/api/src/buyer/buyer-fulfillment.controller.ts",
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/orders",
+      "controller": "BuyerOrderCenterController",
+      "source": "apps/api/src/buyer/buyer-order-center.controller.ts",
+      "guards": [
+        "BuyerSessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/carts/recover",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/carts/recover/{cartId}/claim",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": "B-05 list recoverable carts"
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/carts/{cartId}",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": "B-05 explicitly claim a cart"
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/carts/{cartId}/items",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PATCH",
+      "path": "/buyer/carts/{cartId}/items/{productId}",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "DELETE",
+      "path": "/buyer/carts/{cartId}/items/{productId}",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/carts/{cartId}/cancel",
+      "controller": "BuyerScopedCartController",
+      "source": "apps/api/src/buyer/buyer-scoped-cart.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard",
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/session",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/orders",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/checkout",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/session",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/session/logout",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/session/rotate",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/claim/request",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/claim/{orderNo}/confirm",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/identity-links",
+      "controller": "BuyerController",
+      "source": "apps/api/src/buyer/buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/carts",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/carts/{cartId}",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Create a single-merchant cart anchored by a valid Quote"
+    },
+    {
+      "method": "POST",
+      "path": "/carts/{cartId}/items",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Read a tenant-scoped cart"
+    },
+    {
+      "method": "PATCH",
+      "path": "/carts/{cartId}/items/{productId}",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Add a saleable product from the same merchant"
+    },
+    {
+      "method": "DELETE",
+      "path": "/carts/{cartId}/items/{productId}",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/carts/{cartId}/cancel",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/carts/{cartId}/checkout-input",
+      "controller": "CartController",
+      "source": "apps/api/src/cart/cart.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Cancel an active cart (explicit transition)"
+    },
+    {
+      "method": "POST",
+      "path": "/files/upload-intent",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/files/{id}/confirm",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Create a presigned upload intent"
+    },
+    {
+      "method": "GET",
+      "path": "/files",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Confirm an upload after server verification"
+    },
+    {
+      "method": "GET",
+      "path": "/files/{id}",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List files of current tenant"
+    },
+    {
+      "method": "GET",
+      "path": "/files/{id}/download-url",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get file metadata"
+    },
+    {
+      "method": "POST",
+      "path": "/files/{id}/rescan",
+      "controller": "FileController",
+      "source": "apps/api/src/files/file.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get a presigned download URL after authorization"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/finance/approval-requests",
+      "controller": "FinanceGovernanceController",
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/finance/approvals/{applicationId}/decide",
+      "controller": "FinanceGovernanceController",
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/finance/approvals/{applicationId}",
+      "controller": "FinanceGovernanceController",
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/finance/periods/{period}/lock",
+      "controller": "FinanceGovernanceController",
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": "Read persisted approval state"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/finance/periods/{period}",
+      "controller": "FinanceGovernanceController",
+      "source": "apps/api/src/financial-ledger/governance/finance-governance.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/financial-observation",
+      "controller": "FinancialObservationController",
+      "source": "apps/api/src/financial-ledger/observation/financial-observation.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/reconciliation",
+      "controller": "FinancialObservationController",
+      "source": "apps/api/src/financial-ledger/observation/financial-observation.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/fulfillment/service-profiles",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/fulfillment/service-profiles",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/fulfillment/orders",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/fulfillment/orders",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/fulfillment/orders/{orderNo}",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/fulfillment/orders/{orderNo}/events",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/fulfillment/orders/{orderNo}/events",
+      "controller": "FulfillmentController",
+      "source": "apps/api/src/fulfillment/fulfillment.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "controller": "HealthController",
+      "source": "apps/api/src/health/health.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "controller": "HealthController",
+      "source": "apps/api/src/health/health.controller.ts",
+      "guards": [],
+      "summary": "Liveness probe"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/account-lifecycle/current",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/export-request",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/closure-request",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/verify",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/grace",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/close",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/{tenantId}/{userId}/legal-hold",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/{tenantId}/{userId}/legal-hold/release",
+      "controller": "PlatformAccountLifecycleController",
+      "source": "apps/api/src/identity/account-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/subjects",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/identity/lifecycle/subjects",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/objects",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/objects/delete-request",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/objects/download-request",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/cases/{caseId}/kyc-submission",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/lifecycle/cases/{caseId}/appeal",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/identity/lifecycle/payout-eligibility",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/identity/lifecycle/review-policy",
+      "controller": "PlatformIdentityLifecycleController",
+      "source": "apps/api/src/identity/identity-lifecycle.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/identity/binding",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/identity/persons",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/identity/relationships",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/identity/relationships",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/identity/cases",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/identity/cases",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/identity/cases/{caseId}/history",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/identity/access-audit",
+      "controller": "MerchantIdentityController",
+      "source": "apps/api/src/identity/merchant-identity.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/kyb/status",
+      "controller": "MerchantKybController",
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/kyb/submissions",
+      "controller": "MerchantKybController",
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "KYB submission and review state"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/kyb/supplement",
+      "controller": "MerchantKybController",
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/kyb/resubmit",
+      "controller": "MerchantKybController",
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/kyb/history",
+      "controller": "MerchantKybController",
+      "source": "apps/api/src/identity/merchant-kyb.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/identity/cases",
+      "controller": "PlatformIdentityController",
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/identity/cases/{caseId}/history",
+      "controller": "PlatformIdentityController",
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/identity/cases/{caseId}/decision",
+      "controller": "PlatformIdentityController",
+      "source": "apps/api/src/identity/platform-identity.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/refunds",
+      "controller": "MerchantOperationsController",
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/refunds",
+      "controller": "MerchantOperationsController",
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "List refunds of current tenant"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/refunds/{refundId}",
+      "controller": "MerchantOperationsController",
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/transactions",
+      "controller": "MerchantOperationsController",
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get own refund detail"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/review-status",
+      "controller": "MerchantOperationsController",
+      "source": "apps/api/src/merchant/merchant-operations.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/team/members",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/team/invitations",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "List current tenant team members"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/team/permissions",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "List tenant invitations"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/team/invitations",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get role capability matrix"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/team/invitations/accept",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Invite a registered account"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/team/invitations/{invitationId}/resend",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Accept a pending invitation"
+    },
+    {
+      "method": "PATCH",
+      "path": "/merchant/team/invitations/{invitationId}/cancel",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PATCH",
+      "path": "/merchant/team/members/{userId}/role",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PATCH",
+      "path": "/merchant/team/members/{userId}/remove",
+      "controller": "MerchantTeamController",
+      "source": "apps/api/src/merchant/merchant-team.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/overview",
+      "controller": "MerchantController",
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/profile",
+      "controller": "MerchantController",
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Merchant dashboard overview"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/customers",
+      "controller": "MerchantController",
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get current merchant profile"
+    },
+    {
+      "method": "PATCH",
+      "path": "/merchant/profile",
+      "controller": "MerchantController",
+      "source": "apps/api/src/merchant/merchant.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "List current tenant customers aggregated from orders"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/onboarding/csrf-token",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PATCH",
+      "path": "/platform/onboarding/draft",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": "Issue double-submit CSRF token pair"
+    },
+    {
+      "method": "POST",
+      "path": "/platform/onboarding/submit",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/onboarding/provider-status",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/onboarding/capability",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/onboarding/appeal",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/onboarding/review/{tenantId}",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/onboarding/provider-status/{tenantId}",
+      "controller": "PlatformOnboardingController",
+      "source": "apps/api/src/merchant/onboarding.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/disputes",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/disputes",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/disputes/{id}",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/disputes/{id}/evidence",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/disputes/{id}/cancel",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/tickets",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/tickets",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/tickets/{id}",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/tickets/{id}/reply",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/tickets/{id}/reopen",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/notifications",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/notifications/unread",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/notifications/{id}/read",
+      "controller": "BuyerOpsController",
+      "source": "apps/api/src/ops/buyer-ops.controller.ts",
+      "guards": [
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/disputes",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/disputes/{id}",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/ops/disputes/{id}/respond",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/ops/tickets",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/tickets",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/tickets/{id}",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/ops/tickets/{id}/reply",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/ops/tickets/{id}/reopen",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/notifications",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/ops/notifications/unread",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/ops/notifications/{id}/read",
+      "controller": "MerchantOpsController",
+      "source": "apps/api/src/ops/merchant-ops.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/disputes",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/disputes/{id}",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/disputes/{id}/link-tenant",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/disputes/{id}/request-evidence",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/disputes/{id}/under-review",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/disputes/{id}/resolve",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/disputes/{id}/close",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/tickets",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/tickets/{id}",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/assign",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/start",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/reply",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/resolve",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/close",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/tickets/{id}/reopen",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/notifications",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/notifications/unread",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/notifications/{id}/read",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/outbox",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/outbox/relay",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/outbox/{id}/retry",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/users",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/users/{id}/status",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/ops/users/{id}/role",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/roles",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/settings",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PUT",
+      "path": "/platform/ops/settings/{key}",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/audit",
+      "controller": "PlatformOpsController",
+      "source": "apps/api/src/ops/platform-ops.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "controller": "OrderController",
+      "source": "apps/api/src/order/order.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/orders/page",
+      "controller": "OrderController",
+      "source": "apps/api/src/order/order.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{orderNo}",
+      "controller": "OrderController",
+      "source": "apps/api/src/order/order.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/public/stores/{slug}",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/public/stores/{slug}/products",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": "Get a public store"
+    },
+    {
+      "method": "GET",
+      "path": "/public/stores/{slug}/products/{id}",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/public/orders",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": "Get a published product detail"
+    },
+    {
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/pay",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": "Create a one-product order"
+    },
+    {
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/cancel",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": "Mock payment (dev/test only)"
+    },
+    {
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/query",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/public/orders/{orderNo}/download-url",
+      "controller": "PublicOrderController",
+      "source": "apps/api/src/order/public-order.controller.ts",
+      "guards": [
+        "RateLimitGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payment-events",
+      "controller": "PaymentInternalController",
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payment-events/worker/tick",
+      "controller": "PaymentInternalController",
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payment-events/worker/treap",
+      "controller": "PaymentInternalController",
+      "source": "apps/api/src/payment-intake/payment-internal.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/internal/payment-events/worker/run-once",
+      "controller": "RecoveryRuntimeController",
+      "source": "apps/api/src/payment-intake/runtime/recovery-runtime.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/login",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/logout",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "Revoke platform session"
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/step-up/challenge",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/enroll",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/confirm",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "Begin platform TOTP MFA enrollment"
+    },
+    {
+      "method": "POST",
+      "path": "/platform/auth/mfa/recovery/{requestId}/review",
+      "controller": "PlatformAuthController",
+      "source": "apps/api/src/platform/platform-auth.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/orders/{orderNo}/detail",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ledger",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": "Platform order detail with delivery state"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/risk",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": "Read-only financial event and refund index"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ledger/projection",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": "Operational exception and risk index"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/merchant-reviews",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/merchant-reviews/{tenantId}/decide",
+      "controller": "PlatformOperationsController",
+      "source": "apps/api/src/platform/platform-operations.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/dashboard",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/merchants",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "Platform operations dashboard (Mock Payment)"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/merchants/{id}",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "List/search merchants"
+    },
+    {
+      "method": "POST",
+      "path": "/platform/merchants/{id}/status",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "Merchant detail + related data"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/stores",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/products",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "List stores (read-only)"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/orders",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "List products (read-only)"
+    },
+    {
+      "method": "GET",
+      "path": "/platform/audit",
+      "controller": "PlatformController",
+      "source": "apps/api/src/platform/platform.controller.ts",
+      "guards": [
+        "PlatformGuard"
+      ],
+      "summary": "Query orders (read-only, Mock Payment)"
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/products/{id}",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get a product detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/products/{id}",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Create a product"
+    },
+    {
+      "method": "PATCH",
+      "path": "/products/{id}/status",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Update a product"
+    },
+    {
+      "method": "DELETE",
+      "path": "/products/{id}",
+      "controller": "ProductController",
+      "source": "apps/api/src/product/product.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Change product status (unlist/archive/restore)"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/provider-account",
+      "controller": "MerchantProviderAccountController",
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/provider-account",
+      "controller": "MerchantProviderAccountController",
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/provider-account/binding",
+      "controller": "MerchantProviderAccountController",
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get current merchant provider account"
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/provider-account/binding/activate",
+      "controller": "MerchantProviderAccountController",
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get active provider binding"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/provider-account/capabilities",
+      "controller": "MerchantProviderAccountController",
+      "source": "apps/api/src/providers/merchant-provider-account.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/provider-webhooks/{providerId}",
+      "controller": "ProviderWebhookController",
+      "source": "apps/api/src/providers/provider-webhook.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/quotes",
+      "controller": "QuoteController",
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/quotes/{quoteId}/consume",
+      "controller": "QuoteController",
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/quotes/{quoteId}/history",
+      "controller": "QuoteController",
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/quotes/{quoteId}/access/revoke",
+      "controller": "QuoteController",
+      "source": "apps/api/src/quote/quote.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/refunds",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/refunds/{refundId}/result",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/refunds/{refundId}/review",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/refunds/{refundId}/decision",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/refunds/{refundId}/submit",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/platform/refunds/{refundId}/resolve-unknown",
+      "controller": "PlatformRefundController",
+      "source": "apps/api/src/refund/platform-refund.controller.ts",
+      "guards": [
+        "PlatformGuard",
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/orders/{orderId}/refund-requests",
+      "controller": "RefundBuyerController",
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/orders/{orderNo}/refund-requests",
+      "controller": "RefundBuyerController",
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/refunds/{refundId}",
+      "controller": "RefundBuyerController",
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/refunds/{refundId}/cancel",
+      "controller": "RefundBuyerController",
+      "source": "apps/api/src/refund/refund-buyer.controller.ts",
+      "guards": [
+        "BuyerSessionGuard",
+        "BuyerCsrfGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/overview",
+      "controller": "PlatformReportingController",
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/reports/overview",
+      "controller": "PlatformReportingController",
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/platform/ops/governance",
+      "controller": "PlatformReportingController",
+      "source": "apps/api/src/reporting/reporting.controller.ts",
+      "guards": [
+        "CommercialPlatformGuard"
+      ],
+      "summary": "Read-only platform report overview (UTC)"
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/settlement/center",
+      "controller": "SettlementCenterController",
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "guards": [
+        "CsrfGuard",
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/merchant/settlement/applications",
+      "controller": "SettlementCenterController",
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "guards": [
+        "CsrfGuard",
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/merchant/settlement/applications",
+      "controller": "SettlementCenterController",
+      "source": "apps/api/src/settlement/settlement-center.controller.ts",
+      "guards": [
+        "CsrfGuard",
+        "MerchantRoleGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/store",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard",
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/store",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Get current tenant store"
+    },
+    {
+      "method": "PATCH",
+      "path": "/store/{id}",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Create the tenant store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/{id}/publish",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Update the tenant store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/{id}/pause",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Publish the tenant store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/{id}/resume",
+      "controller": "StoreController",
+      "source": "apps/api/src/store/store.controller.ts",
+      "guards": [
+        "MerchantRoleGuard"
+      ],
+      "summary": "Pause public store availability"
+    },
+    {
+      "method": "GET",
+      "path": "/public/websites/{slug}",
+      "controller": "PublicWebsiteController",
+      "source": "apps/api/src/website/public-website.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/public/websites/{slug}/images/{fileId}",
+      "controller": "PublicWebsiteController",
+      "source": "apps/api/src/website/public-website.controller.ts",
+      "guards": [],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/website",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/website",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get current tenant website"
+    },
+    {
+      "method": "PATCH",
+      "path": "/website/{websiteId}",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Create the primary website"
+    },
+    {
+      "method": "GET",
+      "path": "/website/{websiteId}/pages",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/pages",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List website pages"
+    },
+    {
+      "method": "GET",
+      "path": "/website/pages/{pageId}",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "PATCH",
+      "path": "/website/pages/{pageId}/draft",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get a page draft"
+    },
+    {
+      "method": "GET",
+      "path": "/website/{websiteId}/publish",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Save page draft blocks + theme"
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/publish",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get publish state"
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/unpublish",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/rollback",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Unpublish website"
+    },
+    {
+      "method": "GET",
+      "path": "/website/{websiteId}/releases",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Rollback to previous release"
+    },
+    {
+      "method": "PATCH",
+      "path": "/website/pages/{pageId}",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List release history"
+    },
+    {
+      "method": "DELETE",
+      "path": "/website/pages/{pageId}",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Rename a website page"
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/pages/reorder",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Delete a page (home/last protected)"
+    },
+    {
+      "method": "POST",
+      "path": "/website/pages/{pageId}/home",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/website/theme-presets",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Set a page as the home page"
+    },
+    {
+      "method": "GET",
+      "path": "/website/{websiteId}/settings",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List safe theme presets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/website/{websiteId}/settings",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get site SEO/social/theme settings"
+    },
+    {
+      "method": "GET",
+      "path": "/website/{websiteId}/template/export",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/website/{websiteId}/template/import",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "POST",
+      "path": "/website/templates",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/website/templates",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": ""
+    },
+    {
+      "method": "GET",
+      "path": "/website/templates/gallery",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List tenant-scoped templates"
+    },
+    {
+      "method": "GET",
+      "path": "/website/templates/{templateId}",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "List public-safe curated templates from the tenant registry"
+    },
+    {
+      "method": "POST",
+      "path": "/website/templates/{templateId}/import",
+      "controller": "WebsiteController",
+      "source": "apps/api/src/website/website.controller.ts",
+      "guards": [
+        "SessionGuard"
+      ],
+      "summary": "Get a tenant-scoped registered template with validated body"
+    }
+  ]
+}

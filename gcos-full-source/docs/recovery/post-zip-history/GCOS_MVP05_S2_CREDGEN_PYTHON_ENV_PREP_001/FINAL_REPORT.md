@@ -39,9 +39,9 @@ BACKUP STATUS: BACKUP DATA VERIFICATION PASS — AUDIT LOG APPEND INCOMPLETE
 ## 3. 关键证据
 
 ```text
-Python base: C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe
-Venv: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
-Venv Python: E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe
+Python base: <USER_HOME>/AppData/Local/Programs/Python/Python312/python.exe
+Venv: <AUTHORITY_WORKSPACE>/.venvs/credgen-pg312
+Venv Python: <AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe
 Wheel: psycopg2_binary-2.9.13-cp312-cp312-win_amd64.whl
 Official SHA-256: 376ebf7d8aee4b7386b2bac31fdc27911e7e57cd0a88f1e038b8b149398ac008
 Downloaded SHA-256: 376ebf7d8aee4b7386b2bac31fdc27911e7e57cd0a88f1e038b8b149398ac008
@@ -110,7 +110,7 @@ artifacts/run_offline_tests.py
 按 `GCOS-PERMANENT-BACKUP-POLICY-001` 执行 `NON_DESTRUCTIVE (--no-prune)` 完整备份。
 
 - 为避免当前会话 JSONL / tool-results 竞态，固定四个会话源目录的稳定快照（816 / 1 / 19 / 1 files，0 skipped），仅用临时配置替换 conversation `path` 与 `staging_root`；官方 `config.json` 与备份脚本未修改。
-- 新快照：`I:/GCOS/GCOS_BACKUP_20261201_023200`
+- 新快照：`<BACKUP_ROOT>/GCOS_BACKUP_20261201_023200`
 - 快照统计：8,303 文件、620,846,911 字节、22 ZIP。
 - 备份报告：状态 `BACKUP PASS`；逐文件 SHA 8,303/8,303 PASS；ZIP CRC/testzip 22/22 PASS；恢复抽样 12/12 PASS；关键文件齐备。
 - 本任务证据目录 17 个文件源端/快照端 SHA 全部 MATCH（含 9 份主交付与 8 份关键证据）。

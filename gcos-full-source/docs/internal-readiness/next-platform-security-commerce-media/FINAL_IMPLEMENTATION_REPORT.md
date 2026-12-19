@@ -1,7 +1,7 @@
 # FINAL_IMPLEMENTATION_REPORT — GCOS-NEXT-PLATFORM-SECURITY-COMMERCE-AND-MEDIA-CLOSURE-001
 
 - 基线：`delivery/full-source-20261214` HEAD `fc01d96a8b157aebe5655d94815a72484ce337f8`；`main` `aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未修改）。
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 交付目录：`docs/internal-readiness/next-platform-security-commerce-media/`
 - 总体状态：**PASS_WITH_GAPS**（逐项见 `FINAL_ACCEPTANCE_MATRIX.md`；**P0 平台信任边界未闭合**，见 `OPEN_ISSUES_AND_EXTERNAL_BLOCKERS.md`）
 - 商业就绪：仍 **NOT READY**（本轮结论仅限内部工程/内部验收范围）

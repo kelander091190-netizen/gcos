@@ -1,7 +1,7 @@
 # GCOS 全站产品前端重构、业务闭环与视觉升级 — 最终报告
 
 - 任务：`GCOS-FULL-PLATFORM-FRONTEND-REDESIGN-AND-BUSINESS-INTEGRATION-001`
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`
+- 权威工作区：`<AUTHORITY_WORKSPACE>`
 - 执行模式：一次集中实施 + 一次集中独立验收 + 统一归档
 - 正式交付：13 项（见 `13_EVIDENCE_INDEX_AND_ARCHIVE_MANIFEST.md`）
 
@@ -73,12 +73,12 @@ http://127.0.0.1:3102/api/v1/health/ready     200
 
 - 变更前：`GCOS_BACKUP_20261208_035534`（CRC PASS / 恢复样本 12/12 / NON_DESTRUCTIVE）
 - 收尾备份：`GCOS_BACKUP_20261208_043928`
-  - 路径：`I:\GCOS\GCOS_BACKUP_20261208_043928`
+  - 路径：`<BACKUP_ROOT>\GCOS_BACKUP_20261208_043928`
   - 41,794 文件 / 5,744,149,257 B / 20 zip
   - CRC PASS；恢复样本 12/12 验证通过、0 mismatch
   - `non_destructive: true`、`prune_delete: false`、`PRUNE_SKIPPED`
   - CURRENT 已更新为该备份
-  - 如实披露历史缺失源：`C:\Users\Administrator\Downloads\GCOS-Win11一键启动包`（当前实际可用参考目录为桌面同名文件夹）
+  - 如实披露历史缺失源：`<USER_HOME>\Downloads\GCOS-Win11一键启动包`（当前实际可用参考目录为桌面同名文件夹）
 
 ---
 

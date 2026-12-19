@@ -7,7 +7,7 @@
 推荐先重命名，保留可恢复性：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
+<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312
 ```
 
 改名示例：
@@ -23,13 +23,13 @@ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
 如果只想移除包但保留 venv：
 
 ```bash
-"E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe" -m pip uninstall -y psycopg2-binary
+"<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe" -m pip uninstall -y psycopg2-binary
 ```
 
 该命令只影响隔离 venv，不影响系统 Python。执行后可用：
 
 ```bash
-"E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe" -m pip show psycopg2-binary
+"<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe" -m pip show psycopg2-binary
 ```
 
 预期为未找到包。
@@ -39,17 +39,17 @@ E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
 仅在创始人明确批准后执行。建议先把整个目录移入回收站或备份位置，不要直接永久删除：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312
+<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312
 ```
 
-不要删除 `I:/GCOS` 中任何备份快照，也不要删除其他 `.venvs` 内容。
+不要删除 `<BACKUP_ROOT>` 中任何备份快照，也不要删除其他 `.venvs` 内容。
 
 ## 4. Git 防护文件
 
 本任务创建：
 
 ```text
-E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/.gitignore
+<AUTHORITY_WORKSPACE>/.venvs/.gitignore
 ```
 
 内容：
@@ -76,7 +76,7 @@ docs/recovery/post-zip-history/GCOS_MVP05_S2_CREDGEN_PYTHON_ENV_PREP_001/
 不需要。未修改：
 
 ```text
-C:/Users/Administrator/AppData/Local/Programs/Python/Python312
+<USER_HOME>/AppData/Local/Programs/Python/Python312
 系统 PATH
 全局 pip
 ```

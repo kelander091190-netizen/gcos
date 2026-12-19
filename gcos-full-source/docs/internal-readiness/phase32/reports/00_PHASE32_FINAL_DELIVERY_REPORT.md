@@ -117,9 +117,9 @@ SKIP 未计为 PASS；无改测试断言制造 PASS。
   - HEAD 稳定表达（禁止把历史 HEAD 写成当前 HEAD）：`19fcf08`/`0e39d6f`/`6e40888` 均为**历史提交**，不再是当前 HEAD；本轮修复前实测 main HEAD = `f3025a4`（2026-12-13 21:12 REST 实读）；本轮一致性审计修复的同步 commit 以 GitHub main 实读为准，不在正文写死新 SHA，避免自引用循环。
   - 远端 `list_commits`/`get_file_contents`/REST 父链读回核验 PASS；远端 Manifest WG32-06 行 = `5054a93c...`，与本地同字节、56/56 自洽。
   - 写入通道偏差（如实）：GitHub MCP `push_files`/`create_or_update_file` 均 403 只读，改用本机已授权 git 通道 `git push`，PUSH EXIT=0，未伪造 SHA。详见 `reports/GITHUB_DELIVERY_REPORT.md`。
-- CURRENT 滚动备份：`I:\GCOS\CURRENT`（retention=1，滚动无历史栈）。纳入文件数与 `includedBytes` 均为**动态总量口径**（按备份脚本相同排除规则逐文件 `Length` 求和，证据 `MEASURE_CURRENT_TRUTH.ps1`），**权威实测值以 `BACKUP_METADATA.json` 为准**（不在正文硬编码会随报告自身字节变化而失效的数值）。全量备份基线为 969,265,927 bytes；其后每次收尾文件增量同步都会令实测总量高于该基线（差额 = 收尾文件字节增量），基线值不得冒充当前实测值。源/staging hash manifest 各 58,236 行、同字节（19 瞬态文件不在清单内，属正常口径差）；keyFiles **44/44 PASS**（含 10 项 Phase32 关键文件）。证据 `I:\GCOS\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`、`MEASURE_CURRENT_TRUTH.ps1`。
+- CURRENT 滚动备份：`<BACKUP_ROOT>\CURRENT`（retention=1，滚动无历史栈）。纳入文件数与 `includedBytes` 均为**动态总量口径**（按备份脚本相同排除规则逐文件 `Length` 求和，证据 `MEASURE_CURRENT_TRUTH.ps1`），**权威实测值以 `BACKUP_METADATA.json` 为准**（不在正文硬编码会随报告自身字节变化而失效的数值）。全量备份基线为 969,265,927 bytes；其后每次收尾文件增量同步都会令实测总量高于该基线（差额 = 收尾文件字节增量），基线值不得冒充当前实测值。源/staging hash manifest 各 58,236 行、同字节（19 瞬态文件不在清单内，属正常口径差）；keyFiles **44/44 PASS**（含 10 项 Phase32 关键文件）。证据 `<BACKUP_ROOT>\UPDATE_CURRENT.log`、`BACKUP_METADATA.json`、`MEASURE_CURRENT_TRUTH.ps1`。
   - **统计口径说明**：`includedBytes` = CURRENT 中所有纳入文件 `Length` 之和（动态总量口径，UPDATE_CURRENT.ps1 第 304/314 行），非抽象基线；`excludedFiles/excludedBytes`（17,479 / 6,480,594,596）为全量备份时对**源目录**的排除统计，CURRENT 内不含被排除文件故实测为 0，属口径差异、非错误。`lastUpdatedAt` 反映最近一次 CURRENT 同步的真实时刻。
-- 恢复抽样：`RESTORE_VERIFY.ps1` 实测 **35/35 PASS**（26 项历史样本 + 9 项 Phase32 样本，含三个收尾文件），failCount=0，样本无重复、无跳过，临时目录已清理。证据 `I:\GCOS\RESTORE_VERIFICATION.json`/`.tsv`。
+- 恢复抽样：`RESTORE_VERIFY.ps1` 实测 **35/35 PASS**（26 项历史样本 + 9 项 Phase32 样本，含三个收尾文件），failCount=0，样本无重复、无跳过，临时目录已清理。证据 `<BACKUP_ROOT>\RESTORE_VERIFICATION.json`/`.tsv`。
 - 独立审计：`reports/11_INDEPENDENT_AUDIT.md`。
 - 最终门禁全表（已填充真实结果）：`reports/GATES_TEMPLATE.md`。
 

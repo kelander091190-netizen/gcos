@@ -11,8 +11,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(r"E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127")
-GCOS = Path(r"I:\GCOS")
+SRC = Path(r"<AUTHORITY_WORKSPACE>")
+GCOS = Path(r"<BACKUP_ROOT>")
 CUR = GCOS / "CURRENT"
 EV = SRC / "docs/internal-readiness/phase36-37/E_SECURITY_RELIABILITY/evidence"
 QA_EV = SRC / "docs/internal-readiness/phase36-37/F_QA_AUDIT/evidence"
@@ -127,7 +127,7 @@ def main() -> int:
     emit("  the successful retry 21_PRE_SNAPSHOT.log contains SNAPSHOT_DONE/keyFiles=44/missing=0.")
     emit("  ATTEMPT1 fullsync log is UTF-16 and ends at Get-FileHash read error before atomic swap.")
     emit("  ATTEMPT2 log is UTF-16 outside E/CURRENT with start line only and no completion/EXITCODE marker.")
-    emit("  ATTEMPT3 archived log is byte-identical to the live I:/GCOS/FULLSYNC_ATTEMPT3.log and EXITCODE=0.")
+    emit("  ATTEMPT3 archived log is byte-identical to the live <BACKUP_ROOT>/FULLSYNC_ATTEMPT3.log and EXITCODE=0.")
 
     # 2. metadata / TSV / authoritative compare supporting fields
     emit("\n## 2. Metadata and authoritative-manifest supporting fields")

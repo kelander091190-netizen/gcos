@@ -2,7 +2,7 @@
 
 - 执行人：security-lead
 - 原始结果：`evidence/security/secret_scan_result.json`（同目录）
-- 扫描根：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- 扫描根：`<AUTHORITY_WORKSPACE>`
 - 排除目录：`node_modules`、`.next*`、`.venvs`、`.git`、`dist`、`coverage`、`__pycache__`、`.workbuddy`、`dist_pre_consolidated_20261205`（并跳过 symlink/junction 与 >2MB 文件）
 
 ## 1. 方法（可复现）

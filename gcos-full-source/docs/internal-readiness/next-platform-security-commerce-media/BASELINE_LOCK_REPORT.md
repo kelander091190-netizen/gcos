@@ -1,7 +1,7 @@
 # BASELINE_LOCK_REPORT — GCOS-NEXT-PLATFORM-SECURITY-COMMERCE-AND-MEDIA-CLOSURE-001
 
 - 生成时间：2026-12-16 11:4x +08:00（执行开始时实测）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（无 `.git`；Git 交付在克隆 `C:\Users\Administrator\gcos_git_work\gcos_remediation_clone\gcos-full-source`）
+- 权威工作区：`<AUTHORITY_WORKSPACE>`（无 `.git`；Git 交付在克隆 `<USER_HOME>\gcos_git_work\gcos_remediation_clone\gcos-full-source`）
 - 唯一交付分支：`delivery/full-source-20261214`；`main` 只读
 
 ## 1. Git 基线（实测）
@@ -43,7 +43,7 @@
 - 冻结源码：`apps/api/src/auth/session.guard.ts`、`apps/api/src/platform/platform.guard.ts`、`packages/contracts/src/payment-state-machine.ts`。
 - 历史 Migration `0001`–`0060` 及其 Down 文件**一律不改**（本阶段只允许**追加**新编号 Migration）；`docs/MIGRATION_LEDGER_*` 权威账本不得擅自修改。
 - 生产数据库、生产 Migration、生产部署、真实资金/真实 Provider/真实社交 OAuth 与发布：未授权。
-- 备份：唯一 `I:\GCOS\CURRENT` 滚动增量；本阶段禁止新建备份目录/完整副本/删除目标文件。
+- 备份：唯一 `<BACKUP_ROOT>\CURRENT` 滚动增量；本阶段禁止新建备份目录/完整副本/删除目标文件。
 
 ## 3. 技术基线（以仓库真实代码为准，实测）
 
@@ -92,4 +92,4 @@
 
 - 未改 `main`、未强推、未建 PR、未合并、未重写历史。
 - 未执行生产 DB/生产 Migration/部署；未接触真实资金、真实 Provider、真实社交 OAuth、真实身份资料。
-- 未执行任何备份写入；`I:\GCOS\CURRENT` 保持只读，直到本阶段出现真实文件变化并按唯一滚动增量规则同步。
+- 未执行任何备份写入；`<BACKUP_ROOT>\CURRENT` 保持只读，直到本阶段出现真实文件变化并按唯一滚动增量规则同步。

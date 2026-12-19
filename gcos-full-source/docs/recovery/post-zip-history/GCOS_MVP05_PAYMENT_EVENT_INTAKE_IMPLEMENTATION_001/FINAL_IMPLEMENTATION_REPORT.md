@@ -201,7 +201,7 @@ build:packages:  PASS
 ## 8. P0 备份收尾
 
 - 备份 ID：`GCOS_BACKUP_20261202_185442`
-- 路径：`I:/GCOS/GCOS_BACKUP_20261202_185442`
+- 路径：`<BACKUP_ROOT>/GCOS_BACKUP_20261202_185442`
 - 模式：`NON_DESTRUCTIVE`，只新增、不删除、不 prune
 - 文件数：10,980
 - 总字节：1,100,581,265

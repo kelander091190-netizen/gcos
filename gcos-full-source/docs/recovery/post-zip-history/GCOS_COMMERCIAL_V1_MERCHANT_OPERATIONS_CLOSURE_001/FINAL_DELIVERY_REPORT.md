@@ -207,7 +207,7 @@ checked=130 pass=130 intentional_changes=7 failures=0
 
 ## 8. P0 备份状态
 
-完整 P0 备份到 `I:/GCOS` **BLOCKED**：`I:` 磁盘 158G 已用、仅剩 639M，备份在 `shutil.copy2()` 阶段报 `WinError 112 磁盘空间不足`，未产生正式 backup ID。未删除或 prune 任何历史备份。
+完整 P0 备份到 `<BACKUP_ROOT>` **BLOCKED**：`I:` 磁盘 158G 已用、仅剩 639M，备份在 `shutil.copy2()` 阶段报 `WinError 112 磁盘空间不足`，未产生正式 backup ID。未删除或 prune 任何历史备份。
 
 已生成 E 盘交付快照作为保全：`GCOS_COMMERCIAL_V1_DELIVERY_SNAPSHOT_20261203_1914.zip`。该快照不是正式 `GCOS_BACKUP_*`。详见 `P0_BACKUP_STATUS.md`。
 
@@ -223,7 +223,7 @@ API BUILD: PASS
 WEB BUILD: PASS
 FROZEN BOUNDARY: 130 PASS / 7 INTENTIONAL CHANGES / 0 FAIL
 DELIVERY SHA256 MANIFEST: 44/44 OK
-FULL P0 BACKUP TO I:/GCOS: BLOCKED (DISK FULL)
+FULL P0 BACKUP TO <BACKUP_ROOT>: BLOCKED (DISK FULL)
 E: DELIVERY SNAPSHOT: PASS (NOT A FORMAL GCOS_BACKUP_ID)
 DATABASE / SQL / MIGRATION 0001-0026: NOT EXECUTED THIS PHASE
 REAL PROVIDER / REAL FUNDS / PRODUCTION: NOT STARTED

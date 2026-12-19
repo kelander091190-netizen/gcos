@@ -1,0 +1,38 @@
+--- docs/internal-readiness/phase29/before_snapshot/apps/api/src/website/website.controller.ts	2026-12-12 00:05:13.680418000 +0800
++++ apps/api/src/website/website.controller.ts	2026-12-12 00:14:58.320207100 +0800
+@@ -23,6 +23,7 @@
+   PublishDto,
+   RenamePageDto,
+   ReorderPagesDto,
++  RollbackDto,
+   ImportRegisteredTemplateDto,
+   SaveTemplateDto,
+   UpdateDraftDto,
+@@ -156,9 +157,24 @@
+   }
+ 
+   @Post(':websiteId/rollback')
+-  @ApiOperation({ operationId: 'websiteRollback', summary: 'Rollback to previous release' })
+-  async rollback(@Param('websiteId') websiteId: string, @Req() req: Request) {
+-    const data = await this.websites.rollback(req.auth!.userId, req.auth!.tenantId, websiteId);
++  @ApiOperation({ operationId: 'websiteRollback', summary: 'Rollback to previous or an explicit release' })
++  async rollback(
++    @Param('websiteId') websiteId: string,
++    @Body() dto: RollbackDto,
++    @Req() req: Request,
++  ) {
++    const data = await this.websites.rollback(
++      req.auth!.userId, req.auth!.tenantId, websiteId, dto?.releaseId,
++    );
++    return ok(data, req.requestId);
++  }
++
++  @Get('releases/:releaseId/preview')
++  @ApiOperation({ operationId: 'websiteReleasePreview', summary: 'Read-only preview of an immutable release' })
++  async releasePreview(@Param('releaseId') releaseId: string, @Req() req: Request) {
++    const data = await this.websites.getReleasePreview(
++      req.auth!.userId, req.auth!.tenantId, releaseId,
++    );
+     return ok(data, req.requestId);
+   }
+ 

@@ -1,0 +1,45 @@
+{
+  "task": "GCOS-FIRST-COMMERCIAL-RELEASE-CART-POSTGRES-INTEGRATION-VERIFICATION-002",
+  "status": "STOP - PRECHECK FAILED",
+  "authorization": "FOUNDER APPROVED",
+  "target_database": "gcos_mvp05_s2_test",
+  "target_host": "127.0.0.1",
+  "target_port": 55432,
+  "admin_user": "gcos_test_admin",
+  "app_user": "gcos_app",
+  "migration_sha_precheck": {
+    "status": "PASS",
+    "checked": 5,
+    "matched": 5,
+    "mismatched": 0,
+    "evidence": "FROZEN_SHA_PRECHECK_V2.csv"
+  },
+  "admin_precheck": {
+    "status": "PASS_BY_CONTROL_FLOW",
+    "note": "PREFLIGHT.py reaches app_auth_check() only after admin_checks() completes; formal result file write failed locally afterwards.",
+    "server_version": "16.6 (Debian 16.6-1.pgdg120+1)"
+  },
+  "database_oid": {
+    "status": "VERIFIED_BY_PRIOR_READONLY_TASK",
+    "value": 16385,
+    "current_task_recheck": "NOT_CAPTURED_DUE_TO_LOCAL_EVIDENCE_WRITE_FAILURE"
+  },
+  "cart_structure": {
+    "status": "VERIFIED_BY_PRIOR_READONLY_TASK",
+    "current_task_recheck": "CART_OBJECTS_ASSERTION PASSED BY CONTROL FLOW"
+  },
+  "app_authentication": {
+    "status": "FAIL",
+    "attempts": 2,
+    "classification": "AUTH_FAIL",
+    "exception_class": "OperationalError",
+    "pgcode": null,
+    "retry_after_diagnosis": 0
+  },
+  "writes_executed": false,
+  "fixtures_created": false,
+  "migration_executed": false,
+  "cart_tests_executed": false,
+  "source_modified": false,
+  "stop_condition": "gcos_app authentication failed"
+}

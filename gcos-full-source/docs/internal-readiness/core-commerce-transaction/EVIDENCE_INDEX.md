@@ -51,5 +51,5 @@
 ## 5. 未归档 / 说明
 
 - 被后续运行覆盖的中间日志（QA 首跑 `ORDER_FILE_UNSAFE` 证据、限流重跑等）未全部入本目录；其结论已写入 `END_TO_END_TEST_REPORT.md` 与 `FINAL_DELIVERY_REPORT.md`，本目录仅保留最终与关键失败实况（429）。
-- 备份日志位于 `E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\logs\`（不在本目录，避免证据自引用）。
+- 备份日志位于 `<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\logs\`（不在本目录，避免证据自引用）。
 - 全部文件 SHA-256 见上级目录 `SHA256SUMS.txt`。

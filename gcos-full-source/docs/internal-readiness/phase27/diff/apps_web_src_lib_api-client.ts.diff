@@ -1,0 +1,147 @@
+--- <BACKUP_ROOT>/GCOS_BACKUP_20261211_141434/source_code/apps/web/src/lib/api-client.ts	2026-12-11 02:34:27.604519500 +0800
++++ apps/web/src/lib/api-client.ts	2026-12-11 18:12:45.239770600 +0800
+@@ -8,7 +8,7 @@
+  *
+  * 本文件只做传输归一化，不含任何业务规则、不计算金额、不推导权限。
+  */
+-import { API_PATHS, fillPath, type ApiOperation } from "./api-endpoints";
++import { API_PATHS, fillPath, type ApiOperation } from './api-endpoints';
+ 
+ export interface ApiOk<T> {
+   ok: true;
+@@ -29,15 +29,30 @@
+ export type ApiResult<T> = ApiOk<T> | ApiFail;
+ 
+ /** 演示模式：未连接真实后端时，页面使用带标识的示例数据，绝不以 Mock 冒充成功。 */
+-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "/api/v1";
+-export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
++export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '/api/v1';
++export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
+ 
+-function apiFail(
+-  code: string,
+-  message: string,
+-  requestId = "client",
+-  retryable = false
+-): ApiFail {
++/**
++ * P27-FIX-02: resolve the API base for the current runtime.
++ * - Browser: keep the relative base so the same-origin Next rewrite
++ *   (/api/:path* -> API_UPSTREAM) applies and httpOnly cookies are forwarded.
++ * - Server (RSC / getPublicWebsite): a relative fetch has no origin in Node and
++ *   throws, so use an absolute URL built from the server-side API_UPSTREAM.
++ *   When no upstream is configured we keep the relative base (fail-closed:
++ *   surfaces NETWORK_ERROR rather than fabricating data).
++ */
++export function resolveApiBase(): string {
++  if (typeof window !== 'undefined') return API_BASE;
++  const upstream = process.env.API_UPSTREAM;
++  if (upstream && /^https?:\/\//i.test(upstream)) {
++    return `${upstream.replace(/\/+$/, '')}/api/v1`;
++  }
++  const configured = process.env.NEXT_PUBLIC_API_BASE;
++  if (configured && /^https?:\/\//i.test(configured)) return configured;
++  return API_BASE;
++}
++
++function apiFail(code: string, message: string, requestId = 'client', retryable = false): ApiFail {
+   return { ok: false, error: { code, message, request_id: requestId, retryable } };
+ }
+ 
+@@ -48,21 +63,18 @@
+  * - HTTP 错误带信封 → 保留服务端 code / message / request_id / retryable
+  * - HTTP 错误无信封 → HTTP_<status>
+  */
+-export async function apiRequest<T>(
+-  path: string,
+-  init?: RequestInit
+-): Promise<ApiResult<T>> {
++export async function apiRequest<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+   let res: Response;
+   try {
+-    res = await fetch(`${API_BASE}${path.startsWith("/") ? path : `/${path}`}`, {
++    res = await fetch(`${resolveApiBase()}${path.startsWith('/') ? path : `/${path}`}`, {
+       ...init,
+-      credentials: "include",
+-      cache: "no-store",
+-      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
++      credentials: 'include',
++      cache: 'no-store',
++      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+     });
+   } catch (error) {
+     const detail = error instanceof Error ? error.message : String(error);
+-    return apiFail("NETWORK_ERROR", `无法连接服务：${detail}`, "client", true);
++    return apiFail('NETWORK_ERROR', `无法连接服务：${detail}`, 'client', true);
+   }
+ 
+   let body: unknown;
+@@ -72,17 +84,17 @@
+     // 网关/上游不可用时常返回 HTML 错误页，这不是「空业务结果」，要单独区分
+     if (res.status >= 500) {
+       return apiFail(
+-        "UPSTREAM_UNAVAILABLE",
++        'UPSTREAM_UNAVAILABLE',
+         `上游服务未响应（HTTP ${res.status}），请确认 GCOS API 已启动`,
+-        "client",
+-        true
++        'client',
++        true,
+       );
+     }
+     return apiFail(
+-      "MALFORMED_RESPONSE",
++      'MALFORMED_RESPONSE',
+       `服务返回了无法解析的响应（HTTP ${res.status}）`,
+-      "client",
+-      false
++      'client',
++      false,
+     );
+   }
+ 
+@@ -95,7 +107,7 @@
+       error: {
+         code: envelope.error.code,
+         message: envelope.error.message || `请求失败（HTTP ${res.status}）`,
+-        request_id: envelope.error.request_id || "client",
++        request_id: envelope.error.request_id || 'client',
+         retryable: envelope.error.retryable ?? res.status >= 500,
+       },
+     };
+@@ -104,29 +116,28 @@
+   return apiFail(
+     `HTTP_${res.status}`,
+     `请求失败（HTTP ${res.status}）`,
+-    "client",
+-    res.status >= 500 || res.status === 429
++    'client',
++    res.status >= 500 || res.status === 429,
+   );
+ }
+ 
+-export const apiGet = <T>(path: string) =>
+-  apiRequest<T>(path, { method: "GET" });
++export const apiGet = <T>(path: string) => apiRequest<T>(path, { method: 'GET' });
+ 
+ export const apiPost = <T>(path: string, body?: unknown) =>
+   apiRequest<T>(path, {
+-    method: "POST",
++    method: 'POST',
+     body: body === undefined ? undefined : JSON.stringify(body),
+   });
+ 
+ export const apiPatch = <T>(path: string, body?: unknown) =>
+   apiRequest<T>(path, {
+-    method: "PATCH",
++    method: 'PATCH',
+     body: body === undefined ? undefined : JSON.stringify(body),
+   });
+ 
+ export const apiDelete = <T>(path: string, body?: unknown) =>
+   apiRequest<T>(path, {
+-    method: "DELETE",
++    method: 'DELETE',
+     body: body === undefined ? undefined : JSON.stringify(body),
+   });
+ 

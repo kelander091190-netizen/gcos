@@ -31,6 +31,8 @@ import {
   writeOrderAccessToken,
 } from '@/lib/buyer-order-credential';
 import { formatMoney } from '@/lib/utils';
+import { formatBuyerTime, resolveBuyerLocale, type BuyerLocale } from '../../buyer-localization';
+import { formatBuyerStatus } from '../../buyer-status-locale';
 
 interface BuyerOrder {
   order_no: string;
@@ -59,25 +61,26 @@ interface DownloadView {
 
 type Status = 'need_token' | 'loading' | 'ready' | 'error';
 
-function statusView(status: string): {
+function statusView(status: string, locale: BuyerLocale): {
   label: string;
   tone: 'slate' | 'brand' | 'green' | 'amber' | 'red' | 'blue';
 } {
   switch (status) {
     case 'paid':
-      return { label: '已支付', tone: 'green' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'green' };
     case 'pending_payment':
-      return { label: '待支付', tone: 'amber' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'amber' };
     case 'payment_failed':
-      return { label: '支付失败', tone: 'red' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'red' };
     case 'cancelled':
-      return { label: '已取消', tone: 'slate' };
+      return { label: formatBuyerStatus(status, locale, 'order'), tone: 'slate' };
     default:
       return { label: status, tone: 'slate' };
   }
 }
 
 export default function BuyerOrderPage() {
+  const locale = resolveBuyerLocale(typeof navigator !== 'undefined' ? navigator.language : 'zh-CN');
   const params = useParams<{ orderNo: string }>();
   const orderNo = params?.orderNo ?? '';
   const [token, setToken] = useState('');
@@ -251,7 +254,7 @@ export default function BuyerOrderPage() {
   }
 
   if (!order) return null;
-  const v = statusView(order.status);
+  const v = statusView(order.status, locale);
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
@@ -263,7 +266,7 @@ export default function BuyerOrderPage() {
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink">订单 {order.order_no}</h1>
           <p className="mt-1 font-mono text-[11px] text-slate-400">
-            下单于 {new Date(order.created_at).toISOString().replace('T', ' ').slice(0, 19)} UTC
+            下单于 {formatBuyerTime(order.created_at, locale)}
           </p>
         </div>
         <Badge tone={v.tone}>{v.label}</Badge>
@@ -298,7 +301,7 @@ export default function BuyerOrderPage() {
         <div className="flex items-center justify-between">
           <div className="text-[13px] font-semibold text-ink">下载交付</div>
           <Badge tone={order.can_download ? 'green' : 'amber'}>
-            {order.can_download ? '可下载' : (order.entitlement_status ?? '未授权')}
+            {order.can_download ? formatBuyerStatus('active', locale, 'entitlement') : formatBuyerStatus(order.entitlement_status ?? 'revoked', locale, 'entitlement')}
           </Badge>
         </div>
         {order.can_download ? (

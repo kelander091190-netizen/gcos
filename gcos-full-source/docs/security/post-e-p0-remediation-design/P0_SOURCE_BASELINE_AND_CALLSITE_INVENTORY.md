@@ -6,7 +6,7 @@
 说明：本文件只记录现状，不实施修复。所有路径均相对于工作区根目录 `ROOT`。
 
 ```text
-ROOT = E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+ROOT = <AUTHORITY_WORKSPACE>
 ```
 
 ---

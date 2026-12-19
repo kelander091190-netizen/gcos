@@ -6,8 +6,8 @@
 | 任务性质 | PROJECT CONTINUITY RESTORATION / DOCUMENTATION ONLY / READ ONLY |
 | 优先级 | P0 |
 | 生成日期 | 2026-11-27 |
-| 恢复工作区 | `E:\AI智能\2026-11-27-22-41-29\GCOS_RECOVERY_20261127\`（实际存在，已确认） |
-| 源码工作副本 | `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\`（实际存在，已确认） |
+| 恢复工作区 | `<AUTHORITY_ROOT>/GCOS_RECOVERY\`（实际存在，已确认） |
+| 源码工作副本 | `<AUTHORITY_WORKSPACE>\`（实际存在，已确认） |
 | 本文目录 | `docs/recovery/post-zip-history/`（本任务新建，与既有文档隔离） |
 | 完成含义 | 建立可信历史接续基线；**不等于批准进入下一阶段开发** |
 

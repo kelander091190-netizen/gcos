@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Task #80 — 任务中心浏览器只读与权限态验证（Edge headless；不改业务源码）
 const fs=require('node:fs'), path=require('node:path'), {createRequire}=require('node:module'), {execFileSync}=require('node:child_process');
-const WS='E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127';
+const WS='<AUTHORITY_WORKSPACE>';
 const EV=path.join(WS,'docs/internal-readiness/aftersales-operations-tenant-security/evidence');
 const API='http://127.0.0.1:3103/api/v1', WEB='http://127.0.0.1:3104';
 const {chromium}=createRequire(path.join(WS,'package.json'))('playwright-core');

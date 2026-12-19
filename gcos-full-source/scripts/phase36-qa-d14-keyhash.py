@@ -2,12 +2,12 @@
 """QA-lead INDEPENDENT D14 key-file hash verification.
 
 Recomputes SHA-256 of all 44 BACKUP_CONFIG.keyFiles from BOTH E: authority source
-and I:/GCOS/CURRENT, compares to each other AND to the values recorded in
+and <BACKUP_ROOT>/CURRENT, compares to each other AND to the values recorded in
 KEY_HASH_VERIFICATION.tsv. Does NOT read any security-lead result. Read-only.
 """
 import hashlib, json, os, sys
 
-BACKUP_ROOT = "I:/GCOS"
+BACKUP_ROOT = "<BACKUP_ROOT>"
 CFG = os.path.join(BACKUP_ROOT, "BACKUP_CONFIG.json")
 KEY_TSV = os.path.join(BACKUP_ROOT, "KEY_HASH_VERIFICATION.tsv")
 

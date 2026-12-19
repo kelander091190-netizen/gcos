@@ -1,7 +1,7 @@
 # 11 — GCOS Social 原生板块：统一登录 / 租户 / RBAC 复用补充盘点
 
 > 任务：GCOS-CORE-SOCIAL-INTEGRATION-BASELINE-001（产品约束修正后补充）
-> 性质：严格 READ_ONLY。唯一权威源 `E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`（源码），未连生产库。
+> 性质：严格 READ_ONLY。唯一权威源 `<AUTHORITY_WORKSPACE>`（源码），未连生产库。
 > 产品约束（创始人已明确）：**GCOS Social 是 GCOS 原生业务板块，不是独立应用/独立 SaaS/独立登录门户；商户从 GCOS 统一后台进入 Social，无独立注册、无独立登录、无第二套商户身份。独立工作区/仓库仅用于开发隔离。**
 > 标注：`EXISTS_VERIFIED`（源码+证据）/ `NOT_IMPLEMENTED` / `UNKNOWN` / `PROPOSED`（设计建议，当前源码不存在，不得当作已实现）。
 

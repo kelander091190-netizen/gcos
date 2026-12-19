@@ -3,7 +3,7 @@
 TASK: `GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` · 板块 H
 角色: security-lead（本目录唯一所有权）
 基线 HEAD: `1d5b58cda4935b05a58b68177f8ff899f2429ff7`
-权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+权威源: `<AUTHORITY_WORKSPACE>`
 性质: **只读盘点**。未改任何源码/配置，未连生产/真实服务，未执行迁移。
 口径: 不通过 stub guard 宣称生产权限通过；内部接口完备 ≠ 真实外部服务已接；SKIP/Mock/内部模拟不计真实能力。
 
@@ -17,7 +17,7 @@ TASK: `GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` · 板块 H
 | **DTO/ValidationPipe（重点）** | 生产 `tsc`（nest build）`emitDecoratorMetadata:true` + 全局 ValidationPipe 正常；**vitest/esbuild 不发射 file-local DTO 元数据，测试态 class-validator 失效** —— 已实证，详见 §2 |
 | RLS / FORCE RLS / gcos_app | 40 个迁移文件含 ENABLE/FORCE RLS，73 个含 gcos_app；0055 双 GUC 收敛（tenant+user / platform scope+actor）fail-closed；**双 GUC 口径收敛属 db-lead，本板块只审计** |
 | 异步基础设施 | MinIO/BullMQ/ClamAV/扫描队列/outbox/通知偏好**内部接口完备且 fail-closed**；真实外部服务（S3/ClamAV/邮件/短信/Redis 常驻）未接或隔离模拟 |
-| 备份与恢复 | 制度双区（E 源 / I:\GCOS），CURRENT=58885 文件/1162517685 字节，35/35 恢复 PASS；`GCOS_BACKUP_20261215_021217` 归档包完整（103460 文件）|
+| 备份与恢复 | 制度双区（E 源 / <BACKUP_ROOT>），CURRENT=58885 文件/1162517685 字节，35/35 恢复 PASS；`GCOS_BACKUP_20261215_021217` 归档包完整（103460 文件）|
 | 可内部修复 | DTO 测试态元数据（构建/测试配置）、stub guard 标注、错误体泄露、限流代理配置等（详见 §6）|
 | 需授权/外部 | MFA enforce、真实 ClamAV/S3/邮件/短信/KYB/Provider、RTO/RPO 灾备演练 |
 
@@ -97,10 +97,10 @@ TASK: `GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` · 板块 H
 
 ## 4. 备份与恢复 + 灾备连续性（OPS-005）
 
-- 制度：`I:/GCOS/BACKUP_CONFIG.json`（mode=RUNNABLE_RECOVERY_MIRROR、retention=1、sourceRoot=E 权威工作区、currentName=CURRENT、44 keyFiles）；双区（E 源开发 + I:\GCOS 备份），禁止反向覆盖。
-- 恢复点 CURRENT：`I:/GCOS/BACKUP_METADATA.json` lastUpdatedAt=2026-12-14T05:25:27，`includedFiles=58885`、`includedBytes=1162517685`、`keyFilesVerified=44`。
-- 恢复验证：`I:/GCOS/RESTORE_VERIFICATION.json` verifiedAt=2026-12-14T05:26:34，`sampleCount=35`、`passCount=35`、`failCount=0`。
-- 归档包 `GCOS_BACKUP_20261215_021217`：`I:/GCOS/GCOS_BACKUP_20261215_021217/`，含 `GCOS_BACKUP_REPORT.md`、`manifests/{BACKUP_META.json,FILE_MANIFEST.csv,GENERATED_FILE_SHA256.csv,RESTORE_SAMPLE.json,SOURCE_INDEX.json}`、`archives/GCOS_ALL_OUTPUTS_20261128.zip`、`website/*.zip`、`restore_instructions/RESTORE.md`、`conversations/CONVERSATION_INDEX.md`；文件总数 103460。**注意：此为归档包（timestamp 命名），与 rolling CURRENT 恢复点是两套机制**；POLICY-004 以 CURRENT 为唯一恢复点。
+- 制度：`<BACKUP_ROOT>/BACKUP_CONFIG.json`（mode=RUNNABLE_RECOVERY_MIRROR、retention=1、sourceRoot=E 权威工作区、currentName=CURRENT、44 keyFiles）；双区（E 源开发 + <BACKUP_ROOT> 备份），禁止反向覆盖。
+- 恢复点 CURRENT：`<BACKUP_ROOT>/BACKUP_METADATA.json` lastUpdatedAt=2026-12-14T05:25:27，`includedFiles=58885`、`includedBytes=1162517685`、`keyFilesVerified=44`。
+- 恢复验证：`<BACKUP_ROOT>/RESTORE_VERIFICATION.json` verifiedAt=2026-12-14T05:26:34，`sampleCount=35`、`passCount=35`、`failCount=0`。
+- 归档包 `GCOS_BACKUP_20261215_021217`：`<BACKUP_ROOT>/GCOS_BACKUP_20261215_021217/`，含 `GCOS_BACKUP_REPORT.md`、`manifests/{BACKUP_META.json,FILE_MANIFEST.csv,GENERATED_FILE_SHA256.csv,RESTORE_SAMPLE.json,SOURCE_INDEX.json}`、`archives/GCOS_ALL_OUTPUTS_20261128.zip`、`website/*.zip`、`restore_instructions/RESTORE.md`、`conversations/CONVERSATION_INDEX.md`；文件总数 103460。**注意：此为归档包（timestamp 命名），与 rolling CURRENT 恢复点是两套机制**；POLICY-004 以 CURRENT 为唯一恢复点。
 - OPS-005 灾备连续性：源码/文档检索未发现成文的 RTO/RPO 指标或跨区灾难恢复演练证据（`RTO/RPO/disaster/continuity` 在 docs 中仅零散 UI 截图/无关命中）。**判定：灾备连续性设计缺失（需 team-lead/dba 定义 RTO/RPO 并演练）**。
 
 ---
@@ -155,4 +155,4 @@ TASK: `GCOS-PLATFORM-INTEGRATION-AND-CAPABILITY-CLOSURE-001` · 板块 H
 - 未通过 stub guard 宣称生产权限通过：所有 guard 判定均区分"内部源码完备"与"生产就绪"。
 - SKIP/Mock/内部模拟（ClamAV 模拟 socket、NOOP 通知、INTERNAL_SIMULATION KYB）如实标注，不计真实能力。
 - `COMMERCIAL_RELEASE=NOT_READY` 不变。
-- 关键证据均可回溯：main.ts/tsconfig/nest-cli、guard 源码、0055 迁移、files/*、ops/*、I:/GCOS 元数据、F_QA_AUDIT 证据日志。
+- 关键证据均可回溯：main.ts/tsconfig/nest-cli、guard 源码、0055 迁移、files/*、ops/*、<BACKUP_ROOT> 元数据、F_QA_AUDIT 证据日志。

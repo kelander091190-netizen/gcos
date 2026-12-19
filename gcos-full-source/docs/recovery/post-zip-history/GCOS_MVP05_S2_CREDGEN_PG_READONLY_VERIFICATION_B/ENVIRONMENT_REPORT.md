@@ -9,11 +9,11 @@
 
 | 项 | 结果 |
 |---|---|
-| 可执行文件 | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312/Scripts/python.exe` |
+| 可执行文件 | `<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312/Scripts/python.exe` |
 | Python 版本 | 3.12.10 |
-| sys.prefix | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/.venvs/credgen-pg312` |
-| base executable | `C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe` |
-| base prefix | `C:/Users/Administrator/AppData/Local/Programs/Python/Python312` |
+| sys.prefix | `<AUTHORITY_WORKSPACE>/.venvs/credgen-pg312` |
+| base executable | `<USER_HOME>/AppData/Local/Programs/Python/Python312/python.exe` |
+| base prefix | `<USER_HOME>/AppData/Local/Programs/Python/Python312` |
 | 系统 Python 修改 | 否 |
 
 ## 2. psycopg2 与 libpq

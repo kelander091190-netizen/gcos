@@ -4,7 +4,7 @@
 
 状态：`PENDING FOUNDER DECISION`
 
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 边界声明：本决策包只进行源码阅读、架构设计、方案比较和文档产出。未修改业务源码，未新增或执行 Migration，未连接数据库，未执行 SQL，未改变 RLS、角色、权限或 DEFINER，未修改冻结语义，未创建正式完整备份包，未接入真实 Provider、真实资金或生产环境。
 

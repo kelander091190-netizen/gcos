@@ -1,0 +1,133 @@
+--- docs/internal-readiness/phase29/before_snapshot/apps/api/src/website/website.service.ts	2026-12-12 00:05:13.558083700 +0800
++++ apps/api/src/website/website.service.ts	2026-12-12 00:14:27.293540200 +0800
+@@ -800,6 +800,20 @@
+       if ((page.rowCount ?? 0) === 0) throw this.notFound('saveDraft');
+       await this.verifyReferences(client, tenantId, validated);
+ 
++      // P29-A1: fail-closed — a version-aware caller must supply a server-derived
++      // baseline. Never silently degrade to an unconditional overwrite.
++      if (dto.requireVersion === true && !dto.baseUpdatedAt) {
++        throw new BadRequestException(
++          JSON.stringify(
++            apiError(
++              'DRAFT_VERSION_REQUIRED',
++              '缺少服务端版本基线，请重新加载页面后再保存',
++              'requireVersion',
++            ),
++          ),
++        );
++      }
++
+       // P28-A2: optimistic concurrency. If the caller supplies a base version,
+       // refuse to overwrite a page that another session changed in the meantime.
+       const currentUpdatedAt = new Date(page.rows[0].updated_at as Date).toISOString();
+@@ -1124,7 +1138,12 @@
+    * the old current into previous). No release/version is modified. The public
+    * index trigger re-syncs within the same transaction.
+    */
+-  async rollback(userId: string, tenantId: string, websiteId: string): Promise<WebsitePublishView> {
++  async rollback(
++    userId: string,
++    tenantId: string,
++    websiteId: string,
++    releaseId?: string,
++  ): Promise<WebsitePublishView> {
+     return withTenant(this.pool, { tenantId, userId }, async (client) => {
+       const pubRow = await client.query(
+         `SELECT * FROM website_publish WHERE website_id=$1 AND tenant_id=$2 FOR UPDATE`,
+@@ -1133,22 +1152,25 @@
+       if ((pubRow.rowCount ?? 0) === 0) throw this.notFound('rollback');
+       const current = (pubRow.rows[0].current_release_id as string | null) ?? null;
+       const previous = (pubRow.rows[0].previous_release_id as string | null) ?? null;
+-      if (!previous) {
++      // P29-D3: an explicit target release wins; otherwise use previous_release_id.
++      const target = releaseId ?? previous;
++      if (!target) {
+         throw new BadRequestException(
+           JSON.stringify(
+             apiError('WEBSITE_NO_PUBLISH', 'No previous release to roll back to', 'rollback'),
+           ),
+         );
+       }
+-      // Verify the previous release exists and belongs to this website (RLS).
++      // Verify the target release exists, is immutable and belongs to this website (RLS).
+       const rel = await client.query(
+-        `SELECT id FROM website_release WHERE id=$1 AND tenant_id=$2 AND website_id=$3`,
+-        [previous, tenantId, websiteId],
++        `SELECT id FROM website_release
++          WHERE id=$1 AND tenant_id=$2 AND website_id=$3 AND immutable=TRUE`,
++        [target, tenantId, websiteId],
+       );
+       if ((rel.rowCount ?? 0) === 0) {
+         throw new BadRequestException(
+           JSON.stringify(
+-            apiError('WEBSITE_RELEASE_NOT_FOUND', 'Previous release not found', 'rollback'),
++            apiError('WEBSITE_RELEASE_NOT_FOUND', 'Target release not found', 'rollback'),
+           ),
+         );
+       }
+@@ -1157,7 +1179,7 @@
+             SET current_release_id=$3, previous_release_id=$4, status='published',
+                 published_at=now(), last_error=NULL, updated_at=now()
+           WHERE website_id=$1 AND tenant_id=$2 RETURNING *`,
+-        [websiteId, tenantId, previous, current],
++        [websiteId, tenantId, target, current],
+       );
+       await client.query(
+         `UPDATE website SET status='published', updated_at=now()
+@@ -1190,6 +1212,55 @@
+     });
+   }
+ 
++  /**
++   * P29-D2: read-only preview of an immutable historical release. Resolves the
++   * release's version snapshots directly from website_version — never from the
++   * mutable draft. RLS enforces tenant isolation; a foreign/unknown id is 404.
++   */
++  async getReleasePreview(
++    userId: string,
++    tenantId: string,
++    releaseId: string,
++  ): Promise<import('./website.dto').ReleasePreviewView> {
++    return withTenant(this.pool, { tenantId, userId }, async (client) => {
++      const rel = await client.query(
++        `SELECT * FROM website_release WHERE id=$1 AND tenant_id=$2 AND immutable=TRUE`,
++        [releaseId, tenantId],
++      );
++      if ((rel.rowCount ?? 0) === 0) throw this.notFound('getReleasePreview');
++      const release = rel.rows[0];
++      const pairs = (release.pages as Array<{ page_id: string; version_id: string }>) ?? [];
++      const pages: Array<{ page_id: string; version_id: string; blocks: unknown[]; slug?: string; title?: string }> = [];
++      for (const pair of pairs) {
++        const v = await client.query(
++          `SELECT v.blocks, p.slug, p.title
++             FROM website_version v
++             LEFT JOIN website_page p ON p.id = v.page_id AND p.tenant_id = v.tenant_id
++            WHERE v.id=$1 AND v.tenant_id=$2 AND v.page_id=$3 AND v.website_id=$4`,
++          [pair.version_id, tenantId, pair.page_id, release.website_id],
++        );
++        if ((v.rowCount ?? 0) === 0) {
++          // A missing immutable version is a hard integrity failure — fail closed.
++          throw this.notFound('getReleasePreview.version');
++        }
++        pages.push({
++          page_id: pair.page_id,
++          version_id: pair.version_id,
++          blocks: (v.rows[0].blocks as unknown[]) ?? [],
++          ...(v.rows[0].slug ? { slug: v.rows[0].slug as string } : {}),
++          ...(v.rows[0].title ? { title: v.rows[0].title as string } : {}),
++        });
++      }
++      return {
++        ...toReleaseView(release),
++        pages,
++        theme_snapshot: (release.theme_snapshot as Record<string, string>) ?? {},
++        immutable: Boolean(release.immutable),
++        note: (release.note as string | null) ?? null,
++      };
++    });
++  }
++
+   private async nextVersionNo(client: PoolClient, pageId: string): Promise<number> {
+     const r = await client.query(
+       `SELECT COALESCE(MAX(version_no),0)+1 AS next FROM website_version WHERE page_id=$1`,

@@ -1,0 +1,2857 @@
+{
+  "pageCount": 77,
+  "libFunctionCount": 93,
+  "pages": [
+    {
+      "route": "/{locale}/contact",
+      "file": "apps/web/src/app/[locale]/contact/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/{locale}/help/faq",
+      "file": "apps/web/src/app/[locale]/help/faq/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/{locale}/help",
+      "file": "apps/web/src/app/[locale]/help/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/{locale}/legal/{doc}",
+      "file": "apps/web/src/app/[locale]/legal/[doc]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/{locale}",
+      "file": "apps/web/src/app/[locale]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/cart/{cartId}",
+      "file": "apps/web/src/app/cart/[cartId]/page.tsx",
+      "apis": [
+        {
+          "via": "cancelBuyerCart",
+          "paths": [
+            "/buyer/carts/{param}/cancel"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "ensureBuyerCartSession",
+          "paths": [
+            "/buyer/session"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "getBuyerCart",
+          "paths": [
+            "/buyer/carts/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "removeBuyerCartItem",
+          "paths": [
+            "/buyer/carts/{param}/items/{param}?{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "updateBuyerCartItem",
+          "paths": [
+            "/buyer/carts/{param}/items/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "cancelBuyerCart",
+        "ensureBuyerCartSession",
+        "getBuyerCart",
+        "removeBuyerCartItem",
+        "updateBuyerCartItem"
+      ]
+    },
+    {
+      "route": "/cart/recover",
+      "file": "apps/web/src/app/cart/recover/page.tsx",
+      "apis": [
+        {
+          "via": "claimBuyerCart",
+          "paths": [
+            "/buyer/carts/recover/{param}/claim"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "ensureBuyerCartSession",
+          "paths": [
+            "/buyer/session"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "recoverBuyerCarts",
+          "paths": [
+            "/buyer/carts/recover"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "claimBuyerCart",
+        "ensureBuyerCartSession",
+        "recoverBuyerCarts"
+      ]
+    },
+    {
+      "route": "/checkout/{slug}/{productId}",
+      "file": "apps/web/src/app/checkout/[slug]/[productId]/page.tsx",
+      "apis": [
+        {
+          "via": "checkoutWithBuyerSession",
+          "paths": [
+            "/buyer/checkout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-checkout-api.ts"
+        },
+        {
+          "via": "ensureBuyerSession",
+          "paths": [
+            "/buyer/session"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-checkout-api.ts"
+        },
+        {
+          "via": "getPublicProduct",
+          "paths": [
+            "/public/stores/{param}/products/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "prepareBuyerCheckout",
+          "paths": [
+            "/buyer/carts/prepare"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-checkout-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "checkoutWithBuyerSession",
+        "ensureBuyerSession",
+        "getPublicProduct",
+        "prepareBuyerCheckout"
+      ]
+    },
+    {
+      "route": "/contact",
+      "file": "apps/web/src/app/contact/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/dashboard/customers",
+      "file": "apps/web/src/app/dashboard/customers/page.tsx",
+      "apis": [
+        {
+          "via": "listCustomers",
+          "paths": [
+            "/merchant/customers"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "listCustomers",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/disputes",
+      "file": "apps/web/src/app/dashboard/disputes/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/files",
+      "file": "apps/web/src/app/dashboard/files/page.tsx",
+      "apis": [
+        {
+          "via": "getDownloadUrl",
+          "paths": [
+            "/files/{param}/download-url"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "getFile",
+          "paths": [
+            "/files/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listFiles",
+          "paths": [
+            "/files"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listProducts",
+          "paths": [
+            "/products{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "rescanFile",
+          "paths": [
+            "/files/{param}/rescan"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getDownloadUrl",
+        "getFile",
+        "listFiles",
+        "listProducts",
+        "logout",
+        "me",
+        "rescanFile"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment/{orderNo}",
+      "file": "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment",
+      "file": "apps/web/src/app/dashboard/fulfillment/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/notifications",
+      "file": "apps/web/src/app/dashboard/notifications/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/orders/{orderNo}",
+      "file": "apps/web/src/app/dashboard/orders/[orderNo]/page.tsx",
+      "apis": [
+        {
+          "via": "getMerchantOrder",
+          "paths": [
+            "/orders/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getMerchantOrder",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/orders",
+      "file": "apps/web/src/app/dashboard/orders/page.tsx",
+      "apis": [
+        {
+          "via": "listMerchantOrders",
+          "paths": [
+            "/orders{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "listMerchantOrdersPage",
+          "paths": [
+            "/orders/page{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "file": "apps/web/src/app/dashboard/page.tsx",
+      "apis": [
+        {
+          "via": "listMerchantOrders",
+          "paths": [
+            "/orders{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "listProducts",
+          "paths": [
+            "/products{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "overview",
+          "paths": [
+            "/merchant/overview"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "listMerchantOrders",
+        "listProducts",
+        "logout",
+        "me",
+        "overview"
+      ]
+    },
+    {
+      "route": "/dashboard/products/{id}/edit",
+      "file": "apps/web/src/app/dashboard/products/[id]/edit/page.tsx",
+      "apis": [
+        {
+          "via": "getProduct",
+          "paths": [
+            "/products/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getProduct",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/products/{id}",
+      "file": "apps/web/src/app/dashboard/products/[id]/page.tsx",
+      "apis": [
+        {
+          "via": "getDownloadUrl",
+          "paths": [
+            "/files/{param}/download-url"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "getProduct",
+          "paths": [
+            "/products/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listFiles",
+          "paths": [
+            "/files"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getDownloadUrl",
+        "getProduct",
+        "listFiles",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/products/new",
+      "file": "apps/web/src/app/dashboard/products/new/page.tsx",
+      "apis": [
+        {
+          "via": "getMyStore",
+          "paths": [
+            "/store"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getMyStore",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/products",
+      "file": "apps/web/src/app/dashboard/products/page.tsx",
+      "apis": [
+        {
+          "via": "changeProductStatus",
+          "paths": [
+            "/products/{param}/status"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listProducts",
+          "paths": [
+            "/products{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "changeProductStatus",
+        "listProducts",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/refunds",
+      "file": "apps/web/src/app/dashboard/refunds/page.tsx",
+      "apis": [
+        {
+          "via": "getMerchantRefund",
+          "paths": [
+            "/merchant/refunds/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listMerchantRefunds",
+          "paths": [
+            "/merchant/refunds${orderNo ? "
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "requestMerchantRefund",
+          "paths": [
+            "/merchant/refunds"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getMerchantRefund",
+        "listMerchantRefunds",
+        "logout",
+        "me",
+        "requestMerchantRefund"
+      ]
+    },
+    {
+      "route": "/dashboard/reports",
+      "file": "apps/web/src/app/dashboard/reports/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/account",
+      "file": "apps/web/src/app/dashboard/settings/account/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/identity",
+      "file": "apps/web/src/app/dashboard/settings/identity/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/settings",
+      "file": "apps/web/src/app/dashboard/settings/page.tsx",
+      "apis": [
+        {
+          "via": "getMerchantKybStatus",
+          "paths": [
+            "/merchant/kyb/status"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "submitMerchantKyb",
+          "paths": [
+            "/merchant/kyb/submissions"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getMerchantKybStatus",
+        "logout",
+        "me",
+        "submitMerchantKyb"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/profile",
+      "file": "apps/web/src/app/dashboard/settings/profile/page.tsx",
+      "apis": [
+        {
+          "via": "getProfile",
+          "paths": [
+            "/merchant/profile"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "updateProfile",
+          "paths": [
+            "/merchant/profile"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getProfile",
+        "logout",
+        "me",
+        "updateProfile"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/provider",
+      "file": "apps/web/src/app/dashboard/settings/provider/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/team",
+      "file": "apps/web/src/app/dashboard/settings/team/page.tsx",
+      "apis": [
+        {
+          "via": "cancelTeamInvitation",
+          "paths": [
+            "/merchant/team/invitations/{param}/cancel"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "getTeamPermissions",
+          "paths": [
+            "/merchant/team/permissions"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "inviteTeamMember",
+          "paths": [
+            "/merchant/team/invitations"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "listTeamInvitations",
+          "paths": [
+            "/merchant/team/invitations"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "listTeamMembers",
+          "paths": [
+            "/merchant/team/members"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "removeTeamMember",
+          "paths": [
+            "/merchant/team/members/{param}/remove"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "resendTeamInvitation",
+          "paths": [
+            "/merchant/team/invitations/{param}/resend"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        },
+        {
+          "via": "updateTeamMemberRole",
+          "paths": [
+            "/merchant/team/members/{param}/role"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/team-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "cancelTeamInvitation",
+        "getTeamPermissions",
+        "inviteTeamMember",
+        "listTeamInvitations",
+        "listTeamMembers",
+        "logout",
+        "me",
+        "removeTeamMember",
+        "resendTeamInvitation",
+        "updateTeamMemberRole"
+      ]
+    },
+    {
+      "route": "/dashboard/settlement",
+      "file": "apps/web/src/app/dashboard/settlement/page.tsx",
+      "apis": [
+        {
+          "via": "getSettlementCenter",
+          "paths": [
+            "/merchant/settlement/center"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/settlement-api.ts"
+        },
+        {
+          "via": "listSettlementApplications",
+          "paths": [
+            "/merchant/settlement/applications"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/settlement-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getSettlementCenter",
+        "listSettlementApplications",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/store",
+      "file": "apps/web/src/app/dashboard/store/page.tsx",
+      "apis": [
+        {
+          "via": "createStore",
+          "paths": [
+            "/store"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "getMyStore",
+          "paths": [
+            "/store"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "pauseStore",
+          "paths": [
+            "/store/{param}/pause"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "publishStore",
+          "paths": [
+            "/store/{param}/publish"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "resumeStore",
+          "paths": [
+            "/store/{param}/resume"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "updateStore",
+          "paths": [
+            "/store/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "createStore",
+        "getMyStore",
+        "logout",
+        "me",
+        "pauseStore",
+        "publishStore",
+        "resumeStore",
+        "updateStore"
+      ]
+    },
+    {
+      "route": "/dashboard/tickets",
+      "file": "apps/web/src/app/dashboard/tickets/page.tsx",
+      "apis": [
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/transactions",
+      "file": "apps/web/src/app/dashboard/transactions/page.tsx",
+      "apis": [
+        {
+          "via": "getMerchantReviewStatus",
+          "paths": [
+            "/merchant/review-status"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "listMerchantTransactions",
+          "paths": [
+            "/merchant/transactions"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "logout",
+          "paths": [
+            "/auth/logout"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        },
+        {
+          "via": "me",
+          "paths": [
+            "/auth/me"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getMerchantReviewStatus",
+        "listMerchantTransactions",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "route": "/dashboard/website",
+      "file": "apps/web/src/app/dashboard/website/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/help/faq",
+      "file": "apps/web/src/app/help/faq/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/help",
+      "file": "apps/web/src/app/help/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/legal/{doc}",
+      "file": "apps/web/src/app/legal/[doc]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/login",
+      "file": "apps/web/src/app/login/page.tsx",
+      "apis": [
+        {
+          "via": "login",
+          "paths": [
+            "/auth/login"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "login"
+      ]
+    },
+    {
+      "route": "/notifications",
+      "file": "apps/web/src/app/notifications/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/order/{orderNo}",
+      "file": "apps/web/src/app/order/[orderNo]/page.tsx",
+      "apis": [
+        {
+          "via": "cancelPublicOrder",
+          "paths": [
+            "/public/orders/{param}/cancel"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-order-api.ts"
+        },
+        {
+          "via": "getBuyerDownloadUrl",
+          "paths": [
+            "/public/orders/{param}/download-url"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "queryBuyerOrder",
+          "paths": [
+            "/public/orders/{param}/query"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "cancelPublicOrder",
+        "getBuyerDownloadUrl",
+        "queryBuyerOrder"
+      ]
+    },
+    {
+      "route": "/orders",
+      "file": "apps/web/src/app/orders/page.tsx",
+      "apis": [
+        {
+          "via": "cancelPublicOrder",
+          "paths": [
+            "/public/orders/{param}/cancel"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-order-api.ts"
+        },
+        {
+          "via": "getBuyerOrders",
+          "paths": [
+            "/buyer/orders"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-order-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "cancelPublicOrder",
+        "getBuyerOrders"
+      ]
+    },
+    {
+      "route": "/page.tsx",
+      "file": "apps/web/src/app/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/pay/{orderNo}/dispute",
+      "file": "apps/web/src/app/pay/[orderNo]/dispute/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/pay/{orderNo}",
+      "file": "apps/web/src/app/pay/[orderNo]/page.tsx",
+      "apis": [
+        {
+          "via": "mockPay",
+          "paths": [
+            "/public/orders/{param}/pay"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "queryBuyerOrder",
+          "paths": [
+            "/public/orders/{param}/query"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "mockPay",
+        "queryBuyerOrder"
+      ]
+    },
+    {
+      "route": "/platform/audit",
+      "file": "apps/web/src/app/platform/audit/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/disputes/{id}",
+      "file": "apps/web/src/app/platform/disputes/[id]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/disputes",
+      "file": "apps/web/src/app/platform/disputes/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/identity/cases",
+      "file": "apps/web/src/app/platform/identity/cases/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/ledger",
+      "file": "apps/web/src/app/platform/ledger/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/login",
+      "file": "apps/web/src/app/platform/login/page.tsx",
+      "apis": [
+        {
+          "via": "platformLogin",
+          "paths": [
+            "/platform/auth/login"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/platform-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "platformLogin"
+      ]
+    },
+    {
+      "route": "/platform/merchants/{id}",
+      "file": "apps/web/src/app/platform/merchants/[id]/page.tsx",
+      "apis": [
+        {
+          "via": "platformMe",
+          "paths": [
+            "/platform/audit?limit={param}",
+            "/platform/auth/me",
+            "/platform/dashboard",
+            "/platform/ledger",
+            "/platform/ledger/projection${suffix ? ",
+            "/platform/merchant-reviews",
+            "/platform/merchant-reviews/{param}/decide",
+            "/platform/merchants/{param}",
+            "/platform/merchants/{param}/status",
+            "/platform/merchants?search={param}",
+            "/platform/orders/{param}/detail",
+            "/platform/orders?status={param}",
+            "/platform/products",
+            "/platform/refunds${tenantId ? ",
+            "/platform/refunds/{param}/decision",
+            "/platform/refunds/{param}/resolve-unknown",
+            "/platform/refunds/{param}/review",
+            "/platform/refunds/{param}/submit",
+            "/platform/risk",
+            "/platform/stores"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/platform-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "platformMe"
+      ]
+    },
+    {
+      "route": "/platform/merchants",
+      "file": "apps/web/src/app/platform/merchants/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/notifications",
+      "file": "apps/web/src/app/platform/notifications/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/orders/{orderNo}",
+      "file": "apps/web/src/app/platform/orders/[orderNo]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/orders",
+      "file": "apps/web/src/app/platform/orders/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform",
+      "file": "apps/web/src/app/platform/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/products",
+      "file": "apps/web/src/app/platform/products/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/reconciliation",
+      "file": "apps/web/src/app/platform/reconciliation/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/refunds",
+      "file": "apps/web/src/app/platform/refunds/page.tsx",
+      "apis": [
+        {
+          "via": "platformMe",
+          "paths": [
+            "/platform/audit?limit={param}",
+            "/platform/auth/me",
+            "/platform/dashboard",
+            "/platform/ledger",
+            "/platform/ledger/projection${suffix ? ",
+            "/platform/merchant-reviews",
+            "/platform/merchant-reviews/{param}/decide",
+            "/platform/merchants/{param}",
+            "/platform/merchants/{param}/status",
+            "/platform/merchants?search={param}",
+            "/platform/orders/{param}/detail",
+            "/platform/orders?status={param}",
+            "/platform/products",
+            "/platform/refunds${tenantId ? ",
+            "/platform/refunds/{param}/decision",
+            "/platform/refunds/{param}/resolve-unknown",
+            "/platform/refunds/{param}/review",
+            "/platform/refunds/{param}/submit",
+            "/platform/risk",
+            "/platform/stores"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/platform-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "platformMe"
+      ]
+    },
+    {
+      "route": "/platform/reports",
+      "file": "apps/web/src/app/platform/reports/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/risk",
+      "file": "apps/web/src/app/platform/risk/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/roles",
+      "file": "apps/web/src/app/platform/roles/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/settings",
+      "file": "apps/web/src/app/platform/settings/page.tsx",
+      "apis": [
+        {
+          "via": "platformMe",
+          "paths": [
+            "/platform/audit?limit={param}",
+            "/platform/auth/me",
+            "/platform/dashboard",
+            "/platform/ledger",
+            "/platform/ledger/projection${suffix ? ",
+            "/platform/merchant-reviews",
+            "/platform/merchant-reviews/{param}/decide",
+            "/platform/merchants/{param}",
+            "/platform/merchants/{param}/status",
+            "/platform/merchants?search={param}",
+            "/platform/orders/{param}/detail",
+            "/platform/orders?status={param}",
+            "/platform/products",
+            "/platform/refunds${tenantId ? ",
+            "/platform/refunds/{param}/decision",
+            "/platform/refunds/{param}/resolve-unknown",
+            "/platform/refunds/{param}/review",
+            "/platform/refunds/{param}/submit",
+            "/platform/risk",
+            "/platform/stores"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/platform-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "platformMe"
+      ]
+    },
+    {
+      "route": "/platform/stores",
+      "file": "apps/web/src/app/platform/stores/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/system",
+      "file": "apps/web/src/app/platform/system/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/tickets/{id}",
+      "file": "apps/web/src/app/platform/tickets/[id]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/tickets",
+      "file": "apps/web/src/app/platform/tickets/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/platform/users",
+      "file": "apps/web/src/app/platform/users/page.tsx",
+      "apis": [
+        {
+          "via": "platformMe",
+          "paths": [
+            "/platform/audit?limit={param}",
+            "/platform/auth/me",
+            "/platform/dashboard",
+            "/platform/ledger",
+            "/platform/ledger/projection${suffix ? ",
+            "/platform/merchant-reviews",
+            "/platform/merchant-reviews/{param}/decide",
+            "/platform/merchants/{param}",
+            "/platform/merchants/{param}/status",
+            "/platform/merchants?search={param}",
+            "/platform/orders/{param}/detail",
+            "/platform/orders?status={param}",
+            "/platform/products",
+            "/platform/refunds${tenantId ? ",
+            "/platform/refunds/{param}/decision",
+            "/platform/refunds/{param}/resolve-unknown",
+            "/platform/refunds/{param}/review",
+            "/platform/refunds/{param}/submit",
+            "/platform/risk",
+            "/platform/stores"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/platform-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "platformMe"
+      ]
+    },
+    {
+      "route": "/refunds",
+      "file": "apps/web/src/app/refunds/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/register",
+      "file": "apps/web/src/app/register/page.tsx",
+      "apis": [
+        {
+          "via": "register",
+          "paths": [
+            "/auth/register"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/auth-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "register"
+      ]
+    },
+    {
+      "route": "/s/{slug}",
+      "file": "apps/web/src/app/s/[slug]/page.tsx",
+      "apis": [
+        {
+          "via": "getPublicStore",
+          "paths": [
+            "/public/stores/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "listPublicProducts",
+          "paths": [
+            "/public/stores/{param}/products${suffix ? "
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "getPublicStore",
+        "listPublicProducts"
+      ]
+    },
+    {
+      "route": "/s/{slug}/products/{id}",
+      "file": "apps/web/src/app/s/[slug]/products/[id]/page.tsx",
+      "apis": [
+        {
+          "via": "ensureBuyerCartSession",
+          "paths": [
+            "/buyer/session"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        },
+        {
+          "via": "getPublicProduct",
+          "paths": [
+            "/public/stores/{param}/products/{param}"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/order-api.ts"
+        },
+        {
+          "via": "prepareBuyerCart",
+          "paths": [
+            "/buyer/carts/prepare"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "source": "apps/web/src/lib/buyer-cart-api.ts"
+        }
+      ],
+      "importedApiFunctions": [
+        "ensureBuyerCartSession",
+        "getPublicProduct",
+        "prepareBuyerCart"
+      ]
+    },
+    {
+      "route": "/support/new",
+      "file": "apps/web/src/app/support/new/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/support/tickets",
+      "file": "apps/web/src/app/support/tickets/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/w/{slug}/{pageSlug}",
+      "file": "apps/web/src/app/w/[slug]/[pageSlug]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    },
+    {
+      "route": "/w/{slug}",
+      "file": "apps/web/src/app/w/[slug]/page.tsx",
+      "apis": [],
+      "importedApiFunctions": []
+    }
+  ],
+  "libFunctions": {
+    "register": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/auth/register"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "login": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/auth/login"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "logout": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/auth/logout"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "me": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/auth/me"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "overview": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/overview"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getProfile": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/profile"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listCustomers": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/customers"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateProfile": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/profile"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMyStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "publishStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store/{param}/publish"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "pauseStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store/{param}/pause"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "resumeStore": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/store/{param}/resume"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listProducts": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/products{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getProduct": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/products/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createProduct": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/products"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateProduct": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/products/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "changeProductStatus": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/products/{param}/status"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listFiles": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getFile": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createUploadIntent": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files/upload-intent"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "confirmUpload": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files/{param}/confirm"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getDownloadUrl": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files/{param}/download-url"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "rescanFile": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/files/{param}/rescan"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listMerchantRefunds": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/refunds${orderNo ? "
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "requestMerchantRefund": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/refunds"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMerchantRefund": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/refunds/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listMerchantTransactions": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/transactions"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMerchantReviewStatus": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/review-status"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMerchantKybStatus": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/kyb/status"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "submitMerchantKyb": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/kyb/submissions"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMerchantKybHistory": {
+      "file": "apps/web/src/lib/auth-api.ts",
+      "paths": [
+        "/merchant/kyb/history"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "ensureBuyerCartSession": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/session"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "prepareBuyerCart": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/prepare"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getBuyerCart": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "addBuyerCartItem": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/{param}/items"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateBuyerCartItem": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/{param}/items/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "removeBuyerCartItem": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/{param}/items/{param}?{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "cancelBuyerCart": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/{param}/cancel"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "recoverBuyerCarts": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/recover"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "claimBuyerCart": {
+      "file": "apps/web/src/lib/buyer-cart-api.ts",
+      "paths": [
+        "/buyer/carts/recover/{param}/claim"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "ensureBuyerSession": {
+      "file": "apps/web/src/lib/buyer-checkout-api.ts",
+      "paths": [
+        "/buyer/session"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "prepareBuyerCheckout": {
+      "file": "apps/web/src/lib/buyer-checkout-api.ts",
+      "paths": [
+        "/buyer/carts/prepare"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "checkoutWithBuyerSession": {
+      "file": "apps/web/src/lib/buyer-checkout-api.ts",
+      "paths": [
+        "/buyer/checkout"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getBuyerOrders": {
+      "file": "apps/web/src/lib/buyer-order-api.ts",
+      "paths": [
+        "/buyer/orders"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "cancelPublicOrder": {
+      "file": "apps/web/src/lib/buyer-order-api.ts",
+      "paths": [
+        "/public/orders/{param}/cancel"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getPublicStore": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/stores/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listPublicProducts": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/stores/{param}/products${suffix ? "
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getPublicProduct": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/stores/{param}/products/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createOrder": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/orders"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "mockPay": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/orders/{param}/pay"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "queryBuyerOrder": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/orders/{param}/query"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getBuyerDownloadUrl": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/public/orders/{param}/download-url"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listMerchantOrders": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/orders{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listMerchantOrdersPage": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/orders/page{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getMerchantOrder": {
+      "file": "apps/web/src/lib/order-api.ts",
+      "paths": [
+        "/orders/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "platformLogin": {
+      "file": "apps/web/src/lib/platform-api.ts",
+      "paths": [
+        "/platform/auth/login"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "platformLogout": {
+      "file": "apps/web/src/lib/platform-api.ts",
+      "paths": [
+        "/platform/auth/logout"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "platformMe": {
+      "file": "apps/web/src/lib/platform-api.ts",
+      "paths": [
+        "/platform/audit?limit={param}",
+        "/platform/auth/me",
+        "/platform/dashboard",
+        "/platform/ledger",
+        "/platform/ledger/projection${suffix ? ",
+        "/platform/merchant-reviews",
+        "/platform/merchant-reviews/{param}/decide",
+        "/platform/merchants/{param}",
+        "/platform/merchants/{param}/status",
+        "/platform/merchants?search={param}",
+        "/platform/orders/{param}/detail",
+        "/platform/orders?status={param}",
+        "/platform/products",
+        "/platform/refunds${tenantId ? ",
+        "/platform/refunds/{param}/decision",
+        "/platform/refunds/{param}/resolve-unknown",
+        "/platform/refunds/{param}/review",
+        "/platform/refunds/{param}/submit",
+        "/platform/risk",
+        "/platform/stores"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getSettlementCenter": {
+      "file": "apps/web/src/lib/settlement-api.ts",
+      "paths": [
+        "/merchant/settlement/center"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listSettlementApplications": {
+      "file": "apps/web/src/lib/settlement-api.ts",
+      "paths": [
+        "/merchant/settlement/applications"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createSettlementApplication": {
+      "file": "apps/web/src/lib/settlement-api.ts",
+      "paths": [
+        "/merchant/settlement/applications"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listTeamMembers": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/members"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listTeamInvitations": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/invitations"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getTeamPermissions": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/permissions"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "inviteTeamMember": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/invitations"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "acceptTeamInvitation": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/invitations/accept"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "resendTeamInvitation": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/invitations/{param}/resend"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "cancelTeamInvitation": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/invitations/{param}/cancel"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateTeamMemberRole": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/members/{param}/role"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "removeTeamMember": {
+      "file": "apps/web/src/lib/team-api.ts",
+      "paths": [
+        "/merchant/team/members/{param}/remove"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listPages": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/pages"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getPage": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/pages/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "saveDraft": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/pages/{param}/draft"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getPublish": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/publish"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "publishWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/publish"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "unpublishWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/unpublish"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "rollbackWebsite": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/rollback"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listReleases": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/releases"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "createPage": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/pages"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "renamePage": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/pages/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "deletePage": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/pages/{param}"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "reorderPages": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/pages/reorder"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "setHomePage": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/pages/{param}/home"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "getSettings": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/settings"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "updateSettings": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/settings"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "listThemePresets": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/theme-presets"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "exportTemplate": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/template/export"
+      ],
+      "methods": [
+        "GET"
+      ]
+    },
+    "importTemplate": {
+      "file": "apps/web/src/lib/website-api.ts",
+      "paths": [
+        "/website/{param}/template/import"
+      ],
+      "methods": [
+        "GET"
+      ]
+    }
+  }
+}

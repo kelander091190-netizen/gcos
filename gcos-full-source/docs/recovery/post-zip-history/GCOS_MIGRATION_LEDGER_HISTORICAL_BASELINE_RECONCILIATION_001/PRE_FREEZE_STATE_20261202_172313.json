@@ -1,0 +1,590 @@
+{
+  "evidence_type": "HISTORICAL_BASELINE_PRE_FREEZE_STATE",
+  "task": "GCOS-MIGRATION-LEDGER-HISTORICAL-BASELINE-RECONCILIATION-001",
+  "captured_at": "2026-12-02T17:24:10+08:00",
+  "target_database": "gcos_mvp05_rt_down_test",
+  "database_identity": {
+    "current_database": "gcos_mvp05_rt_down_test",
+    "current_user": "gcos_test_admin",
+    "session_user": "gcos_test_admin",
+    "server_version": "PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit",
+    "server_address": "172.17.0.2/32",
+    "server_port": 5432
+  },
+  "frozen_dump": {
+    "path": "<AUTHORITY_WORKSPACE>/docs/recovery/post-zip-history/GCOS_MIGRATION_LEDGER_HISTORICAL_BASELINE_RECONCILIATION_001/backups/HISTORICAL_BASELINE_PRE_FREEZE_20261202_172313.dump",
+    "bytes": 297001,
+    "sha256": "f1fef0c9a26c74f63f6cd336c69b79615ebe9ed7a4f16effcf162235685e9693"
+  },
+  "counts": {
+    "registry_v2": 48,
+    "current_v2": 24,
+    "applied_v2": 24,
+    "attempt_v2": 1,
+    "legacy_applied": 24
+  },
+  "states": {
+    "attempt_status_counts": [
+      {
+        "attempt_status": "ATTEMPTING",
+        "n": 1
+      }
+    ],
+    "current_direction_counts": [
+      {
+        "direction": "UP",
+        "generation": 1,
+        "n": 24
+      }
+    ]
+  },
+  "attempt_v2": [
+    {
+      "attempt_id": 1,
+      "migration_id": "0022_bridge_quote_optional",
+      "direction": "DOWN",
+      "generation": 2,
+      "file_sha256": "0a2c534a845e33ab3b6006ff3ab6be6bc5e21cf9944b919b6b9fe1e43254a7c5",
+      "attempt_status": "ATTEMPTING",
+      "transaction_result": "UNKNOWN",
+      "started_at": "2026-12-02 08:58:45.394877+00:00",
+      "finished_at": null,
+      "sqlstate": null,
+      "error_message": null,
+      "evidence_ref": "V2-DB-gcos_mvp05_rt_down_test:0022_bridge_quote_optional:DOWN",
+      "operator": "gcos_test_admin",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_evidence_ref": null,
+      "evidence_sha256": null
+    }
+  ],
+  "current_v2": [
+    {
+      "migration_id": "0001_auth_tenant",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0001_auth_tenant.sql",
+      "file_sha256": "fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d",
+      "applied_at": "2026-12-01 17:22:21.059452+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0001_auth_tenant:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0002_store",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0002_store.sql",
+      "file_sha256": "2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa",
+      "applied_at": "2026-12-01 17:22:21.134120+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0002_store:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0003_file_object",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0003_file_object.sql",
+      "file_sha256": "23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4",
+      "applied_at": "2026-12-01 17:22:21.193749+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0003_file_object:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0004_product",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0004_product.sql",
+      "file_sha256": "2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9",
+      "applied_at": "2026-12-01 17:22:21.255432+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0004_product:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0005_file_scan_security",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0005_file_scan_security.sql",
+      "file_sha256": "b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87",
+      "applied_at": "2026-12-01 17:22:21.318590+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0005_file_scan_security:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0006_orders_delivery",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0006_orders_delivery.sql",
+      "file_sha256": "365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627",
+      "applied_at": "2026-12-01 17:22:21.387405+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0006_orders_delivery:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0007_platform_admin",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0007_platform_admin.sql",
+      "file_sha256": "75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7",
+      "applied_at": "2026-12-01 17:22:21.486592+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0007_platform_admin:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0008_platform_owner_uniqueness",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0008_platform_owner_uniqueness.sql",
+      "file_sha256": "d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c",
+      "applied_at": "2026-12-01 17:22:21.557791+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0008_platform_owner_uniqueness:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0009_platform_owner_lifecycle",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0009_platform_owner_lifecycle.sql",
+      "file_sha256": "e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0",
+      "applied_at": "2026-12-01 17:22:21.634050+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0009_platform_owner_lifecycle:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0010_platform_owner_audit_identity",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0010_platform_owner_audit_identity.sql",
+      "file_sha256": "b6f19c05a0fa9ce7d2dcf0f452ba971945a8499045860fc5d971c617363a4e94",
+      "applied_at": "2026-12-01 17:22:21.686242+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0010_platform_owner_audit_identity:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0011_website_builder",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0011_website_builder.sql",
+      "file_sha256": "fd61bcbdbc18ead55020ab8b138b2903cb347d6b1e4bda97e52d012f3ce0404d",
+      "applied_at": "2026-12-01 17:22:21.740036+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0011_website_builder:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0012_website_public_index_acl",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0012_website_public_index_acl.sql",
+      "file_sha256": "4d650c99122e12cf93d68b5980f55e90bf8ded4344a3fb09f7588b9ff29e8e51",
+      "applied_at": "2026-12-01 17:22:21.872004+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0012_website_public_index_acl:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0013_quote_access_write.patch",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0013_quote_access_write.patch.sql",
+      "file_sha256": "08f2669ee6204d9140942a4bd21c37f898fe8dd089b4ff66d4a0b95c85b8c5e4",
+      "applied_at": "2026-12-01 17:22:22.038751+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0013_quote_access_write.patch:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0013_quote_fee",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0013_quote_fee.sql",
+      "file_sha256": "a7ef1228d135921c3e29a0c80943c4cccb227e9e21471b978cef46f87adcc0bb",
+      "applied_at": "2026-12-01 17:22:21.935892+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0013_quote_fee:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0014a_cart_guard_fix",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0014a_cart_guard_fix.sql",
+      "file_sha256": "adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed",
+      "applied_at": "2026-12-01 17:22:22.092696+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0014a_cart_guard_fix:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0014_cart",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0014_cart.sql",
+      "file_sha256": "5c8291cb0306d136f3ed08c6e4f344edf120cf3309663e13a487b0b4732bcf97",
+      "applied_at": "2026-12-01 17:22:22.146317+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0014_cart:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0015_security_definer_owner_hardening",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "file_sha256": "9ee0c37a776ed9eb1c6dc623adb2ac185cc8f131046d89a57a8574e7d1c1e6e7",
+      "applied_at": "2026-12-01 17:22:22.229729+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0015_security_definer_owner_hardening:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0016_buyer_session",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0016_buyer_session.sql",
+      "file_sha256": "41a2f811418e616d86cb94fb54bf02c1df70abea493a3dc7bafdcb5ab3ef4bdf",
+      "applied_at": "2026-12-01 17:22:22.302584+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0016_buyer_session:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0017_buyer_identity",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0017_buyer_identity.sql",
+      "file_sha256": "a4e0e08ae574f045a668c0425ff8b6134f3ddf2aab12946ae7e598c4d904ae4b",
+      "applied_at": "2026-12-01 17:22:22.373221+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0017_buyer_identity:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0018_quote_line",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0018_quote_line.sql",
+      "file_sha256": "a3c072d5a58112d4c4409fa79371803a1bb626bcb35b1373d788c93cc06bc6ec",
+      "applied_at": "2026-12-01 17:22:22.441714+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0018_quote_line:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0019_checkout_attempt",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0019_checkout_attempt.sql",
+      "file_sha256": "50cae28d27629e8c1966a2460e298c058f392e746c5614ff222255b98cf1b7fe",
+      "applied_at": "2026-12-01 17:22:22.509094+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0019_checkout_attempt:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0020_guest_order_trust_anchor",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0020_guest_order_trust_anchor.sql",
+      "file_sha256": "945e78d0e445ae7d9633da60dda3a2ff9055b6790a9c8fa9b4d10b6d9c6a891a",
+      "applied_at": "2026-12-01 17:22:22.581244+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0020_guest_order_trust_anchor:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0021_order_fulfillment_bridge",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0021_order_fulfillment_bridge.sql",
+      "file_sha256": "165caaa94ca5971cdd0c4b71fb8534d1a924b3e1a383691c1296c36af7e2b4fb",
+      "applied_at": "2026-12-01 17:22:22.648685+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0021_order_fulfillment_bridge:UP",
+      "recorded_by": "gcos_test_admin"
+    },
+    {
+      "migration_id": "0022_bridge_quote_optional",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0022_bridge_quote_optional.sql",
+      "file_sha256": "aaacdd92ff372742b0cebd8b523692062ec606e709716bf1fc790d175c464e78",
+      "applied_at": "2026-12-01 17:22:22.714572+00:00",
+      "evidence_ref": "RT-INTEGRATION-001:0022_bridge_quote_optional:UP",
+      "recorded_by": "gcos_test_admin"
+    }
+  ],
+  "applied_v2": [
+    {
+      "migration_id": "0001_auth_tenant",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0001_auth_tenant.sql",
+      "file_sha256": "fd4dbfb266618d08f238768fd93e2a5a3085a9daccd44870766d54763ddaa87d",
+      "applied_at": "2026-12-01 17:22:21.059452+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0001_auth_tenant:UP"
+    },
+    {
+      "migration_id": "0002_store",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0002_store.sql",
+      "file_sha256": "2994cefbdca18b46d3ce67832467650b0477e8c88ec9cb9fa603bb67a30513fa",
+      "applied_at": "2026-12-01 17:22:21.134120+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0002_store:UP"
+    },
+    {
+      "migration_id": "0003_file_object",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0003_file_object.sql",
+      "file_sha256": "23a787ba88f583462a000dcafffd73ba23ee346ffd2258eebecd2e9c2195d3e4",
+      "applied_at": "2026-12-01 17:22:21.193749+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0003_file_object:UP"
+    },
+    {
+      "migration_id": "0004_product",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0004_product.sql",
+      "file_sha256": "2596fa964faf4b0fb5edcd04f336cf8ed51b5c6371d9c956343032578e4f88b9",
+      "applied_at": "2026-12-01 17:22:21.255432+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0004_product:UP"
+    },
+    {
+      "migration_id": "0005_file_scan_security",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0005_file_scan_security.sql",
+      "file_sha256": "b0efde0d4096140202e0b2422e87217f592e142fec4adf91d3f358d481b74a87",
+      "applied_at": "2026-12-01 17:22:21.318590+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0005_file_scan_security:UP"
+    },
+    {
+      "migration_id": "0006_orders_delivery",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0006_orders_delivery.sql",
+      "file_sha256": "365d2cd457651b010144b277386de813ffd3dc17ea54107fbb98783a7f9b8627",
+      "applied_at": "2026-12-01 17:22:21.387405+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0006_orders_delivery:UP"
+    },
+    {
+      "migration_id": "0007_platform_admin",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0007_platform_admin.sql",
+      "file_sha256": "75a1453a8e9aea157db1ce5775fecd5e5f7b7a99e71a03da1bdee36e059b1cb7",
+      "applied_at": "2026-12-01 17:22:21.486592+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0007_platform_admin:UP"
+    },
+    {
+      "migration_id": "0008_platform_owner_uniqueness",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0008_platform_owner_uniqueness.sql",
+      "file_sha256": "d9c9cb2e04bb38c0ad444811486764077257195dbe42929e11b5c1b60abfbd3c",
+      "applied_at": "2026-12-01 17:22:21.557791+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0008_platform_owner_uniqueness:UP"
+    },
+    {
+      "migration_id": "0009_platform_owner_lifecycle",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0009_platform_owner_lifecycle.sql",
+      "file_sha256": "e2a6ef128204c5c8f56d00c06e8643d72a1ecee5a746067d8735c1e7158b4bc0",
+      "applied_at": "2026-12-01 17:22:21.634050+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0009_platform_owner_lifecycle:UP"
+    },
+    {
+      "migration_id": "0010_platform_owner_audit_identity",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0010_platform_owner_audit_identity.sql",
+      "file_sha256": "b6f19c05a0fa9ce7d2dcf0f452ba971945a8499045860fc5d971c617363a4e94",
+      "applied_at": "2026-12-01 17:22:21.686242+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0010_platform_owner_audit_identity:UP"
+    },
+    {
+      "migration_id": "0011_website_builder",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0011_website_builder.sql",
+      "file_sha256": "fd61bcbdbc18ead55020ab8b138b2903cb347d6b1e4bda97e52d012f3ce0404d",
+      "applied_at": "2026-12-01 17:22:21.740036+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0011_website_builder:UP"
+    },
+    {
+      "migration_id": "0012_website_public_index_acl",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0012_website_public_index_acl.sql",
+      "file_sha256": "4d650c99122e12cf93d68b5980f55e90bf8ded4344a3fb09f7588b9ff29e8e51",
+      "applied_at": "2026-12-01 17:22:21.872004+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0012_website_public_index_acl:UP"
+    },
+    {
+      "migration_id": "0013_quote_access_write.patch",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0013_quote_access_write.patch.sql",
+      "file_sha256": "08f2669ee6204d9140942a4bd21c37f898fe8dd089b4ff66d4a0b95c85b8c5e4",
+      "applied_at": "2026-12-01 17:22:22.038751+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0013_quote_access_write.patch:UP"
+    },
+    {
+      "migration_id": "0013_quote_fee",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0013_quote_fee.sql",
+      "file_sha256": "a7ef1228d135921c3e29a0c80943c4cccb227e9e21471b978cef46f87adcc0bb",
+      "applied_at": "2026-12-01 17:22:21.935892+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0013_quote_fee:UP"
+    },
+    {
+      "migration_id": "0014a_cart_guard_fix",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0014a_cart_guard_fix.sql",
+      "file_sha256": "adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed",
+      "applied_at": "2026-12-01 17:22:22.092696+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0014a_cart_guard_fix:UP"
+    },
+    {
+      "migration_id": "0014_cart",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0014_cart.sql",
+      "file_sha256": "5c8291cb0306d136f3ed08c6e4f344edf120cf3309663e13a487b0b4732bcf97",
+      "applied_at": "2026-12-01 17:22:22.146317+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0014_cart:UP"
+    },
+    {
+      "migration_id": "0015_security_definer_owner_hardening",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0015_security_definer_owner_hardening.sql",
+      "file_sha256": "9ee0c37a776ed9eb1c6dc623adb2ac185cc8f131046d89a57a8574e7d1c1e6e7",
+      "applied_at": "2026-12-01 17:22:22.229729+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0015_security_definer_owner_hardening:UP"
+    },
+    {
+      "migration_id": "0016_buyer_session",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0016_buyer_session.sql",
+      "file_sha256": "41a2f811418e616d86cb94fb54bf02c1df70abea493a3dc7bafdcb5ab3ef4bdf",
+      "applied_at": "2026-12-01 17:22:22.302584+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0016_buyer_session:UP"
+    },
+    {
+      "migration_id": "0017_buyer_identity",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0017_buyer_identity.sql",
+      "file_sha256": "a4e0e08ae574f045a668c0425ff8b6134f3ddf2aab12946ae7e598c4d904ae4b",
+      "applied_at": "2026-12-01 17:22:22.373221+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0017_buyer_identity:UP"
+    },
+    {
+      "migration_id": "0018_quote_line",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0018_quote_line.sql",
+      "file_sha256": "a3c072d5a58112d4c4409fa79371803a1bb626bcb35b1373d788c93cc06bc6ec",
+      "applied_at": "2026-12-01 17:22:22.441714+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0018_quote_line:UP"
+    },
+    {
+      "migration_id": "0019_checkout_attempt",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0019_checkout_attempt.sql",
+      "file_sha256": "50cae28d27629e8c1966a2460e298c058f392e746c5614ff222255b98cf1b7fe",
+      "applied_at": "2026-12-01 17:22:22.509094+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0019_checkout_attempt:UP"
+    },
+    {
+      "migration_id": "0020_guest_order_trust_anchor",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0020_guest_order_trust_anchor.sql",
+      "file_sha256": "945e78d0e445ae7d9633da60dda3a2ff9055b6790a9c8fa9b4d10b6d9c6a891a",
+      "applied_at": "2026-12-01 17:22:22.581244+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0020_guest_order_trust_anchor:UP"
+    },
+    {
+      "migration_id": "0021_order_fulfillment_bridge",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0021_order_fulfillment_bridge.sql",
+      "file_sha256": "165caaa94ca5971cdd0c4b71fb8534d1a924b3e1a383691c1296c36af7e2b4fb",
+      "applied_at": "2026-12-01 17:22:22.648685+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0021_order_fulfillment_bridge:UP"
+    },
+    {
+      "migration_id": "0022_bridge_quote_optional",
+      "direction": "UP",
+      "generation": 1,
+      "file_rel": "infrastructure/db/0022_bridge_quote_optional.sql",
+      "file_sha256": "aaacdd92ff372742b0cebd8b523692062ec606e709716bf1fc790d175c464e78",
+      "applied_at": "2026-12-01 17:22:22.714572+00:00",
+      "transaction_result": "COMMITTED",
+      "recorded_by": "gcos_test_admin",
+      "evidence_ref": "RT-INTEGRATION-001:0022_bridge_quote_optional:UP"
+    }
+  ],
+  "schema_object_presence": {
+    "public.buyer_session": false,
+    "public.buyer_identity_link": false,
+    "public.quote_line": false,
+    "public.checkout_attempt": false,
+    "public.guest_order_trust_anchor": false,
+    "public.order_fulfillment_bridge": false,
+    "public.cart": true,
+    "public.cart_item": true,
+    "public.quote": true,
+    "public.orders": false,
+    "public.store": true,
+    "public.product": true
+  },
+  "read_only_guarantee": {
+    "connection_read_only": true,
+    "transaction_rolled_back": true,
+    "direct_ledger_write": false,
+    "frozen_migration_modified": false
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "workstream": "A",
+  "result": "PASS",
+  "database": "gcos_phase8_e2e_pg16_rt_001",
+  "principals": {
+    "tenant_admin": "01M96648T0TQ03GN379JYCWE9Z",
+    "user_admin": "01M96648T0SMNV9BER6G2WA35E",
+    "tenant_owner": "01M96648XASTM47V1VT6BYKPAJ",
+    "user_owner": "01M96648XAXDPGQHRAYQXMS57A"
+  },
+  "checks": [
+    "PLATFORM_ADMIN legal hold 201 (OWNER covered by SQL matrix assertion)",
+    "PLATFORM_SUPPORT legal hold 403",
+    "PLATFORM_VIEWER legal hold 403",
+    "merchant identity on platform route 401",
+    "invalid identifiers 403"
+  ],
+  "fixture_note": "Identities/sessions pre-existed in the isolated DB because API registration/login rate limits were exhausted; no permission decision was written by SQL.",
+  "db_read_only_evidence": {
+    "admin_target": "RETAINED|t|PHASE9_ADMIN_HOLD",
+    "owner_target": "RETAINED|t|PHASE9_ADMIN_HOLD_2",
+    "audit_admin": "2",
+    "audit_owner": "2",
+    "permissions": "PLATFORM_ADMIN:true\nPLATFORM_OWNER:true\nPLATFORM_SUPPORT:false\nPLATFORM_VIEWER:false",
+    "app_role": "false:false"
+  },
+  "steps": [
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 30.39,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M9665Z7ZVPM3QRMJ8WW90F38",
+          "role": "PLATFORM_ADMIN",
+          "email": "p9-a-platform_admin-1796577885@example.invalid",
+          "display_name": "Phase9 PLATFORM_ADMIN",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:audit:read",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:refund:resolve",
+            "platform:ledger:read",
+            "platform:risk:read",
+            "platform:account:legal-hold",
+            "platform:account:recovery-approve"
+          ]
+        },
+        "request_id": "p9-a-1796578184059"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 4.52,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M9665ZH9E9PJ5AQ1V8NDJGGA",
+          "role": "PLATFORM_SUPPORT",
+          "email": "p9-a-platform_support-1796577885@example.invalid",
+          "display_name": "Phase9 PLATFORM_SUPPORT",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:merchant:suspend",
+            "platform:refund:read",
+            "platform:refund:decide",
+            "platform:refund:submit",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p9-a-1796578184479"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/platform/auth/me",
+      "status": 200,
+      "duration_ms": 4.31,
+      "response": {
+        "ok": true,
+        "data": {
+          "user_id": "01M96649924H0ZE3DEK5R1NKSW",
+          "role": "PLATFORM_VIEWER",
+          "email": "p9-a-platform_owner-1796577829@example.invalid",
+          "display_name": "Phase9 PLATFORM_VIEWER",
+          "permissions": [
+            "platform:dashboard:read",
+            "platform:merchant:read",
+            "platform:store:read",
+            "platform:product:read",
+            "platform:order:read",
+            "platform:refund:read",
+            "platform:risk:read"
+          ]
+        },
+        "request_id": "p9-a-1796578184860"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648T0TQ03GN379JYCWE9Z/01M96648T0SMNV9BER6G2WA35E/legal-hold",
+      "status": 201,
+      "duration_ms": 33.52,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M96648T0TQ03GN379JYCWE9Z",
+          "userId": "01M96648T0SMNV9BER6G2WA35E",
+          "state": "RETAINED",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": true,
+          "retentionBasis": "PHASE9_ADMIN_HOLD",
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T17:25:36.125Z",
+          "updatedAt": "2026-12-06T17:29:44.902Z",
+          "audit": [
+            {
+              "at": "2026-12-06T17:25:36.132Z",
+              "actorId": "01M9665Z7ZVPM3QRMJ8WW90F38",
+              "actorScope": "PLATFORM",
+              "action": "LEGAL_HOLD_APPLIED",
+              "fromState": "ACTIVE",
+              "toState": "RETAINED",
+              "reason": "PHASE9_ADMIN_HOLD"
+            },
+            {
+              "at": "2026-12-06T17:29:44.902Z",
+              "actorId": "01M9665Z7ZVPM3QRMJ8WW90F38",
+              "actorScope": "PLATFORM",
+              "action": "LEGAL_HOLD_APPLIED",
+              "fromState": "RETAINED",
+              "toState": "RETAINED",
+              "reason": "PHASE9_ADMIN_HOLD"
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p9-a-1796578184876"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648XASTM47V1VT6BYKPAJ/01M96648XAXDPGQHRAYQXMS57A/legal-hold",
+      "status": 201,
+      "duration_ms": 18.64,
+      "response": {
+        "ok": true,
+        "data": {
+          "tenantId": "01M96648XASTM47V1VT6BYKPAJ",
+          "userId": "01M96648XAXDPGQHRAYQXMS57A",
+          "state": "RETAINED",
+          "exportId": null,
+          "exportExpiresAt": null,
+          "legalHold": true,
+          "retentionBasis": "PHASE9_ADMIN_HOLD_2",
+          "closureRequestedAt": null,
+          "createdAt": "2026-12-06T17:25:36.143Z",
+          "updatedAt": "2026-12-06T17:29:44.921Z",
+          "audit": [
+            {
+              "at": "2026-12-06T17:25:36.148Z",
+              "actorId": "01M9665Z7ZVPM3QRMJ8WW90F38",
+              "actorScope": "PLATFORM",
+              "action": "LEGAL_HOLD_APPLIED",
+              "fromState": "ACTIVE",
+              "toState": "RETAINED",
+              "reason": "PHASE9_ADMIN_HOLD_2"
+            },
+            {
+              "at": "2026-12-06T17:29:44.921Z",
+              "actorId": "01M9665Z7ZVPM3QRMJ8WW90F38",
+              "actorScope": "PLATFORM",
+              "action": "LEGAL_HOLD_APPLIED",
+              "fromState": "RETAINED",
+              "toState": "RETAINED",
+              "reason": "PHASE9_ADMIN_HOLD_2"
+            }
+          ],
+          "deletionEligible": false,
+          "permanentDeleteAllowed": false
+        },
+        "request_id": "p9-a-1796578184909"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648T0TQ03GN379JYCWE9Z/01M96648T0SMNV9BER6G2WA35E/legal-hold",
+      "status": 403,
+      "duration_ms": 3.26,
+      "response": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p9-a-1796578184928",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648T0TQ03GN379JYCWE9Z/01M96648T0SMNV9BER6G2WA35E/legal-hold",
+      "status": 403,
+      "duration_ms": 3.7,
+      "response": {
+        "error": {
+          "code": "PLATFORM_FORBIDDEN",
+          "message": "Insufficient platform permission",
+          "request_id": "p9-a-1796578184931",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648T0TQ03GN379JYCWE9Z/01M96648T0SMNV9BER6G2WA35E/legal-hold",
+      "status": 401,
+      "duration_ms": 2.42,
+      "response": {
+        "error": {
+          "code": "PLATFORM_UNAUTHENTICATED",
+          "message": "Platform authentication required",
+          "request_id": "p9-a-1796578184935",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/not-a-tenant/not-a-user/legal-hold",
+      "status": 403,
+      "duration_ms": 8.77,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p9-a-1796578184937",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/platform/account-lifecycle/01M96648XASTM47V1VT6BYKPAJ/not-a-user/legal-hold",
+      "status": 403,
+      "duration_ms": 9.28,
+      "response": {
+        "error": {
+          "code": "NOT_SUPPORTED",
+          "message": "Forbidden Exception",
+          "request_id": "p9-a-1796578184946",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

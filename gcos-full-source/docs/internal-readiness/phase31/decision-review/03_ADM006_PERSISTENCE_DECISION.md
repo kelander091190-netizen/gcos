@@ -2,7 +2,7 @@
 
 任务：`GCOS-PHASE31-PRESTART-FIVE-DECISIONS-READONLY-001`
 范围：`apps/api/src`、`infrastructure/db`、`docs/prd-audit`、`docs/unified-completion`。
-边界：**严格只读**。未修改业务源码、Migration、配置；未执行任何 Migration、未切换运行模式、未写数据库、未更新 `I:\GCOS\CURRENT`、未 commit/push。
+边界：**严格只读**。未修改业务源码、Migration、配置；未执行任何 Migration、未切换运行模式、未写数据库、未更新 `<BACKUP_ROOT>\CURRENT`、未 commit/push。
 
 > 证据口径：本报告只使用工作区可核验的文件。
 > `docs/internal-readiness/phase31/00_PHASE31_AUDIT_SYNTHESIS.md:49` 明确 ADM-006 是待裁决项；

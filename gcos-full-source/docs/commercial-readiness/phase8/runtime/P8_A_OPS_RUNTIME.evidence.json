@@ -1,0 +1,135 @@
+{
+  "workstream": "A",
+  "mode": {
+    "OPS_PERSISTENCE_MODE": "postgres",
+    "OPS_OUTBOX_MODE": "postgres",
+    "ACCOUNT_LIFECYCLE_PERSISTENCE_MODE": "postgres",
+    "api_base": "http://127.0.0.1:3101",
+    "database": "gcos_phase8_e2e_pg16_rt_001"
+  },
+  "principal": {
+    "buyerRef": "guest_01M962RCAS6RDESTEBQMQPFBYJ",
+    "sessionId": "01M962RCASWGXY8H1ZD8DTH6HQ"
+  },
+  "business_ids": {
+    "orderNo": "GC-20261206-6FD73F71",
+    "disputeId": "opsdisp_mxc1y5jl_66da6ce1c2f40965",
+    "ticketId": "opstkt_mxc1y5k2_66fb04c25edee766"
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/buyer/session",
+      "status": 200,
+      "duration_ms": 14.94,
+      "response": {
+        "buyerRef": "guest_01M962RCAS6RDESTEBQMQPFBYJ",
+        "sessionId": "01M962RCASWGXY8H1ZD8DTH6HQ",
+        "expiresAt": "2027-01-05T16:24:54.361Z",
+        "csrfToken": "Qp_wCj8GNlcTWkGLoAjHa5J1sk3Sn3HN_xs9smUU4vg"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/session",
+      "status": 200,
+      "duration_ms": 7.05,
+      "response": {
+        "buyerRef": "guest_01M962RCAS6RDESTEBQMQPFBYJ",
+        "appUserId": null,
+        "emailVerified": false,
+        "riskState": "active"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/orders",
+      "status": 201,
+      "duration_ms": 31.44,
+      "response": {
+        "order_no": "GC-20261206-6FD73F71",
+        "status": "pending_payment",
+        "buyer_email": "phase8-ops@example.invalid",
+        "amount_minor": 1000,
+        "pricing_currency": "USD",
+        "product_name": "Phase3 phase3-allowed product",
+        "is_mock_payment": true,
+        "access_token": "_HqxIkXQ04u91P-fBr6FPcUlszegsPsnBpEtHnYv6M4",
+        "created_at": "2026-12-06T16:24:54.404Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/disputes",
+      "status": 201,
+      "duration_ms": 19.73,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opsdisp_mxc1y5jl_66da6ce1c2f40965",
+          "orderNo": "GC-20261206-6FD73F71",
+          "tenantId": null,
+          "buyerRef": "guest_01M962RCAS6RDESTEBQMQPFBYJ",
+          "status": "OPEN",
+          "reason": "Phase 8 runtime activation dispute",
+          "evidence": [],
+          "resolutionReason": null,
+          "resolvedBy": null,
+          "createdAt": "2026-12-06T16:24:54.417Z",
+          "updatedAt": "2026-12-06T16:24:54.417Z"
+        },
+        "request_id": "p8-a-1796574294408"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/buyer/ops/tickets",
+      "status": 201,
+      "duration_ms": 13.41,
+      "response": {
+        "ok": true,
+        "data": {
+          "id": "opstkt_mxc1y5k2_66fb04c25edee766",
+          "ownerScope": "BUYER",
+          "subject": "Phase 8 runtime ticket",
+          "body": "Created through real HTTP API",
+          "status": "OPEN",
+          "assigneeId": null,
+          "replies": [],
+          "createdAt": "2026-12-06T16:24:54.434Z",
+          "updatedAt": "2026-12-06T16:24:54.434Z"
+        },
+        "request_id": "p8-a-1796574294427"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/disputes",
+      "status": 200,
+      "duration_ms": 4.57,
+      "response": {
+        "ok": true,
+        "data": [],
+        "request_id": "p8-a-1796574294441"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/buyer/ops/tickets",
+      "status": 200,
+      "duration_ms": 3.98,
+      "response": {
+        "ok": true,
+        "data": [],
+        "request_id": "p8-a-1796574294445"
+      }
+    }
+  ],
+  "db_read_only_evidence": {
+    "dispute_rows": "1",
+    "ticket_rows": "1",
+    "audit_rows": "2",
+    "outbox": "01M962RCCMWS43T5Z9GB3KMB9V|PENDING|DISPUTE_CREATED|opsdisp_mxc1y5jl_66da6ce1c2f40965|0\n01M962RCD4GG9JG86DX7545SCP|PENDING|TICKET_EVENT|opstkt_mxc1y5k2_66fb04c25edee766|0"
+  },
+  "result": "PASS"
+}

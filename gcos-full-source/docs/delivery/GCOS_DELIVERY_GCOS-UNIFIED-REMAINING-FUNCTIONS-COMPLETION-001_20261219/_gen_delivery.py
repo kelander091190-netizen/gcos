@@ -40,7 +40,7 @@ D = []
 D.append("# GCOS 剩余功能闭环 — GCOS-UNIFIED-REMAINING-FUNCTIONS-COMPLETION-001\n")
 D.append("- 执行日期：2026-12-19（Asia/Shanghai）")
 D.append("- 基线 HEAD：`e1fafa5eae8e54f22cdca98e12771d4d0f7dcf97`（未改 main、未推送、未强推、未建/并 PR）")
-D.append("- 权威工作区：`<AUTHORITY_WORKSPACE>`；备份：`<BACKUP_ROOT>/CURRENT`（单份滚动、no-prune）")
+D.append("- 权威工作区：`<AUTHORITY_WORKSPACE>`；备份：`<BACKUP_ROOT>\\CURRENT`（单份滚动、no-prune）")
 D.append("- 基线：承接上一轮 PARTIAL 验收交付（DONE 66 / PARTIAL 53 / IMPLEMENTED_UNVERIFIED 5 / NOT_IMPLEMENTED 2 / BLOCKED_EXTERNAL 8 / BLOCKED_AUTH 9）\n")
 D.append("## 本轮定位")
 D.append("按任务书强制原则（不重复开发已实现功能、不虚标、不碰授权边界），本轮**不做全平台重写/重复盘点**。基于上一轮逐项验收台账，53 项 PARTIAL 中 20 项为 EXTERNAL_BLOCKED（真实 Provider/DEC 决策阻塞，不可内部补齐），33 项 PARTIAL_GAP 中多数阻塞在 schema 授权/定价决策/生产基础设施。聚焦**边界最清晰、可真实验收的内部缺口**做实质实施。\n")

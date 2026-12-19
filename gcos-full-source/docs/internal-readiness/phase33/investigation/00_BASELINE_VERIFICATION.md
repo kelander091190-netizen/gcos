@@ -9,7 +9,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 | 项目 | 实测值 | 判定 |
 |---|---|---|
-| 权威工作区 | `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` | 唯一权威源 |
+| 权威工作区 | `<AUTHORITY_WORKSPACE>` | 唯一权威源 |
 | 工作区 git | `fatal: not a git repository` | 非 git 仓库，git 操作走已授权通道 |
 | GitHub 交付副本 | `kelander091190-netizen/gcos` main | 交付副本 ≠ 权威源 |
 | 执行前 GitHub HEAD | `8d896ffa3f289aaf9fe0de1ffe13fc978375ea1a`（2026-12-13 13:19:08Z，Phase32 final delivery consistency audit closure） | 与 Phase32 收尾吻合 |
@@ -76,5 +76,5 @@ b2eb4b063146dd3f9996a42c51c0bed92aa5587ded42eb09417d71625b09b5d9  packages/contr
 
 ## 8. 备份预检（只读）
 
-- `I:/GCOS/CURRENT` 存在（已 ls 确认，目录含项目文件）。
+- `<BACKUP_ROOT>/CURRENT` 存在（已 ls 确认，目录含项目文件）。
 - 最终交付阶段按 POLICY-004 执行：真实代码变更 → 新建完整备份（--code-change --no-prune）；产出物更新 → update-current。由总负责人统一执行，避免多组并发写备份。

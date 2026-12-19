@@ -1,0 +1,1961 @@
+--- baseline_before_recovery_auth_repair/state.py
++++ scripts/credgen/state.py
+@@ -5,9 +5,13 @@
+ 
+ from __future__ import annotations
+ 
++import ctypes
++import hashlib
++import json
+ import re
+ import sys
+-from dataclasses import asdict, dataclass, field
++import uuid
++from dataclasses import asdict, dataclass
+ from pathlib import Path
+ 
+ 
+@@ -15,7 +19,10 @@
+ OP_RE = re.compile(r"[0-9a-f]{32}")
+ SQLSTATE_RE = re.compile(r"^[0-9A-Z]{5}$")
+ NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
+-PHASES = ("S0", "S0.3", "S0.5", "S1", "S2", "S3", "S4", "S5", "S6")
++HASH_RE = re.compile(r"^[0-9a-f]{64}$")
++PHASES = ("S0", "S0.3", "S0.4", "S0.5", "S1", "S2", "S3", "S4", "S5", "S6")
++COMMIT_STATUSES = ("NOT_STARTED", "COMMITTING", "COMMITTED", "FAILED", "UNKNOWN")
++COMMIT_RECOVERY_STATES = ("COMMITTED", "FAILED", "UNKNOWN")
+ SAFE_FALLBACK_PGCODE = "P0001"
+ 
+ 
+@@ -47,6 +54,21 @@
+ def emit_safe_pgcode(code: object, stream=None) -> None:
+     target = stream if stream is not None else sys.stderr
+     target.write(normalize_pgcode(code) + "\n")
++
++
++def json_dumps(value: dict) -> str:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"))
++
++
++def json_loads(value: str) -> dict:
++    result = json.loads(value)
++    if not isinstance(result, dict):
++        fail(SAFE_FALLBACK_PGCODE)
++    return result
++
++
++def canonical_digest(value: dict) -> str:
++    return hashlib.sha256(json_dumps(value).encode("utf-8")).hexdigest()
+ 
+ 
+ @dataclass(frozen=True)
+@@ -61,6 +83,11 @@
+     expected_generation: int
+     commit_status: str = "NOT_STARTED"
+     failed_phase: str = ""
++    auth_ledger_path: str = ""
++    auth_ledger_sha256: str = ""
++    auth_precheck_nonce: str = ""
++    auth_t08_nonce: str = ""
++    recovery_id: str = ""
+ 
+     def to_dict(self) -> dict:
+         return asdict(self)
+@@ -68,21 +95,37 @@
+     @classmethod
+     def from_dict(cls, data: dict) -> "Journal":
+         try:
+-            return cls(
++            commit_status = data.get("commit_status", "NOT_STARTED")
++            if commit_status not in COMMIT_STATUSES:
++                fail(SAFE_FALLBACK_PGCODE)
++            phase = data["phase"]
++            if phase not in PHASES:
++                fail(SAFE_FALLBACK_PGCODE)
++            obj = cls(
+                 op=data["op"],
+                 generation=int(data["generation"]),
+                 base_op=data["base_op"],
+-                phase=data["phase"],
++                phase=phase,
+                 tmp_name=data["tmp_name"],
+                 op_db=data["op_db"],
+                 role_oid=int(data["role_oid"]),
+                 expected_generation=int(data["expected_generation"]),
+-                commit_status=data.get("commit_status", "NOT_STARTED"),
++                commit_status=commit_status,
+                 failed_phase=data.get("failed_phase", ""),
++                auth_ledger_path=data.get("auth_ledger_path", ""),
++                auth_ledger_sha256=data.get("auth_ledger_sha256", ""),
++                auth_precheck_nonce=data.get("auth_precheck_nonce", ""),
++                auth_t08_nonce=data.get("auth_t08_nonce", ""),
++                recovery_id=data.get("recovery_id", ""),
+             )
+         except (KeyError, TypeError, ValueError):
+             fail(SAFE_FALLBACK_PGCODE)
+             raise AssertionError("unreachable")
++        validate_op(obj.op)
++        validate_op(obj.base_op)
++        if obj.op_db != GCOS_LOCK_DB:
++            fail(SAFE_FALLBACK_PGCODE)
++        return obj
+ 
+ 
+ @dataclass(frozen=True)
+@@ -93,6 +136,9 @@
+     published: bool
+     target: str
+     note: str = ""
++    journal_sha256: str = ""
++    recovery_id: str = ""
++    content_sha256: str = ""
+ 
+     def to_dict(self) -> dict:
+         return asdict(self)
+@@ -100,40 +146,83 @@
+     @classmethod
+     def from_dict(cls, data: dict) -> "RecoveryEvidence":
+         try:
+-            return cls(
++            obj = cls(
+                 op=data["op"],
+                 failed_phase=data["failed_phase"],
+                 code=normalize_pgcode(data["code"]),
+                 published=bool(data["published"]),
+                 target=data.get("target", ""),
+                 note=data.get("note", ""),
++                journal_sha256=data["journal_sha256"],
++                recovery_id=data["recovery_id"],
++                content_sha256=data["content_sha256"],
+             )
+         except (KeyError, TypeError, ValueError):
+             fail(SAFE_FALLBACK_PGCODE)
+             raise AssertionError("unreachable")
++        validate_op(obj.op)
++        if HASH_RE.fullmatch(obj.journal_sha256) is None:
++            fail(SAFE_FALLBACK_PGCODE)
++        if HASH_RE.fullmatch(obj.content_sha256) is None:
++            fail(SAFE_FALLBACK_PGCODE)
++        if NONCE_RE.fullmatch(obj.recovery_id) is None:
++            fail(SAFE_FALLBACK_PGCODE)
++        if evidence_binding_digest(obj) != obj.content_sha256:
++            fail(SAFE_FALLBACK_PGCODE)
++        return obj
++
++
++def journal_binding_digest(journal: Journal) -> str:
++    data = journal.to_dict()
++    data.pop("recovery_id", None)
++    return canonical_digest(data)
++
++
++def evidence_binding_digest(evidence: RecoveryEvidence) -> str:
++    data = evidence.to_dict()
++    data.pop("content_sha256", None)
++    return canonical_digest(data)
++
++
++def make_recovery_evidence(
++    op: str,
++    failed_phase: str,
++    code: object,
++    published: bool,
++    target: str,
++    journal_digest: str,
++    recovery_id: str,
++    note: str = "",
++) -> RecoveryEvidence:
++    evidence = RecoveryEvidence(
++        op=op,
++        failed_phase=failed_phase,
++        code=normalize_pgcode(code),
++        published=bool(published),
++        target=target,
++        note=note,
++        journal_sha256=journal_digest,
++        recovery_id=recovery_id,
++    )
++    return RecoveryEvidence(
++        **dict(evidence.to_dict(), content_sha256=evidence_binding_digest(evidence))
++    )
+ 
+ 
+ def write_recovery_evidence(path: str | Path, evidence: RecoveryEvidence) -> None:
+     target = Path(path)
++    if target.exists():
++        fail(SAFE_FALLBACK_PGCODE)
++    target.parent.mkdir(parents=True, exist_ok=True)
+     with target.open("x", encoding="utf-8") as handle:
+         handle.write(json_dumps(evidence.to_dict()) + "\n")
++        handle.flush()
+ 
+ 
+ def read_recovery_evidence(path: str | Path) -> RecoveryEvidence:
++    if not Path(path).is_file():
++        fail(SAFE_FALLBACK_PGCODE)
+     return RecoveryEvidence.from_dict(json_loads(Path(path).read_text(encoding="utf-8")))
+-
+-
+-def json_dumps(value: dict) -> str:
+-    import json
+-    return json.dumps(value, sort_keys=True)
+-
+-
+-def json_loads(value: str) -> dict:
+-    import json
+-    result = json.loads(value)
+-    if not isinstance(result, dict):
+-        fail(SAFE_FALLBACK_PGCODE)
+-    return result
+ 
+ 
+ def validate_op(op: object) -> None:
+@@ -197,6 +286,34 @@
+     return True
+ 
+ 
++def four_way_equal(
++    requested_op: str,
++    journal: Journal,
++    tmp_path: str | Path,
++    db_op: str,
++    db_generation: int,
++    db_role_oid: int,
++) -> bool:
++    """校验尚未提交时的 base_op/J/role_oid，不要求数据库已达目标状态。"""
++    validate_op(requested_op)
++    if journal.op_db != GCOS_LOCK_DB:
++        fail(SAFE_FALLBACK_PGCODE)
++    if requested_op != journal.op:
++        fail(SAFE_FALLBACK_PGCODE)
++    tmp_name = Path(tmp_path).name
++    if tmp_name != journal.tmp_name:
++        fail(SAFE_FALLBACK_PGCODE)
++    if parse_op_from_name(tmp_name) != journal.op:
++        fail(SAFE_FALLBACK_PGCODE)
++    if db_op != journal.base_op:
++        fail(SAFE_FALLBACK_PGCODE)
++    if db_generation != journal.generation:
++        fail(SAFE_FALLBACK_PGCODE)
++    if db_role_oid != journal.role_oid:
++        fail(SAFE_FALLBACK_PGCODE)
++    return True
++
++
+ def safe_delete_tmp(tmp_path: str | Path, journal: Journal, db_op: str) -> None:
+     path = Path(tmp_path)
+     tmp_op = parse_op_from_name(path.name)
+@@ -215,6 +332,10 @@
+     op_db: str,
+     role_oid: int,
+     commit_status: str = "NOT_STARTED",
++    auth_ledger_path: str = "",
++    auth_ledger_sha256: str = "",
++    auth_precheck_nonce: str = "",
++    auth_t08_nonce: str = "",
+ ) -> Journal:
+     validate_op(op)
+     validate_op(base_op)
+@@ -222,10 +343,18 @@
+         fail(SAFE_FALLBACK_PGCODE)
+     if op_db != GCOS_LOCK_DB:
+         fail(SAFE_FALLBACK_PGCODE)
+-    if commit_status not in ("NOT_STARTED", "COMMITTED", "UNKNOWN"):
++    if commit_status not in COMMIT_STATUSES:
+         fail(SAFE_FALLBACK_PGCODE)
+     if parse_op_from_name(tmp_name) != op:
+         fail(SAFE_FALLBACK_PGCODE)
++    if auth_ledger_path:
++        Path(auth_ledger_path)
++    if auth_ledger_sha256 and HASH_RE.fullmatch(auth_ledger_sha256) is None:
++        fail(SAFE_FALLBACK_PGCODE)
++    if auth_precheck_nonce:
++        validate_nonce(auth_precheck_nonce)
++    if auth_t08_nonce:
++        validate_nonce(auth_t08_nonce)
+     return Journal(
+         op=op,
+         generation=generation,
+@@ -236,62 +365,199 @@
+         role_oid=role_oid,
+         expected_generation=generation + 1,
+         commit_status=commit_status,
++        auth_ledger_path=auth_ledger_path,
++        auth_ledger_sha256=auth_ledger_sha256,
++        auth_precheck_nonce=auth_precheck_nonce,
++        auth_t08_nonce=auth_t08_nonce,
+     )
+ 
+ 
++class WindowsNamedMutex:
++    """可重入的 Windows 命名互斥体；等待有界，取不到立即失败。"""
++
++    def __init__(self, name: str) -> None:
++        if not isinstance(name, str) or not name:
++            fail(SAFE_FALLBACK_PGCODE)
++        self.name = name
++        self.handle = None
++        self.acquired = False
++
++    def __enter__(self) -> "WindowsNamedMutex":
++        if os_name() != "nt":
++            fail(SAFE_FALLBACK_PGCODE)
++        kernel32 = ctypes.windll.kernel32
++        kernel32.CreateMutexW.restype = ctypes.c_void_p
++        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
++        kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
++        kernel32.ReleaseMutex.argtypes = [ctypes.c_void_p]
++        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
++        self.handle = kernel32.CreateMutexW(None, False, self.name)
++        if not self.handle:
++            fail(SAFE_FALLBACK_PGCODE)
++        wait = kernel32.WaitForSingleObject(self.handle, 0)
++        if wait not in (0, 0x80):
++            kernel32.CloseHandle(self.handle)
++            self.handle = None
++            fail("55P03")
++        self.acquired = True
++        return self
++
++    def __exit__(self, exc_type, exc, tb) -> None:
++        if self.acquired and self.handle:
++            ctypes.windll.kernel32.ReleaseMutex(self.handle)
++            ctypes.windll.kernel32.CloseHandle(self.handle)
++            self.handle = None
++            self.acquired = False
++
++
++def os_name() -> str:
++    import os
++    return os.name
++
++
+ class AuthLedger:
+-    """强制认证账本：发布前必须恰好 precheck 一次、t08 一次且顺序正确。"""
+-
+-    def __init__(self, path: str | Path) -> None:
++    """认证账本：按 op 绑定，全生命周期 precheck 与 T-08 各恰好一次。"""
++
++    KINDS = ("precheck", "t08_attempt", "t08_success")
++
++    def __init__(self, path: str | Path, op: str) -> None:
++        validate_op(op)
+         self.path = Path(path)
+-        if self.path.exists():
+-            fail(SAFE_FALLBACK_PGCODE)
+-        self.path.write_text("", encoding="utf-8")
++        self.op = op
++        self.path.parent.mkdir(parents=True, exist_ok=True)
++        with self._mutex():
++            if self.path.exists():
++                fail(SAFE_FALLBACK_PGCODE)
++            self.path.write_text("", encoding="utf-8")
+ 
+     @classmethod
+-    def open_existing(cls, path: str | Path) -> "AuthLedger":
++    def open_existing(cls, path: str | Path, op: str) -> "AuthLedger":
++        validate_op(op)
+         obj = cls.__new__(cls)
+         obj.path = Path(path)
++        obj.op = op
+         if not obj.path.is_file():
+             fail(SAFE_FALLBACK_PGCODE)
++        obj._lines_unlocked()
+         return obj
+ 
+-    def record(self, kind: str, nonce: str) -> None:
+-        if kind not in ("precheck", "t08"):
++    def _mutex(self) -> WindowsNamedMutex:
++        return WindowsNamedMutex("Local\\GCOS_credgen_auth_" + self.op)
++
++    def _lines_unlocked(self) -> list[tuple[str, str, str]]:
++        text = self.path.read_text(encoding="utf-8")
++        result = []
++        for line in text.splitlines():
++            if not line:
++                continue
++            parts = line.split(" ")
++            if len(parts) != 3:
++                fail(SAFE_FALLBACK_PGCODE)
++            kind, op, nonce = parts
++            if kind not in self.KINDS:
++                fail(SAFE_FALLBACK_PGCODE)
++            if op != self.op:
++                fail(SAFE_FALLBACK_PGCODE)
++            validate_nonce(nonce)
++            result.append((kind, op, nonce))
++        return result
++
++    def _read(self) -> list[tuple[str, str, str]]:
++        with self._mutex():
++            return self._lines_unlocked()
++
++    def _append_unlocked(self, kind: str, nonce: str) -> None:
++        if kind not in self.KINDS:
+             fail(SAFE_FALLBACK_PGCODE)
+         validate_nonce(nonce)
+         with self.path.open("a", encoding="utf-8") as handle:
+-            handle.write(kind + " " + nonce + "\n")
+-
+-    def _lines(self) -> list[str]:
+-        return [line.strip() for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
++            handle.write(kind + " " + self.op + " " + nonce + "\n")
++            handle.flush()
++
++    def digest(self) -> str:
++        with self._mutex():
++            return hashlib.sha256(self.path.read_bytes()).hexdigest()
++
++    def assert_digest(self, expected: str) -> None:
++        if HASH_RE.fullmatch(expected) is None or self.digest() != expected:
++            fail(SAFE_FALLBACK_PGCODE)
++
++    def record_precheck_once(self, nonce: str) -> None:
++        validate_nonce(nonce)
++        with self._mutex():
++            if self._lines_unlocked():
++                fail(SAFE_FALLBACK_PGCODE)
++            self._append_unlocked("precheck", nonce)
++
++    def pending_precheck_nonce(self) -> str:
++        lines = self._read()
++        if len(lines) != 1 or lines[0][0] != "precheck":
++            fail(SAFE_FALLBACK_PGCODE)
++        return lines[0][2]
++
++    def require_precheck(self) -> str:
++        lines = self._read()
++        if not lines or lines[0][0] != "precheck":
++            fail(SAFE_FALLBACK_PGCODE)
++        return lines[0][2]
+ 
+     def assert_precheck_once(self, precheck_nonce: str) -> bool:
+         validate_nonce(precheck_nonce)
+-        if self._lines() != ["precheck " + precheck_nonce]:
++        lines = self._read()
++        if lines != [("precheck", self.op, precheck_nonce)]:
+             fail(SAFE_FALLBACK_PGCODE)
+         return True
+ 
+-    def pending_precheck_nonce(self) -> str:
+-        lines = self._lines()
+-        if len(lines) != 1:
+-            fail(SAFE_FALLBACK_PGCODE)
+-        parts = lines[0].split(" ")
+-        if len(parts) != 2 or parts[0] != "precheck":
+-            fail(SAFE_FALLBACK_PGCODE)
+-        validate_nonce(parts[1])
+-        return parts[1]
+-
+-    def record_t08_once(self, nonce: str) -> str:
+-        precheck_nonce = self.pending_precheck_nonce()
+-        self.record("t08", nonce)
+-        self.assert_exactly(precheck_nonce, nonce)
+-        return precheck_nonce
++    def record_t08_attempt_once(self, nonce: str) -> str:
++        validate_nonce(nonce)
++        with self._mutex():
++            lines = self._lines_unlocked()
++            if lines != [("precheck", self.op, self.pending_precheck_nonce())]:
++                fail(SAFE_FALLBACK_PGCODE)
++            self._append_unlocked("t08_attempt", nonce)
++
++    def record_t08_success_once(self, nonce: str) -> None:
++        validate_nonce(nonce)
++        with self._mutex():
++            lines = self._lines_unlocked()
++            if len(lines) != 2:
++                fail(SAFE_FALLBACK_PGCODE)
++            precheck_nonce = lines[0][2]
++            expected = [
++                ("precheck", self.op, precheck_nonce),
++                ("t08_attempt", self.op, nonce),
++            ]
++            if lines != expected:
++                fail(SAFE_FALLBACK_PGCODE)
++            self._append_unlocked("t08_success", nonce)
+ 
+     def assert_exactly(self, precheck_nonce: str, t08_nonce: str) -> bool:
+         validate_nonce(precheck_nonce)
+         validate_nonce(t08_nonce)
+-        expected = ["precheck " + precheck_nonce, "t08 " + t08_nonce]
+-        if self._lines() != expected:
++        lines = self._read()
++        expected = [
++            ("precheck", self.op, precheck_nonce),
++            ("t08_attempt", self.op, t08_nonce),
++            ("t08_success", self.op, t08_nonce),
++        ]
++        if lines != expected:
+             fail(SAFE_FALLBACK_PGCODE)
+         return True
++
++    def t08_state(self) -> str:
++        lines = self._read()
++        kinds = [line[0] for line in lines]
++        if not kinds:
++            return "NO_PRECHECK"
++        if kinds == ["precheck"]:
++            return "NOT_ATTEMPTED"
++        if kinds == ["precheck", "t08_attempt"]:
++            return "ATTEMPTED"
++        if kinds == ["precheck", "t08_attempt", "t08_success"]:
++            return "SUCCEEDED"
++        fail(SAFE_FALLBACK_PGCODE)
++        raise AssertionError("unreachable")
++
++    @staticmethod
++    def new_nonce() -> str:
++        return uuid.uuid4().hex
+--- baseline_before_recovery_auth_repair/credgen.py
++++ scripts/credgen/credgen.py
+@@ -1,4 +1,4 @@
+-"""GCOS credgen 最小源码实现（关键缺陷修复版）。
++"""GCOS credgen 最小源码实现（恢复与认证定向修复版）。
+ 
+ 固定锁常量不接受环境变量、CLI、配置文件覆盖。
+ 本文件不直接连接数据库；生产 adapter 在 production_adapter.py，离线测试通过内部依赖注入。
+@@ -7,7 +7,6 @@
+ from __future__ import annotations
+ 
+ import argparse
+-import ctypes
+ import json
+ import os
+ import subprocess
+@@ -19,15 +18,20 @@
+ from production_adapter import Adapter as ProductionAdapter
+ from state import (
+     AuthLedger,
++    COMMIT_RECOVERY_STATES,
+     FencingError,
+     GCOS_LOCK_DB,
+     Journal,
+     RecoveryEvidence,
++    WindowsNamedMutex as StateWindowsNamedMutex,
+     build_journal,
+     check_phase_transition,
+     emit_safe_pgcode,
+     fail,
+     five_way_equal,
++    four_way_equal,
++    journal_binding_digest,
++    make_recovery_evidence,
+     normalize_pgcode,
+     parse_op_from_name,
+     read_recovery_evidence,
+@@ -45,7 +49,7 @@
+ TEST_ADAPTER_PATH = Path(__file__).resolve().parents[2] / "tests" / "credgen" / "fake_adapter.py"
+ FORBIDDEN_CLI_PREFIXES = (
+     "--lock-db", "--lock-key", "--database", "--dsn", "--config",
+-    "--adapter-path", "--counter-path", "--test-adapter",
++    "--adapter-path", "--counter-path", "--test-adapter", "--auth-ledger",
+ )
+ SAFE_OUTPUT_FIELDS = ("auth_ok", "pgcode", "current_user", "transaction_read_only")
+ TEST_ADAPTER_ENABLED = False
+@@ -102,35 +106,11 @@
+     return conn
+ 
+ 
+-class WindowsNamedMutex:
++class WindowsNamedMutex(StateWindowsNamedMutex):
+     NAME = "Local\\GCOS_credgen_v1"
+ 
+-    def __enter__(self) -> "WindowsNamedMutex":
+-        if os.name != "nt":
+-            fail("P0001")
+-        kernel32 = ctypes.windll.kernel32
+-        kernel32.CreateMutexW.restype = ctypes.c_void_p
+-        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+-        kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+-        kernel32.ReleaseMutex.argtypes = [ctypes.c_void_p]
+-        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+-        self.handle = kernel32.CreateMutexW(None, False, self.NAME)
+-        if not self.handle:
+-            fail("P0001")
+-        wait = kernel32.WaitForSingleObject(self.handle, 0)
+-        if wait not in (0, 0x80):
+-            kernel32.CloseHandle(self.handle)
+-            self.handle = None
+-            fail("55P03")
+-        self.acquired = True
+-        return self
+-
+-    def __exit__(self, exc_type, exc, tb) -> None:
+-        if getattr(self, "acquired", False) and getattr(self, "handle", None):
+-            ctypes.windll.kernel32.ReleaseMutex(self.handle)
+-            ctypes.windll.kernel32.CloseHandle(self.handle)
+-            self.handle = None
+-            self.acquired = False
++    def __init__(self) -> None:
++        super().__init__(self.NAME)
+ 
+ 
+ class L1Guard:
+@@ -226,23 +206,22 @@
+     return generation, base_op, role_oid
+ 
+ 
+-def commit_generation(conn, op: str, target_generation: int) -> str:
++def commit_generation(conn, op: str, target_generation: int) -> dict:
+     validate_op(op)
+     try:
+         result = conn.commit_generation(op, target_generation)
+     except BaseException as exc:
+-        fail(safe_error_code(exc))
+-        raise AssertionError("unreachable")
++        return {"status": "UNKNOWN", "code": safe_error_code(exc)}
+     if not isinstance(result, dict):
+         fail("P0001")
+     status = result.get("status")
+     if status in ("UNKNOWN", "FAILED"):
+-        return status
++        return {"status": status, "code": normalize_pgcode(result.get("code", "P0001"))}
+     if status != "COMMITTED":
+         fail("P0001")
+     if result.get("op_db") != op or result.get("generation") != target_generation:
+         fail("P0001")
+-    return "COMMITTED"
++    return {"status": "COMMITTED", "code": "00000"}
+ 
+ 
+ def stage_candidate(tmp_dir: str | Path, op: str, candidate_ref: str) -> Path:
+@@ -250,6 +229,7 @@
+     if not isinstance(candidate_ref, str) or not candidate_ref:
+         fail("P0001")
+     directory = Path(tmp_dir)
++    directory.mkdir(parents=True, exist_ok=True)
+     tmp_path = directory / ("gcos_credgen_" + op + ".tmp")
+     tmp_path.write_text(candidate_ref, encoding="utf-8")
+     return tmp_path
+@@ -263,6 +243,18 @@
+     target = Path(target_dir) / ("src5_" + op + ".cred")
+     os.replace(path, target)
+     return target
++
++
++def auth_ledger_path(target_dir: str | Path, op: str) -> Path:
++    validate_op(op)
++    return Path(target_dir) / ("gcos_auth_" + op + ".ledger")
++
++
++def validate_auth_ledger_path(journal: Journal, target_dir: str | Path, op: str) -> Path:
++    expected = auth_ledger_path(target_dir, op)
++    if not journal.auth_ledger_path or Path(journal.auth_ledger_path) != expected:
++        fail("P0001")
++    return expected
+ 
+ 
+ def auth_precheck(adapter, host: str, port: int, role: str, candidate_ref: str, l2_conn, ledger: AuthLedger, nonce: str) -> dict:
+@@ -280,7 +272,7 @@
+         new_conn.close()
+     if not isinstance(result, dict) or result.get("auth_ok") is not True:
+         fail("28P01")
+-    ledger.record("precheck", nonce)
++    ledger.record_precheck_once(nonce)
+     return {
+         "auth_ok": True,
+         "pgcode": normalize_pgcode(result.get("pgcode", "00000")),
+@@ -289,9 +281,10 @@
+     }
+ 
+ 
+-def run_t08(host: str, port: int, role: str, target: Path, ledger_path: str | Path, nonce: str) -> dict:
++def run_t08(host: str, port: int, role: str, target: Path, ledger_path: str | Path, nonce: str, op: str) -> dict:
+     validate_four_tuple(host, port, GCOS_LOCK_DB, role)
+     validate_nonce(nonce)
++    validate_op(op)
+     t08_path = Path(__file__).with_name("t08_auth_gate.py")
+     if not t08_path.is_file():
+         fail("08006")
+@@ -301,6 +294,7 @@
+         "--port", str(port),
+         "--role", role,
+         "--target", str(target),
++        "--op", op,
+         "--ledger", str(ledger_path),
+         "--nonce", nonce,
+     ]
+@@ -327,29 +321,57 @@
+     }
+ 
+ 
+-def write_journal(path: Path, journal: Journal) -> None:
+-    path.write_text(json.dumps(journal.to_dict(), sort_keys=True), encoding="utf-8")
+-
+-
+-def read_journal(path: Path) -> Journal:
+-    return Journal.from_dict(json.loads(path.read_text(encoding="utf-8")))
+-
+-
+-def record_recovery(path: str | Path, op: str, phase: str, code: object, published: bool, target: str, note: str = "") -> None:
+-    target_path = Path(path)
+-    if target_path.exists():
++def write_journal(path: str | Path, journal: Journal) -> None:
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    target.write_text(json.dumps(journal.to_dict(), sort_keys=True), encoding="utf-8")
++
++
++def read_journal(path: str | Path) -> Journal:
++    return Journal.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
++
++
++def validate_recovery_evidence(journal: Journal, evidence: RecoveryEvidence, target: Path, published: bool) -> None:
++    if evidence.op != journal.op:
++        fail("P0001")
++    if evidence.journal_sha256 != journal_binding_digest(journal):
++        fail("P0001")
++    if evidence.recovery_id != journal.recovery_id:
++        fail("P0001")
++    if evidence.published and Path(evidence.target) != target:
++        fail("P0001")
++    if evidence.published is not published:
++        fail("P0001")
++
++
++def rebind_recovery_evidence(
++    path: str | Path,
++    evidence: RecoveryEvidence,
++    journal: Journal,
++    published: bool,
++    target: Path,
++    note: str,
++) -> None:
++    evidence_path = Path(path)
++    if not evidence_path.exists():
+         return
+-    write_recovery_evidence(
+-        target_path,
+-        RecoveryEvidence(
+-            op=op,
+-            failed_phase=phase,
+-            code=normalize_pgcode(code),
+-            published=published,
+-            target=target,
+-            note=note,
+-        ),
++    updated = make_recovery_evidence(
++        evidence.op,
++        evidence.failed_phase,
++        evidence.code,
++        published,
++        str(target),
++        journal_binding_digest(journal),
++        evidence.recovery_id,
++        note,
+     )
++    temp_path = evidence_path.with_name(evidence_path.name + ".rebind")
++    if temp_path.exists():
++        fail("P0001")
++    with temp_path.open("x", encoding="utf-8") as handle:
++        handle.write(json.dumps(updated.to_dict(), sort_keys=True) + "\n")
++        handle.flush()
++    os.replace(temp_path, evidence_path)
+ 
+ 
+ def enter_recovery(
+@@ -361,23 +383,78 @@
+     published: bool,
+     target: str,
+     note: str = "",
+-) -> None:
++) -> Journal:
+     if journal is None:
+-        return
+-    try:
+-        write_journal(Path(journal_path), replace(journal, phase="S6", failed_phase=phase))
+-    except BaseException:
+-        pass
+-    record_recovery(recovery_path, journal.op, phase, code, published, target, note)
++        fail("P0001")
++    candidate = replace(
++        journal,
++        phase="S6",
++        failed_phase=phase,
++        commit_status=journal.commit_status,
++    )
++    digest = journal_binding_digest(candidate)
++    evidence_path = Path(recovery_path)
++    if evidence_path.exists():
++        existing = read_recovery_evidence(evidence_path)
++        if existing.op != journal.op or existing.journal_sha256 != digest:
++            fail("P0001")
++        if existing.published and Path(existing.target) != Path(target):
++            fail("P0001")
++        if existing.published is not bool(published):
++            fail("P0001")
++        candidate = replace(candidate, recovery_id=existing.recovery_id)
++    else:
++        recovery_id = uuid.uuid4().hex
++        evidence = make_recovery_evidence(
++            journal.op, phase, code, bool(published), target, digest, recovery_id, note
++        )
++        write_recovery_evidence(evidence_path, evidence)
++        candidate = replace(candidate, recovery_id=recovery_id)
++    write_journal(journal_path, candidate)
++    return candidate
++
++
++def apply_commit_outcome(
++    journal: Journal,
++    outcome: dict,
++    note: str,
++    journal_path: str | Path,
++    recovery_path: str | Path,
++    published: bool,
++    target: str,
++) -> tuple[Journal, bool]:
++    status = outcome.get("status")
++    code = normalize_pgcode(outcome.get("code", "P0001"))
++    if status == "COMMITTED":
++        return replace(journal, phase="S0.5", commit_status="COMMITTED", failed_phase=""), False
++    if status == "UNKNOWN":
++        updated = replace(journal, commit_status="UNKNOWN", failed_phase="COMMIT_RESULT_UNKNOWN")
++        updated = enter_recovery(
++            journal_path, recovery_path, updated,
++            "COMMIT_RESULT_UNKNOWN", code, published, target, note,
++        )
++        return updated, True
++    if status == "FAILED":
++        updated = replace(journal, commit_status="FAILED", failed_phase="COMMIT_PENDING")
++        updated = enter_recovery(
++            journal_path, recovery_path, updated,
++            "COMMIT_PENDING", code, published, target, note,
++        )
++        return updated, True
++    fail("P0001")
++    raise AssertionError("unreachable")
++
++
++def update_ledger_binding(journal_path: str | Path, journal: Journal, ledger: AuthLedger) -> Journal:
++    updated = replace(journal, auth_ledger_sha256=ledger.digest())
++    write_journal(journal_path, updated)
++    return updated
+ 
+ 
+ def cmd_rotate(args, adapter) -> dict:
+     validate_four_tuple(args.host, args.port, GCOS_LOCK_DB, args.role)
+     if not args.candidate_ref:
+         fail("P0001")
+-    ledger = AuthLedger(args.auth_ledger)
+-    precheck_nonce = uuid.uuid4().hex
+-    t08_nonce = uuid.uuid4().hex
+     tmp_dir = Path(args.tmp_dir)
+     target_dir = Path(args.target_dir)
+     tmp_dir.mkdir(parents=True, exist_ok=True)
+@@ -385,9 +462,11 @@
+     journal_path = Path(args.journal_path)
+     op = None
+     journal = None
++    ledger = None
+     tmp_path = None
+     target = None
+     published = False
++    recovery_attempted = False
+     phase = "S0"
+ 
+     with L1Guard():
+@@ -399,23 +478,36 @@
+             generation, base_op, role_oid = read_baseline_after_lock(session, l2_conn)
+             phase = "BASELINE_PINNED"
+             op = uuid.uuid4().hex
++            precheck_nonce = AuthLedger.new_nonce()
++            t08_nonce = AuthLedger.new_nonce()
++            ledger_path = auth_ledger_path(target_dir, op)
++            ledger = AuthLedger(ledger_path, op)
+             tmp_name = "gcos_credgen_" + op + ".tmp"
+-            journal = build_journal(op, generation, base_op, "S0.3", tmp_name, GCOS_LOCK_DB, role_oid)
++            journal = build_journal(
++                op, generation, base_op, "S0.3", tmp_name, GCOS_LOCK_DB, role_oid,
++                auth_ledger_path=str(ledger_path),
++                auth_ledger_sha256=ledger.digest(),
++                auth_precheck_nonce=precheck_nonce,
++                auth_t08_nonce=t08_nonce,
++            )
+             write_journal(journal_path, journal)
++            tmp_path = stage_candidate(tmp_dir, op, args.candidate_ref)
+             phase = "COMMIT_PENDING"
+-            target_generation = generation + 1
+-            if commit_generation(l2_conn, op, target_generation) != "COMMITTED":
+-                enter_recovery(
+-                    args.journal_path, args.recovery_path, journal,
+-                    "COMMIT_RESULT_UNKNOWN", "P0001", False, "",
+-                    "target_generation=" + str(target_generation),
+-                )
+-                fail("P0001")
+-            journal = replace(journal, phase="S0.5", commit_status="COMMITTED")
++            journal = replace(journal, phase="S0.4", commit_status="COMMITTING")
+             write_journal(journal_path, journal)
++            outcome = commit_generation(l2_conn, op, journal.expected_generation)
++            journal, recovery_attempted = apply_commit_outcome(
++                journal, outcome,
++                "target_generation=" + str(journal.expected_generation),
++                journal_path, args.recovery_path, published, "",
++            )
++            if recovery_attempted:
++                fail(outcome.get("code", "P0001"))
+             phase = "JOURNAL_COMMITTED"
+-            tmp_path = stage_candidate(tmp_dir, op, args.candidate_ref)
+-            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, ledger, precheck_nonce)
++            precheck = auth_precheck(
++                adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, ledger, precheck_nonce
++            )
++            journal = update_ledger_binding(journal_path, journal, ledger)
+             ledger.assert_precheck_once(precheck_nonce)
+             session.assert_held()
+             phase = "PUBLISH"
+@@ -423,19 +515,23 @@
+             published = True
+             session.assert_held()
+             phase = "T08"
+-            t08 = run_t08(args.host, args.port, args.role, target, args.auth_ledger, t08_nonce)
++            ledger.record_t08_attempt_once(t08_nonce)
++            journal = update_ledger_binding(journal_path, journal, ledger)
++            t08 = run_t08(args.host, args.port, args.role, target, ledger_path, t08_nonce, op)
++            journal = update_ledger_binding(journal_path, journal, ledger)
+             ledger.assert_exactly(precheck_nonce, t08_nonce)
+             return {"op": op, "generation": generation, "precheck": precheck, "t08": t08, "target": str(target)}
+         except BaseException as exc:
+             code = safe_error_code(exc)
+-            if journal is not None:
++            if journal is not None and not recovery_attempted:
++                recovery_attempted = True
+                 if not published and tmp_path is not None and tmp_path.exists():
+                     try:
+                         safe_delete_tmp(tmp_path, journal, journal.op_db)
+                     except FencingError:
+                         pass
+                 enter_recovery(
+-                    args.journal_path, args.recovery_path, journal, phase, code,
++                    journal_path, args.recovery_path, journal, phase, code,
+                     published, str(target) if target else "",
+                 )
+             raise
+@@ -449,86 +545,180 @@
+     if not args.op:
+         fail("P0001")
+     validate_op(args.op)
+-    Path(args.tmp_dir).mkdir(parents=True, exist_ok=True)
+-    Path(args.target_dir).mkdir(parents=True, exist_ok=True)
+-    ledger = AuthLedger(args.auth_ledger)
+-    precheck_nonce = uuid.uuid4().hex
+-    t08_nonce = uuid.uuid4().hex
++    tmp_dir = Path(args.tmp_dir)
++    target_dir = Path(args.target_dir)
++    tmp_dir.mkdir(parents=True, exist_ok=True)
++    target_dir.mkdir(parents=True, exist_ok=True)
+     journal_path = Path(args.journal_path)
+     if not journal_path.is_file():
+         fail("P0001")
+     journal = read_journal(journal_path)
+-    tmp_path = Path(args.tmp_dir) / ("gcos_credgen_" + args.op + ".tmp")
+-    target = Path(args.target_dir) / ("src5_" + args.op + ".cred")
+-    published = False
+-    if target.exists():
+-        if not Path(args.recovery_path).is_file():
+-            record_recovery(
+-                args.recovery_path, args.op, "TARGET_ALREADY_EXISTS", "P0001",
+-                True, str(target), "no recovery evidence",
+-            )
+-            fail("P0001")
++    if journal.op != args.op:
++        fail("P0001")
++    tmp_path = tmp_dir / ("gcos_credgen_" + args.op + ".tmp")
++    target = target_dir / ("src5_" + args.op + ".cred")
++    ledger_path = validate_auth_ledger_path(journal, target_dir, args.op)
++    evidence = None
++    if Path(args.recovery_path).is_file():
+         evidence = read_recovery_evidence(args.recovery_path)
+-        if evidence.op != args.op or evidence.published is not True or evidence.target != str(target):
+-            fail("P0001")
+-        published = True
++    published = target.exists()
++    if journal.phase == "S6" and evidence is None:
++        fail("P0001")
++    if evidence is not None:
++        validate_recovery_evidence(journal, evidence, target, published)
++    elif published:
++        fail("P0001")
++    ledger = AuthLedger.open_existing(ledger_path, args.op)
++    ledger.assert_digest(journal.auth_ledger_sha256)
++    precheck_nonce = journal.auth_precheck_nonce
++    t08_nonce = journal.auth_t08_nonce
++    validate_nonce(precheck_nonce)
++    validate_nonce(t08_nonce)
+     phase = "S6_RESUME_CHECK" if journal.phase == "S6" else "RESUME_CHECK"
++    recovery_attempted = False
++    precheck_result = None
++
+     with L1Guard():
+         l2_conn = connect_direct(adapter, args.host, args.port, args.role, args.candidate_ref, "gcos-credgen-resume")
+         session = LockSession(l2_conn)
+         try:
+             session.acquire(args.timeout)
+             phase = "LOCK_ACQUIRED"
++            session.assert_held()
+             db_state = l2_conn.read_db_state()
+             if not isinstance(db_state, dict):
+                 fail("P0001")
+-            five_way_equal(
+-                args.op, journal, tmp_path,
+-                db_state.get("op_db"), db_state.get("generation"), db_state.get("role_oid"),
++            db_op = db_state.get("op_db")
++            db_generation = db_state.get("generation")
++            db_role_oid = db_state.get("role_oid")
++            if db_role_oid != journal.role_oid:
++                fail("P0001")
++            committed_db = (
++                db_op == journal.op
++                and db_generation == journal.expected_generation
+             )
+-            if journal.phase == "S6":
+-                if not Path(args.recovery_path).is_file():
++            uncommitted_db = (
++                db_op == journal.base_op
++                and db_generation == journal.generation
++            )
++            if committed_db == uncommitted_db:
++                fail("P0001")
++            if committed_db:
++                if journal.commit_status not in COMMIT_RECOVERY_STATES and journal.commit_status != "COMMITTED":
+                     fail("P0001")
+-                evidence = read_recovery_evidence(args.recovery_path)
+-                if evidence.op != args.op:
++                five_way_equal(args.op, journal, tmp_path, db_op, db_generation, db_role_oid)
++            else:
++                if journal.commit_status == "COMMITTED":
+                     fail("P0001")
++                if journal.commit_status not in ("NOT_STARTED", "COMMITTING", "FAILED", "UNKNOWN"):
++                    fail("P0001")
++                four_way_equal(args.op, journal, tmp_path, db_op, db_generation, db_role_oid)
++                phase = "COMMIT_PENDING"
++                journal = replace(journal, phase="S0.4", commit_status="COMMITTING")
++                write_journal(journal_path, journal)
++                if evidence is not None:
++                    rebind_recovery_evidence(
++                        args.recovery_path, evidence, journal, published, target,
++                        "resume commit pending",
++                    )
++                outcome = commit_generation(l2_conn, args.op, journal.expected_generation)
++                journal, recovery_attempted = apply_commit_outcome(
++                    journal, outcome, "resume target_generation=" + str(journal.expected_generation),
++                    journal_path, args.recovery_path, published, str(target) if published else "",
++                )
++                if recovery_attempted:
++                    fail(outcome.get("code", "P0001"))
++                committed_state = l2_conn.read_db_state()
++                if not isinstance(committed_state, dict):
++                    fail("P0001")
++                five_way_equal(
++                    args.op, journal, tmp_path,
++                    committed_state.get("op_db"),
++                    committed_state.get("generation"),
++                    committed_state.get("role_oid"),
++                )
++            ledger.assert_digest(journal.auth_ledger_sha256)
++            if ledger.t08_state() == "NO_PRECHECK":
++                if published:
++                    fail("P0001")
++                phase = "RESUME_PRECHECK"
++                precheck_result = auth_precheck(
++                    adapter, args.host, args.port, args.role, args.candidate_ref,
++                    l2_conn, ledger, precheck_nonce,
++                )
++                journal = update_ledger_binding(journal_path, journal, ledger)
++                if evidence is not None:
++                    rebind_recovery_evidence(
++                        args.recovery_path, evidence, journal, published, target,
++                        "resume precheck",
++                    )
+             else:
+-                check_phase_transition(journal.phase, "S3")
+-            if journal.commit_status == "UNKNOWN":
+-                enter_recovery(
+-                    args.journal_path, args.recovery_path, journal,
+-                    "COMMIT_RESULT_UNKNOWN", "P0001", published, str(target) if published else "",
+-                )
+-                fail("P0001")
+-            if journal.commit_status == "NOT_STARTED":
+-                phase = "COMMIT_PENDING"
+-                if commit_generation(l2_conn, args.op, journal.expected_generation) != "COMMITTED":
+-                    enter_recovery(
+-                        args.journal_path, args.recovery_path, journal,
+-                        phase, "P0001", False, "",
+-                    )
+-                    fail("P0001")
+-                journal = replace(journal, phase="S0.5", commit_status="COMMITTED")
+-                write_journal(journal_path, journal)
+-            phase = "RESUME_PRECHECK"
+-            precheck = auth_precheck(adapter, args.host, args.port, args.role, args.candidate_ref, l2_conn, ledger, precheck_nonce)
+-            ledger.assert_precheck_once(precheck_nonce)
++                ledger.assert_precheck_once(precheck_nonce)
++                precheck_result = {
++                    "auth_ok": True,
++                    "pgcode": "00000",
++                    "current_user": args.role,
++                    "transaction_read_only": True,
++                }
+             session.assert_held()
+             if not published:
++                if not tmp_path.is_file():
++                    fail("08006")
+                 phase = "PUBLISH"
+-                target = publish_candidate(tmp_path, Path(args.target_dir), args.op)
++                target = publish_candidate(tmp_path, target_dir, args.op)
+                 published = True
+                 session.assert_held()
++                if evidence is not None:
++                    evidence = replace(evidence, published=True, target=str(target))
++                    rebind_recovery_evidence(
++                        args.recovery_path, evidence, journal, published, target, "resume published"
++                    )
+             phase = "T08"
+-            t08 = run_t08(args.host, args.port, args.role, target, args.auth_ledger, t08_nonce)
+-            ledger.assert_exactly(precheck_nonce, t08_nonce)
+-            return {"op": args.op, "generation": journal.generation, "precheck": precheck, "t08": t08, "target": str(target)}
++            t08_state = ledger.t08_state()
++            if t08_state in ("NO_PRECHECK", "ATTEMPTED"):
++                fail("P0001")
++            if precheck_result is None:
++                fail("P0001")
++            if t08_state == "SUCCEEDED":
++                ledger.assert_exactly(precheck_nonce, t08_nonce)
++            else:
++                ledger.record_t08_attempt_once(t08_nonce)
++                journal = update_ledger_binding(journal_path, journal, ledger)
++                if evidence is not None:
++                    rebind_recovery_evidence(
++                        args.recovery_path, evidence, journal, published, target, "resume t08 attempt"
++                    )
++                t08 = run_t08(
++                    args.host, args.port, args.role, target, ledger_path, t08_nonce, args.op
++                )
++                journal = update_ledger_binding(journal_path, journal, ledger)
++                ledger.assert_exactly(precheck_nonce, t08_nonce)
++                if evidence is not None:
++                    rebind_recovery_evidence(
++                        args.recovery_path, evidence, journal, published, target, "resume t08 success"
++                    )
++                return {
++                    "op": args.op,
++                    "generation": journal.generation,
++                    "precheck": precheck_result,
++                    "t08": t08,
++                    "target": str(target),
++                }
++            return {
++                "op": args.op,
++                "generation": journal.generation,
++                "precheck": precheck_result,
++                "t08": {"auth_ok": True, "pgcode": "00000", "current_user": args.role, "transaction_read_only": True},
++                "target": str(target),
++            }
+         except BaseException as exc:
+             code = safe_error_code(exc)
+-            enter_recovery(
+-                args.journal_path, args.recovery_path, journal, phase, code,
+-                published, str(target) if target else "",
+-            )
++            if journal is not None and not recovery_attempted:
++                recovery_attempted = True
++                enter_recovery(
++                    journal_path, args.recovery_path, journal, phase, code,
++                    published, str(target) if target else "",
++                )
+             raise
+         finally:
+             if session.held and not session.released:
+@@ -546,7 +736,6 @@
+     common.add_argument("--target-dir", required=True)
+     common.add_argument("--journal-path", required=True)
+     common.add_argument("--candidate-ref", required=True)
+-    common.add_argument("--auth-ledger", required=True)
+     common.add_argument("--recovery-path", required=True)
+     common.add_argument("--timeout", type=float, default=5.0)
+     sub.add_parser("rotate", parents=[common])
+--- baseline_before_recovery_auth_repair/t08_auth_gate.py
++++ scripts/credgen/t08_auth_gate.py
+@@ -13,7 +13,7 @@
+ import sys
+ from pathlib import Path
+ 
+-from state import AuthLedger, FencingError, normalize_pgcode
++from state import AuthLedger, FencingError, normalize_pgcode, validate_op
+ 
+ 
+ GCOS_LOCK_DB = "gcos_mvp05_s2_test"
+@@ -73,13 +73,22 @@
+     return adapter()
+ 
+ 
+-def validate_args(host: str, port: int, role: str) -> None:
++def validate_args(host: str, port: int, role: str, op: str) -> None:
+     if not isinstance(host, str) or not host:
+         fail(SAFE_FALLBACK_PGCODE)
+     if isinstance(port, bool) or not isinstance(port, int) or port < 1 or port > 65535:
+         fail(SAFE_FALLBACK_PGCODE)
+     if not isinstance(role, str) or not role:
+         fail(SAFE_FALLBACK_PGCODE)
++    validate_op(op)
++
++
++def validate_ledger_path(ledger: str, target: str, op: str) -> Path:
++    validate_op(op)
++    expected = Path(target).parent / ("gcos_auth_" + op + ".ledger")
++    if Path(ledger) != expected:
++        fail(SAFE_FALLBACK_PGCODE)
++    return expected
+ 
+ 
+ def read_credential_ref(target: str) -> str:
+@@ -110,6 +119,7 @@
+     parser.add_argument("--port", required=True, type=int)
+     parser.add_argument("--role", required=True)
+     parser.add_argument("--target", required=True)
++    parser.add_argument("--op", required=True)
+     parser.add_argument("--ledger", required=True)
+     parser.add_argument("--nonce", required=True)
+     parser.add_argument("--test-adapter", default=None)
+@@ -119,9 +129,10 @@
+ def run(argv: list[str] | None = None) -> dict:
+     argv = list(sys.argv[1:] if argv is None else argv)
+     args = build_parser().parse_args(argv)
+-    validate_args(args.host, args.port, args.role)
+-    ledger = AuthLedger.open_existing(args.ledger)
+-    ledger.pending_precheck_nonce()
++    validate_args(args.host, args.port, args.role, args.op)
++    ledger_path = validate_ledger_path(args.ledger, args.target, args.op)
++    ledger = AuthLedger.open_existing(ledger_path, args.op)
++    ledger.require_precheck()
+     credential_ref = read_credential_ref(args.target)
+     adapter = load_adapter(args.test_adapter)
+     conn = adapter.connect(
+@@ -142,7 +153,7 @@
+         conn.close()
+     if not isinstance(result, dict) or result.get("auth_ok") is not True:
+         fail("28P01")
+-    ledger.record_t08_once(args.nonce)
++    ledger.record_t08_success_once(args.nonce)
+     return {
+         "auth_ok": True,
+         "pgcode": normalize_pgcode(result.get("pgcode", "00000")),
+--- baseline_before_recovery_auth_repair/test_fencing.py
++++ tests/credgen/test_fencing.py
+@@ -1,4 +1,4 @@
+-"""Rev5 源码关闭项与关键缺陷修复的离线单元、负向测试。"""
++"""Rev5 源码关闭项与恢复/认证定向修复的离线单元、负向测试。"""
+ 
+ from __future__ import annotations
+ 
+@@ -50,10 +50,17 @@
+         "tmp": root / "tmp",
+         "target": root / "target",
+         "journal": root / "journal.json",
+-        "ledger": root / "auth.ledger",
+-        "ledger2": root / "auth.resume.ledger",
+         "recovery": root / "recovery.json",
+     }
++
++
++def ledger_for(paths: dict, op: str) -> pathlib.Path:
++    return paths["target"] / ("gcos_auth_" + op + ".ledger")
++
++
++def ledger_lines(paths: dict, op: str) -> list[str]:
++    path = ledger_for(paths, op)
++    return path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+ 
+ 
+ def make_argv(
+@@ -61,7 +68,6 @@
+     command: str = "rotate",
+     op: str | None = None,
+     candidate: str = SYNTHETIC_CREDENTIAL,
+-    ledger: pathlib.Path | None = None,
+ ) -> list[str]:
+     argv = [
+         command,
+@@ -72,7 +78,6 @@
+         "--target-dir", str(paths["target"]),
+         "--journal-path", str(paths["journal"]),
+         "--candidate-ref", candidate,
+-        "--auth-ledger", str(ledger or paths["ledger"]),
+         "--recovery-path", str(paths["recovery"]),
+         "--timeout", "1.0",
+     ]
+@@ -93,6 +98,27 @@
+     adapter.baseline = (10, BASE_OP, 1234)
+     adapter.db_state = {"op_db": BASE_OP, "generation": 11, "role_oid": 1234}
+     return adapter
++
++
++def make_resume_journal(
++    paths: dict,
++    op: str,
++    commit_status: str = "COMMITTED",
++    phase: str = "S3",
++) -> credgen.Journal:
++    ledger_path = ledger_for(paths, op)
++    ledger_path.parent.mkdir(parents=True, exist_ok=True)
++    ledger = AuthLedger.open_existing(ledger_path, op) if ledger_path.exists() else AuthLedger(ledger_path, op)
++    if ledger.t08_state() == "NO_PRECHECK":
++        ledger.record_precheck_once(NONCE_A)
++    return build_journal(
++        op, 10, BASE_OP, phase, "gcos_credgen_" + op + ".tmp", credgen.GCOS_LOCK_DB, 1234,
++        commit_status=commit_status,
++        auth_ledger_path=str(ledger_path),
++        auth_ledger_sha256=ledger.digest(),
++        auth_precheck_nonce=NONCE_A,
++        auth_t08_nonce=NONCE_B,
++    )
+ 
+ 
+ class TestStaticSecurity(unittest.TestCase):
+@@ -133,12 +159,12 @@
+         )
+ 
+     def test_cli_adapter_injection_rejected(self):
+-        for flag in ("--adapter-path", "--counter-path", "--test-adapter"):
++        for flag in ("--adapter-path", "--counter-path", "--test-adapter", "--auth-ledger"):
+             with self.subTest(flag=flag):
+                 self.assertIn(flag, credgen.FORBIDDEN_CLI_PREFIXES)
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+-            argv = make_argv(paths) + ["--adapter-path", str(ADAPTER_PATH)]
++            argv = make_argv(paths) + ["--auth-ledger", "C:/evil.ledger"]
+             code, out, err = run_main(argv, adapter=new_adapter())
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "P0001")
+@@ -186,7 +212,7 @@
+             with self.assertRaises(FencingError) as ctx:
+                 credgen.run_t08(
+                     "127.0.0.1", 5432, "role_a",
+-                    pathlib.Path("unused"), pathlib.Path("ledger"), NONCE_A,
++                    pathlib.Path("unused"), pathlib.Path("ledger"), NONCE_B, BASE_OP,
+                 )
+         self.assertEqual(ctx.exception.pgcode, "P0001")
+ 
+@@ -203,15 +229,17 @@
+             code, out, err = run_main(make_argv(paths), adapter=adapter)
+             self.assertEqual(code, 0, err)
+             result = json.loads(out)
+-            self.assertEqual(adapter.commit_calls, [{"op": result["op"], "generation": 11}])
++            op = result["op"]
++            self.assertEqual(adapter.commit_calls, [{"op": op, "generation": 11}])
+             journal = credgen.read_journal(paths["journal"])
+             self.assertEqual(journal.phase, "S0.5")
+             self.assertEqual(journal.commit_status, "COMMITTED")
+             self.assertEqual(journal.expected_generation, 11)
+-            lines = paths["ledger"].read_text(encoding="utf-8").splitlines()
+-            self.assertEqual(len(lines), 2)
+-            self.assertRegex(lines[0], r"^precheck [0-9a-f]{32}$")
+-            self.assertRegex(lines[1], r"^t08 [0-9a-f]{32}$")
++            lines = ledger_lines(paths, op)
++            self.assertEqual(len(lines), 3)
++            self.assertRegex(lines[0], r"^precheck " + op + r" [0-9a-f]{32}$")
++            self.assertRegex(lines[1], r"^t08_attempt " + op + r" [0-9a-f]{32}$")
++            self.assertRegex(lines[2], r"^t08_success " + op + r" [0-9a-f]{32}$")
+             self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
+             self.assertFalse(paths["recovery"].exists())
+ 
+@@ -260,8 +288,9 @@
+             code, out, err = run_main(make_argv(paths), adapter=adapter)
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "28P01")
+-            self.assertEqual(list(paths["target"].glob("*")), [])
+-            self.assertEqual(paths["ledger"].read_text(encoding="utf-8"), "")
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++            op = credgen.read_journal(paths["journal"]).op
++            self.assertEqual(ledger_lines(paths, op), [])
+ 
+     def test_t08_failure_enters_manual_recovery_after_publish(self):
+         with tempfile.TemporaryDirectory() as td:
+@@ -277,38 +306,32 @@
+             self.assertEqual(evidence.code, "28P01")
+             self.assertTrue(evidence.published)
+             self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
+-            lines = paths["ledger"].read_text(encoding="utf-8").splitlines()
+-            self.assertEqual(len(lines), 1)
+-            self.assertRegex(lines[0], r"^precheck [0-9a-f]{32}$")
+-
+-    def test_resume_after_published_failure_skips_republish(self):
++            lines = ledger_lines(paths, journal.op)
++            self.assertEqual(len(lines), 2)
++            self.assertTrue(lines[0].startswith("precheck "))
++            self.assertTrue(lines[1].startswith("t08_attempt "))
++
++    def test_resume_after_published_t08_failure_refuses_second_t08(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             adapter = new_adapter()
+             code, out, err = run_main(make_argv(paths, candidate="SYNTHETIC_T08_FAIL"), adapter=adapter)
+             self.assertEqual(code, 6, err)
+             op = credgen.read_journal(paths["journal"]).op
+-            target_file = paths["target"] / ("src5_" + op + ".cred")
+-            target_file.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
+-            code, out, err = run_main(
+-                make_argv(paths, command="resume", op=op, ledger=paths["ledger2"]),
+-                adapter=adapter,
+-            )
+-            self.assertEqual(code, 0, err)
+-            self.assertEqual(json.loads(out)["op"], op)
+-            self.assertFalse((paths["tmp"] / ("gcos_credgen_" + op + ".tmp")).exists())
++            before = ledger_lines(paths, op)
++            code, out, err = run_main(make_argv(paths, command="resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(ledger_lines(paths, op), before)
+             self.assertEqual(len(list(paths["target"].glob("*.cred"))), 1)
+-            lines = paths["ledger2"].read_text(encoding="utf-8").splitlines()
+-            self.assertEqual(len(lines), 2)
+-            self.assertRegex(lines[1], r"^t08 [0-9a-f]{32}$")
+ 
+     def test_commit_failures_map_to_recovery_state(self):
+         cases = (
+-            ("commit_failed", "P0001", "COMMIT_RESULT_UNKNOWN"),
+-            ("commit_unknown", "P0001", "COMMIT_RESULT_UNKNOWN"),
+-            ("commit_disconnect_after_success", "08006", "COMMIT_PENDING"),
++            ("commit_failed", "P0001", "FAILED", "COMMIT_PENDING"),
++            ("commit_unknown", "P0001", "UNKNOWN", "COMMIT_RESULT_UNKNOWN"),
++            ("commit_disconnect_after_success", "08006", "UNKNOWN", "COMMIT_RESULT_UNKNOWN"),
+         )
+-        for injection, expected_code, expected_phase in cases:
++        for injection, expected_code, expected_status, expected_phase in cases:
+             with self.subTest(injection=injection), tempfile.TemporaryDirectory() as td:
+                 paths = make_paths(pathlib.Path(td))
+                 adapter = new_adapter()
+@@ -318,10 +341,12 @@
+                 self.assertEqual(err.strip(), expected_code)
+                 journal = credgen.read_journal(paths["journal"])
+                 self.assertEqual(journal.phase, "S6")
++                self.assertEqual(journal.commit_status, expected_status)
+                 evidence = read_recovery_evidence(paths["recovery"])
+                 self.assertEqual(evidence.failed_phase, expected_phase)
++                self.assertEqual(evidence.code, expected_code)
+                 self.assertFalse(evidence.published)
+-                self.assertEqual(list(paths["target"].glob("*")), [])
++                self.assertEqual(list(paths["target"].glob("*.cred")), [])
+ 
+ 
+ class TestRecoveryFlow(unittest.TestCase):
+@@ -349,7 +374,7 @@
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             op = "1" * 32
+-            journal = self.make_journal(op)
++            journal = make_resume_journal(paths, op)
+             credgen.write_journal(paths["journal"], journal)
+             tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
+             tmp.parent.mkdir(parents=True, exist_ok=True)
+@@ -374,7 +399,7 @@
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+             op = "1" * 32
+-            credgen.write_journal(paths["journal"], self.make_journal(op))
++            credgen.write_journal(paths["journal"], make_resume_journal(paths, op))
+             paths["target"].mkdir(parents=True, exist_ok=True)
+             (paths["target"] / ("src5_" + op + ".cred")).write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
+             code, out, err = run_main(make_argv(paths, command="resume", op=op), adapter=new_adapter())
+@@ -420,32 +445,34 @@
+     def test_no_op_resume_rejected(self):
+         with tempfile.TemporaryDirectory() as td:
+             paths = make_paths(pathlib.Path(td))
+-            credgen.write_journal(paths["journal"], self.make_journal("1" * 32))
++            credgen.write_journal(paths["journal"], make_resume_journal(paths, "1" * 32))
+             code, out, err = run_main(make_argv(paths, command="resume"), adapter=new_adapter())
+             self.assertEqual(code, 6)
+             self.assertEqual(err.strip(), "P0001")
+ 
+     def test_auth_ledger_exact_counts_and_order(self):
+         with tempfile.TemporaryDirectory() as td:
+-            path = pathlib.Path(td) / "ledger"
+-            ledger = AuthLedger(path)
+-            ledger.record("precheck", NONCE_A)
++            op = "1" * 32
++            ledger = AuthLedger(pathlib.Path(td) / "ledger", op)
++            ledger.record_precheck_once(NONCE_A)
+             self.assertTrue(ledger.assert_precheck_once(NONCE_A))
+             with self.assertRaises(FencingError):
+                 ledger.assert_exactly(NONCE_A, NONCE_B)
+             self.assertEqual(ledger.pending_precheck_nonce(), NONCE_A)
+-            self.assertEqual(ledger.record_t08_once(NONCE_B), NONCE_A)
++            ledger.record_t08_attempt_once(NONCE_B)
++            with self.assertRaises(FencingError):
++                ledger.assert_exactly(NONCE_A, NONCE_B)
++            ledger.record_t08_success_once(NONCE_B)
+             self.assertTrue(ledger.assert_exactly(NONCE_A, NONCE_B))
+             with self.assertRaises(FencingError):
+-                ledger.record_t08_once(NONCE_B)
+-
+-        with tempfile.TemporaryDirectory() as td:
+-            path = pathlib.Path(td) / "ledger"
+-            ledger = AuthLedger(path)
+-            ledger.record("t08", NONCE_B)
+-            ledger.record("precheck", NONCE_A)
++                ledger.record_t08_attempt_once(NONCE_B)
++
++        with tempfile.TemporaryDirectory() as td:
++            op = "1" * 32
++            ledger = AuthLedger(pathlib.Path(td) / "ledger", op)
++            ledger.record_precheck_once(NONCE_A)
+             with self.assertRaises(FencingError):
+-                ledger.assert_exactly(NONCE_A, NONCE_B)
++                ledger.record_t08_success_once(NONCE_B)
+ 
+ 
+ class TestKCases(unittest.TestCase):
+--- baseline_before_recovery_auth_repair/test_lock_semantics.py
++++ tests/credgen/test_lock_semantics.py
+@@ -17,6 +17,7 @@
+ 
+ 
+ SOURCE = (ROOT / "scripts" / "credgen" / "credgen.py").read_text(encoding="utf-8")
++STATE_SOURCE = (ROOT / "scripts" / "credgen" / "state.py").read_text(encoding="utf-8")
+ 
+ 
+ def make_session(injection=None):
+@@ -88,8 +89,9 @@
+     def test_l1_uses_named_os_mutex_not_process_local_lock(self):
+         self.assertIn("class WindowsNamedMutex", SOURCE)
+         self.assertIn("class L1Guard", SOURCE)
+-        self.assertIn("WaitForSingleObject", SOURCE)
+-        self.assertNotIn("threading.Lock", SOURCE)
++        self.assertIn("class WindowsNamedMutex", STATE_SOURCE)
++        self.assertIn("WaitForSingleObject", STATE_SOURCE)
++        self.assertNotIn("threading.Lock", SOURCE + STATE_SOURCE)
+ 
+ 
+ class TestDirectConnection(unittest.TestCase):
+--- /dev/null
++++ tests/credgen/test_recovery_auth_repair.py
+@@ -0,0 +1,429 @@
++"""定向修复 A-06/A-16/Journal/RecoveryEvidence 的行为级离线测试。"""
++
++from __future__ import annotations
++
++import contextlib
++import io
++import json
++import multiprocessing as mp
++import pathlib
++import sys
++import tempfile
++import traceback
++import unittest
++from dataclasses import replace
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "scripts" / "credgen"))
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++
++import credgen  # noqa: E402
++from fake_adapter import SYNTHETIC_CREDENTIAL  # noqa: E402
++from state import (  # noqa: E402
++    AuthLedger,
++    FencingError,
++    WindowsNamedMutex,
++    build_journal,
++    journal_binding_digest,
++    make_recovery_evidence,
++    read_recovery_evidence,
++    safe_error_code,
++    write_recovery_evidence,
++)
++from test_fencing import (  # noqa: E402
++    BASE_OP,
++    NONCE_A,
++    NONCE_B,
++    ledger_for,
++    ledger_lines,
++    make_argv,
++    make_paths,
++    new_adapter,
++    run_main,
++)
++
++
++def build_evidence(journal, path, published, target, recovery_id, code="P0001", phase="COMMIT_RESULT_UNKNOWN"):
++    evidence = make_recovery_evidence(
++        journal.op, phase, code, published, str(target) if published else "",
++        journal_binding_digest(journal), recovery_id, "test evidence",
++    )
++    write_recovery_evidence(path, evidence)
++    return replace(journal, recovery_id=recovery_id)
++
++
++def prepare_resume(
++    paths,
++    op,
++    commit_status,
++    db_state,
++    with_evidence=False,
++    published=False,
++    t08_state="precheck",
++):
++    paths["tmp"].mkdir(parents=True, exist_ok=True)
++    paths["target"].mkdir(parents=True, exist_ok=True)
++    tmp = paths["tmp"] / ("gcos_credgen_" + op + ".tmp")
++    tmp.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++    target = paths["target"] / ("src5_" + op + ".cred")
++    if published:
++        target.write_text(SYNTHETIC_CREDENTIAL, encoding="utf-8")
++    ledger_path = ledger_for(paths, op)
++    ledger = AuthLedger(ledger_path, op)
++    ledger.record_precheck_once(NONCE_A)
++    if t08_state in ("attempt", "success"):
++        ledger.record_t08_attempt_once(NONCE_B)
++    if t08_state == "success":
++        ledger.record_t08_success_once(NONCE_B)
++    journal = build_journal(
++        op, 10, BASE_OP, "S6" if with_evidence else "S3",
++        "gcos_credgen_" + op + ".tmp", credgen.GCOS_LOCK_DB, 1234,
++        commit_status=commit_status,
++        auth_ledger_path=str(ledger_path),
++        auth_ledger_sha256=ledger.digest(),
++        auth_precheck_nonce=NONCE_A,
++        auth_t08_nonce=NONCE_B,
++    )
++    if with_evidence:
++        journal = build_evidence(
++            journal, paths["recovery"], published, target, "c" * 32
++        )
++    credgen.write_journal(paths["journal"], journal)
++    adapter = new_adapter()
++    adapter.db_state = db_state
++    return journal, adapter
++
++
++def _precheck_worker(path, op, nonce, queue):
++    try:
++        ledger = AuthLedger.open_existing(path, op)
++        ledger.record_precheck_once(nonce)
++        queue.put("ok")
++    except BaseException as exc:
++        queue.put(("error", safe_error_code(exc)))
++
++
++class TestA06CommitRecovery(unittest.TestCase):
++    def test_not_started_with_base_state_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "NOT_STARTED",
++                {"op_db": BASE_OP, "generation": 10, "role_oid": 1234},
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(adapter.commit_calls), 1)
++            self.assertEqual(json.loads(out)["op"], op)
++            self.assertTrue((paths["target"] / ("src5_" + op + ".cred")).is_file())
++
++    def test_not_started_with_mismatched_state_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "NOT_STARTED",
++                {"op_db": BASE_OP, "generation": 12, "role_oid": 1234},
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(adapter.commit_calls, [])
++            self.assertFalse((paths["target"] / ("src5_" + op + ".cred")).exists())
++
++    def test_unknown_with_committed_db_does_not_recommit(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=True,
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(adapter.commit_calls, [])
++
++    def test_unknown_with_uncommitted_db_resumes(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": BASE_OP, "generation": 10, "role_oid": 1234},
++                with_evidence=True, published=False,
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(adapter.commit_calls), 1)
++            self.assertTrue((paths["target"] / ("src5_" + op + ".cred")).is_file())
++
++    def test_unknown_with_indeterminate_state_fails_closed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": "9" * 32, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=False,
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(adapter.commit_calls, [])
++
++    def test_commit_disconnect_after_success_is_recoverable_without_recommit(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.injection["commit_disconnect_after_success"] = True
++            code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "08006")
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "UNKNOWN")
++            self.assertEqual(journal.failed_phase, "COMMIT_RESULT_UNKNOWN")
++            self.assertEqual(read_recovery_evidence(paths["recovery"]).code, "08006")
++            code, out, err = run_main(make_argv(paths, "resume", op=journal.op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(adapter.commit_calls, [
++                {"op": journal.op, "generation": 11}
++            ])
++
++    def test_outer_exception_does_not_overwrite_unknown_commit_status(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.injection["commit_unknown"] = True
++            code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            journal = credgen.read_journal(paths["journal"])
++            self.assertEqual(journal.commit_status, "UNKNOWN")
++            self.assertEqual(journal.failed_phase, "COMMIT_RESULT_UNKNOWN")
++            self.assertEqual(journal.phase, "S6")
++
++    def test_committed_journal_with_uncommitted_db_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "COMMITTED",
++                {"op_db": BASE_OP, "generation": 10, "role_oid": 1234},
++            )
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(adapter.commit_calls, [])
++
++
++class TestA16AuthLedger(unittest.TestCase):
++    def test_rotate_t08_failure_then_resume_has_no_second_precheck_or_t08(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            run_main(make_argv(paths, candidate="SYNTHETIC_T08_FAIL"), adapter=adapter)
++            op = credgen.read_journal(paths["journal"]).op
++            before = ledger_lines(paths, op)
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertEqual(ledger_lines(paths, op), before)
++            self.assertEqual(sum(1 for x in before if x.startswith("precheck ")), 1)
++            self.assertEqual(sum(1 for x in before if x.startswith("t08_")), 1)
++
++    def test_replaced_ledger_is_detected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            prepare_resume(paths, op, "COMMITTED", {"op_db": op, "generation": 11, "role_oid": 1234})
++            ledger_for(paths, op).write_text("precheck " + op + " " + NONCE_B + "\n", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_missing_ledger_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            prepare_resume(paths, op, "COMMITTED", {"op_db": op, "generation": 11, "role_oid": 1234})
++            ledger_for(paths, op).unlink()
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_changed_op_identity_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            prepare_resume(paths, op, "COMMITTED", {"op_db": op, "generation": 11, "role_oid": 1234})
++            code, out, err = run_main(make_argv(paths, "resume", op="2" * 32), adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_corrupted_ledger_is_detected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "COMMITTED", {"op_db": op, "generation": 11, "role_oid": 1234}
++            )
++            ledger_for(paths, op).write_text("not-a-ledger-line\n", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_duplicate_precheck_record_is_detected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            journal, adapter = prepare_resume(
++                paths, op, "COMMITTED", {"op_db": op, "generation": 11, "role_oid": 1234},
++                t08_state="success",
++            )
++            ledger_path = ledger_for(paths, op)
++            ledger = AuthLedger.open_existing(ledger_path, op)
++            with ledger_path.open("a", encoding="utf-8") as handle:
++                handle.write("precheck " + op + " " + NONCE_A + "\n")
++            journal = replace(journal, auth_ledger_sha256=ledger.digest())
++            credgen.write_journal(paths["journal"], journal)
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_concurrent_precheck_is_blocked(self):
++        with tempfile.TemporaryDirectory() as td:
++            op = "1" * 32
++            path = pathlib.Path(td) / "ledger"
++            AuthLedger(path, op)
++            ctx = mp.get_context("spawn")
++            queue = ctx.Queue()
++            with WindowsNamedMutex("Local\\GCOS_credgen_auth_" + op):
++                proc = ctx.Process(target=_precheck_worker, args=(str(path), op, NONCE_A, queue))
++                proc.start()
++                proc.join(10)
++            self.assertFalse(proc.is_alive())
++            self.assertEqual(queue.get(timeout=2), ("error", "55P03"))
++            self.assertEqual(path.read_text(encoding="utf-8"), "")
++
++
++class TestJournalAndEvidence(unittest.TestCase):
++    def test_journal_write_failure_during_recovery_is_not_swallowed(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.injection["commit_unknown"] = True
++            original = credgen.write_journal
++
++            def failing(path, journal):
++                if journal.phase == "S6":
++                    raise FencingError("P0001")
++                return original(path, journal)
++
++            with mock.patch.object(credgen, "write_journal", side_effect=failing):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertTrue(paths["recovery"].is_file())
++            journal = credgen.read_journal(paths["journal"])
++            self.assertNotEqual(journal.phase, "S6")
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++
++    def test_evidence_write_failure_leaves_journal_unchanged(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            adapter = new_adapter()
++            adapter.injection["commit_unknown"] = True
++
++            def failing(path, evidence):
++                raise FencingError("P0001")
++
++            with mock.patch.object(credgen, "write_recovery_evidence", side_effect=failing):
++                code, out, err = run_main(make_argv(paths), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++            self.assertFalse(paths["recovery"].exists())
++            journal = credgen.read_journal(paths["journal"])
++            self.assertNotEqual(journal.phase, "S6")
++            self.assertEqual(list(paths["target"].glob("*.cred")), [])
++
++    def test_evidence_is_read_exactly_once_and_later_change_is_ignored(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=True,
++            )
++            original = credgen.read_recovery_evidence
++            calls = []
++
++            def counting(path):
++                calls.append(path)
++                evidence = original(path)
++                pathlib.Path(path).write_text("damaged after first read\n", encoding="utf-8")
++                return evidence
++
++            with mock.patch.object(credgen, "read_recovery_evidence", side_effect=counting):
++                code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 0, err)
++            self.assertEqual(len(calls), 1)
++
++    def test_evidence_content_damage_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            _, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=True,
++            )
++            paths["recovery"].write_text("damaged\n", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_evidence_journal_mismatch_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            journal, adapter = prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=True,
++            )
++            evidence = read_recovery_evidence(paths["recovery"])
++            tampered = replace(evidence, journal_sha256="0" * 64)
++            tampered = replace(tampered, content_sha256="")
++            from state import evidence_binding_digest
++            tampered = replace(tampered, content_sha256=evidence_binding_digest(tampered))
++            paths["recovery"].write_text(json.dumps(tampered.to_dict(), sort_keys=True) + "\n", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=adapter)
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++    def test_evidence_operation_mismatch_is_rejected(self):
++        with tempfile.TemporaryDirectory() as td:
++            paths = make_paths(pathlib.Path(td))
++            op = "1" * 32
++            prepare_resume(
++                paths, op, "UNKNOWN",
++                {"op_db": op, "generation": 11, "role_oid": 1234},
++                with_evidence=True, published=True,
++            )
++            other = "2" * 32
++            journal = credgen.read_journal(paths["journal"])
++            evidence = read_recovery_evidence(paths["recovery"])
++            from state import evidence_binding_digest
++            evidence = replace(evidence, op=other)
++            evidence = replace(evidence, content_sha256=evidence_binding_digest(evidence))
++            paths["recovery"].write_text(json.dumps(evidence.to_dict(), sort_keys=True) + "\n", encoding="utf-8")
++            code, out, err = run_main(make_argv(paths, "resume", op=op), adapter=new_adapter())
++            self.assertEqual(code, 6)
++            self.assertEqual(err.strip(), "P0001")
++
++
++if __name__ == "__main__":
++    unittest.main()

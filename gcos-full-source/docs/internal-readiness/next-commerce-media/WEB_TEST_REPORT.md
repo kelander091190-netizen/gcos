@@ -1,6 +1,6 @@
 # Web Typecheck / Test Report
 
-工作目录：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/web`
+工作目录：`<AUTHORITY_WORKSPACE>/apps/web`
 
 ## TypeScript
 

@@ -1,0 +1,6 @@
+﻿chain,host,port,dbname,user,password_key_or_source,sslmode,consistency,notes
+production_DatabaseModule,127.0.0.1 default,5432 default,gcos_dev default,gcos_app default,APP_DB_PASSWORD with hardcoded dev fallback,not set,MISMATCH,"Defaults do not target isolated test DB unless POSTGRES_HOST/PORT/DB and APP_DB_PASSWORD are injected"
+node_test_loadTestDbConfig,from TEST_DATABASE_URL,from TEST_DATABASE_URL,allowlisted gcos_test or gcos_mvp05_s2_test,fixed gcos_app,APP_DB_PASSWORD canonical; APP_PASSWORD alias only via loadTestDbEnvFile,preserved from URL if supplied,PARTIAL,"Requires TEST_DATABASE_URL; current process env does not set it"
+python_psycopg2_preflight,127.0.0.1,55432,gcos_mvp05_s2_test,gcos_app,APP_PASSWORD read from db.env,prefer,CONSISTENT_WITH_ISOLATED_DB,"Direct psycopg2 keyword arguments; no DSN; failed authentication"
+python_psycopg2_structure_readonly,127.0.0.1,55432,gcos_mvp05_s2_test,gcos_test_admin,POSTGRES_PASSWORD from db.env,prefer,CONSISTENT_WITH_ISOLATED_DB,"Admin-only readonly verification; effective session ssl=off"
+container_postgres,127.0.0.1 host mapping,55432 host to 5432 container,gcos_mvp05_s2_test,roles include gcos_app and gcos_test_admin,APP_PASSWORD and POSTGRES_PASSWORD key names present,server ssl off,CONSISTENT_WITH_ISOLATED_DB,"Container env values not read"

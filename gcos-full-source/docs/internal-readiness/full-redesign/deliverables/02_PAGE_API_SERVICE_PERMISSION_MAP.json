@@ -1,0 +1,3892 @@
+{
+  "generated_by": "static source audit; no runtime mutation",
+  "routeCount": 75,
+  "apiControllerEndpointCount": 225,
+  "groups": {
+    "buyer": 12,
+    "merchant_console": 25,
+    "platform_admin": 24,
+    "public_marketing": 12,
+    "w3_public_site": 2
+  },
+  "pages": [
+    {
+      "route": "/:locale",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/[locale]/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/:locale/contact",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/[locale]/contact/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/:locale/help",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/[locale]/help/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/:locale/help/faq",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/[locale]/help/faq/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/:locale/legal/:doc",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/[locale]/legal/[doc]/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/cart/:cartId",
+      "group": "buyer",
+      "file": "apps/web/src/app/cart/[cartId]/page.tsx",
+      "apiImports": [
+        "../../../lib/buyer-cart-api",
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "buyer-cart-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "addBuyerCartItem",
+        "cancelBuyerCart",
+        "createOrder",
+        "ensureBuyerCartSession",
+        "formatMoney",
+        "getBuyerCart",
+        "getBuyerDownloadUrl",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isBuyerCartApiError",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "prepareBuyerCart",
+        "queryBuyerOrder",
+        "removeBuyerCartItem",
+        "updateBuyerCartItem"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 8,
+        "eventHandlers": 8,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/checkout/:slug/:productId",
+      "group": "buyer",
+      "file": "apps/web/src/app/checkout/[slug]/[productId]/page.tsx",
+      "apiImports": [
+        "../../../../lib/buyer-checkout-api",
+        "../../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "buyer-checkout-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "buyerCheckoutStatus",
+        "checkoutWithBuyerSession",
+        "createOrder",
+        "ensureBuyerSession",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isOk",
+        "isRetryableBuyerCheckoutError",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "prepareBuyerCheckout",
+        "queryBuyerOrder"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/contact",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/contact/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/page.tsx",
+      "apiImports": [
+        "../../lib/auth-api",
+        "../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createOrder",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantOrder",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "getPublicProduct",
+        "getPublicStore",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "listPublicProducts",
+        "login",
+        "logout",
+        "me",
+        "mockPay",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "queryBuyerOrder",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/customers",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/customers/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createOrder",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantOrder",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "getPublicProduct",
+        "getPublicStore",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "listPublicProducts",
+        "login",
+        "logout",
+        "me",
+        "mockPay",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "queryBuyerOrder",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/disputes",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/disputes/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "isOpsRetryable",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "opsCall",
+        "opsRawCall",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [
+        "merchantOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/files",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/files/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 6,
+        "eventHandlers": 6,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/fulfillment/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/fulfillment-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "fulfillment-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [
+        "fulfillmentApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/fulfillment/:orderNo",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/fulfillment/[orderNo]/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/fulfillment-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "fulfillment-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [
+        "fulfillmentApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/notifications",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/notifications/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/notification-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "notification-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/orders",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/orders/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createOrder",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantOrder",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "getPublicProduct",
+        "getPublicStore",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "listPublicProducts",
+        "login",
+        "logout",
+        "me",
+        "mockPay",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "queryBuyerOrder",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 7,
+        "eventHandlers": 7,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/orders/:orderNo",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/orders/[orderNo]/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createOrder",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantOrder",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "getPublicProduct",
+        "getPublicStore",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "listPublicProducts",
+        "login",
+        "logout",
+        "me",
+        "mockPay",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "queryBuyerOrder",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/products",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/products/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 9,
+        "eventHandlers": 9,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/products/:id",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/products/[id]/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/products/:id/edit",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/products/[id]/edit/page.tsx",
+      "apiImports": [
+        "../../../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/products/new",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/products/new/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/refunds",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/refunds/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/reports",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/reports/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/reporting-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "reporting-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "defaultUtcRange",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/settings",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settings/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/account",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settings/account/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/identity",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settings/identity/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/identity-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "identity-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 6,
+        "eventHandlers": 6,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/profile",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settings/profile/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/settings/provider",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settings/provider/page.tsx",
+      "apiImports": [
+        "../../../../lib/auth-api",
+        "../../../../lib/provider-status-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "provider-status-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "isProviderNoDataError",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "session_guard"
+      ]
+    },
+    {
+      "route": "/dashboard/settlement",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/settlement/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/settlement-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "settlement-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createSettlementApplication",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "getSettlementCenter",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "listSettlementApplications",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/store",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/store/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/tickets",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/tickets/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api",
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "auth-api",
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "isOpsRetryable",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "opsCall",
+        "opsRawCall",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [
+        "merchantOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/transactions",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/transactions/page.tsx",
+      "apiImports": [
+        "../../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/dashboard/website",
+      "group": "merchant_console",
+      "file": "apps/web/src/app/dashboard/website/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/help",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/help/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/help/faq",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/help/faq/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/legal/:doc",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/legal/[doc]/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/login",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/login/page.tsx",
+      "apiImports": [
+        "../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/notifications",
+      "group": "buyer",
+      "file": "apps/web/src/app/notifications/page.tsx",
+      "apiImports": [
+        "../../lib/notification-api"
+      ],
+      "apiClientModules": [
+        "notification-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/order/:orderNo",
+      "group": "buyer",
+      "file": "apps/web/src/app/order/[orderNo]/page.tsx",
+      "apiImports": [
+        "../../../lib/buyer-order-api",
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "buyer-order-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "cancelPublicOrder",
+        "createOrder",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getBuyerOrders",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isBuyerOrderApiError",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "queryBuyerOrder"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/orders",
+      "group": "buyer",
+      "file": "apps/web/src/app/orders/page.tsx",
+      "apiImports": [
+        "../../lib/buyer-order-api",
+        "../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "buyer-order-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "cancelPublicOrder",
+        "createOrder",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getBuyerOrders",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isBuyerOrderApiError",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "queryBuyerOrder"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/page.tsx",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/pay/:orderNo",
+      "group": "buyer",
+      "file": "apps/web/src/app/pay/[orderNo]/page.tsx",
+      "apiImports": [
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "createOrder",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "queryBuyerOrder"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/pay/:orderNo/dispute",
+      "group": "buyer",
+      "file": "apps/web/src/app/pay/[orderNo]/dispute/page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "buyerOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/page.tsx",
+      "apiImports": [
+        "../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/audit",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/audit/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/disputes",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/disputes/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/disputes/:id",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/disputes/[id]/page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 6,
+        "eventHandlers": 6,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/identity/cases",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/identity/cases/page.tsx",
+      "apiImports": [
+        "../../../../lib/identity-api"
+      ],
+      "apiClientModules": [
+        "identity-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/ledger",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/ledger/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/login",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/login/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/merchants",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/merchants/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/merchants/:id",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/merchants/[id]/page.tsx",
+      "apiImports": [
+        "../../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "permission_check"
+      ]
+    },
+    {
+      "route": "/platform/notifications",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/notifications/page.tsx",
+      "apiImports": [
+        "../../../lib/notification-api"
+      ],
+      "apiClientModules": [
+        "notification-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 4,
+        "eventHandlers": 4,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/orders",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/orders/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/orders/:orderNo",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/orders/[orderNo]/page.tsx",
+      "apiImports": [
+        "../../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/products",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/products/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/reconciliation",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/reconciliation/page.tsx",
+      "apiImports": [
+        "../../../lib/reconciliation-api"
+      ],
+      "apiClientModules": [
+        "reconciliation-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "fetchFinancialObservation",
+        "fetchReconciliation"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/refunds",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/refunds/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 6,
+        "eventHandlers": 6,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/reports",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/reports/page.tsx",
+      "apiImports": [
+        "../../../lib/reporting-api"
+      ],
+      "apiClientModules": [
+        "reporting-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "defaultUtcRange"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/risk",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/risk/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/roles",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/roles/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "permission_check",
+        "platform_role"
+      ]
+    },
+    {
+      "route": "/platform/settings",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/settings/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api",
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "ops-api",
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/stores",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/stores/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/system",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/system/page.tsx",
+      "apiImports": [
+        "../../../lib/platform-api",
+        "../../../lib/system-status-api"
+      ],
+      "apiClientModules": [
+        "platform-api",
+        "system-status-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/tickets",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/tickets/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/tickets/:id",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/tickets/[id]/page.tsx",
+      "apiImports": [
+        "../../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 6,
+        "eventHandlers": 6,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/platform/users",
+      "group": "platform_admin",
+      "file": "apps/web/src/app/platform/users/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api",
+        "../../../lib/platform-api"
+      ],
+      "apiClientModules": [
+        "ops-api",
+        "platform-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "effectiveUIPermissions",
+        "fmtDate",
+        "formatMoney",
+        "hasPlatformPermission",
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall",
+        "platformLogin",
+        "platformLogout",
+        "platformMe"
+      ],
+      "clientCallSites": [
+        "platformOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 2,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "permission_check"
+      ]
+    },
+    {
+      "route": "/refunds",
+      "group": "buyer",
+      "file": "apps/web/src/app/refunds/page.tsx",
+      "apiImports": [
+        "../../lib/buyer-refund-api"
+      ],
+      "apiClientModules": [
+        "buyer-refund-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "cancelBuyerRefund",
+        "createBuyerRefundRequest",
+        "getBuyerRefund"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/register",
+      "group": "public_marketing",
+      "file": "apps/web/src/app/register/page.tsx",
+      "apiImports": [
+        "../../lib/auth-api"
+      ],
+      "apiClientModules": [
+        "auth-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "changeProductStatus",
+        "confirmUpload",
+        "createProduct",
+        "createStore",
+        "createUploadIntent",
+        "getDownloadUrl",
+        "getFile",
+        "getMerchantKybHistory",
+        "getMerchantKybStatus",
+        "getMerchantRefund",
+        "getMerchantReviewStatus",
+        "getMyStore",
+        "getProduct",
+        "getProfile",
+        "isAuthoritativeEvidenceMissing",
+        "isOk",
+        "listCustomers",
+        "listFiles",
+        "listMerchantRefunds",
+        "listMerchantTransactions",
+        "listProducts",
+        "login",
+        "logout",
+        "me",
+        "overview",
+        "pauseStore",
+        "publishStore",
+        "register",
+        "requestMerchantRefund",
+        "rescanFile",
+        "resumeStore",
+        "scanLabel",
+        "submitMerchantKyb",
+        "updateProduct",
+        "updateProfile",
+        "updateStore",
+        "uploadToStorage"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 1,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/s/:slug",
+      "group": "buyer",
+      "file": "apps/web/src/app/s/[slug]/page.tsx",
+      "apiImports": [
+        "../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "createOrder",
+        "formatMoney",
+        "getBuyerDownloadUrl",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "queryBuyerOrder"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/s/:slug/products/:id",
+      "group": "buyer",
+      "file": "apps/web/src/app/s/[slug]/products/[id]/page.tsx",
+      "apiImports": [
+        "../../../../../lib/buyer-cart-api",
+        "../../../../../lib/order-api"
+      ],
+      "apiClientModules": [
+        "buyer-cart-api",
+        "order-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "addBuyerCartItem",
+        "cancelBuyerCart",
+        "createOrder",
+        "ensureBuyerCartSession",
+        "formatMoney",
+        "getBuyerCart",
+        "getBuyerDownloadUrl",
+        "getMerchantOrder",
+        "getPublicProduct",
+        "getPublicStore",
+        "isBuyerCartApiError",
+        "isOk",
+        "listMerchantOrders",
+        "listMerchantOrdersPage",
+        "listPublicProducts",
+        "mockPay",
+        "prepareBuyerCart",
+        "queryBuyerOrder",
+        "removeBuyerCartItem",
+        "updateBuyerCartItem"
+      ],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 2,
+        "eventHandlers": 1,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/support/new",
+      "group": "buyer",
+      "file": "apps/web/src/app/support/new/page.tsx",
+      "apiImports": [
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "buyerOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 1,
+        "eventHandlers": 1,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/support/tickets",
+      "group": "buyer",
+      "file": "apps/web/src/app/support/tickets/page.tsx",
+      "apiImports": [
+        "../../../lib/notification-api",
+        "../../../lib/ops-api"
+      ],
+      "apiClientModules": [
+        "notification-api",
+        "ops-api"
+      ],
+      "apiFunctionsDeclaredInImportedClients": [
+        "isOpsRetryable",
+        "opsCall",
+        "opsRawCall"
+      ],
+      "clientCallSites": [
+        "buyerOpsApi"
+      ],
+      "ui": {
+        "forms": 0,
+        "buttons": 3,
+        "eventHandlers": 3,
+        "hasLoadingState": true,
+        "hasEmptyState": true,
+        "hasErrorState": true
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/w/:slug",
+      "group": "w3_public_site",
+      "file": "apps/web/src/app/w/[slug]/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    },
+    {
+      "route": "/w/:slug/:pageSlug",
+      "group": "w3_public_site",
+      "file": "apps/web/src/app/w/[slug]/[pageSlug]/page.tsx",
+      "apiImports": [],
+      "apiClientModules": [],
+      "apiFunctionsDeclaredInImportedClients": [],
+      "clientCallSites": [],
+      "ui": {
+        "forms": 0,
+        "buttons": 0,
+        "eventHandlers": 0,
+        "hasLoadingState": false,
+        "hasEmptyState": false,
+        "hasErrorState": false
+      },
+      "permissionHints": [
+        "public_or_client_only"
+      ]
+    }
+  ],
+  "apiEndpoints": {
+    "/auth/email-verification/confirm": [
+      "POST"
+    ],
+    "/auth/email-verification/request": [
+      "POST"
+    ],
+    "/auth/login": [
+      "POST"
+    ],
+    "/auth/logout": [
+      "POST"
+    ],
+    "/auth/me": [
+      "GET"
+    ],
+    "/auth/mfa/confirm": [
+      "POST"
+    ],
+    "/auth/mfa/enroll": [
+      "POST"
+    ],
+    "/auth/mfa/recovery/complete": [
+      "POST"
+    ],
+    "/auth/mfa/recovery/request": [
+      "POST"
+    ],
+    "/auth/mfa/step-up/challenge": [
+      "POST"
+    ],
+    "/auth/mfa/unbind": [
+      "POST"
+    ],
+    "/auth/password-reset/confirm": [
+      "POST"
+    ],
+    "/auth/password-reset/request": [
+      "POST"
+    ],
+    "/auth/register": [
+      "POST"
+    ],
+    "/auth/sessions/revoke-all": [
+      "POST"
+    ],
+    "/buyer/carts/:cartId": [
+      "GET"
+    ],
+    "/buyer/carts/:cartId/cancel": [
+      "POST"
+    ],
+    "/buyer/carts/:cartId/items": [
+      "POST"
+    ],
+    "/buyer/carts/:cartId/items/:productId": [
+      "DELETE",
+      "PATCH"
+    ],
+    "/buyer/carts/prepare": [
+      "POST"
+    ],
+    "/buyer/checkout": [
+      "POST"
+    ],
+    "/buyer/claim/:orderNo/confirm": [
+      "POST"
+    ],
+    "/buyer/claim/request": [
+      "POST"
+    ],
+    "/buyer/identity-links": [
+      "GET"
+    ],
+    "/buyer/ops/disputes": [
+      "GET",
+      "POST"
+    ],
+    "/buyer/ops/disputes/:id": [
+      "GET"
+    ],
+    "/buyer/ops/disputes/:id/cancel": [
+      "POST"
+    ],
+    "/buyer/ops/disputes/:id/evidence": [
+      "POST"
+    ],
+    "/buyer/ops/notifications": [
+      "GET"
+    ],
+    "/buyer/ops/notifications/:id/read": [
+      "POST"
+    ],
+    "/buyer/ops/notifications/unread": [
+      "GET"
+    ],
+    "/buyer/ops/tickets": [
+      "GET",
+      "POST"
+    ],
+    "/buyer/ops/tickets/:id": [
+      "GET"
+    ],
+    "/buyer/ops/tickets/:id/reopen": [
+      "POST"
+    ],
+    "/buyer/ops/tickets/:id/reply": [
+      "POST"
+    ],
+    "/buyer/orders": [
+      "GET",
+      "POST"
+    ],
+    "/buyer/session": [
+      "GET",
+      "POST"
+    ],
+    "/buyer/session/logout": [
+      "POST"
+    ],
+    "/buyer/session/rotate": [
+      "POST"
+    ],
+    "/carts": [
+      "POST"
+    ],
+    "/carts/:cartId": [
+      "GET"
+    ],
+    "/carts/:cartId/cancel": [
+      "POST"
+    ],
+    "/carts/:cartId/checkout-input": [
+      "GET"
+    ],
+    "/carts/:cartId/items": [
+      "POST"
+    ],
+    "/carts/:cartId/items/:productId": [
+      "DELETE",
+      "PATCH"
+    ],
+    "/files": [
+      "GET"
+    ],
+    "/files/:id": [
+      "GET"
+    ],
+    "/files/:id/confirm": [
+      "POST"
+    ],
+    "/files/:id/download-url": [
+      "GET"
+    ],
+    "/files/:id/rescan": [
+      "POST"
+    ],
+    "/files/upload-intent": [
+      "POST"
+    ],
+    "/health/live": [
+      "GET"
+    ],
+    "/health/ready": [
+      "GET"
+    ],
+    "/internal/payment-events": [
+      "POST"
+    ],
+    "/internal/payment-events/worker/run-once": [
+      "POST"
+    ],
+    "/internal/payment-events/worker/tick": [
+      "POST"
+    ],
+    "/internal/payment-events/worker/treap": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/:tenantId/:userId/legal-hold": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/:tenantId/:userId/legal-hold/release": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/close": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/closure-request": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/current": [
+      "GET"
+    ],
+    "/merchant/account-lifecycle/export-request": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/grace": [
+      "POST"
+    ],
+    "/merchant/account-lifecycle/verify": [
+      "POST"
+    ],
+    "/merchant/customers": [
+      "GET"
+    ],
+    "/merchant/fulfillment/orders": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/fulfillment/orders/:orderNo": [
+      "GET"
+    ],
+    "/merchant/fulfillment/orders/:orderNo/events": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/fulfillment/service-profiles": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/identity/access-audit": [
+      "GET"
+    ],
+    "/merchant/identity/binding": [
+      "GET"
+    ],
+    "/merchant/identity/cases": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/identity/cases/:caseId/history": [
+      "GET"
+    ],
+    "/merchant/identity/lifecycle/cases/:caseId/appeal": [
+      "POST"
+    ],
+    "/merchant/identity/lifecycle/cases/:caseId/kyc-submission": [
+      "POST"
+    ],
+    "/merchant/identity/lifecycle/objects": [
+      "POST"
+    ],
+    "/merchant/identity/lifecycle/objects/delete-request": [
+      "POST"
+    ],
+    "/merchant/identity/lifecycle/objects/download-request": [
+      "POST"
+    ],
+    "/merchant/identity/lifecycle/payout-eligibility": [
+      "GET"
+    ],
+    "/merchant/identity/lifecycle/review-policy": [
+      "GET"
+    ],
+    "/merchant/identity/lifecycle/subjects": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/identity/persons": [
+      "POST"
+    ],
+    "/merchant/identity/relationships": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/kyb/history": [
+      "GET"
+    ],
+    "/merchant/kyb/resubmit": [
+      "POST"
+    ],
+    "/merchant/kyb/status": [
+      "GET"
+    ],
+    "/merchant/kyb/submissions": [
+      "POST"
+    ],
+    "/merchant/kyb/supplement": [
+      "POST"
+    ],
+    "/merchant/onboarding/appeal": [
+      "POST"
+    ],
+    "/merchant/onboarding/capability": [
+      "GET"
+    ],
+    "/merchant/onboarding/csrf-token": [
+      "GET"
+    ],
+    "/merchant/onboarding/draft": [
+      "PATCH"
+    ],
+    "/merchant/onboarding/provider-status": [
+      "GET"
+    ],
+    "/merchant/onboarding/provider-status/:tenantId": [
+      "POST"
+    ],
+    "/merchant/onboarding/review/:tenantId": [
+      "POST"
+    ],
+    "/merchant/onboarding/submit": [
+      "POST"
+    ],
+    "/merchant/ops/disputes": [
+      "GET"
+    ],
+    "/merchant/ops/disputes/:id": [
+      "GET"
+    ],
+    "/merchant/ops/disputes/:id/respond": [
+      "POST"
+    ],
+    "/merchant/ops/notifications": [
+      "GET"
+    ],
+    "/merchant/ops/notifications/:id/read": [
+      "POST"
+    ],
+    "/merchant/ops/notifications/unread": [
+      "GET"
+    ],
+    "/merchant/ops/tickets": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/ops/tickets/:id": [
+      "GET"
+    ],
+    "/merchant/ops/tickets/:id/reopen": [
+      "POST"
+    ],
+    "/merchant/ops/tickets/:id/reply": [
+      "POST"
+    ],
+    "/merchant/overview": [
+      "GET"
+    ],
+    "/merchant/profile": [
+      "GET",
+      "PATCH"
+    ],
+    "/merchant/provider-account": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/provider-account/binding": [
+      "GET"
+    ],
+    "/merchant/provider-account/binding/activate": [
+      "POST"
+    ],
+    "/merchant/provider-account/capabilities": [
+      "GET"
+    ],
+    "/merchant/refunds": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/refunds/:refundId": [
+      "GET"
+    ],
+    "/merchant/reports/ops/governance": [
+      "GET"
+    ],
+    "/merchant/reports/overview": [
+      "GET"
+    ],
+    "/merchant/reports/reports/overview": [
+      "GET"
+    ],
+    "/merchant/review-status": [
+      "GET"
+    ],
+    "/merchant/settlement/applications": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/settlement/center": [
+      "GET"
+    ],
+    "/merchant/transactions": [
+      "GET"
+    ],
+    "/orders": [
+      "GET"
+    ],
+    "/orders/:orderNo": [
+      "GET"
+    ],
+    "/orders/page": [
+      "GET"
+    ],
+    "/platform/audit": [
+      "GET"
+    ],
+    "/platform/auth/login": [
+      "POST"
+    ],
+    "/platform/auth/logout": [
+      "POST"
+    ],
+    "/platform/auth/me": [
+      "GET"
+    ],
+    "/platform/auth/mfa/confirm": [
+      "POST"
+    ],
+    "/platform/auth/mfa/enroll": [
+      "POST"
+    ],
+    "/platform/auth/mfa/recovery/:requestId/review": [
+      "POST"
+    ],
+    "/platform/auth/mfa/step-up/challenge": [
+      "POST"
+    ],
+    "/platform/dashboard": [
+      "GET"
+    ],
+    "/platform/financial-observation": [
+      "GET"
+    ],
+    "/platform/identity/cases": [
+      "GET"
+    ],
+    "/platform/identity/cases/:caseId/decision": [
+      "POST"
+    ],
+    "/platform/identity/cases/:caseId/history": [
+      "GET"
+    ],
+    "/platform/ledger": [
+      "GET"
+    ],
+    "/platform/ledger/projection": [
+      "GET"
+    ],
+    "/platform/merchant-reviews": [
+      "GET"
+    ],
+    "/platform/merchant-reviews/:tenantId/decide": [
+      "POST"
+    ],
+    "/platform/merchants": [
+      "GET"
+    ],
+    "/platform/merchants/:id": [
+      "GET"
+    ],
+    "/platform/merchants/:id/status": [
+      "POST"
+    ],
+    "/platform/ops/audit": [
+      "GET"
+    ],
+    "/platform/ops/disputes": [
+      "GET"
+    ],
+    "/platform/ops/disputes/:id": [
+      "GET"
+    ],
+    "/platform/ops/disputes/:id/close": [
+      "POST"
+    ],
+    "/platform/ops/disputes/:id/link-tenant": [
+      "POST"
+    ],
+    "/platform/ops/disputes/:id/request-evidence": [
+      "POST"
+    ],
+    "/platform/ops/disputes/:id/resolve": [
+      "POST"
+    ],
+    "/platform/ops/disputes/:id/under-review": [
+      "POST"
+    ],
+    "/platform/ops/notifications": [
+      "GET"
+    ],
+    "/platform/ops/notifications/:id/read": [
+      "POST"
+    ],
+    "/platform/ops/notifications/unread": [
+      "GET"
+    ],
+    "/platform/ops/outbox": [
+      "GET"
+    ],
+    "/platform/ops/outbox/:id/retry": [
+      "POST"
+    ],
+    "/platform/ops/outbox/relay": [
+      "POST"
+    ],
+    "/platform/ops/roles": [
+      "GET"
+    ],
+    "/platform/ops/settings": [
+      "GET"
+    ],
+    "/platform/ops/settings/:key": [
+      "PUT"
+    ],
+    "/platform/ops/tickets": [
+      "GET"
+    ],
+    "/platform/ops/tickets/:id": [
+      "GET"
+    ],
+    "/platform/ops/tickets/:id/assign": [
+      "POST"
+    ],
+    "/platform/ops/tickets/:id/close": [
+      "POST"
+    ],
+    "/platform/ops/tickets/:id/reopen": [
+      "POST"
+    ],
+    "/platform/ops/tickets/:id/reply": [
+      "POST"
+    ],
+    "/platform/ops/tickets/:id/resolve": [
+      "POST"
+    ],
+    "/platform/ops/tickets/:id/start": [
+      "POST"
+    ],
+    "/platform/ops/users": [
+      "GET"
+    ],
+    "/platform/ops/users/:id/role": [
+      "POST"
+    ],
+    "/platform/ops/users/:id/status": [
+      "POST"
+    ],
+    "/platform/orders": [
+      "GET"
+    ],
+    "/platform/orders/:orderNo/detail": [
+      "GET"
+    ],
+    "/platform/products": [
+      "GET"
+    ],
+    "/platform/reconciliation": [
+      "GET"
+    ],
+    "/platform/refunds": [
+      "GET"
+    ],
+    "/platform/refunds/:refundId/decision": [
+      "POST"
+    ],
+    "/platform/refunds/:refundId/resolve-unknown": [
+      "POST"
+    ],
+    "/platform/refunds/:refundId/result": [
+      "GET"
+    ],
+    "/platform/refunds/:refundId/review": [
+      "POST"
+    ],
+    "/platform/refunds/:refundId/submit": [
+      "POST"
+    ],
+    "/platform/risk": [
+      "GET"
+    ],
+    "/platform/stores": [
+      "GET"
+    ],
+    "/products": [
+      "GET",
+      "POST"
+    ],
+    "/products/:id": [
+      "DELETE",
+      "GET",
+      "PATCH"
+    ],
+    "/products/:id/status": [
+      "PATCH"
+    ],
+    "/provider-webhooks/:providerId": [
+      "POST"
+    ],
+    "/public/orders": [
+      "POST"
+    ],
+    "/public/orders/:orderNo/cancel": [
+      "POST"
+    ],
+    "/public/orders/:orderNo/download-url": [
+      "POST"
+    ],
+    "/public/orders/:orderNo/pay": [
+      "POST"
+    ],
+    "/public/orders/:orderNo/query": [
+      "POST"
+    ],
+    "/public/stores/:slug": [
+      "GET"
+    ],
+    "/public/stores/:slug/products": [
+      "GET"
+    ],
+    "/public/stores/:slug/products/:id": [
+      "GET"
+    ],
+    "/public/websites/:slug": [
+      "GET"
+    ],
+    "/public/websites/:slug/images/:fileId": [
+      "GET"
+    ],
+    "/quotes": [
+      "POST"
+    ],
+    "/quotes/:quoteId/access/revoke": [
+      "POST"
+    ],
+    "/quotes/:quoteId/consume": [
+      "POST"
+    ],
+    "/quotes/:quoteId/history": [
+      "GET"
+    ],
+    "/store": [
+      "GET",
+      "POST"
+    ],
+    "/store/:id": [
+      "PATCH"
+    ],
+    "/store/:id/pause": [
+      "POST"
+    ],
+    "/store/:id/publish": [
+      "POST"
+    ],
+    "/store/:id/resume": [
+      "POST"
+    ],
+    "/website": [
+      "GET",
+      "POST"
+    ],
+    "/website/:websiteId": [
+      "PATCH"
+    ],
+    "/website/:websiteId/pages": [
+      "GET",
+      "POST"
+    ],
+    "/website/:websiteId/pages/reorder": [
+      "POST"
+    ],
+    "/website/:websiteId/publish": [
+      "GET",
+      "POST"
+    ],
+    "/website/:websiteId/releases": [
+      "GET"
+    ],
+    "/website/:websiteId/rollback": [
+      "POST"
+    ],
+    "/website/:websiteId/settings": [
+      "GET",
+      "PATCH"
+    ],
+    "/website/:websiteId/template/export": [
+      "GET"
+    ],
+    "/website/:websiteId/template/import": [
+      "POST"
+    ],
+    "/website/:websiteId/unpublish": [
+      "POST"
+    ],
+    "/website/pages/:pageId": [
+      "DELETE",
+      "GET",
+      "PATCH"
+    ],
+    "/website/pages/:pageId/draft": [
+      "PATCH"
+    ],
+    "/website/pages/:pageId/home": [
+      "POST"
+    ],
+    "/website/templates": [
+      "GET",
+      "POST"
+    ],
+    "/website/templates/:templateId/import": [
+      "POST"
+    ],
+    "/website/theme-presets": [
+      "GET"
+    ]
+  }
+}

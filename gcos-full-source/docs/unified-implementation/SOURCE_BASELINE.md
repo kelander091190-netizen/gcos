@@ -6,7 +6,7 @@ This baseline is the single read-only pre-implementation check required by `GCOS
 
 ## SOURCE_BASELINE
 
-- Workspace: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+- Workspace: `<AUTHORITY_WORKSPACE>`
 - Git repository: NO (`git` metadata absent; file hashes are the change baseline)
 - Scanned files excluding node_modules/.next/dist/build/coverage/.git/.workbuddy/.venvs: 14,372
 - `page.tsx` files observed: 78 (includes pages outside the 77-page formal handoff inventory; reconciliation required)

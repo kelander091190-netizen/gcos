@@ -1,0 +1,253 @@
+{
+  "started_at": "2026-12-02T17:50:17.790Z",
+  "database": "gcos_fl_pg16_rt_001",
+  "checks": [
+    {
+      "name": "B01_database_identity",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.791Z",
+      "finished_at": "2026-12-02T17:50:17.805Z",
+      "detail": {
+        "db": "gcos_fl_pg16_rt_001",
+        "db_user": "gcos_test_admin",
+        "version": "16.6 (Debian 16.6-1.pgdg120+1)"
+      }
+    },
+    {
+      "name": "B02_expected_tables_present",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.805Z",
+      "finished_at": "2026-12-02T17:50:17.808Z",
+      "detail": {
+        "expected": 14,
+        "present": 14
+      }
+    },
+    {
+      "name": "B03_chart_of_accounts_and_mapping",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.808Z",
+      "finished_at": "2026-12-02T17:50:17.812Z",
+      "detail": {
+        "accounts": 15,
+        "mappings": 6,
+        "observation_only": 5
+      }
+    },
+    {
+      "name": "B04_rls_enable_force",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.812Z",
+      "finished_at": "2026-12-02T17:50:17.813Z",
+      "detail": {
+        "tables": 11,
+        "enable_force": 11
+      }
+    },
+    {
+      "name": "B05_definer_functions_acl_and_search_path",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.813Z",
+      "finished_at": "2026-12-02T17:50:17.817Z",
+      "detail": {
+        "secdef_functions": 17,
+        "all_secdef": true,
+        "fixed_search_path": true,
+        "public_execute": false,
+        "trigger_guard_owner": "gcos_financial_owner"
+      }
+    },
+    {
+      "name": "B06_append_only_triggers",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.817Z",
+      "finished_at": "2026-12-02T17:50:17.818Z",
+      "detail": {
+        "triggers": [
+          "account_mapping_policy:trg_account_mapping_policy_immutable",
+          "financial_audit_log:trg_financial_audit_immutable",
+          "financial_event:trg_financial_event_immutable",
+          "financial_event_state_transition:trg_financial_event_state_transition_immutable",
+          "financial_observation:trg_financial_observation_immutable",
+          "journal:trg_journal_immutable",
+          "journal_line:trg_journal_line_immutable"
+        ]
+      }
+    },
+    {
+      "name": "B07_identity_probe_secdef",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.818Z",
+      "finished_at": "2026-12-02T17:50:17.832Z",
+      "detail": {
+        "current_user": "gcos_financial_owner",
+        "session_user": "gcos_app"
+      }
+    },
+    {
+      "name": "C01_event_insert_duplicate_conflict",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.832Z",
+      "finished_at": "2026-12-02T17:50:17.848Z",
+      "detail": {
+        "eventId": "Emx6f8k4o4b658760000000000",
+        "duplicate_noop": true,
+        "first_digest_retained": true,
+        "rows": 1
+      }
+    },
+    {
+      "name": "C02_tenant_isolation_and_context_cleanup",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.848Z",
+      "finished_at": "2026-12-02T17:50:17.855Z",
+      "detail": {
+        "cross_tenant_read": "DENIED",
+        "context_after_commit": "CLEARED"
+      }
+    },
+    {
+      "name": "C03_platform_event_idempotency",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.855Z",
+      "finished_at": "2026-12-02T17:50:17.870Z",
+      "detail": {
+        "eventId": "Emx6f8k5b64999170000000000",
+        "owner_scope": "PLATFORM",
+        "duplicate_noop": true
+      }
+    },
+    {
+      "name": "C05_platform_guc_forgery_denied",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.870Z",
+      "finished_at": "2026-12-02T17:50:17.877Z",
+      "detail": {
+        "guc_forgery": "DENIED",
+        "session_user_checked": true
+      }
+    },
+    {
+      "name": "C04_journal_balanced_post_and_duplicate",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.877Z",
+      "finished_at": "2026-12-02T17:50:17.888Z",
+      "detail": {
+        "journalId": "Jmx6f8k5yaa749ee0000000000",
+        "lines": 2,
+        "duplicate_noop": true,
+        "digest_conflict": true
+      }
+    },
+    {
+      "name": "C06_journal_negative_constraints",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.888Z",
+      "finished_at": "2026-12-02T17:50:17.898Z",
+      "detail": {
+        "unbalanced": "REJECTED",
+        "mixed_currency": "REJECTED",
+        "memo_account": "REJECTED",
+        "duplicate_line_no": "REJECTED"
+      }
+    },
+    {
+      "name": "C07_journal_append_only",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.898Z",
+      "finished_at": "2026-12-02T17:50:17.908Z",
+      "detail": {
+        "update": "DENIED",
+        "delete": "DENIED"
+      }
+    },
+    {
+      "name": "C08_reversal_state_generation_fencing",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.908Z",
+      "finished_at": "2026-12-02T17:50:17.923Z",
+      "detail": {
+        "stale_generation": "IGNORED",
+        "newer_generation": "APPLIED",
+        "generation": 2
+      }
+    },
+    {
+      "name": "C09_refund_account_direction",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.923Z",
+      "finished_at": "2026-12-02T17:50:17.934Z",
+      "detail": {
+        "unconfirmed": "NO_JOURNAL",
+        "ar_outstanding_credit": "1200-BUYER-FEE-AR",
+        "ar_settled_credit": "1300-GCOS-CASH-CLEARING"
+      }
+    },
+    {
+      "name": "C10_refund_math_domain_regression",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.934Z",
+      "finished_at": "2026-12-02T17:50:17.934Z",
+      "detail": {
+        "round_half_up": "PASS",
+        "scaled_targets": {
+          "rB": "50",
+          "rM": "30"
+        },
+        "over_refund": "REJECTED",
+        "nonpositive_delta": "NO_JOURNAL"
+      }
+    },
+    {
+      "name": "C11_same_transaction_commit_and_rollback",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.934Z",
+      "finished_at": "2026-12-02T17:50:17.950Z",
+      "detail": {
+        "committed": true,
+        "rolled_back": true
+      }
+    },
+    {
+      "name": "C12_unknown_recovery_classification",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.950Z",
+      "finished_at": "2026-12-02T17:50:17.950Z",
+      "detail": {
+        "all_present": "CONFIRMED_COMMITTED",
+        "all_absent": "RETRY_ALLOWED",
+        "partial": "FAIL_CLOSED"
+      }
+    },
+    {
+      "name": "C13_direct_write_audit_definer",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.950Z",
+      "finished_at": "2026-12-02T17:50:17.964Z",
+      "detail": {
+        "audit_id": "c359706e1ffd6881662be23648",
+        "action": "PG16_DIRECT_AUDIT_PROBE",
+        "duplicate_noop": true
+      }
+    },
+    {
+      "name": "C14_direct_record_observation_definer",
+      "status": "PASS",
+      "started_at": "2026-12-02T17:50:17.964Z",
+      "finished_at": "2026-12-02T17:50:17.975Z",
+      "detail": {
+        "observation_id": "6de551c3c0be780af0719dc85a",
+        "account_code": "9000-MERCHANT-PROCEEDS-OBS",
+        "duplicate_noop": true,
+        "postable_account_rejected": true
+      }
+    }
+  ],
+  "finished_at": "2026-12-02T17:50:17.975Z",
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "status": "PASS"
+}

@@ -168,10 +168,15 @@ export class PostgresAccountLifecycleStore {
     action: string,
     reason: string | null,
     requestId: string,
+    // AUDIT-5.2: optional same-transaction guard that runs BEFORE the state
+    // write. Used by closeUnretained to re-check closure obligations in the
+    // exact transaction that commits CLOSED, closing the verify→close race.
+    preCommit?: (client: import('pg').PoolClient) => Promise<void>,
   ): Promise<AccountLifecycleView> {
     return this.tx(tenantId, userId, async (client) => {
       const current = await this.materialize(client, tenantId, userId);
       assertLifecycleTransition(current.state, next, requestId);
+      if (preCommit) await preCommit(client);
       const staged = mutate(current);
       const now = new Date().toISOString();
       await client.query(
@@ -300,6 +305,31 @@ export class PostgresAccountLifecycleStore {
     userId: string,
     requestId: string,
   ): Promise<void> {
+    // Fail-closed BEFORE any DB connection on an incomplete caller scope.
+    if (!tenantId || !userId) {
+      lifecycleFail(
+        'ACCOUNT_CLOSURE_SCOPE_INVALID',
+        'Closure verification rejected: missing tenant or user scope',
+        requestId,
+      );
+    }
+    return this.tx(tenantId, userId, (client) =>
+      this.assertClosurePrerequisitesOnClient(client, tenantId, userId, requestId),
+    );
+  }
+
+  /**
+   * AUDIT-5.2: the same obligation checks run against an EXISTING transaction
+   * client so they can be repeated inside the final close transition's
+   * transaction — eliminating the verify→close race where a new obligation
+   * could appear after verification but before the CLOSED state commit.
+   */
+  private async assertClosurePrerequisitesOnClient(
+    client: import('pg').PoolClient,
+    tenantId: string,
+    userId: string,
+    requestId: string,
+  ): Promise<void> {
     // Fail-closed on an incomplete caller scope; an empty tenant GUC would
     // otherwise make every RLS-guarded count read zero.
     if (!tenantId || !userId) {
@@ -309,8 +339,7 @@ export class PostgresAccountLifecycleStore {
         requestId,
       );
     }
-    const open = await this.tx(tenantId, userId, async (client) => {
-      const result = await client.query(
+    const result = await client.query(
         `WITH me AS (SELECT lower(email) AS email FROM public.app_user WHERE id = $2)
          SELECT
            -- buyer side (unchanged semantics, backed by existing HTTP evidence)
@@ -358,8 +387,7 @@ export class PostgresAccountLifecycleStore {
                     OR NULLIF(btrim(coalesce(l.retention_basis, '')), '') IS NOT NULL)) AS legal_hold`,
         [tenantId, userId],
       );
-      return (result.rows[0] ?? {}) as Row;
-    });
+    const open = (result.rows[0] ?? {}) as Row;
     if (Number(open.orders ?? 0) > 0) {
       lifecycleFail(
         'ACCOUNT_CLOSURE_OPEN_ORDERS',
@@ -493,6 +521,11 @@ export class PostgresAccountLifecycleStore {
       'ACCOUNT_CLOSED',
       null,
       requestId,
+      // AUDIT-5.2: re-check ALL closure obligations inside the SAME
+      // transaction that writes CLOSED. A new order/refund/dispute/fulfilment/
+      // settlement/legal-hold created after an earlier verify now aborts the
+      // close transaction instead of leaving a closed account with obligations.
+      (client) => this.assertClosurePrerequisitesOnClient(client, tenantId, userId, requestId),
     );
   }
 

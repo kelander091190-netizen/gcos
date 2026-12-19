@@ -5,7 +5,7 @@
 - 日期：2026-11-28
 - 授权状态：FOUNDER APPROVED
 - 授权依据：2026-11-28 创始人批准 R1 + R3；批准“0014a 正式补丁实施及冻结账本 SHA 更新”之后的非破坏性备份改造与完整快照生成。
-- 备份根目录：`I:\GCOS`
+- 备份根目录：`<BACKUP_ROOT>`
 - 最新冻结基线：`GCOS-MVP05-S2-0014A-REFREEZE-20261128-ADF51A93-C336F18A`
 - 0014a Up SHA-256：`adf51a9315632572a972bc9117f046600fa8ec76905522a17c694d9c597bafed`
 - Migration Ledger SHA-256：`c336f18a275dcdd24eac679100c7b2c4a5881f605f08b43ce3efb9f15d066dfa`
@@ -38,7 +38,7 @@
 | 连接 PostgreSQL / 执行 SQL/Migration/G12/T1–T12 | 未执行 |
 | 切换 CartModule | 未执行 |
 | 修改密码、环境变量、支付密钥 | 未执行 |
-| 修改备份根目录 `I:\GCOS` | 未修改配置；仅由授权备份程序创建新备份目录 |
+| 修改备份根目录 `<BACKUP_ROOT>` | 未修改配置；仅由授权备份程序创建新备份目录 |
 
 ---
 
@@ -192,7 +192,7 @@ safe_stop = true
 | `os.replace(staging, final)` 保留 | PASS |
 | 全脚本 `shutil.rmtree` 目标仅 `tmp`/`staging` | PASS |
 | `RUN_BACKUP.cmd` 显式 `--no-prune` | PASS |
-| `config.retention=20`、`backup_root=I:/GCOS` | PASS |
+| `config.retention=20`、`backup_root=<BACKUP_ROOT>` | PASS |
 | 政策文件含 R3 全部必要标记 | PASS |
 | 临时库运行 prune：21→21、无删除、safe_stop | PASS |
 
@@ -207,7 +207,7 @@ safe_stop = true
 | 项目 | 值 |
 |---|---:|
 | 新备份 ID | `GCOS_BACKUP_20261128_162649` |
-| 路径 | `I:\GCOS\GCOS_BACKUP_20261128_162649` |
+| 路径 | `<BACKUP_ROOT>\GCOS_BACKUP_20261128_162649` |
 | `non_destructive` | `true` |
 | 文件数 | 3,307 |
 | 总字节数 | 222,480,179 |

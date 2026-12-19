@@ -23,7 +23,7 @@ TASK_ID：`GCOS-PHASE30-FINAL-INTERACTION-CLOSURE-004`
 - typecheck / lint / test / build / baseline 21/21 / migration ledger 54/54：PASS；format:check 为既有风格与非必需项失败，已如实保留日志。
 - 敏感扫描：48 个本轮工作区文件、52 个 Git 新增文本交付物，0 hit。
 - GitHub commit：`41caf26a35d936a5288adaac930ee084669ecc96`，远端 `main` 一致，5/5 raw 文件逐字节一致。
-- 单份滚动备份：`I:/GCOS/CURRENT`，retention=1，57,722 文件，34/34 关键哈希，26/26 恢复抽样 PASS。
+- 单份滚动备份：`<BACKUP_ROOT>/CURRENT`，retention=1，57,722 文件，34/34 关键哈希，26/26 恢复抽样 PASS。
 - 冻结三哈希未变；未执行 Migration，未触生产、真实 Provider、真实资金、真实身份、生产部署。未启动 Phase31。
 
 ## 3. 交付文件

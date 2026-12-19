@@ -60,11 +60,11 @@ APP_PASSWORD: NOT SET
 
 只读元数据见 `evidence/ENV_METADATA.txt`：
 
-- `C:/Users/Administrator/.gcos_pg16_env/db.env`
+- `<USER_HOME>/.gcos_pg16_env/db.env`
 - 键名：`POSTGRES_PASSWORD`、`APP_PASSWORD`
 - 未读取或输出值
 - ACL 仅 SYSTEM / Administrators / 当前 Administrator
-- 计划的 `C:/Users/Administrator/.gcos_secrets/app-db.env` 不存在
+- 计划的 `<USER_HOME>/.gcos_secrets/app-db.env` 不存在
 
 `db.env` 不能直接作为 `TEST_DB_ENV_FILE` 使用，因为缺少 `TEST_DATABASE_URL`。
 

@@ -5,7 +5,7 @@
 
 ## 视觉参考可用性（如实披露）
 
-- `GCOS-Win11一键启动包.zip`：**已取得并解压检查**（`C:/Users/Administrator/Desktop/GCOS-Win11一键启动包`）。官网 `gcos/site/index.html` 采用 v2-site / Creator OS 设计语言，导航「产品·方案与定价·最新动态·关于我们·开发者文件」，含 `assets/style.css`、`v2.css`、`cms.css`。参考项目仅用于视觉/布局/交互模式，UNUSED 其 React 18/Vite 业务代码与资金语义。
+- `GCOS-Win11一键启动包.zip`：**已取得并解压检查**（`<USER_HOME>/Desktop/GCOS-Win11一键启动包`）。官网 `gcos/site/index.html` 采用 v2-site / Creator OS 设计语言，导航「产品·方案与定价·最新动态·关于我们·开发者文件」，含 `assets/style.css`、`v2.css`、`cms.css`。参考项目仅用于视觉/布局/交互模式，UNUSED 其 React 18/Vite 业务代码与资金语义。
 - `GCOS网站全页面截图_20261208.zip`：**未找到**（Downloads / Desktop / 工作区均无同名文件）。最接近的 `GCOS后台页面截图.zip`（2026-11-24）与工作区 `docs/**/screenshots` 的 310 张历史截图可作基线。本阶段不假称已完成 12-08 截图对照，改以真实浏览器新截图为准。
 
 ## 分类清单与状态

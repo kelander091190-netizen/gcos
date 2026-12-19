@@ -152,7 +152,7 @@ last_submission_note TEXT
 
 任何实施前必须按 `GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`：
 
-- 只从 `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127` 创建正式 `GCOS_BACKUP_*`；
+- 只从 `<AUTHORITY_WORKSPACE>` 创建正式 `GCOS_BACKUP_*`；
 - 验证 SHA、ZIP CRC、恢复抽样、完整性；
 - 成功后才设置 CURRENT；
 - 普通设计文档不触发新备份；

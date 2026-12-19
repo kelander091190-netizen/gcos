@@ -4,7 +4,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 日期: 2026-12-13
 
 ## 1. 通道
-- 权威源: `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`（非 git 仓库）。
+- 权威源: `<AUTHORITY_WORKSPACE>`（非 git 仓库）。
 - 远端: `https://github.com/kelander091190-netizen/gcos.git` main（私有仓库，已授权）。
 - 通道: 本机已授权 git 凭据（`git ls-remote` 只读探测 PASS）；沿用 Phase32 的"临时克隆 → 真实文件落盘 → commit → push"方式。GitHub MCP 写端点历史 403 只读，故用 git 通道，未伪造 SHA。
 
@@ -31,7 +31,7 @@ TASK_ID: `GCOS-PHASE33-PAYMENTS-FUNDS-SUBSCRIPTIONS-001`
 
 ## 6. 交付边界声明
 - GitHub 为**交付副本**，E 盘权威工作区为**唯一权威源**；两者本次 SHA-256 逐文件一致。
-- 推送成功 ≠ 备份成功：CURRENT 备份独立执行（见最终验收报告备份行 + `I:/GCOS/BACKUP_METADATA.json`）。
+- 推送成功 ≠ 备份成功：CURRENT 备份独立执行（见最终验收报告备份行 + `<BACKUP_ROOT>/BACKUP_METADATA.json`）。
 - 未触及生产 DB / 真实 Provider / 真实资金；`COMMERCIAL_READINESS = NOT_READY`。
 
 ## 7. 最终一致性收尾（Web 断言修复后）

@@ -1,9 +1,9 @@
 # ROLLING_BACKUP_REPORT — 唯一滚动备份（任务书第十七章 + GCOS-FINAL-DELIVERY-EVIDENCE-ALIGNMENT-001 对齐）
 
-- 备份体系：`E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py` + `rolling_config.json`；目标唯一：`I:\GCOS\CURRENT`；retention=1；单向增量；不传播源端删除；不新建完整备份槽；未使用 `gcos_backup.py backup`。
+- 备份体系：`<AUTHORITY_ROOT>/GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py` + `rolling_config.json`；目标唯一：`<BACKUP_ROOT>\CURRENT`；retention=1；单向增量；不传播源端删除；不新建完整备份槽；未使用 `gcos_backup.py backup`。
 - 执行命令：`python gcos_rolling_sync.py sync --config rolling_config.json` → 完成后 `python gcos_rolling_sync.py verify --config rolling_config.json`。
-- 本阶段在同一个 `I:\GCOS\CURRENT` 上共执行 **3 次增量 sync**，未创建任何第二份备份或完整备份目录；未删除 CURRENT 中任何目标文件。
-- 对齐声明：本文档数据来自对本地原始证据的只读读取与复算（`ROLLING_BACKUP_20261216\last_sync_result.json`、`ROLLING_BACKUP_20261216\sync_run_20261216_104429.log`、最终 `verify` 原始 JSON、`I:\GCOS\BACKUP_METADATA.json`、`RESTORE_VERIFICATION.json`、`KEY_HASH_VERIFICATION.tsv`、`SOURCE/CURRENT_HASH_MANIFEST.tsv`、`EXCLUSION_MANIFEST.tsv`、`ROLLING_SYNC_LOG.ndjson`），未根据任务书文字手工填充；任务 `GCOS-FINAL-DELIVERY-EVIDENCE-ALIGNMENT-001` **未重新执行 sync/verify**，仅对齐 Git 交付文档与证据。
+- 本阶段在同一个 `<BACKUP_ROOT>\CURRENT` 上共执行 **3 次增量 sync**，未创建任何第二份备份或完整备份目录；未删除 CURRENT 中任何目标文件。
+- 对齐声明：本文档数据来自对本地原始证据的只读读取与复算（`ROLLING_BACKUP_20261216\last_sync_result.json`、`ROLLING_BACKUP_20261216\sync_run_20261216_104429.log`、最终 `verify` 原始 JSON、`<BACKUP_ROOT>\BACKUP_METADATA.json`、`RESTORE_VERIFICATION.json`、`KEY_HASH_VERIFICATION.tsv`、`SOURCE/CURRENT_HASH_MANIFEST.tsv`、`EXCLUSION_MANIFEST.tsv`、`ROLLING_SYNC_LOG.ndjson`），未根据任务书文字手工填充；任务 `GCOS-FINAL-DELIVERY-EVIDENCE-ALIGNMENT-001` **未重新执行 sync/verify**，仅对齐 Git 交付文档与证据。
 
 ## 一、三轮增量 sync（同一 CURRENT）
 
@@ -14,12 +14,12 @@
 | 第 3 轮（纳入收尾文档与证据） | 2026-12-16T10:44:28+08:00 | 117.6 s | PASS | 5 / 4 / 0 | 59,609 | 9 文件 | 37,430 B | **59,618 文件 / 1,171,152,320 B** |
 
 - 三轮 `deletedInSourceNotPropagated` 均为 0；`keyHash` 均为 44/44；`restoreSample` 均为 35/35。
-- 第 2 轮过程：首次执行在收尾阶段被宿主环境删除钩子中断（`SAFE_DELETE_BULK_GUARD_ERROR / WinError 5`，`SYNC_EXIT=1`），留空目录 `I:\GCOS\.staging` 与 `.restore_tmp`，metadata 仍为第 1 轮；只读检查确认 CURRENT 完好后移除脚本自有的空 `.staging` 目录并重跑成功（`SYNC_EXIT=0`）。
+- 第 2 轮过程：首次执行在收尾阶段被宿主环境删除钩子中断（`SAFE_DELETE_BULK_GUARD_ERROR / WinError 5`，`SYNC_EXIT=1`），留空目录 `<BACKUP_ROOT>\.staging` 与 `.restore_tmp`，metadata 仍为第 1 轮；只读检查确认 CURRENT 完好后移除脚本自有的空 `.staging` 目录并重跑成功（`SYNC_EXIT=0`）。
 - 第 3 轮过程：`SYNC_EXIT=0`。其后首次独立 `verify`（约 10:45）在清理临时还原目录时被同一宿主删除钩子拦截（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`，`VERIFY_EXIT=1`），清理 `.restore_tmp` 残留 24 个临时文件后重跑 `verify` 成功（`VERIFY_EXIT=0`，10:47:08）。两次中断均为宿主工具层拦截，非备份数据错误；最终 verify 9 项检查全部 true。
 
 ## 二、第 3 轮纳入的 9 个文件（`last_sync_result.json.copiedList`，按原始记录顺序）
 
-| # | 类别 | 相对路径 | CURRENT 中字节数 | 第 3 轮写入 CURRENT 的 SHA-256（对 `I:\GCOS\CURRENT` 只读复算） |
+| # | 类别 | 相对路径 | CURRENT 中字节数 | 第 3 轮写入 CURRENT 的 SHA-256（对 `<BACKUP_ROOT>\CURRENT` 只读复算） |
 | --- | --- | --- | --- | --- |
 | 1 | new | `.workbuddy/memory/2026-12-16.md` | 1,503 | `3ab9fdab74c0da84aaacde24e229c2c5b912ce5610444ec1cf08c98c447e348f` |
 | 2 | new | `docs/internal-readiness/next-commerce-media/BASELINE_LOCK_REPORT.md` | 11,145 | `861f8ce8b92353bb1dd063b5d65c629ef27bc88bb51ab79b8de673f18ea07c1e` |
@@ -32,7 +32,7 @@
 | 9 | modified | `docs/internal-readiness/next-commerce-media/ROLLING_BACKUP_REPORT.md` | 3,835 | `0a59481bdbcdcd7e0c6df225249cd5632890d59ad5d55081ec5ba962dd880c95` |
 
 - 合计 9 文件 / 37,430 字节（= 1,503+11,145+1,872+2,309+4,377+1,808+6,873+3,708+3,835），与 `last_sync_result.json` 的 `copiedFiles=9 / copiedBytes=37430` 一致。
-- 哈希取得方式（对齐时实测）：对 `I:\GCOS\CURRENT` 与 E 工作区对应文件分别做 SHA-256；除 #3、#6 两行外，CURRENT 副本与对齐前工作区文件逐字节一致（`equal_now=true`）。#3 与 #6 在 10:44 被复制时携带的是第 2 轮内容（`last_sync_result.json` 1,872 B 为第 2 轮结果、`rolling_verify_final.json` 1,808 B 为 10:41:46 的 verify），对齐时已在 Git 交付目录中**替换为第 3 轮原始证据**（`last_sync_result.json` 2,180 B / `rolling_verify_final.json` 为 10:47:08 最终 verify）；CURRENT 中的这两份旧副本按“不删除/不改写 CURRENT 目标文件”约束**未做任何改动**。
+- 哈希取得方式（对齐时实测）：对 `<BACKUP_ROOT>\CURRENT` 与 E 工作区对应文件分别做 SHA-256；除 #3、#6 两行外，CURRENT 副本与对齐前工作区文件逐字节一致（`equal_now=true`）。#3 与 #6 在 10:44 被复制时携带的是第 2 轮内容（`last_sync_result.json` 1,872 B 为第 2 轮结果、`rolling_verify_final.json` 1,808 B 为 10:41:46 的 verify），对齐时已在 Git 交付目录中**替换为第 3 轮原始证据**（`last_sync_result.json` 2,180 B / `rolling_verify_final.json` 为 10:47:08 最终 verify）；CURRENT 中的这两份旧副本按“不删除/不改写 CURRENT 目标文件”约束**未做任何改动**。
 - 未纳入 Git 但有证据的文件：`.workbuddy/memory/2026-12-16.md`（工作区内部记忆，按仓库约定不入 Git；其 CURRENT 副本哈希见上表 #1）。
 
 ## 三、最终状态（以原始文件为准）
@@ -47,7 +47,7 @@
 | KEY_HASH_VERIFICATION | 44/44 PASS | `KEY_HASH_VERIFICATION.tsv`（44 行，全部 `PASS`，source_sha256==backup_sha256），证据副本 `evidence/backup/KEY_HASH_VERIFICATION.tsv` |
 | RESTORE_VERIFICATION | 35/35 PASS | `RESTORE_VERIFICATION.json`（sampleCount 35 / restoredFileCount 35 / passCount 35 / failCount 0 / result PASS），`RESTORE_VERIFICATION.tsv`（35 行全 `PASS`），证据副本同名文件 |
 | 最终 verify | **PASS**，at 2026-12-16T10:47:08+08:00，9 项检查全部 true，badManifestRows 0、duplicateRows 0 | 原始 JSON 全文见 `evidence/backup/rolling_verify_final.json` |
-| 单备份审计 | `backupDirs=["CURRENT"]`、`fullBackupDirs=[]`、`unexpected=[]`、`directories=["CURRENT"]`；`I:\GCOS` 顶层仅 10 个根级文件 + `CURRENT` | 最终 verify `single`（证据 `evidence/backup/rolling_verify_final.json`） |
+| 单备份审计 | `backupDirs=["CURRENT"]`、`fullBackupDirs=[]`、`unexpected=[]`、`directories=["CURRENT"]`；`<BACKUP_ROOT>` 顶层仅 10 个根级文件 + `CURRENT` | 最终 verify `single`（证据 `evidence/backup/rolling_verify_final.json`） |
 
 - 最终 verify 9 项检查（原文键名，全部 `true`）：`manifest_rows_valid`、`source_current_manifest_identical`、`manifest_sha_pass`、`count_matches`、`bytes_matches`、`key_hash_all_pass`、`restore_sample_35_35`、`single_backup_audit`、`metadata_matches`。
 - 时间口径说明：`BACKUP_METADATA.json` 的 `lastUpdatedAt` 与 `lastSync.at` 为 `2026-12-16T10:43:28+08:00`（元数据写入时刻），`last_sync_result.json.at` 为 `2026-12-16T10:44:28+08:00`（同步收尾时刻），二者为同一轮（verify `metadata_matches=true`，metadata 的 newFiles 5 / modifiedFiles 4 / copiedFiles 9 / copiedBytes 37430 与第 3 轮一致）。
@@ -57,6 +57,6 @@
 ## 四、对齐任务（GCOS-FINAL-DELIVERY-EVIDENCE-ALIGNMENT-001）边界
 
 - 只修改 `docs/internal-readiness/next-commerce-media/` 下的交付文档、`evidence/backup/` 证据与 `SHA256SUMS.txt`；未改业务代码、Migration、数据库、配置或生产环境。
-- **未**重新执行滚动备份 `sync`/`verify`；**未**创建任何新备份目录、`GCOS_BACKUP_<时间戳>`、CURRENT 完整副本或临时完整副本；**未**删除 CURRENT 中任何文件；**未**清理历史备份。对 `I:\GCOS` 仅有只读读取与哈希计算。
+- **未**重新执行滚动备份 `sync`/`verify`；**未**创建任何新备份目录、`GCOS_BACKUP_<时间戳>`、CURRENT 完整副本或临时完整副本；**未**删除 CURRENT 中任何文件；**未**清理历史备份。对 `<BACKUP_ROOT>` 仅有只读读取与哈希计算。
 - `SHA256SUMS.txt` 完整性：交付目录共 55 个文件（31 份 .md + 23 份 evidence + `SHA256SUMS.txt` 自身；evidence 分布 api 8 / backup 10 / security 5）；清单覆盖除自身外的全部 54 个文件，逐条复算 SHA-256 结果 **54 条记录 / 0 错误 / 0 缺失 / 0 未列入文件**（对齐时实测，清单中不含任何旧版报告或旧 verify 的哈希）。
 - 因此：本轮对齐后的报告与新增证据（`BACKUP_METADATA.json`、`RESTORE_VERIFICATION.*`、`KEY_HASH_VERIFICATION.tsv`、`ROLLING_SYNC_LOG.ndjson`、`MANIFEST_EVIDENCE.json`、`sync_run_20261216_104429.log`、更新后的 `last_sync_result.json` / `rolling_verify_final.json` 及重写的报告和 `SHA256SUMS.txt`）属于 Git 交付物，**不在** CURRENT 的 59,618 文件快照内；CURRENT 快照内容以第 3 轮 `copiedList`（第二节 9 文件表）为准。

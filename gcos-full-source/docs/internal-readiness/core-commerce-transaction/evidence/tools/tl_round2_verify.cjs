@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const OUT = 'E:/tmp/core_commerce_tl_verify';
-const WS = 'E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127';
+const WS = '<AUTHORITY_WORKSPACE>';
 const WEB = process.env.GCOS_WEB_BASE || 'http://127.0.0.1:3104';
 const API = process.env.GCOS_API_BASE || 'http://127.0.0.1:3103';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';

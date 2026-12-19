@@ -2,7 +2,7 @@
 
 - 工作包：`GCOS-CORE-COMMERCE-TRANSACTION-SYSTEM-COMPLETION`（P0，任务 #68）
 - 角色：frontend-lead（只读盘点）；基线 HEAD `cb31952c24cb1d11064865a30fb5cb539fafd9d5`（`delivery/full-source-20261214`）
-- 权威工作区：`E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127`；GitHub 副本禁反向覆盖
+- 权威工作区：`<AUTHORITY_WORKSPACE>`；GitHub 副本禁反向覆盖
 - 盘点时间：2026-12-15（UTC+8）；方法：逐文件读取源码 + `API_PATHS` 键解析 + `SimpleTablePageView` realMode 映射核对 + 全仓 grep
 - **本阶段只读**：未修改任何源码；本文列出的问题均为待办，不代表已修复，也不代表任何能力 PASS。
 - 交叉引用：Store.slug / Website.slug 的领域边界以 `06_W3_STORE_IDENTITY_BOUNDARY.md` 为权威，本文只核对前端消费侧。

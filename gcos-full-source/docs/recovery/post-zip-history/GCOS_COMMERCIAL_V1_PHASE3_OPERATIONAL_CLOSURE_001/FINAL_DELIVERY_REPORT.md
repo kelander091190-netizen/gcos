@@ -1,8 +1,8 @@
 # GCOS Commercial V1 Phase 3 — Final Delivery Report
 
 任务编号：`GCOS-COMMERCIAL-V1-PHASE3-OPERATIONAL-CLOSURE-001`
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
-备份区：`I:/GCOS`
+工作区：`<AUTHORITY_WORKSPACE>`
+备份区：`<BACKUP_ROOT>`
 制度：`GCOS-INFRA-DUAL-AREA-BACKUP-POLICY-004`
 
 ## 1. 最终结论
@@ -22,7 +22,7 @@
 ## 2. 执行前门禁与路径核实
 
 - `AGENTS.md`、备份系统 `config.json`、CURRENT 与 Phase 2 报告均指向：
-  `E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+  `<AUTHORITY_WORKSPACE>`
 - `E:/GCOS_WORKSPACE_20261127` 实测 `Exists=False`，不是 junction/symlink，E 盘根目录未发现同名 GCOS 目录。不得视为同一路径或迁移路径。
 - 证据：`evidence/PREFLIGHT_WORKSPACE_GATE.md`
 
@@ -46,7 +46,7 @@
 - `evidence/PHASE3_PREIMPL_BACKUP_STDOUT.json`
 - `evidence/PHASE3_PREIMPL_BACKUP_STDERR.log`
 - `evidence/PHASE3_PREIMPL_BACKUP_VERIFY.json`
-- `I:/GCOS/_backup_system/CURRENT.json`
+- `<BACKUP_ROOT>/_backup_system/CURRENT.json`
 
 ## 4. 源码核验结论
 

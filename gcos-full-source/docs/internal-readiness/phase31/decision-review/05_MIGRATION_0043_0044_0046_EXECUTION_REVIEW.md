@@ -3,7 +3,7 @@
 任务：`GCOS-PHASE31-PRESTART-FIVE-DECISIONS-READONLY-001`
 审查角色：`db-auditor`
 日期：2026-12-13
-工作区：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
+工作区：`<AUTHORITY_WORKSPACE>`
 
 ## 0. 状态分层与边界（不得混同）
 
@@ -16,7 +16,7 @@
 
 补充五态口径：`文件存在` / `已代码审查` / `已静态检查` / `已在隔离 DB 执行` / `已在生产执行`。历史结构证据只能支撑“已在隔离 DB 执行（特定库）”，不能提升为 L4。
 
-严格边界：未修改源码/Migration/配置/数据库；未执行任何 UP/DOWN；未切换 `FULFILLMENT_PERSISTENCE_MODE` / `SUBSCRIPTION_PERSISTENCE_MODE` / `MERCHANT_ENTITY_BINDING_PERSISTENCE_MODE`；未更新 `I:/GCOS/CURRENT`；未 commit/push。数据库核查仅用 `SELECT`、`to_regclass`、`pg_catalog` 只读查询。
+严格边界：未修改源码/Migration/配置/数据库；未执行任何 UP/DOWN；未切换 `FULFILLMENT_PERSISTENCE_MODE` / `SUBSCRIPTION_PERSISTENCE_MODE` / `MERCHANT_ENTITY_BINDING_PERSISTENCE_MODE`；未更新 `<BACKUP_ROOT>/CURRENT`；未 commit/push。数据库核查仅用 `SELECT`、`to_regclass`、`pg_catalog` 只读查询。
 
 本地独有证据提示：`docs/internal-readiness/phase31/*.md` 与本报告只存在于本地，`git ls-tree -r --name-only HEAD` 中无 `phase31` 路径（HEAD=`2c65f7bc41d21551c1d9fe04b79ce10f044dd532`，GitHub main 不含这些文件）。
 

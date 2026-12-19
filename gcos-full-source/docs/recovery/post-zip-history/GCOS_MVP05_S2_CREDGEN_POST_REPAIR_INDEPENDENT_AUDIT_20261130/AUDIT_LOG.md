@@ -2,7 +2,7 @@
 
 时间：2026-11-30T20:36:21+08:00
 
-$ C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe GCOS_WORKSPACE_20261127/tests/credgen/test_fencing.py -v
+$ <USER_HOME>\.workbuddy\binaries\python\versions\3.13.12\python.exe GCOS_WORKSPACE_20261127/tests/credgen/test_fencing.py -v
 
 [stderr]
 test_6a_k01_to_k12_offline_equivalents (__main__.TestKCases.test_6a_k01_to_k12_offline_equivalents) ... ok
@@ -38,7 +38,7 @@ Ran 26 tests in 4.968s
 OK
 EXIT=0
 
-$ C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe GCOS_WORKSPACE_20261127/tests/credgen/test_lock_semantics.py -v
+$ <USER_HOME>\.workbuddy\binaries\python\versions\3.13.12\python.exe GCOS_WORKSPACE_20261127/tests/credgen/test_lock_semantics.py -v
 
 [stderr]
 test_two_processes_cannot_both_enter_l1 (__main__.TestCrossProcessL1.test_two_processes_cannot_both_enter_l1) ... ok

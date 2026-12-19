@@ -4,8 +4,8 @@
 
 ## 基线来源
 
-- 唯一权威源码：`E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127`
-- 对照备份：`I:/GCOS/GCOS_BACKUP_20261209_173051/source_code`（Phase21B+22 收尾完整备份，早于 Phase23/24）
+- 唯一权威源码：`<AUTHORITY_WORKSPACE>`
+- 对照备份：`<BACKUP_ROOT>/GCOS_BACKUP_20261209_173051/source_code`（Phase21B+22 收尾完整备份，早于 Phase23/24）
 - Phase23 未建立新的完整代码备份，因此本差异表是“前置完整备份 → 当前工作区”的累计差异；Phase23 继承项与 Phase24 新增项在下文分开标注。
 
 ## 累计源码差异

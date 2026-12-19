@@ -1,0 +1,264 @@
+{
+  "crash_process": {
+    "argv": [
+      "<USER_HOME>\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\audit_snapshot\\tests\\credgen\\hardcrash_worker.py",
+      "--mode",
+      "rotate-crash",
+      "--dir",
+      "<USER_HOME>\\AppData\\Local\\Temp\\pir005_core_u7wd6fd1",
+      "--effects",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\evidence\\CORE_20261130_164758\\effects\\rotate.json"
+    ],
+    "exit_code": 77,
+    "secret_leak": false,
+    "stderr": "",
+    "stdout": ""
+  },
+  "crash_state": {
+    "evidence_binding_match": true,
+    "evidence_publish_state": "PUBLISH_INTENT",
+    "evidence_published": false,
+    "evidence_sha": {
+      "part1": "C2A7FE6E0DD40BCC1EA435540F2E2D84",
+      "part2": "D28852C20C804E8E204965ADA2489A23"
+    },
+    "journal_commit_status": "COMMITTED",
+    "journal_phase": "S0.7",
+    "journal_publish_state": "PUBLISHED",
+    "journal_sha": {
+      "part1": "9AAA8DBB1DED80EF21DC093CBE6A9960",
+      "part2": "324D437A7B85FF1C3F7CACEE1736F453"
+    },
+    "label": "crash",
+    "ledger_lines": [
+      "precheck 4405540ef7504195adc7aa905b971513 c8ab827e32e048c8a2d689103822e55e"
+    ],
+    "ledger_precheck_count": 1,
+    "ledger_t08_count": 0,
+    "nonce_match": true,
+    "op": "4405540ef7504195adc7aa905b971513",
+    "op_identity_match": true,
+    "publish_nonce": "4f19b61024654f599131dfabc2135e86",
+    "receipt_exists": true,
+    "receipt_match": true,
+    "receipt_sha": {
+      "part1": "15A9D08A910C1B27B0739E831B603444",
+      "part2": "5F2829FBC59A3A4EA4F02C95254D5247"
+    },
+    "recovery_id": "fefcd15a250741a6ad1c1166685ff200",
+    "recovery_id_match": true,
+    "target_exists": true,
+    "target_match": true,
+    "target_sha": {
+      "part1": "DCE640E31512B943A70A72B25A882A99",
+      "part2": "C7D58211BA1C484689F2A1F9EF1F11CF"
+    }
+  },
+  "criteria": {
+    "no_duplicate_side_effects": true,
+    "no_secret_leak": true,
+    "resume1_converged": true,
+    "valid_crash_scene": true
+  },
+  "effects": {
+    "resume1": {
+      "commit_calls": 0,
+      "commit_events": 0,
+      "crash_point": "",
+      "evidence_sha256": {
+        "part1": "7e288f4162706dca74031c5ba2113823",
+        "part2": "2a8edf03bf85ea38137b3571ec60c894"
+      },
+      "exit_code": 0,
+      "journal_sha256": {
+        "part1": "6cfcdad54d2cb03b900103179c8479a4",
+        "part2": "092df50bcaf58477838829ef0cc40751"
+      },
+      "ledger_files": [
+        "gcos_auth_4405540ef7504195adc7aa905b971513.ledger"
+      ],
+      "mode": "resume",
+      "receipt_files": [
+        "gcos_publish_4405540ef7504195adc7aa905b971513.receipt"
+      ],
+      "target_sha256": {
+        "part1": "dce640e31512b943a70a72b25a882a99",
+        "part2": "c7d58211ba1c484689f2a1f9ef1f11cf"
+      }
+    },
+    "resume2": {
+      "commit_calls": 0,
+      "commit_events": 0,
+      "crash_point": "",
+      "evidence_sha256": {
+        "part1": "f02029ee62bd98aea9bc5c8a95558fe5",
+        "part2": "fb6292be82bdf679ca905109b0e35787"
+      },
+      "exit_code": 6,
+      "journal_sha256": {
+        "part1": "88bf940fd62d9eaf6b7babf914ebf870",
+        "part2": "06ebf6ef77cb63eecb7a1566319ad492"
+      },
+      "ledger_files": [
+        "gcos_auth_4405540ef7504195adc7aa905b971513.ledger"
+      ],
+      "mode": "resume2",
+      "receipt_files": [
+        "gcos_publish_4405540ef7504195adc7aa905b971513.receipt"
+      ],
+      "target_sha256": {
+        "part1": "dce640e31512b943a70a72b25a882a99",
+        "part2": "c7d58211ba1c484689f2a1f9ef1f11cf"
+      }
+    },
+    "rotate": {
+      "commit_calls": 1,
+      "commit_events": 1,
+      "crash_point": "after_write_journal_S0.7_before_rebind_evidence",
+      "evidence_sha256": {
+        "part1": "c2a7fe6e0dd40bcc1ea435540f2e2d84",
+        "part2": "d28852c20c804e8e204965ada2489a23"
+      },
+      "exit_code": null,
+      "journal_sha256": {
+        "part1": "9aaa8dbb1ded80ef21dc093cbe6a9960",
+        "part2": "324d437a7b85ff1c3f7cacee1736f453"
+      },
+      "ledger_files": [
+        "gcos_auth_4405540ef7504195adc7aa905b971513.ledger"
+      ],
+      "mode": "rotate-crash",
+      "receipt_files": [
+        "gcos_publish_4405540ef7504195adc7aa905b971513.receipt"
+      ],
+      "target_sha256": {
+        "part1": "dce640e31512b943a70a72b25a882a99",
+        "part2": "c7d58211ba1c484689f2a1f9ef1f11cf"
+      }
+    }
+  },
+  "resume1_process": {
+    "argv": [
+      "<USER_HOME>\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\audit_snapshot\\tests\\credgen\\hardcrash_worker.py",
+      "--mode",
+      "resume",
+      "--dir",
+      "<USER_HOME>\\AppData\\Local\\Temp\\pir005_core_u7wd6fd1",
+      "--effects",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\evidence\\CORE_20261130_164758\\effects\\resume1.json",
+      "--op",
+      "4405540ef7504195adc7aa905b971513"
+    ],
+    "exit_code": 0,
+    "secret_leak": false,
+    "stderr": "",
+    "stdout": ""
+  },
+  "resume1_state": {
+    "evidence_binding_match": false,
+    "evidence_publish_state": "PUBLISHED",
+    "evidence_published": true,
+    "evidence_sha": {
+      "part1": "7E288F4162706DCA74031C5BA2113823",
+      "part2": "2A8EDF03BF85EA38137B3571EC60C894"
+    },
+    "journal_commit_status": "COMMITTED",
+    "journal_phase": "S0.7",
+    "journal_publish_state": "PUBLISHED",
+    "journal_sha": {
+      "part1": "6CFCDAD54D2CB03B900103179C8479A4",
+      "part2": "092DF50BCAF58477838829EF0CC40751"
+    },
+    "label": "resume1",
+    "ledger_lines": [
+      "precheck 4405540ef7504195adc7aa905b971513 c8ab827e32e048c8a2d689103822e55e",
+      "t08_attempt 4405540ef7504195adc7aa905b971513 edd84ac0959f4b00a425dd5e169e0646",
+      "t08_success 4405540ef7504195adc7aa905b971513 edd84ac0959f4b00a425dd5e169e0646"
+    ],
+    "ledger_precheck_count": 1,
+    "ledger_t08_count": 0,
+    "nonce_match": true,
+    "op": "4405540ef7504195adc7aa905b971513",
+    "op_identity_match": true,
+    "publish_nonce": "4f19b61024654f599131dfabc2135e86",
+    "receipt_exists": true,
+    "receipt_match": true,
+    "receipt_sha": {
+      "part1": "15A9D08A910C1B27B0739E831B603444",
+      "part2": "5F2829FBC59A3A4EA4F02C95254D5247"
+    },
+    "recovery_id": "fefcd15a250741a6ad1c1166685ff200",
+    "recovery_id_match": true,
+    "target_exists": true,
+    "target_match": true,
+    "target_sha": {
+      "part1": "DCE640E31512B943A70A72B25A882A99",
+      "part2": "C7D58211BA1C484689F2A1F9EF1F11CF"
+    }
+  },
+  "resume2_process": {
+    "argv": [
+      "<USER_HOME>\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\audit_snapshot\\tests\\credgen\\hardcrash_worker.py",
+      "--mode",
+      "resume2",
+      "--dir",
+      "<USER_HOME>\\AppData\\Local\\Temp\\pir005_core_u7wd6fd1",
+      "--effects",
+      "<AUTHORITY_WORKSPACE>\\docs\\recovery\\post-zip-history\\GCOS_MVP05_S2_CREDGEN_PIR005_AUDIT_20261201_004145\\evidence\\CORE_20261130_164758\\effects\\resume2.json",
+      "--op",
+      "4405540ef7504195adc7aa905b971513"
+    ],
+    "exit_code": 6,
+    "secret_leak": false,
+    "stderr": "P0001\n",
+    "stdout": ""
+  },
+  "resume2_state": {
+    "evidence_binding_match": "NOT_APPLICABLE",
+    "evidence_publish_state": "PUBLISHED",
+    "evidence_published": true,
+    "evidence_sha": {
+      "part1": "F02029EE62BD98AEA9BC5C8A95558FE5",
+      "part2": "FB6292BE82BDF679CA905109B0E35787"
+    },
+    "journal_commit_status": "COMMITTED",
+    "journal_phase": "S6",
+    "journal_publish_state": "PUBLISHED",
+    "journal_sha": {
+      "part1": "88BF940FD62D9EAF6B7BABF914EBF870",
+      "part2": "06EBF6EF77CB63EECB7A1566319AD492"
+    },
+    "label": "resume2",
+    "ledger_lines": [
+      "precheck 4405540ef7504195adc7aa905b971513 c8ab827e32e048c8a2d689103822e55e",
+      "t08_attempt 4405540ef7504195adc7aa905b971513 edd84ac0959f4b00a425dd5e169e0646",
+      "t08_success 4405540ef7504195adc7aa905b971513 edd84ac0959f4b00a425dd5e169e0646"
+    ],
+    "ledger_precheck_count": 1,
+    "ledger_t08_count": 0,
+    "nonce_match": true,
+    "op": "4405540ef7504195adc7aa905b971513",
+    "op_identity_match": true,
+    "publish_nonce": "4f19b61024654f599131dfabc2135e86",
+    "receipt_exists": true,
+    "receipt_match": true,
+    "receipt_sha": {
+      "part1": "15A9D08A910C1B27B0739E831B603444",
+      "part2": "5F2829FBC59A3A4EA4F02C95254D5247"
+    },
+    "recovery_id": "fefcd15a250741a6ad1c1166685ff200",
+    "recovery_id_match": true,
+    "target_exists": true,
+    "target_match": true,
+    "target_sha": {
+      "part1": "DCE640E31512B943A70A72B25A882A99",
+      "part2": "C7D58211BA1C484689F2A1F9EF1F11CF"
+    }
+  },
+  "scene_dir": "<USER_HOME>\\AppData\\Local\\Temp\\pir005_core_u7wd6fd1",
+  "stamp": "20261130_164758",
+  "verdict": "PASS"
+}

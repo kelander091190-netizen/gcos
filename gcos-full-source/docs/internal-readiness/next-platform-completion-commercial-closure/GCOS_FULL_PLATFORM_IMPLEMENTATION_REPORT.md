@@ -67,6 +67,6 @@
 
 ## H. 备份与交付
 - Git：最终 HEAD `98a4e708`（若后续台账提交更新，以 `GIT_DELIVERY_REPORT` 与远端 `ls-remote` 为准）；`main` 未变。
-- 唯一滚动备份：`I:\GCOS\CURRENT`，本阶段结束后按增量规则同步并 verify（结果见 `ROLLING_BACKUP_REPORT.md` 的各轮记录）；未创建完整备份/时间戳副本。
+- 唯一滚动备份：`<BACKUP_ROOT>\CURRENT`，本阶段结束后按增量规则同步并 verify（结果见 `ROLLING_BACKUP_REPORT.md` 的各轮记录）；未创建完整备份/时间戳副本。
 - 证据目录：`docs/internal-readiness/next-platform-completion-commercial-closure/`（本报告、9 份领域报告、4 份 CSV、evidence/**、SHA256SUMS.txt）。
 - 商业发布：**NOT_READY**；需 ChatGPT 独立审计。

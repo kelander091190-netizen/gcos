@@ -1,0 +1,922 @@
+--- docs/internal-readiness/phase30-final-closure/source-final/scripts/phase30-final-evidence-closure-e2e.mjs	2026-12-12 23:28:57.976067000 +0800
++++ scripts/phase30-final-evidence-closure-e2e.mjs	2026-12-13 02:53:11.221117900 +0800
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ /**
+- * GCOS Phase 30 — browser end-to-end acceptance harness (19 deterministic steps).
++ * GCOS Phase 30 — browser end-to-end acceptance harness (31 core steps + 1 final interaction step).
+  *
+  * Real Microsoft Edge headless + CDP (page-level WebSocket), no playwright package.
+  * Reuses the transport pattern of scripts/w3-visual-baseline.mjs.
+@@ -19,7 +19,7 @@
+  *   node scripts/phase30-browser-e2e.mjs \
+  *     --web-base http://127.0.0.1:3000 \
+  *     --api-base http://127.0.0.1:3102 \
+- *     --out docs/internal-readiness/phase30/runtime/e2e-run \
++ *     --out docs/internal-readiness/phase30-final-closure/evidence/e2e-run \
+  *     --email <isolated-merchant@example.test> --password <isolated-password>
+  *
+  * Template import is a TWO-STEP flow: open [data-template-dialog="template-detail"]
+@@ -399,6 +399,18 @@
+       traceEvent(this.ctx, 'console', { level, text: entry.text });
+       return;
+     }
++    if (msg.method === 'Fetch.requestPaused') {
++      const p = msg.params ?? {};
++      this.ctx.fetchPaused = this.ctx.fetchPaused ?? [];
++      this.ctx.fetchPaused.push({
++        at,
++        step,
++        requestId: p.requestId,
++        url: p.request?.url ?? '',
++        method: p.request?.method ?? '',
++      });
++      return;
++    }
+     if (msg.method === 'Network.requestWillBeSent') {
+       const p = msg.params;
+       this.requests.set(p.requestId, {
+@@ -528,10 +540,20 @@
+   await page.send('Page.enable');
+   await page.send('Network.enable');
+   await page.send('Log.enable');
++  // A CDP /json/new target can briefly remain on about:blank even after readyState
++  // becomes "complete". Navigate explicitly, then require the intended URL before
++  // any page.evaluate(fetch(...)) call; this keeps login/CAS evidence genuine.
++  const targetHref = url.split('#')[0];
++  await page.send('Page.navigate', { url });
+   await waitFor(
+     `load ${url}`,
+-    async () => (await page.evaluate('document.readyState')) === 'complete',
++    async () => {
++      const state = await page.evaluate('({href:location.href, ready:document.readyState})');
++      return state.href.startsWith(targetHref) && state.ready !== 'loading' ? true : null;
++    },
++    Math.max(cfg.stepTimeoutMs, 60000),
+   );
++  await sleep(250);
+   if (port === cfg.port) ctx.targets.push(target.id);
+   else ctx.targetsB.push(target.id);
+   return page;
+@@ -609,6 +631,7 @@
+   y: { code: 'KeyY', vk: 89 },
+   d: { code: 'KeyD', vk: 68 },
+   Enter: { code: 'Enter', vk: 13 },
++  ' ': { code: 'Space', vk: 32 },
+   Escape: { code: 'Escape', vk: 27 },
+ };
+ 
+@@ -622,6 +645,18 @@
+     nativeVirtualKeyCode: info.vk,
+     modifiers,
+   });
++  if (key === 'Enter' || key === ' ') {
++    await page.send('Input.dispatchKeyEvent', {
++      type: 'char',
++      key,
++      code: info.code,
++      text: key === 'Enter' ? '\r' : ' ',
++      unmodifiedText: key === 'Enter' ? '\r' : ' ',
++      windowsVirtualKeyCode: info.vk,
++      nativeVirtualKeyCode: info.vk,
++      modifiers,
++    });
++  }
+   await page.send('Input.dispatchKeyEvent', {
+     type: 'keyUp',
+     key,
+@@ -645,6 +680,7 @@
+       status: r.status,
+       ok: body && body.ok === true,
+       code: body && body.error ? body.error.code : null,
++      message: body && body.error ? body.error.message ?? null : null,
+       data: body ? body.data : null,
+       requestId: body ? (body.request_id || (body.error && body.error.request_id) || null) : null
+     };
+@@ -1010,7 +1046,14 @@
+     method: 'PATCH',
+     body: JSON.stringify({ blocks, themeTokens: {}, baseUpdatedAt: version, ...extra }),
+   });
+-  return { ok: written.ok, status: written.status, code: written.code, version, data: written.data };
++  return {
++    ok: written.ok,
++    status: written.status,
++    code: written.code,
++    message: written.message,
++    version,
++    data: written.data,
++  };
+ }
+ 
+ async function publishViaUi(ctx, note) {
+@@ -1087,6 +1130,329 @@
+   })()`);
+ }
+ 
++const FINAL_LINK_TYPES = [
++  'header', 'footer', 'hero', 'video', 'navbar', 'breadcrumb', 'menu', 'social_links',
++  'contact', 'announcement', 'announcement_banner', 'product_card', 'service_card',
++  'product_grid', 'product_list', 'service_list', 'service_package', 'product_category',
++  'product_detail', 'call_to_action',
++];
++const FINAL_BUTTON_TYPES = new Set(['button', 'purchase_button', 'checkout_entry']);
++const FINAL_COLLAPSIBLE_TYPES = new Set(['accordion', 'faq']);
++const FINAL_PRODUCT_ONLY_LINK_TYPES = new Set([
++  'product_card', 'product_grid', 'product_list', 'service_card', 'service_list',
++  'service_package', 'product_category', 'product_detail',
++]);
++const FINAL_LINK_ARRAY_TYPES = new Set([
++  'header', 'navbar', 'footer', 'menu', 'breadcrumb', 'social_links', 'contact',
++]);
++
++function finalVariantProps(type, base, variant, productId) {
++  const p = { ...(base ?? {}) };
++  if (FINAL_PRODUCT_ONLY_LINK_TYPES.has(type)) {
++    // 公开站与预览渲染器当前没有注入 productHref；商品 Block 的
++    // href/links 属性不参与渲染，只能验证真实商品绑定与缺失降级。
++    const missing = variant === 'missing';
++    if (Object.prototype.hasOwnProperty.call(p, 'productId')) {
++      p.productId = missing ? '__missing_product__' : productId;
++    }
++    if (Object.prototype.hasOwnProperty.call(p, 'productIds')) {
++      p.productIds = missing ? ['__missing_product__'] : [productId];
++    }
++    return p;
++  }
++  if (type === 'contact') {
++    // 避免 mailto 锚点抢占链接顺序；交互验证聚焦 links[] 的真实导航。
++    p.email = '';
++    p.phone = '';
++  }
++  const urls = {
++    internal: '/',
++    external: 'https://example.invalid/final-link',
++    anchor: '/#interaction-section',
++    invalid: 'javascript:alert(1)',
++  };
++  if (FINAL_LINK_ARRAY_TYPES.has(type)) {
++    p.links = [{ label: `interaction-${variant}`, url: urls[variant] }];
++    if (type === 'header' || type === 'navbar') p.href = urls[variant];
++    return p;
++  }
++  if (FINAL_BUTTON_TYPES.has(type)) {
++    const boundProduct = variant === 'missing' ? '__missing_product__' : productId;
++    if (Object.prototype.hasOwnProperty.call(p, 'productId')) p.productId = boundProduct;
++    if (Object.prototype.hasOwnProperty.call(p, 'productIds')) p.productIds = [boundProduct];
++    p.href = variant === 'invalid' ? 'javascript:alert(1)' : '/mock-checkout';
++    return p;
++  }
++  p.href = urls[variant];
++  return p;
++}
++
++function finalBlockSelector(id) {
++  const safe = String(id).replace(/"/g, '\\"');
++  return `:is([data-w3-preview="1"] [data-w3-block="${safe}"], [data-w3-preview="1"] [data-block-id="${safe}"])`;
++}
++
++function finalAnchorSelector(id) {
++  return `${finalBlockSelector(id)} a[href]`;
++}
++
++function finalAnchorInfo(page, id) {
++  return page.evaluate(`(() => {
++    const root = document.querySelector(${J(finalBlockSelector(id))});
++    const a = root?.querySelector('a[href]') ?? null;
++    const r = a?.getBoundingClientRect();
++    return {
++      found: Boolean(a),
++      href: a?.getAttribute('href') ?? '',
++      target: a?.getAttribute('target') ?? '',
++      rel: a?.getAttribute('rel') ?? '',
++      text: (a?.innerText ?? a?.textContent ?? '').trim().slice(0, 80),
++      visible: Boolean(r && r.width > 0 && r.height > 0),
++    };
++  })()`);
++}
++
++async function finalClickAnchor(page, id) {
++  // 真实 CDP 鼠标点击，而非 DOM 的 a.click()；确保覆盖 React 事件与浏览器默认导航。
++  const point = await page.evaluate(`(() => {
++    const a = document.querySelector(${J(finalAnchorSelector(id))});
++    if (!a) return null;
++    a.scrollIntoView({ block: 'center', inline: 'center' });
++    const r = a.getBoundingClientRect();
++    return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
++  })()`);
++  if (!point || point.width <= 0 || point.height <= 0) return false;
++  await page.send('Input.dispatchMouseEvent', {
++    type: 'mousePressed',
++    x: point.x,
++    y: point.y,
++    button: 'left',
++    clickCount: 1,
++  });
++  await page.send('Input.dispatchMouseEvent', {
++    type: 'mouseReleased',
++    x: point.x,
++    y: point.y,
++    button: 'left',
++    clickCount: 1,
++  });
++  return true;
++}
++
++async function finalClickInternal(ctx, id, publicUrl, withHash = false) {
++  const before = await finalAnchorInfo(ctx.page, id);
++  const clicked = await finalClickAnchor(ctx.page, id);
++  let nav = null;
++  let last = null;
++  const deadline = Date.now() + cfg.stepTimeoutMs;
++  while (Date.now() < deadline && !nav) {
++    last = await ctx.page.evaluate('({path:location.pathname,hash:location.hash,href:location.href})');
++    const matched = withHash
++      ? last.path === '/' && last.hash === '#interaction-section'
++      : last.path === '/';
++    if (matched) nav = last;
++    else await sleep(150);
++  }
++  await navigate(ctx.page, publicUrl);
++  return {
++    ok: before.found && before.visible && clicked && Boolean(nav),
++    before,
++    clicked,
++    nav,
++    finalState: last,
++  };
++}
++
++async function finalExternalBlocked(ctx, id, publicUrl) {
++  const before = await finalAnchorInfo(ctx.page, id);
++  const externalAttrOk =
++    before.found &&
++    before.href.startsWith('https://example.invalid/') &&
++    before.target === '_blank' &&
++    before.rel.includes('noopener') &&
++    before.rel.includes('noreferrer');
++  await ctx.page.send('Network.setBlockedURLs', { urls: ['*example.invalid*'] });
++  try {
++    const netBefore = ctx.page.network.length;
++    await ctx.page.evaluate(`(() => {
++      const a = document.querySelector(${J(finalAnchorSelector(id))});
++      if (a) a.removeAttribute('target');
++    })()`);
++    const clicked = await finalClickAnchor(ctx.page, id);
++    let blocked = null;
++    const deadline = Date.now() + cfg.stepTimeoutMs;
++    while (Date.now() < deadline && !blocked) {
++      blocked =
++        ctx.page.network
++          .slice(netBefore)
++          .find((r) => r.url.includes('example.invalid') && r.failureText) ?? null;
++      if (!blocked) await sleep(150);
++    }
++    const current = await ctx.page.evaluate('location.href');
++    await navigate(ctx.page, publicUrl);
++    const externalContentLoaded = Boolean(
++      ctx.page.network
++        .slice(netBefore)
++        .find((r) => r.url.includes('example.invalid') && r.status >= 200 && r.status < 400),
++    );
++    return {
++      ok: externalAttrOk && clicked && Boolean(blocked) && !externalContentLoaded,
++      before,
++      clicked,
++      blockedRequest: blocked
++        ? { url: blocked.url, failureText: blocked.failureText }
++        : { url: null, failureText: null },
++      externalContentLoaded,
++      finalBrowserUrl: current,
++      note: '外链请求被隔离 DNS/网络阻断；浏览器地址栏可能停留在失败 URL，但未加载外部内容',
++    };
++  } finally {
++    await ctx.page.send('Network.setBlockedURLs', { urls: [] });
++  }
++}
++
++async function finalInvalidDegrade(page, id) {
++  return page.evaluate(`(() => {
++    const root = document.querySelector(${J(finalBlockSelector(id))});
++    const anchors = Array.from(root?.querySelectorAll('a[href]') ?? []);
++    return {
++      ok: Boolean(root) && anchors.length === 0,
++      anchorCount: anchors.length,
++      text: ((root?.innerText ?? root?.textContent ?? '') + '').slice(0, 120),
++    };
++  })()`);
++}
++
++async function finalMissingDegrade(page, id, expectedText) {
++  return page.evaluate(`(() => {
++    const root = document.querySelector(${J(finalBlockSelector(id))});
++    const text = ((root?.innerText ?? root?.textContent ?? '') + '').slice(0, 180);
++    const anchors = Array.from(root?.querySelectorAll('a[href]') ?? []);
++    return {
++      ok: Boolean(root) && anchors.length === 0 && text.includes(${J(expectedText)}),
++      anchorCount: anchors.length,
++      text,
++      expectedText: ${J(expectedText)},
++    };
++  })()`);
++}
++
++async function finalMockClick(ctx, id, scenario, responseCode, publicUrl) {
++  const page = ctx.page;
++  const marker = `P30FC_MOCK_${scenario}_${RUN_ID}`;
++  const mockUrl = `${cfg.webBase}/mock-checkout?scenario=${scenario}&marker=${encodeURIComponent(marker)}`;
++  const prepared = await page.evaluate(`(() => {
++    const a = document.querySelector(${J(finalAnchorSelector(id))});
++    if (!a) return false;
++    // 外部绝对 URL 会被渲染为 target=_blank；这里强制同页导航，
++    // 才能让 CDP Fetch 在同一 page 会话内捕获真实请求并注入 Mock 响应。
++    a.removeAttribute('target');
++    a.removeAttribute('rel');
++    a.setAttribute('href', ${J(mockUrl)});
++    return true;
++  })()`);
++  ctx.fetchPaused = [];
++  await page.send('Fetch.enable', {
++    patterns: [{ urlPattern: '*mock-checkout*', requestStage: 'Request' }],
++  });
++  try {
++    const clicked = await finalClickAnchor(page, id);
++    const paused = await waitFor(`mock request ${scenario} ${id}`, () =>
++      (ctx.fetchPaused ?? []).find(
++        (x) => x.url.includes('mock-checkout') && x.url.includes(`scenario=${scenario}`),
++      ) ?? null,
++    );
++    await page.send('Fetch.fulfillRequest', {
++      requestId: paused.requestId,
++      responseCode,
++      responseHeaders: [{ name: 'Content-Type', value: 'application/json; charset=utf-8' }],
++      body: Buffer.from(
++        JSON.stringify({ ok: responseCode >= 200 && responseCode < 300, scenario, marker }),
++        'utf8',
++      ).toString('base64'),
++    });
++    await waitFor(`mock response body ${scenario} ${id}`, async () =>
++      (await page.evaluate('document.body.innerText')).includes(marker) ? true : null,
++    );
++    const body = await page.evaluate('document.body.innerText');
++    return {
++      ok:
++        prepared &&
++        clicked &&
++        paused.method === 'GET' &&
++        paused.url.includes(`scenario=${scenario}`) &&
++        body.includes(marker),
++      scenario,
++      responseCode,
++      request: { method: paused.method, url: paused.url },
++      markerVisible: body.includes(marker),
++      successMarkerVisible: body.includes('"ok":true'),
++    };
++  } finally {
++    try {
++      await page.send('Fetch.disable');
++    } catch {
++      /* best effort */
++    }
++    await navigate(page, publicUrl);
++  }
++}
++
++async function finalKeyboardDetails(ctx, id, publicUrl) {
++  const focusInfo = await ctx.page.evaluate(`(() => {
++    const s = document.querySelector(${J(finalBlockSelector(id) + ' details > summary')});
++    if (!s) return { found: false, active: false };
++    s.focus();
++    return { found: true, active: document.activeElement === s };
++  })()`);
++  const focused = focusInfo.found && focusInfo.active;
++  const before = await ctx.page.evaluate(
++    `document.querySelector(${J(finalBlockSelector(id) + ' details')})?.open === true`,
++  );
++  await pressKey(ctx.page, ' ');
++  await sleep(120);
++  const after = await ctx.page.evaluate(
++    `document.querySelector(${J(finalBlockSelector(id) + ' details')})?.open === true`,
++  );
++  await pressKey(ctx.page, ' ');
++  await sleep(120);
++  const restored = await ctx.page.evaluate(
++    `document.querySelector(${J(finalBlockSelector(id) + ' details')})?.open === true`,
++  );
++  await navigate(ctx.page, publicUrl);
++  await waitFor(
++    'keyboard refresh editor ready',
++    async () =>
++      (await ctx.page.evaluate('document.querySelectorAll("[data-w3-block]").length')) > 0
++        ? true
++        : null,
++  );
++  const opened = await openPreview(ctx.page);
++  await waitFor(
++    'keyboard refresh preview ready',
++    async () =>
++      (await ctx.page.evaluate(
++        `Boolean(document.querySelector(${J(finalBlockSelector(id))}))`,
++      ))
++        ? true
++        : null,
++  );
++  const refreshed = await ctx.page.evaluate(
++    `document.querySelector(${J(finalBlockSelector(id) + ' details')})?.open === true`,
++  );
++  return {
++    ok: opened.ok && focused && before !== after && restored === before && refreshed === before,
++    focused,
++    focusInfo,
++    previewReopened: opened.ok,
++    before,
++    after,
++    restored,
++    refreshed,
++    note: 'Space 键聚焦切换；刷新并重新打开预览后恢复到服务端默认展开状态',
++  };
++}
++
+ const STEPS = [
+   {
+     id: '01',
+@@ -3336,13 +3702,13 @@
+         const links = meta.links || 0;
+         if (cls.startsWith('按钮')) {
+           return links
+-            ? `${env}: 按钮入口渲染 a[href]=${links}；只读断言，未点击支付/结算`
++            ? `${env}: 按钮入口渲染 a[href]=${links}；本步骤仅做 DOM 可观察性检查，真实点击/Mock 行为见步骤 27`
+             : `${env}: 无有效 href，按钮入口保持无导航目标`;
+         }
+         if (cls.startsWith('链接')) {
+           return links
+-            ? `${env}: a[href]=${links}${meta.mailto ? `, mailto=${meta.mailto}` : ''}；只读断言，未执行导航`
+-            : `${env}: 无有效链接属性，渲染为静态文本`;
++            ? `${env}: a[href]=${links}${meta.mailto ? `, mailto=${meta.mailto}` : ''}；本步骤只做 DOM 可观察性检查，真实导航见步骤 27`
++            : `${env}: 无有效链接属性，渲染为静态文本；真实交互见步骤 27`;
+         }
+         return `${env}: 无 a/button/input/media 交互节点，静态渲染`;
+       };
+@@ -3350,7 +3716,8 @@
+         if (cls.startsWith('折叠')) return (meta.summaries || 0) > 0 && interactionToggleEditor.ok && interactionTogglePreview.ok && interactionTogglePublished.ok ? 'PASS' : 'FAIL';
+         if (env === 'Editor') return (meta.links || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
+         if (cls.startsWith('静态渲染')) return (meta.links || 0) === 0 && (meta.buttons || 0) === 0 && (meta.inputs || 0) === 0 ? 'PASS' : 'FAIL';
+-        return 'PASS';
++        // 链接/按钮的只读 DOM 可观察性不得冒充真实交互 PASS。
++        return 'DOM_PASS';
+       };
+       ctx.interactionRows = expectedTypes.map((type, i) => {
+         const cls = interactionClass(type);
+@@ -3365,17 +3732,20 @@
+           editor_interaction: values[0].description,
+           preview_interaction: values[1].description,
+           published_interaction: values[2].description,
+-          safe_action: cls.startsWith('折叠') ? '点击 summary 并恢复原状' : '只读 DOM 断言；不点击外链、支付、结算或资金动作',
++          safe_action: cls.startsWith('折叠')
++            ? '点击 summary 并恢复原状'
++            : '基础渲染/DOM 可观察性检查；真实导航与按钮行为见步骤 27 与 FINAL 矩阵',
+           editor_status: values[0].status,
+           preview_status: values[1].status,
+           published_status: values[2].status,
+-          evidence: 'E2E_RESULTS.json#20;E2E_TRACE.json#20;screenshots/20-block-three-environment-matrix.png',
+-          status: values.every((v) => v.status === 'PASS') ? 'PASS' : 'FAIL',
++          evidence: 'E2E_RESULTS.json#20;E2E_TRACE.json#20;screenshots/20-block-three-environment-matrix.png;真实交互见步骤27/PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv',
++          status: values.every((v) => ['PASS', 'DOM_PASS'].includes(v.status)) ? 'DOM_PASS' : 'FAIL',
+         };
+       });
+-      check(ctx, a, 'block_interaction_rows_54', ctx.interactionRows.length === 54 && ctx.interactionRows.every((r) => r.status === 'PASS'), {
++      check(ctx, a, 'block_interaction_rows_54_dom_observability', ctx.interactionRows.length === 54 && ctx.interactionRows.every((r) => r.status === 'DOM_PASS'), {
+         rows: ctx.interactionRows.length,
+-        pass: ctx.interactionRows.filter((r) => r.status === 'PASS').length,
++        domPass: ctx.interactionRows.filter((r) => r.status === 'DOM_PASS').length,
++        note: '本矩阵只证明三环境渲染与 DOM 可观察性，不宣称真实交互；真实交互由步骤27验证。',
+       });
+ 
+       for (let i = 0; i < fixture.blocks.length; i += 1) {
+@@ -3413,7 +3783,7 @@
+             reload_match: reloadOk ? 'PASS' : 'FAIL',
+             snapshot_match: env === 'Published' && !snapshotOk ? 'FAIL' : 'PASS',
+             interaction:
+-              `见 PHASE30_BLOCK_INTERACTION_MATRIX.csv#${i + 1}; editor=${ctx.interactionRows[i]?.editor_status ?? 'FAIL'}; preview=${ctx.interactionRows[i]?.preview_status ?? 'FAIL'}; published=${ctx.interactionRows[i]?.published_status ?? 'FAIL'}`,
++              `DOM 可观察性见 PHASE30_BLOCK_INTERACTION_MATRIX.csv#${i + 1}; 真实交互见 PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv; editor=${ctx.interactionRows[i]?.editor_status ?? 'FAIL'}; preview=${ctx.interactionRows[i]?.preview_status ?? 'FAIL'}; published=${ctx.interactionRows[i]?.published_status ?? 'FAIL'}`,
+             evidence: `screenshots/20-block-three-environment-matrix.png;E2E_RESULTS.json#20`,
+             status:
+               sameType.length === 1 && content && responsive && reloadOk && snapshotOk
+@@ -4513,6 +4883,369 @@
+     },
+   },
+   {
++    id: '27',
++    title: '23 个交互型 Block 真实交互闭环',
++    slug: 'block-interaction-final',
++    async run(ctx) {
++      requireCdp(ctx);
++      requireApi(ctx);
++      if (!ctx.pageId || !ctx.site?.id)
++        blocked(ctx, 'FINAL_INTERACTION_PREREQ_MISSING', 'Site/page id missing');
++
++      const a = [];
++      const fixturePath = path.resolve(
++        'docs/internal-readiness/phase30/runtime/block-matrix-fixture.json',
++      );
++      if (!existsSync(fixturePath)) blocked(ctx, 'BLOCK_FIXTURE_MISSING', fixturePath);
++      const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
++      const basePropsByType = new Map(fixture.blocks.map((b) => [b.type, b.props ?? {}]));
++
++      const products = await apiProbe(ctx.page, '/products/');
++      const productId = String(products.data?.[0]?.id ?? products.data?.[0]?.productId ?? '');
++      check(ctx, a, 'final_interaction_real_product', products.ok && Boolean(productId), {
++        status: products.status,
++        code: products.code,
++        productIdLength: productId.length,
++      });
++      if (!productId) blocked(ctx, 'FINAL_INTERACTION_PRODUCT_MISSING', 'No real product');
++
++      const editorUrl = `${cfg.webBase}/dashboard/website/editor/${encodeURIComponent(ctx.pageId)}`;
++      const baselineRes = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++      const baselineBlocks = pageBlocks(baselineRes.data);
++      check(
++        ctx,
++        a,
++        'final_interaction_baseline_captured',
++        baselineRes.ok && baselineBlocks.length > 0,
++        { status: baselineRes.status, blocks: baselineBlocks.length },
++      );
++      if (!baselineRes.ok || baselineBlocks.length === 0)
++        blocked(ctx, 'FINAL_INTERACTION_BASELINE_MISSING', 'Cannot capture original draft blocks');
++
++      const releaseBefore = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++      const releaseBeforeId = String(
++        releaseBefore.data?.currentReleaseId ??
++          releaseBefore.data?.current_release_id ??
++          ctx.currentReleaseId ??
++          '',
++      );
++
++      const variantDefs = [];
++      const addVariant = (type, variant, props) => {
++        variantDefs.push({ type, variant, props, id: `p30fi_${type}_${variant}` });
++      };
++      for (const type of FINAL_LINK_TYPES) {
++        const base = basePropsByType.get(type) ?? {};
++        if (FINAL_PRODUCT_ONLY_LINK_TYPES.has(type)) {
++          addVariant(type, 'bound', finalVariantProps(type, base, 'bound', productId));
++        } else {
++          for (const variant of ['internal', 'external', 'anchor']) {
++            addVariant(type, variant, finalVariantProps(type, base, variant, productId));
++          }
++        }
++      }
++      for (const type of FINAL_BUTTON_TYPES) {
++        const base = basePropsByType.get(type) ?? {};
++        for (const variant of ['success', 'error', 'forbidden', 'repeat']) {
++          addVariant(type, variant, finalVariantProps(type, base, variant, productId));
++        }
++      }
++      for (const type of FINAL_COLLAPSIBLE_TYPES) {
++        addVariant(type, 'keyboard', { ...(basePropsByType.get(type) ?? {}) });
++      }
++      const variantBlocks = variantDefs.map((d) => ({ id: d.id, type: d.type, props: d.props }));
++      const variantId = (type, variant) => `p30fi_${type}_${variant}`;
++
++      const detailByType = new Map();
++      const detailFor = (type) => {
++        if (!detailByType.has(type)) detailByType.set(type, { statuses: {}, details: [] });
++        return detailByType.get(type);
++      };
++      const record = (type, key, status, detail) => {
++        const d = detailFor(type);
++        d.statuses[key] = status;
++        d.details.push(`${key}=${status}${detail ? `:${safeDetail(detail)}` : ''}`);
++      };
++      const recordNa = (type, keys) => {
++        for (const key of keys) record(type, key, 'N/A', 'not applicable for this block');
++      };
++
++      const written = await setDraft(ctx.page, ctx.pageId, variantBlocks);
++      check(ctx, a, 'final_interaction_variant_draft_write', written.ok, {
++        status: written.status,
++        code: written.code,
++        message: written.message,
++        blocks: variantBlocks.length,
++      });
++      if (!written.ok)
++        blocked(ctx, 'FINAL_INTERACTION_DRAFT_WRITE_FAILED', written.code ?? 'unknown');
++
++      const waitForEditor = () =>
++        waitFor(
++          'final interaction editor ready',
++          async () =>
++            (await ctx.page.evaluate('document.querySelectorAll("[data-w3-block]").length')) >=
++            variantBlocks.length
++              ? true
++              : null,
++          Math.max(cfg.stepTimeoutMs, 60_000),
++        );
++      const waitForPreview = () =>
++        waitFor(
++          'final interaction preview ready',
++          async () =>
++            (await ctx.page.evaluate(
++              'document.querySelectorAll(\'[data-w3-preview="1"] [data-block-type]\').length',
++            )) >= variantBlocks.length
++              ? true
++              : null,
++          Math.max(cfg.stepTimeoutMs, 60_000),
++        );
++      const ensurePreview = async () => {
++        const already = await ctx.page.evaluate(
++          'Boolean(document.querySelector(\'[data-w3-preview="1"]\'))',
++        );
++        if (already) {
++          await waitForPreview();
++          return true;
++        }
++        await navigate(ctx.page, editorUrl);
++        await waitForEditor();
++        const opened = await openPreview(ctx.page);
++        if (!opened.ok) return false;
++        await waitForPreview();
++        return true;
++      };
++      const reopen = async () => {
++        const ok = await ensurePreview();
++        if (!ok) blocked(ctx, 'FINAL_INTERACTION_PREVIEW_REOPEN_FAILED', editorUrl);
++      };
++
++      // 非法 URL 不能写入合格草稿：真实 API 必须 fail-closed。
++      // 因此这里用浏览器 fetch 发起负向 PATCH，断言 400/WEBSITE_BLOCK_INVALID，
++      // 且不污染当前草稿版本；渲染层只验证合法变体与缺失商品降级。
++      const invalidDraftPatch = async (block) => {
++        const current = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++        const version = pageVersion(current.data);
++        if (!version) return { ok: false, reason: 'version-missing', status: current.status };
++        const attempted = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}/draft`, {
++          method: 'PATCH',
++          body: JSON.stringify({ blocks: [block], themeTokens: {}, baseUpdatedAt: version }),
++        });
++        const after = await apiProbe(ctx.page, `/website/pages/${ctx.pageId}`);
++        const afterVersion = pageVersion(after.data);
++        return {
++          ok: attempted.status === 400 && attempted.code === 'WEBSITE_BLOCK_INVALID' && afterVersion === version,
++          status: attempted.status,
++          code: attempted.code,
++          versionUnchanged: afterVersion === version,
++          note: 'API fail-closed; unsafe URL never persisted',
++        };
++      };
++      const invalidBlock = (type) => ({
++        id: `p30fi_${type}_invalid`,
++        type,
++        props: finalVariantProps(type, basePropsByType.get(type) ?? {}, 'invalid', productId),
++      });
++      const invalidProductBlock = (type) => ({
++        id: `p30fi_${type}_missing_product_negative`,
++        type,
++        props: finalVariantProps(type, basePropsByType.get(type) ?? {}, 'missing', productId),
++      });
++
++      const previewReady = await ensurePreview();
++      check(ctx, a, 'final_interaction_preview_ready', previewReady, {
++        blocks: variantBlocks.length,
++        previewSelector: '[data-w3-preview="1"] [data-block-type]',
++      });
++      if (!previewReady) blocked(ctx, 'FINAL_INTERACTION_PREVIEW_FAILED', editorUrl);
++
++      try {
++        for (const type of FINAL_LINK_TYPES) {
++          if (FINAL_PRODUCT_ONLY_LINK_TYPES.has(type)) {
++            const bound = await ctx.page.evaluate(`(() => {
++              const root = document.querySelector(${J(finalBlockSelector(variantId(type, 'bound')))});
++              const rect = root?.getBoundingClientRect();
++              const text = ((root?.innerText ?? root?.textContent ?? '') + '').slice(0, 160);
++              return {
++                found: Boolean(root),
++                visible: Boolean(rect && rect.width > 0 && rect.height > 0),
++                anchors: Array.from(root?.querySelectorAll('a[href]') ?? []).length,
++                text,
++              };
++            })()`);
++            check(
++              ctx,
++              a,
++              `final_interaction_${type}_bound_render`,
++              bound.found && bound.visible && bound.anchors === 0 && bound.text.length > 0,
++              bound,
++            );
++            record(type, 'bound_render', bound.found && bound.visible && bound.text.length > 0 ? 'PASS' : 'FAIL', {
++              anchors: bound.anchors,
++              note: '公开渲染器未注入 productHref；本类 Block 无外链导航意图',
++            });
++            recordNa(type, ['internal_route', 'external_link', 'anchor_link', 'invalid_link_degrade', 'button_mock', 'collapse_keyboard']);
++
++            const missing = await invalidDraftPatch(invalidProductBlock(type));
++            check(ctx, a, `final_interaction_${type}_missing_product_rejected`, missing.ok, missing);
++            record(type, 'missing_product_degrade', missing.ok ? 'PASS' : 'FAIL', {
++              ...missing,
++              note: 'API fail-closed rejects fake product ref; no fake product persisted',
++            });
++            continue;
++          }
++
++          const internal = await finalClickInternal(ctx, variantId(type, 'internal'), editorUrl, false);
++          check(ctx, a, `final_interaction_${type}_internal_route`, internal.ok, internal);
++          record(type, 'internal_route', internal.ok ? 'PASS' : 'FAIL', internal.nav);
++          await reopen();
++
++          const external = await finalExternalBlocked(ctx, variantId(type, 'external'), editorUrl);
++          check(ctx, a, `final_interaction_${type}_external_blocked`, external.ok, external);
++          record(type, 'external_link', external.ok ? 'PASS' : 'FAIL', external.blockedRequest);
++          await reopen();
++
++          const anchor = await finalClickInternal(ctx, variantId(type, 'anchor'), editorUrl, true);
++          check(ctx, a, `final_interaction_${type}_anchor_route`, anchor.ok, anchor);
++          record(type, 'anchor_link', anchor.ok ? 'PASS' : 'FAIL', anchor.nav);
++          await reopen();
++
++          const invalid = await invalidDraftPatch(invalidBlock(type));
++          check(ctx, a, `final_interaction_${type}_invalid_url_rejected`, invalid.ok, invalid);
++          record(type, 'invalid_link_degrade', invalid.ok ? 'PASS' : 'FAIL', invalid);
++          recordNa(type, ['button_mock', 'collapse_keyboard', 'missing_product_degrade']);
++        }
++
++        for (const type of FINAL_BUTTON_TYPES) {
++          const success = await finalMockClick(ctx, variantId(type, 'success'), 'success', 200, editorUrl);
++          check(ctx, a, `final_interaction_${type}_mock_200`, success.ok && success.successMarkerVisible, success);
++          record(type, 'mock_200', success.ok && success.successMarkerVisible ? 'PASS' : 'FAIL', success.request);
++          await reopen();
++
++          const error = await finalMockClick(ctx, variantId(type, 'error'), 'error', 500, editorUrl);
++          check(ctx, a, `final_interaction_${type}_mock_500`, error.ok && !error.successMarkerVisible, error);
++          record(type, 'mock_500', error.ok && !error.successMarkerVisible ? 'PASS' : 'FAIL', error.request);
++          await reopen();
++
++          const forbidden = await finalMockClick(ctx, variantId(type, 'forbidden'), 'forbidden', 403, editorUrl);
++          check(ctx, a, `final_interaction_${type}_mock_403`, forbidden.ok && !forbidden.successMarkerVisible, forbidden);
++          record(type, 'mock_403', forbidden.ok && !forbidden.successMarkerVisible ? 'PASS' : 'FAIL', forbidden.request);
++          await reopen();
++
++          const repeat1 = await finalMockClick(ctx, variantId(type, 'repeat'), 'repeat', 200, editorUrl);
++          await reopen();
++          const repeat2 = await finalMockClick(ctx, variantId(type, 'repeat'), 'repeat', 200, editorUrl);
++          check(
++            ctx,
++            a,
++            `final_interaction_${type}_repeat_click`,
++            repeat1.ok && repeat1.successMarkerVisible && repeat2.ok && repeat2.successMarkerVisible,
++            { first: repeat1.request, second: repeat2.request },
++          );
++          record(type, 'repeat_click', repeat1.ok && repeat2.ok ? 'PASS' : 'FAIL', {
++            first: repeat1.request,
++            second: repeat2.request,
++          });
++          await reopen();
++
++          const invalid = await invalidDraftPatch(invalidBlock(type));
++          check(ctx, a, `final_interaction_${type}_invalid_href_rejected`, invalid.ok, invalid);
++          record(type, 'invalid_href_degrade', invalid.ok ? 'PASS' : 'FAIL', invalid);
++
++          if (type !== 'button') {
++            const missing = await invalidDraftPatch(invalidProductBlock(type));
++            check(ctx, a, `final_interaction_${type}_missing_product_rejected`, missing.ok, missing);
++            record(type, 'missing_product_degrade', missing.ok ? 'PASS' : 'FAIL', {
++              ...missing,
++              note: 'API fail-closed rejects fake product ref; no fake product persisted',
++            });
++          } else {
++            recordNa(type, ['missing_product_degrade']);
++          }
++          recordNa(type, ['internal_route', 'external_link', 'anchor_link', 'collapse_keyboard']);
++        }
++
++        for (const type of FINAL_COLLAPSIBLE_TYPES) {
++          await reopen();
++          const keyboard = await finalKeyboardDetails(ctx, variantId(type, 'keyboard'), editorUrl);
++          check(ctx, a, `final_interaction_${type}_keyboard_details`, keyboard.ok, keyboard);
++          record(type, 'collapse_keyboard', keyboard.ok ? 'PASS' : 'FAIL', {
++            before: keyboard.before,
++            after: keyboard.after,
++            restored: keyboard.restored,
++          });
++          record(type, 'refresh_state', keyboard.ok ? 'PASS' : 'FAIL', {
++            refreshed: keyboard.refreshed,
++            note: keyboard.note,
++          });
++          recordNa(type, ['internal_route', 'external_link', 'anchor_link', 'missing_product_degrade', 'button_mock']);
++        }
++      } finally {
++        const restored = await setDraft(ctx.page, ctx.pageId, baselineBlocks);
++        check(ctx, a, 'final_interaction_baseline_restored', restored.ok, {
++          status: restored.status,
++          code: restored.code,
++          blocks: baselineBlocks.length,
++        });
++        if (!restored.ok)
++          blocked(ctx, 'FINAL_INTERACTION_RESTORE_FAILED', restored.code ?? 'unknown');
++
++        const releaseAfter = await apiProbe(ctx.page, `/website/${ctx.site.id}/publish`);
++        const releaseAfterId = String(
++          releaseAfter.data?.currentReleaseId ??
++            releaseAfter.data?.current_release_id ??
++            ctx.currentReleaseId ??
++            '',
++        );
++        check(
++          ctx,
++          a,
++          'final_interaction_release_pointer_unchanged',
++          releaseAfter.ok && releaseAfterId === releaseBeforeId,
++          { before: releaseBeforeId, after: releaseAfterId, status: releaseAfter.status },
++        );
++      }
++
++      const orderedTypes = [...FINAL_LINK_TYPES, ...FINAL_BUTTON_TYPES, ...FINAL_COLLAPSIBLE_TYPES];
++      ctx.finalInteractionRows = orderedTypes.map((type, i) => {
++        const d = detailFor(type);
++        const realClass =
++          FINAL_COLLAPSIBLE_TYPES.has(type)
++            ? '折叠切换'
++            : FINAL_BUTTON_TYPES.has(type)
++              ? '按钮/结算入口（真实 Mock 请求）'
++              : FINAL_PRODUCT_ONLY_LINK_TYPES.has(type)
++                ? '商品展示（公开渲染无链接意图）'
++                : '链接/导航（真实点击）';
++        const applicable = Object.values(d.statuses).filter((v) => v !== 'N/A');
++        const status = applicable.length > 0 && applicable.every((v) => v === 'PASS') ? 'PASS' : 'FAIL';
++        return {
++          block_index: i + 1,
++          block_type: type,
++          real_interaction_class: realClass,
++          environment: 'Preview (same SiteRenderer as Published, isolated Edge context)',
++          operation_steps: d.details.join(' | '),
++          expected_result: '按真实交互语义执行；不把只读 DOM 检查记为真实交互 PASS',
++          actual_result: JSON.stringify(d.statuses),
++          evidence:
++            'E2E_RESULTS.json#27;E2E_TRACE.json#27;E2E_NETWORK.json#27;screenshots/27-block-interaction-final.png',
++          status,
++        };
++      });
++      return {
++        assertions: a,
++        evidence: {
++          rows: ctx.finalInteractionRows.length,
++          variantBlocks: variantBlocks.length,
++          releasePointer: releaseBeforeId,
++          baselineBlocksRestored: baselineBlocks.length,
++          note: '商品类 Block 无 productHref，外链/锚点按设计 N/A；其余均真实点击或真实 Mock 请求。',
++        },
++      };
++    },
++  },
++  {
+     id: '19',
+     title: '撤销 / 重做 / 键盘选择与退出登录或权限检查',
+     slug: 'undo-redo-permission',
+@@ -4790,6 +5523,32 @@
+   }
+   writeFileSync(path.join(cfg.outDir, interactionName), `${interactionLines.join('\n')}\n`, 'utf8');
+ 
++  const finalInteractionName = 'PHASE30_BLOCK_INTERACTION_MATRIX_FINAL.csv';
++  const finalInteractionHeader = [
++    'block_index',
++    'block_type',
++    'real_interaction_class',
++    'environment',
++    'operation_steps',
++    'expected_result',
++    'actual_result',
++    'evidence',
++    'status',
++  ];
++  const finalInteractionLines = [finalInteractionHeader.join(',')];
++  for (const row of ctx.finalInteractionRows) {
++    finalInteractionLines.push(
++      finalInteractionHeader
++        .map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`)
++        .join(','),
++    );
++  }
++  writeFileSync(
++    path.join(cfg.outDir, finalInteractionName),
++    `${finalInteractionLines.join('\n')}\n`,
++    'utf8',
++  );
++
+   const manifestRows = [];
+   for (const name of [
+     'E2E_RESULTS.json',
+@@ -4798,6 +5557,7 @@
+     'E2E_TRACE.json',
+     matrixName,
+     interactionName,
++    finalInteractionName,
+   ]) {
+     const buf = readFileSync(path.join(cfg.outDir, name));
+     manifestRows.push({
+@@ -4835,6 +5595,7 @@
+   pageB: null,
+   matrixRows: [],
+   interactionRows: [],
++  finalInteractionRows: [],
+   releaseEvidence: {},
+   visualEvidence: {},
+   templateEvidence: {},

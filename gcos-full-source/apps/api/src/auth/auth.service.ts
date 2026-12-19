@@ -1,4 +1,10 @@
-import { Inject, Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Pool } from 'pg';
 import { PoolClient } from 'pg';
 import { DATABASE_POOL, withAuthenticatedTenant, withTenant } from '../db/database.module';
@@ -244,6 +250,194 @@ export class AuthService {
   /** Revoke the current session (logout). */
   async logout(sessionId: string): Promise<void> {
     await this.pool.query(`UPDATE app_session SET revoked_at = now() WHERE id = $1`, [sessionId]);
+  }
+
+  /**
+   * AUTH-006: append an account-security event inside the caller's transaction.
+   * Uses the same append-only `auth_security_event` sink as the reset flow; no
+   * password, raw token or PII is ever placed in the row.
+   */
+  private async auditAccountChange(
+    client: PoolClient,
+    input: { userId: string; eventType: string; result: string; reason: string; requestId: string },
+  ): Promise<void> {
+    await client.query(
+      `INSERT INTO auth_security_event
+        (id, user_id, event_type, actor_id, tenant_id, ip_hash, result, reason, request_id, metadata)
+       VALUES ($1,$2,$3,$4,NULL,NULL,$5,$6,$7,'{}'::jsonb)`,
+      [
+        newUlid(),
+        input.userId,
+        input.eventType,
+        input.userId,
+        input.result,
+        input.reason,
+        input.requestId,
+      ],
+    );
+  }
+
+  /**
+   * AUTH-006: change the login email of an authenticated account.
+   *
+   * FAIL CLOSED: the current password must verify, the new email must be free,
+   * and every existing session is revoked atomically. A normalized no-op
+   * (same email) is accepted without side effects. The email_verified_at mark
+   * is cleared so a changed address is not treated as previously verified.
+   */
+  async changeEmail(
+    userId: string,
+    newEmailRaw: string,
+    currentPassword: string,
+    requestId: string,
+  ): Promise<{ email: string; changed: boolean; sessions_revoked: number }> {
+    const newEmail = normalizeEmail(newEmailRaw);
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const found = await client.query(
+        `SELECT id, email, password_hash FROM app_user WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+        [userId],
+      );
+      if ((found.rowCount ?? 0) === 0) {
+        await client.query('ROLLBACK');
+        throw new UnauthorizedException(
+          JSON.stringify(
+            apiError('AUTH_INVALID_CREDENTIALS', 'Invalid account or password', 'changeEmail'),
+          ),
+        );
+      }
+      const account = found.rows[0];
+      if (!(await verifyPassword(currentPassword, account.password_hash as string))) {
+        await client.query('ROLLBACK');
+        throw new UnauthorizedException(
+          JSON.stringify(
+            apiError('AUTH_INVALID_CREDENTIALS', 'Invalid account or password', 'changeEmail'),
+          ),
+        );
+      }
+      if (account.email === newEmail) {
+        await client.query('COMMIT');
+        return { email: newEmail, changed: false, sessions_revoked: 0 };
+      }
+      let revoked = 0;
+      try {
+        await client.query(
+          `UPDATE app_user SET email = $1, email_verified_at = NULL WHERE id = $2`,
+          [newEmail, userId],
+        );
+        const r = await client.query(
+          `UPDATE app_session SET revoked_at = now()
+            WHERE user_id = $1 AND revoked_at IS NULL`,
+          [userId],
+        );
+        revoked = r.rowCount ?? 0;
+        await this.auditAccountChange(client, {
+          userId,
+          eventType: 'EMAIL_CHANGED',
+          result: 'SUCCESS',
+          reason: 'AUTH-006 self-service login email change',
+          requestId,
+        });
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        if ((error as { code?: string }).code === '23505') {
+          throw new ConflictException(
+            JSON.stringify(
+              apiError('AUTH_EMAIL_CONFLICT', 'Email is already in use', 'changeEmail'),
+            ),
+          );
+        }
+        throw error;
+      }
+      return { email: newEmail, changed: true, sessions_revoked: revoked };
+    } catch (error) {
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        /* defensive: transaction may already be closed */
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  /**
+   * AUTH-006: voluntarily change the account password while authenticated.
+   *
+   * FAIL CLOSED: the current password must verify and the new password must
+   * differ from it; all sessions (including the current one) are revoked in
+   * the same transaction. Distinct from the token-based reset path (AUTH-005).
+   */
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    requestId: string,
+  ): Promise<{ changed: true; sessions_revoked: number }> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const found = await client.query(
+        `SELECT id, password_hash FROM app_user WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+        [userId],
+      );
+      if ((found.rowCount ?? 0) === 0) {
+        await client.query('ROLLBACK');
+        throw new UnauthorizedException(
+          JSON.stringify(
+            apiError('AUTH_INVALID_CREDENTIALS', 'Invalid account or password', 'changePassword'),
+          ),
+        );
+      }
+      const stored = found.rows[0].password_hash as string;
+      if (!(await verifyPassword(currentPassword, stored))) {
+        await client.query('ROLLBACK');
+        throw new UnauthorizedException(
+          JSON.stringify(
+            apiError('AUTH_INVALID_CREDENTIALS', 'Invalid account or password', 'changePassword'),
+          ),
+        );
+      }
+      if (await verifyPassword(newPassword, stored)) {
+        await client.query('ROLLBACK');
+        throw new BadRequestException(
+          JSON.stringify(
+            apiError('VALIDATION_ERROR', 'New password must differ from current password', 'changePassword'),
+          ),
+        );
+      }
+      const passwordHash = await hashPassword(newPassword);
+      await client.query(`UPDATE app_user SET password_hash = $1 WHERE id = $2`, [
+        passwordHash,
+        userId,
+      ]);
+      const r = await client.query(
+        `UPDATE app_session SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`,
+        [userId],
+      );
+      const revoked = r.rowCount ?? 0;
+      await this.auditAccountChange(client, {
+        userId,
+        eventType: 'PASSWORD_CHANGED',
+        result: 'SUCCESS',
+        reason: 'AUTH-006 self-service password change',
+        requestId,
+      });
+      await client.query('COMMIT');
+      return { changed: true, sessions_revoked: revoked };
+    } catch (error) {
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        /* defensive */
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   /** Read current identity + merchant info, scoped by the authenticated context. */

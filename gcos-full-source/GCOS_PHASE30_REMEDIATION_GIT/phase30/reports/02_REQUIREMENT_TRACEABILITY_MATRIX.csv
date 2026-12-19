@@ -1,0 +1,17 @@
+requirement_id,area,verdict,evidence,note
+P30-RM-01,source-final,DONE,source-final/ + SOURCE_FINAL_SHA256.csv,30 个真实源码文件逐文件哈希
+P30-RM-02,source-diff,DONE,source-diff/phase30-to-remediation.patch,基于真实补正前基线的 unified diff
+P30-RM-03,phase29-to-phase30-diff,BLOCKED,source-diff/PHASE29_TO_P30_DIFF_BLOCKED.md,缺 Phase29 源码树，不伪造
+P30-RM-04,cas-dual-session,DONE,evidence/e2e-run step 18A,新版本 2xx + stale 409 + 缺版本 400
+P30-RM-05,refresh-recovery,DONE,evidence/e2e-run step 18B,保存后刷新恢复定位/宽度/属性
+P30-RM-06,inspector-persistence,DONE,evidence/e2e-run step 18B,Inspector 字段点击后保存并回读
+P30-RM-07,drag-and-snap,DONE,evidence/e2e-run step 18B,8px 画布吸附 + 10% 宽度步进
+P30-RM-08,second-release,DONE,evidence/e2e-run steps 08/09/11,发布生成新 Release 且历史中心/回滚可用
+P30-RM-09,release-immutability,DONE,evidence/e2e-run steps 10/11/12,不可变预览/公开快照一致
+P30-RM-10,block-runtime-54,DONE,evidence/e2e-run step 18C,54 个真实浏览器运行时 + 三断点
+P30-RM-11,visual-editing,DONE,evidence/e2e-run step 18B,自由定位/缩放/吸附/撤销重做/持久化
+P30-RM-12,template-center,DONE,evidence/e2e-run steps 13-17/18D,详情/预检/独立截图/非法结构/租户隔离/只写草稿
+P30-RM-13,responsive,DONE,evidence/e2e-run steps 18/18C/18E,编辑器/公开站/54 Block/三断点真实浏览器
+P30-RM-14,regression,DONE,evidence/API_TESTS.log + WEB_TESTS.log + P30_REMEDIATION_GATE.log,全量测试与构建
+P30-RM-15,backup,DONE,evidence/BACKUP_VERIFICATION_REPORT.md,CURRENT 更新与恢复抽样
+P30-RM-16,github,PENDING,evidence/GITHUB_DELIVERY_REPORT.md,一次完整推送后更新为 PASS
