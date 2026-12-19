@@ -4,7 +4,13 @@ import { MerchantRoleGuard } from '../auth/merchant-role.guard';
 import { CsrfGuard } from '../common/csrf/csrf.guard';
 import { PlatformGuard } from '../platform/platform.guard';
 import { InMemoryUsageRepository } from './usage-metering';
+import { QuotaReservationLedger } from './authoritative-quota';
 import { readUnifiedPersistenceMode } from './unified-persistence-mode';
+
+/**
+ * The only persistence switch remains SUBSCRIPTION_PERSISTENCE_MODE.
+ * readUnifiedPersistenceMode() validates memory|postgres and fails closed.
+ */
 import {
   InMemorySubscriptionRepository,
   SUBSCRIPTION_REPOSITORY,
@@ -23,28 +29,31 @@ import {
 import { USAGE_REPOSITORY, type UsageStorePort } from './usage.repository';
 import { SubscriptionService } from './subscription.service';
 import { UsageService } from './usage.service';
+import { QuotaEnforcementService } from './quota-enforcement.service';
 import { IncidentService } from './incident.service';
 import { SubscriptionController } from './subscription.controller';
 import { UsageController } from './usage.controller';
+import { InternalSaasController } from './internal-saas.controller';
 import { IncidentController } from './incident.controller';
 import { TenantLifecycleController } from './tenant-lifecycle.controller';
 import { FeeSimulationController } from './fee-simulation.controller';
 import { OrderAcceptanceController } from './order-acceptance.controller';
-import { NotificationPreferencesController, InMemoryNotificationPreferenceStore } from './notification-preferences.controller';
+import {
+  NotificationPreferencesController,
+  InMemoryNotificationPreferenceStore,
+} from './notification-preferences.controller';
 
 /**
- * Second unified remaining implementation — subscription / usage / incident.
- *
- * Persistence selection is a single fail-closed env switch
- * (SUBSCRIPTION_PERSISTENCE_MODE=memory|postgres). The two adapters are never
- * wired together: there is no dual write and no silent fallback. `memory` is the
- * default so an unconfigured environment cannot accidentally depend on 0044.
+ * Second unified module — now with server-authoritative plan catalogue,
+ * trusted renewal/metering facts and quota enforcement. Persistence selection
+ * stays fail-closed: memory|postgres, never dual-write, never silent fallback.
  */
 @Module({
   imports: [AuthModule],
   controllers: [
     SubscriptionController,
     UsageController,
+    InternalSaasController,
     IncidentController,
     TenantLifecycleController,
     FeeSimulationController,
@@ -71,6 +80,7 @@ import { NotificationPreferencesController, InMemoryNotificationPreferenceStore 
         readUnifiedPersistenceMode() === 'postgres' ? postgres : new InMemoryUsageRepository(),
     },
     PostgresUsageRepository,
+    QuotaReservationLedger,
     InMemoryIncidentRepository,
     PostgresIncidentRepository,
     {
@@ -84,11 +94,12 @@ import { NotificationPreferencesController, InMemoryNotificationPreferenceStore 
     },
     SubscriptionService,
     UsageService,
+    QuotaEnforcementService,
     IncidentService,
     PlatformGuard,
     MerchantRoleGuard,
     CsrfGuard,
   ],
-  exports: [SubscriptionService, UsageService, IncidentService],
+  exports: [SubscriptionService, UsageService, QuotaEnforcementService, IncidentService],
 })
 export class UnifiedModule {}

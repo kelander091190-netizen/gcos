@@ -1,53 +1,60 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, Inject, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { ok } from '@gcos/shared';
 import { SessionGuard } from '../auth/session.guard';
 import { MerchantRoleGuard, RequireMerchantPermission } from '../auth/merchant-role.guard';
 import { MerchantPermission } from '../auth/merchant-permissions';
-import { CsrfGuard, issueCsrfCookies } from '../common/csrf/csrf.guard';
+import { issueCsrfCookies } from '../common/csrf/csrf.guard';
 import { UsageService } from './usage.service';
 import { unifiedHttpException } from './unified.errors';
-import { RecordUsageDto, UsageBillQueryDto, UsageRangeQueryDto } from './subscription.dto';
+import { UsageBillQueryDto, UsageRangeQueryDto } from './subscription.dto';
 
 /**
- * Merchant usage metering surface. Recording is idempotent per (tenant,
- * eventId) and append-only; quota and bill reads never price a unit.
+ * Merchant usage read surface. P0-03 removed the direct event ingest route:
+ * metering now derives from trusted business facts. P0-04 makes /quota
+ * authoritative; the limit-accepting endpoint is explicitly diagnostic only.
  */
 @ApiTags('Merchant Usage')
 @Controller('merchant/usage')
 @UseGuards(SessionGuard)
 export class UsageController {
-  constructor(private readonly usage: UsageService) {}
-
-  @Post('events')
-  @RequireMerchantPermission(MerchantPermission.CREATE)
-  @UseGuards(CsrfGuard, MerchantRoleGuard)
-  @ApiOperation({
-    operationId: 'merchantUsageRecordEvent',
-    summary: 'Record one idempotent usage event',
-  })
-  async record(@Body() dto: RecordUsageDto, @Req() req: Request) {
-    try {
-      return ok(await this.usage.record(req.auth!.tenantId, dto), req.requestId);
-    } catch (error) {
-      throw unifiedHttpException(error, req.requestId ?? 'unknown');
-    }
-  }
+  constructor(@Inject(UsageService) private readonly usage: UsageService) {}
 
   @Get('quota')
   @RequireMerchantPermission(MerchantPermission.READ)
   @UseGuards(MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantUsageQuota',
-    summary: 'Read quota consumption for one metric and window',
+    summary: 'Read server-authoritative quota from the subscription catalogue snapshot',
   })
   async quota(
-    @Query() query: UsageRangeQueryDto,
+    @Query('metric') metric: string,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     issueCsrfCookies(res);
+    try {
+      return ok(
+        await this.usage.authoritativeQuota(req.auth!.tenantId, {
+          tenantId: req.auth!.tenantId,
+          metric,
+        }),
+        req.requestId,
+      );
+    } catch (error) {
+      throw unifiedHttpException(error, req.requestId ?? 'unknown');
+    }
+  }
+
+  @Get('diagnostic-quota')
+  @RequireMerchantPermission(MerchantPermission.READ)
+  @UseGuards(MerchantRoleGuard)
+  @ApiOperation({
+    operationId: 'merchantUsageDiagnosticQuota',
+    summary: 'Diagnostic-only quota read with caller-supplied limit (never authoritative)',
+  })
+  async diagnosticQuota(@Query() query: UsageRangeQueryDto, @Req() req: Request) {
     try {
       return ok(await this.usage.quota(req.auth!.tenantId, query), req.requestId);
     } catch (error) {

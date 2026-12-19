@@ -22,8 +22,7 @@ export class InMemoryUsageRepository implements UsageRepository {
     // suppress another tenant's usage record with the same eventId.
     if (
       this.events.some(
-        (candidate) =>
-          candidate.tenantId === event.tenantId && candidate.eventId === event.eventId,
+        (candidate) => candidate.tenantId === event.tenantId && candidate.eventId === event.eventId,
       )
     ) {
       return false;
@@ -78,6 +77,15 @@ export interface UsageBill {
 
 export function createUsageMeteringService(repository: UsageRepository) {
   return {
+    list(
+      tenantId: string,
+      metric: string,
+      from: string,
+      to: string,
+    ): Promise<readonly UsageEvent[]> {
+      return repository.list(tenantId, metric, from, to);
+    },
+
     async record(event: UsageEvent): Promise<RecordResult> {
       if (event.eventId.length === 0 || event.tenantId.length === 0 || event.metric.length === 0) {
         return {

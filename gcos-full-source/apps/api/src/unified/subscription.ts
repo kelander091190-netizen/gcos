@@ -147,7 +147,7 @@ const EVENT_TARGET: Readonly<Record<SubscriptionEvent, SubscriptionState>> = {
   DOWNGRADE: 'ACTIVE',
 };
 
-const ENTITLED_STATES: readonly SubscriptionState[] = [
+export const ENTITLED_STATES: readonly SubscriptionState[] = [
   'TRIALING',
   'ACTIVE',
   'RENEWING',

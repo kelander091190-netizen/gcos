@@ -19,17 +19,21 @@ import {
   type SubscriptionTransitionRecord,
 } from './subscription.repository';
 import { UnifiedDomainError } from './unified.errors';
+import { planSnapshot, resolvePlan } from './plan-catalog';
+import { validateTrustedRenewalEvent, type TrustedRenewalEvent } from './trusted-renewal';
 import type {
   CreateTrialSubscriptionDto,
+  InternalRenewalEventDto,
   PlanChangeDto,
   PlanPreviewDto,
+  RenewalIntentDto,
   SubscriptionRenewalDto,
   SubscriptionTransitionDto,
 } from './subscription.dto';
 
 /**
  * Fixed disclosure attached to every subscription response. This slice does not
- * charge, invoice, prorate or move money: the plan is an internal catalogue
+ * charge, invoice, prorate or move money: the plan is a server catalogue
  * snapshot and billing stays NOT_PRICED with no monetary effect.
  */
 export const SUBSCRIPTION_SIMULATION = {
@@ -43,32 +47,27 @@ export interface SubscriptionView {
   readonly simulation: typeof SUBSCRIPTION_SIMULATION;
 }
 
-function assertUsageLimits(limits: Record<string, number> | undefined): Record<string, number> {
-  const out: Record<string, number> = {};
-  if (!limits) return out;
-  for (const [metric, value] of Object.entries(limits)) {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-      throw new UnifiedDomainError(
-        'SUBSCRIPTION_INVALID',
-        `usageLimits.${metric} must be a non-negative integer`,
-        422,
-      );
-    }
-    out[metric] = value;
+/**
+ * P0-01: resolve a plan snapshot from the SERVER catalogue by (planId, version).
+ * Client-supplied features / entitlements / usageLimits are never consulted.
+ */
+function serverPlanFrom(planId: string, version: string): PlanSnapshot {
+  const resolution = resolvePlan(planId, version);
+  if (resolution.code === 'PLAN_NOT_FOUND') {
+    throw new UnifiedDomainError(
+      'SUBSCRIPTION_INVALID',
+      `Unknown planId/version: ${planId}@${version}`,
+      422,
+    );
   }
-  return out;
-}
-
-function planFrom(dto: CreateTrialSubscriptionDto | PlanPreviewDto): PlanSnapshot {
-  return {
-    planId: 'targetPlanId' in dto ? dto.targetPlanId : dto.planId,
-    version: 'targetVersion' in dto ? dto.targetVersion : dto.planVersion,
-    features: [...dto.features],
-    entitlements: [...dto.entitlements],
-    usageLimits: assertUsageLimits(dto.usageLimits),
-    allowPause: dto.allowPause ?? true,
-    allowDowngrade: dto.allowDowngrade ?? false,
-  };
+  if (resolution.code === 'PLAN_NOT_SELLABLE' || !resolution.definition) {
+    throw new UnifiedDomainError(
+      'SUBSCRIPTION_FORBIDDEN',
+      `Plan is not sellable: ${planId}@${version}`,
+      403,
+    );
+  }
+  return planSnapshot(resolution.definition);
 }
 
 @Injectable()
@@ -95,7 +94,19 @@ export class SubscriptionService {
     dto: CreateTrialSubscriptionDto,
     now: string = new Date().toISOString(),
   ): Promise<SubscriptionView> {
-    if (await this.repository.get(tenantId)) {
+    const existing = await this.repository.get(tenantId);
+    if (existing) {
+      // A retry with the same idempotency token is a replay, not a duplicate
+      // subscription. The token is audit-only and never affects plan contents.
+      if (dto.idempotencyKey) {
+        const events = await this.repository.listEvents(tenantId);
+        const token = `idem=${dto.idempotencyKey}`;
+        if (
+          events.some((event) => event.event === 'CREATE' && (event.reason ?? '').includes(token))
+        ) {
+          return { subscription: existing, simulation: SUBSCRIPTION_SIMULATION };
+        }
+      }
       throw new UnifiedDomainError(
         'SUBSCRIPTION_STATE_CONFLICT',
         'Subscription already exists for this tenant',
@@ -103,7 +114,8 @@ export class SubscriptionService {
       );
     }
 
-    const plan = planFrom(dto);
+    // P0-01: authoritative snapshot from the server catalogue.
+    const plan = serverPlanFrom(dto.planId, dto.planVersion);
     const expiresAt = new Date(Date.parse(now) + dto.trialDays * 86_400_000).toISOString();
     const subscription: Subscription = {
       id: newUlid(),
@@ -120,7 +132,9 @@ export class SubscriptionService {
       fromState: null,
       toState: 'TRIALING',
       actorRef: actorId,
-      reason: dto.reason ?? 'TRIAL_START',
+      reason: `${dto.reason ?? 'TRIAL_START'}|plan=${plan.planId}@${plan.version}${
+        dto.idempotencyKey ? `|idem=${dto.idempotencyKey}` : ''
+      }`.slice(0, 200),
       occurredAt: now,
     };
 
@@ -167,15 +181,74 @@ export class SubscriptionService {
   }
 
   /**
-   * Renewal intent handler. Idempotency is decided by the pure domain function
-   * before any write: a repeated event returns DUPLICATE_* with the aggregate
-   * untouched, so entitlements are never granted twice. No charge is made here.
+   * P0-02: merchant-facing renewal INTENT. A merchant may only start a renewal;
+   * it can never submit the RENEW_SUCCEEDED fact. No idempotency key, period key
+   * or expiry is accepted from this boundary.
+   */
+  async requestRenewalIntent(
+    tenantId: string,
+    actorId: string,
+    dto: RenewalIntentDto,
+    now: string = new Date().toISOString(),
+  ): Promise<SubscriptionView> {
+    return this.transition(
+      tenantId,
+      actorId,
+      { event: 'RENEW_START', reason: dto.reason ?? 'MERCHANT_RENEWAL_INTENT' },
+      now,
+    );
+  }
+
+  /**
+   * Internal trusted renewal handler. Used by the Payment Core / outbox /
+   * INTERNAL_SIMULATION adapter only. The trusted envelope is validated
+   * fail-closed before any state change, and all prior PG16 idempotency
+   * semantics (event_key / billing_period_key / applied_renewal_keys) remain.
+   */
+  async renewFromTrustedEvent(
+    tenantId: string,
+    actorId: string,
+    dto: InternalRenewalEventDto,
+    now: string = new Date().toISOString(),
+  ): Promise<{ result: RenewalResult; simulation: typeof SUBSCRIPTION_SIMULATION }> {
+    const envelope: TrustedRenewalEvent = {
+      source: dto.source,
+      factMode: dto.factMode,
+      eventKey: dto.eventKey,
+      billingPeriodKey: dto.billingPeriodKey,
+      nextExpiresAt: dto.nextExpiresAt,
+      reason: dto.reason,
+    };
+    const validation = validateTrustedRenewalEvent(envelope);
+    if (!validation.accepted) {
+      throw new UnifiedDomainError(
+        'SUBSCRIPTION_FORBIDDEN',
+        `Trusted renewal event rejected: ${validation.code}`,
+        403,
+      );
+    }
+    return this.applyRenewalInternal(tenantId, actorId, dto, now);
+  }
+
+  /**
+   * Legacy/internal renewal entry point retained so the existing PG16
+   * integration test and trusted adapters keep working. It is NOT exposed on
+   * any merchant HTTP route after P0-02.
    */
   async renew(
     tenantId: string,
     actorId: string,
     dto: SubscriptionRenewalDto,
     now: string = new Date().toISOString(),
+  ): Promise<{ result: RenewalResult; simulation: typeof SUBSCRIPTION_SIMULATION }> {
+    return this.applyRenewalInternal(tenantId, actorId, dto, now);
+  }
+
+  private async applyRenewalInternal(
+    tenantId: string,
+    actorId: string,
+    dto: SubscriptionRenewalDto | InternalRenewalEventDto,
+    now: string,
   ): Promise<{ result: RenewalResult; simulation: typeof SUBSCRIPTION_SIMULATION }> {
     const current = await this.repository.get(tenantId);
     if (!current) {
@@ -231,9 +304,9 @@ export class SubscriptionService {
   }
 
   /**
-   * Backend-authoritative upgrade/downgrade. The preview is recomputed here and
-   * the target snapshot replaces the old one, which revokes lost entitlements
-   * immediately. A client cannot grant itself a feature by hiding a UI control.
+   * P0-01: backend-authoritative upgrade/downgrade. The target snapshot is
+   * resolved from the server catalogue by (targetPlanId, targetVersion); the
+   * client cannot grant itself a feature by editing body fields.
    */
   async changePlan(
     tenantId: string,
@@ -250,7 +323,8 @@ export class SubscriptionService {
       );
     }
 
-    const outcome = applyPlanChange(current, planFrom(dto), dto.direction, now);
+    const target = serverPlanFrom(dto.targetPlanId, dto.targetVersion);
+    const outcome = applyPlanChange(current, target, dto.direction, now);
     if (outcome.status === 'REJECTED') {
       throw new UnifiedDomainError(
         'SUBSCRIPTION_STATE_CONFLICT',
@@ -266,11 +340,10 @@ export class SubscriptionService {
       fromState: current.state,
       toState: outcome.subscription.state,
       actorRef: actorId,
-      reason:
-        `${dto.reason ? `${dto.reason} | ` : ''}${dto.targetPlanId}@${dto.targetVersion}`.slice(
-          0,
-          200,
-        ),
+      reason: `${dto.reason ? `${dto.reason} | ` : ''}${target.planId}@${target.version}`.slice(
+        0,
+        200,
+      ),
       occurredAt: now,
     };
     const stored = await this.repository.transition(current.state, outcome.subscription, record);
@@ -299,6 +372,7 @@ export class SubscriptionService {
     };
   }
 
+  /** Server-authoritative preview target resolution. */
   async preview(
     tenantId: string,
     dto: PlanPreviewDto,
@@ -314,8 +388,9 @@ export class SubscriptionService {
         404,
       );
     }
+    const target = serverPlanFrom(dto.targetPlanId, dto.targetVersion);
     return {
-      preview: previewPlanChange(current, planFrom(dto), dto.direction),
+      preview: previewPlanChange(current, target, dto.direction),
       subscriptionId: current.id,
     };
   }

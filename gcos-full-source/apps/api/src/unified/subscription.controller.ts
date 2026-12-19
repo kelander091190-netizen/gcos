@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { ok } from '@gcos/shared';
@@ -17,7 +17,7 @@ import {
   EntitlementQueryDto,
   PlanChangeDto,
   PlanPreviewDto,
-  SubscriptionRenewalDto,
+  RenewalIntentDto,
   SubscriptionTransitionDto,
 } from './subscription.dto';
 
@@ -25,14 +25,14 @@ import {
  * Merchant subscription surface. Read/write split is enforced by the existing
  * merchant role matrix: only MERCHANT_OWNER holds SETTINGS_MANAGE.
  *
- * No route here charges money, issues an invoice, prorates a plan, or contacts
- * a payment provider. Every response carries the INTERNAL_SIMULATION marker.
+ * P0-02: this surface can only express RENEW_START intent. RENEW_SUCCEEDED is
+ * accepted exclusively by the platform-guarded internal controller.
  */
 @ApiTags('Merchant Subscription')
 @Controller('merchant/subscription')
 @UseGuards(SessionGuard)
 export class SubscriptionController {
-  constructor(private readonly subscriptions: SubscriptionService) {}
+  constructor(@Inject(SubscriptionService) private readonly subscriptions: SubscriptionService) {}
 
   @Get()
   @RequireMerchantPermission(MerchantPermission.READ)
@@ -56,7 +56,7 @@ export class SubscriptionController {
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantSubscriptionCreateTrial',
-    summary: 'Create the tenant trial subscription (plan snapshot only, no charge)',
+    summary: 'Create trial from the server-authoritative plan catalogue (no charge)',
   })
   async createTrial(@Body() dto: CreateTrialSubscriptionDto, @Req() req: Request) {
     try {
@@ -93,14 +93,13 @@ export class SubscriptionController {
   @MerchantOwnerOnly()
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
-    operationId: 'merchantSubscriptionRenewal',
-    summary:
-      'Apply one idempotent renewal intent (INTERNAL_SIMULATION: no charge, no provider call)',
+    operationId: 'merchantSubscriptionRenewalIntent',
+    summary: 'Start a renewal intent only; success facts come from trusted internal events',
   })
-  async renew(@Body() dto: SubscriptionRenewalDto, @Req() req: Request) {
+  async requestRenewal(@Body() dto: RenewalIntentDto, @Req() req: Request) {
     try {
       return ok(
-        await this.subscriptions.renew(req.auth!.tenantId, req.auth!.userId, dto),
+        await this.subscriptions.requestRenewalIntent(req.auth!.tenantId, req.auth!.userId, dto),
         req.requestId,
       );
     } catch (error) {
@@ -114,7 +113,7 @@ export class SubscriptionController {
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantSubscriptionPlanChange',
-    summary: 'Apply a backend-validated upgrade/downgrade with entitlement revoke',
+    summary: 'Apply a server-catalogue upgrade/downgrade with entitlement revoke',
   })
   async changePlan(@Body() dto: PlanChangeDto, @Req() req: Request) {
     try {
@@ -150,7 +149,7 @@ export class SubscriptionController {
   @UseGuards(CsrfGuard, MerchantRoleGuard)
   @ApiOperation({
     operationId: 'merchantSubscriptionPlanPreview',
-    summary: 'Preview a plan change and the entitlements it would drop',
+    summary: 'Preview a server-catalogue plan change and the entitlements it would drop',
   })
   async preview(@Body() dto: PlanPreviewDto, @Req() req: Request) {
     try {

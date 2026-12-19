@@ -1,0 +1,30 @@
+﻿path,change_type,purpose,evidence
+apps/api/src/unified/plan-catalog.ts,ADDED,Server-authoritative SaaS plan catalogue and PlanSnapshot factory,01_PLAN_CATALOG_AND_ENTITLEMENT.md
+apps/api/src/unified/trusted-renewal.ts,ADDED,Trusted renewal source and fact-mode validation,02_TRUSTED_RENEWAL_EVENTS.md
+apps/api/src/unified/authoritative-quota.ts,ADDED,Server-derived quota model status decision and reservation ledger,04_AUTHORITATIVE_QUOTA_ENFORCEMENT.md
+apps/api/src/unified/trusted-usage-metering.ts,ADDED,Trusted business-fact to usage-event derivation,03_TRUSTED_USAGE_METERING.md
+apps/api/src/unified/quota-enforcement.service.ts,ADDED,Reserve confirm release quota enforcement service,04_AUTHORITATIVE_QUOTA_ENFORCEMENT.md
+apps/api/src/unified/internal-saas.controller.ts,ADDED,Platform-guarded trusted renewal and business-action fact endpoints,02_TRUSTED_RENEWAL_EVENTS.md
+apps/api/src/unified/subscription.dto.ts,MODIFIED,Merchant DTOs narrowed and internal trusted DTOs added,01_PLAN_CATALOG_AND_ENTITLEMENT.md
+apps/api/src/unified/subscription.service.ts,MODIFIED,Plan snapshot from catalogue and trusted renewal entry; PG idempotency preserved,01_PLAN_CATALOG_AND_ENTITLEMENT.md
+apps/api/src/unified/subscription.controller.ts,MODIFIED,Merchant renewal route accepts intent only; explicit DI,02_TRUSTED_RENEWAL_EVENTS.md
+apps/api/src/unified/usage.service.ts,MODIFIED,Trusted business-action metering and authoritative quota reads,03_TRUSTED_USAGE_METERING.md
+apps/api/src/unified/usage.controller.ts,MODIFIED,Removed merchant usage-event ingest; authoritative quota route; explicit DI,03_TRUSTED_USAGE_METERING.md
+apps/api/src/unified/usage-metering.ts,MODIFIED,Append-only metering adapter remains idempotent and diagnostic quota retained,03_TRUSTED_USAGE_METERING.md
+apps/api/src/unified/unified.module.ts,MODIFIED,New controllers and services wired without changing persistence switch,01_PLAN_CATALOG_AND_ENTITLEMENT.md
+apps/api/src/unified/subscription.ts,MODIFIED,Exported entitled states for quota lifecycle reuse,04_AUTHORITATIVE_QUOTA_ENFORCEMENT.md
+apps/api/src/unified/phase38-r1-e2e.test.ts,ADDED,20 SaaS end-to-end checks over real NestJS HTTP,05_SAAS_E2E_ACCEPTANCE.md
+apps/api/src/unified/phase38-r1-pg16.integration.test.ts,ADDED,R1 real PG16 persistence and rollback proof,02_TRUSTED_RENEWAL_EVENTS.md
+apps/api/src/unified/subscription-renewal-pg16.integration.test.ts,MODIFIED,Self-contained tenant fixture so previous PG idempotency test is order-independent,02_TRUSTED_RENEWAL_EVENTS.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/00_REMEDIATION_SUMMARY.md,ADDED,R1 summary,00_REMEDIATION_SUMMARY.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/01_PLAN_CATALOG_AND_ENTITLEMENT.md,ADDED,P0-01 report,01_PLAN_CATALOG_AND_ENTITLEMENT.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/02_TRUSTED_RENEWAL_EVENTS.md,ADDED,P0-02 report,02_TRUSTED_RENEWAL_EVENTS.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/03_TRUSTED_USAGE_METERING.md,ADDED,P0-03 report,03_TRUSTED_USAGE_METERING.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/04_AUTHORITATIVE_QUOTA_ENFORCEMENT.md,ADDED,P0-04 report,04_AUTHORITATIVE_QUOTA_ENFORCEMENT.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/05_SAAS_E2E_ACCEPTANCE.md,ADDED,SaaS E2E report,05_SAAS_E2E_ACCEPTANCE.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/06_BACKUP_DIFFERENCE_ANALYSIS.md,ADDED,Backup diff report,06_BACKUP_DIFFERENCE_ANALYSIS.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/07_ISOLATED_RESTORE_DRILL.md,ADDED,Restore drill report,07_ISOLATED_RESTORE_DRILL.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/08_SECURITY_AND_RLS_REPORT.md,ADDED,Security and RLS report,08_SECURITY_AND_RLS_REPORT.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/09_TEST_EXECUTION_REPORT.md,ADDED,Test execution report,09_TEST_EXECUTION_REPORT.md
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/10_SOURCE_CHANGE_MANIFEST.csv,ADDED,Change manifest,10_SOURCE_CHANGE_MANIFEST.csv
+docs/delivery/GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001/remediation-r1/11_FINAL_REMEDIATION_REPORT.md,ADDED,Final R1 report,11_FINAL_REMEDIATION_REPORT.md

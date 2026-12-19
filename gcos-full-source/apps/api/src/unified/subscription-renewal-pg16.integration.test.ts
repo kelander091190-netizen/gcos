@@ -18,6 +18,7 @@ import type { PlanSnapshot } from './subscription';
 const describePg = process.env.SUB_RENEW_PG16_TEST_URL ? describe : describe.skip;
 
 const TENANT = '01J00000000000000000000001';
+const OWNER = '01J00000000000000000000020';
 const plan: PlanSnapshot = {
   planId: 'core',
   version: 'v1',
@@ -30,10 +31,22 @@ const plan: PlanSnapshot = {
 
 let pool: Pool;
 
-beforeAll(() => {
+beforeAll(async () => {
   const url = process.env.SUB_RENEW_PG16_TEST_URL;
   if (!url) return;
   pool = new Pool({ connectionString: url, max: 6 });
+  // Self-contained fixture: make this suite independent of test ordering and
+  // of other suites cleaning up the same shared scratch tenant.
+  await pool.query(
+    `INSERT INTO public.app_user (id,email,password_hash,failed_login_attempts,created_at)
+     VALUES ($1,$2,'x',0,now()) ON CONFLICT (id) DO NOTHING`,
+    [OWNER, `renew-r1-${TENANT}@example.invalid`],
+  );
+  await pool.query(
+    `INSERT INTO public.tenant (id,owner_user_id,name,status,created_at)
+     VALUES ($1,$2,'SUB-RENEW-R1-Tenant','active',now()) ON CONFLICT (id) DO NOTHING`,
+    [TENANT, OWNER],
+  );
 });
 
 afterAll(async () => {
@@ -43,8 +56,12 @@ afterAll(async () => {
   if (!url) return;
   const admin = new Pool({ connectionString: url, max: 1 });
   try {
-    await admin.query('DELETE FROM public.merchant_subscription_event WHERE tenant_id = $1', [TENANT]);
+    await admin.query('DELETE FROM public.merchant_subscription_event WHERE tenant_id = $1', [
+      TENANT,
+    ]);
     await admin.query('DELETE FROM public.merchant_subscription WHERE tenant_id = $1', [TENANT]);
+    await admin.query('DELETE FROM public.tenant WHERE id = $1', [TENANT]);
+    await admin.query('DELETE FROM public.app_user WHERE id = $1', [OWNER]);
   } finally {
     await admin.end();
   }
