@@ -47,3 +47,6 @@ f9582bcb..0672b884  delivery/internal-closure-full-source-20261219 -> delivery/i
 - 本地 delivery HEAD：同上
 - 远端 `main`：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`，未变化
 - 工作区 clean：`git status --short` 为空
+
+后续如出现仅用于修正文档一致性的追加提交，不改变源码、迁移、测试、验收结论或上述功能交付验证点；当前最终 HEAD 以 `git ls-remote --heads origin delivery/internal-closure-full-source-20261219` 为准。R1.2 的功能交付验证点为 `0672b884bf1363934a3bb2bc9c6e30f1667f7fa8`；其后 `246cc412d538d2555c592f4e753ee3838bc6041d` 仅补充 Git 交付证据与哈希记录。
+
