@@ -1,0 +1,49 @@
+# LOCAL_ABSOLUTE_PATH_REDACTED=true (pnpm output workspace paths -> placeholder)
+# GCOS-PHASE38 engineering checks - fresh execution 2026-12-19T11:42:49+0800
+###############################################################################
+=== root typecheck ===
+error TS5058: The specified path does not exist: 'tsconfig.json'.
+ROOT_TSC_EXIT=1
+=== api typecheck ===
+API_TSC_EXIT=0
+=== api build ===
+API_BUILD_EXIT=0
+=== CORRECTED root typecheck (pnpm typecheck) ===
+
+> gcos-monorepo@0.1.0-m1a1 typecheck <AUTHORITY_WORKSPACE>
+> pnpm build:packages && pnpm -r --if-present typecheck
+
+
+> gcos-monorepo@0.1.0-m1a1 build:packages <AUTHORITY_WORKSPACE>
+> pnpm --filter @gcos/shared build && pnpm --filter @gcos/contracts build && pnpm --filter @gcos/scan-core build
+
+
+> @gcos/shared@0.1.0 build <AUTHORITY_WORKSPACE>\packages\shared
+> tsc -p tsconfig.json
+
+
+> @gcos/contracts@0.1.0 build <AUTHORITY_WORKSPACE>\packages\contracts
+> tsc -p tsconfig.json
+
+
+> @gcos/scan-core@0.1.0 build <AUTHORITY_WORKSPACE>\packages\scan-core
+> tsc -p tsconfig.json
+
+Scope: 6 of 7 workspace projects
+packages/contracts typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+packages/contracts typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+packages/scan-core typecheck$ tsc --noEmit
+packages/scan-core typecheck: Done
+apps/web typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/worker typecheck$ tsc --noEmit -p tsconfig.json
+apps/worker typecheck: Done
+apps/api typecheck: Done
+ROOT_TYPECHECK_EXIT=0
+=== web typecheck ===
+WEB_TSC_EXIT=0
+=== worker typecheck ===
+WORKER_TSC_EXIT=0

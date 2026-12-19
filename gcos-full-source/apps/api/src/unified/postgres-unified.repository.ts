@@ -84,6 +84,7 @@ function mapSubscriptionEvent(row: Row): SubscriptionTransitionRecord {
     actorRef: text(row.actor_ref, 'actor_ref'),
     reason: row.reason === null || row.reason === undefined ? null : String(row.reason),
     occurredAt: iso(row.occurred_at, 'occurred_at'),
+    eventKey: row.event_key === null || row.event_key === undefined ? null : text(row.event_key, 'event_key'),
   };
 }
 
@@ -113,6 +114,16 @@ function mapSubscription(row: Row, events: readonly SubscriptionTransitionRecord
     effectiveFrom: iso(row.effective_from, 'effective_from'),
     expiresAt: isoOrNull(row.expires_at, 'expires_at'),
     history,
+    // 0053 durable renewal idempotency metadata. Older rows predating the
+    // columns map to undefined/null and remain valid for the five-state callers.
+    billingPeriodKey:
+      row.billing_period_key === null || row.billing_period_key === undefined
+        ? undefined
+        : text(row.billing_period_key, 'billing_period_key'),
+    appliedRenewalKeys:
+      row.applied_renewal_keys === null || row.applied_renewal_keys === undefined
+        ? []
+        : stringList(row.applied_renewal_keys, 'applied_renewal_keys'),
   };
 }
 
@@ -148,8 +159,9 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
       const inserted = await client.query<Row>(
         `INSERT INTO public.merchant_subscription
            (id, tenant_id, plan_id, plan_version, features, entitlements, usage_limits,
-            allow_pause, allow_downgrade, state, effective_from, expires_at)
-         VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8,$9,$10,$11,$12)
+            allow_pause, allow_downgrade, state, effective_from, expires_at,
+            billing_period_key, applied_renewal_keys)
+         VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8,$9,$10,$11,$12,$13,$14::jsonb)
          ON CONFLICT (tenant_id) DO NOTHING
          RETURNING *`,
         [
@@ -165,6 +177,8 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
           subscription.state,
           subscription.effectiveFrom,
           subscription.expiresAt,
+          subscription.billingPeriodKey ?? null,
+          JSON.stringify(subscription.appliedRenewalKeys ?? []),
         ],
       );
       if (!inserted.rows[0]) {
@@ -193,7 +207,9 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
             SET plan_id = $3, plan_version = $4, features = $5::jsonb,
                 entitlements = $6::jsonb, usage_limits = $7::jsonb,
                 allow_pause = $8, allow_downgrade = $9,
-                state = $10, effective_from = $11, expires_at = $12, updated_at = now()
+                state = $10, effective_from = $11, expires_at = $12,
+                billing_period_key = $14, applied_renewal_keys = $15::jsonb,
+                updated_at = now()
           WHERE tenant_id = $1 AND id = $2 AND state = $13
           RETURNING *`,
         [
@@ -210,6 +226,8 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
           next.effectiveFrom,
           next.expiresAt,
           expectedFromState,
+          next.billingPeriodKey ?? null,
+          JSON.stringify(next.appliedRenewalKeys ?? []),
         ],
       );
       if (!updated.rows[0]) {
@@ -249,8 +267,8 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
   ): Promise<void> {
     await client.query(
       `INSERT INTO public.merchant_subscription_event
-         (id, tenant_id, subscription_id, event, from_state, to_state, actor_ref, reason, occurred_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+         (id, tenant_id, subscription_id, event, from_state, to_state, actor_ref, reason, occurred_at, event_key)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         record.id,
         tenantId,
@@ -261,6 +279,7 @@ export class PostgresSubscriptionRepository implements SubscriptionRepositoryPor
         record.actorRef,
         record.reason,
         record.occurredAt,
+        record.eventKey ?? null,
       ],
     );
   }

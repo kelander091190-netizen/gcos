@@ -20,6 +20,12 @@ export interface SubscriptionTransitionRecord {
   readonly actorRef: string;
   readonly reason: string | null;
   readonly occurredAt: string;
+  /**
+   * Durable renewal idempotency key (0053 `merchant_subscription_event.event_key`,
+   * UNIQUE(tenant_id,event_key)). Optional so legacy/CREATE/non-renewal events
+   * stay valid; set by SubscriptionService.renew() for RENEW_* events.
+   */
+  readonly eventKey?: string | null;
 }
 
 /**

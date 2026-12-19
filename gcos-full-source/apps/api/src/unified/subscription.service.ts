@@ -219,6 +219,9 @@ export class SubscriptionService {
           200,
         ),
       occurredAt: now,
+      // Persist the renewal idempotency key so PG mode can enforce the
+      // UNIQUE(tenant_id,event_key) guard and restore appliedRenewalKeys.
+      eventKey: dto.eventKey,
     };
     const stored = await this.repository.transition(current.state, outcome.subscription, record);
     return {

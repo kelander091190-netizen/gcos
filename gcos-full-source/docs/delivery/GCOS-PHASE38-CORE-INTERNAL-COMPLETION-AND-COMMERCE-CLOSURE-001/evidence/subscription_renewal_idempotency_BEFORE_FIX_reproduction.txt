@@ -1,0 +1,29 @@
+BEFORE-FIX reproduction (captured 2026-12-19 11:40-11:41 +0800, authority workspace, real PG16 scratch DB gcos_sub_persist_verify_audit, migrations 0001..0071 applied):
+
+Test: apps/api/src/unified/subscription-renewal-pg16.integration.test.ts
+Gate: SUB_RENEW_PG16_TEST_URL=<isolated scratch DB>
+CMD: node_modules/.bin/vitest run src/unified/subscription-renewal-pg16.integration.test.ts --reporter=verbose
+
+RUN 1 (before correcting the legal state path) failed with ILLEGAL_TRANSITION because RENEW_SUCCEEDED was issued from ACTIVE; the state machine correctly requires RENEWING. Test setup was corrected to insert RENEW_START first. This was a test-fixture error, not a product defect.
+
+RUN 2 (legal state path, still BEFORE the repository fix) output:
+  FAIL  ... > persists renewal guard columns and ignores a repeated event across a fresh repo
+  AssertionError: expected undefined to be '2027-01'
+  ❯ src/unified/subscription-renewal-pg16.integration.test.ts:83:56
+      81|     expect(first.result.status).toBe('APPLIED');
+      82|     expect(first.result.subscription.billingPeriodKey).toBe('2027-01');
+    → at line 83: first.result.subscription.billingPeriodKey was undefined
+  Test Files  1 failed (1)
+       Tests  1 failed (1)
+  VITEST_RC=1
+
+Root cause: PostgresSubscriptionRepository.mapSubscription() did not read
+billing_period_key / applied_renewal_keys from merchant_subscription, and
+create()/transition() did not write them; insertEvent() did not write event_key.
+Migration 0053 already provides all three columns plus UNIQUE(tenant_id,event_key).
+Therefore renewal idempotency state was destroyed on every PG write: a fresh
+repository instance could not detect a replayed renewal event.
+
+After the fix, the same test passes (see subscription_renewal_idempotency_pg16.log):
+  ✓ persists renewal guard columns and ignores a repeated event across a fresh repo
+  Test Files 1 passed (1), Tests 1 passed (1), VITEST_EXIT_CODE=0

@@ -1,0 +1,7 @@
+﻿序号,文件,变更类型,说明,是否业务源码,是否迁移或冻结SQL
+1,apps/api/src/unified/postgres-unified.repository.ts,修改,mapSubscription 读取 billing_period_key/applied_renewal_keys；create/transition 写入两列；insertEvent 写入 event_key；mapSubscriptionEvent 映射 eventKey,是,否
+2,apps/api/src/unified/subscription.repository.ts,修改,SubscriptionTransitionRecord 新增可选 eventKey 字段,是,否
+3,apps/api/src/unified/subscription.service.ts,修改,renew() 将 dto.eventKey 写入审计记录,是,否
+4,apps/api/src/unified/subscription-renewal-pg16.integration.test.ts,新增,env-gated 真实PG16续费幂等持久化集成测试(默认SKIP),是(测试),否
+合计,,,,,
+说明,本轮未改动任何 infrastructure/db/*.sql；未改默认持久化Adapter；未改前端业务源码。,,

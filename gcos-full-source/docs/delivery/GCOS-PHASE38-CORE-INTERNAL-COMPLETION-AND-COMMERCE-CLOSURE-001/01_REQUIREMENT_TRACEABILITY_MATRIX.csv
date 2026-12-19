@@ -1,0 +1,29 @@
+﻿需求ID,原状态,本轮源码核验,本轮是否修改,修改文件,测试命令,实际结果,日志路径,SKIP情况,外部依赖,是否需授权,最终状态,最终验收依据
+SUB-001,PARTIAL,PlanSnapshot/Entitlement/状态机已实现且服务端权威,否,无,vitest run src/unified/subscription-lifecycle.test.ts,49 passed(4 files),evidence/api-full-phase38-20261219.log,无,无,否,PARTIAL,已披露 INTERNAL_SIMULATION；生产默认 memory adapter 属授权边界未改
+SUB-002,PARTIAL,PG仓储已实现但续费幂等元数据未持久化(缺陷),是,postgres-unified.repository.ts/subscription.repository.ts/subscription.service.ts,vitest run src/unified/subscription-renewal-pg16.integration.test.ts,1 passed(真实PG16),evidence/subscription_renewal_idempotency_pg16.log,env-gated 默认SKIP,无,否,PARTIAL,真实缺陷已修复并有前后证据；PARTIAL 保持因默认DB模式仍为memory(授权边界)
+SUB-003,PARTIAL,升级/降级/取消状态机+preview幂等已实现,是(同SUB-002修复续费持久化),同上,vitest run src/unified/subscription-lifecycle.test.ts,pass,evidence/api-full-phase38-20261219.log,无,真实Provider续费,是,PARTIAL,内部逻辑闭合；真实收费/续费事件属Provider授权边界
+SUB-004,PARTIAL,entitlement 服务端判定已实现(evaluateEntitlement),否,无,vitest run src/unified/subscription-lifecycle.test.ts,pass,evidence/api-full-phase38-20261219.log,无,无,否,PARTIAL,权限判定服务端权威；与生产权限系统集成属授权边界
+USAGE-001,PARTIAL,用量事件计量+幂等+租户隔离已实现(PG UNIQUE(tenant,event)),否,无,vitest run src/unified/usage-metering-tenant-isolation.test.ts,pass,evidence/api-full-phase38-20261219.log,无,无,否,PARTIAL,"事件由服务端动作产生"的生产接线属授权边界
+USAGE-002,PARTIAL,配额OK/WARNING/EXCEEDED已实现但limit由调用方提供,否,无,vitest run src/unified/unified-domain.test.ts,pass,evidence/api-full-phase38-20261219.log,无,无,是,PARTIAL,改limit来源会破坏既有诊断契约且与entitlement联动需授权决策；保持披露
+USAGE-003,PARTIAL,账单结构NOT_PRICED/monetaryEffect=NONE已实现,否,无,vitest run src/unified/unified-domain.test.ts,pass,evidence/api-full-phase38-20261219.log,无,商业定价,是,PARTIAL,NO_REAL_CHARGE 属商业决策边界不虚构价格
+ORD-005,PARTIAL,委托履约阶段基础能力已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,P0.5完整里程碑,是,PARTIAL,高级里程碑属已降级P0.5范围不擅自提升
+ORD-009,PARTIAL,退款申请/售后入口已实现且服务端校验,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实Provider退款,是,PARTIAL,内部入口闭合；真实退款属Provider边界
+FEE-006,PARTIAL,费用冲回代码已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实资金冲回,是,PARTIAL,内部冲回保留；真实资金不动
+PAY-008,PARTIAL,部分/全额退款内部逻辑已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实退款/拒付,是,PARTIAL,不模拟真实成功
+FILE-003,PARTIAL,文件安全链路+隔离状态机已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,外部依赖SKIP,MinIO/ClamAV/BullMQ,是,PARTIAL,Mock扫描不写成真实扫描
+NOT-001,PARTIAL,通知模板/outbox已实现且NOOP投递,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,邮件/短信,是,PARTIAL,真实送达属外部边界
+NOT-003,PARTIAL,通知偏好已实现(SECURITY不可退订)+明确披露未持久化未接线,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实投递接线,是,PARTIAL,已披露 PROCESS_LOCAL/NOT_WIRED 不伪造
+CMS-001,PARTIAL,PlatformCmsController/cms-content.service CRUD已实现,否,无,vitest run src/website/cms/cms-content.service.test.ts,pass,evidence/api-full-phase38-20261219.log,无,无,否,PARTIAL,内部能力演示(INTERNAL_SIMULATION)披露保留
+CMS-002,PARTIAL,locale exact->base->default->fallback 已实现,否,无,vitest run src/website/cms/cms-content.service.test.ts,pass,evidence/api-full-phase38-20261219.log,无,生产内容,否,PARTIAL,回退逻辑闭合；生产内容为授权边界
+CMS-003,PARTIAL,公告/维护页已实现,否,无,vitest run src/website/cms/cms-content.service.test.ts,pass,evidence/api-full-phase38-20261219.log,无,生产内容,否,PARTIAL,示例内容披露保留
+GEO-006,PARTIAL,本地化展示已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实FX汇率,是,PARTIAL,无真实汇率源保持不可用不虚构
+SEC-002,PARTIAL,认证授权守卫已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,无,否,PARTIAL,既有P1修复保留
+SEC-004,PARTIAL,密钥/敏感数据处理已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实密钥轮换,是,PARTIAL,不引入真实私密材料
+OPS-002,PARTIAL,SLA breach/escalation + 告警outbox已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,外部投递,是,PARTIAL,Sink为NOOP已披露
+OPS-004,PARTIAL,recovery-drill.service内部恢复演练已实现,否,无,vitest run src/ops/durability/recovery-drill.service.test.ts,pass,evidence/api-full-phase38-20261219.log,无,生产备份恢复,是,PARTIAL,INTERNAL_SIMULATION不冒充生产演练
+AN-003,PARTIAL,reporting controller+DEFINER只读汇聚已实现,否,无,API全量回归,pass,evidence/api-full-phase38-20261219.log,无,真实平台token->PG DEFINER全链路,是,PARTIAL,权限不足项返回NOT_AVAILABLE不伪造
+NEW_GAP-001,PARTIAL,GUC租户上下文由app.tenant_id透传,否,无,只读分析,见05,见05,无,创始决策,是,PARTIAL,只读风险分析见05；不改冻结SQL
+NEW_GAP-002,PARTIAL,SECURITY DEFINER owner=migadmin,否,无,只读分析,见05,见05,无,创始决策,是,PARTIAL,不擅改owner
+NEW_GAP-003,PARTIAL,USING true 全域读策略,否,无,只读分析,见05,见05,无,创始决策,是,PARTIAL,不绕RLS
+NEW_GAP-004,PARTIAL,reconciliation函数EXECUTE权限,否,无,只读分析,见05,见05,无,创始决策,是,PARTIAL,不擅改权限
+OPS-005,NOT_IMPLEMENTED,灾备服务连续性生产级能力,否,无,无,未执行,无,真实生产基础设施,是,NOT_IMPLEMENTED,内部恢复演练已存在(OPS-004)；生产级不冒充
