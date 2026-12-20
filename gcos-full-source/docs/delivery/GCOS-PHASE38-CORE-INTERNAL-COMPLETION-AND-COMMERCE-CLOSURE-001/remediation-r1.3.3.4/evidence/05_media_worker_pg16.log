@@ -1,0 +1,586 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage[32m 54[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m02 text success meters POST_PUBLISH, not VIDEO_PUBLISH[32m 25[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m03 a completed distribution is never claimed or metered twice[32m 23[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m04 retryable publish failure keeps the reservation (RETRY_WAIT)[32m 26[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m05 terminal failure at max attempts releases the reservation[32m 25[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m06 provider timeout preserves reservation and marks UNKNOWN_RESULT[32m 25[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m07 reconciliation of a published provider confirms exactly once[32m 24[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m08 reconciliation that remains unknown does not release or meter[32m 20[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m09 manual PUBLISHED resolution meters through the real Bridge[32m 22[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m10 manual FAILED resolution releases through the real Bridge[32m 22[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m11 tenant-scoped dispatch cannot claim another tenant row[32m 21[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m12 two real workers racing on one row meter exactly once[32m 22[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m13 provider idempotency key stays stable across a retry[32m 21[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m14 stale RETRY_WAIT reservation is protected from platform expiry[32m 20[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m15 confirmed reservation stays CONFIRMED under stale sweep[32m 20[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+[33m[Nest] 24508  - [39m2026/12/20 18:31:46 [33m   WARN[39m [38;5;3m[MediaDistributionWorker] [39m[33mDistribution 01J00000000000000000000076 attempt 1 failed in worker transaction: Meter-and-confirm failed: RESERVATION_NOT_FOUND[39m
+ [32m✓[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m16 missing reservation fails closed: publish is not committed as SUCCEEDED[32m 44[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m01 resolves real MediaModule/UnifiedModule providers through the NestJS container[32m 11[2mms[22m[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m02 publishes successfully and confirms exactly one VIDEO_PUBLISH usage[32m 53[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m03 repeated finalization does not claim or meter a completed row twice[32m 25[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m04 retryable failure stays RETRY_WAIT and keeps the reservation[32m 23[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m05 terminal failure reaches DEAD_LETTER and releases the reservation[32m 25[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m06 unknown provider result keeps the reservation unmetered[32m 24[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m07 repeated reconciliation of a published provider confirms exactly once[32m 24[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m08 manual FAILED (user cancellation) releases and never meters[32m 22[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m09 two concurrent module workers with the same key meter exactly once[32m 21[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m10 tenant-scoped dispatch cannot claim another tenant distribution[32m 21[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m11 missing reservation fails closed, then recovers after the reservation is restored[32m 50[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+ [31m×[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m12 a newly created NestJS module recovers an expired in-flight distribution[32m 23[2mms[22m[39m
+[31m   → new row violates row-level security policy for table "quota_reservation"[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 26 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m02 publishes successfully and confirms exactly one VIDEO_PUBLISH usage
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m348:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m03 repeated finalization does not claim or meter a completed row twice
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m359:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m04 retryable failure stays RETRY_WAIT and keeps the reservation
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m370:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m05 terminal failure reaches DEAD_LETTER and releases the reservation
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m379:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m06 unknown provider result keeps the reservation unmetered
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m388:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m07 repeated reconciliation of a published provider confirms exactly once
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m397:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m08 manual FAILED (user cancellation) releases and never meters
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m417:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m09 two concurrent module workers with the same key meter exactly once
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m437:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m10 tenant-scoped dispatch cannot claim another tenant distribution
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m446:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m11 missing reservation fails closed, then recovers after the reservation is restored
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m462:22[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m461:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m12 a newly created NestJS module recovers an expired in-flight distribution
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m285:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m284:7[22m[39m
+[90m [2m❯[22m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts:[2m487:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m313:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m02 text success meters POST_PUBLISH, not VIDEO_PUBLISH
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m324:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m03 a completed distribution is never claimed or metered twice
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m332:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m04 retryable publish failure keeps the reservation (RETRY_WAIT)
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m342:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m05 terminal failure at max attempts releases the reservation
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m350:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m06 provider timeout preserves reservation and marks UNKNOWN_RESULT
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m358:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m07 reconciliation of a published provider confirms exactly once
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m371:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m08 reconciliation that remains unknown does not release or meter
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m387:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m09 manual PUBLISHED resolution meters through the real Bridge
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m401:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m10 manual FAILED resolution releases through the real Bridge
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m420:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m11 tenant-scoped dispatch cannot claim another tenant row
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m439:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m12 two real workers racing on one row meter exactly once
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m447:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m13 provider idempotency key stays stable across a retry
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m456:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m14 stale RETRY_WAIT reservation is protected from platform expiry
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m472:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/26]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m15 confirmed reservation stays CONFIRMED under stale sweep
+[31m[1merror[22m: new row violates row-level security policy for table "quota_reservation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m DatabaseQuotaRepository.reserveOn src/unified/database-quota.repository.ts:[2m115:17[22m[39m
+    [90m113|[39m     [35mconst[39m reservationId [33m=[39m [34mnewUlid[39m()[33m;[39m
+    [90m114|[39m     const key = idempotencyKey ?? `${input.metric}:${input.businessRef…
+    [90m115|[39m     [35mconst[39m res [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m116|[39m       [32m`SELECT public.gcos_quota_reserve(
+    [90m117|[39m          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) AS jsonb`[39m[33m,[39m
+[90m [2m❯[22m DbQuotaEnforcementService.reserveOn src/unified/db-quota-enforcement.service.ts:[2m146:22[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m257:24[22m[39m
+[90m [2m❯[22m withTenant src/db/database.module.ts:[2m97:20[22m[39m
+[90m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m256:7[22m[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m488:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 752, severity: 'ERROR', code: '42501', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO public.quota_reservation\n      (id, tenant_id, metric, billing_period, quantity, state, idempotency_key,\n       business_ref, correlation_id, source, quota_limit, plan_id, subscription_id)\n    VALUES\n      (p_id, p_tenant_id, p_metric, p_billing_period, p_quantity, \'RESERVED\',\n       p_idempotency_key, p_business_ref, p_correlation_id, p_source, p_limit,\n       p_plan_id, p_subscription_id)"\nPL/pgSQL function gcos_quota_reserve(character,character,text,text,timestamp with time zone,timestamp with time zone,integer,text,integer,text,text,text,text,text) line 67 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'execMain.c', routine: 'ExecWithCheckOptions' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/26]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m26 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 18:31:45
+[2m   Duration [22m 4.62s[2m (transform 1.20s, setup 0ms, import 3.08s, tests 865ms, environment 0ms)[22m
+

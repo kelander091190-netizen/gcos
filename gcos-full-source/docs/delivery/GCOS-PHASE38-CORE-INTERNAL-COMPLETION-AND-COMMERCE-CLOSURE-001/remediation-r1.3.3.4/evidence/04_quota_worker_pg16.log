@@ -1,0 +1,24 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-quota-expiry-worker.integration.test.ts[2m > [22mPhase38 R1.3 QuotaExpiryWorker real NestJS wiring (PG16)[2m > [22m01 explicit DI token resolves the repository and lifecycle starts/stops the timer[32m 12[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-quota-expiry-worker.integration.test.ts[2m > [22mPhase38 R1.3 QuotaExpiryWorker real NestJS wiring (PG16)[2m > [22m02 runOnce expires only stale RESERVED rows via the platform pool[32m 30[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-quota-expiry-worker.integration.test.ts[2m > [22mPhase38 R1.3 QuotaExpiryWorker real NestJS wiring (PG16)[2m > [22m03 real setInterval ticks without a manual runOnce call[32m 134[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-quota-expiry-worker.integration.test.ts[2m > [22mPhase38 R1.3 QuotaExpiryWorker real NestJS wiring (PG16)[2m > [22m04 concurrent sweeps do not double-expire the same row[32m 18[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-quota-expiry-worker.integration.test.ts[2m > [22mPhase38 R1.3 QuotaExpiryWorker real NestJS wiring (PG16)[2m > [22m05 failures are logged as structured sweep errors and do not crash[32m 5[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m01 explicit DI tokens resolve repository, worker and lifecycle[32m 12[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m02 expiry pool resolves to the platform database role[32m 12[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m03 stale RESERVED reservations are expired[32m 11[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m04 fresh RESERVED reservations are not expired[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m05 CONFIRMED reservations are never expired[32m 6[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m06 RELEASED and EXPIRED terminal states are left unchanged[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m07 active media distributions protect stale reservations[32m 11[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m08 concurrent sweeps do not double-expire the same row[32m 18[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m09 gcos_app has no global expire EXECUTE and cannot run the sweep[32m 17[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts[2m > [22mPhase38 R1.3.1 QuotaExpiryWorker ten-point regression (PG16)[2m > [22m10 sweep failures are logged and do not crash the worker[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 18:31:36
+[2m   Duration [22m 2.57s[2m (transform 207ms, setup 0ms, import 1.64s, tests 396ms, environment 0ms)[22m
+

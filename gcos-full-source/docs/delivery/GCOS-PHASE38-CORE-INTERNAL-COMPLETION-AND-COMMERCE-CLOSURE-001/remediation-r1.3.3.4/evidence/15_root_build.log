@@ -1,0 +1,41 @@
+COMMAND: pnpm build
+
+> gcos-monorepo@0.1.0-m1a1 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+> pnpm build:packages && pnpm -r --if-present build
+
+
+> gcos-monorepo@0.1.0-m1a1 build:packages E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127
+> pnpm --filter @gcos/shared build && pnpm --filter @gcos/contracts build && pnpm --filter @gcos/scan-core build
+
+
+> @gcos/shared@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\shared
+> tsc -p tsconfig.json
+
+
+> @gcos/contracts@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\contracts
+> tsc -p tsconfig.json
+
+
+> @gcos/scan-core@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\scan-core
+> tsc -p tsconfig.json
+
+Scope: 6 of 7 workspace projects
+packages/contracts build$ tsc -p tsconfig.json
+packages/shared build$ tsc -p tsconfig.json
+packages/shared build: Done
+packages/contracts build: Done
+apps/web build$ next build
+packages/scan-core build$ tsc -p tsconfig.json
+packages/scan-core build: Done
+apps/web build:    ▲ Next.js 15.5.29
+apps/web build: > Build error occurred
+apps/web build: Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\apps\\web\\.next\\server\\app\\platform\\ledger.html"],"targetCount":1}
+apps/web build:     at checkBulkDeleteGuard (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:299:15)
+apps/web build:     at tryTrash (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:674:5)
+apps/web build:     at Object.unlink (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:856:14)
+apps/web build: Failed
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gcos/web@0.1.0 build: `next build`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+EXIT_CODE=1

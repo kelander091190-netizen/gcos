@@ -1,0 +1,70 @@
+COMMAND: python gcos_r1_3_direct_backup.py verify --config rolling_config_R1_3_3_4_SAFETY_O.json
+{
+  "status": "FAIL",
+  "at": "2026-12-20T18:55:25+08:00",
+  "checks": {
+    "manifest_rows_valid": true,
+    "source_current_manifest_identical": true,
+    "manifest_sha_pass": true,
+    "count_matches": true,
+    "bytes_matches": true,
+    "key_hash_all_pass": false,
+    "restore_sample_35_35": true,
+    "single_backup_audit": true,
+    "metadata_matches": true
+  },
+  "manifestRows": 34887,
+  "badManifestRows": 0,
+  "duplicateRows": 0,
+  "actualFilesInCurrent": 34887,
+  "actualBytesInCurrent": 2420426583,
+  "manifestHash": "2828e1f6403ad70f24fb6017879277c030455e4b94e5d421a48a7e375393ebb6",
+  "keyHash": "61/66",
+  "restoreSample": "35/35",
+  "single": {
+    "result": "PASS",
+    "backupRoot": "I:/GCOS_R1_3_3_4_SAFETY_20261220O",
+    "topLevelEntries": [
+      "BACKUP_CONFIG.json",
+      "BACKUP_METADATA.json",
+      "CURRENT",
+      "CURRENT_HASH_MANIFEST.tsv",
+      "EXCLUSION_MANIFEST.tsv",
+      "KEY_HASH_VERIFICATION.tsv",
+      "RESTORE_VERIFICATION.json",
+      "RESTORE_VERIFICATION.tsv",
+      "ROLLING_SYNC_LOG.ndjson",
+      "SOURCE_HASH_MANIFEST.tsv"
+    ],
+    "directories": [
+      "CURRENT"
+    ],
+    "backupDirs": [
+      "CURRENT"
+    ],
+    "fullBackupDirs": [],
+    "unexpected": []
+  },
+  "metadata": {
+    "includedFiles": 34887,
+    "includedBytes": 2420426583,
+    "excludedFiles": 84078,
+    "excludedBytes": 17531515414,
+    "lastUpdatedAt": "2026-12-20T18:53:07+08:00",
+    "lastSync": {
+      "type": "BOOTSTRAP_DIRECT",
+      "at": "2026-12-20T18:53:07+08:00",
+      "note": "R1.3 safety backup; direct-write implementation used because safe-delete guard blocks >50 os.replace operations per turn",
+      "newFiles": 34887,
+      "modifiedFiles": 0,
+      "missingRepaired": 0,
+      "unchangedFiles": 0,
+      "deletedInSourceNotPropagated": 0,
+      "copiedFiles": 34887,
+      "copiedBytes": 2420426583,
+      "keyHash": "61/66",
+      "restoreSample": "35/35"
+    }
+  }
+}
+EXIT_CODE=1

@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
+import { isUlid } from '@gcos/shared';
+import { DATABASE_POOL } from '../../db/database.module';
 import { PLATFORM_DATABASE_POOL } from '../../db/platform-database.module';
 import type {
   DisputeRepositoryPort,
@@ -9,7 +11,11 @@ import type {
 } from '../ops.ports';
 import type { TicketView, TicketViewReply } from '../ops.types';
 import type { OpsPersistenceMode } from './ops-persistence-mode';
-import { applyBuyerAssertionContext, applyOpsPlatformReadContext } from './ops-context';
+import {
+  applyBuyerAssertionContext,
+  applyOpsPlatformReadContext,
+  applyOpsTenantReadContext,
+} from './ops-context';
 import {
   OPS_DISPUTE_REPOSITORY,
   OPS_NOTIFICATION_REPOSITORY,
@@ -124,23 +130,48 @@ function countBy(rows: readonly { status: string }[]): Record<string, number> {
 export class PostgresOpsReadStore implements OpsReadStorePort {
   readonly mode = 'postgres' as const;
 
-  constructor(@Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool) {}
+  /**
+   * R1.3.3.4 (P1-01): the two pools are distinct trust boundaries.
+   *  - `appPool` (`DATABASE_POOL`, role gcos_app) serves ORDINARY merchant and
+   *    buyer reads. Isolation is by signed Tenant/Buyer Assertion + RLS.
+   *  - `platformPool` (`PLATFORM_DATABASE_POOL`, role gcos_platform_app) serves
+   *    ONLY platform governance reads. It is never selected for a merchant or
+   *    buyer scoped read, so a merchant/buyer cannot inherit platform-level
+   *    visibility by virtue of the connection role.
+   */
+  constructor(
+    @Inject(DATABASE_POOL) private readonly appPool: Pool,
+    @Inject(PLATFORM_DATABASE_POOL) private readonly platformPool: Pool,
+  ) {}
 
   /**
-   * 0056 RLS context for read paths: every ops_dispute query runs inside one
-   * transaction with a server-derived context (tenant / buyer-own / platform).
+   * Select the pool for a scope. Platform governance -> platform pool; every
+   * merchant (tenantId) / buyer (buyerRef) scope -> ordinary app pool.
+   * Fail closed: an unscoped request never reaches the platform pool.
+   */
+  private poolFor(ctx: { tenantId?: string; buyerRef?: string; platform?: boolean }): Pool {
+    return ctx.platform === true ? this.platformPool : this.appPool;
+  }
+
+  /**
+   * 0056/0077 RLS context for read paths, now pool-aware (R1.3.3.4 P1-01).
+   * Every ops_dispute query runs inside one transaction on the pool chosen by
+   * `poolFor` with a server-derived context (tenant / buyer-own / platform).
+   * Merchant reads present a SIGNED tenant assertion (0076/0077 trust); buyer
+   * reads present a SIGNED buyer assertion; platform reads use the dedicated
+   * platform role. Raw GUCs alone are never treated as identity.
    */
   private async withReadCtx<T>(
     ctx: { tenantId?: string; buyerRef?: string; platform?: boolean },
     fn: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
-    const client = await this.pool.connect();
+    const client = await this.poolFor(ctx).connect();
     try {
       await client.query('BEGIN');
       if (ctx.platform) {
         await applyOpsPlatformReadContext(client);
       } else if (ctx.tenantId) {
-        await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [ctx.tenantId]);
+        await applyOpsTenantReadContext(client, ctx.tenantId);
       } else if (ctx.buyerRef) {
         await applyBuyerAssertionContext(client, ctx.buyerRef);
       }
@@ -155,6 +186,23 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
     }
   }
 
+  /**
+   * Derive the trust context from a server-built filter. This is the single
+   * source of truth for BOTH the RLS context and the pool selection, so a
+   * merchant/buyer filter can never accidentally select the platform pool.
+   */
+  private ctxFromFilter(filter: OpsReadFilter): {
+    tenantId?: string;
+    buyerRef?: string;
+    platform?: boolean;
+  } {
+    if (filter.platform === true) return { platform: true };
+    if (filter.tenantId) return { tenantId: filter.tenantId };
+    if (filter.ownerScope === 'BUYER' && filter.ownerId) return { buyerRef: filter.ownerId };
+    if (filter.buyerRef) return { buyerRef: filter.buyerRef };
+    return {};
+  }
+
   private stampView(value: unknown): string {
     return value instanceof Date ? value.toISOString() : stamp(value);
   }
@@ -162,24 +210,29 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
   /**
    * Hydrate read rows into the same TicketView shape used by the memory path.
    * Replies are append-only and ordered by creation time; no write is issued.
+   * R1.3.3.4: hydration runs on the SAME pool/context as the scoped list read.
    */
-  private async hydrateTicketViews(rows: readonly OpsTicketReadRow[]): Promise<TicketView[]> {
+  private async hydrateTicketViews(
+    rows: readonly OpsTicketReadRow[],
+    ctx: { tenantId?: string; buyerRef?: string; platform?: boolean },
+  ): Promise<TicketView[]> {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
     const placeholders = ids.map((_, i) => `$${i + 1}`).join(',');
-    const [details, replies] = await Promise.all([
-      this.pool.query(
+    const [details, replies] = await this.withReadCtx(ctx, async (client) => {
+      const d = await client.query(
         `SELECT id, owner_scope, subject, body, status, assignee_id, created_at, updated_at
            FROM public.ops_ticket WHERE id IN (${placeholders})`,
         ids,
-      ),
-      this.pool.query(
+      );
+      const r = await client.query(
         `SELECT id, ticket_id, author_scope, body, created_at
            FROM public.ops_ticket_reply WHERE ticket_id IN (${placeholders})
           ORDER BY created_at ASC`,
         ids,
-      ),
-    ]);
+      );
+      return [d, r] as const;
+    });
     const detailById = new Map(
       (details.rows as Array<Record<string, unknown>>).map((r) => [String(r.id), r]),
     );
@@ -276,13 +329,16 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
       where.push(`tenant_id = $${params.length}`);
     }
     params.push(safeLimit(filter.limit));
-    const r = await this.pool.query(
-      `SELECT id, owner_scope AS "ownerScope", owner_id AS "ownerId", tenant_id AS "tenantId",
-              subject, status, created_at AS "createdAt", updated_at AS "updatedAt"
-         FROM public.ops_ticket
-        ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-        ORDER BY created_at DESC LIMIT $${params.length}`,
-      params,
+    const ctx = this.ctxFromFilter(filter);
+    const r = await this.withReadCtx(ctx, (client) =>
+      client.query(
+        `SELECT id, owner_scope AS "ownerScope", owner_id AS "ownerId", tenant_id AS "tenantId",
+                subject, status, created_at AS "createdAt", updated_at AS "updatedAt"
+           FROM public.ops_ticket
+          ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+          ORDER BY created_at DESC LIMIT $${params.length}`,
+        params,
+      ),
     );
     return r.rows as OpsTicketReadRow[];
   }
@@ -303,35 +359,48 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
       params.push(filter.tenantId);
       where.push(`tenant_id = $${params.length}`);
     }
-    const r = await this.pool.query(
-      `SELECT id, owner_scope AS "ownerScope", owner_id AS "ownerId", tenant_id AS "tenantId",
-              subject, status, created_at AS "createdAt", updated_at AS "updatedAt"
-         FROM public.ops_ticket WHERE ${where.join(' AND ')} LIMIT 1`,
-      params,
+    const ctx = this.ctxFromFilter(filter);
+    const r = await this.withReadCtx(ctx, (client) =>
+      client.query(
+        `SELECT id, owner_scope AS "ownerScope", owner_id AS "ownerId", tenant_id AS "tenantId",
+                subject, status, created_at AS "createdAt", updated_at AS "updatedAt"
+           FROM public.ops_ticket WHERE ${where.join(' AND ')} LIMIT 1`,
+        params,
+      ),
     );
     return (r.rowCount ?? 0) > 0 ? (r.rows[0] as OpsTicketReadRow) : null;
   }
 
   async listTicketViews(filter: OpsReadFilter): Promise<readonly TicketView[]> {
-    return this.hydrateTicketViews(await this.listTickets(filter));
+    return this.hydrateTicketViews(await this.listTickets(filter), this.ctxFromFilter(filter));
   }
 
   async findTicketView(id: string, filter: OpsReadFilter): Promise<TicketView | null> {
     const row = await this.findTicket(id, filter);
     if (!row) return null;
-    const [view] = await this.hydrateTicketViews([row]);
+    const [view] = await this.hydrateTicketViews([row], this.ctxFromFilter(filter));
     return view ?? null;
   }
 
   async listNotifications(filter: OpsReadFilter): Promise<readonly OpsNotificationReadRow[]> {
     if (!filter.scope || !filter.principalId) return [];
-    const r = await this.pool.query(
-      `SELECT id, scope, principal_id AS "principalId", type, title, source_id AS "sourceId",
-              read_at AS "readAt", created_at AS "createdAt"
-         FROM public.ops_notification
-        WHERE scope = $1 AND principal_id = $2
-        ORDER BY created_at DESC LIMIT $3`,
-      [filter.scope, filter.principalId, safeLimit(filter.limit)],
+    const ctx: { platform?: boolean; tenantId?: string; buyerRef?: string } =
+      filter.scope === 'PLATFORM'
+        ? { platform: true }
+        : filter.scope === 'MERCHANT' && isUlid(filter.principalId)
+          ? { tenantId: filter.principalId }
+          : /^guest_/.test(filter.principalId)
+            ? { buyerRef: filter.principalId }
+            : {};
+    const r = await this.withReadCtx(ctx, (client) =>
+      client.query(
+        `SELECT id, scope, principal_id AS "principalId", type, title, source_id AS "sourceId",
+                read_at AS "readAt", created_at AS "createdAt"
+           FROM public.ops_notification
+          WHERE scope = $1 AND principal_id = $2
+          ORDER BY created_at DESC LIMIT $3`,
+        [filter.scope, filter.principalId, safeLimit(filter.limit)],
+      ),
     );
     return r.rows as OpsNotificationReadRow[];
   }
@@ -342,12 +411,22 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
     principalId: string,
   ): Promise<OpsNotificationReadRow | null> {
     if (!id || !scope || !principalId) return null;
-    const r = await this.pool.query(
-      `SELECT id, scope, principal_id AS "principalId", type, title, source_id AS "sourceId",
-              read_at AS "readAt", created_at AS "createdAt"
-         FROM public.ops_notification
-        WHERE id = $1 AND scope = $2 AND principal_id = $3`,
-      [id, scope, principalId],
+    const ctx: { platform?: boolean; tenantId?: string; buyerRef?: string } =
+      scope === 'PLATFORM'
+        ? { platform: true }
+        : scope === 'MERCHANT' && isUlid(principalId)
+          ? { tenantId: principalId }
+          : /^guest_/.test(principalId)
+            ? { buyerRef: principalId }
+            : {};
+    const r = await this.withReadCtx(ctx, (client) =>
+      client.query(
+        `SELECT id, scope, principal_id AS "principalId", type, title, source_id AS "sourceId",
+                read_at AS "readAt", created_at AS "createdAt"
+           FROM public.ops_notification
+          WHERE id = $1 AND scope = $2 AND principal_id = $3`,
+        [id, scope, principalId],
+      ),
     );
     return (r.rowCount ?? 0) > 0 ? (r.rows[0] as OpsNotificationReadRow) : null;
   }

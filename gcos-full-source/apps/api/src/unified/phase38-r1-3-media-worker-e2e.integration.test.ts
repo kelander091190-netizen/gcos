@@ -94,6 +94,12 @@ describe('Phase38 R1.3 real MediaDistributionWorker E2E (PG16)', () => {
          VALUES ($1,$2,'R13_MEDIA','active',now()) ON CONFLICT (id) DO NOTHING`,
         [id, USER],
       );
+      await admin.query(
+        `INSERT INTO public.membership (tenant_id,user_id,role,created_at)
+         VALUES ($1,$2,'MERCHANT_OWNER',now())
+         ON CONFLICT (tenant_id,user_id) DO NOTHING`,
+        [id, USER],
+      );
     }
     await admin.query(
       `INSERT INTO public.merchant_subscription
@@ -125,6 +131,7 @@ describe('Phase38 R1.3 real MediaDistributionWorker E2E (PG16)', () => {
     if (!admin) return;
     await cleanup();
     await admin.query('DELETE FROM public.merchant_subscription WHERE tenant_id=$1', [T]);
+    await admin.query('DELETE FROM public.membership WHERE tenant_id IN ($1,$2)', [T, OTHER]);
     await admin.query('DELETE FROM public.tenant WHERE id IN ($1,$2)', [T, OTHER]);
     await admin.query('DELETE FROM public.app_user WHERE id=$1', [USER]);
     await Promise.all([admin.end(), appPool.end(), platformPool.end()]);

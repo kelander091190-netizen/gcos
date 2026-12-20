@@ -1,0 +1,65 @@
+=== R1.3.3.4 0078 UP/DOWN/RE-UP (isolated PG16) ===
+BEGIN
+DO
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:<stdin>:44: NOTICE:  policy "ops_ticket_trusted_scope_isolation" for relation "public.ops_ticket" does not exist, skipping
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:<stdin>:82: NOTICE:  policy "ops_ticket_reply_trusted_scope_isolation" for relation "public.ops_ticket_reply" does not exist, skipping
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+psql:<stdin>:132: NOTICE:  policy "ops_notification_trusted_scope_isolation" for relation "public.ops_notification" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+COMMIT
+UP_EXIT=0
+ops_notification|t|t
+ops_ticket|t|t
+ops_ticket_reply|t|t
+ops_notification_trusted_scope_isolation
+ops_ticket_trusted_scope_isolation
+ops_ticket_reply_trusted_scope_isolation
+BEGIN
+DROP POLICY
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+ALTER TABLE
+ALTER TABLE
+COMMIT
+DOWN_EXIT=0
+ops_notification|f|f
+ops_ticket|f|f
+ops_ticket_reply|f|f
+0
+BEGIN
+DO
+ALTER TABLE
+ALTER TABLE
+psql:<stdin>:44: NOTICE:  policy "ops_ticket_trusted_scope_isolation" for relation "public.ops_ticket" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+psql:<stdin>:82: NOTICE:  policy "ops_ticket_reply_trusted_scope_isolation" for relation "public.ops_ticket_reply" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+psql:<stdin>:132: NOTICE:  policy "ops_notification_trusted_scope_isolation" for relation "public.ops_notification" does not exist, skipping
+CREATE POLICY
+COMMIT
+REUP_EXIT=0
+ops_notification|t|t
+ops_ticket|t|t
+ops_ticket_reply|t|t
+3

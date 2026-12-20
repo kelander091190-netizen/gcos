@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { isUlid } from '@gcos/shared';
 import type { OpsActor } from '../ops.types';
 import {
   BUYER_ASSERTION_GUC,
@@ -6,6 +7,11 @@ import {
   buyerAssertionSecretFromEnv,
   issueBuyerAssertion,
 } from '../../db/buyer-assertion';
+import {
+  TENANT_ASSERTION_GUC,
+  issueTenantAssertion,
+  tenantAssertionSecretFromEnv,
+} from '../../db/tenant-assertion';
 
 /**
  * R1.3.3.3 (fail-closed): establish a trusted buyer context inside the CURRENT
@@ -74,6 +80,30 @@ export async function applyOpsActorContext(
     await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [tid]);
     await client.query(`SELECT set_config('app.user_id', $1, true)`, [actor.id]);
   }
+}
+
+/**
+ * R1.3.3.4 (P1-01): trusted merchant/tenant read context for the ordinary
+ * application pool (`gcos_app`). Under 0075/0076/0077 a raw `app.tenant_id`
+ * GUC is NOT sufficient identity for `gcos_app`: RLS uses
+ * `gcos_trusted_tenant_id()`, which requires a signed Tenant Assertion.
+ * A service-scoped tenant assertion (empty user) is accepted by 0077 as a
+ * tenant-scoped read; it does not grant a merchant user identity.
+ *
+ * Fail closed: the server secret is resolved (and validated) before any GUC is
+ * written. Missing / empty / malformed secret throws
+ * `TENANT_ASSERTION_SECRET_INVALID` before any context is set — no silent
+ * skip, no bare-GUC fallback, and the error never contains key material.
+ */
+export async function applyOpsTenantReadContext(
+  client: { query: (text: string, values?: unknown[]) => Promise<unknown> },
+  tenantId: string,
+): Promise<void> {
+  if (!isUlid(tenantId)) throw new Error('OPS_CONTEXT_TENANT_INVALID');
+  const key = tenantAssertionSecretFromEnv();
+  const assertion = issueTenantAssertion({ tenantId }, key);
+  await client.query(`SELECT set_config($1, $2, true)`, ['app.tenant_id', tenantId]);
+  await client.query(`SELECT set_config($1, $2, true)`, [TENANT_ASSERTION_GUC, assertion]);
 }
 
 /** Platform read context for internal read paths that are platform-only. */

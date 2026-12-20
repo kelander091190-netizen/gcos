@@ -293,7 +293,9 @@ describe('Phase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024', () 
   });
 
   it('SEC-013 wrong HMAC assertion -> invisible', async () => {
-    const bad = token(T, U).slice(0, -1) + (token(T, U).endsWith('0') ? '1' : '0');
+    const valid = token(T, U);
+    const bad = valid.slice(0, -1) + (valid.endsWith('0') ? '1' : '0');
+    expect(bad).not.toBe(valid);
     expect(await visibleProducts(T, U, bad)).toBe(0);
   });
 
