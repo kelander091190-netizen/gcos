@@ -2,9 +2,9 @@
 
 ## 内部缺口
 
-1. 本轮新增 0078 迁移尚未进入生产迁移账本；本轮只完成隔离 PG16 Up/Down/Re-Up。
-2. 独立安全备份 Bootstrap/Verify 在最终状态确认前不能写为 PASS；最终报告必须以实际 `bootstrap_result.json` 与独立 Verify 日志为准。
-3. 全量工程回归、Git 提交推送、manifest 与远端 HEAD 复核须以最终日志为准，不能以定向测试替代。
+1. 本轮新增 0078 迁移尚未进入生产迁移账本；本轮只完成隔离 PG16 Up/Down/Re-Up，未授权生产执行。
+2. 独立安全备份已完成最终同步与独立 Verify：`evidence/20_backup_final_sync.log`（PASS，66/66 key hash，35/35 restore sample）与 `evidence/21_backup_final_verify.log`（PASS，34927/34927 manifest rows）。该缺口已闭环。
+3. 全量工程回归与 Git 提交推送以最终日志为准；Web 根构建仍受本地 safe-delete guard 环境阻塞，按 `PASS_WITH_GAPS` / 外部阻塞披露，不伪装为 PASS。
 
 ## 外部阻塞
 
