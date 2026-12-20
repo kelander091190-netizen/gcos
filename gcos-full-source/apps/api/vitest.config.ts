@@ -26,6 +26,13 @@ export default defineConfig({
       // preproduction and QA deployments must NOT set this flag.
       NODE_ENV: 'development',
       AUTH_TOKEN_SIMULATION_DELIVERY: 'true',
+      // R1.3.3 (F-05): 0076 makes tenant RLS depend on the server-signed
+      // assertion. Offline tests must have a deterministic key so withTenant()
+      // issues one; without it every merchant query fails closed. Production
+      // must supply the real GCOS_TENANT_ASSERTION_SECRET via the environment.
+      GCOS_TENANT_ASSERTION_SECRET:
+        process.env.GCOS_TENANT_ASSERTION_SECRET ??
+        'f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21',
     },
     // Real integration tests (PG + MinIO + ClamAV + BullMQ) need more than the
     // 5s default: worker enqueue -> async scan -> copy -> state settle.

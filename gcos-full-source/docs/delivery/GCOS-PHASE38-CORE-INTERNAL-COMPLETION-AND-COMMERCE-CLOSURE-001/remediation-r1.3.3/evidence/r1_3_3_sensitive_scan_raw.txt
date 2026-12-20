@@ -1,0 +1,52 @@
+--- 0076_phase38_r1_3_3_global_tenant_rls_trust.sql ---
+8:-- Trust basis: reuse 0075's HMAC-SHA256 secret and SECURITY DEFINER verifier
+27:  IF NOT EXISTS (SELECT 1 FROM public.gcos_tenant_assert_secret WHERE singleton) THEN
+28:    RAISE EXCEPTION 'R1_3_3_0076_PRECONDITION_FAILED: HMAC secret not installed' USING ERRCODE = '55000';
+229:DECLARE v_secret TEXT;
+248:  SELECT s.secret INTO v_secret FROM public.gcos_tenant_context_seal s WHERE s.singleton;
+251:  PERFORM set_config('app.tenant_ctx_seal', v_secret, true);
+301:  IF has_table_privilege('gcos_app','public.gcos_tenant_assert_secret','SELECT') THEN
+302:    RAISE EXCEPTION 'R1_3_3_0076_ASSERT_FAILED: gcos_app must not read HMAC secret' USING ERRCODE='55000';
+--- 0076_phase38_r1_3_3_global_tenant_rls_trust.down.sql ---
+103:DECLARE v_secret TEXT;
+118:  SELECT s.secret INTO v_secret FROM public.gcos_tenant_context_seal s WHERE s.singleton;
+121:  PERFORM set_config('app.tenant_ctx_seal', v_secret, true);
+130:        v_secret TEXT;
+133:  SELECT s.secret INTO v_secret FROM public.gcos_tenant_context_seal s WHERE s.singleton;
+134:  IF v_seal IS NULL OR v_secret IS NULL OR v_seal <> v_secret THEN RETURN false; END IF;
+--- r1_3_3_pg16_migration_drill.sh ---
+4:# 0074 Up -> 0075 Up (install HMAC secret) -> 0076 Up -> state -> 0076 Down ->
+17:ASSERT_SECRET="${R1_3_3_ASSERT_SECRET:-f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21}"
+29:  docker exec -i -e PGPASSWORD="$ADMIN_PW" "$SOURCE_CONTAINER" \
+34:  docker exec -i -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" \
+46:  psql_target "$DB" -v tenant_assertion_secret="$ASSERT_SECRET" -f - < "$file" 2>&1 | tee -a "$LOG"
+69:  'app_read_secret', CASE WHEN to_regclass('public.gcos_tenant_assert_secret') IS NOT NULL THEN has_table_privilege('gcos_app','public.gcos_tenant_assert_secret','SELECT') ELSE NULL END,
+76:log "TARGET_SERVER_VERSION $(docker exec -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" psql -X -At -h 127.0.0.1 -U "$ADMIN_USER" -d postgres -c 'show server_version;')"
+91:docker exec -e PGPASSWORD="$ADMIN_PW" "$SOURCE_CONTAINER" \
+100:EXISTS_COUNT="$(docker exec -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$ADMIN_USER" -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='$DB';" | tr -d '[:space:]')"
+103:  docker exec -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$ADMIN_USER" -d postgres -Atc "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid <> pg_backend_pid();" 2>&1 | tee -a "$LOG"
+104:  docker exec -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$ADMIN_USER" -d postgres -Atc "DROP DATABASE $DB;" 2>&1 | tee -a "$LOG"
+107:docker exec -e PGPASSWORD="$ADMIN_PW" "$TARGET_CONTAINER" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$ADMIN_USER" -d postgres -Atc "CREATE DATABASE $DB OWNER $ADMIN_USER;" 2>&1 | tee -a "$LOG"
+--- phase38-r1-3-3-global-rls-attack.integration.test.ts ---
+20:const SECRET_HEX =
+21:  process.env.GCOS_TENANT_ASSERTION_SECRET ??
+22:  'f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21';
+23:const KEY = Buffer.from(SECRET_HEX, 'hex');
+32:  u.password = PW[role] ?? '';
+41:function token(tenant: string, user: string | '', expiryMs?: number, nonce?: string): string {
+81:      `INSERT INTO public.app_user (id,email,password_hash,failed_login_attempts,created_at)
+222:      await setCtx(c, T, U, token(T, U));
+232:      await setCtx(c, T, U, token(T, U));
+240:    const res = await asApp(async (c) => { await setCtx(c, T, UB, token(T, U)); },
+244:    expect(await visibleProducts(B, UB, token(T, U))).toBe(0);
+292:    expect(await visibleProducts(T, U, token(T, U, Date.now() - 1000))).toBe(0);
+--- vitest.config.ts ---
+20:    // Offline tests use a deterministic non-secret HMAC key. Production must
+21:    // supply RATE_LIMIT_KEY_SECRET through the real environment.
+23:      RATE_LIMIT_KEY_SECRET: 'vitest-only-rate-limit-hmac-key-32bytes',
+24:      // Phase 17 P0-01: token simulation delivery is fail-closed by default.
+28:      AUTH_TOKEN_SIMULATION_DELIVERY: 'true',
+32:      // must supply the real GCOS_TENANT_ASSERTION_SECRET via the environment.
+33:      GCOS_TENANT_ASSERTION_SECRET:
+34:        process.env.GCOS_TENANT_ASSERTION_SECRET ??
+35:        'f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21',

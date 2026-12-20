@@ -1,0 +1,31 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m01 resolves real MediaModule/UnifiedModule providers through the NestJS container[32m 13[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m02 publishes successfully and confirms exactly one VIDEO_PUBLISH usage[32m 79[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m03 repeated finalization does not claim or meter a completed row twice[32m 48[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m04 retryable failure stays RETRY_WAIT and keeps the reservation[32m 40[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m05 terminal failure reaches DEAD_LETTER and releases the reservation[32m 59[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m06 unknown provider result keeps the reservation unmetered[32m 59[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m07 repeated reconciliation of a published provider confirms exactly once[32m 37[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m08 manual FAILED (user cancellation) releases and never meters[32m 29[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m09 two concurrent module workers with the same key meter exactly once[32m 40[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m10 tenant-scoped dispatch cannot claim another tenant distribution[32m 27[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m11 missing reservation fails closed, then recovers after the reservation is restored[32m 52[2mms[22m[39m
+ [32m✓[39m src/media/phase38-r1-3-1-media-nestjs-module.integration.test.ts[2m > [22mPhase38 R1.3.1 real MediaModule/UnifiedModule NestJS integration (PG16)[2m > [22m12 a newly created NestJS module recovers an expired in-flight distribution[32m 63[2mms[22m[39m
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m01 twenty-four concurrent same-key reserves return one row and one reservation_id
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m02 same key with different business fields is IDEMPOTENCY_CONFLICT
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m03 meter_and_confirm matches the full key and its confirmed replay is ok with a confirm object
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m04 release_by_key releases a RESERVED row, is idempotent, and refuses a CONFIRMED row
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m05 expire ages only old RESERVED rows, preserves CONFIRMED and active media, and is idempotent
+ [2m[90m↓[39m[22m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m06 tenant isolation holds for release_by_key and expire
+ [32m✓[39m src/files/file-quota.service.test.ts[2m > [22mFILE-006 / OPS-006 capacity & abuse protection[2m > [22mrejects oversized uploads and enforces byte/object quotas[32m 2[2mms[22m[39m
+ [32m✓[39m src/files/file-quota.service.test.ts[2m > [22mFILE-006 / OPS-006 capacity & abuse protection[2m > [22mbounds abuse attempts inside the window and releases reservations[32m 0[2mms[22m[39m
+ [32m✓[39m src/files/file-quota.service.test.ts[2m > [22mFILE-006 / OPS-006 capacity & abuse protection[2m > [22mplatform summary aggregates without a real billing claim[32m 0[2mms[22m[39m
+ [32m✓[39m src/files/file-quota.service.test.ts[2m > [22mFILE-006 / OPS-006 capacity & abuse protection[2m > [22mcapacity endpoint requires the frozen dashboard read bit[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (3)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[2m | [22m[33m6 skipped[39m[90m (22)[39m
+[2m   Start at [22m 11:32:59
+[2m   Duration [22m 5.91s[2m (transform 1.26s, setup 0ms, import 4.64s, tests 624ms, environment 0ms)[22m
+
