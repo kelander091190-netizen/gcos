@@ -1,0 +1,15 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m01 twenty-four concurrent same-key reserves return one row and one reservation_id[32m 68[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m02 same key with different business fields is IDEMPOTENCY_CONFLICT[32m 10[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m03 meter_and_confirm matches the full key and its confirmed replay is ok with a confirm object[32m 13[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m04 release_by_key releases a RESERVED row, is idempotent, and refuses a CONFIRMED row[32m 14[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m05 expire ages only old RESERVED rows, preserves CONFIRMED and active media, and is idempotent[32m 27[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-quota-idempotency.integration.test.ts[2m > [22mPhase38 R1.2 quota idempotency + expiry (PG16)[2m > [22m06 tenant isolation holds for release_by_key and expire[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 09:33:01
+[2m   Duration [22m 556ms[2m (transform 53ms, setup 0ms, import 125ms, tests 201ms, environment 0ms)[22m
+

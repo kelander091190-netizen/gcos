@@ -1,0 +1,300 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage[32m 18[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m02 text success meters POST_PUBLISH, not VIDEO_PUBLISH[32m 26[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m03 a completed distribution is never claimed or metered twice[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m04 retryable publish failure keeps the reservation (RETRY_WAIT)[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m05 terminal failure at max attempts releases the reservation[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m06 provider timeout preserves reservation and marks UNKNOWN_RESULT[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m07 reconciliation of a published provider confirms exactly once[32m 24[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m08 reconciliation that remains unknown does not release or meter[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m09 manual PUBLISHED resolution meters through the real Bridge[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m10 manual FAILED resolution releases through the real Bridge[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m11 tenant-scoped dispatch cannot claim another tenant row[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m12 two real workers racing on one row meter exactly once[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m13 provider idempotency key stays stable across a retry[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m14 stale RETRY_WAIT reservation is protected from platform expiry[32m 23[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m15 confirmed reservation stays CONFIRMED under stale sweep[32m 22[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+ [31m×[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m16 missing reservation fails closed: publish is not committed as SUCCEEDED[32m 24[2mms[22m[39m
+[31m   → insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 16 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m313:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m02 text success meters POST_PUBLISH, not VIDEO_PUBLISH
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m324:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m03 a completed distribution is never claimed or metered twice
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m332:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m04 retryable publish failure keeps the reservation (RETRY_WAIT)
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m342:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m05 terminal failure at max attempts releases the reservation
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m350:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m06 provider timeout preserves reservation and marks UNKNOWN_RESULT
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m358:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m07 reconciliation of a published provider confirms exactly once
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m371:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m08 reconciliation that remains unknown does not release or meter
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m387:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m09 manual PUBLISHED resolution meters through the real Bridge
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m401:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m10 manual FAILED resolution releases through the real Bridge
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m420:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m11 tenant-scoped dispatch cannot claim another tenant row
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m439:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m12 two real workers racing on one row meter exactly once
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m447:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m13 provider idempotency key stays stable across a retry
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m456:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m14 stale RETRY_WAIT reservation is protected from platform expiry
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m472:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m15 confirmed reservation stays CONFIRMED under stale sweep
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m488:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)[2m > [22m16 missing reservation fails closed: publish is not committed as SUCCEEDED
+[31m[1merror[22m: insert or update on table "media_channel_account" violates foreign key constraint "media_channel_account_provider_code_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m seed src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m227:5[22m[39m
+    [90m225|[39m       [versionId[33m,[39m assetId[33m,[39m [33mT[39m[33m,[39m [33mT[39m[33m,[39m fileId[33m,[39m contentType][33m,[39m
+    [90m226|[39m     )[33m;[39m
+    [90m227|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m228|[39m       [32m`INSERT INTO public.media_channel_account
+    [90m229|[39m          (id,tenant_id,merchant_id,provider_code,display_name,status,a…
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m502:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ length: 356, severity: 'ERROR', code: '23503', detail: 'Key (provider_code)=(mock_social_feed) is not present in table "media_channel_provider".', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'public', table: 'media_channel_account', dataType: undefined, constraint: 'media_channel_account_provider_code_fkey', file: 'ri_triggers.c', routine: 'ri_ReportViolation' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m16 failed[39m[22m[90m (16)[39m
+[2m   Start at [22m 09:37:34
+[2m   Duration [22m 1.61s[2m (transform 453ms, setup 0ms, import 961ms, tests 423ms, environment 0ms)[22m
+

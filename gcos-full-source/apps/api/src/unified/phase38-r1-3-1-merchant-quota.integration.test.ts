@@ -268,7 +268,7 @@ describe('Phase38 R1.3.1 merchant quota confirm/release (real PG16, gcos_app)', 
       withTenant(appPool, { tenantId: OTHER, userId: USER }, async (client) =>
         client.query('SELECT public.gcos_quota_confirm($1,$2)', [T, reservation.reservationId]),
       ),
-    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH/);
+    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH|QUOTA_TENANT_ASSERTION_INVALID/);
     expect(await stateOf(reservation.reservationId)).toBe('RESERVED');
   });
 
@@ -279,7 +279,7 @@ describe('Phase38 R1.3.1 merchant quota confirm/release (real PG16, gcos_app)', 
       withTenant(appPool, { tenantId: OTHER, userId: USER }, async (client) =>
         client.query('SELECT public.gcos_quota_release($1,$2)', [T, reservation.reservationId]),
       ),
-    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH/);
+    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH|QUOTA_TENANT_ASSERTION_INVALID/);
     expect(await stateOf(reservation.reservationId)).toBe('RESERVED');
   });
 
@@ -288,7 +288,7 @@ describe('Phase38 R1.3.1 merchant quota confirm/release (real PG16, gcos_app)', 
     const reservation = await reserve('VIDEO_PUBLISH', businessRef);
     await expect(
       appPool.query('SELECT public.gcos_quota_confirm($1,$2)', [T, reservation.reservationId]),
-    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH/);
+    ).rejects.toThrow(/QUOTA_TENANT_CONTEXT_MISMATCH|QUOTA_TENANT_ASSERTION_INVALID/);
     expect(await stateOf(reservation.reservationId)).toBe('RESERVED');
   });
 

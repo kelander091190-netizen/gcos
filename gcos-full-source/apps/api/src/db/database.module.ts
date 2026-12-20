@@ -2,6 +2,11 @@ import { Global, Module, OnApplicationShutdown, Inject } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { isUlid } from '@gcos/shared';
 import { loadRuntimeDatabaseConfig } from './database.config';
+import {
+  TENANT_ASSERTION_GUC,
+  issueTenantAssertion,
+  tryTenantAssertionSecret,
+} from './tenant-assertion';
 
 export const DATABASE_POOL = 'DATABASE_POOL';
 
@@ -72,6 +77,22 @@ export async function withTenant<T>(
     }
     if (params.userId) {
       await client.query('SELECT set_config($1, $2, true)', ['app.user_id', params.userId]);
+    }
+    // R1.3.2: when the server-side signing secret is configured, issue a
+    // short-lived signed assertion for the server-resolved principal and place
+    // it in the transport GUC. Migration 0075's quota functions require this
+    // for gcos_app callers. The GUC is only a transport: the merchant cannot
+    // forge a valid HMAC whose key it cannot read. If no secret is configured,
+    // the GUC stays unset and 0075-protected functions fail closed.
+    if (params.tenantId) {
+      const key = tryTenantAssertionSecret();
+      if (key) {
+        const assertion = issueTenantAssertion(
+          { tenantId: params.tenantId, userId: params.userId },
+          key,
+        );
+        await client.query('SELECT set_config($1, $2, true)', [TENANT_ASSERTION_GUC, assertion]);
+      }
     }
     const result = await fn(client);
     await client.query('COMMIT');

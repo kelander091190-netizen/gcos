@@ -1,0 +1,60 @@
+[2026-12-20T08:37:35+08:00] BOOTSTRAP(DIRECT) start; source=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127 target=I:/GCOS_R1_3_2_SAFETY_20261220F\CURRENT
+[2026-12-20T08:37:35+08:00] implementation=direct-write; no os.replace, no staging publication, no delete
+[2026-12-20T08:37:40+08:00] scan: included=34692 (2416846070 bytes) excluded=82102 (16825369759 bytes)
+[2026-12-20T08:56:14+08:00] copied 20000/34692 files (2223224981 bytes)
+[2026-12-20T09:16:28+08:00] key hash during bootstrap: 44/44 PASS
+[2026-12-20T09:16:43+08:00] restore sample during bootstrap: pass=35 fail=0
+[2026-12-20T09:17:23+08:00] post-publish verify: manifest=PASS checked=34692 mismatches=0 actual=34692 key=44/44 single=PASS
+{
+  "status": "PASS",
+  "type": "BOOTSTRAP_DIRECT",
+  "at": "2026-12-20T09:17:23+08:00",
+  "elapsedSec": 2387.6,
+  "backupRoot": "I:/GCOS_R1_3_2_SAFETY_20261220F",
+  "current": "I:/GCOS_R1_3_2_SAFETY_20261220F\\CURRENT",
+  "includedFiles": 34692,
+  "includedBytes": 2416846070,
+  "excludedFiles": 82102,
+  "excludedBytes": 16825369759,
+  "copiedFiles": 34692,
+  "copiedBytes": 2416846070,
+  "keyHash": "44/44",
+  "restoreSample": "35/35",
+  "verify": {
+    "manifest": {
+      "result": "PASS",
+      "checked": 34692,
+      "mismatches": []
+    },
+    "actualCount": 34692,
+    "actualBytes": 2416846070,
+    "manifestRows": 34692,
+    "countMatchesManifest": true,
+    "bytesMatchesManifest": true,
+    "keyOk": 44,
+    "keyBad": 0,
+    "single": {
+      "result": "PASS",
+      "backupRoot": "I:/GCOS_R1_3_2_SAFETY_20261220F",
+      "topLevelEntries": [
+        "BACKUP_CONFIG.json",
+        "BACKUP_METADATA.json",
+        "CURRENT",
+        "CURRENT_HASH_MANIFEST.tsv",
+        "EXCLUSION_MANIFEST.tsv",
+        "KEY_HASH_VERIFICATION.tsv",
+        "RESTORE_VERIFICATION.json",
+        "RESTORE_VERIFICATION.tsv",
+        "SOURCE_HASH_MANIFEST.tsv"
+      ],
+      "directories": [
+        "CURRENT"
+      ],
+      "backupDirs": [
+        "CURRENT"
+      ],
+      "fullBackupDirs": [],
+      "unexpected": []
+    }
+  }
+}

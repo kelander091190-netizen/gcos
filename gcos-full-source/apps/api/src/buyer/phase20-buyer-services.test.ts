@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { normalizeEmail } from '../auth/crypto';
+import { TENANT_ASSERTION_SECRET_ENV } from '../db/tenant-assertion';
 import { BuyerDomainError } from './buyer.errors';
 import { BuyerOrderResolverService } from './buyer-order-resolver.service';
 import { BuyerFulfillmentService } from './buyer-fulfillment.service';
@@ -13,6 +14,12 @@ const SESSION_ID = '01J00000000000000000000011';
 const TENANT_ID = '01J00000000000000000000000';
 const ORDER_ID = '01J00000000000000000000022';
 const ORDER_NO = 'GC-20261208-AB12CD34';
+
+// These mock tests queue one fake result per withTenant() SQL call. Unset the
+// R1.3.2 assertion secret so withTenant does not append an extra set_config;
+// assertion issuance is covered by dedicated R1.3.2 integration tests.
+beforeEach(() => vi.stubEnv(TENANT_ASSERTION_SECRET_ENV, ''));
+afterEach(() => vi.unstubAllEnvs());
 
 const buyer: BuyerContext = {
   buyerSessionId: SESSION_ID,

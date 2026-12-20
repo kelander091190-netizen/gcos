@@ -19,6 +19,11 @@
 
 import type { Pool, PoolClient } from 'pg';
 import { isUlid } from '@gcos/shared';
+import {
+  TENANT_ASSERTION_GUC,
+  issueTenantAssertion,
+  tryTenantAssertionSecret,
+} from './tenant-assertion';
 
 export const TENANT_CONTEXT_SET_SQL = 'SELECT public.gcos_internal_set_tenant_context($1, $2)';
 export const TENANT_CONTEXT_VERIFY_SQL = 'SELECT public.gcos_internal_tenant_context_valid() AS valid';
@@ -48,6 +53,18 @@ export async function withVerifiedTenant<T>(
     if (check.rows?.[0]?.valid !== true) {
       throw new Error('TENANT_CONTEXT_NOT_VERIFIED');
     }
+    // R1.3.2: also issue the server-signed assertion required by 0075 quota
+    // functions. The 0067 seal guards RLS tenant GUCs; this token guards the
+    // SECURITY DEFINER quota state transitions against a forged GUC.
+    const key = tryTenantAssertionSecret();
+    if (!key) {
+      throw new Error('TENANT_ASSERTION_SECRET_REQUIRED');
+    }
+    const assertion = issueTenantAssertion(
+      { tenantId: params.tenantId, userId: params.userId },
+      key,
+    );
+    await client.query('SELECT set_config($1, $2, true)', [TENANT_ASSERTION_GUC, assertion]);
     const result = await fn(client);
     await client.query('COMMIT');
     return result;

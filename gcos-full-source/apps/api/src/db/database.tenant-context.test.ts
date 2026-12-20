@@ -1,10 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pool, PoolClient } from 'pg';
 import { withAuthenticatedTenant, withTenant } from './database.module';
+import { TENANT_ASSERTION_SECRET_ENV } from './tenant-assertion';
 
 const TENANT = '01J0000000000000000000000A';
 const OTHER_TENANT = '01J0000000000000000000000B';
 const USER = '01J0000000000000000000000V';
+
+// R1.3.2: keep this mock test self-contained. A configured server secret makes
+// withTenant issue a signed assertion (an extra transaction-local set_config).
+beforeEach(() => vi.stubEnv(TENANT_ASSERTION_SECRET_ENV, 'a'.repeat(64)));
+afterEach(() => vi.unstubAllEnvs());
 
 interface Call {
   sql: string;
@@ -56,10 +62,15 @@ describe('withTenant trusted context boundary', () => {
 
     expect(seen).toEqual({ tenant: TENANT, user: USER });
     const setConfig = calls.filter((call) => call.sql.includes('set_config'));
-    expect(setConfig.map((call) => call.params)).toEqual([
-      ['app.tenant_id', TENANT],
-      ['app.user_id', USER],
+    // R1.3.2: tenant_id, user_id, plus a server-signed tenant assertion.
+    expect(setConfig.map((call) => call.params?.[0])).toEqual([
+      'app.tenant_id',
+      'app.user_id',
+      'app.tenant_assertion',
     ]);
+    expect(setConfig[0].params).toEqual(['app.tenant_id', TENANT]);
+    expect(setConfig[1].params).toEqual(['app.user_id', USER]);
+    expect(String(setConfig[2].params?.[1])).toMatch(/^v1\|/);
     expect(setConfig.every((call) => call.sql === 'SELECT set_config($1, $2, true)')).toBe(true);
     expect(sessionGuc).toEqual({});
     expect(localGuc).toEqual({});

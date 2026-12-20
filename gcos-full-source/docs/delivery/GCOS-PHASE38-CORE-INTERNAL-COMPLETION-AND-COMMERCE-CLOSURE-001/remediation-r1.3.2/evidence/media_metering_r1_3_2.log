@@ -1,0 +1,23 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m01 full metric:businessRef key is matched exactly (POST ref cannot consume VIDEO reservation)[32m 36[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m02 video publish success confirms + meters exactly once via the real Bridge[32m 19[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m03 post publish success meters post_publish metric (not misclassified as video)[32m 22[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m04 repeated business success replay is idempotent (no second usage event)[32m 27[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m05 repeated worker meterAndConfirmOnClient / reconcile is idempotent[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m06 missing reservation fails closed on success[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m07 tenant mismatch fails closed (reservation of T invisible to TB)[32m 16[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m08 businessRef mismatch fails closed[32m 14[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m09 abnormal reservation states are fail-closed on success and no-op on failure[32m 37[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m10 FAILED finalization releases the reservation via the platform Bridge hook[32m 18[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m11 CANCELLED (server content_type -> POST action) releases idempotently[32m 18[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m12 UNKNOWN_RESULT / RETRY_WAIT keep the reservation (no release hook is invoked)[32m 21[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m13 CONFIRMED reservation can never be released by the failure hook[32m 22[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-2-media-metering.integration.test.ts[2m > [22mPhase38 R1.2 media/business metering bridge (PG16)[2m > [22m14 meterAndConfirmOnClient rejects a payload whose confirm did not succeed[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 09:32:56
+[2m   Duration [22m 1.34s[2m (transform 297ms, setup 0ms, import 779ms, tests 339ms, environment 0ms)[22m
+

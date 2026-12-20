@@ -1,0 +1,25 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA01 - A rewrites app.tenant_id to B and calls confirm on B reservation: rejected[32m 22[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA02 - A directly passes B tenant_id with only A assertion: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA03 - A forges another tenant context (self-signed garbage): rejected[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA04 - A calls B confirm function: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA05 - A calls B release function: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA06 - A changes context then reuses connection: rejected[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA07 - A forges context after nested transaction/savepoint: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA08 - A accesses B via connection pool reuse (borrow/return/borrow): rejected[32m 6[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA09 - uninitialized tenant context: rejected[32m 5[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA10 - expired identity credential: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA11 - ordinary merchant calls platform expire function: rejected[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA12 - merchant direct UPDATE of quota table: rejected[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA13 - B normally confirms its own quota with a valid signed assertion: allowed[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA14 - B normally releases its own quota with a valid signed assertion: allowed[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA15 - local issuer produces tokens accepted by the DB verifier (same secret)[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-trusted-tenant-attack.integration.test.ts[2m > [22mPhase38 R1.3.2 trusted tenant context - real PG16 cross-tenant attacks[2m > [22mA16 - forged HMAC with correct-looking payload but wrong key: rejected + no cross-tenant visibility[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 09:28:26
+[2m   Duration [22m 601ms[2m (transform 87ms, setup 0ms, import 187ms, tests 190ms, environment 0ms)[22m
+

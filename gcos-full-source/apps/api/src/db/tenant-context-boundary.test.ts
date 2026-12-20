@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pool, PoolClient } from 'pg';
 import {
   TENANT_CONTEXT_SET_SQL,
@@ -6,9 +6,14 @@ import {
   withVerifiedAuthenticatedTenant,
   withVerifiedTenant,
 } from './tenant-context-boundary';
+import { TENANT_ASSERTION_SECRET_ENV } from './tenant-assertion';
 
 const TENANT = '01J0000000000000000000000A';
 const USER = '01J0000000000000000000000V';
+
+// R1.3.2: self-contained secret so withVerifiedTenant issues the 0075 assertion.
+beforeEach(() => vi.stubEnv(TENANT_ASSERTION_SECRET_ENV, 'a'.repeat(64)));
+afterEach(() => vi.unstubAllEnvs());
 
 interface Call { sql: string; params?: readonly unknown[] }
 
@@ -40,8 +45,13 @@ describe('NEW_GAP-001 verified tenant context boundary', () => {
     expect(result).toBe('done');
     expect(calls[1]).toEqual({ sql: TENANT_CONTEXT_SET_SQL, params: [TENANT, USER] });
     expect(calls[2].sql).toBe(TENANT_CONTEXT_VERIFY_SQL);
-    expect(calls[3].sql).toBe('SELECT 1');
-    expect(calls.some((c) => c.sql.includes('set_config'))).toBe(false);
+    // R1.3.2: after the 0067 seal check, a signed assertion is issued via
+    // transaction-local set_config, then business SQL runs.
+    expect(calls[3].sql).toBe('SELECT set_config($1, $2, true)');
+    expect(calls[3].params?.[0]).toBe('app.tenant_assertion');
+    expect(calls[4].sql).toBe('SELECT 1');
+    // The 0067 invariant still holds: no raw app.tenant_id set_config here.
+    expect(calls.some((c) => c.sql.includes('set_config') && c.params?.[0] === 'app.tenant_id')).toBe(false);
   });
 
   it('aborts and rolls back when the verifier rejects the context', async () => {

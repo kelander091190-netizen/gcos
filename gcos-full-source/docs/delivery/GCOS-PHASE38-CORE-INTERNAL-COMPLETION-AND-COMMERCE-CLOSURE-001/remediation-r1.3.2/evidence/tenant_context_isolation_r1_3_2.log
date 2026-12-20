@@ -1,0 +1,15 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m01 withTenant sets a valid assertion and confirms only the matching tenant reservation[32m 29[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m02 a pooled connection reused across tenants never carries a stale assertion[32m 14[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m03 no assertion on a reused pooled connection fails closed[32m 6[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m04 an exception inside withTenant rolls back and leaves no usable context behind[32m 9[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m05 concurrent tenant A/B confirmations on one pool never cross-contaminate[32m 14[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-2-tenant-context-isolation.integration.test.ts[2m > [22mPhase38 R1.3.2 tenant context isolation (real PG16, withTenant)[2m > [22m06 a reused connection cannot confirm tenant B data using tenant A assertion[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 09:34:18
+[2m   Duration [22m 920ms[2m (transform 127ms, setup 0ms, import 567ms, tests 134ms, environment 0ms)[22m
+

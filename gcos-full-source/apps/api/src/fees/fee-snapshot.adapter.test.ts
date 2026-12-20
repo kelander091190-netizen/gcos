@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TENANT_ASSERTION_SECRET_ENV } from '../db/tenant-assertion';
 import { computeFee } from './fee-policy';
 import type { FeePolicy } from './fee-policy.types';
 import { FeeSnapshotService } from './fee-snapshot.service';
@@ -43,6 +44,13 @@ function makeSnapshot(overrides: Record<string, unknown> = {}) {
 
 const TXN_CONTROL_RE = /^\s*(BEGIN|COMMIT|ROLLBACK)\b/i;
 const SET_CONFIG_RE = /set_config/i;
+
+// These mock tests assert the exact withTenant() call sequence (BEGIN +
+// tenant_id set_config + business SQL + COMMIT). Unset the R1.3.2 assertion
+// secret so withTenant does not append a signed-assertion set_config here;
+// assertion issuance is covered by the dedicated R1.3.2 integration tests.
+beforeEach(() => vi.stubEnv(TENANT_ASSERTION_SECRET_ENV, ''));
+afterEach(() => vi.unstubAllEnvs());
 
 class FakeClient {
   calls: { sql: string; params?: unknown[] }[] = [];

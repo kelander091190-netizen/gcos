@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Pool, type PoolClient } from 'pg';
+import { withTenant } from '../db/database.module';
 
 const BASE =
   process.env.R1_3_PG16_BASE_URL ?? 'postgresql://migadmin@127.0.0.1:55434/gcos_r1_pg16_test';
@@ -205,7 +206,12 @@ describe('Phase38 R1.3 quota SECURITY DEFINER permission attacks (PG16)', () => 
       ),
     ).rejects.toMatchObject({
       code: '42501',
-      message: expect.stringContaining('QUOTA_TENANT_CONTEXT_MISMATCH'),
+      // R1.3.2 hardening: gcos_app no longer has EXECUTE on the global
+      // meter-and-confirm function, so the cross-tenant attack is rejected even
+      // earlier (permission denied). Accept the old tenant-mismatch code too.
+      message: expect.stringMatching(
+        /QUOTA_TENANT_CONTEXT_MISMATCH|QUOTA_TENANT_ASSERTION_INVALID|permission denied/,
+      ),
     });
     expect(await stateOf(r.id)).toBe('RESERVED');
     expect(await usageCount(TB)).toBe(0);
@@ -254,7 +260,10 @@ describe('Phase38 R1.3 quota SECURITY DEFINER permission attacks (PG16)', () => 
   it('06 gcos_app can release its own tenant reservation with matching context', async () => {
     const r = await reserve(TA);
     let payload: Record<string, unknown> | undefined;
-    await asApp(TA, async (c) => {
+    // R1.3.2: the legitimate merchant path must present a server-signed
+    // assertion. Use the real withTenant() helper (which issues it) rather than
+    // a raw tenant GUC, matching how the application actually calls 0075.
+    await withTenant(app, { tenantId: TA, userId: USER }, async (c) => {
       const q = await c.query('SELECT public.gcos_quota_release_by_key($1,$2) AS result', [
         TA,
         r.key,
@@ -271,7 +280,11 @@ describe('Phase38 R1.3 quota SECURITY DEFINER permission attacks (PG16)', () => 
       asApp(TB, (c) => c.query('SELECT public.gcos_quota_release_by_key($1,$2)', [TA, r.key])),
     ).rejects.toMatchObject({
       code: '42501',
-      message: expect.stringContaining('QUOTA_TENANT_CONTEXT_MISMATCH'),
+      // R1.3.2: missing mismatched assertion is rejected as an invalid
+      // assertion. Accept the old tenant-mismatch code too; both are 42501.
+      message: expect.stringMatching(
+        /QUOTA_TENANT_CONTEXT_MISMATCH|QUOTA_TENANT_ASSERTION_INVALID/,
+      ),
     });
     expect(await stateOf(r.id)).toBe('RESERVED');
   });
