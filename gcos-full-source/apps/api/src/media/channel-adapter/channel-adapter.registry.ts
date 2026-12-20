@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { ChannelAdapter } from './channel-adapter.port';
 import { MockChannelAdapter } from './mock-channel.adapter';
 
@@ -10,7 +10,7 @@ import { MockChannelAdapter } from './mock-channel.adapter';
  */
 @Injectable()
 export class ChannelAdapterRegistry {
-  constructor(private readonly mock: MockChannelAdapter) {}
+  constructor(@Inject(MockChannelAdapter) private readonly mock: MockChannelAdapter) {}
 
   get(providerCode: string): ChannelAdapter | null {
     if (typeof providerCode === 'string' && providerCode.startsWith('mock_')) {

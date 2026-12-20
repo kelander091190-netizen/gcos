@@ -327,9 +327,9 @@ export class MediaDistributionWorker implements OnModuleInit, OnModuleDestroy {
     // 0066: the worker is a cross-tenant PLATFORM actor -> dedicated platform pool
     // (the platform RLS branch keys on current_user = 'gcos_platform_app'; GUCs are audit-only).
     @Inject(PLATFORM_DATABASE_POOL) private readonly pool: Pool,
-    private readonly adapters: ChannelAdapterRegistry,
-    @Optional() private readonly analytics?: MediaAnalyticsService,
-    @Optional() private readonly metering?: BusinessMeteringBridge,
+    @Inject(ChannelAdapterRegistry) private readonly adapters: ChannelAdapterRegistry,
+    @Optional() @Inject(MediaAnalyticsService) private readonly analytics?: MediaAnalyticsService,
+    @Optional() @Inject(BusinessMeteringBridge) private readonly metering?: BusinessMeteringBridge,
   ) {
     this.workerId = resolveWorkerId();
     this.heartbeatMs = resolveLeaseHeartbeatMs();

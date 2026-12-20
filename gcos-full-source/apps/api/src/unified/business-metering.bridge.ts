@@ -61,8 +61,10 @@ export class BusinessMeteringBridge {
 
   constructor(
     @Optional() @Inject(DATABASE_POOL) private readonly pool?: Pool,
-    @Optional() private readonly quota?: DbQuotaEnforcementService,
-    @Optional() private readonly dbQuota?: DatabaseQuotaRepository,
+    @Optional()
+    @Inject(DbQuotaEnforcementService)
+    private readonly quota?: DbQuotaEnforcementService,
+    @Optional() @Inject(DatabaseQuotaRepository) private readonly dbQuota?: DatabaseQuotaRepository,
   ) {
     // Only active when the unified slice is in postgres mode AND all DB-backed
     // dependencies are present. In the default memory mode this is a no-op, so

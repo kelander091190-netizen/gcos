@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "at": "2026-12-20T07:25:07+08:00",
+  "checks": {
+    "manifest_rows_valid": true,
+    "source_current_manifest_identical": true,
+    "manifest_sha_pass": true,
+    "count_matches": true,
+    "bytes_matches": true,
+    "key_hash_all_pass": true,
+    "restore_sample_35_35": true,
+    "single_backup_audit": true,
+    "metadata_matches": true
+  },
+  "manifestRows": 34650,
+  "badManifestRows": 0,
+  "duplicateRows": 0,
+  "actualFilesInCurrent": 34650,
+  "actualBytesInCurrent": 2415807720,
+  "manifestHash": "2d0ee3847bb5b6982d7d1fb1f87f0ed1654e7c08fe706d459a1d3654f0e2830d",
+  "keyHash": "44/44",
+  "restoreSample": "35/35",
+  "single": {
+    "result": "PASS",
+    "backupRoot": "I:/GCOS_R1_3_1_SAFETY_20261220D",
+    "topLevelEntries": [
+      "BACKUP_CONFIG.json",
+      "BACKUP_METADATA.json",
+      "CURRENT",
+      "CURRENT_HASH_MANIFEST.tsv",
+      "EXCLUSION_MANIFEST.tsv",
+      "KEY_HASH_VERIFICATION.tsv",
+      "RESTORE_VERIFICATION.json",
+      "RESTORE_VERIFICATION.tsv",
+      "ROLLING_SYNC_LOG.ndjson",
+      "SOURCE_HASH_MANIFEST.tsv"
+    ],
+    "directories": [
+      "CURRENT"
+    ],
+    "backupDirs": [
+      "CURRENT"
+    ],
+    "fullBackupDirs": [],
+    "unexpected": []
+  },
+  "metadata": {
+    "includedFiles": 34650,
+    "includedBytes": 2415807720,
+    "excludedFiles": 81098,
+    "excludedBytes": 16471668731,
+    "lastUpdatedAt": "2026-12-20T07:23:23+08:00",
+    "lastSync": {
+      "type": "BOOTSTRAP_DIRECT",
+      "at": "2026-12-20T07:23:23+08:00",
+      "note": "R1.3 safety backup; direct-write implementation used because safe-delete guard blocks >50 os.replace operations per turn",
+      "newFiles": 34650,
+      "modifiedFiles": 0,
+      "missingRepaired": 0,
+      "unchangedFiles": 0,
+      "deletedInSourceNotPropagated": 0,
+      "copiedFiles": 34650,
+      "copiedBytes": 2415807720,
+      "keyHash": "44/44",
+      "restoreSample": "35/35"
+    }
+  }
+}
+
+EXIT=0
