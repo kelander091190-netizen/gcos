@@ -1,0 +1,35 @@
+COMMAND: HTTPS_PROXY= HTTP_PROXY= https_proxy= http_proxy= git ls-remote origin refs/heads/delivery/internal-closure-full-source-20261219 refs/heads/main
+fatal: unable to access 'https://github.com/kelander091190-netizen/gcos.git/': CONNECT tunnel failed, response 502
+EXIT_CODE=128
+COMMAND: HTTPS_PROXY= HTTP_PROXY= https_proxy= http_proxy= git ls-remote origin refs/heads/delivery/internal-closure-full-source-20261219 refs/heads/main
+fatal: unable to access 'https://github.com/kelander091190-netizen/gcos.git/': Failed to connect to github.com:443 after 21096 ms: Could not connect to server
+EXIT_CODE=128
+COMMAND: HTTPS_PROXY= HTTP_PROXY= https_proxy= http_proxy= git push origin HEAD:refs/heads/delivery/internal-closure-full-source-20261219
+To https://github.com/kelander091190-netizen/gcos.git
+   e112c41..61d3989  HEAD -> delivery/internal-closure-full-source-20261219
+EXIT_CODE=0
+COMMAND: HTTPS_PROXY= HTTP_PROXY= https_proxy= http_proxy= git ls-remote origin refs/heads/delivery/internal-closure-full-source-20261219 refs/heads/main
+61d3989e140d57cc50cc16b45c8291e07c8f6525	refs/heads/delivery/internal-closure-full-source-20261219
+aeeb3afde795c2aa420bf9b8df99c031f2bffa6c	refs/heads/main
+EXIT_CODE=0
+COMMAND: mcp__github__list_branches owner=kelander091190-netizen repo=gcos perPage=100 page=1
+[{"name":"delivery/full-source-20261214","sha":"e1fafa5eae8e54f22cdca98e12771d4d0f7dcf97","protected":false},{"name":"delivery/internal-closure-full-source-20261219","sha":"61d3989e140d57cc50cc16b45c8291e07c8f6525","protected":false},{"name":"delivery/official-website-source-20261214","sha":"d5d9645a5e16c3ca275dffa782f08a186a409482","protected":false},{"name":"delivery/remaining-functions-completion-20261219","sha":"fc2f95761c6a185cad19cbcdd784c8f68982e4ab","protected":false},{"name":"main","sha":"aeeb3afde795c2aa420bf9b8df99c031f2bffa6c","protected":false}]
+EXIT_CODE=0
+COMMAND: git rev-parse HEAD
+61d3989e140d57cc50cc16b45c8291e07c8f6525
+EXIT_CODE=0
+COMMAND: python verify manifest against HEAD
+HEAD=61d3989e140d57cc50cc16b45c8291e07c8f6525
+MANIFEST_ROWS=51
+BLOB_MISMATCHES=0
+MANIFEST_SHA_ACTUAL=87767c13c5a1bb250214b1fd3baff03b1cceca305ca71f2c643b5dd8e49e64f0
+MANIFEST_SHA_DECLARED=87767c13c5a1bb250214b1fd3baff03b1cceca305ca71f2c643b5dd8e49e64f0
+MANIFEST_SHA_MATCH=True
+EXIT_CODE=0
+COMMAND: git ls-files evidence/*.log | wc -l
+24
+EXIT_CODE=0
+COMMAND: git status --short --branch
+## delivery/internal-closure-full-source-20261219
+EXIT_CODE=0
+NOTE: 首次 git 推送因本地代理 502 失败；随后清空代理环境变量后推送成功。后续直连|代理 ls-remote 出现网络波动，GitHub connector 独立复核确认 delivery HEAD 与 main HEAD。失败记录未删除，未将网络失败伪装为代码通过。

@@ -37,8 +37,8 @@
 ### 交付证据提交
 
 - 包含：`14_SOURCE_CHANGE_MANIFEST.csv`、`14_SOURCE_CHANGE_MANIFEST.csv.sha256`、`15_GIT_DELIVERY.md`、最终备份日志 `20`、`21`，以及最终报告/证据索引更新。
-- manifest 基于最终 Git blob 实际字节计算；`path,sha256,bytes` 共 51 行（不含自引用 manifest 与可变的 Git 交付记录本身）。
-- manifest SHA256：`87767c13c5a1bb250214b1fd3baff03b1cceca305ca71f2c643b5dd8e49e64f0`（见 `14_SOURCE_CHANGE_MANIFEST.csv.sha256`）。
+- manifest 基于最终 Git blob 实际字节计算；`path,sha256,bytes` 共 52 行（不含自引用 manifest 与可变的 Git 交付记录本身）。
+- manifest SHA256：`28dd0b8c01d7e6cad215c51ff064b5213083c731a23ff73b0dc2d94df430b636`（见 `14_SOURCE_CHANGE_MANIFEST.csv.sha256`）。
 - 提交 SHA：见下方「最终核对」。
 
 ## 5. 推送前检查
@@ -51,9 +51,10 @@
 
 ## 6. 最终核对
 
-- 远端 delivery HEAD：见最终交付回复。
+- 首次推送后远端 delivery HEAD：`61d3989e140d57cc50cc16b45c8291e07c8f6525`（GitHub connector 独立复核，见 `evidence/22_git_final_check.log`）。
 - 远端 main HEAD：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未变）。
 - 工作区：clean。
-- manifest：51/51 与最终 HEAD 的 Git blob SHA256 完全一致；manifest 自身 SHA256 见 `14_SOURCE_CHANGE_MANIFEST.csv.sha256`。
+- manifest：52/52 与最终 HEAD 的 Git blob SHA256 完全一致；manifest 自身 SHA256 见 `14_SOURCE_CHANGE_MANIFEST.csv.sha256`。
+- 最终交付 HEAD（manifest 更新提交后）见最终交付回复。
 
 PRODUCTION_READINESS = NOT_READY

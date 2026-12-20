@@ -30,6 +30,7 @@
 | 21 | `evidence/21_backup_final_verify.log` | 最终安全备份独立 Verify（PASS；34927/34927 manifest rows；key hash 66/66；single backup audit PASS） |
 | 22 | `14_SOURCE_CHANGE_MANIFEST.csv` | 基于最终 Git blob 实际字节计算的变更清单 |
 | 23 | `14_SOURCE_CHANGE_MANIFEST.csv.sha256` | 上述 manifest 自身的 SHA256 |
+| 24 | `evidence/22_git_final_check.log` | Git 推送、远端 HEAD、main 未变、manifest 与日志跟踪数最终核对（保留代理 502 失败原始记录） |
 
 初始备份 Bootstrap 结果位于备份系统目录，不在本交付目录内；最终同步与独立 Verify 日志已归档为本目录 `20`、`21`。
 
