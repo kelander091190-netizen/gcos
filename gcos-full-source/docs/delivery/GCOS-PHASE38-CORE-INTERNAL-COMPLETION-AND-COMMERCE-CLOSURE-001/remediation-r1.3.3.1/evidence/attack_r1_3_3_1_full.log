@@ -1,0 +1,34 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-001 A rewrites app.tenant_id to B, no assertion, SELECT B data -> invisible[32m 76[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-002 forged tenant_id=B, no assertion, quota_reservation -> invisible[32m 26[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-003 forged tenant_id=B, no assertion, usage_event -> invisible[32m 29[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-004 legacy setter with NULL user as gcos_app -> rejected[32m 21[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-005 legacy setter with A user as gcos_app -> rejected[32m 19[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-006 A uses B tenantId for quota confirm with assertion for A -> rejected[32m 26[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-007 A uses B tenantId for quota release -> rejected[32m 25[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-008 forged app.user_id to B user -> trusted_user_id NULL, no B access[32m 27[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-009 forged platform_ops_scope/actor_id for ops_sla_rule write -> rejected[32m 23[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-010 forged platform_actor_id for platform write -> rejected[32m 26[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-011 no trusted context direct read tenant data -> invisible[32m 24[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-012 expired assertion -> invisible[32m 21[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-013 wrong HMAC assertion -> invisible[32m 22[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-014-legacy (preserved) assertion tenant B + GUC tenant T mismatch -> invisible[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-014-MEMBER valid HMAC(T,UB) but UB is NOT a member of T -> trusted id NULL, data invisible, positive control intact[32m 26[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-015 direct UPDATE B data with forged context -> 0 rows affected[32m 21[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-016 direct INSERT B tenant_id row with forged context -> rejected[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-017 direct DELETE B data with forged context -> 0 rows deleted[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-018 pooled connection reuse: after valid T txn, no-context read -> 0 rows[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-019 nested transaction SAVEPOINT switch tenant -> B stays invisible[32m 23[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-020 rollback then reuse connection -> no residual trusted context[32m 21[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-021 Worker-style sequential tasks T then B on same pool -> no cross-tenant bleed[32m 26[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-022 ordinary gcos_app call global expire function -> rejected[32m 20[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-023 ordinary gcos_app read trusted identity secret table -> rejected[32m 19[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts[2m > [22mPhase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024[2m > [22mSEC-024 B with its own valid assertion reads B data -> success (positive control)[32m 20[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 12:56:49
+[2m   Duration [22m 1.27s[2m (transform 92ms, setup 0ms, import 259ms, tests 692ms, environment 0ms)[22m
+

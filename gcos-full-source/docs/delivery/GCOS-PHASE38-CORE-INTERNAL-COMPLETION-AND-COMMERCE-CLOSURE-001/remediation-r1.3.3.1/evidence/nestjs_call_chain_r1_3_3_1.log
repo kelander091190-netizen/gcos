@@ -1,0 +1,17 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-01 TestingModule resolves real providers with explicit DI tokens[32m 13[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-02 gcos_app connection role is NOBYPASSRLS ordinary login[32m 16[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-03 withTenant issues server-signed assertion and sees own tenant via 0076 RLS[32m 13[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-04 forged tenant GUC without assertion is invisible (pool context not trusted)[32m 7[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-05 withAuthenticatedTenant rejects client-supplied/absent principal (no header/body override)[32m 8[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-06 rollback cleans transaction-scoped assertion/context; pool reuse cannot leak[32m 5[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-07 concurrent A/B requests on the same pool do not bleed tenants[32m 23[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts[2m > [22mPhase38 R1.3.3.1 real NestJS trusted tenant call chain (PG16)[2m > [22mCHAIN-08 exception path rolls back and releases client; next request is clean[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 12:57:52
+[2m   Duration [22m 1.64s[2m (transform 221ms, setup 0ms, import 1.11s, tests 176ms, environment 0ms)[22m
+

@@ -1,0 +1,84 @@
+=== Q1 RLS-enabled tables (public) ===
+ rls_tables 
+------------
+        124
+(1 row)
+
+=== Q2 FORCE RLS tables (public) ===
+ force_rls_tables 
+------------------
+              124
+(1 row)
+
+=== Q3 total RLS policies (public) ===
+ policies 
+----------
+      131
+(1 row)
+
+=== Q4 trust-source breakdown ===
+   trust_source    | count 
+-------------------+-------
+ OTHER             |    11
+ RAW_GUC_tenant_id |     3
+ TRUSTED_HELPER    |   117
+(3 rows)
+
+=== Q5 remaining raw-GUC policies detail ===
+          tbl           |                polname                |                                                                                                                                                                                                               using_expr                                                                                                                                                                                                                |                                                                                                                                                                                                                                                   check_expr                                                                                                                                                                                                                                                   
+------------------------+---------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ media_channel_provider | media_channel_provider_read_all       | ((CURRENT_USER = 'gcos_platform_app'::name) OR ((NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NOT NULL) AND (enabled = true)))                                                                                                                                                                                                                                                                                     | 
+ ops_dispute            | ops_dispute_tenant_platform_isolation | (((tenant_id IS NOT NULL) AND (tenant_id = (gcos_tenant_id())::text)) OR ((tenant_id IS NULL) AND (NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.user_id'::text, true), ''::text) IS NOT NULL) AND (buyer_ref = current_setting('app.user_id'::text, true))) OR (CURRENT_USER = 'gcos_platform_app'::name))                                                                  | (((tenant_id IS NOT NULL) AND (tenant_id = (gcos_tenant_id())::text)) OR ((tenant_id IS NULL) AND (NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.user_id'::text, true), ''::text) IS NOT NULL) AND (buyer_ref = current_setting('app.user_id'::text, true))) OR (CURRENT_USER = 'gcos_platform_app'::name))
+ ops_dispute_evidence   | ops_dispute_evidence_parent_isolation | (EXISTS ( SELECT 1                                                                                                                                                                                                                                                                                                                                                                                                                     +| (((author_scope = ANY (ARRAY['BUYER'::text, 'MERCHANT'::text])) AND (EXISTS ( SELECT 1                                                                                                                                                                                                                                                                                                                                                                                                                        +
+                        |                                       |    FROM ops_dispute d                                                                                                                                                                                                                                                                                                                                                                                                                  +|    FROM ops_dispute d                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         +
+                        |                                       |   WHERE ((d.id = ops_dispute_evidence.dispute_id) AND (((d.tenant_id IS NOT NULL) AND (d.tenant_id = (gcos_tenant_id())::text)) OR ((d.tenant_id IS NULL) AND (NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.user_id'::text, true), ''::text) IS NOT NULL) AND (d.buyer_ref = current_setting('app.user_id'::text, true))) OR (CURRENT_USER = 'gcos_platform_app'::name))))) |   WHERE ((d.id = ops_dispute_evidence.dispute_id) AND (((d.tenant_id IS NOT NULL) AND (d.tenant_id = (gcos_tenant_id())::text)) OR ((d.tenant_id IS NULL) AND (NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.user_id'::text, true), ''::text) IS NOT NULL) AND (d.buyer_ref = current_setting('app.user_id'::text, true)))))))) OR ((author_scope = ANY (ARRAY['PLATFORM'::text, 'SYSTEM'::text])) AND (CURRENT_USER = 'gcos_platform_app'::name)))
+(3 rows)
+
+=== Q6 SECURITY DEFINER count by owner ===
+          owner           | count 
+--------------------------+-------
+ migadmin                 |   119
+ gcos_quota_definer_owner |     6
+ gcos_tenant_assert_owner |     3
+ gcos_tenant_ctx_owner    |     1
+(4 rows)
+
+=== Q7 role attributes ===
+         rolname          | rolsuper | rolbypassrls | rolcanlogin 
+--------------------------+----------+--------------+-------------
+ gcos_app                 | f        | f            | t
+ gcos_platform_app        | f        | f            | t
+ gcos_quota_definer_owner | f        | f            | f
+ gcos_tenant_assert_owner | f        | f            | f
+ gcos_tenant_ctx_owner    | f        | t            | f
+ migadmin                 | t        | t            | t
+(6 rows)
+
+=== Q8 trusted helper EXECUTE grant to gcos_app ===
+          proname          | app_exec 
+---------------------------+----------
+ gcos_r1_3_3_membership_ok | f
+ gcos_tenant_assert_valid  | f
+ gcos_tenant_id            | t
+ gcos_trusted_tenant_id    | t
+ gcos_trusted_user_id      | t
+(5 rows)
+
+=== Q9 OTHER/special policies detail ===
+                tbl                |                   polname                   |                                    using_expr                                     
+-----------------------------------+---------------------------------------------+-----------------------------------------------------------------------------------
+ file_security_event               | file_security_event_insert_isolation        | 
+ ops_audit_entry                   | ops_audit_entry_insert_scope                | 
+ ops_audit_entry                   | ops_audit_entry_no_delete                   | false
+ ops_audit_entry                   | ops_audit_entry_no_update                   | false
+ ops_audit_entry                   | ops_audit_entry_select_scope                | ((actor_scope <> 'PLATFORM'::text) OR (CURRENT_USER = 'gcos_platform_app'::name))
+ ops_platform_setting              | ops_platform_setting_scope_isolation        | (CURRENT_USER = 'gcos_platform_app'::name)
+ ops_platform_user                 | ops_platform_user_scope_isolation           | (CURRENT_USER = 'gcos_platform_app'::name)
+ ops_sla_event                     | ops_sla_event_insert_isolation              | 
+ ops_sla_rule                      | ops_sla_rule_platform_write                 | (CURRENT_USER = 'gcos_platform_app'::name)
+ ops_sla_rule                      | ops_sla_rule_read                           | (CURRENT_USER = 'gcos_platform_app'::name)
+ order_settlement_evidence_binding | order_binding_owner_all                     | true
+ platform_feature_flag             | platform_feature_flag_scope_isolation       | (CURRENT_USER = 'gcos_platform_app'::name)
+ platform_feature_flag_event       | platform_feature_flag_event_scope_isolation | (CURRENT_USER = 'gcos_platform_app'::name)
+(13 rows)
+

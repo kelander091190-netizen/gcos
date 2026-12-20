@@ -1,0 +1,13 @@
+--- phase38-r1-3-3-global-rls-attack.integration.test.ts ---
+20:const SECRET_HEX =
+21:  process.env.GCOS_TENANT_ASSERTION_SECRET ??
+22:  'f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21';
+23:const KEY = Buffer.from(SECRET_HEX, 'hex');
+32:  u.password = PW[role] ?? '';
+41:function token(tenant: string, user: string | '', expiryMs?: number, nonce?: string): string {
+81:      `INSERT INTO public.app_user (id,email,password_hash,failed_login_attempts,created_at)
+222:      await setCtx(c, T, U, token(T, U));
+--- phase38-r1-3-3-1-nestjs-call-chain.integration.test.ts ---
+37:  u.password = PW[role] ?? '';
+71:      `INSERT INTO public.app_user (id,email,password_hash,failed_login_attempts,created_at)
+118:  it('CHAIN-01 TestingModule resolves real providers with explicit DI tokens', async () => {

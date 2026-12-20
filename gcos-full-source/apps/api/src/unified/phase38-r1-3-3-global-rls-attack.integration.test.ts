@@ -297,10 +297,54 @@ describe('Phase38 R1.3.3 global RLS trust - real PG16 attacks SEC-001..024', () 
     expect(await visibleProducts(T, U, bad)).toBe(0);
   });
 
-  it('SEC-014 assertion tenant/user membership binding (U not member of B) -> invisible', async () => {
+  // R1.3.3.1 fix: the original SEC-014 below did NOT test membership. It used a
+  // token for (B,UB) with GUC tenant=T, which is an assertion/GUC mismatch
+  // already covered by SEC-006. It is preserved verbatim as a legacy
+  // regression case; the real valid-HMAC-but-not-a-member attack is SEC-014-MEMBER.
+  it('SEC-014-legacy (preserved) assertion tenant B + GUC tenant T mismatch -> invisible', async () => {
     // A valid HMAC for (T,U) but pointing GUC tenant at B is already covered by SEC-006/C.
     // Here: valid assertion for (B,UB) used with forged tenant_id=T -> cannot see A data.
     expect(await visibleProducts(T, UB, token(B, UB))).toBe(0);
+  });
+
+  it('SEC-014-MEMBER valid HMAC(T,UB) but UB is NOT a member of T -> trusted id NULL, data invisible, positive control intact', async () => {
+    // Precondition (server/admin): UB genuinely does NOT belong to T.
+    const membership = await admin.query(
+      'SELECT count(*)::int AS n FROM public.membership WHERE tenant_id=$1 AND user_id=$2',
+      [T, UB]);
+    expect(membership.rows[0]?.n).toBe(0);
+
+    // A cryptographically VALID assertion binding (T, UB) — correct HMAC, not
+    // expired. The ONLY defect is that UB has no membership row in T.
+    const validAssertion = token(T, UB);
+
+    const client = await app.connect();
+    try {
+      await client.query('BEGIN');
+      await setCtx(client, T, UB, validAssertion);
+
+      // 1) Call the trusted identity helper directly as ordinary gcos_app.
+      //    A valid HMAC alone must NOT manufacture a tenant/user relationship.
+      const tid = await client.query('SELECT public.gcos_trusted_tenant_id() AS tid');
+      expect(tid.rows?.[0]?.tid).toBeNull(); // fail closed: no membership -> no trusted tenant
+
+      // 2) Attempt to read T data under the valid-but-unbound assertion.
+      const rows = await client.query('SELECT id FROM public.product');
+      expect(rows.rows.length).toBe(0);
+
+      // 3) The miss is a RLS fail-closed (NULL), not a SQL error: transaction
+      //    is NOT aborted and the connection stays usable.
+      const probe = await client.query('SELECT 1 AS ok');
+      expect(probe.rows[0]?.ok).toBe(1);
+      await client.query('COMMIT');
+    } finally {
+      client.release();
+    }
+
+    // 4) Positive control: a REAL member of T (U) with its own valid assertion
+    //    still sees exactly its own row — membership binding does not break
+    //    legitimate tenant access.
+    expect(await visibleProducts(T, U, token(T, U))).toBe(1);
   });
 
   it('SEC-015 direct UPDATE B data with forged context -> 0 rows affected', async () => {
