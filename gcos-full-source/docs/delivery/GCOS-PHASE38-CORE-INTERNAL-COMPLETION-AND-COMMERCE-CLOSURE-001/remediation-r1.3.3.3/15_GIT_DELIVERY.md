@@ -48,4 +48,10 @@
 
 ## 最终核对
 
-（证据提交 SHA 与远端 HEAD 在推送后填写，见本轮最终回复。）
+- 主体提交：`bf36fc943691ea80c3a46c5f4c45c452bbfba59d`（源码修复 + 文档 00–14 + 原始证据 + R1.3.3.2 日志补齐）
+- 证据提交：`821a6636d7328a7d911d39684306b4fa4ca71721`（15_GIT_DELIVERY.md + 基于 Git blob 重算的 manifest）
+- 最终核对提交：本文件填写最终核对信息后追加的提交（推送后远端 delivery HEAD 见最终交付回复）。
+- 远端核对命令：`git ls-remote --heads origin delivery/internal-closure-full-source-20261219`
+- main：`aeeb3afde795c2aa420bf9b8df99c031f2bffa6c`（未变）
+- 工作区：clean
+- manifest：`43/43` 与最终 HEAD 的 Git blob SHA256 完全一致（PASS）
