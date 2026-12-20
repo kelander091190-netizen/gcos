@@ -3,16 +3,22 @@ import type { OpsActor } from '../ops.types';
 import {
   BUYER_ASSERTION_GUC,
   BUYER_REF_GUC,
+  buyerAssertionSecretFromEnv,
   issueBuyerAssertion,
-  tryBuyerAssertionSecret,
 } from '../../db/buyer-assertion';
 
 /**
- * R1.3.3.2: establish a trusted buyer context inside the CURRENT transaction.
- * `app.buyer_ref` / `app.user_id` are only transports; 0077's
+ * R1.3.3.3 (fail-closed): establish a trusted buyer context inside the CURRENT
+ * transaction. `app.buyer_ref` / `app.user_id` are only transports; 0077's
  * `gcos_trusted_buyer_id()` ignores them unless the signed assertion is valid.
  * The buyer ref must be the server-resolved principal (BuyerSessionGuard),
  * never a raw request field.
+ *
+ * The buyer assertion secret is MANDATORY on a buyer-identity path. A missing,
+ * empty or malformed secret throws `BUYER_ASSERTION_SECRET_INVALID` before any
+ * context is set — there is no silent skip, no fallback to a bare `app.user_id`
+ * GUC, and no anonymous-buyer interpretation. The error is observable to
+ * logging/monitoring but never contains the key material.
  */
 export async function applyBuyerAssertionContext(
   client: { query: (text: string, values?: unknown[]) => Promise<unknown> },
@@ -21,15 +27,15 @@ export async function applyBuyerAssertionContext(
   if (!/^guest_[0-9A-HJKMNP-TV-Z]{26}$/.test(buyerRef)) {
     throw new Error('OPS_CONTEXT_BUYER_INVALID');
   }
+  // Fail closed: resolve (and validate) the 32-byte server secret first. Any
+  // absence/format error aborts before we write even a transport GUC.
+  const key = buyerAssertionSecretFromEnv();
+  const assertion = issueBuyerAssertion(buyerRef, key);
   await client.query(`SELECT set_config($1, $2, true)`, [BUYER_REF_GUC, buyerRef]);
   // Legacy transport for code paths that still read app.user_id as a buyer
   // reference. It is NOT an identity source under 0077.
   await client.query(`SELECT set_config('app.user_id', $1, true)`, [buyerRef]);
-  const key = tryBuyerAssertionSecret();
-  if (key) {
-    const assertion = issueBuyerAssertion(buyerRef, key);
-    await client.query(`SELECT set_config($1, $2, true)`, [BUYER_ASSERTION_GUC, assertion]);
-  }
+  await client.query(`SELECT set_config($1, $2, true)`, [BUYER_ASSERTION_GUC, assertion]);
 }
 
 /**

@@ -1,0 +1,78 @@
+=== web build ===
+
+> @gcos/web@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web
+> next build
+
+   ▲ Next.js 15.5.29
+
+
+> Build error occurred
+Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\apps\\web\\.next\\server\\app\\dashboard\\reports.rsc"],"targetCount":1}
+    at checkBulkDeleteGuard (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:299:15)
+    at tryTrash (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:674:5)
+    at Object.unlink (D:\workbuddy\versions\5.13.2\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:856:14)
+E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gcos/web@0.1.0 build: `next build`
+Exit status 1
+WEB_BUILD_EXIT=1
+=== worker build ===
+
+> @gcos/worker@0.1.0 build E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\apps\worker
+> tsc -p tsconfig.json
+
+WORKER_BUILD_EXIT=0
+=== shared test ===
+
+> @gcos/shared@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\shared
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/packages/shared[39m
+
+ [32m✓[39m src/fee-calculator.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/error-codes.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/quote-types.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/ulid.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/money.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m81 passed[39m[22m[90m (81)[39m
+[2m   Start at [22m 14:36:02
+[2m   Duration [22m 614ms[2m (transform 469ms, setup 0ms, import 606ms, tests 55ms, environment 1ms)[22m
+
+SHARED_TEST_EXIT=0
+=== contracts test ===
+
+> @gcos/contracts@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\contracts
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/packages/contracts[39m
+
+ [32m✓[39m src/openapi.m1a2.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/amount.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/payment.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/webhook.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/payment-state-machine.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/open3-contract-sync.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m76 passed[39m[22m[90m (76)[39m
+[2m   Start at [22m 14:36:04
+[2m   Duration [22m 500ms[2m (transform 470ms, setup 0ms, import 753ms, tests 47ms, environment 1ms)[22m
+
+CONTRACTS_TEST_EXIT=0
+=== scan-core test ===
+
+> @gcos/scan-core@0.1.0 test E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\packages\scan-core
+> vitest run --passWithNoTests
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/packages/scan-core[39m
+
+No test files found, exiting with code 0
+
+[2minclude: [22m[33m**/*.{test,spec}.?(c|m)[jt]s?(x)[39m
+[2mexclude:  [22m[33m**/node_modules/**[2m, [22m**/.git/**[39m
+
+SCANCORE_TEST_EXIT=0

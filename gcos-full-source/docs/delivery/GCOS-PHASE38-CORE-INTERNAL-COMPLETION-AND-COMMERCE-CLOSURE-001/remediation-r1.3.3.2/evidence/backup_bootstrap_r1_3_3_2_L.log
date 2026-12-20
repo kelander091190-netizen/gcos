@@ -1,0 +1,17 @@
+[2026-12-20T13:31:22+08:00] BOOTSTRAP start; source=E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127 target=I:/GCOS_R1_3_3_2_SAFETY_20261220L\CURRENT
+[2026-12-20T13:33:50+08:00] scan: included=34819 (2419246886 bytes) excluded=82122 (16825501017 bytes)
+[safe-run] SKIP_FAILURE_CLEANUP I:/GCOS_R1_3_3_2_SAFETY_20261220L\.staging
+[safe-run] SKIP_FAILURE_CLEANUP I:/GCOS_R1_3_3_2_SAFETY_20261220L\.meta_tmp
+[safe-run] SKIP_FAILURE_CLEANUP I:/GCOS_R1_3_3_2_SAFETY_20261220L\.restore_tmp
+[2026-12-20T13:34:54+08:00] BOOTSTRAP FAILED: RuntimeError('size mismatch for E:\\AI智能\\2026-11-27-22-41-29\\GCOS_WORKSPACE_20261127\\docs\\delivery\\GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001\\remediation-r1.3.3.2\\evidence\\backup_bootstrap_r1_3_3_2_L.log: expected=158 actual=262')
+Traceback (most recent call last):
+  File "C:\Users\ADMINI~1\AppData\Local\Temp\gcos_r1_staging\run_bootstrap_retry.py", line 36, in <module>
+    result = g.cmd_bootstrap(g.load_config(sys.argv[1]))
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py", line 521, in cmd_bootstrap
+    copy_verified(it["abs"], dst, sha, inflight, it["size"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ADMINI~1\AppData\Local\Temp\gcos_r1_staging\run_bootstrap_retry.py", line 18, in copy_with_retry
+    return original_copy(src, dst, expected_sha, inflight, expected_size)
+  File "E:\AI智能\2026-11-27-22-41-29\GCOS_BACKUP_SYSTEM\gcos_rolling_sync.py", line 267, in copy_verified
+    raise RuntimeError("size mismatch for %s: expected=%d actual=%d" % (src, expected_size, n))
+RuntimeError: size mismatch for E:\AI智能\2026-11-27-22-41-29\GCOS_WORKSPACE_20261127\docs\delivery\GCOS-PHASE38-CORE-INTERNAL-COMPLETION-AND-COMMERCE-CLOSURE-001\remediation-r1.3.3.2\evidence\backup_bootstrap_r1_3_3_2_L.log: expected=158 actual=262

@@ -1,0 +1,24 @@
+SCOPE_EXCLUDED_SELF scan_audit_evidence_sensitive.py (scanner tool; contains detector literals)
+SCAN_SCOPE_FILE_COUNT=10
+SCOPE gcos-full-source/apps/api/src/db/buyer-assertion.ts
+SCOPE gcos-full-source/apps/api/src/ops/persistence/ops-context.ts
+SCOPE gcos-full-source/apps/api/src/ops/persistence/postgres-ops-read.store.ts
+SCOPE gcos-full-source/apps/api/src/ops/persistence/postgres-ops-repositories.ts
+SCOPE gcos-full-source/apps/api/src/unified/phase38-r1-3-3-2-buyer-assertion.integration.test.ts
+SCOPE gcos-full-source/apps/api/src/unified/phase38-r1-3-3-2-service-tenant-read.integration.test.ts
+SCOPE gcos-full-source/apps/api/vitest.config.ts
+SCOPE gcos-full-source/infrastructure/db/0077_phase38_r1_3_3_2_trusted_buyer_identity.down.sql
+SCOPE gcos-full-source/infrastructure/db/0077_phase38_r1_3_3_2_trusted_buyer_identity.sql
+SCOPE gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh
+PATTERNS E_LOCAL_ABS,I_LOCAL_ABS,C_USERS_PATH,POSIX_MNT_EI,URL_ENCODED_DRIVE,URL_ENCODED_CN,UNICODE_ESCAPE_PATH,DB_PASSWORD_KV,API_TOKEN_KV,PROVIDER_SECRET_KV,PRIVATE_KEY,CERT_PRIVATE,AKIA_KEY,GITHUB_PAT
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:30 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:35 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:77 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:92 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:100 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:103 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:104 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:107 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:114 :: 'PGPASSWORD="$ADMIN_PW'
+ALLOWLIST DB_PASSWORD_KV gcos-full-source/scripts/r1_3_3_2_pg16_migration_drill.sh:115 :: 'PGPASSWORD="$ADMIN_PW'
+TOTAL_UNALLOWED_HITS=0
