@@ -1,5 +1,36 @@
 import type { PoolClient } from 'pg';
 import type { OpsActor } from '../ops.types';
+import {
+  BUYER_ASSERTION_GUC,
+  BUYER_REF_GUC,
+  issueBuyerAssertion,
+  tryBuyerAssertionSecret,
+} from '../../db/buyer-assertion';
+
+/**
+ * R1.3.3.2: establish a trusted buyer context inside the CURRENT transaction.
+ * `app.buyer_ref` / `app.user_id` are only transports; 0077's
+ * `gcos_trusted_buyer_id()` ignores them unless the signed assertion is valid.
+ * The buyer ref must be the server-resolved principal (BuyerSessionGuard),
+ * never a raw request field.
+ */
+export async function applyBuyerAssertionContext(
+  client: { query: (text: string, values?: unknown[]) => Promise<unknown> },
+  buyerRef: string,
+): Promise<void> {
+  if (!/^guest_[0-9A-HJKMNP-TV-Z]{26}$/.test(buyerRef)) {
+    throw new Error('OPS_CONTEXT_BUYER_INVALID');
+  }
+  await client.query(`SELECT set_config($1, $2, true)`, [BUYER_REF_GUC, buyerRef]);
+  // Legacy transport for code paths that still read app.user_id as a buyer
+  // reference. It is NOT an identity source under 0077.
+  await client.query(`SELECT set_config('app.user_id', $1, true)`, [buyerRef]);
+  const key = tryBuyerAssertionSecret();
+  if (key) {
+    const assertion = issueBuyerAssertion(buyerRef, key);
+    await client.query(`SELECT set_config($1, $2, true)`, [BUYER_ASSERTION_GUC, assertion]);
+  }
+}
 
 /**
  * Server-side RLS context for the ops persistence adapters.
@@ -7,7 +38,7 @@ import type { OpsActor } from '../ops.types';
  * 0056 enables FORCE RLS on order_access / ops_dispute / ops_dispute_evidence
  * with three context branches:
  *   - merchant tenant : app.tenant_id = tenant_id
- *   - buyer own       : app.user_id = buyer_ref (and no app.tenant_id)
+ *   - buyer own       : signed Buyer Assertion + app.buyer_ref (0077)
  *   - platform dual   : app.platform_ops_scope = '1' + non-empty app.platform_actor_id
  *
  * All values come from the server-resolved actor / persisted row, never from
@@ -28,7 +59,7 @@ export async function applyOpsActorContext(
   }
   if (actor.scope === 'BUYER') {
     if (!actor.id) throw new Error('OPS_CONTEXT_BUYER_REQUIRED');
-    await client.query(`SELECT set_config('app.user_id', $1, true)`, [actor.id]);
+    await applyBuyerAssertionContext(client, actor.id);
     return;
   }
   if (actor.scope === 'MERCHANT') {

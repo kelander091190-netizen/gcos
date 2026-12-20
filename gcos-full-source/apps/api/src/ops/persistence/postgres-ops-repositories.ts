@@ -15,7 +15,7 @@ import type {
 } from '../ops.types';
 import type { OpsActor } from '../ops.types';
 import type { OpsRepositoryBundle } from './ops-repository-resolver';
-import { applyOpsActorContext, applyOpsPlatformReadContext } from './ops-context';
+import { applyBuyerAssertionContext, applyOpsActorContext, applyOpsPlatformReadContext } from './ops-context';
 
 /**
  * Durable PostgreSQL adapters for the six internal-ops ports.
@@ -180,7 +180,7 @@ export class PostgresDisputeRepository {
       } else if (ctx.tenantId) {
         await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [ctx.tenantId]);
       } else if (ctx.buyerRef) {
-        await client.query(`SELECT set_config('app.user_id', $1, true)`, [ctx.buyerRef]);
+        await applyBuyerAssertionContext(client, ctx.buyerRef);
       }
       const out = await fn(client);
       await client.query('COMMIT');

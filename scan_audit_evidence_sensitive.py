@@ -39,6 +39,9 @@ PATTERNS = {
 ALLOWLIST = {
     # Placeholder / non-secret documentation strings; harmless if present.
     "migadmin_dev_only": "documented dev-only placeholder in scripts",
+    # Shell variable references in the isolated PG16 drill are not secret
+    # values; the actual test-only password is injected at runtime.
+    'PGPASSWORD="$ADMIN_PW': "shell variable reference, test-only isolated PG16 role",
 }
 
 

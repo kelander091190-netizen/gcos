@@ -9,7 +9,7 @@ import type {
 } from '../ops.ports';
 import type { TicketView, TicketViewReply } from '../ops.types';
 import type { OpsPersistenceMode } from './ops-persistence-mode';
-import { applyOpsPlatformReadContext } from './ops-context';
+import { applyBuyerAssertionContext, applyOpsPlatformReadContext } from './ops-context';
 import {
   OPS_DISPUTE_REPOSITORY,
   OPS_NOTIFICATION_REPOSITORY,
@@ -142,7 +142,7 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
       } else if (ctx.tenantId) {
         await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [ctx.tenantId]);
       } else if (ctx.buyerRef) {
-        await client.query(`SELECT set_config('app.user_id', $1, true)`, [ctx.buyerRef]);
+        await applyBuyerAssertionContext(client, ctx.buyerRef);
       }
       const out = await fn(client);
       await client.query('COMMIT');

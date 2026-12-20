@@ -33,6 +33,12 @@ export default defineConfig({
       GCOS_TENANT_ASSERTION_SECRET:
         process.env.GCOS_TENANT_ASSERTION_SECRET ??
         'f81f460681c30c08b4c645e70b3f36a5998827f6d78dae8e7bd34046fa18ea21',
+      // R1.3.3.2: 0077 makes buyer-owned RLS depend on a separate signed
+      // assertion. Offline tests use a deterministic test key; production must
+      // supply the real GCOS_BUYER_ASSERTION_SECRET via the environment.
+      GCOS_BUYER_ASSERTION_SECRET:
+        process.env.GCOS_BUYER_ASSERTION_SECRET ??
+        '9c2f1d4e7a6b8035c1e9f7a2b4d608ef3a5c7d91e2b4f806a3c5d7e9f1b2a4c6',
     },
     // Real integration tests (PG + MinIO + ClamAV + BullMQ) need more than the
     // 5s default: worker enqueue -> async scan -> copy -> state settle.
