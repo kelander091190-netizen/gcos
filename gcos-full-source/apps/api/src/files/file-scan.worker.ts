@@ -57,7 +57,11 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
-    if (!this.enabled || !this.pool || !this.s3) return;
+    // The worker needs BOTH identities: platform claim pool and tenant-scoped
+    // gcos_app write pool. Do not start a timer unless every required dependency
+    // is present; otherwise health would report a running worker that can never
+    // claim or finish work.
+    if (!this.enabled || !this.pool || !this.appPool || !this.s3) return;
     this.timer = setInterval(() => {
       void this.runOnce().catch(() => undefined);
     }, this.intervalMs);
