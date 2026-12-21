@@ -1,9 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FileScanWorkerService } from './file-scan.worker';
+import { createFileScanner, FileScanWorkerService } from './file-scan.worker';
 
 afterEach(() => vi.unstubAllEnvs());
 
 describe('FileScanWorkerService dependency readiness', () => {
+  it('requires an explicit real scanner in production', () => {
+    expect(() => createFileScanner({ NODE_ENV: 'production' } as NodeJS.ProcessEnv))
+      .toThrow('FILE_SCANNER_MODE_REQUIRED');
+    expect(() => createFileScanner({ NODE_ENV: 'production', FILE_SCANNER_MODE: 'mock' } as NodeJS.ProcessEnv))
+      .toThrow('MOCK_FILE_SCANNER_FORBIDDEN_IN_PRODUCTION');
+    expect(() => createFileScanner({ NODE_ENV: 'production', FILE_SCANNER_MODE: 'clamav' } as NodeJS.ProcessEnv))
+      .not.toThrow();
+  });
+
+  it('does not silently accept an unknown scanner mode', () => {
+    expect(() => createFileScanner({ NODE_ENV: 'test', FILE_SCANNER_MODE: 'clamv' } as NodeJS.ProcessEnv))
+      .toThrow('FILE_SCANNER_MODE_INVALID');
+  });
+
+  it('keeps Mock scanner available only when explicitly selected outside production', () => {
+    expect(createFileScanner({ NODE_ENV: 'test', FILE_SCANNER_MODE: 'mock' } as NodeJS.ProcessEnv).name)
+      .toBe('mock-scanner-1');
+  });
   it('fails closed when the tenant-scoped DATABASE_POOL is absent', async () => {
     const platformQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
     const platformPool = { query: platformQuery } as never;
