@@ -28,10 +28,22 @@ Startup now requires all three dependencies: platform pool, tenant-scoped app po
 - `runOnce()` does not call the platform claim pool or S3 when the tenant pool is absent.
 - With the worker explicitly enabled, module initialization does not start a timer when the tenant pool is absent.
 
+### P1 — Production scanner fallback could mark unscanned files clean
+
+The original scanner factory silently selected `MockFileScanner` when `FILE_SCANNER_MODE` was missing or unrecognized. The mock adapter is a test double, not antivirus protection; ordinary content receives a clean verdict. If a production deployment enabled the scan worker without explicitly setting the scanner mode, files could therefore be marked clean without ClamAV.
+
+The scanner factory now:
+- requires an explicit `FILE_SCANNER_MODE` in production;
+- permits only `clamav` in production and rejects `mock`;
+- rejects unknown mode values instead of falling back;
+- retains the Mock adapter for non-production use.
+
+Focused tests cover missing production configuration, explicit production Mock rejection, production ClamAV selection, invalid mode rejection, and non-production Mock selection.
+
 ## Validation status
 
 - Source changes committed to the isolated remediation branch.
-- Regression tests added; **NOT_RUN in this environment**.
+- Regression tests added for migration rollback, Worker dependency readiness, and production scanner selection; **NOT_RUN in this environment**.
 - Existing R1.3.3.6 API test log: 2363 passed, 273 skipped, 0 failed, as recorded in the delivery evidence. This is evidence for the baseline, not proof that the new remediation tests pass.
 - Existing typecheck/lint/build evidence files contain command banners but no explicit exit-code records. Their success is therefore **not independently verified from those files**.
 - No GitHub Actions push run was returned for the remediation HEAD at the time of this report.
@@ -41,7 +53,7 @@ Startup now requires all three dependencies: platform pool, tenant-scoped app po
 
 Do not mark R1.3.3.6 fully closed until the remediation branch has:
 1. API typecheck and lint executed with captured exit codes;
-2. the new FileScan readiness and migration rollback static tests executed;
+2. the new FileScan readiness, production scanner selection, and migration rollback static tests executed;
 3. isolated PG16 verification that the Up verifier remains valid and the Down migration aborts without changing the installed function;
 4. a fresh full API regression run.
 
