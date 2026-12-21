@@ -1,0 +1,44 @@
+import { describe, expect, it, vi } from 'vitest';
+import { FileScanWorkerService } from './file-scan.worker';
+
+describe('FileScanWorkerService dependency readiness', () => {
+  it('fails closed when the tenant-scoped DATABASE_POOL is absent', async () => {
+    const platformQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+    const platformPool = { query: platformQuery } as never;
+    const s3 = { send: vi.fn() } as never;
+
+    // Constructor order: platform claim pool, S3 client, bucket, gcos_app pool.
+    // The final dependency is intentionally absent to exercise the fail-closed
+    // path without connecting to PostgreSQL, MinIO, or ClamAV.
+    const worker = new FileScanWorkerService(platformPool, s3, 'test-bucket', undefined);
+
+    const result = await worker.runOnce(10);
+
+    expect(result).toMatchObject({
+      claimed: 0,
+      clean: 0,
+      infected: 0,
+      failed: 0,
+      skipped: 0,
+    });
+    expect(platformQuery).not.toHaveBeenCalled();
+    expect((s3 as { send: ReturnType<typeof vi.fn> }).send).not.toHaveBeenCalled();
+    expect(worker.isRunning()).toBe(false);
+    expect(worker.health()).toMatchObject({
+      running: false,
+      last_run_at: null,
+      last_error: null,
+    });
+  });
+
+  it('does not start its timer when the tenant-scoped DATABASE_POOL is absent', () => {
+    const platformPool = { query: vi.fn() } as never;
+    const s3 = { send: vi.fn() } as never;
+    const worker = new FileScanWorkerService(platformPool, s3, 'test-bucket', undefined);
+
+    worker.onModuleInit();
+
+    expect(worker.isRunning()).toBe(false);
+    expect(platformPool.query).not.toHaveBeenCalled();
+  });
+});
