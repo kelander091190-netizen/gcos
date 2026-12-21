@@ -74,9 +74,9 @@ export class PlatformOpsController {
     operationId: 'platformOpsDisputeList',
     summary: `${OPS_SUMMARY_PREFIX} 平台争议列表`,
   })
-  listDisputes(@Req() req: Request) {
+  async listDisputes(@Req() req: Request) {
     try {
-      return ok(this.disputes.list(), opsRequestId(req));
+      return ok(await this.disputes.listRead(), opsRequestId(req));
     } catch (error) {
       throw opsHttpException(error, opsRequestId(req));
     }
