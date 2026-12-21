@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+ afterEach(() => vi.unstubAllEnvs());
 import { FileScanWorkerService } from './file-scan.worker';
 
 describe('FileScanWorkerService dependency readiness', () => {
@@ -33,6 +35,7 @@ describe('FileScanWorkerService dependency readiness', () => {
   });
 
   it('does not start its timer when the tenant-scoped DATABASE_POOL is absent', () => {
+    vi.stubEnv('FILE_SCAN_WORKER_ENABLED', '1');
     const platformQuery = vi.fn();
     const send = vi.fn();
     const platformPool = { query: platformQuery } as never;
