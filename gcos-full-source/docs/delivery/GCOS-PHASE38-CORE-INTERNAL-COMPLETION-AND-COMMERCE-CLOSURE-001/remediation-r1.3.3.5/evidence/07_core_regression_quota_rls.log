@@ -1,0 +1,58 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127/apps/api[39m
+
+ [31m❯[39m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts [2m([22m[2m16 tests[22m[2m | [22m[33m16 skipped[39m[2m)[22m[32m 11[2mms[22m[39m
+     [2m[90m↓[39m[22m 01 video success: reserve -> publish -> confirm + one VIDEO_PUBLISH usage
+     [2m[90m↓[39m[22m 02 text success meters POST_PUBLISH, not VIDEO_PUBLISH
+     [2m[90m↓[39m[22m 03 a completed distribution is never claimed or metered twice
+     [2m[90m↓[39m[22m 04 retryable publish failure keeps the reservation (RETRY_WAIT)
+     [2m[90m↓[39m[22m 05 terminal failure at max attempts releases the reservation
+     [2m[90m↓[39m[22m 06 provider timeout preserves reservation and marks UNKNOWN_RESULT
+     [2m[90m↓[39m[22m 07 reconciliation of a published provider confirms exactly once
+     [2m[90m↓[39m[22m 08 reconciliation that remains unknown does not release or meter
+     [2m[90m↓[39m[22m 09 manual PUBLISHED resolution meters through the real Bridge
+     [2m[90m↓[39m[22m 10 manual FAILED resolution releases through the real Bridge
+     [2m[90m↓[39m[22m 11 tenant-scoped dispatch cannot claim another tenant row
+     [2m[90m↓[39m[22m 12 two real workers racing on one row meter exactly once
+     [2m[90m↓[39m[22m 13 provider idempotency key stays stable across a retry
+     [2m[90m↓[39m[22m 14 stale RETRY_WAIT reservation is protected from platform expiry
+     [2m[90m↓[39m[22m 15 confirmed reservation stays CONFIRMED under stale sweep
+     [2m[90m↓[39m[22m 16 missing reservation fails closed: publish is not committed as SUCCEEDED
+ [32m✓[39m src/unified/phase38-r1-3-3-global-rls-attack.integration.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 777[2mms[22m[39m
+ [32m✓[39m src/unified/phase38-r1-3-1-quota-expiry-worker-regression.integration.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)
+[31m[1mError[22m: connect ECONNREFUSED 127.0.0.1:55434[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m86:5[22m[39m
+    [90m 84|[39m     platformPool = new Pool({ connectionString: roleUrl('gcos_platform…
+    [90m 85|[39m
+    [90m 86|[39m     [35mawait[39m admin[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m 87|[39m       `INSERT INTO public.app_user (id,email,password_hash,failed_logi…
+    [90m 88|[39m        VALUES ($1,'r13media@example.invalid','x',0,now()) ON CONFLICT …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts[2m > [22mPhase38 R1.3 real MediaDistributionWorker E2E (PG16)
+[31m[1mError[22m: connect ECONNREFUSED 127.0.0.1:55434[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m cleanup src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m148:5[22m[39m
+    [90m146|[39m
+    [90m147|[39m   [35masync[39m [35mfunction[39m [34mcleanup[39m()[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m148|[39m     await admin.query('DELETE FROM public.media_traffic_event WHERE te…
+    [90m   |[39m     [31m^[39m
+    [90m149|[39m       [33mT[39m[33m,[39m
+    [90m150|[39m       [33mOTHER[39m[33m,[39m
+[90m [2m❯[22m src/unified/phase38-r1-3-media-worker-e2e.integration.test.ts:[2m132:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m35 passed[39m[22m[2m | [22m[33m16 skipped[39m[90m (51)[39m
+[2m   Start at [22m 08:17:01
+[2m   Duration [22m 3.50s[2m (transform 527ms, setup 0ms, import 1.80s, tests 957ms, environment 0ms)[22m
+
