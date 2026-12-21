@@ -265,7 +265,7 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
   }
 
   async listDisputes(filter: OpsReadFilter): Promise<readonly OpsDisputeReadRow[]> {
-    if (!filter.tenantId && !filter.buyerRef) return [];
+    if (!filter.platform && !filter.tenantId && !filter.buyerRef) return [];
     const where: string[] = [];
     const params: unknown[] = [];
     if (filter.tenantId) {
@@ -284,8 +284,8 @@ export class PostgresOpsReadStore implements OpsReadStorePort {
           `SELECT id, order_no AS "orderNo", tenant_id AS "tenantId", buyer_ref AS "buyerRef",
                   status, reason, created_at AS "createdAt", updated_at AS "updatedAt"
              FROM public.ops_dispute
-            WHERE ${where.join(' AND ')}
-            ORDER BY created_at DESC LIMIT $${params.length}`,
+            ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+            ORDER BY created_at DESC LIMIT ${params.length}`,
           params,
         );
         return r.rows as OpsDisputeReadRow[];
