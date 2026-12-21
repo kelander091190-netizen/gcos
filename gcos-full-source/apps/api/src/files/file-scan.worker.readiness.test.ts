@@ -5,7 +5,8 @@ describe('FileScanWorkerService dependency readiness', () => {
   it('fails closed when the tenant-scoped DATABASE_POOL is absent', async () => {
     const platformQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
     const platformPool = { query: platformQuery } as never;
-    const s3 = { send: vi.fn() } as never;
+    const send = vi.fn();
+    const s3 = { send } as never;
 
     // Constructor order: platform claim pool, S3 client, bucket, gcos_app pool.
     // The final dependency is intentionally absent to exercise the fail-closed
@@ -22,7 +23,7 @@ describe('FileScanWorkerService dependency readiness', () => {
       skipped: 0,
     });
     expect(platformQuery).not.toHaveBeenCalled();
-    expect((s3 as { send: ReturnType<typeof vi.fn> }).send).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
     expect(worker.isRunning()).toBe(false);
     expect(worker.health()).toMatchObject({
       running: false,
@@ -32,13 +33,15 @@ describe('FileScanWorkerService dependency readiness', () => {
   });
 
   it('does not start its timer when the tenant-scoped DATABASE_POOL is absent', () => {
-    const platformPool = { query: vi.fn() } as never;
-    const s3 = { send: vi.fn() } as never;
+    const platformQuery = vi.fn();
+    const send = vi.fn();
+    const platformPool = { query: platformQuery } as never;
+    const s3 = { send } as never;
     const worker = new FileScanWorkerService(platformPool, s3, 'test-bucket', undefined);
 
     worker.onModuleInit();
 
     expect(worker.isRunning()).toBe(false);
-    expect(platformPool.query).not.toHaveBeenCalled();
+    expect(platformQuery).not.toHaveBeenCalled();
   });
 });
