@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import {
   DISPUTE_TERMINAL_STATUSES,
@@ -13,6 +13,7 @@ import type { DisputeRepositoryPort } from './ops.ports';
 import { OPS_DISPUTE_REPOSITORY } from './ops.tokens';
 import type { Dispute, DisputeEvidence, DisputeView, OpsActor } from './ops.types';
 import { readPlatformSupportPrincipal } from './ops.platform-recipient';
+import { OPS_READ_STORE, type OpsReadStorePort } from './persistence/postgres-ops-read.store';
 
 /** Buyer submits / merchant responds / platform adjudicates. Terminal states are immutable. */
 @Injectable()
@@ -21,6 +22,7 @@ export class DisputeService {
     @Inject(OPS_DISPUTE_REPOSITORY) private readonly repo: DisputeRepositoryPort,
     private readonly audit: OpsAuditService,
     private readonly notification: NotificationCenterService,
+    @Optional() @Inject(OPS_READ_STORE) private readonly readStore?: OpsReadStorePort,
   ) {}
 
   private view(dispute: Dispute): DisputeView {
@@ -254,6 +256,22 @@ export class DisputeService {
 
   list(): DisputeView[] {
     return this.repo.list().map((d) => this.view(d));
+  }
+
+  /**
+   * Platform list reads committed PostgreSQL rows in durable mode. The list
+   * endpoint intentionally returns summary rows; evidence remains available
+   * only through the separately authorized detail endpoint.
+   */
+  async listRead(): Promise<DisputeView[]> {
+    if (this.readStore?.mode !== 'postgres') return this.list();
+    const rows = await this.readStore.listDisputes({ platform: true, limit: 500 });
+    return rows.map((row) => ({
+      ...row,
+      evidence: [],
+      resolutionReason: null,
+      resolvedBy: null,
+    }));
   }
 
   get(id: string): DisputeView {
