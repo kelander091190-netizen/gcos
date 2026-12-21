@@ -19,9 +19,21 @@ export interface FileScanRunSummary {
 }
 
 export function createFileScanner(env: NodeJS.ProcessEnv = process.env): FileScannerPort {
-  const mode = (env.FILE_SCANNER_MODE ?? 'mock').trim().toLowerCase();
-  if (mode === 'clamav') return new ClamAvFileScanner();
-  return new MockFileScanner();
+  const configured = env.FILE_SCANNER_MODE?.trim().toLowerCase();
+  const production = env.NODE_ENV === 'production';
+
+  // A Mock scanner is a development/test adapter, never a production security
+  // control. Do not silently turn a missing or misspelled mode into "clean".
+  if (!configured) {
+    if (production) throw new Error('FILE_SCANNER_MODE_REQUIRED');
+    return new MockFileScanner();
+  }
+  if (configured === 'clamav') return new ClamAvFileScanner();
+  if (configured === 'mock') {
+    if (production) throw new Error('MOCK_FILE_SCANNER_FORBIDDEN_IN_PRODUCTION');
+    return new MockFileScanner();
+  }
+  throw new Error('FILE_SCANNER_MODE_INVALID');
 }
 
 const MAX_SCAN_ATTEMPTS = 3;
