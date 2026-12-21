@@ -130,7 +130,7 @@ describe('PostgresOpsReadStore (read-only, pool-aware)', () => {
     expect(rows).toHaveLength(1);
     const listCall = calls.find((c) => c.sql.includes('FROM public.ops_dispute'));
     expect(listCall).toBeDefined();
-    expect(listCall?.sql).not.toMatch(/\\bWHERE\\s*$/i);
+    expect(listCall?.sql).not.toMatch(/\bWHERE\s*$/i);
     expect(listCall?.sql).toContain('ORDER BY created_at DESC LIMIT $1');
     expect(listCall?.params).toEqual([25]);
     expect(gucWritten(calls, 'app.platform_ops_scope')).toBe(true);
