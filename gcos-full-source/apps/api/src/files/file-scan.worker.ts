@@ -39,8 +39,9 @@ export function createFileScanner(env: NodeJS.ProcessEnv = process.env): FileSca
 const MAX_SCAN_ATTEMPTS = 3;
 
 /**
- * Internal file scan worker (Mock scanner by default; ClamAV adapter when
- * FILE_SCANNER_MODE=clamav). Claims pending quarantined files through the
+ * Internal file scan worker (Mock only in non-production when explicitly
+ * selected or when the non-production default applies; ClamAV in production).
+ * Claims pending quarantined files through the
  * definer function, verifies integrity (sha256 + size), re-checks magic bytes,
  * scans, then persists the verdict in the tenant's own context:
  *   scanning -> clean (available) | infected (quarantined) | error (retry up to 3 then SCAN_FAILED)
