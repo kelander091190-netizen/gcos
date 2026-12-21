@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
- afterEach(() => vi.unstubAllEnvs());
 import { FileScanWorkerService } from './file-scan.worker';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('FileScanWorkerService dependency readiness', () => {
   it('fails closed when the tenant-scoped DATABASE_POOL is absent', async () => {
