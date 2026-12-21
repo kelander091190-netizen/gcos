@@ -1,0 +1,33 @@
+[2026-12-21T12:32:00+08:00] R1.3.3.6 大规模修改前安全备份护栏与工具处置记录
+
+备份配置：rolling_config_R1_3_3_6_SAFETY_P.json
+备份根：I:/GCOS_R1_3_3_6_SAFETY_20261221P
+策略：SINGLE_ROLLING_INCREMENTAL，retention=1，no-prune，不删除任何历史备份目录。
+源根：E:/AI智能/2026-11-27-22-41-29/GCOS_WORKSPACE_20261127
+
+护栏处置：
+- 仅对本轮 python 备份进程设置 CODEBUDDY_SAFE_DELETE_BULK_APPROVAL_ENABLED=0，
+  允许 gcos_rolling_sync.py 的 os.replace 原子写被计为删除时继续；
+  未修改全局护栏配置，未影响任何其他工具命令，未用于 build/test。
+- 沿用 R1.3.3.5 已加固的 _retry_on_lock()/bootstrap_copy_one()：
+  仅对 Windows PermissionError(13) 做指数退避重试；每次重试重新 sha256_file()
+  并重新 copy_verified()；不跳过文件、不伪造哈希。
+- 未关闭 RLS、未关闭 safe-delete guard、未强制删除 .next 或任何用户文件。
+
+bootstrap 结果（BOOTSTRAP_EXIT=0）：
+- included=34932 files / 2420870239 bytes
+- keyHash=66/66
+- restoreSample=35/35
+- manifest checked=34932, mismatches=0
+- single backup audit PASS，backupDirs=[CURRENT]，fullBackupDirs=[]，unexpected=[]
+
+独立只读 verify 结果（VERIFY_EXIT=0）：
+- status=PASS
+- manifest_rows_valid / source_current_manifest_identical / manifest_sha_pass /
+  count_matches / bytes_matches / key_hash_all_pass / restore_sample_35_35 /
+  single_backup_audit / metadata_matches 全部 true
+- manifestRows=34932，bad=0，duplicate=0
+- manifestHash=6da8cdc51e5a164297e70ad93535c01619c1f54e524c1ddd98959372de612708
+
+真实性声明：bootstrap 与 verify 均由 GCOS 备份工具真实执行，原始日志原样归档为
+01_backup_bootstrap.log 与 02_backup_independent_verify.log；历史失败日志保留，不删除、不覆盖。

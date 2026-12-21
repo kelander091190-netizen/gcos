@@ -32,7 +32,10 @@ export interface SlaRunSummary {
  * Deterministic 26-char event id. Deterministic ids make a re-run idempotent at
  * the primary-key level as well as through the status predicates.
  */
-const EVENT_ID = (kind: string): string => `'${kind}' || upper(substr(md5(u.id || '${kind}'), 1, 24))`;
+// R1.3.3.6: ops_sla_event.id is CHAR(26) (migration 0058). A kind-prefixed id
+// exceeded 26 chars (e.g. 'BREACHED'+24=32) and any real row transition failed.
+// Use a deterministic 26-hex-char id derived from instance id + kind.
+const EVENT_ID = (kind: string): string => `upper(substr(md5(u.id || '${kind}'), 1, 26))`;
 
 /**
  * SLA scanner worker. Every transition is a guarded UPDATE inside one
@@ -123,13 +126,16 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
                   jsonb_build_object('breached_at', $1)
              FROM upd u
            RETURNING instance_id
+         ), aud AS (
+           INSERT INTO public.ops_audit_entry
+             (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+           SELECT upper(substr(md5(u.id || 'AUDIT_BREACHED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
+                  'SLA_BREACHED', 'sla:' || u.id, 'due_at passed', 'SUCCESS', NULL, now()
+             FROM upd u
+           RETURNING target
          )
-         INSERT INTO public.ops_audit_entry
-           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
-         SELECT upper(substr(md5(u.id || 'AUDIT_BREACHED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
-                'SLA_BREACHED', 'sla:' || u.id, 'due_at passed', 'SUCCESS', NULL, now()
-           FROM upd u
-         RETURNING target, u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role`,
+         SELECT u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role
+           FROM upd u`,
         [now.toISOString(), this.config.batch],
       );
       summary.breached = breached.rowCount ?? 0;
@@ -156,14 +162,17 @@ export class SlaWorkerService implements OnModuleInit, OnModuleDestroy {
                   jsonb_build_object('escalation_role', u.escalation_role)
              FROM upd u
            RETURNING instance_id
+         ), aud AS (
+           INSERT INTO public.ops_audit_entry
+             (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
+           SELECT upper(substr(md5(u.id || 'AUDIT_ESCALATED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
+                  'SLA_ESCALATED', 'sla:' || u.id, 'escalation_role=' || coalesce(u.escalation_role, 'NONE'),
+                  'SUCCESS', NULL, now()
+             FROM upd u
+           RETURNING target
          )
-         INSERT INTO public.ops_audit_entry
-           (id, actor_scope, actor_id, actor_role, action, target, reason, result, request_id, created_at)
-         SELECT upper(substr(md5(u.id || 'AUDIT_ESCALATED'), 1, 26)), 'SYSTEM', 'system:sla-worker', 'SYSTEM',
-                'SLA_ESCALATED', 'sla:' || u.id, 'escalation_role=' || coalesce(u.escalation_role, 'NONE'),
-                'SUCCESS', NULL, now()
-           FROM upd u
-         RETURNING target, u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role`,
+         SELECT u.id AS instance_id, u.business_type, u.business_ref, u.escalation_role
+           FROM upd u`,
         [this.config.batch],
       );
       summary.escalated = escalated.rowCount ?? 0;

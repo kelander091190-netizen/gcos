@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Pool } from 'pg';
 import { newUlid } from '@gcos/shared';
-import { withTenant } from '../db/database.module';
+import { DATABASE_POOL, withTenant } from '../db/database.module';
 import { PLATFORM_DATABASE_POOL } from '../db/platform-database.module';
 import { S3_BUCKET, S3_CLIENT } from './minio.module';
 import { ClamAvFileScanner, MockFileScanner } from './scanner';
@@ -48,6 +48,12 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
     @Optional() @Inject(PLATFORM_DATABASE_POOL) private readonly pool?: Pool,
     @Optional() @Inject(S3_CLIENT) private readonly s3?: S3Client,
     @Optional() @Inject(S3_BUCKET) private readonly bucket?: string,
+    // R1.3.3.6: the tenant-scoped verdict write (withTenant/RLS) MUST use the
+    // gcos_app pool (DATABASE_POOL). gcos_platform_app has no grant on
+    // file_object and must stay limited to the claim definer. When this pool
+    // is absent the worker fails closed (no write) instead of misusing the
+    // platform pool.
+    @Optional() @Inject(DATABASE_POOL) private readonly appPool?: Pool,
   ) {}
 
   onModuleInit(): void {
@@ -88,7 +94,7 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
       failed: 0,
       skipped: 0,
     };
-    if (!this.pool || !this.s3 || this.inFlight) return summary;
+    if (!this.pool || !this.appPool || !this.s3 || this.inFlight) return summary;
     this.inFlight = true;
     const owner = `scan-${process.pid}-${newUlid()}`;
     try {
@@ -115,7 +121,6 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
     row: Record<string, unknown>,
     owner: string,
   ): Promise<'clean' | 'infected' | 'failed' | 'skipped'> {
-    const pool = this.pool as Pool;
     const s3 = this.s3 as S3Client;
     const bucket = this.bucket ?? 'gcos';
     const id = String(row.id);
@@ -132,7 +137,9 @@ export class FileScanWorkerService implements OnModuleInit, OnModuleDestroy {
       detail: string,
       extra: { signature?: string } = {},
     ): Promise<'clean' | 'infected' | 'failed' | 'skipped'> => {
-      return withTenant(pool, { tenantId }, async (client) => {
+      const tenantPool = this.appPool;
+      if (!tenantPool) return 'skipped';
+      return withTenant(tenantPool, { tenantId }, async (client) => {
         const now = new Date();
         let res;
         if (status === 'clean') {
