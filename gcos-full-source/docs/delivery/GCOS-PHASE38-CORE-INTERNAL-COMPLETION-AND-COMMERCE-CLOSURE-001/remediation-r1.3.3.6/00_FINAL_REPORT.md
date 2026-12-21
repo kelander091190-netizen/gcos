@@ -91,7 +91,7 @@ R1.3.3.5 的 24 项专项回归全部 PASS；API 全量 2363 PASS / 0 FAIL / 273
 | 16 | ASSERTION_FORGERY_CLOSED | PASS |
 | 17 | R135_REGRESSION | PASS |
 | 18 | ENGINEERING_REGRESSION | PASS（Web build 沿用 R1.3.3.5 护栏阻断记录，未绕过护栏） |
-| 19 | EVIDENCE_AND_GIT_DELIVERY | 见 13_GIT_DELIVERY.md |
+| 19 | EVIDENCE_AND_GIT_DELIVERY | PASS（39/39 manifest 与 Git blob 一致；git ls-remote + GitHub connector 双通道核验） |
 | 20 | READINESS_DECLARATION | NOT_READY |
 
 ## 7. 停止条件
