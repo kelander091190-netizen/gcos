@@ -119,6 +119,25 @@ describe('PostgresOpsReadStore (read-only, pool-aware)', () => {
     expect(connectCount.platform).toBe(1);
   });
 
+  it('allows platform governance to list disputes without tenant/buyer filters', async () => {
+    const { calls, connectCount, appPool, platformPool } = fakePool({
+      'FROM public.ops_dispute': [DISPUTE_ROW],
+    });
+    const store = new PostgresOpsReadStore(appPool, platformPool);
+
+    const rows = await store.listDisputes({ platform: true, limit: 25 });
+
+    expect(rows).toHaveLength(1);
+    const listCall = calls.find((c) => c.sql.includes('FROM public.ops_dispute'));
+    expect(listCall).toBeDefined();
+    expect(listCall?.sql).not.toMatch(/\\bWHERE\\s*$/i);
+    expect(listCall?.sql).toContain('ORDER BY created_at DESC LIMIT $1');
+    expect(listCall?.params).toEqual([25]);
+    expect(gucWritten(calls, 'app.platform_ops_scope')).toBe(true);
+    expect(connectCount.platform).toBe(1);
+    expect(connectCount.app).toBe(0);
+  });
+
   it('fails closed when no scope filter is supplied', async () => {
     const { calls, connectCount, appPool, platformPool } = fakePool();
     const store = new PostgresOpsReadStore(appPool, platformPool);
